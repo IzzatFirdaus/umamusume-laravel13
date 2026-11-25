@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './support/base-test';
 import { deleteRun } from '../utils/delete-run';
 import { startCareer } from '../utils/start-career';
 
@@ -25,7 +25,20 @@ test('walks from the cockpit door to the team page and back', async ({ page }) =
 
     await page.getByRole('link', { name: 'Team setup' }).click();
     await expect(page).toHaveURL(/\/training-runs\/\d+\/team$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'Edit team state' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Team workspace' })).toBeVisible();
+
+    // The page reads first: overview and roster are above the fold and the seven scalar fields sit
+    // behind `Team state form`, which is the delivered bento shape. Opening it is part of the walk.
+    // The overview is a named `region` rather than a heading — the card carries its title in the
+    // landmark name so a screen reader reaches it by role, and this asserts the same handle.
+    await expect(page.getByRole('region', { name: 'Team overview' })).toBeVisible();
+    // The roster section always renders; what changes is whether it holds a table or states why it
+    // has none. This branch's team controller does not yet pass `roster`, so the assertion is the
+    // section and its heading: asserting the table would be asserting a payload the page is not
+    // given, and would fail on the app being honest rather than on the app being broken.
+    await expect(page.getByRole('heading', { name: 'Recorded roster' })).toBeVisible();
+
+    await page.getByText('Team state form').click();
 
     for (const field of [
         'team_name',
@@ -56,6 +69,9 @@ test('records one preseason round without touching its siblings, and a blank rou
     await page.getByRole('link', { name: 'Team setup' }).click();
     await expect(page).toHaveURL(/\/training-runs\/\d+\/team$/);
 
+    // The rounds live in the write form, which the bento keeps behind its disclosure.
+    await page.getByText('Team state form').click();
+
     for (const round of [1, 2, 3, 4]) {
         const select = page.locator(`#preseason_round_${round}`);
         await expect(select, `round ${round} has no select`).toBeVisible();
@@ -72,6 +88,7 @@ test('records one preseason round without touching its siblings, and a blank rou
     await page.locator('#app > *').first().waitFor();
 
     // Round 2 kept its win; rounds 1, 3 and 4 are still unrecorded, never losses.
+    await page.getByText('Team state form').click();
     await expect(page.locator('#preseason_round_2')).toHaveValue('WIN');
     for (const round of [1, 3, 4]) {
         await expect(page.locator(`#preseason_round_${round}`)).toHaveValue('');
