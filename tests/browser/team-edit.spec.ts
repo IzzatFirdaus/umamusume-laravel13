@@ -32,11 +32,7 @@ test('walks from the cockpit door to the team page and back', async ({ page }) =
     // The overview is a named `region` rather than a heading — the card carries its title in the
     // landmark name so a screen reader reaches it by role, and this asserts the same handle.
     await expect(page.getByRole('region', { name: 'Team overview' })).toBeVisible();
-    // The roster section always renders; what changes is whether it holds a table or states why it
-    // has none. This branch's team controller does not yet pass `roster`, so the assertion is the
-    // section and its heading: asserting the table would be asserting a payload the page is not
-    // given, and would fail on the app being honest rather than on the app being broken.
-    await expect(page.getByRole('heading', { name: 'Recorded roster' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Recorded team roster, scrollable' })).toBeVisible();
 
     await page.getByText('Team state form').click();
 
