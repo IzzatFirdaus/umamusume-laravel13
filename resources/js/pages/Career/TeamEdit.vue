@@ -28,6 +28,7 @@ import TeamOverview from '../../components/career/TeamOverview.vue';
 import TeamGradeStrip from '../../components/career/TeamGradeStrip.vue';
 import TeamFormation from '../../components/career/TeamFormation.vue';
 import TeamRoster from '../../components/career/TeamRoster.vue';
+import TeamRaceCalendar from '../../components/career/TeamRaceCalendar.vue';
 import UnityCupEditor from '../../components/career/UnityCupEditor.vue';
 import { LinkButton } from '../../components/Form';
 import { Head } from '@inertiajs/vue3';
@@ -80,6 +81,16 @@ const props = defineProps<{
          * restating the client's category list.
          */
         coverage?: { rows: { category: string; asks: string }[] } | null;
+        /**
+         * D-8's five seeded `team_race` slots with this run's recorded result against each, oldest
+         * round first. Empty when the scenario composes no team race. Absent from older payloads,
+         * which render the calendar's own empty state rather than a fabricated slot list.
+         */
+        team_race_calendar?: {
+            source_key: string;
+            label: string;
+            entry: { status: string; placement: number | null; circles: number | null } | null;
+        }[];
     };
     /**
      * The recorded roster, `roster` + write URLs, or null when the page has not wired it in. A null
@@ -155,6 +166,11 @@ const rosterPayload = (): RosterPayload | null => props.roster ?? null;
             :roster="rosterPayload()"
             :observed_member_count="props.team.observed_member_count"
         />
+
+        <!-- D-8: the five seeded team-race slots and this run's recorded result against each. The
+             component draws nothing when the scenario composes no team race, so no caller test is
+             needed for the four scenarios without one. -->
+        <TeamRaceCalendar class="mt-3.5" :slots="props.team.team_race_calendar ?? []" />
 
         <!-- The write, behind a disclosure rather than in front of the read. `UnityCupEditor` owns
              every field it posts, including D-10's four rounds and the stat grades. -->
