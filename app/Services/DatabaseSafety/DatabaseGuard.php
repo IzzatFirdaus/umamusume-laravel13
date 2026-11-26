@@ -281,8 +281,8 @@ class DatabaseGuard
 
         throw new DatabaseSafetyViolation(
             "{$context}: bootstrap/cache/config.php exists, so the cached database path is winning over "
-            ."the environment a harness passes in, and this process opens {$this->resolvedPath()} instead "
-            .'of what it was started with. Run `php artisan config:clear` and retry.'
+            .'the environment a harness passes in. A cached path bypasses env overrides and opens a file '
+            .'the process was not started with. Run `php artisan config:clear` and retry.'
         );
     }
 
