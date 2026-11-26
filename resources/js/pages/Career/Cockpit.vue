@@ -94,32 +94,6 @@ export interface GradeObjective {
     required: number;
 }
 
-interface Correction {
-    action: string;
-    destroy_action: string;
-    turn: number;
-    selected_turn_id: number;
-    turns: { id: number; turn: number }[];
-    values: {
-        speed: number;
-        stamina: number;
-        power: number;
-        guts: number;
-        wit: number;
-        sp: number | null;
-        energy: number | null;
-        /**
-         * Energy's own state and, when the state is `band`, the coarse word the client showed. They
-         * arrive separately because a correction must be able to say "not recorded" and have the
-         * previous band cleared, which a single number cannot express (R2-16).
-         */
-        energy_state: string | null;
-        energy_band: string | null;
-        fans: number | null;
-        mood: string | null;
-    };
-}
-
 /**
  * This run's own finale record, as `FinaleReader::forRun()` carries it: whether the block has arrived,
  * what was recorded against it, and the scenario's own label for it. Null when the catalogue holds no
@@ -250,7 +224,6 @@ const props = defineProps<{
     scenario: Record<string, unknown>;
     /** Our Grand Concert's Performance reading; `enabled` is false for every other scenario. */
     performance: Performance;
-    correction: Correction | null;
 }>();
 
 const { visiting, visitFailed } = useVisitState();
