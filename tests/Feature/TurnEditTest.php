@@ -69,7 +69,12 @@ it('saves a corrected reading through the turn update route', function (): void 
         'wit' => 60,
     ])->assertRedirect();
 
-    expect($turn->fresh()?->speed)->toBe(111);
+    // ADR-0027 D-1c: a correction appends a new live row and supersedes the original, so the
+    // corrected reading is read from the live revision, not the superseded original row.
+    $live = $run->liveTurnEntries()->where('turn', 7)->first();
+    expect($live?->speed)->toBe(111)
+        ->and($live?->corrected_from)->not->toBeNull()
+        ->and($turn->fresh()?->superseded_by)->toBe($live?->id);
 });
 
 it('refuses an invalid reading and writes nothing', function (): void {

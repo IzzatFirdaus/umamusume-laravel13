@@ -26,7 +26,7 @@ beforeEach(function (): void {
 });
 
 it('passes a portrait url per trainee row and per form when the mirror holds the file', function (): void {
-    $umamusume = Umamusume::factory()->create(['name' => 'Special Week', 'slug' => 'special-week']);
+    $umamusume = Umamusume::factory()->catalogue()->create(['name' => 'Special Week', 'slug' => 'special-week']);
     CharacterCard::factory()->create(['umamusume_id' => $umamusume->id, 'card_id' => 100101]);
 
     Storage::disk('local')->put('artwork/characters/portrait/trainee/256/100101.png', 'PNG');
@@ -42,7 +42,7 @@ it('passes a portrait url per trainee row and per form when the mirror holds the
 });
 
 it('passes null per trainee row and per form when the portrait is not mirrored', function (): void {
-    $umamusume = Umamusume::factory()->create(['name' => 'Special Week', 'slug' => 'special-week']);
+    $umamusume = Umamusume::factory()->catalogue()->create(['name' => 'Special Week', 'slug' => 'special-week']);
     CharacterCard::factory()->create(['umamusume_id' => $umamusume->id, 'card_id' => 100101]);
 
     $this->get('/umamusume')
@@ -61,7 +61,7 @@ it('passes null per trainee row and per form when the portrait is not mirrored',
  * this asserts the portrait and the badge come from two different cards and neither is wrong.
  */
 it('heads the row with the debut form while the badge still names the top rarity', function (): void {
-    $umamusume = Umamusume::factory()->create(['name' => 'Special Week', 'slug' => 'special-week']);
+    $umamusume = Umamusume::factory()->catalogue()->create(['name' => 'Special Week', 'slug' => 'special-week']);
 
     $debut = CharacterCard::factory()->debut()->create([
         'umamusume_id' => $umamusume->id,

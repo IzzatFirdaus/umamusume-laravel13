@@ -78,6 +78,10 @@ KI-126 CLOSED-WONTFIX — R8 declined; roster reopens only if R8 reopens
 KI-127 CLOSED (2026-11-18) — the fix landed at `1119e437` and this index row was never flipped: `TeamRaceFacilityPanel.vue` root is `class="card p-3"` with an `h2` capsule header, and `tests/browser/team-race-facility-panel.spec.ts` passes 2/2 at this HEAD including the axe scan. The panel is a dead registration (no scenario enables `team_race_facility`), so the composed-surface pin stays deferred as the body note records
 KI-128 CLOSED — Delete moved to its own footer door /training-runs/{run}/delete (C6b.3 lineage, peer landing); delete flow green in this session's cockpit-forms walk
 KI-129 CLOSED — affirmed 2026-11-10 per owner dispatch: the capsule is intentional on the scenario section, DESIGN.md:497 sanction stands; extension and removal rejected. No code change
+KI-169 IMPLEMENTED, PENDING RELEASE VERIFICATION — `canChangeScenario()` now exists at `app/Models/TrainingRun.php:571` (landed `94310152`); `tests/Feature/ScenarioImmutabilityTest.php` 6 passed / 33 assertions at this HEAD. Not independently re-measured in a clean release run and not release-qualifying until a full-suite run confirms the 12-failure BAD METHOD CALL cluster stays gone. Was OPEN at master `6e17dca0` / `b9a714f2` — pre-existing gap, NOT introduced by the docs-merge code restore. Index flipped 2026-11-27; body below keeps the original filing. See docs/sitrep/CHECK7-FAILURE-TRIAGE-2026-11-26.md.
+KI-170 OPEN — `SeededProvenanceNoteRefreshTest` 6 RED: seeder note features unlanded. Filed 2026-11-27 (Fullstack D1 triage at `fd9f3e2e`). Test expects (a) tracker evidence limit sentence appended to every imported note, (b) stale seed-owned note refreshed on re-seed, (c) missing note filled on re-seed, (d) seeded trainee/card pair repaired in place by published card identity, (e) Rosy Turn-67 endpoint limit appended, (f) Run-3 short-lived fixture disclosure removed on re-seed. None of these exist in `UraFinaleRunsSeeder`/`RosyDreamsRiceShowerSeeder`/`ImportHistoricalRun` on any branch (incl. baseline `6cc3ede1`); the limit string lives only in the test. Pre-existing RED, test ahead of impl — NOT a Fullstack regression. The `Scheduled`-vs-`Entered` sub-case (KI-171) WAS a real seeder defect and is fixed in tree (`RosyDreamsRiceShowerSeeder::RACES` Kyoto Daishoten + Arima Kinen now `Scheduled`); that one case green. Remaining 6 are Backend seeder scope (one requirement, one owner) — routed to Backend, not blind-implemented here. Release-blocking until owner rules implement-vs-rewrite-test-contract.
+KI-173 OPEN — rendered-copy hygiene 3 RED at `fd9f3e2e` (Fullstack D1 triage 2026-11-27), all PEER-OWNED source defects, not stale tests: (1) `UiHygieneTest` "repository identifier" — `app/Services/DatabaseSafety/DatabaseGuard.php:278,283` carry a source-file path (Backend-owned P0 file); (2) `UiHygieneTest` "visible N/A without title" — `resources/js/components/career/TeamOverview.vue:147,161,166,171,176,211` + `TeamRoster.vue:481` (Frontend-owned); (3) `RenderedCopyHygieneTest` "em/en dash" — `resources/js/components/career/TeamRoster.vue:121,648,692` (Frontend-owned). Routed to Backend (DatabaseGuard) + Frontend (Vue) per one-owner rule; not fixed in this Fullstack pass. Release-blocking until owners land fixes and the three cases go green.
+KI-174 OPEN — `CockpitDeferredPropsTest` 3 RED at `fd9f3e2e` (Fullstack D1 triage 2026-11-27): test expects an Inertia::defer secondary `performance` region + a `performance_input` capability-flag prop; `CockpitController` renders `performance` inline (`:326`) and ships no `performance_input` prop. Confirmed absent at baseline `6cc3ede1` too — pre-existing test-ahead-of-impl, the unlanded Inertia::defer cockpit-secondary optimisation (memory: DESIGN.md baseline rows 107 vs 114). Frontend/UX-owned; not a Fullstack regression. Routed; release-blocking until the defer region + flag land or owner rewrites the contract.
 KI-130 TERMINAL — not dispatched; index corrected 2026-11-17 (S2 P2): body: TERMINAL - owner ruling A (2026-10-25)
 KI-131 CLOSED — 9674180d + 20df32a6: run-scoped aria-labels on the two colliding steps; consumers re-pinned (support-deck, section-nav); cockpit-forms pin edited in a peer-dirty file and rides that file's landing
 KI-132 TERMINAL — two-key split ruled by owner; slice not dispatched here, scheduled separately; index corrected 2026-11-17 (S2 P2): body: TERMINAL - deferred to R1 payload-contract pass
@@ -5507,3 +5511,80 @@ owner-supplied client capture first.
 **What closure does not cover.** A future client capture changes the ruling; this row reopens only when
 the owner records one. The scenario-detail surface's absence disclosure itself is covered by
 `ScenarioPanelTest` and is green.
+
+---
+
+## KI-169 — ScenarioImmutabilityTest: `TrainingRun::canChangeScenario()` undefined (12 failures)
+
+**Symptom.** `php vendor/bin/pest tests/Feature/ScenarioImmutabilityTest.php` → `BadMethodCallException:
+Call to undefined method App\Models\TrainingRun::canChangeScenario()`. 12 of the 50 full-suite failures
+(see `docs/sitrep/CHECK7-FAILURE-TRIAGE-2026-11-26.md`) are this one cluster.
+
+**Evidence.** `grep -rn canChangeScenario app/` returns nothing; the method is absent at master `6e17dca0`
+and current `b9a714f2` — pre-existing gap, NOT introduced by the 2026-11-26 docs-merge code restore.
+Tests call `$run->canChangeScenario()` / expect cockpit prop `can_change_scenario`.
+
+**Impact.** Scenario-immutability guard (ADR scenario lock after first turn) is unverified; 12 tests red.
+Not release-qualifying until resolved.
+
+**Owner/assignment.** App model code — needs Backend/Fullstack to implement `canChangeScenario()` on
+`TrainingRun` (or correct the test contract if the method was renamed). No competing fix applied here;
+logged for assignment. Reopen when the method exists and the cluster is green.
+
+**Resolution (2026-11-27) — IMPLEMENTED, PENDING RELEASE VERIFICATION.** `canChangeScenario()` exists at
+`app/Models/TrainingRun.php:571`, landed in `94310152` (feat(career): restore Advisor vertical slice and
+close KI-169 scenario immutability). It reads the loaded `turnEntries` relation when present and falls back
+to `exists()`, so the cockpit's pinned query budget (`CockpitQueryBudgetTest`) is not regressed. Both
+boundaries share the one reader: the model guard and the HTTP validator (`StoreTrainingRunRequest.php:69`),
+plus the cockpit prop `can_change_scenario` (`CockpitController.php:401`).
+
+Measured at this HEAD: `php vendor/bin/pest tests/Feature/ScenarioImmutabilityTest.php` → 6 passed
+(33 assertions), 5.44s. The 12-failure BAD METHOD CALL cluster does not reproduce here.
+
+**What this note does not claim.** The run above is a targeted file, not a full-suite release run, and the
+tree carried an uncommitted test-harness shim (`artisan` + `tests/bootstrap.php` env-block fix) when it was
+taken. Not release-qualifying until a full-suite run at a clean revision confirms the cluster stays gone.
+The index row is flipped to IMPLEMENTED/PENDING RELEASE VERIFICATION on that basis; the original filing
+above is preserved unedited.
+
+**Two further facts the green depends on.** The six cases include `it exposes can_change_scenario in cockpit
+props` and the snapshot-run case. The worktree also carried `phpunit.xml` pointing `bootstrap` at
+`tests/bootstrap.php` — that file, plus the `artisan` test branch, exist only to keep the Windows env block
+under 32767 and are uncommitted, so the green is not reproducible from `94310152` alone.
+
+## KI-170 — SeededProvenanceNoteRefreshTest: seeder note features unlanded (6 RED)
+
+**Filed** 2026-11-27 by Fullstack during D1 failure-cluster triage at master `fd9f3e2e`.
+
+**Symptom.** `php artisan test tests/Feature/SeededProvenanceNoteRefreshTest.php` → 6 failed / 4 passed.
+The four green cases (Trainer-edited note untouched ×2, veteran note refresh, no-rows-on-double-seed) pass.
+The six red cases assert seeder behaviour that no committed seeder implements:
+
+1. `it appends the tracker evidence limit to every imported career note` — expects each
+   `TrainingRun.notes` to end with `This imported career preserves one tracker snapshot plus explicitly
+   recorded results: … remain unknown.`
+2. `it refreshes a stale tracker note for an existing career on re-seed` — expects a seed-owned note
+   reset to the bare snapshot to be re-appended on the next seed.
+3. `it fills a missing tracker note on re-seed` — expects a `null` note to be filled.
+4. `it repairs the seeded trainee and card pair in place using the published card identity` — expects the
+   run's `umamusume_id` to follow the card's owner after re-seed.
+5. `it appends the Turn 67 endpoint limit to the Rosy Dreams note` — expects the endpoint-limit sentence.
+6. `it removes the short-lived fixture disclosure from a Run 3 note but keeps Trainer text` — expects a
+   prior disclosure sentence stripped on re-seed.
+
+**Root cause.** The limit/disclosure strings appear ONLY in the test file; `UraFinaleRunsSeeder`,
+`RosyDreamsRiceShowerSeeder`, and `App\Actions\ImportHistoricalRun` store `notes` verbatim and never append,
+refresh, fill, or repair. `importRun()` early-returns on `import_source` existence, so no re-seed path
+touches an existing note. Confirmed absent on every branch and at baseline `6cc3ede1` — pre-existing RED,
+test ahead of implementation, NOT a docs-merge or Fullstack regression.
+
+**Partial fix landed here.** Sub-case KI-171 (Rosy scheduled races) was a genuine seeder defect:
+`RosyDreamsRiceShowerSeeder::RACES` marked Kyoto Daishoten + Arima Kinen `Entered` while the closed KI-171
+contract and `RaceEntryStatus::Scheduled` enum require `Scheduled`. Changed both to `Scheduled`; that case
+now passes (1 passed / 8 assertions). The other five cases (1–6 above minus KI-171) remain RED.
+
+**Owner decision required.** These are substantial seeder features (note provenance disclosure, idempotent
+refresh, in-place repair) in Backend's ownership. Per "one requirement, one implementation owner" they are
+routed to Backend, not blind-implemented in this Fullstack pass. Release-blocking until Backend implements
+the seeder features OR the owner rules the test contract should be rewritten to match the verbatim-notes
+behaviour. Do not renumber; KI-171/172 referenced by the test are closed and not reopened here.

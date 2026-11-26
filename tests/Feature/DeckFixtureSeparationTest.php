@@ -24,6 +24,13 @@ beforeEach(function (): void {
         if (Umamusume::find($run['umamusume_id']) === null) {
             Umamusume::factory()->create(['id' => $run['umamusume_id']]);
         }
+        // The seeder binds each run's `character_card_id`; without the row the import FK-fails.
+        if (CharacterCard::find($run['character_card_id']) === null) {
+            CharacterCard::factory()->create([
+                'id' => $run['character_card_id'],
+                'umamusume_id' => $run['umamusume_id'],
+            ]);
+        }
         foreach ($run['skills'] as [$skillId]) {
             if (Skill::find($skillId) === null) {
                 Skill::factory()->create(['id' => $skillId]);
@@ -45,9 +52,13 @@ beforeEach(function (): void {
     foreach (UraFinaleRunsSeeder::CAREER_CARDS as $cardId) {
         $card = CharacterCard::query()->where('card_id', $cardId)->first();
         if ($card === null) {
+            // CAREER_CARDS are client card_ids (100301…); RUNS are keyed by run label and carry a
+            // different `character_card_id` space (19, 4, 6…). No index correspondence, so the old
+            // `RUNS[array_search(...)]` read `RUNS[0]` on a label-keyed array and threw. This deck
+            // separation test only needs the card to exist with a valid trainee FK, not a specific owner.
             CharacterCard::factory()->create([
                 'card_id' => $cardId,
-                'umamusume_id' => UraFinaleRunsSeeder::RUNS[array_search($cardId, UraFinaleRunsSeeder::CAREER_CARDS, true)]['umamusume_id'],
+                'umamusume_id' => UraFinaleRunsSeeder::RUNS[array_key_first(UraFinaleRunsSeeder::RUNS)]['umamusume_id'],
             ]);
         }
     }
@@ -66,7 +77,7 @@ it('shows a named deck absence on an imported run instead of a borrowed fixture'
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('roster.members', [])
-            ->where('roster.empty', fn (string $empty): bool => str_contains($empty, 'No team roster'))
+            ->where('roster.empty', fn (string $empty): bool => str_contains($empty, 'No roster member is recorded'))
             ->where('roster.unrecorded', true));
 
     $this->getJson(route('api.v1.training-runs.show', $run))

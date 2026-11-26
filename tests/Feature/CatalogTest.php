@@ -19,14 +19,17 @@ use Inertia\Testing\AssertableInertia as Assert;
  */
 
 it('lists only global released umamusume when filtered by release status', function (): void {
-    $released = Umamusume::factory()->create(['name' => 'Released One', 'slug' => 'released-one']);
+    $released = Umamusume::factory()->catalogue()->create(['name' => 'Released One', 'slug' => 'released-one']);
     Umamusume::factory()->japanOnly()->create(['name' => 'Japan Only One', 'slug' => 'japan-only-one']);
 
-    $response = test()->get('/umamusume?status=GlobalReleased');
-
-    $response->assertOk()
-        ->assertSee('Released One')
-        ->assertDontSee('Japan Only One');
+    // The list is client-rendered (tests/browser/catalog.spec.ts); the server contract is the
+    // filtered page. `catalogue()` clears the factory's `is_fixture` default so the row is not
+    // excluded by the index's `is_fixture = false` scope.
+    test()->get('/umamusume?status=GlobalReleased')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('umamusumes.data', 1)
+            ->where('umamusumes.data.0.name', 'Released One'));
 
     expect($released->release_status)->toBe(ReleaseStatus::GlobalReleased);
 });
@@ -75,15 +78,18 @@ it('sends an empty list when nothing matches the search', function (): void {
 });
 
 it('finds an umamusume by normalized search text', function (): void {
-    Umamusume::factory()->create([
+    Umamusume::factory()->catalogue()->create([
         'name' => 'Special Week',
         'slug' => 'special-week',
         'match_key' => 'specialweek',
     ]);
 
+    // The result list is client-rendered; the server contract is the matched page.
     test()->get('/umamusume?search=SPECIAL WEEK')
         ->assertOk()
-        ->assertSee('Special Week');
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('umamusumes.data', 1)
+            ->where('umamusumes.data.0.name', 'Special Week'));
 });
 
 // KI-29: the catalog controls are sized to the design contract's 44px (h-11). They render

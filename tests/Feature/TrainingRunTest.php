@@ -189,12 +189,15 @@ it('edits a logged turn in place, keeping its number', function (): void {
         'turn' => 2, 'speed' => 400, 'stamina' => 90, 'power' => 110, 'guts' => 80, 'wit' => 95,
     ])->assertRedirect(route('runs.cockpit', $run));
 
-    // An edit rewrites the row a Trainer misread off the client, so it is an update and
-    // not a delete-and-reinsert: the id is the same row and the turn number is the same
-    // number, because a renumber here would silently re-order the run.
-    expect($turn->refresh()->speed)->toBe(400)
-        ->and($turn->turn)->toBe(2)
-        ->and(TurnEntry::query()->where('training_run_id', $run->id)->count())->toBe(1);
+    // ADR-0027 D-1c: a correction appends a new live row at the same turn and supersedes the
+    // original (append-only history), so the corrected reading is read from the live revision and
+    // the turn number is unchanged; the history keeps both rows.
+    $live = $run->liveTurnEntries()->where('turn', 2)->first();
+    expect($live?->speed)->toBe(400)
+        ->and($live?->turn)->toBe(2)
+        ->and($live?->corrected_from)->not->toBeNull()
+        ->and($turn->fresh()?->superseded_by)->toBe($live?->id)
+        ->and(TurnEntry::query()->where('training_run_id', $run->id)->count())->toBe(2);
 });
 
 it('applies the same bounds to an edit as to a create', function (): void {
