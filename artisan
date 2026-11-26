@@ -6,6 +6,20 @@ use Symfony\Component\Console\Input\ArgvInput;
 
 define('LARAVEL_START', microtime(true));
 
+// Test-run env shim: `php artisan test` spawns a Pest/PHPUnit child that
+// inherits the full environment. On agent hosts CODEBUDDY_MCP_CONFIG bloats the
+// Windows env block past 32767 and proc_open throws. Drop only oversized host
+// vars here, before autoload, so the child stays under the limit. Session
+// markers and DB-safety vars are untouched (see tests/bootstrap.php).
+if (($argv[1] ?? '') === 'test') {
+    foreach (['CODEBUDDY_MCP_CONFIG', 'CODEBUDDY_SKILL_DESC_MAX_OVERRIDES'] as $__name) {
+        unset($_ENV[$__name], $_SERVER[$__name]);
+        if (getenv($__name) !== false) {
+            putenv($__name);
+        }
+    }
+}
+
 // Register the Composer autoloader...
 require __DIR__.'/vendor/autoload.php';
 

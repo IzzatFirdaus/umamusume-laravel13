@@ -70,7 +70,10 @@ function Read-PidFile {
     param([string]$Path)
     if (-not (Test-Path $Path)) { return $null }
     $content = Get-Content $Path -Raw -ErrorAction SilentlyContinue
-    if ($content -match '^(\d+)\|(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})$') {
+    # `Set-Content` appends a trailing CRLF on Windows, and .NET `$` only matches
+    # before a bare "\n" -- the "\r" left over made every entry look malformed, so
+    # duplicate-instance prevention and ownership-safe cleanup never fired.
+    if ($content -match '^(\d+)\|(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\s*$') {
         return @{ Pid = [int]$matches[1]; StartTime = $matches[2] }
     }
     return $null
