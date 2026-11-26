@@ -63,8 +63,8 @@ it('renders the detail page without any release-status machine token', function 
 });
 
 it('keeps the backing value in the option value and in the status filter', function (): void {
-    Umamusume::factory()->japanOnly()->create(['name' => 'Japan Only One', 'slug' => 'japan-only-one']);
-    Umamusume::factory()->create(['name' => 'Released One', 'slug' => 'released-one']);
+    Umamusume::factory()->catalogue()->japanOnly()->create(['name' => 'Japan Only One', 'slug' => 'japan-only-one']);
+    Umamusume::factory()->catalogue()->create(['name' => 'Released One', 'slug' => 'released-one']);
 
     // The picker's option value is client-rendered now (ADR-0020 §1), so the backing value is
     // asserted on the prop the picker binds, and the filter still selects on that value.

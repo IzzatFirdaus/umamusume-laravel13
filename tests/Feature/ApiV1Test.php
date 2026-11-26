@@ -8,7 +8,7 @@ use App\Models\Umamusume;
 use Illuminate\Support\Facades\Http;
 
 it('returns the catalog list with the documented pagination shape', function (): void {
-    Umamusume::factory()->count(2)->create();
+    Umamusume::factory()->catalogue()->count(2)->create();
 
     $response = test()->getJson('/api/v1/umamusume');
 

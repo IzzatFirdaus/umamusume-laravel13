@@ -163,7 +163,7 @@ it('keeps the catalog and skills page sizes on the same rule they already used',
  * would silently break the contract on a pasted or restored URL.
  */
 it('shows six roster rows a page by default and still honours a larger ask', function (): void {
-    Umamusume::factory()->count(9)->create(['release_status' => ReleaseStatus::GlobalReleased]);
+    Umamusume::factory()->catalogue()->count(9)->create(['release_status' => ReleaseStatus::GlobalReleased]);
 
     $this->get('/umamusume')
         ->assertOk()

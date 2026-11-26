@@ -322,8 +322,8 @@ class RosyDreamsRiceShowerSeeder extends Seeder
         ['slot' => self::NIKKEI_SHO_SLOT, 'status' => RaceEntryStatus::Completed, 'placement' => null],
         ['slot' => self::TENNO_SHO_SPRING_SLOT, 'status' => RaceEntryStatus::Completed, 'placement' => 1],
         ['slot' => self::TAKARAZUKA_KINEN_SLOT, 'status' => RaceEntryStatus::Completed, 'placement' => null],
-        ['slot' => self::KYOTO_DAISHOTEN_SLOT, 'status' => RaceEntryStatus::Entered, 'placement' => null],
-        ['slot' => self::ARIMA_KINEN_SLOT, 'status' => RaceEntryStatus::Entered, 'placement' => null],
+        ['slot' => self::KYOTO_DAISHOTEN_SLOT, 'status' => RaceEntryStatus::Scheduled, 'placement' => null],
+        ['slot' => self::ARIMA_KINEN_SLOT, 'status' => RaceEntryStatus::Scheduled, 'placement' => null],
     ];
 
     /**

@@ -23,7 +23,7 @@ use Inertia\Testing\AssertableInertia as Assert;
  */
 
 it('renders the catalog through the database cache store, not only the array one', function (): void {
-    Umamusume::factory()->count(3)->create();
+    Umamusume::factory()->catalogue()->count(3)->create();
 
     config()->set('cache.default', 'database');
     Cache::flush();
@@ -45,7 +45,7 @@ it('renders the catalog through the database cache store, not only the array one
 });
 
 it('renders a filtered catalog page through the same store', function (): void {
-    Umamusume::factory()->count(2)->create(['release_status' => 'GlobalReleased']);
+    Umamusume::factory()->catalogue()->count(2)->create(['release_status' => 'GlobalReleased']);
 
     config()->set('cache.default', 'database');
     Cache::flush();
@@ -57,7 +57,7 @@ it('renders a filtered catalog page through the same store', function (): void {
 });
 
 it('renders one detail page through the same store, twice', function (): void {
-    $umamusume = Umamusume::factory()->create(['slug' => 'special-week']);
+    $umamusume = Umamusume::factory()->catalogue()->create(['slug' => 'special-week']);
 
     config()->set('cache.default', 'database');
     Cache::flush();

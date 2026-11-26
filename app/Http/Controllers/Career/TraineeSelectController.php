@@ -241,7 +241,7 @@ class TraineeSelectController extends Controller
     private function filterQuery(Request $request): array
     {
         /** @var array<string, string|null> $query */
-        $query = $request->only(['search', 'sortBy', 'direction']);
+        $query = $request->only(['search', 'sortBy', 'direction', 'surface', 'distance', 'style']);
 
         return array_filter($query, static fn (?string $value): bool => $value !== null && $value !== '');
     }
