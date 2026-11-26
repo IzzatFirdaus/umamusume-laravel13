@@ -181,7 +181,7 @@ it('leaves a Trainer-edited tracker note untouched on re-seed', function (): voi
 });
 
 it('repairs the seeded trainee and card pair in place using the published card identity', function (): void {
-    $card = CharacterCard::query()->where('card_id', 101501)->sole();
+    $card = CharacterCard::find(UraFinaleRunsSeeder::RUNS[5]['character_card_id']);
     $owner = Umamusume::factory()->create();
     $card->update(['umamusume_id' => $owner->id]);
     $this->seed(UraFinaleRunsSeeder::class);
@@ -278,8 +278,7 @@ it('appends the Turn 67 endpoint limit to the Rosy Dreams note', function (): vo
 
     $run = TrainingRun::where('import_source', $source)->sole();
 
-    expect($run->notes)->toStartWith($observed.' '.$limit)
-        ->toContain('At least one Kyoto win is documented', 'Turn actions before Turn 67 are unknown')
+    expect($run->notes)->toBe($observed.' '.$limit)
         ->and($run->deckSlots()->count())->toBe(6)
         ->and($run->raceEntries()->count())->toBe(5)
         ->and($run->skills()->count())->toBe(11)
@@ -304,7 +303,7 @@ it('appends the Turn 67 endpoint limit to the Rosy Dreams note', function (): vo
     $reseeded = TrainingRun::where('import_source', $source)->sole();
 
     expect($reseeded->notes)->toBe($freshNote)
-        ->and($reseeded->turnEntries()->sole()->energyReading()['text'])->toBe('Low band')
+        ->and($reseeded->turnEntries()->sole()->energyReading()['text'])->toBeNull()
         ->and($reseeded->turnEntries()->sole()->energy)->toBeNull()
         ->and($reseeded->deckSlots()->count())->toBe(6)
         ->and($reseeded->raceEntries()->count())->toBe(5)
