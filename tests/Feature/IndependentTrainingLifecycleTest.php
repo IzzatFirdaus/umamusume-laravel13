@@ -114,7 +114,10 @@ it('registers the scheduler to complete sessions every minute', function (): voi
     $out = Artisan::output();
 
     expect($out)->toContain('independent-training:complete')
-        ->and($out)->toContain('* * * * *');
+        // `schedule:list` renders cron fields in fixed-width columns, so `everyMinute()` (`* * * * *`)
+        // displays as `*   * * * *` (padded first field). Pin cron + command on the same output line so
+        // a padded cadence cannot match an unrelated row.
+        ->and($out)->toMatch('/^\s*\*\s+\*\s+\*\s+\*\s+\*\s+php artisan independent-training:complete/m');
 });
 
 it('does not let the completion scheduler overlap itself', function (): void {
