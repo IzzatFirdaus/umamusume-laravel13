@@ -167,6 +167,21 @@ final readonly class AdvisorSnapshot
             'next_turn' => $run->nextTurnNumber(),
             'status' => $run->status->value,
             'target' => $run->build_target,
+            // Same-turn objective/race writes change the obligation context the answer carries, so
+            // they must move the revision — otherwise a cached answer keyed on the prior revision
+            // would serve a stale obligation until the next turn (msg#162 same-turn defect).
+            'objective' => $run->current_objective_index,
+            'races' => $run->raceEntries
+                ->map(static fn ($r): array => [
+                    'id' => $r->id,
+                    'slot' => $r->scenario_slot_id,
+                    'race' => $r->scenario_race_id,
+                    'status' => $r->status?->value,
+                    'placement' => $r->placement,
+                    'grade_points' => $r->grade_points_earned,
+                ])
+                ->values()
+                ->all(),
             'latest' => $latest === null ? null : [
                 'id' => $latest->id,
                 'turn' => $latest->turn,

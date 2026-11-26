@@ -136,10 +136,10 @@ it('does not change the revision when only a non-decision field like notes is ed
     expect($after['career_revision'])->toBe($before['career_revision']);
 });
 
-it('does not change the revision when a race entry is recorded against the calendar', function (): void {
-    // Obligations reach the analysis through the controller's calendar read, not the run row, so a
-    // recorded race does not move the fingerprint. This is the same-turn limitation: the revision
-    // covers the run row and the latest turn's readings only.
+it('changes the revision when a race entry is recorded against the calendar', function (): void {
+    // Same-turn race writes change the obligation context the answer carries, so they must move the
+    // fingerprint — otherwise a cached answer keyed on the prior revision serves a stale obligation
+    // until the next turn (msg#162 same-turn defect, contract-preserving correction).
     $run = revisionRun();
     $before = app(AdvisorAnalysis::class)->analyze($run, latestTurn($run));
 
@@ -154,7 +154,7 @@ it('does not change the revision when a race entry is recorded against the calen
 
     $after = app(AdvisorAnalysis::class)->analyze($run->fresh(['turnEntries', 'raceEntries']), latestTurn($run));
 
-    expect($after['career_revision'])->toBe($before['career_revision']);
+    expect($after['career_revision'])->not->toBe($before['career_revision']);
 });
 
 it('serves the cached payload only while its revision still matches the snapshot', function (): void {
@@ -206,4 +206,18 @@ it('answers a turn-2 analysis for turn 1 state with the turn-1 revision when a n
 
     expect($after['turn'])->toBe(3)
         ->and($after['career_revision'])->not->toBe($before['career_revision']);
+});
+
+it('changes the revision when the current objective index moves mid-turn', function (): void {
+    // Same-turn objective advance changes the obligation context; the fingerprint must move so a
+    // cached answer keyed on the prior revision is not served (msg#162 same-turn defect).
+    $run = revisionRun([], ['scenario' => 'trackblazer']);
+    $run->update(['current_objective_index' => 1]);
+    $before = app(AdvisorAnalysis::class)->analyze($run->fresh(), latestTurn($run));
+
+    $run->update(['current_objective_index' => 2]);
+
+    $after = app(AdvisorAnalysis::class)->analyze($run->fresh(), latestTurn($run));
+
+    expect($after['career_revision'])->not->toBe($before['career_revision']);
 });
