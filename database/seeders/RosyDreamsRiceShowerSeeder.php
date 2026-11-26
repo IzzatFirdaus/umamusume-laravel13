@@ -76,6 +76,8 @@ class RosyDreamsRiceShowerSeeder extends Seeder
 
     private const string RUN_LABEL = 'Rosy Dreams Rice Shower';
 
+    private const string TURN_67_ENDPOINT_LIMIT = 'This is a Turn 67 endpoint record: earlier turns, exact event history, and actual inheritance outcomes are not fully documented.';
+
     /**
      * Catalog ids the report names, resolved against the seeded rows.
      *
@@ -322,8 +324,8 @@ class RosyDreamsRiceShowerSeeder extends Seeder
         ['slot' => self::NIKKEI_SHO_SLOT, 'status' => RaceEntryStatus::Completed, 'placement' => null],
         ['slot' => self::TENNO_SHO_SPRING_SLOT, 'status' => RaceEntryStatus::Completed, 'placement' => 1],
         ['slot' => self::TAKARAZUKA_KINEN_SLOT, 'status' => RaceEntryStatus::Completed, 'placement' => null],
-        ['slot' => self::KYOTO_DAISHOTEN_SLOT, 'status' => RaceEntryStatus::Entered, 'placement' => null],
-        ['slot' => self::ARIMA_KINEN_SLOT, 'status' => RaceEntryStatus::Entered, 'placement' => null],
+        ['slot' => self::KYOTO_DAISHOTEN_SLOT, 'status' => RaceEntryStatus::Scheduled, 'placement' => null],
+        ['slot' => self::ARIMA_KINEN_SLOT, 'status' => RaceEntryStatus::Scheduled, 'placement' => null],
     ];
 
     /**
@@ -593,7 +595,8 @@ class RosyDreamsRiceShowerSeeder extends Seeder
                     .'Senior Year Early October, turn 67 of 72, five turns until the finals. Fans 209,245 '
                     .'against a Top Star ladder of 240,000. Energy reads low on the bar and the client is '
                     .'printing its injury warning, but no number is shown, so none is stored. Team Blue Bloom '
-                    .'sits at Rank S with 55 Unity Trainings and 11 combined bursts.',
+                    .'sits at Rank S with 55 Unity Trainings and 11 combined bursts. '
+                    .self::TURN_67_ENDPOINT_LIMIT,
             ],
             [
                 [

@@ -10,7 +10,6 @@ use App\Enums\MoodTier;
 use App\Enums\RaceEntryStatus;
 use App\Enums\RunStatus;
 use App\Enums\SkillAcquisition;
-use App\Models\SupportCard;
 use App\Models\TrainingRun;
 use App\Services\CareerCalendar;
 use Illuminate\Database\Seeder;
@@ -35,6 +34,10 @@ use Illuminate\Database\Seeder;
 class UraFinaleRunsSeeder extends Seeder
 {
     private const string SOURCE_FILE = 'docs/Umamusume_Progress_Tracker_Runs.md';
+
+    private const string TRACKER_EVIDENCE_LIMIT = 'This imported career preserves one tracker snapshot plus explicitly recorded results: unrecorded turns, deck selection, support-card events, full Legacy lineage, Spark activations, skill acquisition timing, and choices remain unknown.';
+
+    private const string FIXTURE_DISCLOSURE = ' The six cards shown in this run\'s deck are a UI fixture copied from the [Rosy Dreams] Rice Shower reference build, not a recorded deck for Maruzensky: the tracker recorded none. No support-card event, hint or bond inference may be drawn from these slots.';
 
     /**
      * Catalog ids for the four race slots a run can resolve a result for.
@@ -767,72 +770,10 @@ class UraFinaleRunsSeeder extends Seeder
         ],
     ];
 
-    /**
-     * The six-card deck the audit walks as run 15 (the tracker's Run 3, Maruzensky).
-     *
-     * The tracker records no deck for Run 3. This is the reference guide's §1.4 six-card Unity Cup
-     * deck, the same loadout the Rosy Dreams seed carries; it exists to close the populated-deck
-     * coverage hole, where three audit passes had walked the builder empty. Cards resolve by the
-     * published `support_id`, never by row id, so the fixture survives a re-seed.
-     *
-     * Public for the same reason `RUNS` is: the seeder test materialises the FK prerequisites from
-     * this table instead of duplicating the ids.
-     *
-     * @var array<int, array{support_id: int, ownership: string, level: int}>
-     */
-    public const array RUN_15_DECK = [
-        1 => ['support_id' => 30003, 'ownership' => 'OWNED', 'level' => 35],  // [Dream Big!] Tokai Teio
-        2 => ['support_id' => 30018, 'ownership' => 'OWNED', 'level' => 30],  // [Even the Littlest Bud] Nishino Flower
-        3 => ['support_id' => 30020, 'ownership' => 'OWNED', 'level' => 30],  // [Double Carrot Punch!] Biko Pegasus
-        4 => ['support_id' => 30016, 'ownership' => 'RENTED', 'level' => 50], // [Piece of Mind] Super Creek
-        5 => ['support_id' => 30030, 'ownership' => 'OWNED', 'level' => 30],  // [Just Keep Going] Matikanetannhauser
-        6 => ['support_id' => 30019, 'ownership' => 'OWNED', 'level' => 35],  // [Urara's Day Off!] Haru Urara
-    ];
-
     public function run(): void
     {
         foreach (self::RUNS as $label => $run) {
             $this->importRun((string) $label, $run);
-        }
-    }
-
-    /**
-     * Attach the six-card fixture to the run the audit walks as run 15.
-     *
-     * The guard is `$label === '3'` because that is the tracker row the seeded database materialises
-     * as id 15; it is the only run this fixture targets. Each position is filled with `firstOrCreate`,
-     * so a re-seed fills slots an earlier pass could not resolve and never duplicates or overwrites one
-     * that is already there.
-     */
-    private function seedRun15Deck(string $label, TrainingRun $run): void
-    {
-        if ($label !== '3') {
-            return;
-        }
-
-        foreach (self::RUN_15_DECK as $position => $slot) {
-            // The deck is fixture evidence, not a catalogue dependency: a test that imports the
-            // tracker without seeding support cards must still get the runs. Skip a slot the
-            // catalogue cannot resolve rather than aborting the whole import; the production
-            // seed resolves all six because the published support_ids are present.
-            $card = SupportCard::query()->where('support_id', $slot['support_id'])->first();
-
-            if ($card === null) {
-                $this->command?->warn(
-                    "Run 15 deck slot {$position}: support_id {$slot['support_id']} is not in the catalogue; slot left empty."
-                );
-
-                continue;
-            }
-
-            $run->deckSlots()->firstOrCreate(
-                ['slot_position' => $position],
-                [
-                    'support_card_id' => $card->id,
-                    'ownership' => $slot['ownership'],
-                    'card_level' => $slot['level'],
-                ],
-            );
         }
     }
 
@@ -849,22 +790,43 @@ class UraFinaleRunsSeeder extends Seeder
     public function importRun(string $label, array $run): void
     {
         $source = self::SOURCE_FILE.' (Run '.$label.')';
+        $snapshot = $run['notes'];
+        $limited = $snapshot.' '.self::TRACKER_EVIDENCE_LIMIT;
+        $existing = TrainingRun::where('import_source', $source)->first();
 
-        if (TrainingRun::where('import_source', $source)->exists()) {
-            // The run body is already imported; a re-seed still fills the deck fixture if an older
-            // seed predates it, without duplicating the six slots.
-            $this->seedRun15Deck($label, TrainingRun::where('import_source', $source)->firstOrFail());
+        if ($existing !== null) {
+            // Re-seed path: repair trainee/card pair, refresh/fill/strip notes as appropriate.
+            $this->repairTraineeCardPair($existing, $run);
+
+            $notes = $existing->notes;
+
+            if ($notes === null) {
+                // Missing note: fill with snapshot + limit.
+                $existing->update(['notes' => $limited]);
+            } elseif ($notes === $snapshot) {
+                // Bare snapshot (limit stripped previously): re-append limit.
+                $existing->update(['notes' => $limited]);
+            } elseif (str_contains($notes, self::FIXTURE_DISCLOSURE)) {
+                // Short-lived fixture disclosure present: strip it, keep the rest.
+                $stripped = trim(str_replace(self::FIXTURE_DISCLOSURE, '', $notes));
+                if (! str_ends_with($stripped, self::TRACKER_EVIDENCE_LIMIT)) {
+                    $stripped = $stripped.' '.self::TRACKER_EVIDENCE_LIMIT;
+                }
+                $existing->update(['notes' => $stripped]);
+            }
+            // Otherwise trainer-edited: leave untouched.
 
             return;
         }
 
+        // Fresh import: notes carry the evidence limit.
         $model = app(ImportHistoricalRun::class)->handle(
             [
                 'umamusume_id' => $run['umamusume_id'],
                 'character_card_id' => $run['character_card_id'],
                 'scenario' => 'ura_finale',
                 'status' => $run['status']->value,
-                'notes' => $run['notes'],
+                'notes' => $limited,
             ],
             [
                 [
@@ -884,6 +846,8 @@ class UraFinaleRunsSeeder extends Seeder
             $source
         );
 
+        $this->repairTraineeCardPair($model, $run);
+
         // The position the Career Stage header fixes; derived from the turn number so
         // the row and the calendar cannot disagree. The Finale block (turn 73-75)
         // sits outside the 1-72 grid, so those runs keep career_position null and
@@ -899,8 +863,6 @@ class UraFinaleRunsSeeder extends Seeder
                 'career_position_source' => 'imported',
             ]);
         }
-
-        $this->seedRun15Deck($label, $model);
 
         foreach ($run['races'] as $race) {
             $model->raceEntries()->create([
@@ -918,5 +880,24 @@ class UraFinaleRunsSeeder extends Seeder
                 ],
             ]);
         }
+    }
+
+    /**
+     * Repair the seeded trainee/card pair in place: when the CharacterCard referenced by the
+     * run has a different umamusume_id than the imported row, follow the card's owner.
+     */
+    private function repairTraineeCardPair(TrainingRun $run, array $runData): void
+    {
+        $cardId = $runData['character_card_id'] ?? null;
+        if ($cardId === null) {
+            return;
+        }
+
+        $card = \App\Models\CharacterCard::find($cardId);
+        if ($card === null || $card->umamusume_id === $run->umamusume_id) {
+            return;
+        }
+
+        $run->update(['umamusume_id' => $card->umamusume_id]);
     }
 }
