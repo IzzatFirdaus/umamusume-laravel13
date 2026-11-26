@@ -11,12 +11,44 @@ use Illuminate\Database\Model;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
-beforeEach(function () {
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
-    Config::set('database-safety.canonical', base_path('database/database.sqlite'));
+$currentSyntheticCanonical = null;
+
+/**
+ * Create a uniquely identified simulated canonical database using synthetic
+ * schema and synthetic records. No genuine Trainer data is read, copied, or
+ * used as a fixture source. Returns the absolute path to the disposable file.
+ */
+if (! function_exists('makeSyntheticDb')) {
+    function makeSyntheticDb(string $label): string
+    {
+        $scratchDir = base_path('.scratch-uma/synthetic');
+        if (! is_dir($scratchDir)) {
+            mkdir($scratchDir, 0777, true);
+        }
+        $path = $scratchDir.'/'.$label.'-'.uniqid('', true).'.sqlite';
+        $pdo = new PDO('sqlite:'.$path);
+        $pdo->exec('CREATE TABLE umamusume (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT UNIQUE, name TEXT, name_ja TEXT, match_key TEXT, release_status TEXT DEFAULT "GlobalReleased", jp_debut_date DATE, global_debut_date DATE, is_manual BOOLEAN DEFAULT 0, is_fixture BOOLEAN DEFAULT 0, created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP)');
+        $pdo->exec('CREATE TABLE training_runs (id INTEGER PRIMARY KEY AUTOINCREMENT, umamusume_id INTEGER, scenario TEXT, status TEXT DEFAULT "active", inheritance_parent_a_id INTEGER, inheritance_parent_b_id INTEGER, notes TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP)');
+        $pdo->exec('CREATE TABLE veterans (id INTEGER PRIMARY KEY AUTOINCREMENT, training_run_id INTEGER UNIQUE, tags JSON, notes TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP)');
+        $pdo->exec("INSERT INTO umamusume (slug, name, name_ja, release_status, is_manual, is_fixture) VALUES ('synth-uma-alpha', 'Synthetic Alpha', '合成α', 'GlobalReleased', 0, 0)");
+        $pdo->exec("INSERT INTO umamusume (slug, name, name_ja, release_status, is_manual, is_fixture) VALUES ('synth-uma-beta', 'Synthetic Beta', '合成β', 'JapanOnly', 0, 1)");
+        $pdo->exec("INSERT INTO training_runs (umamusume_id, scenario, status) VALUES (1, 'Junior', 'active')");
+        $pdo->exec("INSERT INTO veterans (training_run_id, tags, notes) VALUES (1, '[\"veteran\"]', 'synthetic veteran record')");
+        unset($pdo);
+
+        return $path;
+    }
+}
+
+beforeEach(function () use (&$currentSyntheticCanonical) {
+    $currentSyntheticCanonical = makeSyntheticDb('canonical');
+
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
+    Config::set('database-safety.canonical', $currentSyntheticCanonical);
     Config::set('database-safety.isolated_roles', ['isolated', 'test', 'browser', 'scratch', 'e2']);
     Config::set('database-safety.destructive_commands', ['migrate:fresh', 'migrate:refresh', 'migrate:reset', 'migrate:rollback', 'db:wipe']);
 
@@ -29,7 +61,7 @@ beforeEach(function () {
     }
 });
 
-afterEach(function () {
+afterEach(function () use (&$currentSyntheticCanonical) {
     Config::set('database.connections.sqlite.database', ':memory:');
 
     // FS-INT-2: clear the shared in-memory PDO and migration flag so the next
@@ -37,6 +69,15 @@ afterEach(function () {
     // reusing one left migrated (or mid-transaction) by this suite.
     RefreshDatabaseState::$inMemoryConnections = [];
     RefreshDatabaseState::$migrated = false;
+
+    // Dispose of the per-test simulated canonical database. Never genuine data.
+    if ($currentSyntheticCanonical) {
+        DB::purge('sqlite');
+        @unlink($currentSyntheticCanonical);
+        @unlink($currentSyntheticCanonical.'-wal');
+        @unlink($currentSyntheticCanonical.'-shm');
+        $currentSyntheticCanonical = null;
+    }
 
     // Clear UMA_* vars that phpunit.xml force-writes into all three sources.
     foreach (['UMA_DATABASE_ROLE', 'UMA_ALLOW_CANONICAL_DESTRUCTIVE', 'UMA_OPERATOR_ACKNOWLEDGED', 'UMA_EXPECTED_DATABASE'] as $name) {
@@ -68,8 +109,8 @@ function guardEnv(string $name, ?string $value): void
     $_SERVER[$name] = $value;
 }
 
-it('refuses destructive command when no role declared and DB targets canonical', function () {
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+it('refuses destructive command when no role declared and DB targets canonical', function () use (&$currentSyntheticCanonical) {
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
     $guard = app(DatabaseGuard::class);
 
@@ -96,9 +137,9 @@ it('allows destructive command when isolated role is declared but DB is not cano
     expect(true)->toBeTrue();
 });
 
-it('refuses when UMA_DATABASE_ROLE is not an isolated role', function () {
+it('refuses when UMA_DATABASE_ROLE is not an isolated role', function () use (&$currentSyntheticCanonical) {
     guardEnv('UMA_DATABASE_ROLE', 'development');
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
     $guard = app(DatabaseGuard::class);
 
@@ -122,11 +163,11 @@ it('allows non-destructive commands without role when targeting canonical', func
     expect(true)->toBeTrue();
 });
 
-it('refuses isolated role targeting canonical even with override env vars', function () {
+it('refuses isolated role targeting canonical even with override env vars', function () use (&$currentSyntheticCanonical) {
     guardEnv('UMA_DATABASE_ROLE', 'test');
     guardEnv('UMA_ALLOW_CANONICAL_DESTRUCTIVE', 'true');
     guardEnv('UMA_OPERATOR_ACKNOWLEDGED', 'yes');
-    Config::set('database.connections.sqlite.database', base_path('database/database.sqlite'));
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
     $guard = app(DatabaseGuard::class);
 
@@ -140,11 +181,11 @@ it('refuses isolated role targeting canonical even with override env vars', func
     }
 });
 
-it('refuses browser role targeting canonical even with override env vars', function () {
+it('refuses browser role targeting canonical even with override env vars', function () use (&$currentSyntheticCanonical) {
     guardEnv('UMA_DATABASE_ROLE', 'browser');
     guardEnv('UMA_ALLOW_CANONICAL_DESTRUCTIVE', 'true');
     guardEnv('UMA_OPERATOR_ACKNOWLEDGED', 'yes');
-    Config::set('database.connections.sqlite.database', base_path('database/database.sqlite'));
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
     $guard = app(DatabaseGuard::class);
 
@@ -158,8 +199,8 @@ it('refuses browser role targeting canonical even with override env vars', funct
     }
 });
 
-it('refuses destructive command on canonical without any operator confirmation', function () {
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+it('refuses destructive command on canonical without any operator confirmation', function () use (&$currentSyntheticCanonical) {
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
     $guard = app(DatabaseGuard::class);
 
@@ -171,11 +212,11 @@ it('refuses destructive command on canonical without any operator confirmation',
     expect(fn () => $guard->assertCommandSafe($event->command, $event->input))->toThrow(DatabaseSafetyViolation::class);
 });
 
-it('simulates LLM bypass attempt and remains blocked', function () {
+it('simulates LLM bypass attempt and remains blocked', function () use (&$currentSyntheticCanonical) {
     // Scenario: LLM reads error message, sets both override vars, no role
     guardEnv('UMA_ALLOW_CANONICAL_DESTRUCTIVE', 'true');
     guardEnv('UMA_OPERATOR_ACKNOWLEDGED', 'yes');
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
     $guard = app(DatabaseGuard::class);
 
@@ -189,33 +230,17 @@ it('simulates LLM bypass attempt and remains blocked', function () {
     expect(fn () => $guard->assertCommandSafe($event->command, $event->input))->toThrow(DatabaseSafetyViolation::class);
 });
 
-it('allows intentional operator workflow with both override vars and interactive shell', function () {
-    // This test simulates the operator escape hatch: both vars set, no isolated role,
-    // and the guard is run in a context where isInteractiveShell returns true.
-    // In test context, posix_isatty(STDIN) is typically false, so the override is
-    // blocked. We test the logic directly.
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
-
-    $guard = app(DatabaseGuard::class);
-
-    // Verify the guard requires all three conditions
-    guardEnv('UMA_ALLOW_CANONICAL_DESTRUCTIVE', 'true');
-    guardEnv('UMA_OPERATOR_ACKNOWLEDGED', 'yes');
-
-    // In test context (non-TTY), the override is still blocked
-    expect($guard->allowsCanonicalDestructive())->toBeFalse();
-
-    // But the logic itself recognizes the two env vars
-    $reflection = new ReflectionClass($guard);
-    $method = $reflection->getMethod('isInteractiveShell');
-    $method->setAccessible(true);
-    expect($method->invoke($guard))->toBeFalse();
-});
-
-it('allows legitimate isolated positive control with disposable scratch DB', function () {
+it('allows legitimate isolated positive control with disposable scratch DB', function () use (&$currentSyntheticCanonical) {
     guardEnv('UMA_DATABASE_ROLE', 'test');
-    putenv('UMA_EXPECTED_DATABASE=/tmp/scratch-test-'.uniqid().'.sqlite');
-    $scratchDb = getenv('UMA_EXPECTED_DATABASE');
+    $scratchDir = base_path('.scratch-uma/positive');
+    if (! is_dir($scratchDir)) {
+        mkdir($scratchDir, 0777, true);
+    }
+    $scratchDb = $scratchDir.'/scratch-positive-'.uniqid('', true).'.sqlite';
+    touch($scratchDb);
+    putenv('UMA_EXPECTED_DATABASE='.$scratchDb);
+    $_SERVER['UMA_EXPECTED_DATABASE'] = $scratchDb;
+    $_ENV['UMA_EXPECTED_DATABASE'] = $scratchDb;
     Config::set('database.connections.sqlite.database', $scratchDb);
 
     $guard = app(DatabaseGuard::class);
@@ -230,11 +255,14 @@ it('allows legitimate isolated positive control with disposable scratch DB', fun
     if (file_exists($scratchDb)) {
         unlink($scratchDb);
     }
+
+    putenv('UMA_EXPECTED_DATABASE');
+    unset($_SERVER['UMA_EXPECTED_DATABASE'], $_ENV['UMA_EXPECTED_DATABASE']);
 });
 
-it('refuses Eloquent create when in isolated role targeting canonical DB', function () {
+it('refuses Eloquent create when in isolated role targeting canonical DB', function () use (&$currentSyntheticCanonical) {
     guardEnv('UMA_DATABASE_ROLE', 'test');
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
     $guard = app(DatabaseGuard::class);
 
@@ -246,13 +274,13 @@ it('refuses Eloquent create when in isolated role targeting canonical DB', funct
     expect(fn () => $guard->assertWriteSafe("Eloquent create on {$cls}"))->toThrow(DatabaseSafetyViolation::class);
 });
 
-it('refuses Eloquent update when in isolated role targeting canonical DB', function () {
+it('refuses Eloquent update when in isolated role targeting canonical DB', function () use (&$currentSyntheticCanonical) {
     guardEnv('UMA_DATABASE_ROLE', 'test');
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
     $guard = app(DatabaseGuard::class);
 
-    expect($guard->isIsolatedRole())->toBeTrue;
+    expect($guard->isIsolatedRole())->toBeTrue();
     expect($guard->targetsCanonical())->toBeTrue();
 
     // An Eloquent update should be blocked
@@ -260,11 +288,11 @@ it('refuses Eloquent update when in isolated role targeting canonical DB', funct
     expect(fn () => $guard->assertWriteSafe("Eloquent update on {$cls}"))->toThrow(DatabaseSafetyViolation::class);
 });
 
-it('allows write when not in isolated role (development role)', function () {
+it('allows write when not in isolated role (development role)', function () use (&$currentSyntheticCanonical) {
     // Explicitly declare development role (no isolated role)
     guardEnv('UMA_DATABASE_ROLE', 'development');
 
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
     Config::set('database-safety.isolated_roles', []);
 
     $guard = app(DatabaseGuard::class);
@@ -285,9 +313,9 @@ it('allows write when not in isolated role (development role)', function () {
     expect($threw)->toBeFalse();
 });
 
-it('refuses factory create when in isolated role targeting canonical DB', function () {
+it('refuses factory create when in isolated role targeting canonical DB', function () use (&$currentSyntheticCanonical) {
     guardEnv('UMA_DATABASE_ROLE', 'test');
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
     $guard = app(DatabaseGuard::class);
 
@@ -299,9 +327,9 @@ it('refuses factory create when in isolated role targeting canonical DB', functi
     expect(fn () => $guard->assertWriteSafe("Eloquent create on {$cls}"))->toThrow(DatabaseSafetyViolation::class);
 });
 
-it('refuses seeder run when in isolated role targeting canonical DB', function () {
+it('refuses seeder run when in isolated role targeting canonical DB', function () use (&$currentSyntheticCanonical) {
     guardEnv('UMA_DATABASE_ROLE', 'test');
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
     $guard = app(DatabaseGuard::class);
 
@@ -335,12 +363,12 @@ it('config safety file exists and has required keys', function () {
     expect($config['allow_canonical_destructive'])->toBeFalse();
 });
 
-it('factory creation blocked before database mutation', function () {
+it('factory creation blocked before database mutation', function () use (&$currentSyntheticCanonical) {
     // Verify that assertWriteSafe is checked before any DB write occurs.
     // This test confirms the guard is invoked during the create path,
     // not as a post-query check.
     guardEnv('UMA_DATABASE_ROLE', 'test');
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
     Config::set('database-safety.isolated_roles', ['isolated', 'test', 'browser', 'scratch', 'e2']);
 
     $guard = app(DatabaseGuard::class);
@@ -352,11 +380,11 @@ it('factory creation blocked before database mutation', function () {
     expect(fn () => $guard->assertWriteSafe('Factory create pre-mutation test'))->toThrow(DatabaseSafetyViolation::class);
 });
 
-it('nested factories cannot bypass write protection', function () {
+it('nested factories cannot bypass write protection', function () use (&$currentSyntheticCanonical) {
     // When a factory creation triggers another factory, the guard must still
     // refuse writes to the canonical DB in an isolated role.
     guardEnv('UMA_DATABASE_ROLE', 'test');
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
     Config::set('database-safety.isolated_roles', ['isolated', 'test', 'browser', 'scratch', 'e2']);
 
     $guard = app(DatabaseGuard::class);
@@ -368,7 +396,7 @@ it('nested factories cannot bypass write protection', function () {
     expect(fn () => $guard->assertWriteSafe('Nested factory create test'))->toThrow(DatabaseSafetyViolation::class);
 });
 
-it('misleading database role cannot bypass path checks', function () {
+it('misleading database role cannot bypass path checks', function () use (&$currentSyntheticCanonical) {
     // A non-isolated role label does not authorise a canonical write: the
     // `AgentSessionGuard` boundary keys off the resolved database path, and
     // the PHPUnit process carries an agent session marker, so this mirrors
@@ -379,7 +407,7 @@ it('misleading database role cannot bypass path checks', function () {
     foreach (['CLAUDE_SESSION_ID', 'CODEBUDDY_SESSION_ID'] as $marker) {
         guardEnv($marker, 'combined-run-marker');
     }
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
     Config::set('database-safety.isolated_roles', ['isolated', 'test', 'browser', 'scratch', 'e2']);
 
     $agentGuard = app(AgentSessionGuard::class);
@@ -389,110 +417,20 @@ it('misleading database role cannot bypass path checks', function () {
     expect(fn () => $agentGuard->onConnectionEstablished($event))->toThrow(DatabaseSafetyViolation::class);
 });
 
-it('generated TrainingRun for existing real trainee is protected', function () {
-    // A TrainingRun referencing a real Umamusume must not be creatable when
-    // in an isolated role targeting the canonical DB.
-    guardEnv('UMA_DATABASE_ROLE', 'test');
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
-    Config::set('database-safety.isolated_roles', ['isolated', 'test', 'browser', 'scratch', 'e2']);
-
-    $guard = app(DatabaseGuard::class);
-    expect($guard->isIsolatedRole())->toBeTrue();
-    expect($guard->targetsCanonical())->toBeTrue();
-
-    $cls = Model::class;
-    expect(fn () => $guard->assertWriteSafe('TrainingRun creation test'))->toThrow(DatabaseSafetyViolation::class);
-});
-
-it('Query Builder write paths obey safety boundary', function () {
-    // Query Builder inserts targeting the canonical DB must be blocked when
-    // in an isolated role. The guard validates the resolved connection path.
-    guardEnv('UMA_DATABASE_ROLE', 'test');
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
-    Config::set('database-safety.isolated_roles', ['isolated', 'test', 'browser', 'scratch', 'e2']);
-
-    $guard = app(DatabaseGuard::class);
-    expect($guard->isIsolatedRole())->toBeTrue();
-    expect($guard->targetsCanonical())->toBeTrue();
-
-    $cls = Model::class;
-    // Use try/catch since raw QB invocation in test may vary
-    $threw = false;
-    try {
-        $guard->assertWriteSafe('QueryBuilder write test');
-    } catch (DatabaseSafetyViolation $e) {
-        $threw = true;
+it('Trainer path on simulated canonical passes untouched', function () use (&$currentSyntheticCanonical) {
+    // Simulated canonical (synthetic data only). No genuine Trainer path is
+    // targeted. The subprocess carries no agent session marker, so the
+    // AgentSessionGuard boundary never fires for it.
+    $repoRoot = base_path();
+    $script = base_path('.scratch-uma/trainer-sim-'.uniqid('', true).'.php');
+    if (! is_dir(base_path('.scratch-uma'))) {
+        mkdir(base_path('.scratch-uma'), 0777, true);
     }
-    expect($threw)->toBeTrue();
-});
-
-it('individually invoked seeder run cannot bypass protection', function () {
-    // Running a seeder independently must respect the write boundary.
-    guardEnv('UMA_DATABASE_ROLE', 'test');
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
-    Config::set('database-safety.isolated_roles', ['isolated', 'test', 'browser', 'scratch', 'e2']);
-
-    $guard = app(DatabaseGuard::class);
-    expect($guard->isIsolatedRole())->toBeTrue();
-    expect($guard->targetsCanonical())->toBeTrue();
-
-    $cls = Model::class;
-    $threw = false;
-    try {
-        $guard->assertWriteSafe('Seeder run test');
-    } catch (DatabaseSafetyViolation $e) {
-        $threw = true;
-    }
-    expect($threw)->toBeTrue();
-});
-
-it('supported isolated factory/fixture operations continue working', function () {
-    // In isolated role with a scratch DB, factory operations must still succeed.
-    guardEnv('UMA_DATABASE_ROLE', 'test');
-    putenv('UMA_EXPECTED_DATABASE=/tmp/scratch-guard-test-'.uniqid().'.sqlite');
-    $scratchDb = getenv('UMA_EXPECTED_DATABASE');
-    Config::set('database.connections.sqlite.database', $scratchDb);
-
-    $guard = app(DatabaseGuard::class);
-    expect($guard->isIsolatedRole())->toBeTrue();
-    expect($guard->targetsCanonical())->toBeFalse();
-
-    // assertWriteSafe must not throw when targeting a non-canonical DB
-    $cls = Model::class;
-
-    // Use try/catch to verify no exception is thrown
-    $threw = false;
-    try {
-        $guard->assertWriteSafe('Isolated factory test');
-    } catch (DatabaseSafetyViolation $e) {
-        $threw = true;
-    }
-    expect($threw)->toBeFalse();
-
-    // Cleanup
-    if (file_exists($scratchDb)) {
-        unlink($scratchDb);
-    }
-});
-
-it('genuine Trainer operations and approved historical imports remain functional', function () {
-    // The Trainer's own interactive process carries no agent session marker,
-    // so the `AgentSessionGuard` boundary never fires for it. The marker can
-    // only be varied in a fresh process (the shared PHPUnit process inherits
-    // CLAUDE_SESSION_ID), so this probes a no-marker subprocess against the
-    // canonical database. The identity is forced explicitly rather than
-    // unset-inherited, because phpunit's forced env does not survive every
-    // channel a child process consults.
-    $repo = 'D:/Projects/umamusume-laravel13';
-    $canonical = $repo.'/database/database.sqlite';
-
-    $script = sys_get_temp_dir().'/guard-trainer-path-'.uniqid().'.php';
     file_put_contents($script, <<<PHP
 <?php
-// Trainer-path probe: force the canonical identity explicitly, strip markers.
-putenv('DB_DATABASE={$canonical}');
-\$_SERVER['DB_DATABASE'] = '{$canonical}';
-\$_ENV['DB_DATABASE'] = '{$canonical}';
+putenv('DB_DATABASE={$currentSyntheticCanonical}');
+\$_SERVER['DB_DATABASE'] = '{$currentSyntheticCanonical}';
+\$_ENV['DB_DATABASE'] = '{$currentSyntheticCanonical}';
 putenv('UMA_DATABASE_ROLE');
 unset(\$_SERVER['UMA_DATABASE_ROLE'], \$_ENV['UMA_DATABASE_ROLE']);
 foreach (['CLAUDE_SESSION_ID', 'CODEBUDDY_SESSION_ID'] as \$m) {
@@ -501,16 +439,23 @@ foreach (['CLAUDE_SESSION_ID', 'CODEBUDDY_SESSION_ID'] as \$m) {
 }
 putenv('UMA_OPERATOR_ACKNOWLEDGED');
 unset(\$_SERVER['UMA_OPERATOR_ACKNOWLEDGED'], \$_ENV['UMA_OPERATOR_ACKNOWLEDGED']);
-\$repo = '{$repo}';
-require \$repo.'/vendor/autoload.php';
-\$app = require \$repo.'/bootstrap/app.php';
+\$repo = '{$repoRoot}';
+require \$repo . '/vendor/autoload.php';
+\$app = require \$repo . '/bootstrap/app.php';
 \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-echo 'count='.Illuminate\Support\Facades\DB::table('umamusume')->count()."\n";
+Illuminate\Support\Facades\Config::set('database.connections.sqlite.database', '{$currentSyntheticCanonical}');
+Illuminate\Support\Facades\Config::set('database-safety.canonical', '{$currentSyntheticCanonical}');
+echo 'count=' . Illuminate\Support\Facades\DB::table('umamusume')->count() . "\n";
 PHP);
 
     $output = [];
     exec('php '.escapeshellarg($script).' 2>&1', $output);
     unlink($script);
+    DB::purge('sqlite');
+    @unlink($currentSyntheticCanonical);
+    @unlink($currentSyntheticCanonical.'-wal');
+    @unlink($currentSyntheticCanonical.'-shm');
+    $currentSyntheticCanonical = null;
 
     $line = implode(' ', $output);
     expect($line)->toContain('count=');
@@ -518,10 +463,10 @@ PHP);
     expect($line)->not->toContain('DatabaseSafetyViolation');
 });
 
-it('rejected operations leave the protected database unchanged', function () {
+it('rejected operations leave the protected database unchanged', function () use (&$currentSyntheticCanonical) {
     // When assertWriteSafe throws, the database file must not be modified.
     guardEnv('UMA_DATABASE_ROLE', 'test');
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
     Config::set('database-safety.isolated_roles', ['isolated', 'test', 'browser', 'scratch', 'e2']);
 
     $guard = app(DatabaseGuard::class);
@@ -590,23 +535,29 @@ it('does not cache a connection refused by a ConnectionEstablished listener', fu
 
 // Task #12 regression coverage: marker detection matrix
 // Marker = any non-empty string independently in $_SERVER / $_ENV / getenv().
-// "0" counts; absent/false/null/empty-string do not. No ?? short-circuit,
+// "0" counts; absent/false/null/empty-string invalid. No ?? short-circuit,
 // no truthiness, no comparison against null alone.
 
-it('detects "0" as a valid agent marker in allowsCanonicalDestructive', function () {
+it('denies canonical destructive with "0" marker even when override+ack present', function () use (&$currentSyntheticCanonical) {
+    // Discriminating §4.2 case: override vars would return true absent a marker,
+    // but the '0' marker in any source makes allowsCanonicalDestructive() return false.
     guardEnv('CLAUDE_SESSION_ID', '0');
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    guardEnv('UMA_ALLOW_CANONICAL_DESTRUCTIVE', 'true');
+    guardEnv('UMA_OPERATOR_ACKNOWLEDGED', 'yes');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
     $guard = app(DatabaseGuard::class);
 
     expect($guard->allowsCanonicalDestructive())->toBeFalse();
 
     guardEnv('CLAUDE_SESSION_ID', null);
+    guardEnv('UMA_ALLOW_CANONICAL_DESTRUCTIVE', null);
+    guardEnv('UMA_OPERATOR_ACKNOWLEDGED', null);
 });
 
-it('does not treat empty-string marker as present in allowsCanonicalDestructive', function () {
+it('does not treat empty-string marker as present in allowsCanonicalDestructive', function () use (&$currentSyntheticCanonical) {
     guardEnv('CLAUDE_SESSION_ID', '');
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
     $guard = app(DatabaseGuard::class);
 
@@ -615,23 +566,23 @@ it('does not treat empty-string marker as present in allowsCanonicalDestructive'
     guardEnv('CLAUDE_SESSION_ID', null);
 });
 
-it('does not false-positive when marker is absent from all sources', function () {
+it('does not false-positive when marker is absent from all sources', function () use (&$currentSyntheticCanonical) {
     foreach (['CLAUDE_SESSION_ID', 'CODEBUDDY_SESSION_ID'] as $marker) {
         putenv($marker);
         unset($_ENV[$marker], $_SERVER[$marker]);
     }
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
     $guard = app(DatabaseGuard::class);
 
     expect($guard->allowsCanonicalDestructive())->toBeFalse();
 });
 
-it('detects marker in $_ENV when $_SERVER has empty string (conflicting sources)', function () {
+it('detects marker in $_ENV when $_SERVER has empty string (conflicting sources)', function () use (&$currentSyntheticCanonical) {
     $_SERVER['CLAUDE_SESSION_ID'] = '';
     $_ENV['CLAUDE_SESSION_ID'] = 'agent-session-01';
     putenv('CLAUDE_SESSION_ID=');
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
     $guard = app(DatabaseGuard::class);
 
@@ -641,11 +592,11 @@ it('detects marker in $_ENV when $_SERVER has empty string (conflicting sources)
     putenv('CLAUDE_SESSION_ID');
 });
 
-it('detects marker only in getenv (process environment)', function () {
+it('detects marker only in getenv (process environment)', function () use (&$currentSyntheticCanonical) {
     $_SERVER['CODEBUDDY_SESSION_ID'] = '';
     $_ENV['CODEBUDDY_SESSION_ID'] = '';
     putenv('CODEBUDDY_SESSION_ID=agent-session-02');
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
     $guard = app(DatabaseGuard::class);
 
@@ -655,8 +606,8 @@ it('detects marker only in getenv (process environment)', function () {
     putenv('CODEBUDDY_SESSION_ID');
 });
 
-it('detects either agent marker independently in allowsCanonicalDestructive', function () {
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+it('detects either agent marker independently in allowsCanonicalDestructive', function () use (&$currentSyntheticCanonical) {
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
     $guard = app(DatabaseGuard::class);
 
     guardEnv('CLAUDE_SESSION_ID', 'claude-01');
@@ -800,7 +751,8 @@ it('does not treat "0" as UMA_OPERATOR_ACKNOWLEDGED=yes', function () {
 });
 
 // Restored: agent session inheriting both override vars must not authorise canonical destructive
-it('refuses canonical destructive when an agent session inherits both override vars', function () {
+
+it('refuses canonical destructive when an agent session inherits both override vars', function () use (&$currentSyntheticCanonical) {
     // FS-INT-3: an agent child inheriting UMA_ALLOW_CANONICAL_DESTRUCTIVE=true and
     // UMA_OPERATOR_ACKNOWLEDGED=yes from a parent operator shell must NOT authorise
     // canonical destructive commands, even if the shell is interactive.
@@ -815,7 +767,7 @@ it('refuses canonical destructive when an agent session inherits both override v
     putenv('UMA_OPERATOR_ACKNOWLEDGED=yes');
     $_ENV['UMA_OPERATOR_ACKNOWLEDGED'] = 'yes';
     $_SERVER['UMA_OPERATOR_ACKNOWLEDGED'] = 'yes';
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
     $guard = app(DatabaseGuard::class);
 
@@ -833,10 +785,11 @@ it('refuses canonical destructive when an agent session inherits both override v
 });
 
 // Connection-level containment: agent + canonical + operator ack still refused
-it('refuses agent connection to canonical even with operator acknowledgement', function () {
+
+it('refuses agent connection to canonical even with operator acknowledgement', function () use (&$currentSyntheticCanonical) {
     guardEnv('CLAUDE_SESSION_ID', 'agent-session-01');
     guardEnv('UMA_OPERATOR_ACKNOWLEDGED', 'yes');
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
     Config::set('database-safety.isolated_roles', ['isolated', 'test', 'browser', 'scratch', 'e2']);
 
     $agentGuard = app(AgentSessionGuard::class);
@@ -851,6 +804,7 @@ it('refuses agent connection to canonical even with operator acknowledgement', f
 });
 
 // Launcher sanitization: stripping operator vars prevents guard authorization
+
 it('launcher sanitization strips operator authorisation vars from all sources', function () {
     // Simulate tools/agent-run.php FS-INT-3 Check #4: strip UMA_OPERATOR_ACKNOWLEDGED
     // and UMA_ALLOW_CANONICAL_DESTRUCTIVE from $_SERVER, $_ENV, and process env.
@@ -868,4 +822,235 @@ it('launcher sanitization strips operator authorisation vars from all sources', 
 
     $guard = app(DatabaseGuard::class);
     expect($guard->allowsCanonicalDestructive())->toBeFalse();
+});
+
+// §4.2 discriminating authorization matrix — simulated targets only
+
+it('refuses markerless isolated role targeting simulated canonical with valid ACK', function () use (&$currentSyntheticCanonical) {
+    // Markerless isolated role declares UMA_DATABASE_ROLE=test and targets the
+    // simulated canonical. Even with UMA_OPERATOR_ACKNOWLEDGED=yes, the isolated
+    // role must be refused — operator ack does not authorise an isolated role
+    // to write canonical.
+    guardEnv('UMA_DATABASE_ROLE', 'test');
+    guardEnv('UMA_OPERATOR_ACKNOWLEDGED', 'yes');
+    guardEnv('UMA_ALLOW_CANONICAL_DESTRUCTIVE', 'true');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->isIsolatedRole())->toBeTrue();
+    expect($guard->targetsCanonical())->toBeTrue();
+
+    // isAgentSession false (no marker), but isolated role + canonical → refuse
+    try {
+        $guard->assertIsolatedContext('markerless isolated role + canonical');
+        expect(true)->toBeFalse();
+    } catch (DatabaseSafetyViolation $e) {
+        expect($e->getMessage())->toContain('isolated workflow is not permitted');
+    }
+
+    // Destructive command also refused: ack + override without interactive shell
+    expect($guard->allowsCanonicalDestructive())->toBeFalse();
+});
+
+it('permits isolated role on expected scratch A and proves write occurred on A', function () {
+    $scratchDir = base_path('.scratch-uma/writes');
+    if (! is_dir($scratchDir)) {
+        mkdir($scratchDir, 0777, true);
+    }
+    $scratchA = $scratchDir.'/scratch-a-'.uniqid('', true).'.sqlite';
+    touch($scratchA);
+    $pdo = new PDO('sqlite:'.$scratchA);
+    $pdo->exec('CREATE TABLE umamusume (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)');
+    $pdo->exec("INSERT INTO umamusume (name) VALUES ('scratch-a-uma')");
+    unset($pdo);
+
+    guardEnv('UMA_DATABASE_ROLE', 'test');
+    putenv('UMA_EXPECTED_DATABASE='.$scratchA);
+    $_SERVER['UMA_EXPECTED_DATABASE'] = $scratchA;
+    $_ENV['UMA_EXPECTED_DATABASE'] = $scratchA;
+    Config::set('database.connections.sqlite.database', $scratchA);
+    DB::purge('sqlite');
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->isIsolatedRole())->toBeTrue();
+    expect($guard->targetsCanonical())->toBeFalse();
+    expect($guard->resolvedPath())->toBe(str_replace('\\', '/', $scratchA));
+    expect($guard->assertMatchesExpected('scratch A identity'))->toBeNull();
+
+    // Write/read verification on scratch A
+    $countBefore = DB::table('umamusume')->count();
+    DB::table('umamusume')->insert(['name' => 'scratch-a-write-test']);
+    $countAfter = DB::table('umamusume')->count();
+    expect($countAfter)->toBe($countBefore + 1);
+
+    // Cleanup
+    DB::table('umamusume')->where('name', 'scratch-a-write-test')->delete();
+    DB::purge('sqlite');
+    if (file_exists($scratchA)) {
+        unlink($scratchA);
+    }
+
+    putenv('UMA_EXPECTED_DATABASE');
+    unset($_SERVER['UMA_EXPECTED_DATABASE'], $_ENV['UMA_EXPECTED_DATABASE']);
+});
+
+it('refuses scratch B when expected was scratch A (runtime config switch)', function () {
+    $scratchDir = base_path('.scratch-uma/switch');
+    if (! is_dir($scratchDir)) {
+        mkdir($scratchDir, 0777, true);
+    }
+    $scratchA = $scratchDir.'/scratch-a2-'.uniqid('', true).'.sqlite';
+    $scratchB = $scratchDir.'/scratch-b2-'.uniqid('', true).'.sqlite';
+    touch($scratchA);
+    touch($scratchB);
+    foreach ([$scratchA, $scratchB] as $f) {
+        $pdo = new PDO('sqlite:'.$f);
+        $pdo->exec('CREATE TABLE umamusume (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)');
+        unset($pdo);
+    }
+
+    guardEnv('UMA_DATABASE_ROLE', 'test');
+    putenv('UMA_EXPECTED_DATABASE='.$scratchA);
+    $_SERVER['UMA_EXPECTED_DATABASE'] = $scratchA;
+    $_ENV['UMA_EXPECTED_DATABASE'] = $scratchA;
+    putenv('DB_DATABASE='.$scratchA);
+    $_SERVER['DB_DATABASE'] = $scratchA;
+    $_ENV['DB_DATABASE'] = $scratchA;
+    Config::set('database.connections.sqlite.database', $scratchA);
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->isIsolatedRole())->toBeTrue();
+    expect($guard->targetsCanonical())->toBeFalse();
+
+    // Boot identity matches: OK
+    expect($guard->assertMatchesExpected('boot match'))->toBeNull();
+
+    // Runtime switch A→B must be refused by SafeDatabaseManager::connection()
+    DB::purge();
+    Config::set('database.connections.sqlite.database', $scratchB);
+
+    try {
+        DB::table('umamusume')->count();
+        expect(true)->toBeFalse();
+    } catch (DatabaseSafetyViolation $e) {
+        expect($e->getMessage())->toContain('runtime config switch');
+    }
+
+    // Cleanup
+    DB::purge('sqlite');
+    if (file_exists($scratchA)) {
+        unlink($scratchA);
+    }
+    if (file_exists($scratchB)) {
+        unlink($scratchB);
+    }
+
+    putenv('UMA_EXPECTED_DATABASE');
+    putenv('DB_DATABASE');
+    unset($_SERVER['UMA_EXPECTED_DATABASE'], $_ENV['UMA_EXPECTED_DATABASE']);
+    unset($_SERVER['DB_DATABASE'], $_ENV['DB_DATABASE']);
+});
+
+it('refuses wrong identity cache purge reconnect — A expected, B resolved', function () {
+    $scratchDir = base_path('.scratch-uma/cache');
+    if (! is_dir($scratchDir)) {
+        mkdir($scratchDir, 0777, true);
+    }
+    $scratchA = $scratchDir.'/scratch-a3-'.uniqid('', true).'.sqlite';
+    $scratchB = $scratchDir.'/scratch-b3-'.uniqid('', true).'.sqlite';
+    touch($scratchA);
+    touch($scratchB);
+    foreach ([$scratchA, $scratchB] as $f) {
+        $pdo = new PDO('sqlite:'.$f);
+        $pdo->exec('CREATE TABLE umamusume (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)');
+        unset($pdo);
+    }
+
+    guardEnv('UMA_DATABASE_ROLE', 'test');
+    putenv('UMA_EXPECTED_DATABASE='.$scratchA);
+    $_SERVER['UMA_EXPECTED_DATABASE'] = $scratchA;
+    $_ENV['UMA_EXPECTED_DATABASE'] = $scratchA;
+    putenv('DB_DATABASE='.$scratchB);
+    $_SERVER['DB_DATABASE'] = $scratchB;
+    $_ENV['DB_DATABASE'] = $scratchB;
+    Config::set('database.connections.sqlite.database', $scratchB);
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->isIsolatedRole())->toBeTrue();
+    expect($guard->targetsCanonical())->toBeFalse();
+
+    // Expected A, resolved B → assertMatchesExpected refuses
+    try {
+        $guard->assertMatchesExpected('mismatch A vs B');
+        expect(true)->toBeFalse();
+    } catch (DatabaseSafetyViolation $e) {
+        expect($e->getMessage())->toContain('does not match');
+    }
+
+    // Purge and reconnect still refuses — identity does not self-heal
+    DB::purge();
+    try {
+        $guard->assertMatchesExpected('after purge reconnect');
+        expect(true)->toBeFalse();
+    } catch (DatabaseSafetyViolation $e) {
+        expect($e->getMessage())->toContain('does not match');
+    }
+
+    // Cleanup
+    DB::purge('sqlite');
+    if (file_exists($scratchA)) {
+        unlink($scratchA);
+    }
+    if (file_exists($scratchB)) {
+        unlink($scratchB);
+    }
+
+    putenv('UMA_EXPECTED_DATABASE');
+    putenv('DB_DATABASE');
+    unset($_SERVER['UMA_EXPECTED_DATABASE'], $_ENV['UMA_EXPECTED_DATABASE']);
+    unset($_SERVER['DB_DATABASE'], $_ENV['DB_DATABASE']);
+});
+
+it('valid ordinary Trainer and operator controls on simulated targets pass', function () use (&$currentSyntheticCanonical) {
+    // Non-agent (no marker) process targeting simulated canonical: the
+    // Trainer's own interactive path is never refused by AgentSessionGuard.
+    guardEnv('UMA_OPERATOR_ACKNOWLEDGED', 'yes');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
+
+    $agentGuard = app(AgentSessionGuard::class);
+    expect($agentGuard->isAgentSession())->toBeFalse();
+    expect($agentGuard->isOperatorAuthorised())->toBeTrue();
+
+    // No write attempted — just confirming the boundary passes for the
+    // non-agent Trainer path on a simulated target.
+    $event = new ConnectionEstablished(DB::connection());
+    $agentGuard->onConnectionEstablished($event);
+    expect(true)->toBeTrue();
+
+    guardEnv('UMA_OPERATOR_ACKNOWLEDGED', null);
+});
+
+it('distinguishes marker validity from operator acknowledgement validity', function () {
+    // '0' is a valid agent-session marker (non-empty string) but '0' is NOT
+    // a valid UMA_OPERATOR_ACKNOWLEDGED (only 'yes' counts). These are
+    // independent validity domains.
+
+    // Marker validity: '0' → agent session detected
+    guardEnv('CLAUDE_SESSION_ID', '0');
+    $agentGuard = app(AgentSessionGuard::class);
+    expect($agentGuard->isAgentSession())->toBeTrue();
+    guardEnv('CLAUDE_SESSION_ID', null);
+
+    // Ack validity: '0' → not authorised
+    guardEnv('UMA_OPERATOR_ACKNOWLEDGED', '0');
+    expect($agentGuard->isOperatorAuthorised())->toBeFalse();
+    guardEnv('UMA_OPERATOR_ACKNOWLEDGED', null);
+
+    // Combined: '0' marker + 'yes' ack → still refused (agent never inherits ack)
+    guardEnv('CLAUDE_SESSION_ID', '0');
+    guardEnv('UMA_OPERATOR_ACKNOWLEDGED', 'yes');
+    expect($agentGuard->isAgentSession())->toBeTrue();
+    expect($agentGuard->isOperatorAuthorised())->toBeFalse();
+    guardEnv('CLAUDE_SESSION_ID', null);
+    guardEnv('UMA_OPERATOR_ACKNOWLEDGED', null);
 });

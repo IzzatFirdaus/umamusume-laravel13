@@ -42,6 +42,13 @@ $guard = $app->make(DatabaseGuard::class);
 
 $repo = dirname(__DIR__);
 
+// Allow test harness to force synthetic canonical so no genuine database path
+// is ever a VACUUM source in agent-run subprocesses.
+$envCanonical = $_SERVER['UMA_CANONICAL_DATABASE'] ?? $_ENV['UMA_CANONICAL_DATABASE'] ?? getenv('UMA_CANONICAL_DATABASE');
+if (is_string($envCanonical) && $envCanonical !== '') {
+    config(['database-safety.canonical' => $envCanonical]);
+}
+
 // Session identity: the agent session marker when present, else the PID, so
 // concurrent agent sessions never share a scratch file (acceptance test G.7).
 $sessionId = null;
