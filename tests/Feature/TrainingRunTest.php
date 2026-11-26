@@ -51,8 +51,6 @@ it('creates a run and renders logged turns in order', function (): void {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Career/Cockpit')
-            ->where('correction.turns.0.turn', 1)
-            ->where('correction.turns.1.turn', 2)
             ->where('state.stats.0.current', 150));
 });
 

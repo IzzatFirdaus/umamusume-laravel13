@@ -333,10 +333,6 @@ class CockpitController extends Controller
             // where it went, so the boards it held stay one press away instead of disappearing.
             'scenario_detail_url' => route('runs.scenario-detail', $run),
             'scenario' => $this->scenario->scenarioSection($run, $team, $latest, $advice, $this->scenarioSectionContext($run, $latest, $advice)),
-            // F2, plan §9.6 ruling 2: arbitrary-turn correction. The selected turn defaults to the
-            // latest, but `?edit_turn=<id>` names any logged turn; the form posts to the existing
-            // `runs.turns.update` / `runs.turns.destroy`, unchanged.
-            'correction' => $this->correctionSection($run, $this->resolvedCorrectionTurn($run, $latest)),
         ]);
     }
 
@@ -1422,67 +1418,6 @@ class CockpitController extends Controller
                     .'this tool computes it, so no single floor applies.',
             ],
         ];
-    }
-
-    /**
-     * The manual correction (`design-2.0` §38), opened on the latest logged turn by default and on
-     * any logged turn named by `?edit_turn=<id>`. Null when there is no turn to correct.
-     *
-     * F2, plan §9.6 ruling 2: the write is the route and Form Request that already own a turn write
-     * (`runs.turns.update` / `runs.turns.destroy`); this section only adds the turn list and the
-     * per-turn action URLs. No new route, and no new cascade.
-     *
-     * @return array{action: string, destroy_action: string, turn: int, selected_turn_id: int, turns: list<array{id: int, turn: int}>, values: array<string, int|string|null>}|null
-     */
-    private function correctionSection(TrainingRun $run, ?TurnEntry $selected): ?array
-    {
-        if ($selected === null) {
-            return null;
-        }
-
-        return [
-            'action' => route('runs.turns.update', [$run, $selected]),
-            'destroy_action' => route('runs.turns.destroy', [$run, $selected]),
-            'turn' => $selected->turn,
-            'selected_turn_id' => $selected->id,
-            'turns' => array_values($run->turnEntries
-                ->sortBy('turn')
-                ->map(static fn (TurnEntry $turn): array => ['id' => $turn->id, 'turn' => $turn->turn])
-                ->values()
-                ->all()),
-            'values' => [
-                'speed' => $selected->speed,
-                'stamina' => $selected->stamina,
-                'power' => $selected->power,
-                'guts' => $selected->guts,
-                'wit' => $selected->wit,
-                'sp' => $selected->sp,
-                'energy' => $selected->energy,
-                // R2-16: the state and the band ride with the number so the correction form can prefill
-                // them and a Trainer can clear a band the state no longer names. `energy_state` is cast to
-                // `EnergyState` on the model, so the wire carries the backed word.
-                'energy_state' => $selected->energy_state?->value,
-                'energy_band' => $selected->energy_band,
-                'fans' => $selected->fans,
-                'mood' => $selected->mood?->value,
-            ],
-        ];
-    }
-
-    /**
-     * The turn the correction opens on: `?edit_turn=<id>` when it names one of this run's turns, the
-     * latest turn otherwise. An id from another run, or a non-numeric value, falls back to the
-     * latest rather than erroring — the selector is a convenience, not a trust boundary.
-     */
-    private function resolvedCorrectionTurn(TrainingRun $run, ?TurnEntry $latest): ?TurnEntry
-    {
-        $requested = request()->query('edit_turn');
-
-        if (! is_numeric($requested)) {
-            return $latest;
-        }
-
-        return $run->turnEntries->firstWhere('id', (int) $requested) ?? $latest;
     }
 
     /**

@@ -119,9 +119,7 @@ it('renders the cockpit for a run with no logged turn, and names what is missing
             ->where('state.meta.0.value', null)
             ->where('state.meta.1.key', 'mood')
             ->where('state.meta.2.key', 'fans')
-            ->where('state.meta.3.key', 'skill_points')
-            // No turn to correct, so the correction form has nothing to open on.
-            ->where('correction', null));
+            ->where('state.meta.3.key', 'skill_points'));
 });
 
 it('carries the decision contract with Energy present and no score or numeric confidence', function (): void {
@@ -435,46 +433,6 @@ it('shows each stat as current over target, with the cap beside it', function ()
             ->where('state.stats.0.target', null));
 });
 
-it('opens the manual correction on the latest turn and posts to the existing route', function (): void {
-    $run = cockpitRun(['scenario' => 'ura_finale', 'status' => RunStatus::Active], turns: 3, energy: 55, mood: MoodTier::Great);
-
-    // `reorder`, not `orderByDesc`: the relation already carries an ascending `turn` order, and
-    // appending a second one yields `turn asc, turn desc`, which returns the *first* turn
-    // (`TrainingRun::stripValues()` records the same trap).
-    $latest = $run->turnEntries()->reorder('turn', 'desc')->first();
-
-    $this->get(route('runs.cockpit', $run))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('correction.action', route('runs.turns.update', [$run, $latest]))
-            ->where('correction.turn', 3)
-            ->where('correction.values.speed', 600)
-            ->where('correction.values.energy', 55)
-            ->where('correction.values.mood', 'GREAT'));
-});
-
-it('rehydrates the correction form on the turn named by edit_turn', function (): void {
-    $run = cockpitRun(['scenario' => 'ura_finale', 'status' => RunStatus::Active], turns: 3, energy: 55, mood: MoodTier::Great);
-
-    // An earlier turn carrying its own reading, so a form that stayed on the latest turn would
-    // fail these assertions rather than pass them by coincidence.
-    $first = $run->turnEntries()->reorder('turn', 'asc')->first();
-    $first->update(['speed' => 410, 'stamina' => 320, 'energy' => 71, 'mood' => MoodTier::Good]);
-
-    // F2, plan §9.6 ruling 2: `?edit_turn=<id>` names any logged turn, and the form opens on that
-    // turn's stored row rather than the latest one (the `selected_turn_id` the selector binds to).
-    $this->get(route('runs.cockpit', $run).'?edit_turn='.$first->id)
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('correction.action', route('runs.turns.update', [$run, $first]))
-            ->where('correction.selected_turn_id', $first->id)
-            ->where('correction.turn', 1)
-            ->where('correction.values.speed', 410)
-            ->where('correction.values.stamina', 320)
-            ->where('correction.values.energy', 71)
-            ->where('correction.values.mood', 'GOOD'));
-});
-
 it('refuses a correction that drops a required stat', function (): void {
     $run = cockpitRun(['scenario' => 'ura_finale', 'status' => RunStatus::Active], turns: 2, energy: 60);
     $turn = $run->turnEntries()->reorder('turn', 'desc')->first();
@@ -747,20 +705,6 @@ it('refuses a period on a scenario that composes no grade objectives', function 
     ])->assertSessionHasErrors('current_objective_index');
 
     expect($run->refresh()->current_objective_index)->toBeNull();
-});
-
-it('lists every logged turn so the correction can name any of them', function (): void {
-    $run = cockpitRun(['scenario' => 'ura_finale', 'status' => RunStatus::Active], turns: 3, energy: 60);
-
-    // The correction's turn selector reads this list: every logged turn carries its own id and turn,
-    // so `?edit_turn=<id>` can open any row rather than only the latest.
-    $this->get(route('runs.cockpit', $run))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->has('correction.turns', 3)
-            ->where('correction.turns.0.turn', 1)
-            ->where('correction.turns.1.turn', 2)
-            ->where('correction.turns.2.turn', 3));
 });
 
 it('saves a corrected turn through the correction form', function (): void {

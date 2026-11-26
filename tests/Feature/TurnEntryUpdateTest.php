@@ -106,18 +106,19 @@ it('stores the band the guided form posts when the turn is first recorded', func
         ->and($fresh->energy_band)->toBe('low');
 });
 
-it('sends the band for prefill and changes it through the Cockpit correction', function (): void {
+it('sends the band for prefill and changes it through the Turn Edit door', function (): void {
     $run = energyCorrectionRun(EnergyState::Band, 'low');
     $turn = $run->turnEntries()->firstOrFail();
 
-    // The form prefills from `correction.values`, so the stored band has to reach the page before a
-    // Trainer can change it; without this key the control would open on the default every time.
-    $this->get(route('runs.cockpit', $run))
+    // The Turn Edit form prefills from the turn's stored values, so the band has to reach the page
+    // before a Trainer can change it; without this key the control would open on the default every time.
+    $this->get(route('runs.turns.edit', [$run, $turn]))
+        ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('correction.values.energy_state', 'band')
-            ->where('correction.values.energy_band', 'low'));
+            ->where('turn.energy_state', 'band')
+            ->where('turn.energy_band', 'low'));
 
-    $this->from(route('runs.cockpit', $run))
+    $this->from(route('runs.turns.edit', [$run, $turn]))
         ->put(route('runs.turns.update', [$run, $turn]), correctionPayload([
             'energy_state' => 'band',
             'energy_band' => 'mid',

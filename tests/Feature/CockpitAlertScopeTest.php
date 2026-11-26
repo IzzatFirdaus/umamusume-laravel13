@@ -76,7 +76,7 @@ function scopedSlot(string $title, int $year, ?int $turn, bool $mandatory): Race
     ]);
 }
 
-it('reads the header turn from the turn log, so it agrees with the correction form it sits beside', function (): void {
+it('reads the header turn from the turn log, so it agrees with the turn the edit door opens on', function (): void {
     // The reproduction: one logged entry at turn 75, which is 1 row and turn 75 at once.
     $run = TrainingRun::factory()->create([
         'scenario' => 'ura_finale',
@@ -87,22 +87,16 @@ it('reads the header turn from the turn log, so it agrees with the correction fo
 
     /** @var array{turn: int} $header */
     $header = $this->get(route('runs.cockpit', $run->fresh()))->assertOk()->inertiaProps('header');
-    /** @var array{turn: int} $correction */
-    $correction = $this->get(route('runs.cockpit', $run->fresh()))->assertOk()->inertiaProps('correction');
 
-    expect($header['turn'])->toBe(75)
-        ->and($correction['turn'])->toBe(75);
+    expect($header['turn'])->toBe(75);
 
     // A run that logged every turn from 1 to 12 stands on turn 12, not on 12 rows of anything else.
     $contiguous = scopedRun(RunStatus::Active, 12);
 
     /** @var array{turn: int} $contiguousHeader */
     $contiguousHeader = $this->get(route('runs.cockpit', $contiguous))->assertOk()->inertiaProps('header');
-    /** @var array{turn: int} $contiguousCorrection */
-    $contiguousCorrection = $this->get(route('runs.cockpit', $contiguous))->assertOk()->inertiaProps('correction');
 
-    expect($contiguousHeader['turn'])->toBe(12)
-        ->and($contiguousCorrection['turn'])->toBe(12);
+    expect($contiguousHeader['turn'])->toBe(12);
 });
 
 it('raises no due alert for a trainee objective whose race the run already entered', function (): void {
