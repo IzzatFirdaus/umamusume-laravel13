@@ -110,7 +110,7 @@ test('the keyboard table names only controls the build wires (N6.15)', async ({ 
     await page.goto('/help');
     await page.locator('#app > *').first().waitFor();
 
-    await expect(page.getByText(/1–5 \(training decisions only\)/)).toBeVisible();
+    await expect(page.getByText(/1 to 5 \(training decisions only\)/)).toBeVisible();
     await expect(page.getByText(/Ignored while typing in a field/)).toBeVisible();
     await expect(page.getByText(/Enter \(training decisions only\)/)).toBeVisible();
     await expect(page.getByText(/Esc \(training decisions only\)/)).toBeVisible();

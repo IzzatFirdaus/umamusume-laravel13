@@ -53,8 +53,8 @@ import RunRaceStrip from '../../components/career/RunRaceStrip.vue';
 import BaseInput from '@/components/Form/BaseInput.vue';
 import BaseSelect from '@/components/Form/BaseSelect.vue';
 import BaseRadio from '@/components/Form/BaseRadio.vue';
-import { LinkButton } from '@/components/Form';
-import { Head, router } from '@inertiajs/vue3';
+import { LinkButton, BaseButton } from '@/components/Form';
+import { Deferred, Head, router } from '@inertiajs/vue3';
 import { TURN_ENTRY_ENERGY_BANDS as energyBands, TURN_ENTRY_ENERGY_STATES as energyStates, TURN_ENTRY_STAT_FIELDS as statFields } from '../../domain/turnEntryFields';
 import { computed } from 'vue';
 import { useVisitState } from '../../composables/useVisitState';
@@ -222,11 +222,31 @@ const props = defineProps<{
     // The scenario panel's shape is declared at `components/scenario/ScenarioPanel.vue` for the same
     // reason: the shell is its one reader, and E2 to E4 register renderers against it.
     scenario: Record<string, unknown>;
-    /** Our Grand Concert's Performance reading; `enabled` is false for every other scenario. */
-    performance: Performance;
+    /**
+     * Whether this scenario has a Performance region at all. Cheap, un-deferred, and the only thing
+     * that decides whether the region renders: a placeholder for a region the scenario never draws
+     * would be a lie (D-240, G-33).
+     */
+    performance_input: boolean;
+    /**
+     * Our Grand Concert's Performance reading. Deferred (UI/UX Phase 5 §5.3), so it is absent from
+     * the first payload and lands on `<Deferred>`'s partial reload; `enabled` is false for every
+     * other scenario.
+     */
+    performance?: Performance;
 }>();
 
 const { visiting, visitFailed } = useVisitState();
+
+/**
+ * KI-174: `<Deferred>`'s rescue slot needs a way to refetch the prop that failed. `router.reload`
+ * re-requests the current page and, because a deferred prop is only included in a partial reload
+ * that names its group, this refetches `cockpit-secondary` — exactly what the rescue slot needs.
+ * Inertia's defaults (`preserveState`, `preserveScroll`) are already what a retry wants.
+ */
+const reloadPerformance = (): void => {
+    router.reload({ only: ['performance'] });
+};
 
 const empty = computed(() => props.header.turn === 0);
 
@@ -664,15 +684,27 @@ const raceCount = computed((): number | null => {
     return Array.isArray(run) ? run.length : null;
 });
 
-/** The five Performance types with this run's latest recorded reading for each, or null. */
-const performanceRows = computed((): { type: string; latest: { turn: number; delta: number } | null }[] =>
-    props.performance.types.map((type: string) => {
-        const readings = props.performance.observations.filter((observation) => observation.type === type);
+/**
+ * The five Performance types with this run's latest recorded reading for each, or null.
+ *
+ * `performance` is deferred, so it is absent until `<Deferred>`'s reload lands. An empty list is the
+ * honest answer before then: the region that reads this row set is itself gated on
+ * `performance?.enabled`, so nothing renders the emptiness as "no readings".
+ */
+const performanceRows = computed((): { type: string; latest: { turn: number; delta: number } | null }[] => {
+    const performance = props.performance;
+
+    if (performance === undefined) {
+        return [];
+    }
+
+    return performance.types.map((type: string) => {
+        const readings = performance.observations.filter((observation) => observation.type === type);
         const latest = readings.length === 0 ? undefined : readings[readings.length - 1];
 
         return { type, latest: latest === undefined ? null : { turn: latest.turn, delta: latest.delta } };
-    }),
-);
+    });
+});
 
 /**
  * The concert loop, in the order the sourced guide states it (`docs/scenarios/07-grand-concert.md`
@@ -960,34 +992,66 @@ const jumpToShop = (): void => {
                 <p class="mt-1 text-xs text-ink-muted">{{ props.capComposition.note }}</p>
 
                 <!-- Our Grand Concert's reading: five types, shared out of the turn-entry screen, and
-                     the loop a Trainer plans the run against. Both draw from `performance.enabled`,
-                     which is the matrix's own flag, so no scenario name reaches this page (G-33). -->
-                <template v-if="props.performance.enabled">
-                    <section aria-labelledby="career-performance-heading" class="card">
-                        <h2 id="career-performance-heading" class="text-lg font-semibold text-ink-strong">Performance</h2>
-                        <p class="sub">
-                            Five types, earned from training. No starting value, per-turn amount or Lesson
-                            cost is published, so no total is shown.
-                        </p>
-                        <ul class="tiles grid-cols-2 @3xl:grid-cols-3">
-                            <li v-for="row in performanceRows" :key="row.type" class="tile">
-                                <p class="k">{{ row.type }}</p>
-                                <p v-if="row.latest !== null" class="v font-mono tabular-nums">
-                                    {{ signed(row.latest.delta) }}
-                                    <span class="text-xs font-normal text-ink-muted">at turn {{ row.latest.turn }}</span>
+                     the loop a Trainer plans the run against. Both draw from `performance_input`,
+                     which is the matrix's own flag, so no scenario name reaches this page (G-33).
+                     The observations ride a deferred prop (UI/UX Phase 5 §5.3): the region's home is
+                     decided by the cheap un-deferred flag, so a placeholder only ever appears where a
+                     real card can land. -->
+                <template v-if="props.performance_input">
+                    <Deferred data="performance">
+                        <template #fallback>
+                            <section aria-labelledby="career-performance-heading" class="card">
+                                <h2 id="career-performance-heading" class="text-lg font-semibold text-ink-strong">Performance</h2>
+                                <p role="status" class="mt-2 text-sm text-ink-muted">Loading performance readings.</p>
+                            </section>
+                        </template>
+
+                        <template #rescue="{ reloading }">
+                            <section aria-labelledby="career-performance-heading" class="card">
+                                <h2 id="career-performance-heading" class="text-lg font-semibold text-ink-strong">Performance</h2>
+                                <p role="alert" class="mt-2 text-sm text-risk">
+                                    The performance readings could not be loaded. The rest of this page is
+                                    unaffected.
                                 </p>
-                                <p v-else class="v na">Not recorded</p>
-                            </li>
-                        </ul>
-                        <p class="note mt-2">
-                            <span class="g" aria-hidden="true">○</span>
-                            <span>
-                                The Performance field lives on the turn-entry screen, not in the cockpit. This
-                                panel is a read, and a type no turn has recorded prints Not recorded rather than a
-                                zero.
-                            </span>
-                        </p>
-                    </section>
+                                <BaseButton
+                                    class="mt-2"
+                                    variant="secondary"
+                                    size="sm"
+                                    :loading="reloading"
+                                    label="Retry"
+                                    @click="reloadPerformance()"
+                                />
+                            </section>
+                        </template>
+
+                        <template v-if="props.performance?.enabled">
+                            <section aria-labelledby="career-performance-heading" class="card">
+                                <h2 id="career-performance-heading" class="text-lg font-semibold text-ink-strong">Performance</h2>
+                                <p class="sub">
+                                    Five types, earned from training. No starting value, per-turn amount or Lesson
+                                    cost is published, so no total is shown.
+                                </p>
+                                <ul class="tiles grid-cols-2 @3xl:grid-cols-3">
+                                    <li v-for="row in performanceRows" :key="row.type" class="tile">
+                                        <p class="k">{{ row.type }}</p>
+                                        <p v-if="row.latest !== null" class="v font-mono tabular-nums">
+                                            {{ signed(row.latest.delta) }}
+                                            <span class="text-xs font-normal text-ink-muted">at turn {{ row.latest.turn }}</span>
+                                        </p>
+                                        <p v-else class="v na">Not recorded</p>
+                                    </li>
+                                </ul>
+                                <p class="note mt-2">
+                                    <span class="g" aria-hidden="true">○</span>
+                                    <span>
+                                        The Performance field lives on the turn-entry screen, not in the cockpit. This
+                                        panel is a read, and a type no turn has recorded prints Not recorded rather than a
+                                        zero.
+                                    </span>
+                                </p>
+                            </section>
+                        </template>
+                    </Deferred>
 
                     <section aria-labelledby="career-concert-loop-heading" class="card">
                         <h2 id="career-concert-loop-heading" class="text-lg font-semibold text-ink-strong">The concert loop</h2>

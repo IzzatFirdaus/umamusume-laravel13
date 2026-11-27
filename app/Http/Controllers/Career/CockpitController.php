@@ -323,7 +323,15 @@ class CockpitController extends Controller
             // them (`docs/scenarios/07-grand-concert.md` §"The loop, in order"). A scenario the matrix
             // gives no Performance field answers `enabled: false` with the same key set, so the page
             // draws the card from one flag and never from a scenario name (D-240, G-33).
-            'performance' => $this->performanceSection($run),
+            //
+            // Deferred (UI/UX Phase 5 §5.3): the concert observations are not what the Trainer's next
+            // decision rides, so the first paint omits them and `<Deferred>`'s partial reload fetches
+            // them. `rescue: true` lets a resolver failure come back as a rescued key rather than a
+            // broken page. The cheap capability flag stays un-deferred — the page needs it to know
+            // whether the region has a home at all, and a placeholder for a region the scenario never
+            // draws would be a lie.
+            'performance_input' => $run->acceptsPerformanceObservations(),
+            'performance' => Inertia::defer(fn (): array => $this->performanceSection($run), 'cockpit-secondary', true),
             'raceStrip' => $this->raceStrip->raceStripSection($run, $this->obligationSlots($run)),
             // The team-setup door (`v3.0.0`): the inline `Edit team state` disclosure retires this
             // release, and this is the door that keeps the write reachable. Null where the scenario
@@ -699,7 +707,7 @@ class CockpitController extends Controller
      * Returns the `RosterPayload` shape consumed by `RosterTableRows.ts`: every recorded field,
      * nullable where unobserved, plus the write URLs the roster editor needs.
      *
-     * @return array{members: list<array{id: int, name: string, grade: string|null, speed: int|null, stamina: int|null, power: int|null, guts: int|null, wit: int|null, speed_cap: int|null, stamina_cap: int|null, power_cap: int|null, guts_cap: int|null, wit_cap: int|null, origin: string|null, support_card_id: int|null, aptitude_turf: string|null, aptitude_dirt: string|null, aptitude_sprint: string|null, aptitude_mile: string|null, aptitude_medium: string|null, aptitude_long: string|null, aptitude_front_runner: string|null, aptitude_pace_chaser: string|null, aptitude_late_surger: string|null, aptitude_end_closer: string|null, distance_assignment: string|null, is_ace: bool, is_trainee: bool, umamusume_id: int|null, position: int, update_url: string, destroy_url: string}>, empty: string|null, unrecorded: bool, store_url: string, max_members: int}
+     * @return array{members: list<array{id: int, name: string, grade: string|null, speed: int|null, stamina: int|null, power: int|null, guts: int|null, wit: int|null, speed_cap: int|null, stamina_cap: int|null, power_cap: int|null, guts_cap: int|null, wit_cap: int|null, origin: string|null, support_card_id: int|null, support_card_url: string|null, aptitude_turf: string|null, aptitude_dirt: string|null, aptitude_sprint: string|null, aptitude_mile: string|null, aptitude_medium: string|null, aptitude_long: string|null, aptitude_front_runner: string|null, aptitude_pace_chaser: string|null, aptitude_late_surger: string|null, aptitude_end_closer: string|null, distance_assignment: string|null, is_ace: bool, is_trainee: bool, umamusume_id: int|null, position: int, update_url: string, destroy_url: string}>, empty: string|null, unrecorded: bool, store_url: string, max_members: int}
      */
     private function rosterSection(TrainingRun $run): array
     {
@@ -724,6 +732,12 @@ class CockpitController extends Controller
             'wit_cap' => $member->wit_cap,
             'origin' => $member->origin,
             'support_card_id' => $member->support_card_id,
+            // The card the identity names, where the catalogue still holds it. Null when the roster
+            // row names a card the catalogue has not imported, so the page prints the identity as
+            // text rather than an anchor that leads nowhere (UX-CO-3).
+            'support_card_url' => $member->supportCard === null
+                ? null
+                : route('support-cards.show', $member->supportCard),
             'aptitude_turf' => $member->aptitude_turf,
             'aptitude_dirt' => $member->aptitude_dirt,
             'aptitude_sprint' => $member->aptitude_sprint,

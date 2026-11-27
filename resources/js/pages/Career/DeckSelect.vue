@@ -233,6 +233,22 @@ function errorLabel(field: string): string {
 }
 
 /**
+ * This slot's own refusal, in the words the slot carries on this screen.
+ *
+ * `N3.20`: `fieldErrors` and `errorLabel` were computed and never rendered, so a card above a slot's
+ * rarity ceiling produced only the whole-deck banner - which names the deck and not the slot the
+ * Trainer has to fix. The slot receives its own sentence instead.
+ *
+ * ponytail: first refusal per slot wins. A slot refused on two fields at once (ownership and level)
+ * shows one at a time; upgrade to a joined list when a request can actually refuse both.
+ */
+function errorFor(position: number): string | undefined {
+    const field = fieldErrors.value.find(([path]) => path.split('.')[1] === String(position));
+
+    return field === undefined ? undefined : `${errorLabel(field[0])}: ${field[1]}`;
+}
+
+/**
  * The one navigation that is not a save: aiming the picker. The draft already holds every pick, so a
  * filter change has nothing to carry and a GET cannot lose one - which is the whole reason this step can
  * keep its slots out of the URL. It carries the current filter too, because retargeting the picker is not
@@ -533,6 +549,7 @@ function setOwnership(position: number, ownership: 'OWNED' | 'RENTED'): void {
                         :ownership="slot.ownership"
                         :card-level="form.deck[slot.position].card_level"
                         :filling-slot="filling"
+                        :error="errorFor(slot.position)"
                         @replace="replace"
                         @ownership="setOwnership"
                         @clear="clearSlot"
