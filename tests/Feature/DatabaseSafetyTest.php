@@ -1124,6 +1124,48 @@ it('rejects malformed file: URI with no path', function () {
     expect(fn () => $guard->resolvedPath())->toThrow(DatabaseSafetyViolation::class);
 });
 
+it('refuses triple-slash file: URI naming the canonical', function () use (&$currentSyntheticCanonical) {
+    guardEnv('UMA_DATABASE_ROLE', 'test');
+    $triple = 'file:///'.str_replace('\\', '/', $currentSyntheticCanonical);
+    Config::set('database.connections.sqlite.database', $triple);
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->resolvedPath())->toBe(str_replace('\\', '/', realpath($currentSyntheticCanonical)));
+    expect($guard->targetsCanonical())->toBeTrue();
+    expect(fn () => $guard->assertIsolatedContext('triple-slash file URI canonical target'))
+        ->toThrow(DatabaseSafetyViolation::class);
+});
+
+it('refuses quad-slash file: URI naming the canonical', function () use (&$currentSyntheticCanonical) {
+    guardEnv('UMA_DATABASE_ROLE', 'test');
+    $quad = 'file:////'.str_replace('\\', '/', $currentSyntheticCanonical);
+    Config::set('database.connections.sqlite.database', $quad);
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->targetsCanonical())->toBeTrue();
+    expect(fn () => $guard->assertIsolatedContext('quad-slash file URI canonical target'))
+        ->toThrow(DatabaseSafetyViolation::class);
+});
+
+it('allows triple-slash file: URI to authorised scratch file', function () {
+    $scratchDir = base_path('.scratch-uma/fileuri-alias');
+    if (! is_dir($scratchDir)) {
+        mkdir($scratchDir, 0777, true);
+    }
+    $scratchDb = $scratchDir.'/triple-'.uniqid('', true).'.sqlite';
+    touch($scratchDb);
+
+    guardEnv('UMA_DATABASE_ROLE', 'test');
+    Config::set('database.connections.sqlite.database', 'file:///'.str_replace('\\', '/', $scratchDb));
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->targetsCanonical())->toBeFalse();
+    expect($guard->resolvedPath())->toBe(str_replace('\\', '/', realpath($scratchDb)));
+    expect(fn () => $guard->assertIsolatedContext('triple-slash scratch file URI'))->not->toThrow(DatabaseSafetyViolation::class);
+
+    @unlink($scratchDb);
+});
+
 it('resolves URL-encoded path alias in file: URI', function () {
     $scratchDir = base_path('.scratch-uma/fileuri-alias');
     if (! is_dir($scratchDir)) {
