@@ -84,16 +84,21 @@ it('writes the pair when it is posted, but no 2.0 surface rehydrates it after th
     // (`CockpitController::performanceSection()`, `enabled` false for a scenario the matrix gives no
     // Performance field). This run is Our Grand Concert, so `enabled` is true and the section names
     // the five types — which is what the page draws the card from.
+    //
+    // KI-174: that prop is deferred, so it is absent from the first payload by construction. The write
+    // assertion above is what this case is really about; the reading is taken on the deferred group's
+    // partial reload, where the prop actually arrives.
     expect(TurnEvent::query()->where('training_run_id', $run->id)->where('event_type', 'Scenario')->count())->toBe(1);
 
     $this->get(route('runs.cockpit', $run))->assertInertia(fn (Assert $page) => $page
         ->component('Career/Cockpit')
         ->where('run.scenario_label', 'Our Grand Concert')
-        ->where('performance.enabled', true)
+        ->where('performance_input', true)
         // The reading posted above is on the Training Decision screen's own turn, not on the cockpit's
         // section: this prop reports what the run recorded, and the assertion below is that the write
         // reached storage rather than that the cockpit rehydrated the form.
-        ->has('performance.types', 5));
+        ->loadDeferredProps('cockpit-secondary', fn (Assert $deferred) => $deferred
+            ->has('performance.types', 5)));
 });
 
 it('refuses a turn the pair fails on, rather than discarding half the submission', function (): void {
@@ -109,10 +114,13 @@ it('refuses a turn the pair fails on, rather than discarding half the submission
     // measurable: no observation was recorded, and no `Scenario` event was written.
     expect(TurnEvent::query()->where('training_run_id', $run->id)->where('event_type', 'Scenario')->count())->toBe(0);
 
+    // KI-174: deferred, so the empty observation list is read on the group's partial reload.
     $this->get(route('runs.cockpit', $run))->assertInertia(fn (Assert $page) => $page
         ->component('Career/Cockpit')
-        ->where('performance.enabled', true)
-        ->has('performance.observations', 0));
+        ->where('performance_input', true)
+        ->loadDeferredProps('cockpit-secondary', fn (Assert $deferred) => $deferred
+            ->where('performance.enabled', true)
+            ->has('performance.observations', 0)));
 });
 
 it('carries the pair behind the capability flag in its own copy, and no borrowed word', function (): void {
