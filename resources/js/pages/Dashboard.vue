@@ -49,15 +49,12 @@ interface ActiveCareer {
     scenario_label: string;
     position_label: string | null;
     turn: number;
-    /** The career position the tile prints; null when the run has no position to claim. */
-    career_turn: number | null;
     position_turn: number | null;
     /** Where the cockpit says the run stands, which can disagree with `turn`. */
     cockpit_turn: number | null;
     cockpit_label: string | null;
     total_turns: number;
     energy: number | null;
-    energy_reading: { kind: 'band' | 'exact' | 'none'; value: number | null; band: string | null; text: string | null };
     team_rank: { value: string | null; value_hint: string };
     resource: { label: string; value: number | null; value_hint: string } | null;
     resume_url: string;
@@ -155,17 +152,6 @@ const allCardsHidden = computed<boolean>(() => DASHBOARD_CARD_IDS.every((id) => 
 const group = (n: number): string => n.toLocaleString('en-US');
 
 /*
- * The latest live turn carries its own reading kind. A band-only observation has no numeric value,
- * so the tile prints the band text; only `kind === 'none'` is an absence.
- */
-const energyReading = computed(() => props.activeCareer?.energy_reading ?? { kind: 'none' as const, value: null, band: null, text: null });
-const energyText = computed<string>(() => {
-    if (energyReading.value.kind === 'none') return 'not recorded';
-
-    return energyReading.value.text ?? (energyReading.value.value !== null ? group(energyReading.value.value) : 'not recorded');
-});
-
-/*
  * The wireframe's grids (shell.css:399-406) are the shared `.g-side` / `.g-4` / `.g-3` primitives.
  * Their canvas crossings (844/584 for the wireframe's 1080/820 viewports) and the Compact
  * one-column rule live in `resources/css/layout-grid.css`, so every page reads one owner.
@@ -192,7 +178,7 @@ const tileAbsenceNotes = computed<string[]>(() => {
     if (career.resource !== null && career.resource.value === null && career.resource.value_hint !== '') {
         notes.push(career.resource.value_hint);
     }
-    if (career.resource === null && energyReading.value.kind === 'none') {
+    if (career.resource === null && career.energy === null) {
         notes.push('No logged turn has recorded Energy for this career.');
     }
     if (career.team_rank.value === null && career.team_rank.value_hint !== '') {
@@ -444,10 +430,10 @@ const veteransShown = computed<number>(() => props.recentVeterans.rows.length);
                     <div class="mt-1.5 grid gap-2.5 g-3">
                         <Tile
                             label="Turn"
-                            :value="props.activeCareer.career_turn === null ? (props.activeCareer.turn === 0 ? 'not recorded' : group(props.activeCareer.turn)) : group(props.activeCareer.career_turn)"
-                            :absent="props.activeCareer.career_turn === null && props.activeCareer.turn === 0"
+                            :value="props.activeCareer.turn === 0 ? 'not recorded' : group(props.activeCareer.turn)"
+                            :absent="props.activeCareer.turn === 0"
                             :suffix="'of ' + totalTurns"
-                            :hint="props.activeCareer.turn === 0 ? 'No turn has been logged for this career yet.' : (props.activeCareer.career_turn !== null && props.activeCareer.career_turn !== props.activeCareer.turn ? `Career position: ${props.activeCareer.career_turn}; logged turns: ${props.activeCareer.turn}` : undefined)"
+                            :hint="props.activeCareer.turn === 0 ? 'No turn has been logged for this career yet.' : (props.activeCareer.cockpit_turn !== null && props.activeCareer.cockpit_turn !== props.activeCareer.turn ? `Imported position: ${props.activeCareer.cockpit_turn}` : undefined)"
                             data-tile="turn"
                         />
                         <Tile
@@ -461,9 +447,9 @@ const veteransShown = computed<number>(() => props.recentVeterans.rows.length);
                         <Tile
                             v-else
                             label="Energy"
-                            :value="energyText"
-                            :absent="energyReading.kind === 'none'"
-                            :hint="energyReading.kind === 'none' ? 'No logged turn has recorded Energy for this career.' : undefined"
+                            :value="props.activeCareer.energy !== null ? group(props.activeCareer.energy) : 'not recorded'"
+                            :absent="props.activeCareer.energy === null"
+                            :hint="props.activeCareer.energy === null ? 'No logged turn has recorded Energy for this career.' : undefined"
                             data-tile="energy"
                         />
                         <Tile

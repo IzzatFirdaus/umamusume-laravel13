@@ -526,10 +526,7 @@ class TrainingRun extends Model
      * them. A scenario-only resource with no column yet is simply absent, so the
      * strip shows it as unrecorded rather than inventing a starting value.
      *
-     * `energy_reading` is the same latest turn's typed reading (`TurnEntry::energyReading()`),
-     * so a band-only observation keeps its kind and text instead of collapsing to null.
-     *
-     * @return array<string, mixed>
+     * @return array<string, int|null>
      */
     public function stripValues(): array
     {
@@ -556,12 +553,6 @@ class TrainingRun extends Model
         return [
             'turn' => $live->count(),
             'energy' => $latest?->energy,
-            'energy_reading' => $latest?->energyReading() ?? [
-                'kind' => 'none',
-                'value' => null,
-                'band' => null,
-                'text' => null,
-            ],
             'fans' => $latest?->fans,
         ];
     }

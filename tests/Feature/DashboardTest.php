@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Domain\Career\CareerPosition;
-use App\Enums\EnergyState;
 use App\Enums\RunMode;
 use App\Enums\RunStatus;
 use App\Enums\TurnEventType;
@@ -233,47 +232,6 @@ it('prints the imported position a snapshot stands at, not the count of turns it
             ->where('activeCareer.cockpit_label', 'Senior Year · Turn 19')
             // What this run logged, which is a different quantity.
             ->where('activeCareer.turn', 1));
-});
-
-it('prints the career position on the turn tile and keeps the logged count separate', function (): void {
-    $run = TrainingRun::factory()->create([
-        'scenario' => 'unity_cup',
-        'status' => RunStatus::Active,
-        'mode' => RunMode::Snapshot,
-        'career_position' => CareerPosition::fromTurnIndex(67),
-        'career_position_source' => 'imported',
-    ]);
-
-    TurnEntry::factory()->create(['training_run_id' => $run->id, 'turn' => 67]);
-
-    $this->get('/')
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('activeCareer.career_turn', 67)
-            ->where('activeCareer.turn', 1)
-            ->where('activeCareer.position_turn', 67));
-});
-
-it('keeps a band-only Energy reading visible instead of reporting an absence', function (): void {
-    $run = runWithTurns([
-        'scenario' => 'unity_cup',
-        'status' => RunStatus::Active,
-        'career_position' => CareerPosition::fromTurnIndex(67),
-        'career_position_source' => 'imported',
-    ], turns: 1);
-
-    TurnEntry::query()->where('training_run_id', $run->id)->update([
-        'energy' => null,
-        'energy_state' => EnergyState::Band,
-        'energy_band' => 'low',
-    ]);
-
-    $this->get('/')
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('activeCareer.energy', null)
-            ->where('activeCareer.energy_reading.kind', 'band')
-            ->where('activeCareer.energy_reading.text', 'Low band'));
 });
 
 it('claims no position and no energy for an active career that has logged no turn', function (): void {
