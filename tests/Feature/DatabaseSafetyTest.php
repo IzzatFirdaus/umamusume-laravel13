@@ -1054,3 +1054,205 @@ it('distinguishes marker validity from operator acknowledgement validity', funct
     guardEnv('CLAUDE_SESSION_ID', null);
     guardEnv('UMA_OPERATOR_ACKNOWLEDGED', null);
 });
+
+// file: URI containment — P0 correction (Checkpoint #241)
+
+it('refuses agent session connecting to canonical via file: URI', function () use (&$currentSyntheticCanonical) {
+    guardEnv('CLAUDE_SESSION_ID', 'agent-session-01');
+    Config::set('database.connections.sqlite.database', 'file:'.$currentSyntheticCanonical);
+    Config::set('database-safety.isolated_roles', ['isolated', 'test', 'browser', 'scratch', 'e2']);
+
+    $agentGuard = app(AgentSessionGuard::class);
+    expect($agentGuard->isAgentSession())->toBeTrue();
+
+    $event = new ConnectionEstablished(DB::connection());
+    expect(fn () => $agentGuard->onConnectionEstablished($event))->toThrow(DatabaseSafetyViolation::class);
+
+    guardEnv('CLAUDE_SESSION_ID', null);
+});
+
+it('allows file: URI to authorised scratch file for isolated role', function () {
+    $scratchDir = base_path('.scratch-uma/fileuri-auth');
+    if (! is_dir($scratchDir)) {
+        mkdir($scratchDir, 0777, true);
+    }
+    $scratchDb = $scratchDir.'/scratch-fileuri-'.uniqid('', true).'.sqlite';
+    touch($scratchDb);
+
+    guardEnv('UMA_DATABASE_ROLE', 'test');
+    putenv('UMA_EXPECTED_DATABASE='.$scratchDb);
+    $_SERVER['UMA_EXPECTED_DATABASE'] = $scratchDb;
+    $_ENV['UMA_EXPECTED_DATABASE'] = $scratchDb;
+    Config::set('database.connections.sqlite.database', 'file:'.$scratchDb);
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->isIsolatedRole())->toBeTrue();
+    expect($guard->targetsCanonical())->toBeFalse();
+    expect($guard->resolvedPath())->toBe(str_replace('\\', '/', $scratchDb));
+    expect($guard->assertMatchesExpected('file URI scratch match'))->toBeNull();
+
+    DB::purge('sqlite');
+    if (file_exists($scratchDb)) {
+        unlink($scratchDb);
+    }
+    putenv('UMA_EXPECTED_DATABASE');
+    unset($_SERVER['UMA_EXPECTED_DATABASE'], $_ENV['UMA_EXPECTED_DATABASE']);
+});
+
+it('refuses file: URI targeting simulated canonical for isolated role', function () use (&$currentSyntheticCanonical) {
+    guardEnv('UMA_DATABASE_ROLE', 'test');
+    Config::set('database.connections.sqlite.database', 'file:'.$currentSyntheticCanonical);
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->isIsolatedRole())->toBeTrue();
+    expect($guard->targetsCanonical())->toBeTrue();
+
+    expect(fn () => $guard->assertIsolatedContext('file URI canonical target'))->toThrow(DatabaseSafetyViolation::class);
+});
+
+it('rejects network-authority file: URI (file://host/path)', function () {
+    Config::set('database.connections.sqlite.database', 'file://remote-host/path/db.sqlite');
+
+    $guard = app(DatabaseGuard::class);
+    expect(fn () => $guard->resolvedPath())->toThrow(DatabaseSafetyViolation::class);
+});
+
+it('rejects malformed file: URI with no path', function () {
+    Config::set('database.connections.sqlite.database', 'file:');
+
+    $guard = app(DatabaseGuard::class);
+    expect(fn () => $guard->resolvedPath())->toThrow(DatabaseSafetyViolation::class);
+});
+
+it('resolves URL-encoded path alias in file: URI', function () {
+    $scratchDir = base_path('.scratch-uma/fileuri-alias');
+    if (! is_dir($scratchDir)) {
+        mkdir($scratchDir, 0777, true);
+    }
+    $scratchDb = $scratchDir.'/scratch alias-'.uniqid('', true).'.sqlite';
+    touch($scratchDb);
+
+    $encoded = rawurlencode($scratchDb);
+    Config::set('database.connections.sqlite.database', 'file:'.$encoded);
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->resolvedPath())->toBe(str_replace('\\', '/', $scratchDb));
+
+    DB::purge('sqlite');
+    if (file_exists($scratchDb)) {
+        unlink($scratchDb);
+    }
+});
+
+it('resolves normalised path alias (.. segments) in file: URI', function () {
+    $scratchDir = base_path('.scratch-uma/fileuri-norm');
+    if (! is_dir($scratchDir)) {
+        mkdir($scratchDir, 0777, true);
+    }
+    $inner = $scratchDir.'/inner';
+    if (! is_dir($inner)) {
+        mkdir($inner, 0777, true);
+    }
+    $scratchDb = $inner.'/scratch-norm-'.uniqid('', true).'.sqlite';
+    touch($scratchDb);
+
+    $alias = $scratchDir.'/inner/../inner/'.basename($scratchDb);
+    Config::set('database.connections.sqlite.database', 'file:'.$alias);
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->resolvedPath())->toBe(str_replace('\\', '/', $scratchDb));
+
+    DB::purge('sqlite');
+    if (file_exists($scratchDb)) {
+        unlink($scratchDb);
+    }
+    @rmdir($inner);
+});
+
+it('refuses relative file: URI for isolated role (not absolute)', function () {
+    guardEnv('UMA_DATABASE_ROLE', 'test');
+    Config::set('database.connections.sqlite.database', 'file:relative/path.db');
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->isIsolatedRole())->toBeTrue();
+    expect(fn () => $guard->assertAbsolutePath('relative file URI'))->toThrow(DatabaseSafetyViolation::class);
+});
+
+it('in-memory target remains not file-backed and passes guard', function () {
+    Config::set('database.connections.sqlite.database', ':memory:');
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->isFileBacked())->toBeFalse();
+    expect($guard->targetsCanonical())->toBeFalse();
+    expect($guard->resolvedPath())->toBe(':memory:');
+});
+
+it('file::memory: URI remains not file-backed and passes guard', function () {
+    Config::set('database.connections.sqlite.database', 'file::memory:');
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->isFileBacked())->toBeFalse();
+    expect($guard->targetsCanonical())->toBeFalse();
+    expect($guard->resolvedPath())->toBe('file::memory:');
+});
+
+it('file::memory:?cache=shared shared-memory URI remains not file-backed', function () {
+    Config::set('database.connections.sqlite.database', 'file::memory:?cache=shared');
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->isFileBacked())->toBeFalse();
+    expect($guard->targetsCanonical())->toBeFalse();
+    expect($guard->resolvedPath())->toBe('file::memory:?cache=shared');
+});
+
+it('file::memory:?mode=memory in-memory URI remains not file-backed', function () {
+    Config::set('database.connections.sqlite.database', 'file::memory:?mode=memory');
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->isFileBacked())->toBeFalse();
+    expect($guard->targetsCanonical())->toBeFalse();
+    expect($guard->resolvedPath())->toBe('file::memory:?mode=memory');
+});
+
+it('expected-identity mismatch on file: URI is refused at runtime reconnect', function () {
+    $scratchDir = base_path('.scratch-uma/fileuri-expected');
+    if (! is_dir($scratchDir)) {
+        mkdir($scratchDir, 0777, true);
+    }
+    $scratchA = $scratchDir.'/scratch-a-'.uniqid('', true).'.sqlite';
+    $scratchB = $scratchDir.'/scratch-b-'.uniqid('', true).'.sqlite';
+    touch($scratchA);
+    touch($scratchB);
+
+    guardEnv('UMA_DATABASE_ROLE', 'test');
+    putenv('UMA_EXPECTED_DATABASE='.$scratchA);
+    $_SERVER['UMA_EXPECTED_DATABASE'] = $scratchA;
+    $_ENV['UMA_EXPECTED_DATABASE'] = $scratchA;
+    Config::set('database.connections.sqlite.database', 'file:'.$scratchA);
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->isIsolatedRole())->toBeTrue();
+    expect($guard->targetsCanonical())->toBeFalse();
+    expect($guard->assertMatchesExpected('boot match A'))->toBeNull();
+
+    // Runtime switch A→B via file: URI must be refused
+    DB::purge();
+    Config::set('database.connections.sqlite.database', 'file:'.$scratchB);
+
+    try {
+        DB::table('umamusume')->count();
+        expect(true)->toBeFalse();
+    } catch (DatabaseSafetyViolation $e) {
+        expect($e->getMessage())->toContain('runtime config switch');
+    }
+
+    DB::purge('sqlite');
+    if (file_exists($scratchA)) {
+        unlink($scratchA);
+    }
+    if (file_exists($scratchB)) {
+        unlink($scratchB);
+    }
+    putenv('UMA_EXPECTED_DATABASE');
+    unset($_SERVER['UMA_EXPECTED_DATABASE'], $_ENV['UMA_EXPECTED_DATABASE']);
+});
