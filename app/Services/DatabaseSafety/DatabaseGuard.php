@@ -108,8 +108,8 @@ class DatabaseGuard
     {
         $path = $this->configuredPath($connectionName);
 
-        return !$this->isInMemoryUri($path)
-            && !str_contains($path, 'mode=memory');
+        return ! $this->isInMemoryUri($path)
+            && ! str_contains($path, 'mode=memory');
     }
 
     /**
@@ -504,8 +504,6 @@ class DatabaseGuard
      *
      * Parsed without `parse_url()` so Windows drive letters (`file:D:\path`)
      * are not mistaken for a URI scheme.
-     *
-     * @return string|null
      */
     private function fileUriPath(string $path): ?string
     {
@@ -529,6 +527,18 @@ class DatabaseGuard
         } else {
             // `file:path` — no authority (includes Windows drive letters like `file:D:\path`)
             $filePath = $rest;
+        }
+
+        // `file:///D:/x.db` and `file:////D:/x.db` reach here as `/D:/x.db` and
+        // `//D:/x.db`: the empty authority leaves a leading slash that no
+        // normalisation collapses, so the drive path read as relative and the
+        // canonical was opened undetected. Strip leading slashes only when a
+        // drive letter follows — POSIX absolute paths (`file:///tmp/x.db`) keep
+        // their root slash and stay absolute.
+        $stripped = preg_replace('#^/+([A-Za-z]:[\\\\/])#', '$1', $filePath);
+
+        if ($stripped !== null) {
+            $filePath = $stripped;
         }
 
         // Strip query and fragment: `file:/path.db?mode=ro` → `/path.db`
