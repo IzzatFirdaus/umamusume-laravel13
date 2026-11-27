@@ -93,7 +93,6 @@ it('does not create deck slots on re-run (borrowed deck removed per KI-172)', fu
     expect($run->deckSlots()->count())->toBe(0);
 });
 
-
 it('stores each run snapshot turn and mood from its roster line', function (): void {
     $this->seed(UraFinaleRunsSeeder::class);
 
