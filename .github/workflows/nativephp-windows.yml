@@ -53,8 +53,6 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     needs: gates
-    env:
-      ELECTRON_RUN_AS_NODE: ''
 
     steps:
       - name: Checkout repository
