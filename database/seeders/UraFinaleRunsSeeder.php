@@ -10,6 +10,7 @@ use App\Enums\MoodTier;
 use App\Enums\RaceEntryStatus;
 use App\Enums\RunStatus;
 use App\Enums\SkillAcquisition;
+use App\Models\CharacterCard;
 use App\Models\TrainingRun;
 use App\Services\CareerCalendar;
 use Illuminate\Database\Seeder;
@@ -893,7 +894,7 @@ class UraFinaleRunsSeeder extends Seeder
             return;
         }
 
-        $card = \App\Models\CharacterCard::find($cardId);
+        $card = CharacterCard::find($cardId);
         if ($card === null || $card->umamusume_id === $run->umamusume_id) {
             return;
         }
