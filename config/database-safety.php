@@ -64,7 +64,9 @@ declare(strict_types=1);
 */
 
 return [
-    'canonical' => env('UMA_CANONICAL_DATABASE', database_path('database.sqlite')),
+    'canonical' => database_path('database.sqlite'),
+
+    'synthetic_fixture' => '.scratch-uma/synthetic',
 
     'isolated_roles' => [
         'isolated',
