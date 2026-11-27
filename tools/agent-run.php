@@ -30,6 +30,7 @@
  * live WAL database without holding a write lock.
  */
 
+use App\Exceptions\DatabaseSafetyViolation;
 use App\Services\DatabaseSafety\DatabaseGuard;
 use Illuminate\Contracts\Console\Kernel;
 
@@ -42,12 +43,10 @@ $guard = $app->make(DatabaseGuard::class);
 
 $repo = dirname(__DIR__);
 
-// Allow test harness to force synthetic canonical so no genuine database path
-// is ever a VACUUM source in agent-run subprocesses.
-$envCanonical = $_SERVER['UMA_CANONICAL_DATABASE'] ?? $_ENV['UMA_CANONICAL_DATABASE'] ?? getenv('UMA_CANONICAL_DATABASE');
-if (is_string($envCanonical) && $envCanonical !== '') {
-    config(['database-safety.canonical' => $envCanonical]);
-}
+// UMA_CANONICAL_DATABASE is never honored here: the canonical identity is
+// hardcoded in config/database-safety.php and must not be env-overridable.
+// Any caller-supplied value is stripped below (fail-closed synthetic scope
+// validation) before the guard reads config.
 
 // Session identity: the agent session marker when present, else the PID, so
 // concurrent agent sessions never share a scratch file (acceptance test G.7).
@@ -83,6 +82,25 @@ foreach (['UMA_OPERATOR_ACKNOWLEDGED', 'UMA_ALLOW_CANONICAL_DESTRUCTIVE'] as $va
     unset($_SERVER[$var]);
     unset($_ENV[$var]);
     putenv($var);
+}
+
+// Strip UMA_CANONICAL_DATABASE before the guard reads config: caller-controlled
+// env must not redefine the protected canonical identity. Fail-closed: if a
+// synthetic override is supplied, it must resolve under `.scratch-uma/synthetic/`,
+// otherwise the launcher refuses to run.
+foreach (['UMA_CANONICAL_DATABASE'] as $var) {
+    $val = $_SERVER[$var] ?? $_ENV[$var] ?? getenv($var) ?? null;
+    unset($_SERVER[$var]);
+    unset($_ENV[$var]);
+    putenv($var);
+    if ($val !== null && $val !== '') {
+        if (! $guard->isSyntheticScoped($val)) {
+            throw new DatabaseSafetyViolation(
+                'UMA_CANONICAL_DATABASE override ['.$val.'] is not under synthetic fixture scope '
+                .$guard->syntheticFixturePath().'. Only `.scratch-uma/synthetic/` paths are accepted.'
+            );
+        }
+    }
 }
 
 putenv('UMA_DATABASE_ROLE=test');

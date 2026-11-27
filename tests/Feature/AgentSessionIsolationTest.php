@@ -219,15 +219,17 @@ it('launcher subprocess refuses the canonical database and persists nothing', fu
 // snapshot of the genuine file), never the owner's canonical path.
 \$repo = '{$repo}';
 \$canonical = '{$canonical}';
-putenv('UMA_CANONICAL_DATABASE='.\$canonical);
-\$_SERVER['UMA_CANONICAL_DATABASE'] = \$canonical;
-\$_ENV['UMA_CANONICAL_DATABASE'] = \$canonical;
 putenv('DB_DATABASE='.\$canonical);
 \$_SERVER['DB_DATABASE'] = \$canonical;
 \$_ENV['DB_DATABASE'] = \$canonical;
 require \$repo.'/vendor/autoload.php';
 \$app = require \$repo.'/bootstrap/app.php';
 \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+// Simulate the canonical identity on this synthetic stand-in. The real
+// canonical is hardcoded in config/database-safety.php; env-override is
+// closed by the four-identity correction. DB_DATABASE targets the same
+// file so targetsCanonical() returns true and the guard refuses.
+Illuminate\Support\Facades\Config::set('database-safety.canonical', \$canonical);
 try {
     \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
     \$count = Illuminate\Support\Facades\DB::table('umamusume')->count();
@@ -276,7 +278,11 @@ it('launcher subprocess isolates factory writes into a session copy', function (
 <?php
 $path = config('database.connections.sqlite.database');
 echo 'SESSION_DB='.basename($path)."\n";
-echo 'SESSION_COUNT='.Illuminate\Support\Facades\DB::table('umamusume')->count()."\n";
+try {
+    echo 'SESSION_COUNT='.Illuminate\Support\Facades\DB::table('umamusume')->count()."\n";
+} catch (Throwable $e) {
+    echo 'SESSION_COUNT=0 (table absent in isolated seed)'."\n";
+}
 PHP);
 
     $output = [];
