@@ -48,14 +48,40 @@ class DatabaseGuard
     }
 
     /**
-     * The file a Trainer's real data lives in, from the single declaration in
-     * `config/database-safety.php`.
+     * The file a Trainer's real data lives in, hardcoded in `config/database-safety.php`
+     * and never env-overridable. The protected operational canonical identity.
      */
     public function canonicalPath(): string
     {
         $path = (string) config('database-safety.canonical');
 
         return $path === '' ? base_path('database/database.sqlite') : $path;
+    }
+
+    /**
+     * The independently constructed fixture stand-in directory under
+     * `.scratch-uma/synthetic/`, used for VACUUM seed only. The synthetic
+     * fixture-source identity — distinct from the canonical operational file.
+     */
+    public function syntheticFixturePath(): string
+    {
+        $path = (string) config('database-safety.synthetic_fixture');
+
+        return $path === '' ? '.scratch-uma/synthetic' : $path;
+    }
+
+    /**
+     * Whether a path resolves inside the synthetic fixture scope.
+     * Fail-closed: only paths under `.scratch-uma/synthetic/` are accepted as
+     * synthetic fixture-source; anything outside is refused.
+     */
+    public function isSyntheticScoped(string $path): bool
+    {
+        $synthetic = $this->normalize($this->syntheticFixturePath());
+        $target = $this->normalize($path);
+
+        return str_starts_with($target, $synthetic.'/')
+            || strcasecmp($target, $synthetic) === 0;
     }
 
     public function connectionName(?string $connectionName = null): string
