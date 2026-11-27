@@ -35,7 +35,9 @@ final class AdvisorAnalysis
         private readonly TrainerAdvisor $advisor,
         private readonly AdvisorRetriever $retriever,
         private readonly ClefDecisionProvider $clef,
+        private readonly CloudflareDecisionProvider $cloudflareDecision,
         private readonly AdvisorExplainer $explainer,
+        private readonly CloudflareExplanationProvider $cloudflareExplainer,
     ) {}
 
     /**
@@ -84,6 +86,7 @@ final class AdvisorAnalysis
 
         $decision = null;
         $fallbackUsed = true;
+        $decisionProvider = 'deterministic';
 
         // Clef is only asked to choose when the engine actually ranked more than one action.
         // With zero candidates there is nothing to choose; with exactly one the engine has
@@ -94,11 +97,17 @@ final class AdvisorAnalysis
             && count($candidates->eligible) > 1) {
             $remainingMs = (int) max(0, ($deadline - microtime(true)) * 1000);
             if ($remainingMs > 0) {
-                $decision = $this->clef->decide($snapshot, $candidates, $evidence, $deadline);
+                $provider = config('advisor_ai.decision.provider') === 'cloudflare'
+                    ? $this->cloudflareDecision
+                    : $this->clef;
+                $decision = $provider->decide($snapshot, $candidates, $evidence, $deadline);
             }
 
             if ($decision !== null && $decision->revision === $snapshot->revision) {
                 $fallbackUsed = $decision->abstained();
+                $decisionProvider = config('advisor_ai.decision.provider') === 'cloudflare'
+                    ? 'cloudflare'
+                    : 'clef';
             } else {
                 $decision = null;
             }
@@ -134,7 +143,10 @@ final class AdvisorAnalysis
                 'degraded' => true,
             ];
         } else {
-            $explanation = $this->explainer->explain(
+            $explainer = config('advisor_ai.explanation.provider') === 'cloudflare'
+                ? $this->cloudflareExplainer
+                : $this->explainer;
+            $explanation = $explainer->explain(
                 $snapshot,
                 $candidates,
                 $chosenId,
@@ -161,7 +173,7 @@ final class AdvisorAnalysis
                 'label' => $this->labelFor($deterministicId, $candidates),
             ],
             'decision' => [
-                'provider' => $decision === null ? 'deterministic' : 'clef',
+                'provider' => $decisionProvider,
                 'model' => $decision === null ? null : $decision->model,
                 'status' => $decision === null ? 'fallback' : ($decision->abstained() ? 'abstained' : 'validated'),
                 'fallback_used' => $decision === null || $fallbackUsed,
