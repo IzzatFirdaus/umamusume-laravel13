@@ -38,6 +38,12 @@ export interface RosterMemberRow {
      */
     support_card_id: number | null;
     /**
+     * The card the identity names, as a route the page can link to, or null where the catalogue
+     * holds no row for it (a card the Trainer has not imported). The row prints the identity as
+     * text when this is null rather than an anchor that leads nowhere (`UX-CO-3`).
+     */
+    support_card_url: string | null;
+    /**
      * The ten observed aptitude letters (UC3.4). Null = unobserved, not absent. The letter
      * vocabulary is the client's own, the same one `grade` uses. Catalogue values (source-published)
      * are a distinct fact from observed in-run values — §1.2's erratum D8 is the standing example

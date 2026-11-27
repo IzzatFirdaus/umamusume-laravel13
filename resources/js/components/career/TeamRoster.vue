@@ -30,6 +30,7 @@
  */
 import { computed, nextTick, ref, watch } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
+import AbsenceValue from '../AbsenceValue.vue';
 import { BaseButton, BaseCheckbox, BaseInput, BaseSelect } from '../Form';
 import type { RosterMemberRow, RosterPayload } from './RosterTableRows';
 
@@ -149,7 +150,7 @@ const clearFilters = (): void => {
     originFilter.value = '';
 };
 
-const stat = (value: number | null): string => (value === null ? '—' : String(value));
+const stat = (value: number | null): string => (value === null ? '-' : String(value));
 
 /*
  * The ceiling, printed only beside a reading that exists.
@@ -478,7 +479,7 @@ ceiling. The run stores the client's own reading (`observed_member_count`), and 
                 </template>
                 <template v-else>
                     ·
-                    <span class="text-ink-muted">N/A</span>
+                    <span class="text-ink-muted" title="The client's own member count has not been recorded for this run. It is a figure you read off the team panel; the roster below lists only the members entered here.">N/A</span>
                 </template>
                 <span v-if="props.roster.members.length < MAX_MEMBERS" class="text-ink-muted">
                     · {{ MAX_MEMBERS - props.roster.members.length }} not yet recorded
@@ -695,22 +696,37 @@ ceiling. The run stores the client's own reading (`observed_member_count`), and 
                             </th>
                             <td>
                                 <span v-if="member.grade !== null" class="pill pill-neutral">{{ member.grade }}</span>
-                                <span v-else class="text-ink-muted">—<span class="sr-only">Not recorded</span></span>
+                                <span v-else class="text-ink-muted"><span aria-hidden="true">-</span><span class="sr-only">Not recorded</span></span>
                             </td>
                             <td class="n font-mono tabular-nums">
-                                {{ stat(member.speed) }}<span v-if="cap(member.speed, member.speed_cap) !== null" class="text-xs font-normal text-ink-muted">{{ cap(member.speed, member.speed_cap) }}</span>
+                                <template v-if="member.speed !== null">
+                                    {{ member.speed }}<span v-if="cap(member.speed, member.speed_cap) !== null" class="text-xs font-normal text-ink-muted">{{ cap(member.speed, member.speed_cap) }}</span>
+                                </template>
+                                <AbsenceValue v-else compact reason="Not recorded" />
                             </td>
                             <td class="n font-mono tabular-nums">
-                                {{ stat(member.stamina) }}<span v-if="cap(member.stamina, member.stamina_cap) !== null" class="text-xs font-normal text-ink-muted">{{ cap(member.stamina, member.stamina_cap) }}</span>
+                                <template v-if="member.stamina !== null">
+                                    {{ member.stamina }}<span v-if="cap(member.stamina, member.stamina_cap) !== null" class="text-xs font-normal text-ink-muted">{{ cap(member.stamina, member.stamina_cap) }}</span>
+                                </template>
+                                <AbsenceValue v-else compact reason="Not recorded" />
                             </td>
                             <td class="n font-mono tabular-nums">
-                                {{ stat(member.power) }}<span v-if="cap(member.power, member.power_cap) !== null" class="text-xs font-normal text-ink-muted">{{ cap(member.power, member.power_cap) }}</span>
+                                <template v-if="member.power !== null">
+                                    {{ member.power }}<span v-if="cap(member.power, member.power_cap) !== null" class="text-xs font-normal text-ink-muted">{{ cap(member.power, member.power_cap) }}</span>
+                                </template>
+                                <AbsenceValue v-else compact reason="Not recorded" />
                             </td>
                             <td class="n font-mono tabular-nums">
-                                {{ stat(member.guts) }}<span v-if="cap(member.guts, member.guts_cap) !== null" class="text-xs font-normal text-ink-muted">{{ cap(member.guts, member.guts_cap) }}</span>
+                                <template v-if="member.guts !== null">
+                                    {{ member.guts }}<span v-if="cap(member.guts, member.guts_cap) !== null" class="text-xs font-normal text-ink-muted">{{ cap(member.guts, member.guts_cap) }}</span>
+                                </template>
+                                <AbsenceValue v-else compact reason="Not recorded" />
                             </td>
                             <td class="n font-mono tabular-nums">
-                                {{ stat(member.wit) }}<span v-if="cap(member.wit, member.wit_cap) !== null" class="text-xs font-normal text-ink-muted">{{ cap(member.wit, member.wit_cap) }}</span>
+                                <template v-if="member.wit !== null">
+                                    {{ member.wit }}<span v-if="cap(member.wit, member.wit_cap) !== null" class="text-xs font-normal text-ink-muted">{{ cap(member.wit, member.wit_cap) }}</span>
+                                </template>
+                                <AbsenceValue v-else compact reason="Not recorded" />
                             </td>
                             <td>
                                 <span v-if="member.distance_assignment !== null" class="pill pill-outline">
@@ -733,9 +749,19 @@ ceiling. The run stores the client's own reading (`observed_member_count`), and 
                             <!-- UC3.2: exact support-card identity -->
                             <td>
                                 <span v-if="member.support_card_id !== null">
-                                    <a href="#" class="text-ink underline">
+                                    <!-- UX-CO-3: this used to be an anchor with an empty fragment,
+                                         which scrolled the page rather than opening the card. The
+                                         catalogue's own detail route is supplied by the payload, and a
+                                         card the catalogue does not hold prints as text instead of a
+                                         door that leads nowhere. -->
+                                    <a
+                                        v-if="member.support_card_url !== null"
+                                        :href="member.support_card_url"
+                                        class="text-ink underline"
+                                    >
                                         Support Card {{ member.support_card_id }}
                                     </a>
+                                    <span v-else class="text-ink-muted">Support Card {{ member.support_card_id }}</span>
                                 </span>
                                 <span v-else class="text-ink-muted">No support card</span>
                             </td>
@@ -743,7 +769,7 @@ ceiling. The run stores the client's own reading (`observed_member_count`), and 
                             <td>
                                 <span v-if="member.is_ace" class="pill pill-accent">ACE</span>
                                 <span v-if="member.is_trainee" class="pill pill-outline">Trainee</span>
-                                <span v-if="!member.is_ace && !member.is_trainee" class="text-ink-muted">—<span class="sr-only">No flags</span></span>
+                                <span v-if="!member.is_ace && !member.is_trainee" class="text-ink-muted"><span aria-hidden="true">-</span><span class="sr-only">No flags</span></span>
                             </td>
                             <td class="whitespace-nowrap">
                                 <BaseButton variant="secondary" size="sm" @click="openEditor(member)">
