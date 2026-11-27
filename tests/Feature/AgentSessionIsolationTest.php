@@ -269,6 +269,25 @@ it('launcher subprocess isolates factory writes into a session copy', function (
     $repo = base_path();
     $canonical = makeSyntheticDb('launcher-canonical');
 
+    // The launcher seeds the session copy from config('database-safety.canonical'), which is the
+    // worktree's own database/database.sqlite. A fresh worktree has none, so the session would
+    // start empty and the write below would fail for the wrong reason. Stand a schema-bearing
+    // canonical in its place for the duration of this test and remove it afterwards; the fixture
+    // is disposable and never the owner's file.
+    $worktreeCanonical = $repo.'/database/database.sqlite';
+    $hadCanonical = file_exists($worktreeCanonical);
+    $backup = $hadCanonical ? (string) file_get_contents($worktreeCanonical) : null;
+    if (! $hadCanonical) {
+        $pdo = new PDO('sqlite:'.$worktreeCanonical);
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $pdo->exec('CREATE TABLE umamusume (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT UNIQUE, name TEXT)');
+        $stmt = $pdo->prepare('INSERT INTO umamusume (slug, name) VALUES (?, ?)');
+        for ($i = 0; $i < 3; $i++) {
+            $stmt->execute(['canonical-'.$i, 'canonical-'.$i]);
+        }
+        $pdo = null;
+    }
+
     putenv('UMA_CANONICAL_DATABASE='.$canonical);
     $_SERVER['UMA_CANONICAL_DATABASE'] = $canonical;
     $_ENV['UMA_CANONICAL_DATABASE'] = $canonical;
@@ -294,6 +313,12 @@ PHP);
     expect($line)->not->toContain('SESSION_DB='.basename($canonical));
     // The isolated write must actually land: a session that cannot write is not isolation.
     expect($line)->toContain('SESSION_COUNT=3');
+
+    if (! $hadCanonical) {
+        @unlink($worktreeCanonical);
+    } elseif ($backup !== null) {
+        file_put_contents($worktreeCanonical, $backup);
+    }
 
     DB::purge('sqlite');
     @unlink($canonical);
