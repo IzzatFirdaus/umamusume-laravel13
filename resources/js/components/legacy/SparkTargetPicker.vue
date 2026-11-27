@@ -193,6 +193,13 @@ function onInput(event: Event): void {
 }
 
 function onKeydown(event: KeyboardEvent): void {
+    // IME composition must not be interrupted: a mid-composition Enter commits a candidate the
+    // reader is still typing. `isComposing` is the native check, keyCode 229 catches Safari's
+    // compositionend/keydown inversion (same guard as `TrainingDetail.vue`).
+    if (event.isComposing || event.keyCode === 229) {
+        return;
+    }
+
     // Escape closes even on an empty match set: an empty list is still an open list.
     if (event.key === 'Escape') {
         event.preventDefault();

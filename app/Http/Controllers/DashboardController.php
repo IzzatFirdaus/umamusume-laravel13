@@ -163,7 +163,8 @@ class DashboardController extends Controller
      *
      * `stripValues()` reads the latest logged turn for Energy and Fans and counts the turns, which is
      * the same reading the run page's resource strip takes; Energy is null, not zero, when no turn has
-     * recorded it (`ADR-0003`).
+     * recorded it (`ADR-0003`). The tile's position comes from `careerPosition()`, not the row count,
+     * and the latest reading carries its own kind so a band-only observation is not reported as absent.
      *
      * @return array<string, mixed>|null
      */
@@ -202,6 +203,9 @@ class DashboardController extends Controller
             'trainee_ja' => $run->umamusume->name_ja,
             'scenario_label' => $this->scenarioLabel($run),
             'position_label' => $positionLabel,
+            // The position the run stands at, as the tile's value. `turn` below stays the logged-row
+            // count so the note can keep both facts separate.
+            'career_turn' => $position?->turnIndex,
             /*
              * Where the Cockpit says the run stands (`TrainingRun::decisionTurn()`: the imported
              * position for a snapshot run, else the turn after the last one logged) and the label for
@@ -230,6 +234,9 @@ class DashboardController extends Controller
             // reads the number instead of typing it, so the rail and the model cannot disagree.
             'total_turns' => TrainingRun::TURNS_PER_YEAR * RaceCatalogSlot::YEAR_SENIOR,
             'energy' => $strip['energy'],
+            // The latest live turn's own reading. A band-only observation has no numeric `energy`, so
+            // the tile must read this kind/text instead of calling the observation absent.
+            'energy_reading' => $strip['energy_reading'],
             'resource' => $this->primaryResource($run, $strip),
             'team_rank' => $this->teamRank($run),
             // The 64px frame the wireframe draws beside the name (index.html:75, `.slot slot-16`). A
@@ -303,7 +310,9 @@ class DashboardController extends Controller
 
         return [
             'value' => $rank?->rank,
-            'value_hint' => 'No logged turn has reported a team rank yet.',
+            'value_hint' => $rank === null
+                ? 'No logged turn has reported a team rank yet.'
+                : 'The latest reported team rank is shown; no absence note applies.',
         ];
     }
 
