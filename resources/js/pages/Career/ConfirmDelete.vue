@@ -62,7 +62,7 @@ const submit = (): void => {
         <template #head>
             <PageHeader eyebrow="Delete this career" :title="props.run.trainee" :description="lede">
                 <template #actions>
-                    <LinkButton :href="props.run.run_url + '/cockpit'" variant="secondary" size="sm">
+                    <LinkButton :href="props.run.run_url" variant="secondary" size="sm">
                         Cancel
                     </LinkButton>
                 </template>

@@ -282,10 +282,15 @@ const bankable = [
                 <dl class="tiles g-4 mt-1">
                     <div class="tile border-l-4 border-l-brand-accent-ink">
                         <dt class="k">Finale</dt>
-                        <dd class="v">{{ finaleHeadline }}</dd>
-                        <p class="mt-0.5 text-xs text-ink-muted">
-                            {{ props.finale_state === null ? 'This scenario declares no finale row' : props.finale_state.label }}
-                        </p>
+                        <dd class="v">
+                            {{ finaleHeadline }}
+                            <!-- Inside the `dd`, not beside it: a `<p>` sibling of `dt`/`dd` breaks the
+                                 definition list's content model (WCAG 1.3.1) and axe fails the page on
+                                 `definition-list`. `TrainingCard.vue` states the same ruling. -->
+                            <p class="mt-0.5 text-xs font-normal text-ink-muted">
+                                {{ props.finale_state === null ? 'This scenario declares no finale row' : props.finale_state.label }}
+                            </p>
+                        </dd>
                     </div>
                     <div class="tile">
                         <dt class="k">Final turn</dt>
@@ -334,27 +339,30 @@ const bankable = [
                 <dl class="mt-3 grid grid-cols-2 gap-3 min-[761px]:grid-cols-3 min-[1081px]:grid-cols-5">
                     <div v-for="stat in props.build.stats" :key="stat.key" class="rounded-md border border-rule bg-raised p-3">
                         <dt class="text-xs text-ink-muted">{{ stat.label }}</dt>
-                        <dd class="mt-0.5 font-mono text-lg tabular-nums text-ink-strong">
-                            <span :title="stat.current === null ? 'No turn was logged, so this stat has no recorded value.' : undefined">
+                        <!-- Everything below the name sits inside the `dd`: a bare `<div>` or `<p>` as a
+                             sibling of `dt`/`dd` breaks the definition list's content model (WCAG 1.3.1).
+                             The classes carry the layout the siblings used to get from `.tile`-style flow. -->
+                        <dd class="mt-0.5">
+                            <span class="font-mono text-lg tabular-nums text-ink-strong" :title="stat.current === null ? 'No turn was logged, so this stat has no recorded value.' : undefined">
                                 {{ statValue(stat.current) }}
                             </span>
                             <s class="ml-1 text-xs font-normal text-ink-muted">/ {{ stat.cap ?? 'N/A' }}</s>
+                            <div class="track mt-1"><i :style="{ width: statPct(stat) + '%' }"></i></div>
+                            <p class="mt-1 text-xs font-normal text-ink-muted">
+                                Target
+                                <span
+                                    class="font-mono tabular-nums"
+                                    :title="stat.target === null ? 'No build target was set for this run.' : undefined"
+                                >{{ statValue(stat.target) }}</span>
+                            </p>
+                            <p class="mt-0.5 flex items-baseline gap-1.5 text-xs font-normal text-ink-muted">
+                                <span>Deficit</span>
+                                <span class="font-mono tabular-nums text-ink-strong" :title="stat.deficit_title ?? undefined">
+                                    {{ deficitValue(stat) }}
+                                </span>
+                                <ProvenanceBadge v-if="stat.deficit !== null" state="calculated" />
+                            </p>
                         </dd>
-                        <div class="track mt-1"><i :style="{ width: statPct(stat) + '%' }"></i></div>
-                        <p class="mt-1 text-xs text-ink-muted">
-                            Target
-                            <span
-                                class="font-mono tabular-nums"
-                                :title="stat.target === null ? 'No build target was set for this run.' : undefined"
-                            >{{ statValue(stat.target) }}</span>
-                        </p>
-                        <p class="mt-0.5 flex items-baseline gap-1.5 text-xs text-ink-muted">
-                            <span>Deficit</span>
-                            <span class="font-mono tabular-nums text-ink-strong" :title="stat.deficit_title ?? undefined">
-                                {{ deficitValue(stat) }}
-                            </span>
-                            <ProvenanceBadge v-if="stat.deficit !== null" state="calculated" />
-                        </p>
                     </div>
                 </dl>
 
@@ -530,14 +538,17 @@ const bankable = [
                     <dl class="mt-3 grid grid-cols-1 gap-3 min-[761px]:grid-cols-2 min-[1081px]:grid-cols-4">
                         <div v-for="period in props.scenario.periods" :key="period.index" class="rounded-md border border-rule bg-raised p-3">
                             <dt class="text-xs text-ink-muted">{{ period.name }}</dt>
-                            <dd class="mt-0.5 font-mono text-lg tabular-nums text-ink-strong">
-                                <span>{{ period.earned === null ? 'N/A' : period.earned }}</span>
+                            <!-- The unpriced sentence belongs to this period's own value, so it sits inside
+                                 the `dd`: as a `<p>` sibling it broke the definition list's content model
+                                 (WCAG 1.3.1, axe `definition-list`). -->
+                            <dd class="mt-0.5">
+                                <span class="font-mono text-lg tabular-nums text-ink-strong">{{ period.earned === null ? 'N/A' : period.earned }}</span>
                                 <span class="text-sm font-normal text-ink-muted"> / {{ period.required }} GP</span>
+                                <p v-if="period.unpriced > 0" class="mt-1 text-xs font-normal text-risk">
+                                    {{ period.unpriced }} finish{{ period.unpriced === 1 ? '' : 'es' }} unpriced
+                                    · a finish below first has no published price, so the total is withheld
+                                </p>
                             </dd>
-                            <p v-if="period.unpriced > 0" class="mt-1 text-xs text-risk">
-                                {{ period.unpriced }} finish{{ period.unpriced === 1 ? '' : 'es' }} unpriced
-                                · a finish below first has no published price, so the total is withheld
-                            </p>
                         </div>
                     </dl>
 
