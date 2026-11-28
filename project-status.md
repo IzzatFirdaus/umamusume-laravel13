@@ -234,3 +234,22 @@ Acceptance boundaries that must not be widened by this addendum:
   candidate does not transfer to another identity.
 - Existing Advisor error retry UI does not establish provider Settings or visible fallback status.
   Advisor Settings claims withdrawn in #202 remain withdrawn.
+
+### 16a. Later observation, same session (2026-11-28)
+
+The paragraph above recorded local master as `efc08ec3`. That was true when the addendum was drafted.
+Local master advanced during this session, by another writer, to `1eb09bae` / tree
+`3bc5267f85288f7f714c2f913634a61a1d8e5933`, parent `efc08ec3`. The advance is
+`fix(career): give the six team tiles and the roster count a stated absence (KI-173 item 2)` and touches
+exactly two Frontend paths: `resources/js/components/career/TeamOverview.vue` and
+`resources/js/components/career/TeamRoster.vue`. Published master remains `fd9f3e2e`; local master is
+now seventeen ahead and zero behind.
+
+Docs did not make, merge or authorise that advance. It is recorded here as an observation so the
+identity in §16 is not read as current. Hold #234 still governs the shared checkout and local master
+advancement, and this note is not authorisation for any further advance.
+
+Effect on this addendum: the Backend, Frontend, Fullstack and Docs candidate pins are unchanged and
+still correct. Only the local-master identity moved. KI-173 item 2 is now source-present on local
+master; item 3 (em/en dash copy) is not, and the rendered and integrated-hygiene gates remain open for
+both.
