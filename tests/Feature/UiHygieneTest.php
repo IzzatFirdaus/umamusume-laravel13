@@ -188,8 +188,8 @@ it('never ships a repository identifier to a Trainer', function (): void {
      * into the scan.
      */
     $machinePathRulings = [
-        'app/Services/DatabaseSafety/DatabaseGuard.php:233',
-        'app/Services/DatabaseSafety/DatabaseGuard.php:238',
+        'app/Services/DatabaseSafety/DatabaseGuard.php:278',
+        'app/Services/DatabaseSafety/DatabaseGuard.php:283',
     ];
 
     foreach (glob(base_path('app/{,*/,*/*/,*/*/*/}*.php'), GLOB_BRACE) ?: [] as $file) {

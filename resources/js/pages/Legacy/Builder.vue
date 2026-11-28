@@ -618,12 +618,13 @@ const hasAnyNode = computed(() =>
                                      {{ fieldError(index, 'rank_letter') }}
                                  </p>
 
-                                <label class="mt-3 flex min-h-11 items-center gap-2">
-                                     <BaseCheckbox
-                                         v-model="form.legacies[index].is_guest"
-                                       />
-                                    <span class="text-xs text-ink">Rented from a friend</span>
-                                </label>
+                                <BaseCheckbox
+                                    :id="`guest-${parent.slot}`"
+                                    :name="`guest-${parent.slot}`"
+                                    v-model="form.legacies[index].is_guest"
+                                    class="mt-3"
+                                    label="Rented from a friend"
+                                />
 
                                 <fieldset class="mt-3">
                                     <legend class="text-xs font-semibold uppercase tracking-wide text-ink-muted">

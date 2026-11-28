@@ -231,7 +231,7 @@ function submit(): void {
                         label="Shop resets in"
                         :required="false"
                         :error="form.errors.shop_resets_in"
-                        hint="Turns until the shop rotation as you read it. The scenario's own upper bound applies at the model layer."
+                        hint="Turns until the shop rotation as you read it. The scenario caps this at its own upper bound."
                         id="create-shop_resets_in"
                     >
                         <template #default="{ id, describedBy, invalid, required }">
