@@ -62,3 +62,28 @@ No equivalence between the nine areas and ND-1..16 is asserted. Historical owner
 - ND-4 third lifecycle state retrieval (in progress, owner hold on N2.10 stands).
 - ND-13 palette ruling (DESIGN.md §2).
 - All other ND packets await owner ruling; each names its own SCREEN_SPEC §7 entry and inverted assertions.
+
+## 2026-11-28 candidate-bound UX follow-up
+
+UX #268 evaluated `9ee3c5d4` and Dashboard `5e3ad493` statically. UX #280 evaluated
+`b1eedd38`. Keep the supported acceptance boundaries:
+
+- Dashboard career position and band-only Energy are committed to local master as `d1d4457c`.
+  The historical imported turn-67 case still needs rendered agreement across Dashboard, Careers
+  and Cockpit, including the source note, separate log count and the qualitative Energy reading.
+- KI-173 UI absence semantics and copy, and the Support Card link with a plain-text fallback when
+  the URL is absent, received candidate-specific static acceptance. The Backend hygiene case and
+  integrated rendering retain independent gates.
+- KI-174 keeps Performance off the initial payload, publishes the capability flag, and offers a
+  deferred placeholder and rescue/retry path. `b1eedd38` adjusts obsolete first-response assertions.
+  #272 exercised an overlay of two test files on `71ab905d` and reported 21/418. Carry the result
+  with that identity. The Frontend freeze and rendered gates retain independent acceptance.
+- Keep the accepted D-8 and D-10 definitions, independent countdowns, observed-versus-recorded
+  counts and clear/omission semantics. Verify IME Enter protection, keyboard focus and dialog
+  dismissal with fresh candidate assets.
+- Rendered acceptance needs Azure Daybreak, Midnight Circuit and EVA-01 at 1280/768/390/320,
+  keyboard and focus, overflow and Axe/contrast evidence on the approved guarded private runtime.
+  Advisor Settings claims withdrawn in #202 remain withdrawn. Existing Advisor error retry
+  behavior does not establish provider Settings or fallback-status acceptance.
+
+Coordinator #294 holds runtime and rendered execution pending independent containment acceptance.

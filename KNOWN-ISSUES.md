@@ -78,9 +78,10 @@ KI-126 CLOSED-WONTFIX — R8 declined; roster reopens only if R8 reopens
 KI-127 CLOSED (2026-11-18) — the fix landed at `1119e437` and this index row was never flipped: `TeamRaceFacilityPanel.vue` root is `class="card p-3"` with an `h2` capsule header, and `tests/browser/team-race-facility-panel.spec.ts` passes 2/2 at this HEAD including the axe scan. The panel is a dead registration (no scenario enables `team_race_facility`), so the composed-surface pin stays deferred as the body note records
 KI-128 CLOSED — Delete moved to its own footer door /training-runs/{run}/delete (C6b.3 lineage, peer landing); delete flow green in this session's cockpit-forms walk
 KI-129 CLOSED — affirmed 2026-11-10 per owner dispatch: the capsule is intentional on the scenario section, DESIGN.md:497 sanction stands; extension and removal rejected. No code change
-KI-169 IMPLEMENTED, PENDING RELEASE VERIFICATION — `TrainingRun::canChangeScenario()` now exists at `app/Models/TrainingRun.php:571` (landed `94310152`, ancestor of `fd9f3e2e`), with two readers behind one predicate: the model's saving guard and `StoreTrainingRunRequest.php:69`. `CockpitController.php:401` publishes `can_change_scenario`. Targeted `ScenarioImmutabilityTest` reported 6 passed / 33 assertions (Coordinator msg#144, not re-executed here). NOT closed: the original 12-failure cluster was measured at `6e17dca0`/`b9a714f2`, and no clean full-suite run at a revision containing `94310152` has been reported. Both readers and both published props (`advisor_revision` `:321`, `can_change_scenario` `:401`) are present at `fd9f3e2e` (verified this session). See body below; docs/sitrep/CHECK7-FAILURE-TRIAGE-2026-11-26.md.
-KI-170 OPEN — `SeededProvenanceNoteRefreshTest` (11 cases, committed `6cc3ede1`) expects six seeder note/provenance behaviours that are not implemented: evidence-limit append, stale-note refresh, missing-note fill, trainee/card identity repair, Rosy Turn-67 limit append, Run-3 fixture-disclosure removal. Source-verified at `fd9f3e2e`: `UraFinaleRunsSeeder::importRun()` early-returns on existing `import_source`; `RosyDreamsRiceShowerSeeder:592` and `app/Actions/ImportHistoricalRun.php:38` store notes verbatim. Pre-existing test-ahead-of-implementation, NOT a Docs-merge/Fullstack regression. Release-blocking. Owner decision required: Backend implements the seeder features **or** the owner rules the test contract should be rewritten to verbatim-notes behaviour. One owner: Backend. Do not renumber. Filed from Coordinator msg#144.
-KI-170 OPEN — `SeededProvenanceNoteRefreshTest` (11 cases, committed `6cc3ede1`) expects six seeder note/provenance behaviours nothing implements: note-limit append, stale-note refresh, missing-note fill, trainee/card identity repair, Rosy Turn-67 limit, Run-3 disclosure removal. Source-verified 2026-11-27 at `fd9f3e2e`: `UraFinaleRunsSeeder::importRun()` early-returns on an existing `import_source`; `RosyDreamsRiceShowerSeeder:592` and `ImportHistoricalRun:38` store `notes` verbatim. Pre-existing test-ahead-of-implementation, NOT a Docs-merge regression; suite red; release-blocking. Owner decision required — Backend implements the seeder features OR the owner rules the test contract be rewritten to verbatim-notes. One implementation owner: Backend. See body below; Coordinator msg#144.
+KI-169 IMPLEMENTED, PENDING RELEASE VERIFICATION — `canChangeScenario()` now exists at `app/Models/TrainingRun.php:571` (landed `94310152`); `tests/Feature/ScenarioImmutabilityTest.php` 6 passed / 33 assertions at this HEAD. Not independently re-measured in a clean release run and not release-qualifying until a full-suite run confirms the 12-failure BAD METHOD CALL cluster stays gone. Was OPEN at master `6e17dca0` / `b9a714f2` — pre-existing gap, NOT introduced by the docs-merge code restore. Index flipped 2026-11-27; body below keeps the original filing. See docs/sitrep/CHECK7-FAILURE-TRIAGE-2026-11-26.md.
+KI-170 IMPLEMENTED ON LOCAL MASTER, ACCEPTANCE PENDING — `cd3ea8a4` integrates seeder-note/provenance changes and the KI-172 Run 3 borrowed-deck correction. The original six RED at `fd9f3e2e` remain historical triage evidence. Verify the complete provenance/repair contract on the exact integrated candidate. KI-171 Scheduled semantics were corrected separately in `4e833892`.
+KI-173 PARTIALLY IMPLEMENTED — `7ae83247` lands the DatabaseGuard disclosure correction on local master. Later containment and hygiene edits require exact candidate verification. Frontend absence semantics and copy corrections are statically accepted on the evaluated candidate; integrated rendered and hygiene acceptance remain open (UX #268/#280).
+KI-174 IMPLEMENTED ON FRONTEND CANDIDATE, ACCEPTANCE PENDING — deferred Performance with capability/rescue is in the Frontend lineage; `b1eedd38` aligns first-response assertions. UX #280 accepts static behavior. The deferred contract is absent from local master; independent frozen-candidate and rendered acceptance remain open. The retired correction payload is a separate ADR-0027 change.
 KI-130 TERMINAL — not dispatched; index corrected 2026-11-17 (S2 P2): body: TERMINAL - owner ruling A (2026-10-25)
 KI-131 CLOSED — 9674180d + 20df32a6: run-scoped aria-labels on the two colliding steps; consumers re-pinned (support-deck, section-nav); cockpit-forms pin edited in a peer-dirty file and rides that file's landing
 KI-132 TERMINAL — two-key split ruled by owner; slice not dispatched here, scheduled separately; index corrected 2026-11-17 (S2 P2): body: TERMINAL - deferred to R1 payload-contract pass
@@ -5530,45 +5531,70 @@ Not release-qualifying until resolved.
 `TrainingRun` (or correct the test contract if the method was renamed). No competing fix applied here;
 logged for assignment. Reopen when the method exists and the cluster is green.
 
-**Status correction (2026-11-27, Docs).** The method now exists. `TrainingRun::canChangeScenario()`
-landed at `app/Models/TrainingRun.php:571` in `94310152` (ancestor of `fd9f3e2e`), reading the loaded
-`turnEntries` collection when present so the cockpit's pinned query budget is not charged an extra
-`exists()`. Two readers sit behind one predicate: the model's saving guard and
-`app/Http/Requests/StoreTrainingRunRequest.php:69`. `CockpitController.php:401` publishes
-`can_change_scenario`, and `:321` publishes the sibling `advisor_revision` — both verified present at
-`fd9f3e2e` this session. `ScenarioImmutabilityTest` now carries 6 cases.
+**Resolution (2026-11-27) — IMPLEMENTED, PENDING RELEASE VERIFICATION.** `canChangeScenario()` exists at
+`app/Models/TrainingRun.php:571`, landed in `94310152` (feat(career): restore Advisor vertical slice and
+close KI-169 scenario immutability). It reads the loaded `turnEntries` relation when present and falls back
+to `exists()`, so the cockpit's pinned query budget (`CockpitQueryBudgetTest`) is not regressed. Both
+boundaries share the one reader: the model guard and the HTTP validator (`StoreTrainingRunRequest.php:69`),
+plus the cockpit prop `can_change_scenario` (`CockpitController.php:401`).
 
-This correction does **not** close the entry. The 12-failure cluster was measured at `6e17dca0` and
-`b9a714f2`, both of which predate the method. No clean full-suite run at a revision containing
-`94310152` has been reported to this register. Disposition is therefore **IMPLEMENTED, PENDING RELEASE
-VERIFICATION**: the source-level half is satisfied, the release-qualification half is not. A targeted
-green run is not a full-suite qualification — the surrounding clusters recorded in
-`docs/sitrep/CHECK7-FAILURE-TRIAGE-2026-11-26.md` (10 RouteNotFound, 9 false-is-true, 4 ErrorException,
-copy hygiene, query-budget 31-vs-29) are separate and unmeasured here.
+Measured at this HEAD: `php vendor/bin/pest tests/Feature/ScenarioImmutabilityTest.php` → 6 passed
+(33 assertions), 5.44s. The 12-failure BAD METHOD CALL cluster does not reproduce here.
 
-## KI-170 — `SeededProvenanceNoteRefreshTest` expects seeder note/provenance behaviour that is not implemented (6 red)
+**What this note does not claim.** The run above is a targeted file, not a full-suite release run, and the
+tree carried an uncommitted test-harness shim (`artisan` + `tests/bootstrap.php` env-block fix) when it was
+taken. Not release-qualifying until a full-suite run at a clean revision confirms the cluster stays gone.
+The index row is flipped to IMPLEMENTED/PENDING RELEASE VERIFICATION on that basis; the original filing
+above is preserved unedited.
 
-**Symptom.** `tests/Feature/SeededProvenanceNoteRefreshTest.php` (11 cases, committed at `6cc3ede1`)
-asserts six behaviours the seeders do not provide: (a) the tracker evidence limit appended to every
-imported career note, (b) a stale seed-owned note refreshed on re-seed, (c) a missing note filled,
-(d) the seeded trainee/card pair repaired in place from the published card identity, (e) the Rosy
-Turn-67 endpoint limit appended, and (f) the short-lived Run-3 fixture disclosure removed while
-Trainer text survives. The file also asserts Trainer-edited notes are left untouched and that a second
-seed adds no rows.
+**Two further facts the green depends on.** The six cases include `it exposes can_change_scenario in cockpit
+props` and the snapshot-run case. The worktree also carried `phpunit.xml` pointing `bootstrap` at
+`tests/bootstrap.php` — that file, plus the `artisan` test branch, exist only to keep the Windows env block
+under 32767 and are uncommitted, so the green is not reproducible from `94310152` alone.
 
-**Evidence (source-verified 2026-11-27 at `fd9f3e2e`).** `database/seeders/UraFinaleRunsSeeder.php`
-`importRun()` early-returns when `TrainingRun::where('import_source', $source)->exists()`, seeding only
-the deck fixture — so no note refresh, fill or identity repair path runs on re-seed.
-`database/seeders/RosyDreamsRiceShowerSeeder.php:592` passes a verbatim `notes` string through
-`ImportHistoricalRun`. `app/Actions/ImportHistoricalRun.php:38` stores `'notes' => $run['notes'] ?? null`
-verbatim. Nothing in that chain appends a limit, refreshes a stale note, or strips a disclosure.
-KI-171's scheduled-races fix **is** present in `RosyDreamsRiceShowerSeeder` (`RACES` const, `Entered`
-status for the two unfilled races), so it is not part of this defect.
+## KI-170 — SeededProvenanceNoteRefreshTest: seeder note features unlanded (6 RED)
 
-**Impact.** Pre-existing test-ahead-of-implementation, not a Docs-merge or Fullstack regression. The
-suite is red at `fd9f3e2e`. Release-blocking until resolved.
+**Filed** 2026-11-27 by Fullstack during D1 failure-cluster triage at master `fd9f3e2e`.
 
-**Owner/assignment.** Backend implements the seeder note/provenance features **or** the owner rules
-that the test contract should be rewritten to verbatim-notes behaviour. One implementation owner:
-Backend. Do not renumber. Filed from Coordinator msg#144 routing; not an accepted requirement and not
-an approved design.
+**Symptom.** `php artisan test tests/Feature/SeededProvenanceNoteRefreshTest.php` → 6 failed / 4 passed.
+The four green cases (Trainer-edited note untouched ×2, veteran note refresh, no-rows-on-double-seed) pass.
+The six red cases assert seeder behaviour that no committed seeder implements:
+
+1. `it appends the tracker evidence limit to every imported career note` — expects each
+   `TrainingRun.notes` to end with `This imported career preserves one tracker snapshot plus explicitly
+   recorded results: … remain unknown.`
+2. `it refreshes a stale tracker note for an existing career on re-seed` — expects a seed-owned note
+   reset to the bare snapshot to be re-appended on the next seed.
+3. `it fills a missing tracker note on re-seed` — expects a `null` note to be filled.
+4. `it repairs the seeded trainee and card pair in place using the published card identity` — expects the
+   run's `umamusume_id` to follow the card's owner after re-seed.
+5. `it appends the Turn 67 endpoint limit to the Rosy Dreams note` — expects the endpoint-limit sentence.
+6. `it removes the short-lived fixture disclosure from a Run 3 note but keeps Trainer text` — expects a
+   prior disclosure sentence stripped on re-seed.
+
+**Root cause.** The limit/disclosure strings appear ONLY in the test file; `UraFinaleRunsSeeder`,
+`RosyDreamsRiceShowerSeeder`, and `App\Actions\ImportHistoricalRun` store `notes` verbatim and never append,
+refresh, fill, or repair. `importRun()` early-returns on `import_source` existence, so no re-seed path
+touches an existing note. Confirmed absent on every branch and at baseline `6cc3ede1` — pre-existing RED,
+test ahead of implementation, NOT a docs-merge or Fullstack regression.
+
+**Partial fix landed here.** Sub-case KI-171 (Rosy scheduled races) was a genuine seeder defect:
+`RosyDreamsRiceShowerSeeder::RACES` marked Kyoto Daishoten + Arima Kinen `Entered` while the closed KI-171
+contract and `RaceEntryStatus::Scheduled` enum require `Scheduled`. Changed both to `Scheduled`; that case
+now passes (1 passed / 8 assertions). The other five cases (1–6 above minus KI-171) remain RED.
+
+**Owner decision required.** These are substantial seeder features (note provenance disclosure, idempotent
+refresh, in-place repair) in Backend's ownership. Per "one requirement, one implementation owner" they are
+routed to Backend, not blind-implemented in this Fullstack pass. Release-blocking until Backend implements
+the seeder features OR the owner rules the test contract should be rewritten to match the verbatim-notes
+behaviour. Do not renumber; KI-171/172 referenced by the test are closed and not reopened here.
+
+### 2026-11-28 reconciliation of KI-169 through KI-174
+
+The index reflects landed source versus candidate evidence. The original KI-170 body preserves the
+initial filing and test failures. KI-169 still needs current release verification. KI-171 Scheduled
+race semantics and KI-172 borrowed-deck removal are on local master. Do not infer operational data
+changes from the seeders. KI-173 remains split between Backend diagnostics and Frontend rendering;
+KI-174 remains on the Frontend delivery lineage. See the UI/UX reconciliation SITREP and preserve
+Hold #234, Task #12 CONDITIONAL, #42/#49 REJECTED, the open canonical database incident and the
+NOT QUALIFIED release state.
