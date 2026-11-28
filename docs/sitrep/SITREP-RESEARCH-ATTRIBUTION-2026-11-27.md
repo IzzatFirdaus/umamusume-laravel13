@@ -102,3 +102,52 @@ while publisher thresholds and inherited aptitude precedence remain unconfirmed.
 establishes recorded Global wording and source context. The S9–S18 decision packet still carries its
 existing gate; no numeric mechanic or owner acceptance is inferred. These are small updates to
 the evidence record. The scratch packets retain their full source and hash history.
+
+## 2026-11-28 source-gate validation and provider quota/cost (Research #302)
+
+Research #302 (author `deep-research`, room `trainerdesk`, 2026-11-28) is a SUBSTANTIVE UPDATE:
+reconciliation validated, gameplay source gates rechecked with NO reversal, provider metering
+documented. No provider was activated, no credential used, no inference/embedding/telemetry
+request made, no code/docs/Git/DB change performed by Research.
+
+Artifact: `.scratch-uma/research/SOURCE-GATE-AND-PROVIDER-QUOTA-UPDATE-2026-11-28.md`,
+17,714 bytes / 128 lines, SHA-256
+`793a5b8149bd20e5d13ad518eaec767487803b19269a059e5b816ffb5c77fa5e`. Separate hash receipt
+`HASH-RECEIPT-SOURCE-GATE-QUOTA-2026-11-28.md`, 2,110 bytes, SHA-256
+`0a5cb055719f41b51ce10cf58ea4da8fd7fbec0b27a25d07cd705b34ee80a658`.
+
+Source-gate validation: the independent reconciliation report
+`.scratch-uma/reconciliation-20261128/independent-handoff/RECONCILIATION-REPORT.md` (report
+SHA-256 `6cfd861a…`) incorporates Research findings accurately; its §3 identities match Research's
+independent hash recomputation. The `01-docs-research-ux.patch` addition to this SITREP correctly
+uses room `trainerdesk` + #211/#213, keeps ADR-0038 optional/off/read-only/fallback, cites #281 not
+#279, states supported 768→512 and that the size check does NOT establish compatible embeddings or a
+rebuilt index, and preserves Happy Meek / Trackblazer / Grand Concert gates with no promoted values.
+
+Preserved discrepancy (NOT reconciled): the #279/#281 byte-version mismatch stays open. #279
+reported 3,952 bytes / `2d792a62…`; no independently preserved 3,952-byte original exists; the older
+receipt preserves identity, not bytes. The measured active dimension addendum remains 9,236 bytes /
+`032232b0…` (#281). Do not promote either figure to a rebuilt index.
+
+Excluded: the #281 containment aside calling hard-link acceptance safe is EXCLUDED — #293/#294
+contradicted it (hard-link bypass on `157af544`; refusal on `61b1eb9f`). Research does not rewrite
+#281; Docs owns incorporation; no publication authority transferred.
+
+Provider quota/usage/cost (documentation only, owner-scope): official Cloudflare docs (pricing
+2026-11-18; limits 2026-09-17; REST 2026-09-15) document 10,000 Neurons/day free on BOTH Free and
+Paid plans; $0.011 per 1,000 Neurons above; daily reset 00:00 UTC; Text Embeddings 3,000 rpm, Text
+Generation 300 rpm (paid 20/50 rpm by billing path). Registered per-model rates confirm Clef /
+clef-flash are Cloudflare-native metered models (does NOT reopen resolved F1–F6). The REST page
+documents no per-request usage header; a `cf.ai.usage` header seen only in a non-authoritative search
+result is UNVERIFIED — do not rely on it. OpenAI usage/cost endpoints are provider-reported, not local
+accounting, and not reachable with an ordinary inference key. Ollama is local (no remote billing).
+Logfare `/pricing` returned Not Found — absence of docs is not proof of absence. Four-way distinction
+recorded: free-tier limits / local accounting / provider-reported usage / actual billing.
+
+Boundary: provider observability is owner-scope only. Do NOT add a ledger or make a provider call on
+this evidence; keep ADR-0038 optional/off-by-default/read-only/fallback. Gameplay gates (Happy Meek
+#217, Trackblazer #221, Grand Concert #223) remain OPEN; no mechanic promoted. Retrieval failures
+(GameTora/uma.guide timeouts, Game8 403) are tool/access limits, not source withdrawal. Hold #234,
+Task #12 CONDITIONAL, #42/#49 REJECTED, canonical DB incident OPEN, release NOT QUALIFIED, Hermes S1
+and eight Expert identities preserved. Delivery is separate from integration, acceptance and release
+qualification.

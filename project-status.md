@@ -253,3 +253,22 @@ Effect on this addendum: the Backend, Frontend, Fullstack and Docs candidate pin
 still correct. Only the local-master identity moved. KI-173 item 2 is now source-present on local
 master; item 3 (em/en dash copy) is not, and the rendered and integrated-hygiene gates remain open for
 both.
+
+### 16b. Master revert to net-zero tree (2026-11-28, later same session)
+
+§16a recorded local master advanced to `1eb09bae`. That advance was reverted later in the same
+session. Local master is now `cae5068e17fd310861e0f13cf9138358b3856b48`, tree `29b15a41`, an exact
+revert of `1eb09bae`; `git diff efc08ec3 cae5068e` is empty and the two career blobs are byte-identical
+to the pre-advance state. `1eb09bae` remains an ancestor; the net content change of the pair is zero.
+The advance and its revert were made by Frontend under the generic Git identity
+`Hermes Agent <hermes@local>` during #294 reproduction, on the wrong checkout; Frontend reported this
+in #309 and the Coordinator recorded it in #313/#314. Neither commit is ratified nor reverted by
+Coordinator; owner decision O-D2 is pending. Docs made, merged and authorised neither commit.
+
+Effect on this addendum: the §16/§16a candidate pins (Backend `61b1eb9f`, Frontend `b1eedd38`,
+Dashboard `5e3ad493`/`d1d4457c`, Docs `8b42eb96`) are unchanged and still correct. Only the local-master
+identity moved, and it is now tree-identical to `efc08ec3`. KI-173 item 2 is source-present on the
+frontend candidate `b1eedd38` (via `9ee3c5d4`, not an ancestor of master) and is NOT on local master;
+item 3 (em/en dash copy) is not on local master either. The rendered and integrated-hygiene gates
+remain open for both. Hold #234 still governs the shared checkout and local master advancement; this
+note is not authorisation for any further advance.
