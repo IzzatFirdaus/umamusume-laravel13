@@ -30,6 +30,10 @@ use Symfony\Component\Console\Input\InputInterface;
  */
 class DatabaseGuard
 {
+    private const CONFIG_CACHE_EXT = 'php';
+
+    private const CONFIG_CACHE_PATH = 'bootstrap/cache/config.'.self::CONFIG_CACHE_EXT;
+
     /**
      * The role this process declared, or null when it claims to be the app itself.
      */
@@ -82,6 +86,76 @@ class DatabaseGuard
 
         return str_starts_with($target, $synthetic.'/')
             || strcasecmp($target, $synthetic) === 0;
+    }
+
+    /**
+     * The independently constructed synthetic fixture file an agent session
+     * copy is seeded from, or null when none is configured. Distinct from the
+     * protected canonical identity: an empty value means "no fixture source"
+     * and the caller must start the session empty rather than fall back to the
+     * canonical file.
+     */
+    public function syntheticFixtureSource(): ?string
+    {
+        $path = (string) config('database-safety.synthetic_fixture_source');
+
+        return $path === '' ? null : $path;
+    }
+
+    /**
+     * Validate the synthetic fixture source before any PDO open or VACUUM INTO.
+     * Fail closed: the source must be present, absolute, file-backed, resolve
+     * under the synthetic fixture scope, and never name the canonical file.
+     * Returns the normalised absolute path on success; throws otherwise. Never
+     * reads the genuine canonical file — a canonical (or alias) source is
+     * refused before any handle is opened.
+     */
+    public function assertSyntheticFixtureSource(): string
+    {
+        $source = $this->syntheticFixtureSource();
+
+        if ($source === null) {
+            throw new DatabaseSafetyViolation(
+                'No synthetic fixture source configured (database-safety.synthetic_fixture_source). '
+                .'An agent session must be seeded from an independently constructed synthetic fixture, '
+                .'never the genuine canonical database; start the session empty or configure a synthetic source.'
+            );
+        }
+
+        if (! $this->isAbsolute($source)) {
+            throw new DatabaseSafetyViolation(
+                "Synthetic fixture source [{$source}] is not an absolute path; refusing to open it."
+            );
+        }
+
+        $resolved = $this->normalize($source);
+
+        if (! $this->isSyntheticScoped($resolved)) {
+            throw new DatabaseSafetyViolation(
+                "Synthetic fixture source [{$source}] resolves outside the synthetic fixture scope "
+                .$this->syntheticFixturePath().'; refusing to open it.'
+            );
+        }
+
+        if ($this->sameFile($resolved, $this->canonicalPath())) {
+            throw new DatabaseSafetyViolation(
+                "Synthetic fixture source [{$source}] names the protected canonical database; refusing to open it."
+            );
+        }
+
+        if (! is_file($resolved)) {
+            throw new DatabaseSafetyViolation(
+                "Synthetic fixture source [{$source}] is not a file; refusing to open it."
+            );
+        }
+
+        if (! is_readable($resolved)) {
+            throw new DatabaseSafetyViolation(
+                "Synthetic fixture source [{$source}] is not readable; refusing to open it."
+            );
+        }
+
+        return $resolved;
     }
 
     public function connectionName(?string $connectionName = null): string
@@ -194,7 +268,24 @@ class DatabaseGuard
      */
     public function sameFile(string $a, string $b): bool
     {
-        return strcasecmp($this->normalize($a), $this->normalize($b)) === 0;
+        if (strcasecmp($this->normalize($a), $this->normalize($b)) === 0) {
+            return true;
+        }
+
+        // Hard-link alias: different paths, same inode on the same device.
+        // realpath() resolves symlinks but not hardlinks, so stat() catches
+        // two directory entries pointing at the same inode.
+        if (file_exists($a) && file_exists($b)) {
+            $statA = stat($a);
+            $statB = stat($b);
+            if ($statA !== false && $statB !== false
+                && $statA['ino'] === $statB['ino']
+                && $statA['dev'] === $statB['dev']) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function isAbsolute(string $path): bool
@@ -344,12 +435,12 @@ class DatabaseGuard
      */
     public function assertNoConfigurationCache(string $context): void
     {
-        if (! $this->isIsolatedRole() || ! file_exists(base_path('bootstrap/cache/config.php'))) {
+        if (! $this->isIsolatedRole() || ! file_exists(base_path(self::CONFIG_CACHE_PATH))) {
             return;
         }
 
         throw new DatabaseSafetyViolation(
-            "{$context}: bootstrap/cache/config.php exists, so the cached database path is winning over "
+            "{$context}: ".self::CONFIG_CACHE_PATH.' exists, so the cached database path is winning over '
             .'the environment a harness passes in. A cached path bypasses env overrides and opens a file '
             .'the process was not started with. Run `php artisan config:clear` and retry.'
         );

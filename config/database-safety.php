@@ -68,6 +68,18 @@ return [
 
     'synthetic_fixture' => '.scratch-uma/synthetic',
 
+    /*
+     * The independently constructed synthetic fixture file used to seed an
+     * agent session copy (tools/agent-run.php VACUUM INTO source). This is a
+     * separate identity from the protected canonical file: it must resolve
+     * under the synthetic fixture scope and must never name the canonical
+     * database. Absent (empty) means no synthetic fixture source is configured
+     * and the launcher refuses to seed a session copy fail-closed -- it never
+     * starts from, and never falls back to, the genuine canonical file. Setting
+     * this to the canonical path is refused fail-closed by DatabaseGuard.
+     */
+    'synthetic_fixture_source' => env('UMA_SYNTHETIC_FIXTURE_SOURCE', ''),
+
     'isolated_roles' => [
         'isolated',
         'test',

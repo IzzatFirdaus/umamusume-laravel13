@@ -21,13 +21,14 @@
  *                         (absolute, session-private, never the canonical file)
  *   UMA_EXPECTED_DATABASE = same path   (positive identity check at boot)
  *
- * The scratch database is copied from the canonical file when it does not
- * exist yet, so the session sees the Trainer's current data read-only by
- * default — mutations land in the copy, not the real file.
+ * The scratch database is seeded from a validated, independently constructed
+ * synthetic fixture (never the genuine canonical file) when it does not exist
+ * yet, so the session sees only disposable data. The source is refused
+ * fail-closed before any PDO open if it is absent, non-absolute, out of the
+ * synthetic scope, or names the canonical file.
  *
- * The canonical file is never opened for writing by this launcher: the copy is
- * made with SQLite's `VACUUM INTO`, which takes a consistent snapshot of a
- * live WAL database without holding a write lock.
+ * The canonical file is never opened by this launcher: the copy is made with
+ * SQLite's `VACUUM INTO` from the synthetic fixture source only.
  */
 
 use App\Exceptions\DatabaseSafetyViolation;
@@ -43,6 +44,27 @@ $guard = $app->make(DatabaseGuard::class);
 
 $repo = dirname(__DIR__);
 
+/**
+ * Read an environment variable with `getenv()`'s `false` (unset) normalised
+ * to `null`, so "not set" is identical across $_SERVER, $_ENV and `getenv()`.
+ * Returns null when the variable is absent or not a string; empty strings are
+ * preserved because callers treat '' as unset explicitly.
+ */
+function envString(string $name): ?string
+{
+    if (isset($_SERVER[$name]) && is_string($_SERVER[$name])) {
+        return $_SERVER[$name];
+    }
+
+    if (isset($_ENV[$name]) && is_string($_ENV[$name])) {
+        return $_ENV[$name];
+    }
+
+    $value = getenv($name);
+
+    return is_string($value) ? $value : null;
+}
+
 // UMA_CANONICAL_DATABASE is never honored here: the canonical identity is
 // hardcoded in config/database-safety.php and must not be env-overridable.
 // Any caller-supplied value is stripped below (fail-closed synthetic scope
@@ -52,20 +74,13 @@ $repo = dirname(__DIR__);
 // concurrent agent sessions never share a scratch file (acceptance test G.7).
 $sessionId = null;
 foreach (['CLAUDE_SESSION_ID', 'CODEBUDDY_SESSION_ID'] as $marker) {
-    $values = [
-        isset($_SERVER[$marker]) ? $_SERVER[$marker] : null,
-        isset($_ENV[$marker]) ? $_ENV[$marker] : null,
-        getenv($marker),
-    ];
-
-    foreach ($values as $value) {
-        if (is_string($value) && $value !== '') {
-            $sessionId = $value;
-            break 2;
-        }
+    $value = envString($marker);
+    if ($value !== null && $value !== '') {
+        $sessionId = $value;
+        break;
     }
 }
-$sessionKey = $sessionId !== null ? substr((string) $sessionId, 0, 8) : 'pid-'.getmypid();
+$sessionKey = $sessionId !== null ? substr((string) $sessionId, 0, 8) : 'pid-'.getmypid().'-'.uniqid('', true);
 
 $scratchDir = $repo.'/.scratch-uma/agent-sessions';
 if (! is_dir($scratchDir)) {
@@ -89,7 +104,7 @@ foreach (['UMA_OPERATOR_ACKNOWLEDGED', 'UMA_ALLOW_CANONICAL_DESTRUCTIVE'] as $va
 // synthetic override is supplied, it must resolve under `.scratch-uma/synthetic/`,
 // otherwise the launcher refuses to run.
 foreach (['UMA_CANONICAL_DATABASE'] as $var) {
-    $val = $_SERVER[$var] ?? $_ENV[$var] ?? getenv($var) ?? null;
+    $val = envString($var);
     unset($_SERVER[$var]);
     unset($_ENV[$var]);
     putenv($var);
@@ -117,21 +132,62 @@ $_ENV['UMA_EXPECTED_DATABASE'] = $scratch;
 // the scratch path before anything opens it.
 config(['database.connections.sqlite.database' => $scratch]);
 
-if (! file_exists($scratch)) {
-    // Seed the session copy from the canonical file via a read-only VACUUM INTO.
-    $canonical = $guard->canonicalPath();
-    if (file_exists($canonical)) {
-        $source = new PDO('sqlite:'.$canonical, null, null, [PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READONLY]);
-        $source->exec("VACUUM INTO '".str_replace("'", "''", $scratch)."'");
-        echo "[agent-run] session copy seeded from canonical snapshot\n";
-    } else {
-        touch($scratch);
-        echo "[agent-run] no canonical file; session starts empty\n";
+// Validate the destination before any file is created or opened: the session
+// scratch must be absolute, must not name the protected canonical file, and
+// must not be aliased (hardlink / symlink / junction / case) to the synthetic
+// fixture source or the expected database. Fail closed: an untrusted,
+// ambiguous or canonical-linked destination is refused without being opened
+// or deleted.
+if (! $guard->isAbsolute($scratch)) {
+    fwrite(STDERR, "[agent-run] scratch destination is not absolute; refusing\n");
+    exit(1);
+}
+if ($guard->sameFile($scratch, $guard->canonicalPath())) {
+    fwrite(STDERR, "[agent-run] scratch destination names the canonical database; refusing\n");
+    exit(1);
+}
+
+// Resolve the validated synthetic fixture source (fail-closed). Path
+// validation only — no PDO handle is opened here — so it is safe to resolve
+// even when reusing an owned scratch, which we need for the provenance check.
+$sourcePath = null;
+$sourceRefused = null;
+try {
+    $sourcePath = $guard->assertSyntheticFixtureSource();
+} catch (DatabaseSafetyViolation $e) {
+    $sourceRefused = $e->getMessage();
+    $sourcePath = null;
+}
+if ($sourcePath !== null && $guard->sameFile($scratch, $sourcePath)) {
+    fwrite(STDERR, "[agent-run] scratch destination aliases the synthetic fixture source; refusing\n");
+    exit(1);
+}
+
+// Session ownership / provenance. Reuse an existing scratch only when this
+// session seeded it from the validated synthetic fixture (recorded in a
+// provenance sidecar). An untrusted, ambiguous or canonical-linked destination
+// is refused without being opened or deleted — never unlinked.
+if (file_exists($scratch)) {
+    if (! sessionOwnsScratch($scratch, $sessionKey, $sourcePath)) {
+        fwrite(STDERR, "[agent-run] scratch destination is untrusted or ambiguous; refusing without opening or deleting\n");
+        exit(1);
     }
+    echo "[agent-run] session {$sessionKey} reuses owned scratch at {$scratch}\n";
+} else {
+    // Seed from the validated synthetic fixture (fail-closed if no source).
+    if ($sourcePath === null) {
+        fwrite(STDERR, '[agent-run] synthetic fixture source refused: '.($sourceRefused ?? 'no synthetic fixture source configured')."\n");
+        exit(1);
+    }
+
+    $source = new PDO('sqlite:'.$sourcePath, null, null, [PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READONLY]);
+    $source->exec("VACUUM INTO '".str_replace("'", "''", $scratch)."'");
+    $source = null;
+    writeProvenance($scratch, $sessionKey, $sourcePath);
+    echo "[agent-run] session copy seeded from synthetic fixture\n";
 }
 
 echo "[agent-run] session {$sessionKey} isolated at {$scratch}\n";
-
 // Prove the identity before handing control to the payload.
 $check = $app->make(Kernel::class)->call('uma:db-guard');
 if ($check !== 0) {
@@ -162,3 +218,49 @@ if (($args[0] ?? '') === '--tinker') {
 }
 
 exit($status ?? 0);
+
+/**
+ * Whether this session owns an existing scratch file. Ownership is proven only
+ * by a provenance sidecar we wrote when seeding: matching session key and
+ * source path. `SELECT 1` (or any content read) is not provenance proof — a
+ * stale/corrupt/alien file is refused without being opened or deleted.
+ */
+function sessionOwnsScratch(string $scratch, string $sessionKey, ?string $sourcePath): bool
+{
+    $sidecar = $scratch.'.provenance.json';
+    if (! is_file($sidecar) || is_link($sidecar)) {
+        return false;
+    }
+
+    $data = json_decode((string) file_get_contents($sidecar), true);
+
+    if (! is_array($data)) {
+        return false;
+    }
+
+    if (! isset($data['sessionKey']) || $data['sessionKey'] !== $sessionKey) {
+        return false;
+    }
+
+    if ($sourcePath === null || ! isset($data['sourcePath']) || $data['sourcePath'] !== $sourcePath) {
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * Write the provenance sidecar for a freshly seeded scratch file so a later
+ * invocation can prove session ownership without opening the database.
+ */
+function writeProvenance(string $scratch, string $sessionKey, string $sourcePath): void
+{
+    $sidecar = $scratch.'.provenance.json';
+    $data = [
+        'sessionKey' => $sessionKey,
+        'sourcePath' => $sourcePath,
+        'scratchPath' => $scratch,
+        'seededAt' => (new DateTimeImmutable)->format(DateTimeImmutable::ATOM),
+    ];
+    file_put_contents($sidecar, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+}
