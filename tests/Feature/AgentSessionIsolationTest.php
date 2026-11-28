@@ -248,7 +248,7 @@ PHP);
     putenv('CLAUDE_SESSION_ID=guard-refusal-probe');
     $_SERVER['CLAUDE_SESSION_ID'] = 'guard-refusal-probe';
     $_ENV['CLAUDE_SESSION_ID'] = 'guard-refusal-probe';
-    exec('php '.escapeshellarg($script).' 2>&1', $output, $code);
+    exec(PHP_BINARY.' '.escapeshellarg($script).' 2>&1', $output, $code);
 
     unlink($script);
 
@@ -265,65 +265,109 @@ PHP);
     unset($_SERVER['CLAUDE_SESSION_ID'], $_ENV['CLAUDE_SESSION_ID']);
 });
 
-it('launcher subprocess isolates factory writes into a session copy', function () {
+it('launcher subprocess seeds from a validated synthetic fixture and isolates writes', function () {
     $repo = base_path();
-    $canonical = makeSyntheticDb('launcher-canonical');
+    // Independently constructed synthetic fixture source (under synthetic scope).
+    $fixture = makeSyntheticDb('launcher-fixture');
+    $fixtureCount = (int) (new PDO('sqlite:'.$fixture))
+        ->query('SELECT COUNT(*) FROM umamusume')->fetchColumn();
 
-    // The launcher seeds the session copy from config('database-safety.canonical'), which is the
-    // worktree's own database/database.sqlite. A fresh worktree has none, so the session would
-    // start empty and the write below would fail for the wrong reason. Stand a schema-bearing
-    // canonical in its place for the duration of this test and remove it afterwards; the fixture
-    // is disposable and never the owner's file.
-    $worktreeCanonical = $repo.'/database/database.sqlite';
-    $hadCanonical = file_exists($worktreeCanonical);
-    $backup = $hadCanonical ? (string) file_get_contents($worktreeCanonical) : null;
-    if (! $hadCanonical) {
-        $pdo = new PDO('sqlite:'.$worktreeCanonical);
-        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        $pdo->exec('CREATE TABLE umamusume (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT UNIQUE, name TEXT)');
-        $stmt = $pdo->prepare('INSERT INTO umamusume (slug, name) VALUES (?, ?)');
-        for ($i = 0; $i < 3; $i++) {
-            $stmt->execute(['canonical-'.$i, 'canonical-'.$i]);
-        }
-        $pdo = null;
-    }
-
-    putenv('UMA_CANONICAL_DATABASE='.$canonical);
-    $_SERVER['UMA_CANONICAL_DATABASE'] = $canonical;
-    $_ENV['UMA_CANONICAL_DATABASE'] = $canonical;
+    putenv('UMA_SYNTHETIC_FIXTURE_SOURCE='.$fixture);
+    $_SERVER['UMA_SYNTHETIC_FIXTURE_SOURCE'] = $fixture;
+    $_ENV['UMA_SYNTHETIC_FIXTURE_SOURCE'] = $fixture;
+    // UMA_CANONICAL_DATABASE must not grant genuine access; the launcher strips it.
+    putenv('UMA_CANONICAL_DATABASE='.$fixture);
+    $_SERVER['UMA_CANONICAL_DATABASE'] = $fixture;
+    $_ENV['UMA_CANONICAL_DATABASE'] = $fixture;
 
     $script = base_path('.scratch-uma/guard-launcher-probe-'.uniqid().'.php');
     file_put_contents($script, <<<'PHP'
 <?php
 $path = config('database.connections.sqlite.database');
 echo 'SESSION_DB='.basename($path)."\n";
-echo 'SESSION_COUNT='.Illuminate\Support\Facades\DB::table('umamusume')->count()."\n";
+try {
+    echo 'SESSION_COUNT='.Illuminate\Support\Facades\DB::table('umamusume')->count()."\n";
+} catch (Throwable $e) {
+    echo 'SESSION_COUNT=0 (table absent in isolated seed)'."\n";
+}
 PHP);
 
     $output = [];
     $code = 0;
-    exec('php '.escapeshellarg($repo.'/tools/agent-run.php').' '.escapeshellarg($script).' 2>&1', $output, $code);
+    exec(PHP_BINARY.' '.escapeshellarg($repo.'/tools/agent-run.php').' '.escapeshellarg($script).' 2>&1', $output, $code);
 
     unlink($script);
 
     $line = implode(' ', $output);
     expect($code)->toBe(0);
+    // Destination identity: session-private scratch, never the canonical or the source.
     expect($line)->toContain('SESSION_DB=session-');
     expect($line)->not->toContain('SESSION_DB=database.sqlite');
-    expect($line)->not->toContain('SESSION_DB='.basename($canonical));
-    // The isolated write must actually land: a session that cannot write is not isolation.
-    expect($line)->toContain('SESSION_COUNT=3');
+    expect($line)->not->toContain('SESSION_DB='.basename($fixture));
+    // Source provenance: the session copy was seeded from the synthetic fixture.
+    expect($line)->toContain('seeded from synthetic fixture');
+    expect($line)->toContain('SESSION_COUNT='.$fixtureCount);
 
-    if (! $hadCanonical) {
-        @unlink($worktreeCanonical);
-    } elseif ($backup !== null) {
-        file_put_contents($worktreeCanonical, $backup);
+    // The synthetic fixture source is unchanged by the read-only VACUUM.
+    $afterCount = (int) (new PDO('sqlite:'.$fixture))
+        ->query('SELECT COUNT(*) FROM umamusume')->fetchColumn();
+    expect($afterCount)->toBe($fixtureCount);
+
+    foreach (['UMA_SYNTHETIC_FIXTURE_SOURCE', 'UMA_CANONICAL_DATABASE'] as $name) {
+        putenv($name);
+        unset($_SERVER[$name], $_ENV[$name]);
+    }
+    DB::purge('sqlite');
+    @unlink($fixture);
+    @unlink($fixture.'-wal');
+    @unlink($fixture.'-shm');
+});
+
+it('launcher refuses to seed when no synthetic fixture source is configured', function () {
+    $repo = base_path();
+    foreach (['UMA_SYNTHETIC_FIXTURE_SOURCE', 'UMA_CANONICAL_DATABASE'] as $name) {
+        putenv($name);
+        unset($_SERVER[$name], $_ENV[$name]);
     }
 
-    DB::purge('sqlite');
-    @unlink($canonical);
-    @unlink($canonical.'-wal');
-    @unlink($canonical.'-shm');
+    $script = base_path('.scratch-uma/guard-launcher-nosrc-'.uniqid().'.php');
+    file_put_contents($script, "<?php echo 'RAN';\n");
+
+    $output = [];
+    $code = 0;
+    exec(PHP_BINARY.' '.escapeshellarg($repo.'/tools/agent-run.php').' '.escapeshellarg($script).' 2>&1', $output, $code);
+    unlink($script);
+
+    $line = implode(' ', $output);
+    expect($code)->toBe(1);
+    expect($line)->toContain('synthetic fixture source refused');
+    expect($line)->not->toContain('RAN');
+});
+
+it('launcher refuses a canonical synthetic fixture source without reading it', function () {
+    $repo = base_path();
+    // Point the source at the protected canonical identity: must be refused
+    // before any PDO open, and the genuine file is never accessed.
+    $canonical = $repo.'/database/database.sqlite';
+    putenv('UMA_SYNTHETIC_FIXTURE_SOURCE='.$canonical);
+    $_SERVER['UMA_SYNTHETIC_FIXTURE_SOURCE'] = $canonical;
+    $_ENV['UMA_SYNTHETIC_FIXTURE_SOURCE'] = $canonical;
+
+    $script = base_path('.scratch-uma/guard-launcher-canon-'.uniqid().'.php');
+    file_put_contents($script, "<?php echo 'RAN';\n");
+
+    $output = [];
+    $code = 0;
+    exec(PHP_BINARY.' '.escapeshellarg($repo.'/tools/agent-run.php').' '.escapeshellarg($script).' 2>&1', $output, $code);
+    unlink($script);
+
+    $line = implode(' ', $output);
+    expect($code)->toBe(1);
+    expect($line)->toContain('synthetic fixture source refused');
+    expect($line)->not->toContain('RAN');
+
+    putenv('UMA_SYNTHETIC_FIXTURE_SOURCE');
+    unset($_SERVER['UMA_SYNTHETIC_FIXTURE_SOURCE'], $_ENV['UMA_SYNTHETIC_FIXTURE_SOURCE']);
 });
 
 it('canonical inventory is stable across the whole boundary suite', function () {
@@ -370,7 +414,7 @@ echo 'synthetic='.Illuminate\Support\Facades\DB::table('umamusume')->whereNull('
 PHP);
 
     $output = [];
-    exec('php '.escapeshellarg($script).' 2>&1', $output);
+    exec(PHP_BINARY.' '.escapeshellarg($script).' 2>&1', $output);
 
     unlink($script);
     DB::purge('sqlite');

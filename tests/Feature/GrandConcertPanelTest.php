@@ -189,27 +189,42 @@ it('ships the five Performance types and no invented reading for them', function
     // HFW parity ruling: the five tiles render as honest absences rather than being removed. The type
     // names are `PerformanceType`'s client strings (notice 905), not a copy in config or in the page,
     // and a run that has recorded no Performance observation ships an empty list rather than zeroes.
+    //
+    // KI-174: `performance` is a deferred prop (`Inertia::defer(..., 'cockpit-secondary', true)`), so
+    // `DeferProp implements IgnoreFirstLoad` and the resolver drops it from every first payload. The
+    // shape is therefore asserted where it actually arrives — the group's partial reload — exactly as
+    // `CockpitDeferredPropsTest` does. Reading `performance.*` off the initial response asserts a key
+    // that can never be there, which is why these three cases were RED rather than the contract broken.
     $run = grandConcertRun();
 
     $this->get(route('runs.cockpit', $run))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('performance.enabled', true)
-            ->where('performance.types', ['Dance', 'Passion', 'Vocals', 'Visuals', 'Composure'])
-            ->where('performance.observations', []));
+            ->where('performance_input', true)
+            ->missing('performance')
+            ->loadDeferredProps('cockpit-secondary', fn (Assert $deferred) => $deferred
+                ->where('performance.enabled', true)
+                ->where('performance.types', ['Dance', 'Passion', 'Vocals', 'Visuals', 'Composure'])
+                ->where('performance.observations', [])));
 });
 
 it('answers the Performance prop for every other scenario with the flag off', function (): void {
     // The card draws from the matrix's own `performance_input` flag, so no scenario name reaches the
     // page (D-240, G-33). A third scenario that gains the field needs no edit in the Vue layer.
+    //
+    // KI-174: off-scenario runs still defer the region — the flag is what tells the page not to draw a
+    // placeholder, so the payload is fetched and reports `enabled: false` with an empty type list.
     foreach (['ura_finale', 'unity_cup', 'trackblazer'] as $key) {
         $run = grandConcertRun($key);
 
         $this->get(route('runs.cockpit', $run))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('performance.enabled', false)
-                ->where('performance.types', [])
-                ->where('performance.observations', []));
+                ->where('performance_input', false)
+                ->missing('performance')
+                ->loadDeferredProps('cockpit-secondary', fn (Assert $deferred) => $deferred
+                    ->where('performance.enabled', false)
+                    ->where('performance.types', [])
+                    ->where('performance.observations', [])));
     }
 });

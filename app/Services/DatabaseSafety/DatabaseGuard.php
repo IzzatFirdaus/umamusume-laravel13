@@ -84,6 +84,64 @@ class DatabaseGuard
             || strcasecmp($target, $synthetic) === 0;
     }
 
+    /**
+     * The independently constructed synthetic fixture file an agent session
+     * copy is seeded from, or null when none is configured. Distinct from the
+     * protected canonical identity: an empty value means "no fixture source"
+     * and the caller must start the session empty rather than fall back to the
+     * canonical file.
+     */
+    public function syntheticFixtureSource(): ?string
+    {
+        $path = (string) config('database-safety.synthetic_fixture_source');
+
+        return $path === '' ? null : $path;
+    }
+
+    /**
+     * Validate the synthetic fixture source before any PDO open or VACUUM INTO.
+     * Fail closed: the source must be present, absolute, file-backed, resolve
+     * under the synthetic fixture scope, and never name the canonical file.
+     * Returns the normalised absolute path on success; throws otherwise. Never
+     * reads the genuine canonical file — a canonical (or alias) source is
+     * refused before any handle is opened.
+     */
+    public function assertSyntheticFixtureSource(): string
+    {
+        $source = $this->syntheticFixtureSource();
+
+        if ($source === null) {
+            throw new DatabaseSafetyViolation(
+                'No synthetic fixture source configured (database-safety.synthetic_fixture_source). '
+                .'An agent session must be seeded from an independently constructed synthetic fixture, '
+                .'never the genuine canonical database; start the session empty or configure a synthetic source.'
+            );
+        }
+
+        if (! $this->isAbsolute($source)) {
+            throw new DatabaseSafetyViolation(
+                "Synthetic fixture source [{$source}] is not an absolute path; refusing to open it."
+            );
+        }
+
+        $resolved = $this->normalize($source);
+
+        if (! $this->isSyntheticScoped($resolved)) {
+            throw new DatabaseSafetyViolation(
+                "Synthetic fixture source [{$source}] resolves outside the synthetic fixture scope "
+                .$this->syntheticFixturePath().'; refusing to open it.'
+            );
+        }
+
+        if ($this->sameFile($resolved, $this->canonicalPath())) {
+            throw new DatabaseSafetyViolation(
+                "Synthetic fixture source [{$source}] names the protected canonical database; refusing to open it."
+            );
+        }
+
+        return $resolved;
+    }
+
     public function connectionName(?string $connectionName = null): string
     {
         return $connectionName ?? (string) config('database.default');
@@ -100,24 +158,47 @@ class DatabaseGuard
     }
 
     /**
-     * Whether the configured value names a physical file. `:memory:` and `file:`
-     * URIs have no path to compare, so every path-based rule stands aside for
-     * them - which is what keeps an in-memory test database trivially safe.
+     * Whether the configured value names a physical file. `:memory:` and `mode=memory`
+     * are in-memory and not file-backed; `file:` URIs name a physical file through their
+     * embedded path component and are file-backed.
      */
     public function isFileBacked(?string $connectionName = null): bool
     {
         $path = $this->configuredPath($connectionName);
 
-        return $path !== ':memory:'
-            && ! str_starts_with($path, 'file:')
+        return ! $this->isInMemoryUri($path)
             && ! str_contains($path, 'mode=memory');
+    }
+
+    /**
+     * Whether the value names an in-memory SQLite database rather than a file.
+     *
+     * Covers `:memory:` and `file::memory:` forms (with or without query
+     * options such as `?cache=shared`). These have no filesystem identity and
+     * are never subject to containment checks.
+     */
+    private function isInMemoryUri(string $path): bool
+    {
+        if ($path === ':memory:') {
+            return true;
+        }
+
+        if (! str_starts_with($path, 'file:')) {
+            return false;
+        }
+
+        $filePath = $this->fileUriPath($path);
+
+        return $filePath !== null && $filePath === ':memory:';
     }
 
     /**
      * The absolute file the connection will open, resolved the way
      * `SQLiteConnector::parseDatabasePath()` resolves it: existing paths against
-     * the working directory first, then the application base; in-memory and
-     * `file:` URIs pass through unchanged.
+     * the working directory first, then the application base; in-memory URIs pass
+     * through unchanged; `file:` URIs are resolved to their embedded path
+     * component. Network-authority or malformed `file:` URIs throw
+     * `DatabaseSafetyViolation` (fail closed).
      *
      * A not-yet-created scratch file is normalised as far as the anchors go and
      * returned unresolved, because a workflow creating its own file is the
@@ -129,7 +210,27 @@ class DatabaseGuard
             return $this->configuredPath($connectionName);
         }
 
-        return $this->normalize($this->configuredPath($connectionName));
+        $path = $this->configuredPath($connectionName);
+
+        // `file:` URIs name a physical file through their embedded path component.
+        // Resolve that component rather than the URI itself so canonical/synthetic/
+        // expected identity checks compare real filesystem paths. Network-authority
+        // URIs (`file://host/path`) and malformed `file:` forms cannot establish a
+        // safe local identity and are refused fail-closed.
+        if (str_starts_with($path, 'file:')) {
+            $filePath = $this->fileUriPath($path);
+
+            if ($filePath === null) {
+                throw new DatabaseSafetyViolation(
+                    'Unresolvable SQLite file URI '.$path.': safe identity resolution cannot be established '
+                    .'for network-authority or malformed file: URIs.'
+                );
+            }
+
+            return $this->normalize($filePath);
+        }
+
+        return $this->normalize($path);
     }
 
     /**
@@ -322,7 +423,10 @@ class DatabaseGuard
             return;
         }
 
-        $path = $this->configuredPath($connectionName);
+        // `file:` URIs are checked against their embedded path component, not the
+        // URI string itself: `file:relative/path.db` is relative even though the
+        // URI starts with `file:`.
+        $path = $this->pathForCheck($connectionName);
 
         if ($this->isAbsolute($path)) {
             return;
@@ -434,10 +538,85 @@ class DatabaseGuard
     }
 
     /**
+     * The path to check for absoluteness/canonical comparison: for `file:` URIs,
+     * the embedded filesystem path component; otherwise the configured value as-is.
+     */
+    private function pathForCheck(?string $connectionName = null): string
+    {
+        $path = $this->configuredPath($connectionName);
+
+        if (! str_starts_with($path, 'file:')) {
+            return $path;
+        }
+
+        return $this->fileUriPath($path) ?? $path;
+    }
+
+    /**
+     * Extract the filesystem path from a `file:` URI, or null when it cannot be
+     * resolved to a safe local identity.
+     *
+     * `file://host/path` (network authority) and `file:` forms without a path
+     * are rejected: safe identity resolution cannot be established for them.
+     * Query and fragment components (`?mode=ro`, `#fragment`) are stripped.
+     *
+     * Parsed without `parse_url()` so Windows drive letters (`file:D:\path`)
+     * are not mistaken for a URI scheme.
+     */
+    private function fileUriPath(string $path): ?string
+    {
+        $rest = substr($path, 5); // strip 'file:'
+
+        if ($rest === '') {
+            return null; // `file:` with no path
+        }
+
+        // `file://...` — an authority may be present
+        if (str_starts_with($rest, '//')) {
+            $slash = strpos($rest, '/', 2);
+            if ($slash === false) {
+                return null; // `file://` with no path
+            }
+            $authority = substr($rest, 2, $slash - 2);
+            if ($authority !== '') {
+                return null; // network authority — cannot establish a safe local identity
+            }
+            $filePath = substr($rest, $slash);
+        } else {
+            // `file:path` — no authority (includes Windows drive letters like `file:D:\path`)
+            $filePath = $rest;
+        }
+
+        // `file:///D:/x.db` and `file:////D:/x.db` reach here as `/D:/x.db` and
+        // `//D:/x.db`: the empty authority leaves a leading slash that no
+        // normalisation collapses, so the drive path read as relative and the
+        // canonical was opened undetected. Strip leading slashes only when a
+        // drive letter follows — POSIX absolute paths (`file:///tmp/x.db`) keep
+        // their root slash and stay absolute.
+        $stripped = preg_replace('#^/+([A-Za-z]:[\\\\/])#', '$1', $filePath);
+
+        if ($stripped !== null) {
+            $filePath = $stripped;
+        }
+
+        // Strip query and fragment: `file:/path.db?mode=ro` → `/path.db`
+        $q = strpos($filePath, '?');
+        if ($q !== false) {
+            $filePath = substr($filePath, 0, $q);
+        }
+        $f = strpos($filePath, '#');
+        if ($f !== false) {
+            $filePath = substr($filePath, 0, $f);
+        }
+
+        return $filePath === '' ? null : rawurldecode($filePath);
+    }
+
+    /**
      * Read an environment variable the way the guard needs it: from the process
      * environment, not from the resolved config, so caching cannot disarm a check.
      */
-    private function environment(string $name): string|false
+    public function environment(string $name): string|false
     {
         $value = $_SERVER[$name] ?? $_ENV[$name] ?? getenv($name);
 
