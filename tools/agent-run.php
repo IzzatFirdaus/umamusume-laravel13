@@ -80,7 +80,7 @@ foreach (['CLAUDE_SESSION_ID', 'CODEBUDDY_SESSION_ID'] as $marker) {
         break;
     }
 }
-$sessionKey = $sessionId !== null ? substr((string) $sessionId, 0, 8) : 'pid-'.getmypid().'-'.uniqid('', true);
+$sessionKey = $sessionId !== null ? (string) $sessionId : 'pid-'.getmypid().'-'.uniqid('', true);
 
 $scratchDir = $repo.'/.scratch-uma/agent-sessions';
 if (! is_dir($scratchDir)) {
@@ -180,9 +180,24 @@ if (file_exists($scratch)) {
         exit(1);
     }
 
-    $source = new PDO('sqlite:'.$sourcePath, null, null, [PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READONLY]);
-    $source->exec("VACUUM INTO '".str_replace("'", "''", $scratch)."'");
-    $source = null;
+    // Atomic provisioning: claim the destination exclusively before seeding so a
+    // concurrent invocation cannot race the file_exists() check above. 'x' fails
+    // if the file already exists; we refuse rather than overwrite or clobber.
+    $seed = @fopen($scratch, 'x');
+    if ($seed === false) {
+        fwrite(STDERR, "[agent-run] scratch destination was created concurrently; refusing to seed\n");
+        exit(1);
+    }
+    fclose($seed);
+
+    try {
+        $source = new PDO('sqlite:'.$sourcePath, null, null, [PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READONLY]);
+        $source->exec("VACUUM INTO '".str_replace("'", "''", $scratch)."'");
+        $source = null;
+    } catch (Throwable $e) {
+        fwrite(STDERR, '[agent-run] VACUUM INTO seed failed: '.$e->getMessage()."\n");
+        exit(1);
+    }
     writeProvenance($scratch, $sessionKey, $sourcePath);
     echo "[agent-run] session copy seeded from synthetic fixture\n";
 }
@@ -243,6 +258,10 @@ function sessionOwnsScratch(string $scratch, string $sessionKey, ?string $source
     }
 
     if ($sourcePath === null || ! isset($data['sourcePath']) || $data['sourcePath'] !== $sourcePath) {
+        return false;
+    }
+
+    if (isset($data['scratchPath']) && $data['scratchPath'] !== $scratch) {
         return false;
     }
 

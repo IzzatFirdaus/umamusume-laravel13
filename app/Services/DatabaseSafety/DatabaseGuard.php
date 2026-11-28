@@ -155,6 +155,16 @@ class DatabaseGuard
             );
         }
 
+        // SQLite header magic: "SQLite format 3\0" — 16 bytes. A file without
+        // this magic is not a SQLite database and is refused before any PDO
+        // open, so non-SQLite files can never be seeded as fixture sources.
+        $header = file_get_contents($resolved, false, null, 0, 16);
+        if ($header === false || $header !== "SQLite format 3\x00") {
+            throw new DatabaseSafetyViolation(
+                "Synthetic fixture source [{$source}] is not a SQLite database (invalid header magic); refusing to open it."
+            );
+        }
+
         return $resolved;
     }
 
