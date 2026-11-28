@@ -163,10 +163,26 @@ if ($sourcePath !== null && $guard->sameFile($scratch, $sourcePath)) {
     exit(1);
 }
 
-// Session ownership / provenance. Reuse an existing scratch only when this
-// session seeded it from the validated synthetic fixture (recorded in a
-// provenance sidecar). An untrusted, ambiguous or canonical-linked destination
-// is refused without being opened or deleted — never unlinked.
+// Deterministic exclusive session ownership for the whole execution, covering
+// both initial creation and concurrent reuse. A per-scratch lock file is
+// acquired non-blocking; only the holder proceeds, so concurrent sessions with
+// the same key serialize and the loser refuses. The lock is held until this
+// process exits.
+$lockFile = $scratch.'.lock';
+$lock = @fopen($lockFile, 'c+');
+if ($lock === false || ! flock($lock, LOCK_EX | LOCK_NB)) {
+    if ($lock !== false) {
+        fclose($lock);
+    }
+    fwrite(STDERR, "[agent-run] session {$sessionKey} is already provisioned by another process; refusing\n");
+    exit(1);
+}
+// $lock remains open for the remainder of this process (released on exit).
+
+// Session ownership / provenance, verified under the exclusive lock so the
+// result is deterministic even under concurrent reuse. An untrusted, ambiguous
+// or canonical-linked destination is refused without being opened or deleted —
+// never unlinked.
 if (file_exists($scratch)) {
     if (! sessionOwnsScratch($scratch, $sessionKey, $sourcePath)) {
         fwrite(STDERR, "[agent-run] scratch destination is untrusted or ambiguous; refusing without opening or deleting\n");
@@ -180,9 +196,9 @@ if (file_exists($scratch)) {
         exit(1);
     }
 
-    // Atomic provisioning: claim the destination exclusively before seeding so a
-    // concurrent invocation cannot race the file_exists() check above. 'x' fails
-    // if the file already exists; we refuse rather than overwrite or clobber.
+    // Atomic provisioning: claim the destination exclusively. 'x' fails if the
+    // file already exists; under the session lock this should not race, but we
+    // refuse rather than overwrite or clobber.
     $seed = @fopen($scratch, 'x');
     if ($seed === false) {
         fwrite(STDERR, "[agent-run] scratch destination was created concurrently; refusing to seed\n");
@@ -190,11 +206,19 @@ if (file_exists($scratch)) {
     }
     fclose($seed);
 
+    // We created this empty claim; it is ours to reclaim on a failed seed.
+    $weOwnedClaim = true;
+
     try {
         $source = new PDO('sqlite:'.$sourcePath, null, null, [PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READONLY]);
         $source->exec("VACUUM INTO '".str_replace("'", "''", $scratch)."'");
         $source = null;
     } catch (Throwable $e) {
+        // Safe recovery: remove only our own just-created empty claim. Never
+        // unlink a file we did not create (an unowned/pre-existing destination).
+        if ($weOwnedClaim) {
+            @unlink($scratch);
+        }
         fwrite(STDERR, '[agent-run] VACUUM INTO seed failed: '.$e->getMessage()."\n");
         exit(1);
     }
@@ -253,6 +277,12 @@ function sessionOwnsScratch(string $scratch, string $sessionKey, ?string $source
         return false;
     }
 
+    // Trustworthy provenance carries a version marker; a forged or legacy
+    // sidecar without it is refused — path matching alone is not proof.
+    if (! isset($data['provenance']) || $data['provenance'] !== 1) {
+        return false;
+    }
+
     if (! isset($data['sessionKey']) || $data['sessionKey'] !== $sessionKey) {
         return false;
     }
@@ -260,8 +290,21 @@ function sessionOwnsScratch(string $scratch, string $sessionKey, ?string $source
     if ($sourcePath === null || ! isset($data['sourcePath']) || $data['sourcePath'] !== $sourcePath) {
         return false;
     }
+    if (! isset($data['sourceSize']) || ! is_file($data['sourcePath'])
+        || filesize($data['sourcePath']) !== (int) $data['sourceSize']) {
+        return false;
+    }
 
-    if (isset($data['scratchPath']) && $data['scratchPath'] !== $scratch) {
+    if (! isset($data['scratchPath']) || $data['scratchPath'] !== $scratch) {
+        return false;
+    }
+
+    if (! isset($data['scratchSize']) || ! is_file($scratch)
+        || filesize($scratch) !== (int) $data['scratchSize']) {
+        return false;
+    }
+    $header = file_get_contents($scratch, false, null, 0, 16);
+    if ($header === false || $header !== "SQLite format 3\x00") {
         return false;
     }
 
@@ -276,9 +319,12 @@ function writeProvenance(string $scratch, string $sessionKey, string $sourcePath
 {
     $sidecar = $scratch.'.provenance.json';
     $data = [
+        'provenance' => 1,
         'sessionKey' => $sessionKey,
         'sourcePath' => $sourcePath,
         'scratchPath' => $scratch,
+        'sourceSize' => is_file($sourcePath) ? (int) filesize($sourcePath) : 0,
+        'scratchSize' => is_file($scratch) ? (int) filesize($scratch) : 0,
         'seededAt' => (new DateTimeImmutable)->format(DateTimeImmutable::ATOM),
     ];
     file_put_contents($sidecar, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));

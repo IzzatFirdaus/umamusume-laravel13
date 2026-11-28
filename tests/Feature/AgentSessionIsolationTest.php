@@ -436,3 +436,187 @@ PHP);
     expect((int) ($vets[1] ?? 0))->toBeGreaterThan(0);
     expect($line)->toContain('synthetic=0');
 });
+
+it('refuses reuse when provenance sidecar sourceSize is forged', function () {
+    $repo = base_path();
+    $fixture = makeSyntheticDb('provenance-forge-source');
+    putenv('UMA_SYNTHETIC_FIXTURE_SOURCE='.$fixture);
+    $_SERVER['UMA_SYNTHETIC_FIXTURE_SOURCE'] = $fixture;
+    $_ENV['UMA_SYNTHETIC_FIXTURE_SOURCE'] = $fixture;
+
+    $sessionKey = 'provenance-forge-session';
+    putenv('CLAUDE_SESSION_ID='.$sessionKey);
+    $_SERVER['CLAUDE_SESSION_ID'] = $sessionKey;
+    $_ENV['CLAUDE_SESSION_ID'] = $sessionKey;
+
+    $scratch = $repo.'/.scratch-uma/agent-sessions/session-'.$sessionKey.'.sqlite';
+    $sidecar = $scratch.'.provenance.json';
+    @unlink($scratch);
+    @unlink($sidecar);
+    @unlink($scratch.'.lock');
+
+    $script = $repo.'/.scratch-uma/provenance-forge-payload-'.uniqid().'.php';
+    file_put_contents($script, "<?php echo 'PAYLOAD_OK';\n");
+
+    // Creation succeeds with intact provenance.
+    $output = [];
+    $code = 0;
+    exec(PHP_BINARY.' '.escapeshellarg($repo.'/tools/agent-run.php').' '.escapeshellarg($script).' 2>&1', $output, $code);
+    expect($code)->toBe(0);
+
+    // Legitimate reuse with intact provenance succeeds.
+    $output = [];
+    $code = 0;
+    exec(PHP_BINARY.' '.escapeshellarg($repo.'/tools/agent-run.php').' '.escapeshellarg($script).' 2>&1', $output, $code);
+    expect($code)->toBe(0);
+    expect(implode(' ', $output))->toContain('reuses owned scratch');
+
+    // Forge sourceSize: a matching path is no longer sufficient proof.
+    $data = json_decode((string) file_get_contents($sidecar), true);
+    $data['sourceSize'] = (int) $data['sourceSize'] + 9999;
+    file_put_contents($sidecar, json_encode($data));
+
+    $sizeBefore = filesize($scratch);
+    $output = [];
+    $code = 0;
+    exec(PHP_BINARY.' '.escapeshellarg($repo.'/tools/agent-run.php').' '.escapeshellarg($script).' 2>&1', $output, $code);
+    unlink($script);
+    $line = implode(' ', $output);
+    expect($code)->toBe(1);
+    expect($line)->toContain('untrusted or ambiguous');
+    expect(filesize($scratch))->toBe($sizeBefore); // preserved, never deleted
+
+    foreach (['UMA_SYNTHETIC_FIXTURE_SOURCE', 'CLAUDE_SESSION_ID'] as $name) {
+        putenv($name);
+        unset($_SERVER[$name], $_ENV[$name]);
+    }
+    @unlink($scratch);
+    @unlink($sidecar);
+    @unlink($scratch.'.lock');
+});
+
+it('refuses reuse when provenance sidecar lacks version marker', function () {
+    $repo = base_path();
+    $fixture = makeSyntheticDb('provenance-version-source');
+    putenv('UMA_SYNTHETIC_FIXTURE_SOURCE='.$fixture);
+    $_SERVER['UMA_SYNTHETIC_FIXTURE_SOURCE'] = $fixture;
+    $_ENV['UMA_SYNTHETIC_FIXTURE_SOURCE'] = $fixture;
+
+    $sessionKey = 'provenance-version-session';
+    putenv('CLAUDE_SESSION_ID='.$sessionKey);
+    $_SERVER['CLAUDE_SESSION_ID'] = $sessionKey;
+    $_ENV['CLAUDE_SESSION_ID'] = $sessionKey;
+
+    $scratch = $repo.'/.scratch-uma/agent-sessions/session-'.$sessionKey.'.sqlite';
+    $sidecar = $scratch.'.provenance.json';
+    @unlink($scratch);
+    @unlink($sidecar);
+    @unlink($scratch.'.lock');
+
+    $script = $repo.'/.scratch-uma/provenance-version-payload-'.uniqid().'.php';
+    file_put_contents($script, "<?php echo 'PAYLOAD_OK';\n");
+
+    $output = [];
+    $code = 0;
+    exec(PHP_BINARY.' '.escapeshellarg($repo.'/tools/agent-run.php').' '.escapeshellarg($script).' 2>&1', $output, $code);
+    expect($code)->toBe(0);
+
+    // Strip the provenance version marker: legacy/forged sidecar is refused.
+    $data = json_decode((string) file_get_contents($sidecar), true);
+    unset($data['provenance']);
+    file_put_contents($sidecar, json_encode($data));
+
+    $sizeBefore = filesize($scratch);
+    $output = [];
+    $code = 0;
+    exec(PHP_BINARY.' '.escapeshellarg($repo.'/tools/agent-run.php').' '.escapeshellarg($script).' 2>&1', $output, $code);
+    unlink($script);
+    $line = implode(' ', $output);
+    expect($code)->toBe(1);
+    expect($line)->toContain('untrusted or ambiguous');
+    expect(filesize($scratch))->toBe($sizeBefore); // preserved, never deleted
+
+    foreach (['UMA_SYNTHETIC_FIXTURE_SOURCE', 'CLAUDE_SESSION_ID'] as $name) {
+        putenv($name);
+        unset($_SERVER[$name], $_ENV[$name]);
+    }
+    @unlink($scratch);
+    @unlink($sidecar);
+    @unlink($scratch.'.lock');
+});
+
+it('excludes all but one holder during concurrent reuse of an owned scratch', function () {
+    $repo = base_path();
+    $fixture = makeSyntheticDb('concurrent-reuse-fixture');
+    putenv('UMA_SYNTHETIC_FIXTURE_SOURCE='.$fixture);
+    $_SERVER['UMA_SYNTHETIC_FIXTURE_SOURCE'] = $fixture;
+    $_ENV['UMA_SYNTHETIC_FIXTURE_SOURCE'] = $fixture;
+
+    $sessionKey = 'concurrent-reuse-session';
+    putenv('CLAUDE_SESSION_ID='.$sessionKey);
+    $_SERVER['CLAUDE_SESSION_ID'] = $sessionKey;
+    $_ENV['CLAUDE_SESSION_ID'] = $sessionKey;
+
+    $scratch = $repo.'/.scratch-uma/agent-sessions/session-'.$sessionKey.'.sqlite';
+    $sidecar = $scratch.'.provenance.json';
+    @unlink($scratch);
+    @unlink($sidecar);
+    @unlink($scratch.'.lock');
+
+    $script = $repo.'/.scratch-uma/concurrent-reuse-payload-'.uniqid().'.php';
+    file_put_contents($script, "<?php echo 'PAYLOAD_OK';\n");
+
+    // Seed once to establish an owned scratch + sidecar.
+    $output = [];
+    $code = 0;
+    exec(PHP_BINARY.' '.escapeshellarg($repo.'/tools/agent-run.php').' '.escapeshellarg($script).' 2>&1', $output, $code);
+    expect($code)->toBe(0);
+    expect(is_file($scratch))->toBeTrue();
+    expect(is_file($sidecar))->toBeTrue();
+
+    // Two concurrent subprocesses, same session key, reuse path: the exclusive
+    // session lock lets exactly one holder proceed; the other refuses. Launched
+    // via proc_open (no shell `wait`, unavailable on this Windows host).
+    $cmd = PHP_BINARY.' '.escapeshellarg($repo.'/tools/agent-run.php').' '.escapeshellarg($script);
+    $descriptorSpec = [
+        0 => ['pipe', 'r'],
+        1 => ['pipe', 'w'],
+        2 => ['pipe', 'w'],
+    ];
+    $proc1 = proc_open($cmd, $descriptorSpec, $pipes1, $repo);
+    $proc2 = proc_open($cmd, $descriptorSpec, $pipes2, $repo);
+
+    $result1 = stream_get_contents($pipes1[1]).stream_get_contents($pipes1[2]);
+    $result2 = stream_get_contents($pipes2[1]).stream_get_contents($pipes2[2]);
+
+    foreach ([$pipes1, $pipes2] as $pipes) {
+        fclose($pipes[0]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+    }
+    $code1 = proc_close($proc1);
+    $code2 = proc_close($proc2);
+
+    unlink($script);
+
+    $exits = [$code1, $code2];
+    sort($exits);
+    expect($exits)->toBe([0, 1]);
+
+    $winner = $code1 === 0 ? $result1 : $result2;
+    $loser = $code1 === 0 ? $result2 : $result1;
+    expect($winner)->toContain('reuses owned scratch');
+    expect($loser)->toContain('already provisioned by another process');
+
+    // Scratch is preserved (not deleted) and sidecar intact.
+    expect(is_file($scratch))->toBeTrue();
+    expect(is_file($sidecar))->toBeTrue();
+
+    foreach (['UMA_SYNTHETIC_FIXTURE_SOURCE', 'CLAUDE_SESSION_ID'] as $name) {
+        putenv($name);
+        unset($_SERVER[$name], $_ENV[$name]);
+    }
+    @unlink($scratch);
+    @unlink($sidecar);
+    @unlink($scratch.'.lock');
+});
