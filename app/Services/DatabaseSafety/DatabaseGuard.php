@@ -30,6 +30,10 @@ use Symfony\Component\Console\Input\InputInterface;
  */
 class DatabaseGuard
 {
+    private const CONFIG_CACHE_EXT = 'php';
+
+    private const CONFIG_CACHE_PATH = 'bootstrap/cache/config.'.self::CONFIG_CACHE_EXT;
+
     /**
      * The role this process declared, or null when it claims to be the app itself.
      */
@@ -136,6 +140,28 @@ class DatabaseGuard
         if ($this->sameFile($resolved, $this->canonicalPath())) {
             throw new DatabaseSafetyViolation(
                 "Synthetic fixture source [{$source}] names the protected canonical database; refusing to open it."
+            );
+        }
+
+        if (! is_file($resolved)) {
+            throw new DatabaseSafetyViolation(
+                "Synthetic fixture source [{$source}] is not a file; refusing to open it."
+            );
+        }
+
+        if (! is_readable($resolved)) {
+            throw new DatabaseSafetyViolation(
+                "Synthetic fixture source [{$source}] is not readable; refusing to open it."
+            );
+        }
+
+        // SQLite header magic: "SQLite format 3\0" — 16 bytes. A file without
+        // this magic is not a SQLite database and is refused before any PDO
+        // open, so non-SQLite files can never be seeded as fixture sources.
+        $header = file_get_contents($resolved, false, null, 0, 16);
+        if ($header === false || $header !== "SQLite format 3\x00") {
+            throw new DatabaseSafetyViolation(
+                "Synthetic fixture source [{$source}] is not a SQLite database (invalid header magic); refusing to open it."
             );
         }
 
@@ -252,7 +278,24 @@ class DatabaseGuard
      */
     public function sameFile(string $a, string $b): bool
     {
-        return strcasecmp($this->normalize($a), $this->normalize($b)) === 0;
+        if (strcasecmp($this->normalize($a), $this->normalize($b)) === 0) {
+            return true;
+        }
+
+        // Hard-link alias: different paths, same inode on the same device.
+        // realpath() resolves symlinks but not hardlinks, so stat() catches
+        // two directory entries pointing at the same inode.
+        if (file_exists($a) && file_exists($b)) {
+            $statA = stat($a);
+            $statB = stat($b);
+            if ($statA !== false && $statB !== false
+                && $statA['ino'] === $statB['ino']
+                && $statA['dev'] === $statB['dev']) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function isAbsolute(string $path): bool
@@ -402,12 +445,12 @@ class DatabaseGuard
      */
     public function assertNoConfigurationCache(string $context): void
     {
-        if (! $this->isIsolatedRole() || ! file_exists(base_path('bootstrap/cache/config.php'))) {
+        if (! $this->isIsolatedRole() || ! file_exists(base_path(self::CONFIG_CACHE_PATH))) {
             return;
         }
 
         throw new DatabaseSafetyViolation(
-            "{$context}: bootstrap/cache/config.php exists, so the cached database path is winning over "
+            "{$context}: ".self::CONFIG_CACHE_PATH.' exists, so the cached database path is winning over '
             .'the environment a harness passes in. A cached path bypasses env overrides and opens a file '
             .'the process was not started with. Run `php artisan config:clear` and retry.'
         );
@@ -609,14 +652,21 @@ class DatabaseGuard
             $filePath = substr($filePath, 0, $f);
         }
 
-        return $filePath === '' ? null : rawurldecode($filePath);
+        // `file:///` and `file:////` resolve to slashes only, with no path
+        // component; safe identity resolution cannot be established for them
+        // (fail closed).
+        if ($filePath === '' || ltrim($filePath, '/') === '') {
+            return null;
+        }
+
+        return rawurldecode($filePath);
     }
 
     /**
      * Read an environment variable the way the guard needs it: from the process
      * environment, not from the resolved config, so caching cannot disarm a check.
      */
-    public function environment(string $name): string|false
+    private function environment(string $name): string|false
     {
         $value = $_SERVER[$name] ?? $_ENV[$name] ?? getenv($name);
 

@@ -869,3 +869,100 @@ it('launcher sanitization strips operator authorisation vars from all sources', 
     $guard = app(DatabaseGuard::class);
     expect($guard->allowsCanonicalDestructive())->toBeFalse();
 });
+
+/**
+ * Build a disposable synthetic canonical under the synthetic scope so the
+ * file: URI canonical-target tests never touch the genuine database.
+ */
+if (! function_exists('makeFileUriSyntheticCanonical')) {
+    function makeFileUriSyntheticCanonical(): string
+    {
+        $dir = base_path('.scratch-uma/synthetic');
+        if (! is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+        $path = $dir.'/fileuri-canonical-'.uniqid('', true).'.sqlite';
+        touch($path);
+
+        return $path;
+    }
+}
+
+it('rejects malformed file: URI with no path', function () {
+    Config::set('database.connections.sqlite.database', 'file:');
+
+    $guard = app(DatabaseGuard::class);
+    expect(fn () => $guard->resolvedPath())->toThrow(DatabaseSafetyViolation::class);
+});
+
+it('rejects file:/// slashes-only URI (no path component)', function () {
+    Config::set('database.connections.sqlite.database', 'file:///');
+
+    $guard = app(DatabaseGuard::class);
+    expect(fn () => $guard->resolvedPath())->toThrow(DatabaseSafetyViolation::class);
+});
+
+it('rejects file://// slashes-only URI (no path component)', function () {
+    Config::set('database.connections.sqlite.database', 'file:////');
+
+    $guard = app(DatabaseGuard::class);
+    expect(fn () => $guard->resolvedPath())->toThrow(DatabaseSafetyViolation::class);
+});
+
+it('refuses triple-slash file: URI naming the canonical', function () {
+    $canonical = makeFileUriSyntheticCanonical();
+    guardEnv('UMA_DATABASE_ROLE', 'test');
+    Config::set('database-safety.canonical', $canonical);
+    Config::set('database.connections.sqlite.database', 'file:///'.str_replace('\\', '/', $canonical));
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->targetsCanonical())->toBeTrue();
+    expect(fn () => $guard->assertIsolatedContext('triple-slash file URI canonical target'))
+        ->toThrow(DatabaseSafetyViolation::class);
+
+    @unlink($canonical);
+    @unlink($canonical.'-wal');
+    @unlink($canonical.'-shm');
+});
+
+it('refuses quad-slash file: URI naming the canonical', function () {
+    $canonical = makeFileUriSyntheticCanonical();
+    guardEnv('UMA_DATABASE_ROLE', 'test');
+    Config::set('database-safety.canonical', $canonical);
+    Config::set('database.connections.sqlite.database', 'file:////'.str_replace('\\', '/', $canonical));
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->targetsCanonical())->toBeTrue();
+    expect(fn () => $guard->assertIsolatedContext('quad-slash file URI canonical target'))
+        ->toThrow(DatabaseSafetyViolation::class);
+
+    @unlink($canonical);
+    @unlink($canonical.'-wal');
+    @unlink($canonical.'-shm');
+});
+
+it('rejects network-authority file: URI (file://host/path)', function () {
+    Config::set('database.connections.sqlite.database', 'file://remote-host/path/db.sqlite');
+
+    $guard = app(DatabaseGuard::class);
+    expect(fn () => $guard->resolvedPath())->toThrow(DatabaseSafetyViolation::class);
+});
+
+it('allows triple-slash file: URI to authorised scratch file', function () {
+    $scratchDir = base_path('.scratch-uma/fileuri-alias');
+    if (! is_dir($scratchDir)) {
+        mkdir($scratchDir, 0777, true);
+    }
+    $scratchDb = $scratchDir.'/triple-'.uniqid('', true).'.sqlite';
+    touch($scratchDb);
+
+    guardEnv('UMA_DATABASE_ROLE', 'test');
+    Config::set('database.connections.sqlite.database', 'file:///'.str_replace('\\', '/', $scratchDb));
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->targetsCanonical())->toBeFalse();
+    expect($guard->resolvedPath())->toBe(str_replace('\\', '/', realpath($scratchDb)));
+    expect(fn () => $guard->assertIsolatedContext('triple-slash scratch file URI'))->not->toThrow(DatabaseSafetyViolation::class);
+
+    @unlink($scratchDb);
+});
