@@ -142,7 +142,7 @@ const submit = (): void => {
         <template #head>
             <PageHeader eyebrow="Correct turn" :title="`Turn ${props.turn.turn}`" :description="lede">
                 <template #actions>
-                    <LinkButton :href="props.run.run_url + '/cockpit'" variant="secondary" size="sm">
+                    <LinkButton :href="props.run.run_url" variant="secondary" size="sm">
                         Back to Cockpit
                     </LinkButton>
                 </template>
