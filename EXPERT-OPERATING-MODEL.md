@@ -23,17 +23,21 @@ clarity is welcome.
 
 ### Authorisation status of the eight participating Experts
 
-Five Experts hold the original V2.1 authorisation. Three participate with formal authority still
-**OWNER-CONFIRMATION-PENDING**; this document does not grant them permissions.
+Owner rulings in Coordinator messages #159–160 recognise all eight permanent Experts. The original
+five retain their authority. The three additional roles have these bounded responsibilities:
 
-| Expert | Authorisation |
+| Expert | Authority |
 |---|---|
-| Coordinator, Fullstack, Backend, Frontend, Docs | Original V2.1 authorised |
-| Infrastructure, Deep Research, UX | Participating; formal authority OWNER-CONFIRMATION-PENDING |
+| Infrastructure | Runtime infrastructure, Windows CI preparation, disposable environments and operational qualification within owner and containment gates. |
+| Deep Research | Source inspection, provenance, evidence artifacts and coordination. Canonical publication remains with Docs. |
+| UX | Independent usability and accessibility evaluation on verified disposable environments. Application implementation remains with its assigned owner. |
 
-Pending status is not a demotion and not a promotion. Do not infer worktree, Git, database, provider or
-publication authority for the three from their participation, and do not silently grant it by
-documenting this convention.
+Authorised implementation Experts may make scoped local commits in their registered worktrees for
+authorised assignments, with exact source, diff, verification and delivery evidence. Fullstack
+retains controlled integration. Docs retains scoped normal publication to its assigned branch.
+Hold #234 gates the shared checkout and local master advancement. Coordinator #294 holds
+Infrastructure runtime execution and UX rendered acceptance pending independently accepted
+containment. The consolidated preview assignment is rescinded. Hermes S1 remains binding.
 
 ## Single repository, linked worktrees
 
@@ -58,7 +62,8 @@ Specialist branches exist in the single repo, created from preserved specialist 
 | `docs` | Technical Documentation Engineer | `D:/Projects/umamusume-laravel13/.worktrees/docs` |
 | `fullstack` | Fullstack integration | `D:/Projects/umamusume-laravel13/.worktrees/fullstack` |
 
-Commit attribution preserved from each specialist workspace. No remote pushes (`origin` remote exists but must not be pushed to).
+Preserve commit attribution from each specialist workspace. Docs may publish scoped changes to its
+assigned branch under the rule below. Master publication requires separate owner authorisation.
 
 ## Simultaneous autonomous execution
 

@@ -81,3 +81,24 @@ approved by being documented. A passing targeted test does not become release qu
 - No roadmap, ADR, plan or issue-register entry depended on the wrong attribution; none is reopened.
 - The Happy Meek and Trackblazer classifications in §3 are unchanged by the attribution fix — the
   content was always valid, only its owner was mislabelled.
+
+## 2026-11-28 receipt and source follow-up
+
+Use room `trainerdesk` for delivery. The earlier research room mix-up was corrected in #211/#213.
+Provider matrix #211 and implementation review #238 are evidence for Backend/Fullstack review.
+Research #257–259 confirms Cloudflare Clef is a native decision capability and distinguishes it
+from explanation and embedding APIs. Adapter contract findings remain review inputs. ADR-0038
+still governs optional, disabled-by-default, read-only AI and deterministic fallback.
+
+For the dimension example, use #281, not #279. The measured active dimension addendum is 9,236
+bytes with SHA-256 `032232b045bdd0720c831925bab3341599a748c82aac31d43a05c24604987131`.
+The supported example changes from 768 to 512. The current size check skips mismatched vectors.
+That check does not establish compatible embeddings or a rebuilt index. Preserve provider/model/
+dimension/preprocessing/corpus identity and require mock tests before any rollout.
+
+Happy Meek #217 leaves reward-source disagreement open; no region split or value is promoted.
+Trackblazer #221 confirms `3ec0dee9` is already implemented, with the project-derived B cutoff,
+while publisher thresholds and inherited aptitude precedence remain unconfirmed. Grand Concert #223
+establishes recorded Global wording and source context. The S9–S18 decision packet still carries its
+existing gate; no numeric mechanic or owner acceptance is inferred. These are small updates to
+the evidence record. The scratch packets retain their full source and hash history.
