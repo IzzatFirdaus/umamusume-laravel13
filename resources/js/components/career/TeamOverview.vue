@@ -144,7 +144,12 @@ const hasPreseasonRows = computed(() => (props.team.preseason_rounds?.length ?? 
                 <div v-if="props.team.team_league_placement !== null" class="v">
                     {{ props.team.team_league_placement }}<span class="text-xs font-semibold text-ink-muted"> place</span>
                 </div>
-                <div v-else class="v na">N/A</div>
+                <div v-else class="v na">
+                    <AbsenceValue
+                        compact
+                        reason="No league placement has been recorded for this run. It is the standing you read off the client's team panel, not the ladder letter above."
+                    />
+                </div>
             </div>
             <div class="tile">
                 <div class="k">Ranking bonus</div>
@@ -158,22 +163,42 @@ const hasPreseasonRows = computed(() => (props.team.preseason_rounds?.length ?? 
             <div class="tile">
                 <div class="k">Preseason wins</div>
                 <div v-if="props.team.team_preseason_wins !== null" class="v">{{ props.team.team_preseason_wins }}</div>
-                <div v-else class="v na">N/A</div>
+                <div v-else class="v na">
+                    <AbsenceValue
+                        compact
+                        reason="No preseason win tally has been recorded for this run. It is a counter you read off the client, and nothing here derives it from the rounds below."
+                    />
+                </div>
             </div>
             <div class="tile">
                 <div class="k">Unity Trainings</div>
                 <div v-if="props.team.unity_trainings_count !== null" class="v">{{ props.team.unity_trainings_count }}</div>
-                <div v-else class="v na">N/A</div>
+                <div v-else class="v na">
+                    <AbsenceValue
+                        compact
+                        reason="No Unity Training count has been recorded for this run. It is a counter you read off the client's team panel."
+                    />
+                </div>
             </div>
             <div class="tile">
                 <div class="k">Spirit Bursts</div>
                 <div v-if="props.team.spirit_bursts_count !== null" class="v">{{ props.team.spirit_bursts_count }}</div>
-                <div v-else class="v na">N/A</div>
+                <div v-else class="v na">
+                    <AbsenceValue
+                        compact
+                        reason="No Spirit Burst count has been recorded for this run. It is a counter you read off the client's team panel."
+                    />
+                </div>
             </div>
             <div class="tile">
                 <div class="k">Extreme Bursts</div>
                 <div v-if="props.team.extreme_bursts_count !== null" class="v">{{ props.team.extreme_bursts_count }}</div>
-                <div v-else class="v na">N/A</div>
+                <div v-else class="v na">
+                    <AbsenceValue
+                        compact
+                        reason="No Extreme Burst count has been recorded for this run. It is a counter you read off the client's team panel."
+                    />
+                </div>
             </div>
             <div class="tile">
                 <div class="k">Combined bursts</div>
@@ -208,9 +233,12 @@ const hasPreseasonRows = computed(() => (props.team.preseason_rounds?.length ?? 
                 <div v-if="props.team.observed_member_count !== null" class="v">
                     {{ props.team.observed_member_count }}
                 </div>
-                <div v-else class="v na">N/A</div>
-            </div>
-            <!-- KI-133: the Spirit gauge has no per-run per-member column and no published maximum,
+                <div v-else class="v na">
+                    <AbsenceValue
+                        compact
+                        reason="No observed member count has been recorded for this run. It is the count the client's own team panel shows, read separately from the members transcribed below."
+                    />
+                </div>
                  so the only figure the tool can hold is the aggregate the Trainer transcribes. Its
                  label says "manual proxy" here for the same reason the editor's field does: a proxy
                  is not a measurement, and printing it as one would overstate the record. -->

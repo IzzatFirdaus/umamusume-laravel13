@@ -478,7 +478,13 @@ ceiling. The run stores the client's own reading (`observed_member_count`), and 
                 </template>
                 <template v-else>
                     ·
-                    <span class="text-ink-muted">N/A</span>
+                    <!-- Inline in a sentence, so the disclosure form does not fit here: a `<details>`
+                         would break the line. The reason rides on `title` for a mouse and in
+                         `sr-only` text for a screen reader, which is the same statement in two media. -->
+                    <span
+                        class="text-ink-muted"
+                        title="No observed member count has been recorded for this run. It is the client's own Members reading, transcribed by hand; this list is not a substitute for it."
+                    >N/A<span class="sr-only">, no observed member count recorded for this run</span></span>
                 </template>
                 <span v-if="props.roster.members.length < MAX_MEMBERS" class="text-ink-muted">
                     · {{ MAX_MEMBERS - props.roster.members.length }} not yet recorded
