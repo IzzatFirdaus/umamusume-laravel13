@@ -228,7 +228,7 @@ exit($status ?? 0);
 function sessionOwnsScratch(string $scratch, string $sessionKey, ?string $sourcePath): bool
 {
     $sidecar = $scratch.'.provenance.json';
-    if (! is_file($sidecar)) {
+    if (! is_file($sidecar) || is_link($sidecar)) {
         return false;
     }
 
