@@ -79,13 +79,13 @@ function Read-PidFile {
     return $null
 }
 
-# Returns true when the process with $pid is alive and its StartTime matches
+# Returns true when the process with $TargetPid is alive and its StartTime matches
 # $expectedStartTime. Matching StartTime guards against PID reuse: a stale PID
 # file whose PID was reassigned to a different process will not match.
 function Test-SchedulerAlive {
-    param([int]$Pid, [string]$ExpectedStartTime)
+    param([int]$TargetPid, [string]$ExpectedStartTime)
     try {
-        $process = Get-Process -Id $Pid -ErrorAction Stop
+        $process = Get-Process -Id $TargetPid -ErrorAction Stop
         $actualStart = $process.StartTime.ToString('yyyy-MM-dd HH:mm:ss')
         return $actualStart -eq $ExpectedStartTime
     } catch {
