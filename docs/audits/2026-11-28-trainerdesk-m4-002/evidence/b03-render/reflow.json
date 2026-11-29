@@ -1,0 +1,27 @@
+{
+  "cockpit": {
+    "w": 523,
+    "x": 203,
+    "far": []
+  },
+  "training": {
+    "w": 386,
+    "x": 66,
+    "far": []
+  },
+  "deck": {
+    "w": 431,
+    "x": 111,
+    "far": [
+      [
+        "A",
+        "font-semibold text-ink hover:underline transition-colors dur"
+      ]
+    ]
+  },
+  "result": {
+    "w": 555,
+    "x": 235,
+    "far": []
+  }
+}

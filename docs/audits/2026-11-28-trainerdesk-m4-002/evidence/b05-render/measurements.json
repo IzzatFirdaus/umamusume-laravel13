@@ -1,0 +1,250 @@
+{
+  "utc": "2026-11-28T12:35:21.971Z",
+  "browser": "153.0.8010.12",
+  "pages": {
+    "library": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [
+        "Spark grades",
+        "Team eligibility"
+      ],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 370
+    },
+    "detail": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [
+        "Card reference",
+        "Published card profile",
+        "Published skills",
+        "Objective and scenario schedule",
+        "Mechanics reference",
+        " The Record ",
+        "Final stats",
+        " Built from ",
+        " Used as parent in ",
+        " Provenance "
+      ],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 320
+    },
+    "compare": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [
+        "2 careers side by side ",
+        "Vodka · URA Finale · 2026-11-14ウオッカ",
+        "Vodka · URA Finale · 2026-11-14ウオッカ"
+      ],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 372
+    },
+    "transfers": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 342
+    }
+  },
+  "blocked": [],
+  "fail": [],
+  "err": [],
+  "assets": [
+    "/build/assets/spa-cnIPQhFo.js",
+    "/build/assets/Index-By4cv0GA.js",
+    "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-_LotgQqV.js",
+    "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-BjKaPQXM.js",
+    "/build/assets/skillDisplay-DXDmk67y.js",
+    "/build/assets/Pagination.vue_vue_type_script_setup_true_lang-DoSMy5QX.js",
+    "/build/assets/Card.vue_vue_type_script_setup_true_lang-Csn07Uyu.js",
+    "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-DCOSad_P.js",
+    "/build/assets/ArtworkSlot.vue_vue_type_script_setup_true_lang-CtPl_yfC.js",
+    "/build/assets/Tile.vue_vue_type_script_setup_true_lang-CoZiVr2K.js",
+    "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-DYe-KE70.js",
+    "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-XAAuSmwz.js",
+    "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-BkOBUX0c.js",
+    "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-11J8FN8s.js",
+    "/build/assets/buttonStyles-BLNg7SpG.js",
+    "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-u1KG0Bwv.js",
+    "/build/assets/Show-BnoJ_sR1.js",
+    "/build/assets/CareerReferencePanel.vue_vue_type_script_setup_true_lang-B0zD7ELi.js",
+    "/build/assets/Compare-B_YM6lMD.js",
+    "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js",
+    "/build/assets/TransferRequests-BjEbyC_n.js"
+  ]
+}

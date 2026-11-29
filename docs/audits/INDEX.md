@@ -23,8 +23,8 @@ Central index for all audit artifacts in this repository. Organized by audit typ
 | **Trainer Desk v3 UX** | [`trainer-desk-v3-ux/`](trainer-desk-v3-ux/) | Trainer Desk v3 UX audit with scenario research |
 | | [`trainer-desk-v3-ux-retest/`](trainer-desk-v3-ux-retest/) | Retest screenshots for v3 UX |
 | **Advisor AI** | [`2026-11-22-advisor-ai-audit/`](2026-11-22-advisor-ai-audit/) | Advisor integration audit and [JSON response contract](2026-11-22-advisor-ai-audit/advisor-api-contract.json) |
-| **TrainerDesk M4 Product Audit** | [`../audit/2026-11-28-trainerdesk-m4-002/`](../audit/2026-11-28-trainerdesk-m4-002/) | M4 final frontend product audit (`AUD-20261128-002`); 11 findings, product acceptance withheld — currently under non-canonical `docs/audit/` (singular), relocation pending |
-| | [`../audit/2026-11-28-technical-review/`](../audit/2026-11-28-technical-review/) | Independent technical implementation audit (`TECH-20261128-001`); 17 findings — currently under non-canonical `docs/audit/` (singular), relocation pending |
+| **TrainerDesk M4 Product Audit** | [`2026-11-28-trainerdesk-m4-002/`](2026-11-28-trainerdesk-m4-002/) | M4 final frontend product audit (`AUD-20261128-002`); 11 findings, product acceptance withheld — relocated to canonical `docs/audits/` (OD-F, 2026-11-29) |
+| | [`2026-11-28-technical-review/`](2026-11-28-technical-review/) | Independent technical implementation audit (`TECH-20261128-001`); 17 findings — relocated to canonical `docs/audits/` (OD-F, 2026-11-29) |
 
 ## Navigation
 

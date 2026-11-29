@@ -1,0 +1,584 @@
+{
+  "utc": "2026-11-28T12:56:23.851Z",
+  "browser": "153.0.8010.12",
+  "pages": {
+    "40": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 342
+    },
+    "41": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [
+        "Distance bands",
+        "What a race pays"
+      ],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 440
+    },
+    "42": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [
+        "Identity",
+        "Track and conditions",
+        "Rewards",
+        "Fan and payout",
+        "Flags",
+        "Calendar position",
+        "Race facts"
+      ],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 342
+    },
+    "46": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [
+        "Families",
+        "Blue spark values",
+        "Pink spark values",
+        "The inheritance loop",
+        "Spark categories",
+        " Star-roll odds by final stat value "
+      ],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 342
+    },
+    "47": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [
+        "Tiers",
+        "Sources",
+        "Open conflicts",
+        "What this page is for"
+      ],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 342
+    },
+    "48": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [
+        "Skill catalog"
+      ],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 440
+    },
+    "49": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [
+        "Support card catalog"
+      ],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 421
+    },
+    "50": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [
+        "Umamusume catalog"
+      ],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 421
+    },
+    "51": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [
+        "Pending cases",
+        "How a match is decided",
+        "Why this exists"
+      ],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 421
+    },
+    "52": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [
+        "Source",
+        "Hanshin Umamusume Stakes (Story Race Use)",
+        "No match",
+        " Other candidates ",
+        " Your verdict "
+      ],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 342
+    }
+  },
+  "blocked": [],
+  "fail": [],
+  "err": [],
+  "assets": [
+    "/build/assets/spa-cnIPQhFo.js",
+    "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-DCOSad_P.js",
+    "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-11J8FN8s.js",
+    "/build/assets/Races-qS2YX86w.js",
+    "/build/assets/buttonStyles-BLNg7SpG.js",
+    "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-XAAuSmwz.js",
+    "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-DYe-KE70.js",
+    "/build/assets/DatabaseNav.vue_vue_type_script_setup_true_lang-BQ8tCOxm.js",
+    "/build/assets/SourceNote.vue_vue_type_script_setup_true_lang-CQTpnaBH.js",
+    "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-_LotgQqV.js",
+    "/build/assets/Pagination.vue_vue_type_script_setup_true_lang-DoSMy5QX.js",
+    "/build/assets/skillDisplay-DXDmk67y.js",
+    "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-BjKaPQXM.js",
+    "/build/assets/Index-CIy4ChSd.js",
+    "/build/assets/ProvenanceBadge.vue_vue_type_script_setup_true_lang-AEG2co9y.js",
+    "/build/assets/Index-aSnYhxpP.js",
+    "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-u1KG0Bwv.js",
+    "/build/assets/RaceDetail-BfHW6HwI.js",
+    "/build/assets/Sparks-Bs15X95a.js",
+    "/build/assets/DataTable.vue_vue_type_script_setup_true_lang-dCE0qyKO.js",
+    "/build/assets/SparkChip.vue_vue_type_script_setup_true_lang-f_KJ2mzM.js",
+    "/build/assets/ReferenceDrawer.vue_vue_type_script_setup_true_lang-DsUZPx55.js",
+    "/build/assets/Sources-CX0iYbvl.js",
+    "/build/assets/Skills-BP-nJT0e.js",
+    "/build/assets/SkillCatalog.vue_vue_type_script_setup_true_lang-BMLo_IK_.js",
+    "/build/assets/ArtworkSlot.vue_vue_type_script_setup_true_lang-CtPl_yfC.js",
+    "/build/assets/Supports-DjEGXdzk.js",
+    "/build/assets/RarityChip.vue_vue_type_script_setup_true_lang-bLLR2y8w.js",
+    "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-BkOBUX0c.js",
+    "/build/assets/SupportTypeMark.vue_vue_type_script_setup_true_lang-DcAZYxFy.js",
+    "/build/assets/Trainees-g6lSw54H.js",
+    "/build/assets/TraineeCatalog.vue_vue_type_script_setup_true_lang-283HpHhO.js",
+    "/build/assets/Detail-DnUmW64I.js",
+    "/build/assets/StatusPill.vue_vue_type_script_setup_true_lang-DwGJ5OCu.js"
+  ]
+}

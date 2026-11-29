@@ -1,0 +1,40 @@
+[
+  {
+    "route": "/",
+    "moreFocused": true,
+    "closed": true
+  },
+  {
+    "route": "/",
+    "rootFont": "32px",
+    "scroll": 372,
+    "width": 320,
+    "excess": [
+      "A",
+      "A",
+      "A",
+      "TH",
+      "TH",
+      "SPAN"
+    ]
+  },
+  {
+    "route": "/training-runs",
+    "moreFocused": true,
+    "closed": true
+  },
+  {
+    "route": "/training-runs",
+    "rootFont": "16px",
+    "scroll": 320,
+    "width": 320,
+    "excess": [
+      "TH",
+      "TH",
+      "TH",
+      "TH",
+      "SPAN",
+      "TD"
+    ]
+  }
+]

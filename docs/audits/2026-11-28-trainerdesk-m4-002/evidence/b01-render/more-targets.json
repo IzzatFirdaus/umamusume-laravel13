@@ -1,0 +1,72 @@
+[
+  {
+    "width": 320,
+    "targets": [
+      {
+        "name": "New Career",
+        "width": 304,
+        "height": 44
+      },
+      {
+        "name": "Veterans",
+        "width": 304,
+        "height": 44
+      },
+      {
+        "name": "Review",
+        "width": 304,
+        "height": 44
+      },
+      {
+        "name": "Skills",
+        "width": 304,
+        "height": 44
+      },
+      {
+        "name": "Database",
+        "width": 304,
+        "height": 44
+      },
+      {
+        "name": "Settings",
+        "width": 304,
+        "height": 44
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "targets": [
+      {
+        "name": "New Career",
+        "width": 374,
+        "height": 44
+      },
+      {
+        "name": "Veterans",
+        "width": 374,
+        "height": 44
+      },
+      {
+        "name": "Review",
+        "width": 374,
+        "height": 44
+      },
+      {
+        "name": "Skills",
+        "width": 374,
+        "height": 44
+      },
+      {
+        "name": "Database",
+        "width": 374,
+        "height": 44
+      },
+      {
+        "name": "Settings",
+        "width": 374,
+        "height": 44
+      }
+    ]
+  }
+]
