@@ -1124,6 +1124,20 @@ it('rejects malformed file: URI with no path', function () {
     expect(fn () => $guard->resolvedPath())->toThrow(DatabaseSafetyViolation::class);
 });
 
+it('rejects file:/// slashes-only URI (no path component)', function () {
+    Config::set('database.connections.sqlite.database', 'file:///');
+
+    $guard = app(DatabaseGuard::class);
+    expect(fn () => $guard->resolvedPath())->toThrow(DatabaseSafetyViolation::class);
+});
+
+it('rejects file://// slashes-only URI (no path component)', function () {
+    Config::set('database.connections.sqlite.database', 'file:////');
+
+    $guard = app(DatabaseGuard::class);
+    expect(fn () => $guard->resolvedPath())->toThrow(DatabaseSafetyViolation::class);
+});
+
 it('refuses triple-slash file: URI naming the canonical', function () use (&$currentSyntheticCanonical) {
     guardEnv('UMA_DATABASE_ROLE', 'test');
     $triple = 'file:///'.str_replace('\\', '/', $currentSyntheticCanonical);
@@ -1298,3 +1312,22 @@ it('expected-identity mismatch on file: URI is refused at runtime reconnect', fu
     putenv('UMA_EXPECTED_DATABASE');
     unset($_SERVER['UMA_EXPECTED_DATABASE'], $_ENV['UMA_EXPECTED_DATABASE']);
 });
+
+it('refuses a synthetic fixture source that is a hardlink to the protected database', function () use (&$currentSyntheticCanonical) {
+    $scope = base_path('.scratch-uma/synthetic');
+    if (! is_dir($scope)) {
+        mkdir($scope, 0777, true);
+    }
+
+    $alias = $scope.'/hardlink-'.uniqid('', true).'.sqlite';
+
+    if (! @link($currentSyntheticCanonical, $alias)) {
+        $this->markTestSkipped('Host refuses hardlink creation (no privilege); junction/symlink qualification is host-conditional.');
+    }
+
+    Config::set('database-safety.synthetic_fixture_source', $alias);
+
+    $guard = app(DatabaseGuard::class);
+
+    $guard->assertSyntheticFixtureSource();
+})->throws(DatabaseSafetyViolation::class, 'names the protected canonical database');

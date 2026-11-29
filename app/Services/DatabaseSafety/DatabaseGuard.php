@@ -128,7 +128,8 @@ class DatabaseGuard
             );
         }
 
-        $resolved = $this->normalize($source);
+        $real = realpath($source);
+        $resolved = $this->normalize($real === false ? $source : $real);
 
         if (! $this->isSyntheticScoped($resolved)) {
             throw new DatabaseSafetyViolation(
@@ -652,7 +653,14 @@ class DatabaseGuard
             $filePath = substr($filePath, 0, $f);
         }
 
-        return $filePath === '' ? null : rawurldecode($filePath);
+        // `file:///` and `file:////` resolve to slashes only, with no path
+        // component; safe identity resolution cannot be established for them
+        // (fail closed).
+        if ($filePath === '' || ltrim($filePath, '/') === '') {
+            return null;
+        }
+
+        return rawurldecode($filePath);
     }
 
     /**
