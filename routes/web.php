@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Career\BuildTargetController;
+use App\Http\Controllers\Career\AdvisorAnalysisController;
 use App\Http\Controllers\Career\CockpitController;
 use App\Http\Controllers\Career\DeckSelectController;
 use App\Http\Controllers\Career\EventDecisionController;
@@ -198,6 +199,12 @@ Route::get('/training-runs/{run}/skills', [SkillsPlannerController::class, 'show
  * turn-write route exists (the same rule the cockpit's correction follows).
  */
 Route::get('/training-runs/{run}/training', [TrainingDecisionController::class, 'show'])->name('runs.training');
+/*
+ * The Advisor AI read (ADR-0038). Its own GET, not a cockpit key: the cockpit's `advisor` prop is
+ * pinned to `decision` and `finale`, and the optional AI layer is off by default, so the layer
+ * reads here instead of taxing every page render. Read-only; a closed switch is a 404.
+ */
+Route::get('/training-runs/{run}/advisor-analysis', [AdvisorAnalysisController::class, 'show'])->name('runs.advisor-analysis');
 /*
  * The Inheritance Event (SCREEN-013, `SCR-CAR-015`, plan §8 D12). Record-only: the predicted section
  * shows sourced probabilities, the observed section records what the Trainer saw via the existing

@@ -16,6 +16,7 @@ use App\Models\TrainingRun;
 use App\Models\RosterMember;
 use App\Models\TurnEntry;
 use App\Services\Advisor\Advice;
+use App\Services\Advisor\AdvisorSnapshot;
 use App\Services\Advisor\NextDecision;
 use App\Services\Advisor\TrainerAdvisor;
 use App\Services\Career\RaceStripBuilder;
@@ -312,6 +313,14 @@ class CockpitController extends Controller
             'moodEffectTable' => config('uma.mood_effect'),
             'actions' => $this->actionSection($run, $advice),
             'advisor' => $this->advisorSection($advice, $run),
+            // The advisor's revision fingerprint (`AdvisorSnapshot::revision()`), the same value the
+            // advisor-analysis endpoint carries as `career_revision` (ADR-0038). It rides the cockpit so
+            // the page can tell a stale answer from a fresh one without a second request. Derived from
+            // the already-loaded latest turn rather than a fresh `liveTurnEntries` read: under
+            // append-only corrections (ADR-0027) the highest `turn` is always the live row, so this is
+            // the same state the analysis route resolves, at zero extra queries. Not gated on
+            // `advisor_ai.enabled`: a revision is a fact about the run, not about the optional AI layer.
+            'advisor_revision' => AdvisorSnapshot::forRun($run, $latest)->revision,
             // Our Grand Concert's five Performance types and what this run's turns recorded against
             // them (`docs/scenarios/07-grand-concert.md` §"The loop, in order"). A scenario the matrix
             // gives no Performance field answers `enabled: false` with the same key set, so the page
