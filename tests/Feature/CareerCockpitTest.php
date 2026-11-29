@@ -752,9 +752,10 @@ it('keeps the turn delete off the page until the row is open', function (): void
     $run = cockpitRun(['scenario' => 'ura_finale', 'status' => RunStatus::Active], turns: 1, energy: 60);
     $entry = $run->turnEntries()->sole();
 
-    // Two-stepping the destructive turn action: opening a row is a navigation, and a navigation
-    // cannot fire the delete because the destroy route answers DELETE only.
-    $this->get(route('runs.cockpit', $run).'?edit_turn='.$entry->id)->assertOk();
+    // Two-stepping the destructive turn action: opening a row is a navigation to the dedicated
+    // Turn Edit door (C6b.2), and a navigation cannot fire the delete because the destroy route
+    // answers DELETE only. The Cockpit no longer reads `?edit_turn=` (T01), so it is not a door.
+    $this->get(route('runs.turns.edit', [$run, $entry]))->assertOk();
 
     $this->get(route('runs.turns.destroy', [$run, $entry]))->assertStatus(405);
 

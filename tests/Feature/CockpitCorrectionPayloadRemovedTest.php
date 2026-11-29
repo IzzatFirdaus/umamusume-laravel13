@@ -87,3 +87,35 @@ it('timeline entry includes edit_url for turn correction door', function (): voi
             ->has('entries.0.edit_url')
         );
 });
+
+it('retires the cockpit correction query string, leaving one correction door', function (): void {
+    $trainee = Umamusume::factory()->create();
+    $run = TrainingRun::factory()->create([
+        'umamusume_id' => $trainee->id,
+        'scenario' => 'unity_cup',
+    ]);
+
+    $turn = TurnEntry::factory()->create([
+        'training_run_id' => $run->id,
+        'turn' => 1,
+    ]);
+
+    // T01: a turn row's `decision_url` used to carry `?edit_turn=<id>`, which named the Cockpit as a
+    // correction door. The Cockpit reads no such key now, so the link would land on a page that
+    // ignores it — the row would print a door that does not open. `edit_url` is the one door.
+    $this->get(route('runs.timeline', $run))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('entries.0.decision_url', route('runs.cockpit', $run))
+            ->where('entries.0.edit_url', route('runs.turns.edit', [$run, $turn]))
+        );
+
+    // The retired query string is inert: it changes nothing the Cockpit sends, so a bookmark left
+    // over from the old form still renders the page rather than 404-ing a Trainer mid-career.
+    $this->get(route('runs.cockpit', $run).'?edit_turn='.$turn->id)
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Career/Cockpit')
+            ->missing('correction')
+        );
+});
