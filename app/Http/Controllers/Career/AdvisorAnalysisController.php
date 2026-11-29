@@ -42,9 +42,10 @@ final class AdvisorAnalysisController extends Controller
         // injection) depends on.
         $analysis = app(AdvisorAnalysis::class);
 
-        // The same "latest turn" rule the cockpit reads, resolved here so the service stays a pure
-        // function of (run, turn) and a second implementation of the rule is not introduced.
-        $latest = $run->liveTurnEntries->sortByDesc('turn')->first();
+        // The same "latest turn" rule the cockpit reads, via the shared `effectiveLatestTurn()`
+        // selector, so the service stays a pure function of (run, turn) and the two endpoints cannot
+        // disagree on which row is live under ADR-0027 corrections.
+        $latest = $run->effectiveLatestTurn();
 
         try {
             $payload = $analysis->analyze($run, $latest);

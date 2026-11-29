@@ -909,7 +909,7 @@ it('rejects file://// slashes-only URI (no path component)', function () {
     expect(fn () => $guard->resolvedPath())->toThrow(DatabaseSafetyViolation::class);
 });
 
-it('refuses triple-slash file: URI naming the canonical', function () {
+it('refuses triple-slash file: URI naming the canonical', function () use (&$currentSyntheticCanonical) {
     $canonical = makeFileUriSyntheticCanonical();
     guardEnv('UMA_DATABASE_ROLE', 'test');
     Config::set('database-safety.canonical', $canonical);
@@ -965,4 +965,198 @@ it('allows triple-slash file: URI to authorised scratch file', function () {
     expect(fn () => $guard->assertIsolatedContext('triple-slash scratch file URI'))->not->toThrow(DatabaseSafetyViolation::class);
 
     @unlink($scratchDb);
+});
+it('resolves URL-encoded path alias in file: URI', function () {
+    $scratchDir = base_path('.scratch-uma/fileuri-alias');
+    if (! is_dir($scratchDir)) {
+        mkdir($scratchDir, 0777, true);
+    }
+    $scratchDb = $scratchDir.'/scratch alias-'.uniqid('', true).'.sqlite';
+    touch($scratchDb);
+
+    $encoded = rawurlencode($scratchDb);
+    Config::set('database.connections.sqlite.database', 'file:'.$encoded);
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->resolvedPath())->toBe(str_replace('\\', '/', $scratchDb));
+
+    DB::purge('sqlite');
+    if (file_exists($scratchDb)) {
+        unlink($scratchDb);
+    }
+});
+
+it('resolves normalised path alias (.. segments) in file: URI', function () {
+    $scratchDir = base_path('.scratch-uma/fileuri-norm');
+    if (! is_dir($scratchDir)) {
+        mkdir($scratchDir, 0777, true);
+    }
+    $inner = $scratchDir.'/inner';
+    if (! is_dir($inner)) {
+        mkdir($inner, 0777, true);
+    }
+    $scratchDb = $inner.'/scratch-norm-'.uniqid('', true).'.sqlite';
+    touch($scratchDb);
+
+    $alias = $scratchDir.'/inner/../inner/'.basename($scratchDb);
+    Config::set('database.connections.sqlite.database', 'file:'.$alias);
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->resolvedPath())->toBe(str_replace('\\', '/', $scratchDb));
+
+    DB::purge('sqlite');
+    if (file_exists($scratchDb)) {
+        unlink($scratchDb);
+    }
+    @rmdir($inner);
+});
+
+it('refuses relative file: URI for isolated role (not absolute)', function () {
+    guardEnv('UMA_DATABASE_ROLE', 'test');
+    Config::set('database.connections.sqlite.database', 'file:relative/path.db');
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->isIsolatedRole())->toBeTrue();
+    expect(fn () => $guard->assertAbsolutePath('relative file URI'))->toThrow(DatabaseSafetyViolation::class);
+});
+
+it('in-memory target remains not file-backed and passes guard', function () {
+    Config::set('database.connections.sqlite.database', ':memory:');
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->isFileBacked())->toBeFalse();
+    expect($guard->targetsCanonical())->toBeFalse();
+    expect($guard->resolvedPath())->toBe(':memory:');
+});
+
+it('file::memory: URI remains not file-backed and passes guard', function () {
+    Config::set('database.connections.sqlite.database', 'file::memory:');
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->isFileBacked())->toBeFalse();
+    expect($guard->targetsCanonical())->toBeFalse();
+    expect($guard->resolvedPath())->toBe('file::memory:');
+});
+
+it('file::memory:?cache=shared shared-memory URI remains not file-backed', function () {
+    Config::set('database.connections.sqlite.database', 'file::memory:?cache=shared');
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->isFileBacked())->toBeFalse();
+    expect($guard->targetsCanonical())->toBeFalse();
+    expect($guard->resolvedPath())->toBe('file::memory:?cache=shared');
+});
+
+it('file::memory:?mode=memory in-memory URI remains not file-backed', function () {
+    Config::set('database.connections.sqlite.database', 'file::memory:?mode=memory');
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->isFileBacked())->toBeFalse();
+    expect($guard->targetsCanonical())->toBeFalse();
+    expect($guard->resolvedPath())->toBe('file::memory:?mode=memory');
+});
+
+it('expected-identity mismatch on file: URI is refused at runtime reconnect', function () {
+    $scratchDir = base_path('.scratch-uma/fileuri-expected');
+    if (! is_dir($scratchDir)) {
+        mkdir($scratchDir, 0777, true);
+    }
+    $scratchA = $scratchDir.'/scratch-a-'.uniqid('', true).'.sqlite';
+    $scratchB = $scratchDir.'/scratch-b-'.uniqid('', true).'.sqlite';
+    touch($scratchA);
+    touch($scratchB);
+
+    guardEnv('UMA_DATABASE_ROLE', 'test');
+    putenv('UMA_EXPECTED_DATABASE='.$scratchA);
+    $_SERVER['UMA_EXPECTED_DATABASE'] = $scratchA;
+    $_ENV['UMA_EXPECTED_DATABASE'] = $scratchA;
+    Config::set('database.connections.sqlite.database', 'file:'.$scratchA);
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->isIsolatedRole())->toBeTrue();
+    expect($guard->targetsCanonical())->toBeFalse();
+    expect($guard->assertMatchesExpected('boot match A'))->toBeNull();
+
+    // Runtime switch A→B via file: URI must be refused
+    DB::purge();
+    Config::set('database.connections.sqlite.database', 'file:'.$scratchB);
+
+    try {
+        DB::table('umamusume')->count();
+        expect(true)->toBeFalse();
+    } catch (DatabaseSafetyViolation $e) {
+        expect($e->getMessage())->toContain('runtime config switch');
+    }
+
+    DB::purge('sqlite');
+    if (file_exists($scratchA)) {
+        unlink($scratchA);
+    }
+    if (file_exists($scratchB)) {
+        unlink($scratchB);
+    }
+    putenv('UMA_EXPECTED_DATABASE');
+    unset($_SERVER['UMA_EXPECTED_DATABASE'], $_ENV['UMA_EXPECTED_DATABASE']);
+});
+
+it('refuses a synthetic fixture source that is a hardlink to the protected database', function () use (&$currentSyntheticCanonical) {
+    $currentSyntheticCanonical = makeFileUriSyntheticCanonical();
+    Config::set('database-safety.canonical', $currentSyntheticCanonical);
+
+    $scope = base_path('.scratch-uma/synthetic');
+    if (! is_dir($scope)) {
+        mkdir($scope, 0777, true);
+    }
+
+    $alias = $scope.'/hardlink-'.uniqid('', true).'.sqlite';
+
+    if (! @link($currentSyntheticCanonical, $alias)) {
+        $this->markTestSkipped('Host refuses hardlink creation (no privilege); junction/symlink qualification is host-conditional.');
+    }
+
+    Config::set('database-safety.synthetic_fixture_source', $alias);
+
+    $guard = app(DatabaseGuard::class);
+
+    $guard->assertSyntheticFixtureSource();
+})->throws(DatabaseSafetyViolation::class, 'names the protected canonical database');
+
+it('withholds the protected path from every refusal message', function () use (&$currentSyntheticCanonical) {
+    $currentSyntheticCanonical = makeFileUriSyntheticCanonical();
+    Config::set('database-safety.canonical', $currentSyntheticCanonical);
+    $_SERVER['UMA_DATABASE_ROLE'] = 'agent';
+    $_ENV['UMA_DATABASE_ROLE'] = 'agent';
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
+    Config::set('database-safety.isolated_roles', ['agent']);
+
+    $guard = app(DatabaseGuard::class);
+
+    putenv('UMA_ALLOW_CANONICAL_DESTRUCTIVE');
+    putenv('UMA_OPERATOR_ACKNOWLEDGED');
+    unset($_SERVER['UMA_ALLOW_CANONICAL_DESTRUCTIVE'], $_ENV['UMA_ALLOW_CANONICAL_DESTRUCTIVE']);
+    unset($_SERVER['UMA_OPERATOR_ACKNOWLEDGED'], $_ENV['UMA_OPERATOR_ACKNOWLEDGED']);
+
+    $calls = [
+        'notCanonical' => fn () => $guard->assertNotCanonical('ctx'),
+        'writeSafe' => fn () => $guard->assertWriteSafe('ctx'),
+        'commandSafe' => fn () => $guard->assertCommandSafe('migrate:fresh', ['--database' => 'sqlite']),
+    ];
+
+    $messages = [];
+    foreach ($calls as $label => $call) {
+        try {
+            $call();
+            $messages[] = $label.': ALLOWED';
+        } catch (DatabaseSafetyViolation $e) {
+            $messages[] = $label.': '.$e->getMessage();
+        }
+    }
+
+    expect($messages)->toHaveCount(3);
+    foreach ($messages as $message) {
+        expect($message)->toContain('<protected canonical database>');
+        expect($message)->not->toContain($currentSyntheticCanonical);
+    }
+
+    unset($_SERVER['UMA_DATABASE_ROLE'], $_ENV['UMA_DATABASE_ROLE']);
 });

@@ -35,6 +35,14 @@ class DatabaseGuard
     private const CONFIG_CACHE_PATH = 'bootstrap/cache/config.'.self::CONFIG_CACHE_EXT;
 
     /**
+     * What a message prints instead of the protected file. The path is the one fact an
+     * isolated session must not learn: knowing it turns a refusal into a target. The
+     * role, the env var and the command stay in the message, so the cause is still
+     * diagnosable without the location (KI-173 item 1).
+     */
+    private const PROTECTED_LABEL = '<protected canonical database>';
+
+    /**
      * The role this process declared, or null when it claims to be the app itself.
      */
     public function role(): ?string
@@ -128,7 +136,8 @@ class DatabaseGuard
             );
         }
 
-        $resolved = $this->normalize($source);
+        $real = realpath($source);
+        $resolved = $this->normalize($real === false ? $source : $real);
 
         if (! $this->isSyntheticScoped($resolved)) {
             throw new DatabaseSafetyViolation(
@@ -298,6 +307,16 @@ class DatabaseGuard
         return false;
     }
 
+    /**
+     * A path for a message: the protected file prints as a fixed label, every other
+     * path prints as itself. Diagnostics keep the role, the env var and the caller's
+     * own scratch path; only the protected location is withheld (KI-173 item 1).
+     */
+    private function describe(string $path): string
+    {
+        return $this->sameFile($path, $this->canonicalPath()) ? self::PROTECTED_LABEL : $path;
+    }
+
     public function isAbsolute(string $path): bool
     {
         // Normalise the separator first. The class written as `[\\/]` compiles to a class holding
@@ -411,7 +430,7 @@ class DatabaseGuard
 
         throw new DatabaseSafetyViolation(
             "{$commandName} would drop every table in the canonical development database "
-            ."{$this->canonicalPath()}. Point it at a scratch database by setting DB_DATABASE to an "
+            .self::PROTECTED_LABEL.'. Point it at a scratch database by setting DB_DATABASE to an '
             .'absolute path, or set UMA_ALLOW_CANONICAL_DESTRUCTIVE=true together with '
             .'UMA_OPERATOR_ACKNOWLEDGED=yes (interactive shell only) to accept the loss explicitly.'
         );
@@ -433,7 +452,7 @@ class DatabaseGuard
 
         throw new DatabaseSafetyViolation(
             "{$context}: UMA_DATABASE_ROLE={$this->role()} but DB_DATABASE resolves to the canonical "
-            ."development database {$this->canonicalPath()}. An isolated role may not write the real "
+            ."development database ".self::PROTECTED_LABEL.'. An isolated role may not write the real '
             .'data; point DB_DATABASE at an absolute scratch path.'
         );
     }
@@ -490,7 +509,7 @@ class DatabaseGuard
 
         throw new DatabaseSafetyViolation(
             "{$context}: UMA_DATABASE_ROLE={$this->role()} but DB_DATABASE resolves to the canonical "
-            ."development database {$this->canonicalPath()}. An isolated workflow is not permitted to "
+            ."development database ".self::PROTECTED_LABEL.'. An isolated workflow is not permitted to '
             .'write the real data; point DB_DATABASE at an absolute scratch path.'
         );
     }
@@ -514,7 +533,8 @@ class DatabaseGuard
         }
 
         throw new DatabaseSafetyViolation(
-            "{$context}: UMA_EXPECTED_DATABASE={$expected} but DB_DATABASE resolves to {$actual}. The "
+            "{$context}: UMA_EXPECTED_DATABASE={$this->describe($expected)} but DB_DATABASE resolves to "
+            ."{$this->describe($actual)}. The "
             .'database this process actually opened does not match the identity it was started with, so '
             .'it refuses rather than guessing which of the two was meant.'
         );
