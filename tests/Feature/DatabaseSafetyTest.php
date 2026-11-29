@@ -1100,6 +1100,9 @@ it('expected-identity mismatch on file: URI is refused at runtime reconnect', fu
 });
 
 it('refuses a synthetic fixture source that is a hardlink to the protected database', function () use (&$currentSyntheticCanonical) {
+    $currentSyntheticCanonical = makeFileUriSyntheticCanonical();
+    Config::set('database-safety.canonical', $currentSyntheticCanonical);
+
     $scope = base_path('.scratch-uma/synthetic');
     if (! is_dir($scope)) {
         mkdir($scope, 0777, true);
@@ -1119,6 +1122,8 @@ it('refuses a synthetic fixture source that is a hardlink to the protected datab
 })->throws(DatabaseSafetyViolation::class, 'names the protected canonical database');
 
 it('withholds the protected path from every refusal message', function () use (&$currentSyntheticCanonical) {
+    $currentSyntheticCanonical = makeFileUriSyntheticCanonical();
+    Config::set('database-safety.canonical', $currentSyntheticCanonical);
     $_SERVER['UMA_DATABASE_ROLE'] = 'agent';
     $_ENV['UMA_DATABASE_ROLE'] = 'agent';
     Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
