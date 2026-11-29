@@ -23,7 +23,7 @@ use Inertia\Testing\AssertableInertia as Assert;
  */
 
 it('renders the catalog through the database cache store, not only the array one', function (): void {
-    Umamusume::factory()->count(3)->create();
+    Umamusume::factory()->catalogue()->count(3)->create();
 
     config()->set('cache.default', 'database');
     Cache::flush();

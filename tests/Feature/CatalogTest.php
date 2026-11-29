@@ -19,7 +19,7 @@ use Inertia\Testing\AssertableInertia as Assert;
  */
 
 it('lists only global released umamusume when filtered by release status', function (): void {
-    $released = Umamusume::factory()->create(['name' => 'Released One', 'slug' => 'released-one']);
+    $released = Umamusume::factory()->catalogue()->create(['name' => 'Released One', 'slug' => 'released-one']);
     Umamusume::factory()->japanOnly()->create(['name' => 'Japan Only One', 'slug' => 'japan-only-one']);
 
     $response = test()->get('/umamusume?status=GlobalReleased');
@@ -75,7 +75,7 @@ it('sends an empty list when nothing matches the search', function (): void {
 });
 
 it('finds an umamusume by normalized search text', function (): void {
-    Umamusume::factory()->create([
+    Umamusume::factory()->catalogue()->create([
         'name' => 'Special Week',
         'slug' => 'special-week',
         'match_key' => 'specialweek',
