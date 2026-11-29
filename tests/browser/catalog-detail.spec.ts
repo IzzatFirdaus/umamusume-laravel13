@@ -154,11 +154,13 @@ test('prints the Japanese name in its own language and links the provenance sour
     await expect(page.getByRole('link', { name: /character-cards/ }).first()).toBeVisible();
 
     // The credit's own Japanese name is a language part too (WCAG 3.1.2): without lang="ja"
-    // a screen reader reads the kana as English. The row's label is `Romanisation`, not
-    // `Voice actor`: `UMAMUSUME_REFERENCE.md` §3.3 (corrected 2026-10-15) holds that `va_en`
-    // is the romanisation of the same single credit, so the label names what the column is.
-    const credit = page.getByText('Romanisation').locator('xpath=following-sibling::td');
+    // a screen reader reads the kana as English. `UMAMUSUME_REFERENCE.md` §3.3 (corrected
+    // 2026-10-15) holds that `va_en` is the romanisation of the same single credit, not a second
+    // cast, so the two fields are two rows: `Voice actor` carries the kana under `lang="ja"`,
+    // `Romanisation` carries the same performer in Latin script with no language override.
+    const credit = page.getByText('Voice actor').locator('xpath=following-sibling::td');
     await expect(credit.locator('[lang="ja"]')).toHaveCount(1);
+    await expect(credit).toContainText('和氣あず未');
 
     // The handoff names the trainee it starts, so the button says whose career it begins.
     await expect(page.getByRole('button', { name: /Start career with Special Week/ })).toBeVisible();

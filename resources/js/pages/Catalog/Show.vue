@@ -273,20 +273,28 @@ const cardH2 = 'text-base font-bold text-ink-strong';
                                         <span v-else>Not recorded</span>
                                     </td>
                                 </tr>
+                                <!-- Two rows, not one: `UMAMUSUME_REFERENCE.md` §3.3 (corrected 2026-10-15)
+                                     holds that `va_ja` and `va_en` are one performer in two scripts, not
+                                     two casts. They are still two fields with two different absences —
+                                     the Japanese credit can be missing while the romanisation stands, and
+                                     each row states its own silence rather than sharing one marker. -->
                                 <tr>
                                     <th scope="row" :class="rowLabel">Voice actor</th>
                                     <td :class="rowValue">
-                                        <template v-if="props.trainee.profile?.va_ja">
-                                            <span lang="ja">{{ props.trainee.profile.va_ja }}</span>
-                                            <span v-if="props.trainee.profile.va_en" class="text-ink-muted"> ({{ props.trainee.profile.va_en }})</span>
-                                            <AbsenceValue
-                                                v-else
-                                                class="block text-xs"
-                                                compact
-                                                reason="The catalog records this credit in Japanese only."
-                                            />
-                                        </template>
+                                        <span v-if="props.trainee.profile?.va_ja" lang="ja">{{ props.trainee.profile.va_ja }}</span>
                                         <span v-else>Not recorded</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row" :class="rowLabel">Romanisation</th>
+                                    <td :class="rowValue">
+                                        <span v-if="props.trainee.profile?.va_en">{{ props.trainee.profile.va_en }}</span>
+                                        <AbsenceValue
+                                            v-else
+                                            class="block text-xs"
+                                            compact
+                                            reason="The catalog records this credit in Japanese script only, with no romanisation."
+                                        />
                                     </td>
                                 </tr>
                                 <tr>
