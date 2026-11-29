@@ -60,3 +60,45 @@ function actingAsAdmin(): User
 
     return $user;
 }
+
+/**
+ * The `@theme static` block with its comments stripped, read from the stylesheet.
+ *
+ * Shared by DesignTokensTest (colour count, scale presence) and DesignDocEnforcementTest
+ * (DESIGN.md token-count parity). Defined here so the doc tripwire does not depend on
+ * DesignTokensTest being collected first — a cross-file load-order dependency that broke
+ * the count test whenever DesignTokensTest was excluded from a run.
+ */
+function themeStaticBlock(): string
+{
+    $css = (string) file_get_contents(base_path('resources/css/app.css'));
+    $theme = substr($css, strpos($css, '@theme static'));
+    $open = strpos($theme, '{');
+    $depth = 0;
+    $end = strlen($theme);
+
+    for ($i = $open; $i < strlen($theme); $i++) {
+        if ($theme[$i] === '{') {
+            $depth++;
+        } elseif ($theme[$i] === '}') {
+            $depth--;
+
+            if ($depth === 0) {
+                $end = $i;
+                break;
+            }
+        }
+    }
+
+    return (string) preg_replace('#/\*.*?\*/#s', '', substr($theme, $open + 1, $end - $open - 1));
+}
+
+/**
+ * Unique `--color-*` names declared in the `@theme static` block.
+ */
+function themeStaticColorTokens(): array
+{
+    preg_match_all('/(--color-[a-z0-9-]+)\s*:/', themeStaticBlock(), $matches);
+
+    return array_values(array_unique($matches[1]));
+}

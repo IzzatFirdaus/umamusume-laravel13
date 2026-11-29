@@ -384,53 +384,9 @@ it('paints the identity backdrop from one body utility and keeps it unmasked', f
 });
 
 /**
- * Every `--color-*` token the static theme block declares, read from the stylesheet
- * rather than remembered by hand.
- *
- * The browser gate below is the other reader of this list, and the two must agree:
- * a token the stylesheet declares but the browser cannot resolve is D-288's
- * failure, and one it resolves but nothing declares is a phantom that only exists
- * because some utility emitted a hex.
- *
- * @return array<int, string>
+ * Every `--color-*` token the static theme block declares is read from the stylesheet
+ * via themeStaticColorTokens() (tests/Pest.php), shared with DesignDocEnforcementTest.
  */
-function themeStaticColorTokens(): array
-{
-    preg_match_all('/(--color-[a-z0-9-]+)\s*:/', themeStaticBlock(), $matches);
-
-    return array_values(array_unique($matches[1]));
-}
-
-/**
- * The `@theme static` block with its comments stripped, read from the stylesheet.
- *
- * Shared by the colour count above and the scale-presence case below. Comments are cut
- * because a rule is often documented in this block by naming the value it rejects, and
- * prose is not a declaration.
- */
-function themeStaticBlock(): string
-{
-    $css = (string) file_get_contents(base_path('resources/css/app.css'));
-    $theme = substr($css, strpos($css, '@theme static'));
-    $open = strpos($theme, '{');
-    $depth = 0;
-    $end = strlen($theme);
-
-    for ($i = $open; $i < strlen($theme); $i++) {
-        if ($theme[$i] === '{') {
-            $depth++;
-        } elseif ($theme[$i] === '}') {
-            $depth--;
-
-            if ($depth === 0) {
-                $end = $i;
-                break;
-            }
-        }
-    }
-
-    return (string) preg_replace('#/\*.*?\*/#s', '', substr($theme, $open + 1, $end - $open - 1));
-}
 
 /**
  * G-18's contract: the text/background combinations this system paints, and the

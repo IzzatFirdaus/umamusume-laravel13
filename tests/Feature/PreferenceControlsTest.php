@@ -399,7 +399,11 @@ it('writes a server-side backup that opens as a sqlite database carrying the fil
     // `:memory:` destroys the schema every later test in the process reuses, and it must not
     // migrate: `migrate:fresh` ends in a `VACUUM`, which SQLite refuses inside the test's open
     // transaction. The config is rebuilt per test, so nothing here needs restoring.
-    $source = storage_path('app/backups/preference-backup-source.sqlite');
+    $backups = storage_path('app/backups');
+    if (! is_dir($backups)) {
+        mkdir($backups, 0777, true);
+    }
+    $source = $backups.'/preference-backup-source.sqlite';
     @unlink($source);
 
     $handle = new PDO('sqlite:'.$source);

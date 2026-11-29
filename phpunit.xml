@@ -87,5 +87,17 @@
              run and are exercised by the test suite (DatabaseSafetyTest). -->
         <env name="UMA_DATABASE_ROLE" value="test" force="true"/>
         <server name="UMA_DATABASE_ROLE" value="test"/>
+        <!-- Operational telemetry is opt-in and must never leak into the suite from a dev
+             `.env`. config/langfuse.php and config/latitude.php default to disabled, but a
+             local `.env` that sets LANGFUSE_ENABLED/LATITUDE_TRACING_ENABLED=true (or a
+             non-default LANGFUSE_BASE_URL) would otherwise enable live tracing during tests
+             and break the NFR-1 default-disabled guards. The <server> mirror wins over
+             php-dotenv's .env read, same reasoning as the APP_ENV block above. -->
+        <env name="LANGFUSE_ENABLED" value="false" force="true"/>
+        <server name="LANGFUSE_ENABLED" value="false"/>
+        <env name="LATITUDE_TRACING_ENABLED" value="false" force="true"/>
+        <server name="LATITUDE_TRACING_ENABLED" value="false"/>
+        <env name="LANGFUSE_BASE_URL" value="https://cloud.langfuse.com" force="true"/>
+        <server name="LANGFUSE_BASE_URL" value="https://cloud.langfuse.com"/>
     </php>
 </phpunit>

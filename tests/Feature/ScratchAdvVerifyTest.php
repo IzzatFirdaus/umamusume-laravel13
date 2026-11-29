@@ -22,6 +22,10 @@ it('scratch-verify: emits the scenario label and deterministic decision for an e
     $response = $this->get(route('runs.advisor-analysis', $run));
 
     $payload = $response->json();
-    file_put_contents('.scratch-uma/session-b4373e33/adv-payload.json', json_encode($payload, JSON_PRETTY_PRINT));
+    $scratch = base_path('.scratch-uma/session-b4373e33');
+    if (! is_dir($scratch)) {
+        mkdir($scratch, 0777, true);
+    }
+    file_put_contents($scratch.'/adv-payload.json', json_encode($payload, JSON_PRETTY_PRINT));
     expect($response->getStatusCode())->toBe(200);
 });
