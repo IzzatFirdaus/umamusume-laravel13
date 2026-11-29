@@ -128,7 +128,8 @@ class DatabaseGuard
             );
         }
 
-        $resolved = $this->normalize($source);
+        $real = realpath($source);
+        $resolved = $this->normalize($real === false ? $source : $real);
 
         if (! $this->isSyntheticScoped($resolved)) {
             throw new DatabaseSafetyViolation(
