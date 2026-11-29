@@ -168,7 +168,10 @@ function badgeFor(tier: string, sourceKey: string): { state: 'estimated' | 'unkn
                         </p>
                     </div>
 
-                    <p class="note mt-3 text-xs text-ink-muted">
+                    <!-- A costume tag is a trainee concept: it narrows a trainee record to one form.
+                         A race candidate has no forms to narrow, so the advice would be about a field
+                         that is not on the record at all. -->
+                    <p v-if="props.candidate.entity === 'umamusume'" class="note mt-3 text-xs text-ink-muted">
                         A bracketed costume tag is part of the match: it narrows the record to one form.
                         Stripping it would leave a trainee with several costumes indistinguishable.
                     </p>

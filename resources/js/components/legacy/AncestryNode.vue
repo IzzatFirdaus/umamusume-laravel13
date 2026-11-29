@@ -82,9 +82,11 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
 </script>
 
 <template>
-    <!-- The node. `<li>` because every node in this graph is one item of the parent's list, and the
-         browser's own list semantics are then the graph's semantics. -->
-    <li class="card rounded-[var(--radius-lg)] p-3">
+    <!-- The node body. A `<div>`, not an `<li>`: the caller already supplies the list item that
+         carries this node, and an `<li>` inside an `<li>` is not list content — the inner item
+         loses its list context and axe fails the page on `list`. The caller's `<li>` is the item;
+         this is its contents. -->
+    <div class="card rounded-[var(--radius-lg)] p-3">
         <p class="text-xs font-semibold uppercase tracking-wide text-[var(--color-ink-muted)]">{{ label }}</p>
 
         <p class="mt-1 text-sm font-semibold text-[var(--color-ink-strong)]">
@@ -148,5 +150,5 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
             <!-- The error is tied to its control with `aria-describedby` (WCAG 3.3.1) rather than
                  rendered near it and left for the Trainer to connect by eye. -->
         </div>
-    </li>
+    </div>
 </template>
