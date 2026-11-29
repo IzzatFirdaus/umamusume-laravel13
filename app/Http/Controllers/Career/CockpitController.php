@@ -370,7 +370,7 @@ class CockpitController extends Controller
      * The run's own identity, flattened. `scenario_label` names the absence rather than borrowing the
      * baseline's name, which is a composition device and not a fact (D-220).
      *
-     * @return array{id: int, trainee: string, trainee_ja: string|null, notes: string|null, status: string, status_label: string, scenario_label: string, run_url: string, index_url: string, timeline_url: string, result_url: string, training_url: string, deck_url: string, status_labels: array<string,string>, scenarios: array<string,string>, update_url: string, destroy_url: string, current_objective_index: int|null}
+     * @return array{id: int, trainee: string, trainee_ja: string|null, notes: string|null, status: string, status_label: string, scenario_label: string, run_url: string, index_url: string, timeline_url: string, result_url: string, training_url: string, deck_url: string, status_labels: array<string,string>, scenarios: array<string,string>, update_url: string, destroy_url: string, current_objective_index: int|null, can_change_scenario: bool}
      */
     private function runSection(TrainingRun $run): array
     {
@@ -388,6 +388,9 @@ class CockpitController extends Controller
             // and the form re-posts the stored values it is not editing.
             'umamusume_id' => $run->umamusume_id,
             'scenario' => $run->scenario,
+            // C05: whether the scenario is still editable, so the header edit form can disable the
+            // field once a turn exists rather than letting a change fail on submit.
+            'can_change_scenario' => $run->canChangeScenario(),
             'scenario_label' => $run->hasScenario()
                 ? (string) config('scenarios.scenarios.'.$run->scenarioKey().'.label', $run->scenarioKey())
                 : 'No scenario set',

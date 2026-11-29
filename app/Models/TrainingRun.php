@@ -151,6 +151,14 @@ class TrainingRun extends Model
     protected static function booted(): void
     {
         static::saving(function (self $run): void {
+            // C05: the scenario is immutable once a turn exists. This is the model boundary
+            // that catches every writer; StoreTrainingRunRequest adds the field-level message
+            // for the HTTP path. `getOriginal` is the stored value, so re-posting the same
+            // scenario is not a change and passes.
+            if ($run->getOriginal('scenario') !== $run->scenario && ! $run->canChangeScenario()) {
+                throw new \RuntimeException('Cannot change scenario on run');
+            }
+
             // R6-48: the column's vocabulary is validated here, at the model boundary, not by a DB
             // enum (owner ruling 2026-11-15). `TeamRankPayload::LETTERS` is the one owner of the
             // league's letters, so even a writer that is not a Form Request cannot store one the
@@ -564,6 +572,18 @@ class TrainingRun extends Model
         // ''. `runs/show.blade.php` already guards this way (`! $run->scenario`), so the model and the
         // view disagreed about the same value, and the view's reading is the one that renders.
         return filled($this->scenario);
+    }
+
+    /**
+     * C05: a run's scenario is editable only until it has recorded a turn. The first
+     * recorded turn fixes the scenario for the rest of the run, so the model's saving
+     * guard and the HTTP boundary both ask this one question rather than restating the
+     * count. A run with no turns (a fresh career, or one whose snapshot has not written
+     * its first entry yet) can still change scenario.
+     */
+    public function canChangeScenario(): bool
+    {
+        return $this->turnEntries()->doesntExist();
     }
 
     /**

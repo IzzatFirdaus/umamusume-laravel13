@@ -55,7 +55,20 @@ class StoreTrainingRunRequest extends FormRequest
              * and no request change (D-240, owner ruling 2026-09-27 — validation at
              * the boundary instead of a migration to a foreign key).
              */
-            'scenario' => ['nullable', 'string', Rule::in(self::scenarios())],
+            'scenario' => [
+                'nullable', 'string', Rule::in(self::scenarios()),
+                // C05: the HTTP boundary's field-level message. The model's saving guard is the
+                // backstop; this is what a Trainer sees. Re-posting the stored scenario is not a
+                // change and passes.
+                function ($attribute, $value, $fail) {
+                    $run = $this->route('run');
+
+                    if ($run instanceof TrainingRun && $value !== null && $value !== $run->scenario
+                        && ! $run->canChangeScenario()) {
+                        $fail('The scenario cannot be changed after the first turn is recorded.');
+                    }
+                },
+            ],
             'status' => ['required', Rule::enum(RunStatus::class)],
             'mode' => ['nullable', Rule::enum(RunMode::class)],
             'inheritance_parent_a_id' => ['nullable', 'integer', Rule::exists('umamusume', 'id')],
