@@ -181,7 +181,7 @@ it('refuses a delete that was not confirmed, and keeps the career', function ():
         ->and(TurnEntry::count())->toBe(1);
 });
 
-it('edits a logged turn in place, keeping its number', function (): void {
+it('appends a correction for a logged turn instead of rewriting it', function (): void {
     $run = TrainingRun::factory()->create();
     $turn = TurnEntry::factory()->create(['training_run_id' => $run->id, 'turn' => 2, 'speed' => 100]);
 
@@ -189,12 +189,24 @@ it('edits a logged turn in place, keeping its number', function (): void {
         'turn' => 2, 'speed' => 400, 'stamina' => 90, 'power' => 110, 'guts' => 80, 'wit' => 95,
     ])->assertRedirect(route('runs.cockpit', $run));
 
-    // An edit rewrites the row a Trainer misread off the client, so it is an update and
-    // not a delete-and-reinsert: the id is the same row and the turn number is the same
-    // number, because a renumber here would silently re-order the run.
-    expect($turn->refresh()->speed)->toBe(400)
-        ->and($turn->turn)->toBe(2)
-        ->and(TurnEntry::query()->where('training_run_id', $run->id)->count())->toBe(1);
+    // ADR-0027 D-1c: a correction appends. The committed row is history and keeps its reading, the
+    // revision carries the corrected one at the same turn number (turn_events and race_entries
+    // address a turn by number), and the two are cross-linked both ways. A reader that rewrote the
+    // row in place would leave the original's reading (the thing the Trainer says was wrong) still
+    // in the database with nothing pointing at what replaced it.
+    $original = $turn->fresh();
+    $revision = TurnEntry::query()
+        ->where('training_run_id', $run->id)
+        ->where('corrected_from', $turn->id)
+        ->sole();
+
+    expect($original->speed)->toBe(100)
+        ->and($original->superseded_by)->toBe($revision->id)
+        ->and($revision->turn)->toBe(2)
+        ->and($revision->speed)->toBe(400)
+        ->and($revision->corrected_from)->toBe($turn->id)
+        ->and(TurnEntry::query()->where('training_run_id', $run->id)->count())->toBe(2)
+        ->and($run->liveTurnEntries->sole()->speed)->toBe(400);
 });
 
 it('applies the same bounds to an edit as to a create', function (): void {

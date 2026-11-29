@@ -362,6 +362,11 @@ class TrainingRun extends Model
      * `turnEntries` collection is filtered to `superseded_by === null` before the sort — the same
      * rule `liveTurnEntries()` applies in SQL. An unloaded relation costs one query through
      * `latestLiveTurn()`; a loaded one costs none.
+     *
+     * ponytail: a loaded relation that predates a write on this same instance is trusted, so it can
+     * answer with a superseded row. Unreachable in the request path (every reader loads per request)
+     * and the write boundary queries directly, so it is not defended here. Upgrade path: drop the
+     * loaded branch and always query when the instance has pending writes.
      */
     public function effectiveLatestTurn(): ?TurnEntry
     {
