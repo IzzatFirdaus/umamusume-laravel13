@@ -166,7 +166,7 @@ class CockpitController extends Controller
         // reused rather than re-queried, as `show()` does.
         $run->load(['umamusume', 'characterCard', 'turnEntries']);
 
-        $latest = $run->turnEntries->sortByDesc('turn')->first();
+        $latest = $run->effectiveLatestTurn();
 
         return Inertia::render('Career/RunSettings', [
             'run' => $this->runSection($run),
@@ -220,7 +220,7 @@ class CockpitController extends Controller
     {
         $run->loadMissing(['umamusume', 'turnEntries', 'turnEvents', 'preseasonRounds']);
 
-        $latest = $run->turnEntries->sortByDesc('turn')->first();
+        $latest = $run->effectiveLatestTurn();
         $advice = app(TrainerAdvisor::class)->advise($latest, $run->buildTarget(), $run);
         $team = $this->team->teamSection($run);
 
@@ -257,7 +257,7 @@ class CockpitController extends Controller
             $run->load('turnEvents');
         }
 
-        $latest = $run->turnEntries->sortByDesc('turn')->first();
+        $latest = $run->effectiveLatestTurn();
         $advice = app(TrainerAdvisor::class)->advise($latest, $run->buildTarget(), $run);
 
         // Built once: the header's rank and the scenario section's team panel read the same pass.
@@ -317,7 +317,10 @@ class CockpitController extends Controller
             // sibling of `advisor` rather than a key inside it: `advisor` is pinned to exactly
             // `decision` and `finale` by `CareerCockpitTest`, and the page needs the number whether
             // or not the AI switch is on — it describes the career, not the provider. The panel
-            // compares a response against it, which is how a same-turn edit is caught.
+            // compares a response against it, which is how a same-turn edit is caught. `$latest` is
+            // resolved by `effectiveLatestTurn()`, the shared selector the analysis route also uses,
+            // so the two cannot disagree: under append-only corrections (ADR-0027) the original and
+            // the correction share a `turn` number, and only the row nothing supersedes is live.
             'advisor_revision' => AdvisorSnapshot::revision($run, $latest),
             // Our Grand Concert's five Performance types and what this run's turns recorded against
             // them (`docs/scenarios/07-grand-concert.md` §"The loop, in order"). A scenario the matrix
