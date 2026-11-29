@@ -276,7 +276,7 @@ it('states the reached tier and the gap to the next in the burst countdown (§13
     $countdown = $props['scenario']['team']['burst_countdown'] ?? null;
 
     expect($countdown)->not->toBeNull()
-        ->and($countdown['warning_message'])->toContain('11 combined (Gold Lv1 secured; 2 more for Gold Lv3)')
+        ->and($countdown['warning_message'])->toContain('11 combined (Gold Lv1 reached; 2 more for Gold Lv3)')
         ->and($countdown['warning_message'])->not->toContain('turns');
 });
 
