@@ -166,7 +166,7 @@ class CockpitController extends Controller
         // reused rather than re-queried, as `show()` does.
         $run->load(['umamusume', 'characterCard', 'turnEntries']);
 
-        $latest = $run->turnEntries->sortByDesc('turn')->first();
+        $latest = $run->effectiveLatestTurn();
 
         return Inertia::render('Career/RunSettings', [
             'run' => $this->runSection($run),
@@ -220,7 +220,7 @@ class CockpitController extends Controller
     {
         $run->loadMissing(['umamusume', 'turnEntries', 'turnEvents', 'preseasonRounds']);
 
-        $latest = $run->turnEntries->sortByDesc('turn')->first();
+        $latest = $run->effectiveLatestTurn();
         $advice = app(TrainerAdvisor::class)->advise($latest, $run->buildTarget(), $run);
         $team = $this->team->teamSection($run);
 
@@ -257,7 +257,7 @@ class CockpitController extends Controller
             $run->load('turnEvents');
         }
 
-        $latest = $run->turnEntries->sortByDesc('turn')->first();
+        $latest = $run->effectiveLatestTurn();
         $advice = app(TrainerAdvisor::class)->advise($latest, $run->buildTarget(), $run);
 
         // Built once: the header's rank and the scenario section's team panel read the same pass.
@@ -315,11 +315,11 @@ class CockpitController extends Controller
             'advisor' => $this->advisorSection($advice, $run),
             // The advisor's revision fingerprint (`AdvisorSnapshot::revision()`), the same value the
             // advisor-analysis endpoint carries as `career_revision` (ADR-0038). It rides the cockpit so
-            // the page can tell a stale answer from a fresh one without a second request. Derived from
-            // the already-loaded latest turn rather than a fresh `liveTurnEntries` read: under
-            // append-only corrections (ADR-0027) the highest `turn` is always the live row, so this is
-            // the same state the analysis route resolves, at zero extra queries. Not gated on
-            // `advisor_ai.enabled`: a revision is a fact about the run, not about the optional AI layer.
+            // the page can tell a stale answer from a fresh one without a second request. `$latest` is
+            // resolved by `effectiveLatestTurn()`, the shared selector the analysis route also uses, so
+            // the two cannot disagree: under append-only corrections (ADR-0027) the original and the
+            // correction share a `turn` number, and only the row nothing supersedes is the live one.
+            // Not gated on `advisor_ai.enabled`: a revision is a fact about the run, not the AI layer.
             'advisor_revision' => AdvisorSnapshot::forRun($run, $latest)->revision,
             // Our Grand Concert's five Performance types and what this run's turns recorded against
             // them (`docs/scenarios/07-grand-concert.md` §"The loop, in order"). A scenario the matrix
