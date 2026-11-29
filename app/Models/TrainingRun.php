@@ -151,14 +151,18 @@ class TrainingRun extends Model
     protected static function booted(): void
     {
         static::saving(function (self $run): void {
-            // C05 (KI-169): the scenario is immutable from the first recorded turn. Checked here
-            // rather than only in the Form Request because this is the boundary every writer passes
-            // — a seeder, an import, a command — and the request is not. `isDirty` keeps a re-post of
-            // the same scenario legal, which is what the header edit form does on every save.
-            if ($run->isDirty('scenario') && $run->turnEntries()->exists()) {
-                throw new \RuntimeException(
-                    'Cannot change scenario on run ['.$run->id.'] after its first recorded turn.',
-                );
+            // C05: the scenario is immutable once a turn exists. This is the model boundary
+            // that catches every writer; StoreTrainingRunRequest adds the field-level message
+            // for the HTTP path. `getOriginal` is the stored value, so re-posting the same
+            // scenario is not a change and passes.
+            //
+            // The write boundary queries `turnEntries()` directly rather than trusting
+            // `canChangeScenario()`, which prefers an already-loaded relation for the read path.
+            // A loaded collection can be stale (a turn row written through another instance after
+            // this one was loaded), and a cached relation must never let a scenario change slip past
+            // the immutability rule. One authoritative existence check here, whatever is loaded.
+            if ($run->getOriginal('scenario') !== $run->scenario && $run->turnEntries()->exists()) {
+                throw new \RuntimeException('Cannot change scenario on run');
             }
 
             // R6-48: the column's vocabulary is validated here, at the model boundary, not by a DB
@@ -346,6 +350,30 @@ class TrainingRun extends Model
     public function latestLiveTurn(): ?TurnEntry
     {
         return $this->liveTurnEntries()->reorder('turn', 'desc')->first();
+    }
+
+    /**
+     * The newest live turn row, preferring an already-loaded relation (ADR-0027).
+     *
+     * The single selector every "what is the run's effective latest turn" reader shares, so the
+     * cockpit and the advisor-analysis endpoint cannot disagree. A correction appends a row and
+     * supersedes the old one, so both share a `turn` number: picking by highest `turn` alone can
+     * return the superseded original. The live row is the one nothing supersedes, so the loaded
+     * `turnEntries` collection is filtered to `superseded_by === null` before the sort — the same
+     * rule `liveTurnEntries()` applies in SQL. An unloaded relation costs one query through
+     * `latestLiveTurn()`; a loaded one costs none.
+     */
+    public function effectiveLatestTurn(): ?TurnEntry
+    {
+        if ($this->relationLoaded('liveTurnEntries')) {
+            $live = $this->liveTurnEntries;
+        } elseif ($this->relationLoaded('turnEntries')) {
+            $live = $this->turnEntries->whereNull('superseded_by');
+        } else {
+            return $this->latestLiveTurn();
+        }
+
+        return $live->sortByDesc('turn')->first();
     }
 
     /**
