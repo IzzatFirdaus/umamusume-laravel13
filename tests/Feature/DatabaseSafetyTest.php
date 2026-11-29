@@ -1117,3 +1117,41 @@ it('refuses a synthetic fixture source that is a hardlink to the protected datab
 
     $guard->assertSyntheticFixtureSource();
 })->throws(DatabaseSafetyViolation::class, 'names the protected canonical database');
+
+it('withholds the protected path from every refusal message', function () use (&$currentSyntheticCanonical) {
+    $_SERVER['UMA_DATABASE_ROLE'] = 'agent';
+    $_ENV['UMA_DATABASE_ROLE'] = 'agent';
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
+    Config::set('database-safety.isolated_roles', ['agent']);
+
+    $guard = app(DatabaseGuard::class);
+
+    putenv('UMA_ALLOW_CANONICAL_DESTRUCTIVE');
+    putenv('UMA_OPERATOR_ACKNOWLEDGED');
+    unset($_SERVER['UMA_ALLOW_CANONICAL_DESTRUCTIVE'], $_ENV['UMA_ALLOW_CANONICAL_DESTRUCTIVE']);
+    unset($_SERVER['UMA_OPERATOR_ACKNOWLEDGED'], $_ENV['UMA_OPERATOR_ACKNOWLEDGED']);
+
+    $calls = [
+        'notCanonical' => fn () => $guard->assertNotCanonical('ctx'),
+        'writeSafe' => fn () => $guard->assertWriteSafe('ctx'),
+        'commandSafe' => fn () => $guard->assertCommandSafe('migrate:fresh', ['--database' => 'sqlite']),
+    ];
+
+    $messages = [];
+    foreach ($calls as $label => $call) {
+        try {
+            $call();
+            $messages[] = $label.': ALLOWED';
+        } catch (DatabaseSafetyViolation $e) {
+            $messages[] = $label.': '.$e->getMessage();
+        }
+    }
+
+    expect($messages)->toHaveCount(3);
+    foreach ($messages as $message) {
+        expect($message)->toContain('<protected canonical database>');
+        expect($message)->not->toContain($currentSyntheticCanonical);
+    }
+
+    unset($_SERVER['UMA_DATABASE_ROLE'], $_ENV['UMA_DATABASE_ROLE']);
+});
