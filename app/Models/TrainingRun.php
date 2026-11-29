@@ -583,7 +583,12 @@ class TrainingRun extends Model
      */
     public function canChangeScenario(): bool
     {
-        return $this->turnEntries()->doesntExist();
+        // Prefer the already-loaded relation: the cockpit eager-loads `turnEntries`, so this read
+        // costs no query there no matter how many panels ask. A path that never loaded the relation
+        // falls back to the query, so a write boundary still sees the row truth.
+        return $this->relationLoaded('turnEntries')
+            ? $this->turnEntries->isEmpty()
+            : $this->turnEntries()->doesntExist();
     }
 
     /**
@@ -770,8 +775,13 @@ class TrainingRun extends Model
      */
     public function nextTurnNumber(): int
     {
+        // Prefer the loaded relation (see canChangeScenario): the cockpit reads this once per panel
+        // off an eager-loaded `turnEntries`, so the aggregate costs no query there. An unloaded path
+        // still aggregates the table.
         /** @var int|string|null $max */
-        $max = $this->turnEntries()->max('turn');
+        $max = $this->relationLoaded('turnEntries')
+            ? $this->turnEntries->max('turn')
+            : $this->turnEntries()->max('turn');
 
         if ($max !== null && (int) $max >= 1) {
             return (int) $max + 1;
