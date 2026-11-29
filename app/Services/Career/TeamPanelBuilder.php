@@ -1007,13 +1007,17 @@ final class TeamPanelBuilder
             $needed = $active['bursts_needed'];
             $count = (int) ($active['bursts'] ?? 0);
             $bands = array_values((array) config('scenarios.scenarios.'.$run->scenarioKey().'.spirit_burst_bands', []));
-            $secured = $this->burstTierLabel($active['band'], $bands);
+            // R05 (TECH-010): the verb is "reached", not "secured". Whether an Extreme burst counts
+            // toward the band is unresolved (see spiritBurstCounts basis strings), so the headline
+            // names the band the active combined count has reached rather than asserting the tier is
+            // secured under a settled rule. The normal-only reading stays visible in the sentence tail.
+            $reachedTier = $this->burstTierLabel($active['band'], $bands);
             $target = $this->burstTierLabel($this->burstBandLabelForFloor($active['next_threshold'], $bands), $bands);
 
-            if ($secured !== null && $target !== null) {
-                $headline = "{$count} combined ({$secured} secured; {$needed} more for {$target})";
+            if ($reachedTier !== null && $target !== null) {
+                $headline = "{$count} combined ({$reachedTier} reached; {$needed} more for {$target})";
             } elseif ($target !== null) {
-                // Below the first band nothing is secured, so the sentence states the target alone.
+                // Below the first band nothing is reached yet, so the sentence states the target alone.
                 $headline = "{$count} combined ({$needed} more for {$target})";
             } else {
                 $headline = "Need {$needed} more burst".($needed === 1 ? '' : 's');

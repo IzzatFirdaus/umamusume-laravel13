@@ -127,7 +127,13 @@ const hasPreseasonRows = computed(() => (props.team.preseason_rounds?.length ?? 
             <div class="flex flex-wrap items-center gap-2">
                 <span class="pill pill-outline">
                     Team Rank
-                    <span class="ml-1 font-mono font-bold text-ink-strong">{{ props.team.rank ?? 'N/A' }}</span>
+                    <AbsenceValue
+                        v-if="props.team.rank === null"
+                        compact
+                        class="ml-1 font-bold"
+                        reason="The team's ladder rank has not been recorded for this run. It is a letter you read off the team panel; no stored column carries it."
+                    />
+                    <span v-else class="ml-1 font-mono font-bold text-ink-strong">{{ props.team.rank }}</span>
                 </span>
                 <span v-if="props.team.facility_level !== null" class="pill pill-neutral">
                     Ladder level {{ props.team.facility_level }}
