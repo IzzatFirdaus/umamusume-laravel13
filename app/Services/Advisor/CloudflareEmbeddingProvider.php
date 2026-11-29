@@ -71,7 +71,7 @@ final class CloudflareEmbeddingProvider implements EmbeddingProvider
                 ->withToken($apiKey)
                 ->acceptJson()
                 ->post($endpoint, [
-                    'text' => $texts,
+                    'input' => $texts,
                 ]);
 
             if (! $response->successful()) {
@@ -80,24 +80,30 @@ final class CloudflareEmbeddingProvider implements EmbeddingProvider
                 return null;
             }
 
-            /** @var array{success?: bool, result?: array{vectors?: list<list<float|int>>, shape?: list<int>}, errors?: list<mixed>} $payload */
+            /** @var array{success?: bool, result?: array{data?: list<array{embedding?: list<list<float|int>>}>, vectors?: list<list<float|int>>, shape?: list<int>}, errors?: list<mixed>} $payload */
             $payload = $response->json();
 
-            if ($payload['success'] !== true || ! isset($payload['result']['vectors'])) {
+            if ($payload['success'] !== true || ! isset($payload['result']['data'])) {
                 $this->recordEmbedTrace($model, count($texts), 0, 'missing_embeddings');
 
                 return null;
             }
 
+            // Official Workers AI envelope: `result.data[].embedding`, one entry per input, in
+            // order (Research #238 finding 3). The adapter sent `text` and read `result.vectors`,
+            // which the current documentation does not define.
             $vectors = [];
 
-            foreach ($payload['result']['vectors'] as $vector) {
-                if ($vector === []) {
+            foreach ($payload['result']['data'] as $entry) {
+                $vector = $entry['embedding'] ?? null;
+
+                if (! is_array($vector) || $vector === []) {
                     $this->recordEmbedTrace($model, count($texts), 0, 'empty_vector');
 
                     return null;
                 }
 
+                /** @var list<float|int> $vector */
                 $vectors[] = array_map(static fn (float|int $v): float => (float) $v, $vector);
             }
 

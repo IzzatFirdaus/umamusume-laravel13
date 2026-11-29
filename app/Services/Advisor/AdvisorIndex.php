@@ -439,16 +439,33 @@ final class AdvisorIndex
      * 3 KB packed against roughly 15 KB as text, and the corpus is small enough that the difference
      * decides whether the index stays a single readable file.
      *
+     * A dimension change for a model that already has this chunk is refused rather than stored.
+     * The vector key is the model id, and a provider may change the width a model returns without
+     * changing that id (Research #238 finding 9), so overwriting would leave two incompatible
+     * vector spaces under one name and every later cosine would be noise. Refusing keeps the index
+     * readable and makes the change visible; the caller rebuilds the index for the new width.
+     *
      * @param  list<float>  $vector
      */
     public function putVector(string $chunkId, string $model, array $vector): void
     {
+        $dim = count($vector);
+
+        $existing = $this->connection()
+            ->prepare('SELECT dim FROM vectors WHERE chunk_id = ? AND model = ?');
+        $existing->execute([$chunkId, $model]);
+        $stored = $existing->fetch(PDO::FETCH_ASSOC);
+
+        if (is_array($stored) && (int) $stored['dim'] !== $dim) {
+            throw new RuntimeException("Refusing to store a {$dim}-dimension vector for chunk {$chunkId} under model {$model}: the index already holds a ".((int) $stored['dim'])."-dimension vector for it. Rebuild the index for the new width.");
+        }
+
         $packed = pack('g*', ...$vector);
 
         $this->connection()
             ->prepare('INSERT INTO vectors (chunk_id, model, dim, vector) VALUES (?, ?, ?, ?)
                        ON CONFLICT(chunk_id, model) DO UPDATE SET dim = excluded.dim, vector = excluded.vector')
-            ->execute([$chunkId, $model, count($vector), $packed]);
+            ->execute([$chunkId, $model, $dim, $packed]);
     }
 
     /**

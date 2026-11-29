@@ -22,6 +22,12 @@ use Throwable;
 final class CloudflareDecisionProvider implements DecisionProvider
 {
     /**
+     * What the one `choice` question asks the model, in the model's own terms.
+     */
+    private const INSTRUCTIONS = 'Choose the best defensible action using only the supplied facts. '
+        .'Do not treat an unknown value as zero. Do not introduce a fact that is not in the supplied evidence. '
+        .'Select insufficient_evidence when the recorded state does not support a reliable preference.';
+    /**
      * Asks Cloudflare Workers AI to rank the candidates, or returns null.
      *
      * @param  list<Evidence>  $evidence
@@ -118,6 +124,17 @@ final class CloudflareDecisionProvider implements DecisionProvider
     /**
      * The request body for Workers AI `@cf/cloudflare/clef`.
      *
+     * The model page publishes the request contract, and it is not a chat prompt: `state` is
+     * required (string or structured), `questions` is required with 1-64 entries whose ids are
+     * returned back, and each question is typed `choice`/`score`/`nul` with `instructions` and
+     * `criteria` (Research #468, developers.cloudflare.com/workers-ai/models/clef/). The previous
+     * `{prompt, raw}` body could not have been read by the model at all.
+     *
+     * The response side is deliberately unchanged: the page lists `model`, `answers` and `usage` as
+     * output parameters but publishes no REST response example, so the `/ai/run` envelope is
+     * unconfirmed. `parse()` keeps its strict validation and the deterministic fallback, so an
+     * envelope we cannot verify fails closed rather than being guessed at.
+     *
      * @param  list<Evidence>  $evidence
      * @return array<string, mixed>
      */
@@ -125,21 +142,19 @@ final class CloudflareDecisionProvider implements DecisionProvider
     {
         $maxChars = (int) config('advisor_ai.retrieval.max_chunk_chars_sent');
 
-        $prompt = 'You are a game advisor. Choose the best defensible action using only the supplied facts. '
-            .'Do not treat an unknown value as zero. Do not introduce a fact that is not in the supplied evidence. '
-            .'Select insufficient_evidence when the recorded state does not support a reliable preference. '
-            .'Answer with the option id only, no prose. '
-            ."\n\nCareer: ".json_encode($snapshot->forProvider())
-            ."\nCandidates: ".json_encode($candidates->forProvider())
-            ."\nEvidence: ".json_encode(array_map(
-                static fn (Evidence $e): array => $e->forProvider($maxChars),
-                $evidence,
-            ))
-            ."\nCriteria: ".json_encode($candidates->criteria());
+        $questions = [['id' => 'decision', 'type' => 'choice', 'instructions' => self::INSTRUCTIONS, 'criteria' => $candidates->criteria()]];
 
         return [
-            'prompt' => $prompt,
-            'raw' => false,
+            'model' => (string) config('advisor_ai.cloudflare.models.decision'),
+            'state' => [
+                'career' => $snapshot->forProvider(),
+                'candidates' => $candidates->forProvider(),
+                'evidence' => array_map(
+                    static fn (Evidence $e): array => $e->forProvider($maxChars),
+                    $evidence,
+                ),
+            ],
+            'questions' => $questions,
         ];
     }
 
