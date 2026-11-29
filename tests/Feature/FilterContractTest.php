@@ -163,7 +163,10 @@ it('keeps the catalog and skills page sizes on the same rule they already used',
  * would silently break the contract on a pasted or restored URL.
  */
 it('shows six roster rows a page by default and still honours a larger ask', function (): void {
-    Umamusume::factory()->count(9)->create(['release_status' => ReleaseStatus::GlobalReleased]);
+    // `catalogue()` clears the factory's synthetic `is_fixture` default: the catalog query excludes
+    // fixtures (`CatalogController::indexProps` `where('is_fixture', false)`), so rows created without
+    // the state are correctly invisible here and the page would read zero of nine.
+    Umamusume::factory()->count(9)->catalogue()->create(['release_status' => ReleaseStatus::GlobalReleased]);
 
     $this->get('/umamusume')
         ->assertOk()
