@@ -6,7 +6,7 @@ and no path was specified, use the table below; it is the default, not a suggest
 | Folder | Owns | Constraints |
 |---|---|---|
 | `docs/adr/` | Architecture Decision Records (0001-0037). `docs/adr/README.md` is the derived index; Accepted binds only, Proposed does not bind. | No ad-hoc decision docs outside this folder. |
-| `docs/audits/` | Repository audits only: browser observations, RS-UC slice audits, UX walks, reconciliation rounds. Dated directories, each with `00-coverage.md` or `README.md`; register in `docs/audits/INDEX.md`. | Umamusume game knowledge never goes here. |
+| `docs/audits/` | Repository audits only: browser observations, RS-UC slice audits, UX walks, reconciliation rounds. Dated directories, each with `00-coverage.md` or `README.md`; register in `docs/audits/INDEX.md`. | Umamusume game knowledge never goes here. **Known defect (2026-11-29):** `AUD-20261128-002` and `TECH-20261128-001` currently sit under non-canonical `docs/audit/` (singular) and are untracked; relocation to this folder + tracking is an owner/Docs follow-up (registered in `docs/audits/INDEX.md` on branch `docs-citation`). |
 | `docs/archive/` | Superseded artifacts: mockups, screenshots, vibe images, HLF_reference captures, old verification. | Read-only archive; not a source, never copy display text from here. |
 | `docs/game-screenshots/` | Raw Global client screenshots. | Reference only; no process docs. |
 | `docs/imports/` | Legacy tracker run records (e.g. `Umamusume_Progress_Tracker_Runs.md`). Folded into the `TRAINING-RUN-IMPORTS.md` master; files remain as the record. | |
