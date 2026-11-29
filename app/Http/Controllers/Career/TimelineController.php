@@ -336,10 +336,11 @@ class TimelineController extends Controller
                 'recorded_at' => $revision->created_at?->toIso8601String(),
             ], $revisions),
             // `C6b.2`: the turn-correction door, so the Timeline row reaches the same write the
-            // Cockpit's `Career tools` disclosure used to host. The cockpit query link stays for the
-            // screens that still read `?edit_turn=`.
+            // Cockpit's `Career tools` disclosure used to host. This is the only correction link a
+            // turn row carries: the `?edit_turn=` query the Cockpit used to read is retired (T01),
+            // so `decision_url` is the plain cockpit address and names no turn.
             'edit_url' => route('runs.turns.edit', [$run, $turn]),
-            'decision_url' => route('runs.cockpit', $run).'?edit_turn='.$turn->id,
+            'decision_url' => route('runs.cockpit', $run),
         ];
     }
 
