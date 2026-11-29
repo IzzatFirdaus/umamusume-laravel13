@@ -184,7 +184,20 @@ if ($lock === false || ! flock($lock, LOCK_EX | LOCK_NB)) {
 // or canonical-linked destination is refused without being opened or deleted —
 // never unlinked.
 if (file_exists($scratch)) {
-    if (! sessionOwnsScratch($scratch, $sessionKey, $sourcePath)) {
+        // OD-I: an existing isolated target must already be a readable SQLite
+        // database. A zero-byte, truncated or non-SQLite file is refused before any
+        // write, so a corrupt session can never be handed to the payload as if it
+        // had been provisioned (fail closed, existence checked before -Write).
+        if (! is_file($scratch) || ! is_readable($scratch)) {
+            fwrite(STDERR, "[agent-run] scratch destination is not a readable file; refusing\n");
+            exit(1);
+        }
+        $header = file_get_contents($scratch, false, null, 0, 16);
+        if ($header === false || $header !== "SQLite format 3\x00") {
+            fwrite(STDERR, "[agent-run] scratch destination is corrupt or not a SQLite database; refusing\n");
+            exit(1);
+        }
+        if (! sessionOwnsScratch($scratch, $sessionKey, $sourcePath)) {
         fwrite(STDERR, "[agent-run] scratch destination is untrusted or ambiguous; refusing without opening or deleting\n");
         exit(1);
     }
