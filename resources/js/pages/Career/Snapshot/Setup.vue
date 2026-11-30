@@ -98,8 +98,8 @@ for (const key of Object.keys(unknown) as StateField[]) {
     unknown[key] = (props.draft?.field_states as Record<string, string> | undefined)?.[key] === 'unknown';
 }
 
-const toggleUnknown = (field: StateField, checked: boolean): void => {
-    unknown[field] = checked;
+const toggleUnknown = (field: StateField, checked: boolean | string | number): void => {
+    unknown[field] = checked === true;
 
     if (checked) {
         form[field] = '';
@@ -306,7 +306,7 @@ const positionErrors = computed<string[]>(() => {
                             :aria-describedby="`snapshot-${field.key}`"
                             @update:model-value="(v) => toggleUnknown(field.key, v)"
                             label="I don't know this value"
-                            :disabled="form.errors[field.key]"
+                            :disabled="form.errors[field.key] !== undefined"
                         />
                     </div>
                 </div>
@@ -328,7 +328,7 @@ const positionErrors = computed<string[]>(() => {
                             :aria-describedby="`snapshot-${field.key}`"
                             @update:model-value="(v) => toggleUnknown(field.key, v)"
                             label="I don't know this value"
-                            :disabled="form.errors[field.key]"
+                            :disabled="form.errors[field.key] !== undefined"
                         />
                     </div>
                     </div>
@@ -341,7 +341,7 @@ const positionErrors = computed<string[]>(() => {
                   v-model="form.notes"
                   name="notes"
                   label="Anything worth remembering about this career"
-                  rows="2"
+                  :rows="2"
                   maxlength="5000"
                   :error="form.errors.notes"
                 />

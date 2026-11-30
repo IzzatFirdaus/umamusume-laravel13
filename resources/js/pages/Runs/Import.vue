@@ -496,7 +496,7 @@ const breadcrumb = computed(() =>
                                     :model-value="runEdits.umamusume_id"
                                     :options="importTraineeOptions"
                                     :aria-describedby="fieldState('umamusume_id').found ? undefined : 'preview-umamusume_id-missing'"
-                                    @update:model-value="(v: string | number | null) => (runEdits.umamusume_id = String(v ?? ''))"
+                                    @update:model-value="(v: string | number | string[] | null) => (runEdits.umamusume_id = String(v ?? ''))"
                                 />
                                 <p v-if="!fieldState('umamusume_id').found" id="preview-umamusume_id-missing" class="mt-1 text-xs text-risk">
                                     {{ fieldState('umamusume_id').missing }}
@@ -514,7 +514,7 @@ const breadcrumb = computed(() =>
                                     :model-value="runEdits.scenario"
                                     :options="importScenarioOptions"
                                     :aria-describedby="fieldState('scenario').found ? undefined : 'preview-scenario-missing'"
-                                    @update:model-value="(v: string | number | null) => (runEdits.scenario = String(v ?? ''))"
+                                    @update:model-value="(v: string | number | string[] | null) => (runEdits.scenario = String(v ?? ''))"
                                 />
                                 <p v-if="!fieldState('scenario').found" id="preview-scenario-missing" class="mt-1 text-xs text-ink-muted">
                                     {{ fieldState('scenario').missing }}
@@ -532,7 +532,7 @@ const breadcrumb = computed(() =>
                                     :model-value="runEdits.status"
                                     :options="importStatusOptions"
                                     :aria-describedby="fieldState('status').found ? undefined : 'preview-status-missing'"
-                                    @update:model-value="(v: string | number | null) => (runEdits.status = String(v ?? ''))"
+                                    @update:model-value="(v: string | number | string[] | null) => (runEdits.status = String(v ?? ''))"
                                 />
                                 <p v-if="!fieldState('status').found" id="preview-status-missing" class="mt-1 text-xs text-risk">
                                     {{ fieldState('status').missing }}
@@ -739,6 +739,7 @@ const breadcrumb = computed(() =>
                                 type="file"
                                 id="import-file"
                                 name="file"
+                                :model-value="null"
                                 label="Or upload the file"
                                 accept=".csv,text/csv"
                                 :error="errors.file"
@@ -767,7 +768,7 @@ const breadcrumb = computed(() =>
                                         :model-value="mapping[index] ?? ''"
                                         :name="`mapping[${index}]`"
                                         :options="[{ value: '', label: 'Ignore' }, ...headers.map((h) => ({ value: h, label: h }))]"
-                                        @update:model-value="(v: string | number | null) => (mapping[index] = String(v ?? ''))"
+                                        @update:model-value="(v: string | number | string[] | null) => (mapping[index] = String(v ?? ''))"
                                     />
                                 </label>
                             </div>
@@ -785,7 +786,7 @@ const breadcrumb = computed(() =>
                                 :options="importTraineeOptions"
                                 required
                                 :error="errors.umamusume_id"
-                                @update:model-value="(v: string | number | null) => (form.umamusume_id = String(v ?? ''))"
+                                @update:model-value="(v: string | number | string[] | null) => (form.umamusume_id = String(v ?? ''))"
                             />
                             <!-- A plain select rather than the create page's combobox: an import names a trainee you
                                  already ran, and the costume-card gate the combobox exists to enforce has no field here. -->
@@ -797,7 +798,7 @@ const breadcrumb = computed(() =>
                                 label="Scenario (optional)"
                                 :options="importScenarioOptions"
                                 :error="errors.scenario"
-                                @update:model-value="(v: string | number | null) => (form.scenario = String(v ?? ''))"
+                                @update:model-value="(v: string | number | string[] | null) => (form.scenario = String(v ?? ''))"
                             />
 
                             <BaseSelect
@@ -808,7 +809,7 @@ const breadcrumb = computed(() =>
                                 :options="importStatusOptions"
                                 required
                                 :error="errors.status"
-                                @update:model-value="(v: string | number | null) => (form.status = String(v ?? ''))"
+                                @update:model-value="(v: string | number | string[] | null) => (form.status = String(v ?? ''))"
                             />
 
                             <BaseTextarea

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends object">
 /*
  * A real table (plan 1.5). `<table>`/`<thead>`/`<th scope="col">` rather than a grid of divs, because
  * a screen reader announces a table as a table: its row and column count, the header each cell belongs
@@ -12,6 +12,11 @@
  * The wrapper is a focusable `role="region"` with an accessible name, so a keyboard user can scroll a
  * wide table horizontally without the arrow keys moving the page instead (WCAG 2.1.1). `tabindex="0"`
  * on the region is what makes that possible; a region without it cannot receive the keystrokes.
+ *
+ * Generic over the row type `T` so a page can pass its own typed rows (`Category[]`, `ShopRow[]`,
+ * `OddsRow[]`) and get a typed `row` in its `#cell-*` slots, instead of every slot value arriving as
+ * `unknown` through `Record<string, unknown>`. A column key is a string, so cell access goes through
+ * `cellValue`, the one place a string key indexes the generic row.
  */
 import { useId } from 'vue';
 import AbsenceValue from '../AbsenceValue.vue';
@@ -27,12 +32,12 @@ export type { DataTableColumn };
 const props = withDefaults(
     defineProps<{
         columns: DataTableColumn[];
-        rows: Record<string, unknown>[];
+        rows: T[];
         /**
          * Builds a link for a row. When given, the first cell becomes the link. Returning `null` for a
          * row leaves that row plain, which is how a disabled or summary row stays unclickable.
          */
-        rowHref?: (row: Record<string, unknown>) => string | null;
+        rowHref?: (row: T) => string | null;
         /** The table's caption. Required in practice: a table without a name is a grid of numbers. */
         caption: string;
         /**
@@ -46,6 +51,15 @@ const props = withDefaults(
     }>(),
     { rowHref: undefined, sort: null, onSort: undefined },
 );
+
+/*
+ * A column key is a `string`; a generic `T` has no index signature, so this is the single place a
+ * string key reads a cell. The value is `unknown` because a column may name any field, and the slot
+ * or the missing-value check decides what it means.
+ */
+function cellValue(row: T, key: string): unknown {
+    return (row as Record<string, unknown>)[key];
+}
 
 const alignClass = (column: DataTableColumn): string => (column.align === 'right' ? 'text-right' : 'text-left');
 
@@ -144,9 +158,9 @@ const captionId = `datatable-caption-${useId()}`;
                             v-if="$slots[`cell-${column.key}`]"
                             :name="`cell-${column.key}`"
                             :row="row"
-                            :value="row[column.key]"
+                            :value="cellValue(row, column.key)"
                         />
-                        <template v-else-if="isMissing(row[column.key])">
+                        <template v-else-if="isMissing(cellValue(row, column.key))">
                             <!-- DESIGN.md §5 (a), 2026-10-17: one absence channel, reachable without a
                                  mouse. This was `title="Not recorded"` on a bare span — a reason that
                                  only a pointer could reach, and the note that used to sit here claimed
@@ -161,9 +175,9 @@ const captionId = `datatable-caption-${useId()}`;
                             :href="rowHref(row) as string"
                             class="font-semibold text-ink-strong underline hover:text-brand-chrome"
                         >
-                            {{ row[column.key] }}
+                            {{ cellValue(row, column.key) }}
                         </a>
-                        <template v-else>{{ row[column.key] }}</template>
+                        <template v-else>{{ cellValue(row, column.key) }}</template>
                     </td>
                 </tr>
             </tbody>

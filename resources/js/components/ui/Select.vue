@@ -21,10 +21,10 @@ interface UiSelectOption {
 
 withDefaults(
     defineProps<{
-        id: string;
-        name: string;
-        modelValue: string | number | null;
-        options: UiSelectOption[];
+        id?: string;
+        name?: string;
+        modelValue: string | number | string[] | number[] | null;
+        options: readonly UiSelectOption[];
         /** Visible label. Omitted only where `FormField` already prints it. */
         label?: string;
         placeholder?: string;
@@ -48,7 +48,7 @@ withDefaults(
 );
 
 const emit = defineEmits<{
-    'update:modelValue': [value: string | number | null];
+    'update:modelValue': [value: string | number | string[] | null];
 }>();
 </script>
 

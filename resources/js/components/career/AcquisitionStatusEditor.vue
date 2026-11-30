@@ -75,12 +75,12 @@ function currentTurn(row: PlanRow & { id: number }): string {
     return turn.value[row.id] ?? (row.recorded?.turn !== null && row.recorded?.turn !== undefined ? String(row.recorded.turn) : '');
 }
 
-function changeStatus(row: PlanRow & { id: number }, value: string): void {
-    status.value[row.id] = value;
+function changeStatus(row: PlanRow & { id: number }, value: string | number | string[] | null): void {
+    status.value[row.id] = value === null ? '' : String(value);
 }
 
-function changeTurn(row: PlanRow & { id: number }, value: string): void {
-    turn.value[row.id] = value;
+function changeTurn(row: PlanRow & { id: number }, value: string | number | File | null): void {
+    turn.value[row.id] = value === null ? '' : String(value);
 }
 
 function save(): void {

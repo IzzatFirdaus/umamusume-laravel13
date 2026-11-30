@@ -134,7 +134,7 @@ const effectText = (skill: Skill): string =>
  * `BaseSelect` answers the empty choice with `null`, which a native select paints as no selection at all.
  * The facets are strings, where '' is the "Any" option's own value, so each update lands back on it.
  */
-const facet = (value: string | number | null): string => (value === null ? '' : String(value));
+const facet = (value: string | number | string[] | null): string => (value === null ? '' : String(value));
 
 function params(): Record<string, string | number | undefined> {
     return {

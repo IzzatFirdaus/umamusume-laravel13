@@ -5,8 +5,8 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "typecheck": "vue-tsgo -p tsconfig.vue.json && tsc --noEmit",
-        "typecheck:vue": "vue-tsgo -p tsconfig.vue.json",
+        "typecheck": "vue-tsc -p tsconfig.vue.json --noEmit && tsc --noEmit",
+        "typecheck:vue": "vue-tsc -p tsconfig.vue.json --noEmit",
         "typecheck:ts": "tsc --noEmit",
         "lint:ui": "node tools/ui-framework-check.mjs",
         "test:a11y": "playwright test accessibility.spec.ts",
@@ -22,8 +22,9 @@
         "concurrently": "^9.0.1",
         "laravel-vite-plugin": "^2.0.0",
         "tailwindcss": "^4.0.0",
-        "typescript": "^7.0.2",
+        "typescript": "6.0.3",
         "vite": "^7.3.7",
+        "vue-tsc": "3.3.14",
         "vue-tsgo": "^0.3.0"
     },
     "allowScripts": {

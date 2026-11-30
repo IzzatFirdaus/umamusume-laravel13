@@ -591,7 +591,7 @@ function runBackup(): void {
                             :options="SCENARIO_OPTIONS"
                             :aria-describedby="describedBy('settings.default_scenario')"
                             :error="form.errors['settings.default_scenario']"
-                            @update:model-value="(v: string | number | null) => (form.settings.default_scenario = String(v ?? ''))"
+                            @update:model-value="(v: string | number | string[] | null) => (form.settings.default_scenario = String(v ?? ''))"
                         />
                     </div>
                 </section>
@@ -639,7 +639,7 @@ function runBackup(): void {
                             :label="option.label"
                             :value="option.value"
                             :hint="option.hint"
-                            @update:model-value="(v: string | number | null) => (form.theme = String(v ?? ''))"
+                            @update:model-value="(v: string | number | string[] | null) => (form.theme = String(v ?? ''))"
                         />
                     </div>
 

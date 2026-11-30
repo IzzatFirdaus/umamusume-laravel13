@@ -85,7 +85,7 @@ const categoryRows = computed(() =>
         global_name: row.global_name,
         jp_name: row.jp_name,
         effect: row.effect,
-        records: `${row.records} records`,
+        records: row.records,
         state: row.state,
         source_title: row.source_title,
     })),
@@ -360,6 +360,9 @@ const close = async (): Promise<void> => {
                         {{ row.global_name }}
                     </button>
                 </span>
+            </template>
+            <template #cell-records="{ row }">
+                {{ row.records }} records
             </template>
             <template #cell-jp_name="{ row }">
                 <span lang="ja">{{ row.jp_name }}</span>

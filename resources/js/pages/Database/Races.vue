@@ -117,7 +117,7 @@ const distanceOptions = ['Sprint', 'Mile', 'Medium', 'Long'];
  * at all. The facets are strings, where '' is the "Any" option's own value, so each update lands back
  * on that string and the picker keeps painting the choice the request carried.
  */
-const facet = (value: string | number | null): string => (value === null ? '' : String(value));
+const facet = (value: string | number | string[] | null): string => (value === null ? '' : String(value));
 
 function visit(query: Record<string, string | number | undefined>): void {
     router.get('/database/races', query, {

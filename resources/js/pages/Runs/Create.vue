@@ -162,7 +162,7 @@ function submit(): void {
                         label="Scenario (optional)"
                         :options="scenarioOptions"
                         :error="form.errors.scenario"
-                        @update:model-value="(v: string | number | null) => (form.scenario = String(v ?? ''))"
+                        @update:model-value="(v: string | number | string[] | null) => (form.scenario = String(v ?? ''))"
                     />
 
                     <Select
@@ -173,7 +173,7 @@ function submit(): void {
                         :options="statusOptions"
                         required
                         :error="form.errors.status"
-                        @update:model-value="(v: string | number | null) => (form.status = String(v ?? ''))"
+                        @update:model-value="(v: string | number | string[] | null) => (form.status = String(v ?? ''))"
                     />
 
                     <!-- Four fields the request validates and the model persists, surfaced here because the
@@ -187,7 +187,7 @@ function submit(): void {
                         label="Inheritance parent A (optional)"
                         :options="parentOptions"
                         :error="form.errors.inheritance_parent_a_id"
-                        @update:model-value="(v: string | number | null) => (form.inheritance_parent_a_id = String(v ?? ''))"
+                        @update:model-value="(v: string | number | string[] | null) => (form.inheritance_parent_a_id = String(v ?? ''))"
                     />
 
                     <Select
@@ -197,7 +197,7 @@ function submit(): void {
                         label="Inheritance parent B (optional)"
                         :options="parentOptions"
                         :error="form.errors.inheritance_parent_b_id"
-                        @update:model-value="(v: string | number | null) => (form.inheritance_parent_b_id = String(v ?? ''))"
+                        @update:model-value="(v: string | number | string[] | null) => (form.inheritance_parent_b_id = String(v ?? ''))"
                     />
 
                     <!-- The Grade Point period is entered, never derived (D-270). A scenario that does not
