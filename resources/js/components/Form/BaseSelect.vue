@@ -31,7 +31,7 @@ interface Props {
     id?: string;
     name?: string;
     label?: string;
-    options: Option[];
+    options: readonly Option[];
     placeholder?: string;
     hint?: string;
     title?: string;
