@@ -114,7 +114,7 @@ function applyFilters(event: Event): void {
 
         <p class="mt-1 max-w-3xl text-sm text-ink-muted">
             Compare the imported name with the catalog and record a verdict for each case.
-            If the importer cannot fuzzy-match any trainee, the row has no suggestion.
+            If the importer cannot fuzzy-match any record, the row has no suggestion.
         </p>
         <dl class="mt-4 grid grid-cols-3 gap-2 rounded-md border border-rule-soft bg-panel p-3">
             <div>

@@ -777,7 +777,9 @@ const veteransShown = computed<number>(() => props.recentVeterans.rows.length);
                         >Start from existing snapshot</Link>
                     </p>
                     <details class="mt-3">
-                        <summary class="cursor-pointer list-none text-xs font-semibold text-ink-strong">
+                        <summary
+                            class="inline-flex min-h-11 cursor-pointer list-none items-center text-xs font-semibold text-ink-strong"
+                        >
                             Why four destinations
                         </summary>
                         <p class="mt-1.5 text-xs text-ink-muted">
