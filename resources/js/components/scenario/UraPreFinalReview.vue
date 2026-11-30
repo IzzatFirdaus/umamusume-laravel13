@@ -101,13 +101,19 @@ const headingId = 'ura-pre-final-review';
                     :key="row.label"
                     class="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b border-rule pb-2 last:border-b-0"
                 >
-                    <dt class="text-xs text-ink-muted">{{ row.label }}</dt>
-                    <ProvenanceBadge v-if="row.badge !== null" :state="row.badge" :title="row.title" />
-                    <dd v-if="row.value !== null" class="font-mono text-sm text-ink">{{ row.value }}</dd>
+                    <dt class="flex flex-wrap items-baseline gap-x-2 text-xs text-ink-muted">
+                        <span>{{ row.label }}</span>
+                        <!-- The badge qualifies the name, so it rides in the `dt`. As a sibling of
+                             `dt`/`dd` it broke the definition list's content model (WCAG 1.3.1,
+                             axe `definition-list`). -->
+                        <ProvenanceBadge v-if="row.badge !== null" :state="row.badge" :title="row.title" />
+                    </dt>
+                    <dd v-if="row.value !== null" class="font-mono text-sm text-ink">
+                        {{ row.value }}<span v-if="row.cap !== null" class="ml-1 font-sans text-xs text-ink-muted">of {{ row.cap }}</span>
+                    </dd>
                     <dd v-else>
                         <AbsenceValue :reason="row.title" compact />
                     </dd>
-                    <span v-if="row.cap !== null" class="text-xs text-ink-muted">of {{ row.cap }}</span>
                 </div>
             </dl>
         </div>
