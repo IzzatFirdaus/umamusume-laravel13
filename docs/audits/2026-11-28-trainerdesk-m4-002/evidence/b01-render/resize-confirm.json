@@ -1,0 +1,182 @@
+[
+  {
+    "route": "/",
+    "normal": {
+      "root": "16px",
+      "scroll": 320,
+      "head": [
+        [
+          "?\nHelp",
+          60,
+          44
+        ],
+        [
+          "New career",
+          106,
+          44
+        ],
+        [
+          "All careers",
+          98,
+          44
+        ],
+        [
+          "Why four destinati",
+          252,
+          16
+        ],
+        [
+          "More",
+          58,
+          44
+        ]
+      ],
+      "off": []
+    },
+    "enlarged": {
+      "root": "32px",
+      "scroll": 372,
+      "head": [
+        [
+          "?\nHelp",
+          86,
+          88
+        ],
+        [
+          "New career",
+          209,
+          88
+        ],
+        [
+          "All careers",
+          195,
+          88
+        ],
+        [
+          "Why four destinati",
+          220,
+          64
+        ],
+        [
+          "More",
+          97,
+          88
+        ]
+      ],
+      "off": [
+        [
+          "A",
+          "inline-flex min-h-11 shrink-0 items-center ga"
+        ],
+        [
+          "SPAN",
+          ""
+        ],
+        [
+          "A",
+          "inline-flex min-h-11 shrink-0 items-center un"
+        ],
+        [
+          "A",
+          "inline-flex min-h-11 shrink-0 items-center un"
+        ],
+        [
+          "A",
+          "inline-flex min-h-11 shrink-0 items-center un"
+        ]
+      ]
+    }
+  },
+  {
+    "route": "/training-runs",
+    "normal": {
+      "root": "16px",
+      "scroll": 320,
+      "head": [
+        [
+          "?\nHelp",
+          60,
+          44
+        ],
+        [
+          "New career",
+          106,
+          44
+        ],
+        [
+          "Start from existin",
+          213,
+          44
+        ],
+        [
+          "Import a run",
+          114,
+          44
+        ],
+        [
+          "More",
+          58,
+          44
+        ]
+      ],
+      "off": []
+    },
+    "enlarged": {
+      "root": "32px",
+      "scroll": 343,
+      "head": [
+        [
+          "?\nHelp",
+          86,
+          88
+        ],
+        [
+          "New career",
+          209,
+          88
+        ],
+        [
+          "Start from existin",
+          256,
+          154
+        ],
+        [
+          "Import a run",
+          227,
+          88
+        ],
+        [
+          "More",
+          97,
+          88
+        ]
+      ],
+      "off": [
+        [
+          "A",
+          "inline-flex min-h-11 shrink-0 items-center ga"
+        ],
+        [
+          "SPAN",
+          ""
+        ],
+        [
+          "LABEL",
+          "flex flex-col gap-1 text-xs font-semibold tex"
+        ],
+        [
+          "SELECT",
+          "min-h-11 rounded-md border border-rule bg-pan"
+        ],
+        [
+          "SPAN",
+          "flex gap-2"
+        ],
+        [
+          "SPAN",
+          "inline-flex min-h-9 items-center rounded-md b"
+        ]
+      ]
+    }
+  }
+]

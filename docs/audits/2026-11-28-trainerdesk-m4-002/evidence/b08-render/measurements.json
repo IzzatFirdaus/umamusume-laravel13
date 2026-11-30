@@ -1,0 +1,202 @@
+{
+  "utc": "2026-11-28T13:18:02.541Z",
+  "browser": "153.0.8010.12",
+  "pages": {
+    "preferences": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "http": 200,
+      "h2": [
+        "Layout width",
+        "Target defaults",
+        "Data",
+        "Theme",
+        "Language",
+        "Dashboard"
+      ],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 342
+    },
+    "help": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "http": 200,
+      "h2": [
+        "The turn loop",
+        "Keyboard",
+        "What the tags mean",
+        "Where the numbers come from",
+        "Rules that are easier to look up",
+        "About this build",
+        "If something looks wrong"
+      ],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 342
+    },
+    "missing": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "http": 404,
+      "h2": [
+        "Where would you like to go?",
+        "What this page does not do"
+      ],
+      "issues": [],
+      "incomplete": [],
+      "enlarged": 320
+    }
+  },
+  "blocked": [],
+  "fail": [
+    404,
+    404
+  ],
+  "err": [
+    "console error",
+    "console error"
+  ],
+  "assets": [
+    "/build/assets/spa-cnIPQhFo.js",
+    "/build/assets/Edit-BStaTvqO.js",
+    "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-XAAuSmwz.js",
+    "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-DYe-KE70.js",
+    "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-BjKaPQXM.js",
+    "/build/assets/BaseRadio.vue_vue_type_script_setup_true_lang-CA90ocvM.js",
+    "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-BkOBUX0c.js",
+    "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-11J8FN8s.js",
+    "/build/assets/buttonStyles-BLNg7SpG.js",
+    "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-_LotgQqV.js",
+    "/build/assets/skillDisplay-DXDmk67y.js",
+    "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js",
+    "/build/assets/Note-BV1RC4CW.js",
+    "/build/assets/Help-CxCbdyHe.js",
+    "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-u1KG0Bwv.js",
+    "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-DCOSad_P.js"
+  ]
+}

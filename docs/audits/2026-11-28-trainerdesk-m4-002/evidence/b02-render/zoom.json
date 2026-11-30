@@ -1,0 +1,42 @@
+[
+  {
+    "id": "S-003",
+    "dpr": 4,
+    "width": 316,
+    "scroll": 316,
+    "scale": 1,
+    "focus": "Skip to content"
+  },
+  {
+    "id": "S-004",
+    "dpr": 4,
+    "width": 316,
+    "scroll": 316,
+    "scale": 1,
+    "focus": "Skip to content"
+  },
+  {
+    "id": "S-012",
+    "dpr": 4,
+    "width": 316,
+    "scroll": 316,
+    "scale": 1,
+    "focus": "Skip to content"
+  },
+  {
+    "id": "S-013",
+    "dpr": 4,
+    "width": 316,
+    "scroll": 316,
+    "scale": 1,
+    "focus": "Skip to content"
+  },
+  {
+    "id": "S-014",
+    "dpr": 4,
+    "width": 316,
+    "scroll": 316,
+    "scale": 1,
+    "focus": "Skip to content"
+  }
+]

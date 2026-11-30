@@ -1,0 +1,100 @@
+{
+  "utc": "2026-11-28T11:08:11.966Z",
+  "pages": [
+    {
+      "route": "/",
+      "dom": {
+        "energy": "No logged turn has recorded Energy for this career.",
+        "mood": false,
+        "importNote": "Turn 1 logged · imported at turn 67."
+      },
+      "x": [
+        {
+          "name": "?\nHelp",
+          "tag": "A",
+          "edge": 341.78125,
+          "parent": "mx-auto w-full max-w-shell-wide px-4 md:px-[26px] flex items-center gap-4 py-2.5",
+          "ancestor": "w-full border-b-2 border-b-brand-accent bg-brand-chrome text-on-brand-chrome"
+        },
+        {
+          "name": "Browse catalog",
+          "tag": "A",
+          "edge": 371.90625,
+          "parent": "flex items-center justify-between gap-3",
+          "ancestor": "card"
+        },
+        {
+          "name": "Skill search",
+          "tag": "A",
+          "edge": 347.71875,
+          "parent": "flex items-center justify-between gap-3",
+          "ancestor": "card"
+        },
+        {
+          "name": "Browse cards",
+          "tag": "A",
+          "edge": 342.984375,
+          "parent": "flex items-center justify-between gap-3",
+          "ancestor": "card"
+        }
+      ],
+      "reach": [
+        [
+          "Browse catalog",
+          52,
+          true,
+          true
+        ],
+        [
+          "Skill search",
+          52,
+          true,
+          true
+        ],
+        [
+          "Browse cards",
+          52,
+          true,
+          true
+        ]
+      ],
+      "maxScroll": 52
+    },
+    {
+      "route": "/training-runs",
+      "dom": {
+        "energy": null,
+        "mood": false,
+        "importNote": null,
+        "columns": [
+          "TRAINEE",
+          "SCENARIO",
+          "TURN",
+          "POSITION",
+          "STATUS",
+          "ACTIONS"
+        ],
+        "same": true,
+        "position": "67 / 72"
+      },
+      "x": [
+        {
+          "name": "?\nHelp",
+          "tag": "A",
+          "edge": 341.78125,
+          "parent": "mx-auto w-full max-w-shell-wide px-4 md:px-[26px] flex items-center gap-4 py-2.5",
+          "ancestor": "w-full border-b-2 border-b-brand-accent bg-brand-chrome text-on-brand-chrome"
+        },
+        {
+          "name": "All scenarios\nURA Finale\nUnity Cup\nTrackblazer\nOur",
+          "tag": "SELECT",
+          "edge": 343,
+          "parent": "flex flex-col gap-1 text-xs font-semibold text-ink-muted",
+          "ancestor": "flex flex-wrap items-end gap-3"
+        }
+      ],
+      "reach": [],
+      "maxScroll": 23
+    }
+  ]
+}

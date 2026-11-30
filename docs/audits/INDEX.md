@@ -23,6 +23,7 @@ Central index for all audit artifacts in this repository. Organized by audit typ
 | **Trainer Desk v3 UX** | [`trainer-desk-v3-ux/`](trainer-desk-v3-ux/) | Trainer Desk v3 UX audit with scenario research |
 | | [`trainer-desk-v3-ux-retest/`](trainer-desk-v3-ux-retest/) | Retest screenshots for v3 UX |
 | **Advisor AI** | [`2026-11-22-advisor-ai-audit/`](2026-11-22-advisor-ai-audit/) | Advisor integration audit and [JSON response contract](2026-11-22-advisor-ai-audit/advisor-api-contract.json) |
+| **TrainerDesk M4 Product Audit** | [`2026-11-28-trainerdesk-m4-surface-inventory/`](2026-11-28-trainerdesk-m4-surface-inventory/) | Task 01 — frontend surface inventory and initialized coverage matrix (`AUD-20261128-001`) |
 
 ## Navigation
 
@@ -45,3 +46,12 @@ When adding new audits:
 2. Add an entry to this INDEX.md
 3. Include a `00-coverage.md` or `README.md` inside the audit directory
 4. Keep screenshots in `screens/` or `screenshots/` subdirectory
+
+## Registered 2026-11-30 (OD-V27-07 relocation)
+
+| Directory | Audit | Contents | Review state |
+|---|---|---|---|
+| [`2026-11-28-trainerdesk-m4-002/`](2026-11-28-trainerdesk-m4-002/README.md) | `AUD-20261128-002` frontend audit, baseline `cae5068e` | 188 scoped artifacts: errors 1, shared 1, flows 12, pages 58, evidence 116 (86 md, 64 png, 38 json) + 19 top-level reports | content reviewed; 64 PNG integrity-verified, visual review NOT-INSPECTED (no vision tool); rendered acceptance gated (#294) |
+| [`2026-11-28-technical-review/`](2026-11-28-technical-review/README.md) | `TECH-20261128-001` V4 technical audit | 5 files, 17 finding groups | source dispositioned against `ec08be7d`; TECH-007 Backend-owned; TECH-016 implementation held |
+
+Registration files inside the M4 directory: `inventory-and-dispositions.md` (188 rows, SHA-256), `errata-additive.md` (5 discrepancies, 2 retractions), `evidence-review-v27-frontend.md`, `evidence-review-v27-ux.md`, `reconciliation-v26.md`. Historical files retain original names and bytes.

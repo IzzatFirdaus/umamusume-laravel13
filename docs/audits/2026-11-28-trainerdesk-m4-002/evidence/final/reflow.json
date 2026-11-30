@@ -1,0 +1,299 @@
+{
+  "utc": "2026-11-28T13:29:30.811Z",
+  "pages": {
+    "cockpit": {
+      "w": 523,
+      "chain": [
+        [
+          "A",
+          "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-pill p",
+          "flex",
+          "normal",
+          "auto",
+          "visible"
+        ],
+        [
+          "DIV",
+          "mx-auto w-full max-w-shell-wide px-4 md:px-[26px] flex items-cent",
+          "flex",
+          "normal",
+          "0px",
+          "visible"
+        ],
+        [
+          "DIV",
+          "w-full border-b-2 border-b-brand-accent bg-brand-chrome text-on-b",
+          "block",
+          "normal",
+          "auto",
+          "visible"
+        ],
+        [
+          "HEADER",
+          "flex flex-col",
+          "flex",
+          "normal",
+          "auto",
+          "visible"
+        ],
+        [
+          "DIV",
+          "flex min-w-0 flex-1 flex-col",
+          "flex",
+          "normal",
+          "0px",
+          "visible"
+        ]
+      ],
+      "scroll": 66,
+      "right": 320.453125,
+      "hit": true,
+      "local": 2
+    },
+    "result": {
+      "w": 555,
+      "chain": [
+        [
+          "TABLE",
+          "w-full border-collapse text-sm",
+          "table",
+          "normal",
+          "0px",
+          "visible"
+        ],
+        [
+          "DIV",
+          "mt-3 overflow-x-auto",
+          "block",
+          "normal",
+          "0px",
+          "auto"
+        ],
+        [
+          "SECTION",
+          "mt-4 rounded-md border border-rule bg-panel p-4",
+          "block",
+          "normal",
+          "0px",
+          "visible"
+        ],
+        [
+          "DIV",
+          "max-w-shell-wide mx-auto w-full",
+          "block",
+          "normal",
+          "0px",
+          "visible"
+        ],
+        [
+          "DIV",
+          "mx-auto w-full max-w-shell-wide px-4 md:px-[26px] pt-4 pb-16",
+          "block",
+          "normal",
+          "0px",
+          "visible"
+        ]
+      ],
+      "scroll": 0,
+      "right": 254.75,
+      "hit": true,
+      "local": 2
+    },
+    "deck": {
+      "w": 431,
+      "chain": [
+        [
+          "A",
+          "font-semibold text-ink hover:underline transition-colors duration",
+          "block",
+          "normal",
+          "auto",
+          "visible"
+        ],
+        [
+          "DIV",
+          "flex flex-wrap items-baseline gap-x-3 gap-y-1",
+          "flex",
+          "normal",
+          "auto",
+          "visible"
+        ],
+        [
+          "DIV",
+          "flex min-w-0 flex-1 flex-col gap-1",
+          "flex",
+          "normal",
+          "0px",
+          "visible"
+        ],
+        [
+          "DIV",
+          "flex min-w-0 items-start gap-3",
+          "flex",
+          "normal",
+          "0px",
+          "visible"
+        ],
+        [
+          "LI",
+          "card flex flex-col gap-2 text-sm focus-visible:outline-2 focus-vi",
+          "flex",
+          "normal",
+          "auto",
+          "visible"
+        ]
+      ],
+      "scroll": 111,
+      "right": 320.421875,
+      "hit": true,
+      "local": 0
+    },
+    "legacy": {
+      "w": 575,
+      "chain": [
+        [
+          "DIV",
+          "flex min-w-48 flex-col gap-1",
+          "flex",
+          "normal",
+          "384px",
+          "visible"
+        ],
+        [
+          "LI",
+          "flex flex-wrap items-end gap-2 rounded-md border border-rule bg-p",
+          "flex",
+          "normal",
+          "0px",
+          "visible"
+        ],
+        [
+          "UL",
+          "mt-2 space-y-2",
+          "block",
+          "normal",
+          "0px",
+          "visible"
+        ],
+        [
+          "DETAILS",
+          "mt-2 rounded-md border border-rule bg-panel p-2",
+          "block",
+          "normal",
+          "0px",
+          "visible"
+        ],
+        [
+          "DIV",
+          "",
+          "block",
+          "normal",
+          "0px",
+          "visible"
+        ]
+      ],
+      "scroll": 255,
+      "right": 320,
+      "hit": true,
+      "local": 2
+    },
+    "trainee": {
+      "w": 580,
+      "chain": [
+        [
+          "TABLE",
+          "w-full border-collapse",
+          "table",
+          "normal",
+          "0px",
+          "visible"
+        ],
+        [
+          "DIV",
+          "card",
+          "block",
+          "normal",
+          "0px",
+          "visible"
+        ],
+        [
+          "DIV",
+          "",
+          "block",
+          "normal",
+          "auto",
+          "visible"
+        ],
+        [
+          "DIV",
+          "grid gap-4 g-side",
+          "grid",
+          "normal",
+          "0px",
+          "visible"
+        ],
+        [
+          "DIV",
+          "mx-auto w-full max-w-shell-wide px-4 md:px-[26px] pt-4 pb-16",
+          "block",
+          "normal",
+          "0px",
+          "visible"
+        ]
+      ],
+      "scroll": 260,
+      "right": 320.015625,
+      "hit": true,
+      "local": 1
+    },
+    "skills": {
+      "w": 440,
+      "chain": [
+        [
+          "DIV",
+          "flex items-center gap-2",
+          "flex",
+          "normal",
+          "auto",
+          "visible"
+        ],
+        [
+          "NAV",
+          "flex flex-wrap items-center justify-between gap-3 mt-4 text-sm",
+          "flex",
+          "normal",
+          "0px",
+          "visible"
+        ],
+        [
+          "DIV",
+          "card mt-4",
+          "block",
+          "normal",
+          "0px",
+          "visible"
+        ],
+        [
+          "DIV",
+          "",
+          "block",
+          "normal",
+          "0px",
+          "visible"
+        ],
+        [
+          "DIV",
+          "mx-auto w-full max-w-shell-wide px-4 md:px-[26px] pt-4 pb-16",
+          "block",
+          "normal",
+          "0px",
+          "visible"
+        ]
+      ],
+      "scroll": 120,
+      "right": 319.515625,
+      "hit": true,
+      "local": 2
+    }
+  }
+}
