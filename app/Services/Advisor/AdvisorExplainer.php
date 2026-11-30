@@ -26,7 +26,7 @@ use Throwable;
  * engine's own reason line and the citation of the first retrieved passage, so this class is useful
  * with every provider switched off.
  */
-final class AdvisorExplainer
+final class AdvisorExplainer implements ExplanationProvider
 {
     /**
      * The words a generated explanation may not contain, taken from the lore gate's own list.

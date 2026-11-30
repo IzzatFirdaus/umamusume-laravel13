@@ -6,6 +6,9 @@ namespace App\Providers;
 
 use App\Models\Preference;
 use App\Services\Advisor\AdvisorIndex;
+use App\Services\Advisor\CloudflareEmbeddingProvider;
+use App\Services\Advisor\EmbeddingProvider;
+use App\Services\Advisor\OllamaEmbeddingProvider;
 use App\Services\LangfuseTraceService;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -37,6 +40,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(AdvisorIndex::class, fn ($app): AdvisorIndex => new AdvisorIndex(
             storage_path((string) config('advisor_ai.retrieval.index_path', 'app/private/advisor-index/advisor.sqlite')),
         ));
+
+        $this->app->singleton(EmbeddingProvider::class, fn ($app): EmbeddingProvider => config('advisor_ai.embeddings.provider') === 'cloudflare'
+                ? new CloudflareEmbeddingProvider(app(LangfuseTraceService::class))
+                : new OllamaEmbeddingProvider(app(LangfuseTraceService::class)),
+        );
     }
 
     /**
