@@ -465,9 +465,9 @@ watch(
         <template v-else>
             <!-- The count, in the three facts it actually is. `Members: 20 / 20` on the client is a
                  reading off the game; `18` is how many identities this run transcribed; `20` is the
-ceiling. The run stores the client's own reading (`observed_member_count`), and this
-            payload now carries it. The observed figure is printed beside the recorded one, and
-            reconciliation is performed by the backend. -->
+                 ceiling. The run stores the client's own reading (`observed_member_count`), and this
+                 payload now carries it. The two figures are recorded independently and neither is
+                 derived from the other. -->
             <p class="mt-2 text-sm text-ink-muted">
                 <span class="font-mono font-bold tabular-nums text-ink-strong">{{ props.roster.members.length }}</span>
                 recorded
@@ -492,10 +492,9 @@ ceiling. The run stores the client's own reading (`observed_member_count`), and 
             </p>
 
             <p class="mt-1 text-xs text-ink-muted">
-                The client's own team panel reports its member count separately from this list. That
-                reading is stored on the run, and this payload now carries the observed member count
-                alongside the recorded count. Reconciliation between the two is performed by the
-                backend.
+                The client's own team panel reports its member count separately from this list. Both
+                figures are recorded independently: this list is what was entered here, and the panel
+                reading is what the client showed. Neither figure is derived from the other.
             </p>
 
             <!-- Add form -->
