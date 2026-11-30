@@ -34,5 +34,5 @@ Recorded: `.git/index.lock` (0 bytes, ~36 h old) blocked `git mv`; it was remove
 ## 6. Closure status
 
 Closed: inventory, dispositions, errata, relocation, registration, attribution of the documentation delivery.
-Open (owner-accepted limitation or vision session): 64-screenshot visual inspection.
+Closed 2026-11-30: independent vision review inspected 64/64 (`evidence-review-v27-visual.md`), all full SHA-256 verified against the archived bytes; 0 new product defects; masks and viewport limits preserved. Historical capability blocker closed after adoption.
 Open (existing owners): rendered acceptance — UX/Infrastructure under gate #294; TECH-016 implementation held; F07 Backend; producer contracts Backend.

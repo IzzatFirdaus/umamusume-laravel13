@@ -6,16 +6,16 @@ Relocated 2026-11-30 under OD-V27-07. 188 scoped artifacts; identities are SHA-2
 |---|---|---|---|---|
 | 1 | `errors/B-08.md` | 217 | `5d81394cd2e9bac0…` | reviewed-content; E-02/E-03 source-only |
 | 2 | `evidence/b01-live-preflight.md` | 2975 | `f3466916c6df0f1b…` | reviewed-content (batch README/measurement) |
-| 3 | `evidence/b01-render/careers-dark-1280.png` | 72560 | `faf56021ce0d7218…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 4 | `evidence/b01-render/careers-dark-390.png` | 35449 | `d92939569d35b840…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 5 | `evidence/b01-render/careers-light-1280.png` | 97184 | `a62a07bfaea1a4cc…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 6 | `evidence/b01-render/careers-light-390.png` | 39822 | `f698544493c65125…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
+| 3 | `evidence/b01-render/careers-dark-1280.png` | 72560 | `faf56021ce0d7218…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 4 | `evidence/b01-render/careers-dark-390.png` | 35449 | `d92939569d35b840…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 5 | `evidence/b01-render/careers-light-1280.png` | 97184 | `a62a07bfaea1a4cc…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 6 | `evidence/b01-render/careers-light-390.png` | 39822 | `f698544493c65125…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
 | 7 | `evidence/b01-render/closeout.json` | 2522 | `a2ad2121ddd7e63c…` | parsed+reviewed (measurements) |
 | 8 | `evidence/b01-render/closeout.md` | 3538 | `9552423eb87e21e4…` | reviewed-content (batch README/measurement) |
-| 9 | `evidence/b01-render/dashboard-dark-1280.png` | 133502 | `7f95973a8ee1c3fe…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 10 | `evidence/b01-render/dashboard-dark-390.png` | 51688 | `2e26f1ba733453e2…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 11 | `evidence/b01-render/dashboard-light-1280.png` | 167501 | `16ef5fe46ea89e45…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 12 | `evidence/b01-render/dashboard-light-390.png` | 56906 | `fbf7af28ee222362…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
+| 9 | `evidence/b01-render/dashboard-dark-1280.png` | 133502 | `7f95973a8ee1c3fe…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 10 | `evidence/b01-render/dashboard-dark-390.png` | 51688 | `2e26f1ba733453e2…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 11 | `evidence/b01-render/dashboard-light-1280.png` | 167501 | `16ef5fe46ea89e45…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 12 | `evidence/b01-render/dashboard-light-390.png` | 56906 | `fbf7af28ee222362…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
 | 13 | `evidence/b01-render/disclosure.json` | 741 | `e4b33bcee438019f…` | parsed+reviewed (measurements) |
 | 14 | `evidence/b01-render/interaction.json` | 565 | `8149c15a3ee29c42…` | parsed+reviewed (measurements) |
 | 15 | `evidence/b01-render/metrics.json` | 19355 | `415946de8d4f6d3a…` | parsed+reviewed (measurements) |
@@ -30,87 +30,87 @@ Relocated 2026-11-30 under OD-V27-07. 188 scoped artifacts; identities are SHA-2
 | 24 | `evidence/b02-render/measurements.json` | 12512 | `d8a7ad83ce179346…` | parsed+reviewed (measurements) |
 | 25 | `evidence/b02-render/README.md` | 4498 | `3ef7e7a6cbc5e3d8…` | reviewed-content (batch README/measurement) |
 | 26 | `evidence/b02-render/resize.json` | 457 | `0cb327715db74bcb…` | parsed+reviewed (measurements) |
-| 27 | `evidence/b02-render/S-003-dark.png` | 41391 | `a1c02e00f1bc8980…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 28 | `evidence/b02-render/S-003-light.png` | 47682 | `baf41bcb7d325d0d…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 29 | `evidence/b02-render/S-004-dark.png` | 35894 | `120bfd232f4a2c07…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 30 | `evidence/b02-render/S-004-light.png` | 40326 | `b4e0b53249431d46…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 31 | `evidence/b02-render/S-012-dark.png` | 69620 | `429da83c7941aa27…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 32 | `evidence/b02-render/S-012-light.png` | 87511 | `5945d68678c05552…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 33 | `evidence/b02-render/S-013-dark.png` | 45142 | `d4b5128c08c19c7c…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 34 | `evidence/b02-render/S-013-light.png` | 55259 | `e0c8242b8bbd402a…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 35 | `evidence/b02-render/S-014-dark.png` | 69633 | `254b48b41dbaaca2…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 36 | `evidence/b02-render/S-014-light.png` | 74757 | `991a90d94c7048fc…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
+| 27 | `evidence/b02-render/S-003-dark.png` | 41391 | `a1c02e00f1bc8980…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 28 | `evidence/b02-render/S-003-light.png` | 47682 | `baf41bcb7d325d0d…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 29 | `evidence/b02-render/S-004-dark.png` | 35894 | `120bfd232f4a2c07…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 30 | `evidence/b02-render/S-004-light.png` | 40326 | `b4e0b53249431d46…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 31 | `evidence/b02-render/S-012-dark.png` | 69620 | `429da83c7941aa27…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 32 | `evidence/b02-render/S-012-light.png` | 87511 | `5945d68678c05552…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 33 | `evidence/b02-render/S-013-dark.png` | 45142 | `d4b5128c08c19c7c…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 34 | `evidence/b02-render/S-013-light.png` | 55259 | `e0c8242b8bbd402a…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 35 | `evidence/b02-render/S-014-dark.png` | 69633 | `254b48b41dbaaca2…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 36 | `evidence/b02-render/S-014-light.png` | 74757 | `991a90d94c7048fc…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
 | 37 | `evidence/b02-render/zoom.json` | 632 | `a2da4cd321843dba…` | parsed+reviewed (measurements) |
 | 38 | `evidence/b03-render/cancel.json` | 104 | `7c77990eaaa3dd57…` | parsed+reviewed (measurements) |
 | 39 | `evidence/b03-render/enlarged.json` | 903 | `355fe72019c3af18…` | parsed+reviewed (measurements) |
 | 40 | `evidence/b03-render/README.md` | 5805 | `553251db4b99c1a3…` | reviewed-content (batch README/measurement) |
 | 41 | `evidence/b03-render/reflow.json` | 351 | `9f9068b01a2ff392…` | parsed+reviewed (measurements) |
-| 42 | `evidence/b03-render/S-015.png` | 70085 | `4325ee84379896e6…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 43 | `evidence/b03-render/S-016.png` | 61544 | `21049b1c07f8a3b5…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 44 | `evidence/b03-render/S-017.png` | 64136 | `94761bdf2f7fc150…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 45 | `evidence/b03-render/S-019.png` | 71180 | `3f2ba273315b1fa4…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 46 | `evidence/b03-render/S-020.png` | 48081 | `7a5ca36646048f36…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 47 | `evidence/b03-render/S-021.png` | 69995 | `a379b2e67c2863d8…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 48 | `evidence/b03-render/S-022.png` | 60414 | `553a2cb4cbe705b0…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 49 | `evidence/b03-render/S-023.png` | 62933 | `3027d82877980ca8…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 50 | `evidence/b03-render/S-024.png` | 64349 | `16c14eadff43f2da…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 51 | `evidence/b03-render/S-025.png` | 68752 | `85428e5ccd7e27e5…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 52 | `evidence/b03-render/S-026.png` | 52236 | `0119bf9ba85f139e…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 53 | `evidence/b03-render/S-027.png` | 55181 | `5c8c3af968cde499…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 54 | `evidence/b03-render/S-028.png` | 77767 | `2463933db2c18a66…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 55 | `evidence/b03-render/S-029.png` | 63818 | `bfa2e72dd1fb5bdf…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 56 | `evidence/b03-render/S-030.png` | 54199 | `193c9383b8fcb3c4…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
+| 42 | `evidence/b03-render/S-015.png` | 70085 | `4325ee84379896e6…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 43 | `evidence/b03-render/S-016.png` | 61544 | `21049b1c07f8a3b5…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 44 | `evidence/b03-render/S-017.png` | 64136 | `94761bdf2f7fc150…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 45 | `evidence/b03-render/S-019.png` | 71180 | `3f2ba273315b1fa4…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 46 | `evidence/b03-render/S-020.png` | 48081 | `7a5ca36646048f36…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 47 | `evidence/b03-render/S-021.png` | 69995 | `a379b2e67c2863d8…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 48 | `evidence/b03-render/S-022.png` | 60414 | `553a2cb4cbe705b0…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 49 | `evidence/b03-render/S-023.png` | 62933 | `3027d82877980ca8…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 50 | `evidence/b03-render/S-024.png` | 64349 | `16c14eadff43f2da…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 51 | `evidence/b03-render/S-025.png` | 68752 | `85428e5ccd7e27e5…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 52 | `evidence/b03-render/S-026.png` | 52236 | `0119bf9ba85f139e…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 53 | `evidence/b03-render/S-027.png` | 55181 | `5c8c3af968cde499…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 54 | `evidence/b03-render/S-028.png` | 77767 | `2463933db2c18a66…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 55 | `evidence/b03-render/S-029.png` | 63818 | `bfa2e72dd1fb5bdf…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 56 | `evidence/b03-render/S-030.png` | 54199 | `193c9383b8fcb3c4…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
 | 57 | `evidence/b03-render/verification.json` | 1342 | `e08f9a61b1d413fb…` | parsed+reviewed (measurements) |
 | 58 | `evidence/b03-render/workspace.json` | 18943 | `6eaaf26e46527f1c…` | parsed+reviewed (measurements) |
-| 59 | `evidence/b04-render/board-unity.png` | 73548 | `711d1b6a07f5ad85…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 60 | `evidence/b04-render/board-ura.png` | 80521 | `be2ed91e7197521a…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 61 | `evidence/b04-render/events.png` | 61077 | `23327b50f9e717cb…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
+| 59 | `evidence/b04-render/board-unity.png` | 73548 | `711d1b6a07f5ad85…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 60 | `evidence/b04-render/board-ura.png` | 80521 | `be2ed91e7197521a…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 61 | `evidence/b04-render/events.png` | 61077 | `23327b50f9e717cb…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
 | 62 | `evidence/b04-render/interactions.json` | 340 | `d25b67e571d95d20…` | parsed+reviewed (measurements) |
-| 63 | `evidence/b04-render/matrix.png` | 62655 | `cf67bbd0c96dc4e9…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
+| 63 | `evidence/b04-render/matrix.png` | 62655 | `cf67bbd0c96dc4e9…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
 | 64 | `evidence/b04-render/observations.json` | 24699 | `ef02ae323522932c…` | parsed+reviewed (measurements) |
 | 65 | `evidence/b04-render/README.md` | 3724 | `605a3a12cdad7908…` | reviewed-content (batch README/measurement) |
-| 66 | `evidence/b04-render/shop.png` | 67569 | `ac8a855e0f7c76ac…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 67 | `evidence/b05-render/compare.png` | 33528 | `9fc93cd0b375b841…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 68 | `evidence/b05-render/detail.png` | 43773 | `182c3df8a62ee2bf…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 69 | `evidence/b05-render/library.png` | 49063 | `fa9a77d7db242b19…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
+| 66 | `evidence/b04-render/shop.png` | 67569 | `ac8a855e0f7c76ac…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 67 | `evidence/b05-render/compare.png` | 33528 | `9fc93cd0b375b841…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 68 | `evidence/b05-render/detail.png` | 43773 | `182c3df8a62ee2bf…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 69 | `evidence/b05-render/library.png` | 49063 | `fa9a77d7db242b19…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
 | 70 | `evidence/b05-render/measurements.json` | 5281 | `cc5a5e1371a12324…` | parsed+reviewed (measurements) |
 | 71 | `evidence/b05-render/paired.json` | 1428 | `7422d0bd6b5036c4…` | parsed+reviewed (measurements) |
 | 72 | `evidence/b05-render/README.md` | 3012 | `95475ce75c19bdb6…` | reviewed-content (batch README/measurement) |
 | 73 | `evidence/b05-render/recovery.json` | 338 | `25a0c8b08e840102…` | parsed+reviewed (measurements) |
-| 74 | `evidence/b05-render/transfers.png` | 77781 | `c8aba5f133a3b25b…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 75 | `evidence/b06-render/31.png` | 42449 | `63a6ec1d9c6b66c6…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 76 | `evidence/b06-render/32.png` | 51482 | `c6875279c183cf17…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 77 | `evidence/b06-render/33.png` | 75313 | `2e84adb731ca8866…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 78 | `evidence/b06-render/34.png` | 67204 | `6e9eae2e299d1f89…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 79 | `evidence/b06-render/35.png` | 49629 | `f8ad688e94f8ce39…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 80 | `evidence/b06-render/36.png` | 37294 | `04d30941e00cdee3…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 81 | `evidence/b06-render/37.png` | 34497 | `7c1fd972492ae836…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 82 | `evidence/b06-render/38.png` | 48477 | `3b218006df41526c…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 83 | `evidence/b06-render/39.png` | 50792 | `c141db5e3a571d5b…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
+| 74 | `evidence/b05-render/transfers.png` | 77781 | `c8aba5f133a3b25b…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 75 | `evidence/b06-render/31.png` | 42449 | `63a6ec1d9c6b66c6…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 76 | `evidence/b06-render/32.png` | 51482 | `c6875279c183cf17…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 77 | `evidence/b06-render/33.png` | 75313 | `2e84adb731ca8866…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 78 | `evidence/b06-render/34.png` | 67204 | `6e9eae2e299d1f89…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 79 | `evidence/b06-render/35.png` | 49629 | `f8ad688e94f8ce39…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 80 | `evidence/b06-render/36.png` | 37294 | `04d30941e00cdee3…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 81 | `evidence/b06-render/37.png` | 34497 | `7c1fd972492ae836…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 82 | `evidence/b06-render/38.png` | 48477 | `3b218006df41526c…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 83 | `evidence/b06-render/39.png` | 50792 | `c141db5e3a571d5b…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
 | 84 | `evidence/b06-render/interactions.json` | 549 | `2fd56855a27b7a58…` | parsed+reviewed (measurements) |
 | 85 | `evidence/b06-render/measurements.json` | 11214 | `202067fa046fb380…` | parsed+reviewed (measurements) |
 | 86 | `evidence/b06-render/paging.json` | 296 | `547c6827f1a0e968…` | parsed+reviewed (measurements) |
 | 87 | `evidence/b06-render/README.md` | 3892 | `0651e3af2269cc96…` | reviewed-content (batch README/measurement) |
 | 88 | `evidence/b06-render/verification.json` | 2604 | `ef4c8964ea5b3e5d…` | parsed+reviewed (measurements) |
-| 89 | `evidence/b07-render/40.png` | 58688 | `7d4053e1b7dfbc76…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 90 | `evidence/b07-render/41.png` | 35181 | `b664986f26e11cb5…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 91 | `evidence/b07-render/42.png` | 29899 | `855eeee5aaed52e4…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 92 | `evidence/b07-render/46.png` | 36803 | `24b1bf4ded8ca2dc…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 93 | `evidence/b07-render/47.png` | 48683 | `fec1195dda9a0ed5…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 94 | `evidence/b07-render/48.png` | 35821 | `af1f1705d85fe85d…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 95 | `evidence/b07-render/49.png` | 53529 | `1b6dd514fa3ab047…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 96 | `evidence/b07-render/50.png` | 64862 | `4c0605f0dd629d6d…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 97 | `evidence/b07-render/51.png` | 40791 | `fbd3b1b07e14a724…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 98 | `evidence/b07-render/52.png` | 44122 | `f81e7d9ea5ce9661…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
+| 89 | `evidence/b07-render/40.png` | 58688 | `7d4053e1b7dfbc76…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 90 | `evidence/b07-render/41.png` | 35181 | `b664986f26e11cb5…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 91 | `evidence/b07-render/42.png` | 29899 | `855eeee5aaed52e4…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 92 | `evidence/b07-render/46.png` | 36803 | `24b1bf4ded8ca2dc…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 93 | `evidence/b07-render/47.png` | 48683 | `fec1195dda9a0ed5…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 94 | `evidence/b07-render/48.png` | 35821 | `af1f1705d85fe85d…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 95 | `evidence/b07-render/49.png` | 53529 | `1b6dd514fa3ab047…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 96 | `evidence/b07-render/50.png` | 64862 | `4c0605f0dd629d6d…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 97 | `evidence/b07-render/51.png` | 40791 | `fbd3b1b07e14a724…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 98 | `evidence/b07-render/52.png` | 44122 | `f81e7d9ea5ce9661…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
 | 99 | `evidence/b07-render/interactions.json` | 298 | `56848a520b4dd675…` | parsed+reviewed (measurements) |
 | 100 | `evidence/b07-render/measurements.json` | 11279 | `ddd889f83363fc63…` | parsed+reviewed (measurements) |
 | 101 | `evidence/b07-render/README.md` | 3637 | `6e4f5ebc23fb5206…` | reviewed-content (batch README/measurement) |
 | 102 | `evidence/b07-render/walkthrough.json` | 6611 | `5f3b74787ad23a2f…` | parsed+reviewed (measurements) |
-| 103 | `evidence/b08-render/help.png` | 49655 | `82b578bfe2c93b4d…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
+| 103 | `evidence/b08-render/help.png` | 49655 | `82b578bfe2c93b4d…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
 | 104 | `evidence/b08-render/keyboard.json` | 246 | `777fed70cb683de9…` | parsed+reviewed (measurements) |
 | 105 | `evidence/b08-render/measurements.json` | 4124 | `ee73802baf65b1f4…` | parsed+reviewed (measurements) |
-| 106 | `evidence/b08-render/missing.png` | 23546 | `4021b03bf61234f5…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
-| 107 | `evidence/b08-render/preferences.png` | 50747 | `2ecb0afd92c8ac92…` | integrity-verified; visual NOT-INSPECTED (no vision tool) |
+| 106 | `evidence/b08-render/missing.png` | 23546 | `4021b03bf61234f5…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
+| 107 | `evidence/b08-render/preferences.png` | 50747 | `2ecb0afd92c8ac92…` | integrity-verified; VISUALLY-INSPECTED-HISTORICAL (independent review 2026-11-30, evidence-review-v27-visual.md) |
 | 108 | `evidence/b08-render/README.md` | 3147 | `41b125fb049c5089…` | reviewed-content (batch README/measurement) |
 | 109 | `evidence/b08-render/walkthrough.json` | 3245 | `79ff14159e324a4b…` | parsed+reviewed (measurements) |
 | 110 | `evidence/b08-render/zoom.json` | 315 | `402dff385aa19f78…` | parsed+reviewed (measurements) |

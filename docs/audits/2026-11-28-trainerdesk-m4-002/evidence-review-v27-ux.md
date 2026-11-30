@@ -4,7 +4,7 @@ Date: 2026-11-30. Reviewer: UX (this session). Read-only. Source compared: `ec08
 
 ## 1. Capability blocker (reported, not worked around; no change)
 
-Visual inspection of the 64 PNGs is **NOT DONE**. This session has no image-analysis or vision tool: the toolset exposes file, search, web, kanban, MCP and code execution only, and `read_file` refuses binary. PNG signature/dimension validity from the Frontend pass is not a substitute and is not presented as inspection. Precise blocker: no vision-capable tool in this profile; requires a vision-enabled session or owner-supplied review. Screenshot-by-screenshot register therefore has 64 rows at UNMEASURED-NOT-INSPECTED, each still mapped to page/batch/finding from the Markdown and JSON evidence.
+Visual inspection of the 64 PNGs is **COMPLETE** (independent reviewer, 2026-11-30, `evidence-review-v27-visual.md`); the original blocker text below is retained as the historical record. This session has no image-analysis or vision tool: the toolset exposes file, search, web, kanban, MCP and code execution only, and `read_file` refuses binary. PNG signature/dimension validity from the Frontend pass is not a substitute and is not presented as inspection. Precise blocker: no vision-capable tool in this profile; requires a vision-enabled session or owner-supplied review. Screenshot-by-screenshot register therefore has 64 rows at UNMEASURED-NOT-INSPECTED, each still mapped to page/batch/finding from the Markdown and JSON evidence.
 
 ## 1. Counts actually reviewed (content)
 
