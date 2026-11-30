@@ -38,8 +38,14 @@ declare(strict_types=1);
 |--------------------------------------------------------------------------
 |
 | The one file a Trainer's runs live in. Named here rather than re-derived at
-| each call site so every check compares against a single declaration. `env()`
-| wins for anyone who deliberately relocates it.
+| each call site so every check compares against a single declaration.
+|
+| It is deliberately NOT env-overridable. An earlier revision of this comment
+| claimed "`env()` wins for anyone who deliberately relocates it"; that was
+| false after the four-identity correction (#156) and it invited exactly the
+| caller-controlled redefinition of the protected identity that the guard
+| exists to refuse. There is no supported way to relocate the canonical file
+| from the environment (F1 erratum, t_633bec4d).
 |
 |--------------------------------------------------------------------------
 | Isolated roles
