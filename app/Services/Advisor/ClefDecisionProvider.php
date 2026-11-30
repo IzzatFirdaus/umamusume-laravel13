@@ -30,7 +30,7 @@ use Throwable;
  * caller's side: no AI decision, deterministic recommendation stands. Retries are bounded and only
  * attempted for the transient class.
  */
-final class ClefDecisionProvider
+final class ClefDecisionProvider implements DecisionProvider
 {
     /**
      * Asks Clef to rank the candidates, or returns null.

@@ -138,6 +138,28 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Cloudflare Workers AI
+    |--------------------------------------------------------------------------
+    |
+    | Optional provider for decision, explanation and embedding calls. Every
+    | call is fail-open: a missing token, a closed gateway or a malformed body
+    | falls back to the deterministic rail.
+    */
+
+    'cloudflare' => [
+        'api_key' => env('CLOUDFLARE_API_TOKEN'),
+        'account_id' => env('CLOUDFLARE_ACCOUNT_ID'),
+        'timeout' => (int) env('CLOUDFLARE_TIMEOUT', 60),
+        'retries' => (int) env('CLOUDFLARE_RETRIES', 1),
+        'models' => [
+            'decision' => env('CLOUDFLARE_DECISION_MODEL', '@cf/cloudflare/clef'),
+            'explanation' => env('CLOUDFLARE_EXPLANATION_MODEL', '@cf/meta/llama-3.3-8b-instruct'),
+            'embedding' => env('CLOUDFLARE_EMBEDDING_MODEL', '@cf/google/embeddinggemma-2'),
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Local embeddings
     |--------------------------------------------------------------------------
     |

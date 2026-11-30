@@ -11,8 +11,11 @@ use App\Services\Advisor\AdvisorRetriever;
 use App\Services\Advisor\AdvisorSnapshot;
 use App\Services\Advisor\CandidateActions;
 use App\Services\Advisor\ClefDecisionProvider;
+use App\Services\Advisor\CloudflareDecisionProvider;
 use App\Services\Advisor\EmbeddingProvider;
 use App\Services\Advisor\TrainerAdvisor;
+use App\Services\LangfuseTraceService;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 
 /*
@@ -831,4 +834,42 @@ it('uses deterministic explanation when the budget is exhausted before the expla
 
     expect($analysis['explanation_source'])->toBe('deterministic')
         ->and($analysis['recommended_action']['id'])->toBe('rest');
+});
+
+it('sends the documented Clef request shape and fails closed on an unverified envelope', function (): void {
+    Config::set('advisor_ai.enabled', true);
+    Config::set('advisor_ai.decision.provider', 'cloudflare');
+    Config::set('advisor_ai.cloudflare.api_key', 'test-token');
+    Config::set('advisor_ai.cloudflare.account_id', 'test-account');
+    Config::set('advisor_ai.cloudflare.models.decision', '@cf/cloudflare/clef');
+
+    // The page documents the request but no REST response example, so the wrapper stays unverified.
+    Http::fake([
+        'api.cloudflare.com/*' => Http::response(['success' => true, 'result' => ['answers' => []]], 200),
+    ]);
+
+    $run = aiRun();
+
+    // Constructed directly: the provider binding is chosen at boot from config, and this test flips
+    // the config after boot rather than re-binding the container.
+    $latest = $run->effectiveLatestTurn();
+
+    $advice = app(TrainerAdvisor::class)->advise($latest, $run->buildTarget(), $run);
+
+    $decision = (new CloudflareDecisionProvider(app(LangfuseTraceService::class)))
+        ->decide(AdvisorSnapshot::forRun($run, $latest), CandidateActions::from($advice, $run, $latest, []), []);
+
+    // An envelope we cannot verify must not be guessed: the provider declines and the deterministic
+    // rail answers instead.
+    expect($decision)->toBeNull();
+
+    Http::assertSent(function ($request): bool {
+        $body = $request->data();
+
+        return $body['model'] === '@cf/cloudflare/clef'
+            && is_array($body['state'] ?? null)
+            && ($body['questions'][0]['type'] ?? null) === 'choice'
+            && $body['questions'][0]['criteria'] !== []
+            && ! array_key_exists('prompt', $body);
+    });
 });
