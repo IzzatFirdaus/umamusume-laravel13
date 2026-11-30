@@ -337,3 +337,29 @@ it('falls back to the trainee identity frame when the run recorded no card', fun
 
     expect($row['portrait_url'])->toBe(route('artwork.show', ['kind' => 'card_portrait', 'id' => 200103]));
 });
+
+it('tells two same-day careers in one scenario apart and leaves a lone label unchanged', function (): void {
+    // TECH-007: trainee, scenario and the creation date at day resolution collide for two careers
+    // started the same day, so the label a Trainer ticks has to carry stored identity when it does.
+    $trainee = Umamusume::factory()->create();
+    $day = '2026-10-15 09:00:00';
+
+    $runs = collect([
+        TrainingRun::factory()->create(['umamusume_id' => $trainee->id, 'scenario' => 'ura_finale', 'status' => RunStatus::Completed]),
+        TrainingRun::factory()->create(['umamusume_id' => $trainee->id, 'scenario' => 'ura_finale', 'status' => RunStatus::Completed]),
+    ])->each(fn (TrainingRun $run) => $run->forceFill(['created_at' => $day])->save());
+
+    $veterans = $runs->map(fn (TrainingRun $run): Veteran => (new RecordVeteran)->handle($run));
+
+    $rows = VeteranRow::disambiguate($veterans->map(fn (Veteran $veteran): array => VeteranRow::from(
+        $veteran->load('trainingRun.umamusume'),
+    ))->all());
+
+    expect($rows[0]['label'])->not->toBe($rows[1]['label'])
+        ->and($rows[0]['label'])->toContain('#'.$runs[0]->id)
+        ->and($rows[1]['label'])->toContain('#'.$runs[1]->id);
+
+    // A label that stands alone keeps its wording: the discriminator is for collisions only.
+    $lone = VeteranRow::from($veterans[0]->load('trainingRun.umamusume'));
+    expect(VeteranRow::disambiguate([$lone]))->toBe([$lone]);
+});

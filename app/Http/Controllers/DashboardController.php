@@ -380,7 +380,12 @@ class DashboardController extends Controller
         $page = $veterans->handle([], self::RECENT_VETERANS);
 
         return [
-            'rows' => array_values(array_map(fn (Veteran $veteran): array => $this->veteranRow($veteran), $page->items())),
+            // The panel prints the same label the library prints, so it takes the same collision
+            // discriminator rather than a second wording for one row (TECH-007).
+            'rows' => VeteranRow::disambiguate(array_values(array_map(
+                fn (Veteran $veteran): array => $this->veteranRow($veteran),
+                $page->items(),
+            ))),
             'total' => $page->total(),
             'limit' => self::RECENT_VETERANS,
             // The panel is the Veteran library's newest rows, so its door is the library itself and
