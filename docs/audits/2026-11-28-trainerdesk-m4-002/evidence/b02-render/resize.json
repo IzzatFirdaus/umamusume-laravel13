@@ -1,0 +1,27 @@
+[
+  {
+    "id": "S-003",
+    "width": 342,
+    "hintVisible": true,
+    "hintText": "Turns until the shop rotation as you read it. The scenario's own upper bound applies at the model layer."
+  },
+  {
+    "id": "S-004",
+    "width": 342
+  },
+  {
+    "id": "S-012",
+    "width": 342
+  },
+  {
+    "id": "S-013",
+    "width": 342,
+    "unknownChecked": true,
+    "disabledInputs": 1,
+    "disabledAfterUndo": 0
+  },
+  {
+    "id": "S-014",
+    "width": 342
+  }
+]

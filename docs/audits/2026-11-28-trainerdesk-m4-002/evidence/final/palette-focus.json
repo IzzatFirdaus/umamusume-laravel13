@@ -1,0 +1,26 @@
+{
+  "light": {
+    "ink": "rgb(255, 255, 255)",
+    "bg": "rgb(36, 85, 201)",
+    "outline": "rgb(36, 85, 201) solid 2px",
+    "visible": true,
+    "hit": true,
+    "root": "rgb(195, 217, 242)"
+  },
+  "dark": {
+    "ink": "rgb(255, 255, 255)",
+    "bg": "rgb(22, 75, 255)",
+    "outline": "rgb(34, 200, 255) solid 2px",
+    "visible": true,
+    "hit": true,
+    "root": "rgb(5, 10, 27)"
+  },
+  "eva01": {
+    "ink": "rgb(240, 233, 220)",
+    "bg": "rgb(113, 85, 145)",
+    "outline": "rgb(122, 203, 104) solid 2px",
+    "visible": true,
+    "hit": true,
+    "root": "rgb(30, 20, 53)"
+  }
+}

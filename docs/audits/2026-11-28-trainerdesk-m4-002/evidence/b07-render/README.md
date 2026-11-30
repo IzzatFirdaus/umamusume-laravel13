@@ -1,0 +1,19 @@
+# B-07 Database and match review
+2026-11-28T12:56:23.851Z, Chromium 153.0.8010.12, master `cae5068e17fd310861e0f13cf9138358b3856b48`. Loopback, isolated context, GET reads and local assets. Scope S-040–S-052; S-043–S-045 use [B-04 evidence](../b04-render/README.md), not counted as new measurements. No external navigation, refresh or match decisions.
+
+|Surface|Observation|320px viewport with 32px root text: document width|Verdict|
+|---|---|---:|---|
+|[S-040](40.png)|Hub distinguishes fetched catalogs, transcribed reference and config. Matrix date describes verification, not a same-day fetch. Reference counts are not counts of Trainer records.|342|BLOCKED for full acceptance; M2 partial|
+|[S-041](41.png)|412 matching slots. Distance header sorted descending, Next reached page 2 without losing sort, no-match query retained sort and offered Clear. Junior Make Debut row states unknown surface/distance/fans.|440|BLOCKED for full acceptance; M2 partial|
+|[S-042](42.png)|Linked Junior Make Debut detail retained title and Debut tier. Unknown track, direction, entries, spark effects and rewards had specific explanations. No payout or race prediction inferred.|342|BLOCKED for full acceptance; M2 partial|
+|[S-046](46.png)|Blue family states +5/+12/+21 by star level, consistent with supplied domain reference at career start; not a guarantee for a particular parent. Blue Sparks opened by keyboard; Escape restored focus.|342|BLOCKED for full acceptance; M2 partial|
+|[S-047](47.png)|Tiers separate evidence weight from read date. Filter Tier S and clear restored all. Open conflicts separated from Sources. No source fetched or promoted.|342|BLOCKED for full acceptance; M2 partial|
+|[S-048](48.png)|Database skill catalog rendered as reference, not acquired or planned career skills. Catalog cost/conditions evidence retained from B-06; no new common defect verified.|440|BLOCKED for full acceptance; M2 partial|
+|[S-049](49.png)|Support reference rendered as catalog, not deck ownership. B-06 card effects and level-anchor limits retained; no change made.|421|BLOCKED for full acceptance; M2 partial|
+|[S-050](50.png)|Trainee catalog under Database rendered. No automatic extension of B-06 profile credit finding to this list.|421|BLOCKED for full acceptance; M2 partial|
+|[S-051](51.png)|304 pending, 25 shown; candidate row preserves imported race text, source and no-suggestion status. Queue intro explains matching only in terms of trainees (F11). No bulk action.|421|FAIL; M2 partial|
+|[S-052](52.png)|Race candidate detail retains imported race title/source and No match status, but gives unconditional trainee costume instructions (F11). No approval, rejection or alias submission.|342|FAIL; M2 partial|
+
+Ten pages × four widths × two computed themes, height 900, scale 1. No normal-size document overflow; enlarged overflow retained above. Ten 390px light full-document axe scans with WCAG A/AA tags through 2.2 AA: no violations reported. No inference about manual contrast, AT speech or focused-element obstruction. No console/page/HTTP failures in sweep. Race identity and review identity checked by links, not only matching names. Date vs freshness, missing source data vs zero and imported record vs suggestion remain explicitly distinguished. No reference value promoted to verified live game fact. Setup of synthetic candidates, resolved/reopened status, error and success after writes unmeasured. Native zoom and populated/fuzzy variant consistency not fully assessed here.
+
+[Walkthrough text](walkthrough.json) · [Interaction results](interactions.json) · [Measurements and assets](measurements.json).

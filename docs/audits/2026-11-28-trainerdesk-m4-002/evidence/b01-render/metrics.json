@@ -1,0 +1,1225 @@
+{
+  "utc": "2026-11-28T10:55:50.437Z",
+  "browser": "153.0.8010.12",
+  "rows": [
+    {
+      "route": "/",
+      "theme": "light",
+      "w": 320,
+      "bg": "rgb(195, 217, 242)",
+      "ink": "rgb(18, 48, 79)",
+      "scroll": 320,
+      "h1": "Trainer Desk",
+      "nav": [
+        [
+          "Import a historical career",
+          252,
+          44
+        ],
+        [
+          "Review queue",
+          252,
+          44
+        ],
+        [
+          "Open settings",
+          252,
+          44
+        ],
+        [
+          "Database hub",
+          252,
+          44
+        ],
+        [
+          "Home",
+          65.59375,
+          44
+        ],
+        [
+          "Career",
+          65.609375,
+          44
+        ],
+        [
+          "Legacy",
+          65.59375,
+          44
+        ],
+        [
+          "Cards",
+          65.609375,
+          44
+        ],
+        [
+          "New Career",
+          41.59375,
+          44
+        ],
+        [
+          "Veterans",
+          41.59375,
+          44
+        ],
+        [
+          "Review",
+          41.59375,
+          44
+        ],
+        [
+          "Skills",
+          41.59375,
+          44
+        ],
+        [
+          "Database",
+          41.59375,
+          44
+        ],
+        [
+          "Settings",
+          41.59375,
+          44
+        ]
+      ],
+      "main": 1
+    },
+    {
+      "route": "/",
+      "theme": "light",
+      "w": 390,
+      "bg": "rgb(195, 217, 242)",
+      "ink": "rgb(18, 48, 79)",
+      "scroll": 390,
+      "h1": "Trainer Desk",
+      "nav": [
+        [
+          "Import a historical career",
+          322,
+          44
+        ],
+        [
+          "Review queue",
+          322,
+          44
+        ],
+        [
+          "Open settings",
+          322,
+          44
+        ],
+        [
+          "Database hub",
+          322,
+          44
+        ],
+        [
+          "Home",
+          79.59375,
+          44
+        ],
+        [
+          "Career",
+          79.609375,
+          44
+        ],
+        [
+          "Legacy",
+          79.59375,
+          44
+        ],
+        [
+          "Cards",
+          79.609375,
+          44
+        ],
+        [
+          "New Career",
+          55.59375,
+          44
+        ],
+        [
+          "Veterans",
+          55.59375,
+          44
+        ],
+        [
+          "Review",
+          55.59375,
+          44
+        ],
+        [
+          "Skills",
+          55.59375,
+          44
+        ],
+        [
+          "Database",
+          55.59375,
+          44
+        ],
+        [
+          "Settings",
+          55.59375,
+          44
+        ]
+      ],
+      "main": 1
+    },
+    {
+      "route": "/",
+      "theme": "light",
+      "w": 768,
+      "bg": "rgb(195, 217, 242)",
+      "ink": "rgb(18, 48, 79)",
+      "scroll": 768,
+      "h1": "Trainer Desk",
+      "nav": [
+        [
+          "Dashboard",
+          227,
+          44
+        ],
+        [
+          "New Career",
+          227,
+          44
+        ],
+        [
+          "Careers",
+          227,
+          44
+        ],
+        [
+          "Legacy Lab",
+          227,
+          44
+        ],
+        [
+          "Veterans",
+          227,
+          44
+        ],
+        [
+          "Review",
+          227,
+          44
+        ],
+        [
+          "Support Cards",
+          227,
+          44
+        ],
+        [
+          "Skills",
+          227,
+          44
+        ],
+        [
+          "Database",
+          227,
+          44
+        ],
+        [
+          "Settings",
+          227,
+          44
+        ],
+        [
+          "Import a historical career",
+          444,
+          44
+        ],
+        [
+          "Review queue",
+          444,
+          44
+        ],
+        [
+          "Open settings",
+          444,
+          44
+        ],
+        [
+          "Database hub",
+          444,
+          44
+        ]
+      ],
+      "main": 1
+    },
+    {
+      "route": "/",
+      "theme": "light",
+      "w": 1280,
+      "bg": "rgb(195, 217, 242)",
+      "ink": "rgb(18, 48, 79)",
+      "scroll": 1280,
+      "h1": "Trainer Desk",
+      "nav": [
+        [
+          "Dashboard",
+          227,
+          44
+        ],
+        [
+          "New Career",
+          227,
+          44
+        ],
+        [
+          "Careers",
+          227,
+          44
+        ],
+        [
+          "Legacy Lab",
+          227,
+          44
+        ],
+        [
+          "Veterans",
+          227,
+          44
+        ],
+        [
+          "Review",
+          227,
+          44
+        ],
+        [
+          "Support Cards",
+          227,
+          44
+        ],
+        [
+          "Skills",
+          227,
+          44
+        ],
+        [
+          "Database",
+          227,
+          44
+        ],
+        [
+          "Settings",
+          227,
+          44
+        ],
+        [
+          "Import a historical career",
+          279.484375,
+          44
+        ],
+        [
+          "Review queue",
+          279.484375,
+          44
+        ],
+        [
+          "Open settings",
+          279.484375,
+          44
+        ],
+        [
+          "Database hub",
+          279.484375,
+          44
+        ]
+      ],
+      "main": 1
+    },
+    {
+      "route": "/",
+      "theme": "dark",
+      "w": 320,
+      "bg": "rgb(195, 217, 242)",
+      "ink": "rgb(18, 48, 79)",
+      "scroll": 320,
+      "h1": "Trainer Desk",
+      "nav": [
+        [
+          "Import a historical career",
+          252,
+          44
+        ],
+        [
+          "Review queue",
+          252,
+          44
+        ],
+        [
+          "Open settings",
+          252,
+          44
+        ],
+        [
+          "Database hub",
+          252,
+          44
+        ],
+        [
+          "Home",
+          65.59375,
+          44
+        ],
+        [
+          "Career",
+          65.609375,
+          44
+        ],
+        [
+          "Legacy",
+          65.59375,
+          44
+        ],
+        [
+          "Cards",
+          65.609375,
+          44
+        ],
+        [
+          "New Career",
+          41.59375,
+          44
+        ],
+        [
+          "Veterans",
+          41.59375,
+          44
+        ],
+        [
+          "Review",
+          41.59375,
+          44
+        ],
+        [
+          "Skills",
+          41.59375,
+          44
+        ],
+        [
+          "Database",
+          41.59375,
+          44
+        ],
+        [
+          "Settings",
+          41.59375,
+          44
+        ]
+      ],
+      "main": 1
+    },
+    {
+      "route": "/",
+      "theme": "dark",
+      "w": 390,
+      "bg": "rgb(195, 217, 242)",
+      "ink": "rgb(18, 48, 79)",
+      "scroll": 390,
+      "h1": "Trainer Desk",
+      "nav": [
+        [
+          "Import a historical career",
+          322,
+          44
+        ],
+        [
+          "Review queue",
+          322,
+          44
+        ],
+        [
+          "Open settings",
+          322,
+          44
+        ],
+        [
+          "Database hub",
+          322,
+          44
+        ],
+        [
+          "Home",
+          79.59375,
+          44
+        ],
+        [
+          "Career",
+          79.609375,
+          44
+        ],
+        [
+          "Legacy",
+          79.59375,
+          44
+        ],
+        [
+          "Cards",
+          79.609375,
+          44
+        ],
+        [
+          "New Career",
+          55.59375,
+          44
+        ],
+        [
+          "Veterans",
+          55.59375,
+          44
+        ],
+        [
+          "Review",
+          55.59375,
+          44
+        ],
+        [
+          "Skills",
+          55.59375,
+          44
+        ],
+        [
+          "Database",
+          55.59375,
+          44
+        ],
+        [
+          "Settings",
+          55.59375,
+          44
+        ]
+      ],
+      "main": 1
+    },
+    {
+      "route": "/",
+      "theme": "dark",
+      "w": 768,
+      "bg": "rgb(195, 217, 242)",
+      "ink": "rgb(18, 48, 79)",
+      "scroll": 768,
+      "h1": "Trainer Desk",
+      "nav": [
+        [
+          "Dashboard",
+          227,
+          44
+        ],
+        [
+          "New Career",
+          227,
+          44
+        ],
+        [
+          "Careers",
+          227,
+          44
+        ],
+        [
+          "Legacy Lab",
+          227,
+          44
+        ],
+        [
+          "Veterans",
+          227,
+          44
+        ],
+        [
+          "Review",
+          227,
+          44
+        ],
+        [
+          "Support Cards",
+          227,
+          44
+        ],
+        [
+          "Skills",
+          227,
+          44
+        ],
+        [
+          "Database",
+          227,
+          44
+        ],
+        [
+          "Settings",
+          227,
+          44
+        ],
+        [
+          "Import a historical career",
+          444,
+          44
+        ],
+        [
+          "Review queue",
+          444,
+          44
+        ],
+        [
+          "Open settings",
+          444,
+          44
+        ],
+        [
+          "Database hub",
+          444,
+          44
+        ]
+      ],
+      "main": 1
+    },
+    {
+      "route": "/",
+      "theme": "dark",
+      "w": 1280,
+      "bg": "rgb(195, 217, 242)",
+      "ink": "rgb(18, 48, 79)",
+      "scroll": 1280,
+      "h1": "Trainer Desk",
+      "nav": [
+        [
+          "Dashboard",
+          227,
+          44
+        ],
+        [
+          "New Career",
+          227,
+          44
+        ],
+        [
+          "Careers",
+          227,
+          44
+        ],
+        [
+          "Legacy Lab",
+          227,
+          44
+        ],
+        [
+          "Veterans",
+          227,
+          44
+        ],
+        [
+          "Review",
+          227,
+          44
+        ],
+        [
+          "Support Cards",
+          227,
+          44
+        ],
+        [
+          "Skills",
+          227,
+          44
+        ],
+        [
+          "Database",
+          227,
+          44
+        ],
+        [
+          "Settings",
+          227,
+          44
+        ],
+        [
+          "Import a historical career",
+          279.484375,
+          44
+        ],
+        [
+          "Review queue",
+          279.484375,
+          44
+        ],
+        [
+          "Open settings",
+          279.484375,
+          44
+        ],
+        [
+          "Database hub",
+          279.484375,
+          44
+        ]
+      ],
+      "main": 1
+    },
+    {
+      "route": "/training-runs",
+      "theme": "light",
+      "w": 320,
+      "actual": "dark",
+      "bg": "rgb(5, 10, 27)",
+      "ink": "rgb(234, 242, 255)",
+      "scroll": 320,
+      "h1": "Training runs",
+      "nav": [
+        [
+          "Home",
+          65.59375,
+          44
+        ],
+        [
+          "Career",
+          65.609375,
+          44
+        ],
+        [
+          "Legacy",
+          65.59375,
+          44
+        ],
+        [
+          "Cards",
+          65.609375,
+          44
+        ],
+        [
+          "New Career",
+          41.59375,
+          44
+        ],
+        [
+          "Veterans",
+          41.59375,
+          44
+        ],
+        [
+          "Review",
+          41.59375,
+          44
+        ],
+        [
+          "Skills",
+          41.59375,
+          44
+        ],
+        [
+          "Database",
+          41.59375,
+          44
+        ],
+        [
+          "Settings",
+          41.59375,
+          44
+        ]
+      ],
+      "main": 1
+    },
+    {
+      "route": "/training-runs",
+      "theme": "light",
+      "w": 390,
+      "actual": "dark",
+      "bg": "rgb(5, 10, 27)",
+      "ink": "rgb(234, 242, 255)",
+      "scroll": 390,
+      "h1": "Training runs",
+      "nav": [
+        [
+          "Home",
+          79.59375,
+          44
+        ],
+        [
+          "Career",
+          79.609375,
+          44
+        ],
+        [
+          "Legacy",
+          79.59375,
+          44
+        ],
+        [
+          "Cards",
+          79.609375,
+          44
+        ],
+        [
+          "New Career",
+          55.59375,
+          44
+        ],
+        [
+          "Veterans",
+          55.59375,
+          44
+        ],
+        [
+          "Review",
+          55.59375,
+          44
+        ],
+        [
+          "Skills",
+          55.59375,
+          44
+        ],
+        [
+          "Database",
+          55.59375,
+          44
+        ],
+        [
+          "Settings",
+          55.59375,
+          44
+        ]
+      ],
+      "main": 1
+    },
+    {
+      "route": "/training-runs",
+      "theme": "light",
+      "w": 768,
+      "actual": "dark",
+      "bg": "rgb(5, 10, 27)",
+      "ink": "rgb(234, 242, 255)",
+      "scroll": 768,
+      "h1": "Training runs",
+      "nav": [
+        [
+          "Dashboard",
+          227,
+          44
+        ],
+        [
+          "New Career",
+          227,
+          44
+        ],
+        [
+          "Careers",
+          227,
+          44
+        ],
+        [
+          "Legacy Lab",
+          227,
+          44
+        ],
+        [
+          "Veterans",
+          227,
+          44
+        ],
+        [
+          "Review",
+          227,
+          44
+        ],
+        [
+          "Support Cards",
+          227,
+          44
+        ],
+        [
+          "Skills",
+          227,
+          44
+        ],
+        [
+          "Database",
+          227,
+          44
+        ],
+        [
+          "Settings",
+          227,
+          44
+        ]
+      ],
+      "main": 1
+    },
+    {
+      "route": "/training-runs",
+      "theme": "light",
+      "w": 1280,
+      "actual": "dark",
+      "bg": "rgb(5, 10, 27)",
+      "ink": "rgb(234, 242, 255)",
+      "scroll": 1280,
+      "h1": "Training runs",
+      "nav": [
+        [
+          "Dashboard",
+          227,
+          44
+        ],
+        [
+          "New Career",
+          227,
+          44
+        ],
+        [
+          "Careers",
+          227,
+          44
+        ],
+        [
+          "Legacy Lab",
+          227,
+          44
+        ],
+        [
+          "Veterans",
+          227,
+          44
+        ],
+        [
+          "Review",
+          227,
+          44
+        ],
+        [
+          "Support Cards",
+          227,
+          44
+        ],
+        [
+          "Skills",
+          227,
+          44
+        ],
+        [
+          "Database",
+          227,
+          44
+        ],
+        [
+          "Settings",
+          227,
+          44
+        ]
+      ],
+      "main": 1
+    },
+    {
+      "route": "/training-runs",
+      "theme": "dark",
+      "w": 320,
+      "actual": "dark",
+      "bg": "rgb(5, 10, 27)",
+      "ink": "rgb(234, 242, 255)",
+      "scroll": 320,
+      "h1": "Training runs",
+      "nav": [
+        [
+          "Home",
+          65.59375,
+          44
+        ],
+        [
+          "Career",
+          65.609375,
+          44
+        ],
+        [
+          "Legacy",
+          65.59375,
+          44
+        ],
+        [
+          "Cards",
+          65.609375,
+          44
+        ],
+        [
+          "New Career",
+          41.59375,
+          44
+        ],
+        [
+          "Veterans",
+          41.59375,
+          44
+        ],
+        [
+          "Review",
+          41.59375,
+          44
+        ],
+        [
+          "Skills",
+          41.59375,
+          44
+        ],
+        [
+          "Database",
+          41.59375,
+          44
+        ],
+        [
+          "Settings",
+          41.59375,
+          44
+        ]
+      ],
+      "main": 1
+    },
+    {
+      "route": "/training-runs",
+      "theme": "dark",
+      "w": 390,
+      "actual": "dark",
+      "bg": "rgb(5, 10, 27)",
+      "ink": "rgb(234, 242, 255)",
+      "scroll": 390,
+      "h1": "Training runs",
+      "nav": [
+        [
+          "Home",
+          79.59375,
+          44
+        ],
+        [
+          "Career",
+          79.609375,
+          44
+        ],
+        [
+          "Legacy",
+          79.59375,
+          44
+        ],
+        [
+          "Cards",
+          79.609375,
+          44
+        ],
+        [
+          "New Career",
+          55.59375,
+          44
+        ],
+        [
+          "Veterans",
+          55.59375,
+          44
+        ],
+        [
+          "Review",
+          55.59375,
+          44
+        ],
+        [
+          "Skills",
+          55.59375,
+          44
+        ],
+        [
+          "Database",
+          55.59375,
+          44
+        ],
+        [
+          "Settings",
+          55.59375,
+          44
+        ]
+      ],
+      "main": 1
+    },
+    {
+      "route": "/training-runs",
+      "theme": "dark",
+      "w": 768,
+      "actual": "dark",
+      "bg": "rgb(5, 10, 27)",
+      "ink": "rgb(234, 242, 255)",
+      "scroll": 768,
+      "h1": "Training runs",
+      "nav": [
+        [
+          "Dashboard",
+          227,
+          44
+        ],
+        [
+          "New Career",
+          227,
+          44
+        ],
+        [
+          "Careers",
+          227,
+          44
+        ],
+        [
+          "Legacy Lab",
+          227,
+          44
+        ],
+        [
+          "Veterans",
+          227,
+          44
+        ],
+        [
+          "Review",
+          227,
+          44
+        ],
+        [
+          "Support Cards",
+          227,
+          44
+        ],
+        [
+          "Skills",
+          227,
+          44
+        ],
+        [
+          "Database",
+          227,
+          44
+        ],
+        [
+          "Settings",
+          227,
+          44
+        ]
+      ],
+      "main": 1
+    },
+    {
+      "route": "/training-runs",
+      "theme": "dark",
+      "w": 1280,
+      "actual": "dark",
+      "bg": "rgb(5, 10, 27)",
+      "ink": "rgb(234, 242, 255)",
+      "scroll": 1280,
+      "h1": "Training runs",
+      "nav": [
+        [
+          "Dashboard",
+          227,
+          44
+        ],
+        [
+          "New Career",
+          227,
+          44
+        ],
+        [
+          "Careers",
+          227,
+          44
+        ],
+        [
+          "Legacy Lab",
+          227,
+          44
+        ],
+        [
+          "Veterans",
+          227,
+          44
+        ],
+        [
+          "Review",
+          227,
+          44
+        ],
+        [
+          "Support Cards",
+          227,
+          44
+        ],
+        [
+          "Skills",
+          227,
+          44
+        ],
+        [
+          "Database",
+          227,
+          44
+        ],
+        [
+          "Settings",
+          227,
+          44
+        ]
+      ],
+      "main": 1
+    }
+  ],
+  "axe": [
+    {
+      "route": "/",
+      "theme": "light",
+      "w": 390,
+      "violations": []
+    },
+    {
+      "route": "/",
+      "theme": "light",
+      "w": 1280,
+      "violations": []
+    },
+    {
+      "route": "/",
+      "theme": "dark",
+      "w": 390,
+      "violations": []
+    },
+    {
+      "route": "/",
+      "theme": "dark",
+      "w": 1280,
+      "violations": []
+    },
+    {
+      "route": "/training-runs",
+      "theme": "light",
+      "w": 390,
+      "violations": []
+    },
+    {
+      "route": "/training-runs",
+      "theme": "light",
+      "w": 1280,
+      "violations": []
+    },
+    {
+      "route": "/training-runs",
+      "theme": "dark",
+      "w": 390,
+      "violations": []
+    },
+    {
+      "route": "/training-runs",
+      "theme": "dark",
+      "w": 1280,
+      "violations": []
+    }
+  ],
+  "blocked": [],
+  "fail": [],
+  "err": [],
+  "assets": [
+    "/build/assets/app-BhO5VsbZ.css",
+    "/build/assets/spa-cnIPQhFo.js",
+    "/build/assets/Dashboard-B97k5aAr.js",
+    "/build/assets/Index-42f-GXMR.js"
+  ]
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "route": "/",
+    "outer": 1280,
+    "inner": 316,
+    "dpr": 4,
+    "pinch": 1,
+    "scroll": 316,
+    "main": true
+  },
+  {
+    "route": "/training-runs",
+    "outer": 1280,
+    "inner": 316,
+    "dpr": 4,
+    "pinch": 1,
+    "scroll": 316,
+    "main": true
+  }
+]

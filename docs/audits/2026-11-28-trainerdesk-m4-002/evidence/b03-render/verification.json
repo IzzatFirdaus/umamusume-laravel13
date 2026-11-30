@@ -1,0 +1,78 @@
+{
+  "dl": [
+    {
+      "target": [
+        ".tiles"
+      ],
+      "reason": "Fix all of the following:\n  dl element has direct children that are not allowed: div > p",
+      "groups": [
+        [
+          "DT",
+          "DD",
+          "P"
+        ],
+        [
+          "DT",
+          "DD"
+        ],
+        [
+          "DT",
+          "DD"
+        ],
+        [
+          "DT",
+          "DD"
+        ]
+      ]
+    },
+    {
+      "target": [
+        ".min-\\[761px\\]\\:grid-cols-3"
+      ],
+      "reason": "Fix all of the following:\n  dl element has direct children that are not allowed: div > div, div > p",
+      "groups": [
+        [
+          "DT",
+          "DD",
+          "DIV",
+          "P",
+          "P"
+        ],
+        [
+          "DT",
+          "DD",
+          "DIV",
+          "P",
+          "P"
+        ],
+        [
+          "DT",
+          "DD",
+          "DIV",
+          "P",
+          "P"
+        ],
+        [
+          "DT",
+          "DD",
+          "DIV",
+          "P",
+          "P"
+        ],
+        [
+          "DT",
+          "DD",
+          "DIV",
+          "P",
+          "P"
+        ]
+      ]
+    }
+  ],
+  "member": {
+    "label": "Observed members",
+    "group": "OBSERVED MEMBERS\nN/A",
+    "markup": "<div class=\"v na\">N/A</div>"
+  },
+  "cancelHref": "/training-runs/{id}/cockpit/cockpit"
+}

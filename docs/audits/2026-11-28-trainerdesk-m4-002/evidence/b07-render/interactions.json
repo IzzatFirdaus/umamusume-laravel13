@@ -1,0 +1,12 @@
+{
+  "sort": "?direction=desc&sort=distance",
+  "page": "?direction=desc&page=2&sort=distance",
+  "empty": [
+    "No race matches these facets. Clear returns the full calendar.",
+    "0 matching slots · Distance descending"
+  ],
+  "open": true,
+  "returned": true,
+  "tier": "S",
+  "reset": "all"
+}

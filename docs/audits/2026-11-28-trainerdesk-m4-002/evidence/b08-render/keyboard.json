@@ -1,0 +1,23 @@
+{
+  "themes": [
+    [
+      "",
+      true
+    ],
+    [
+      "light",
+      false
+    ],
+    [
+      "dark",
+      false
+    ],
+    [
+      "eva01",
+      false
+    ]
+  ],
+  "backHome": true,
+  "first": "Skip to content",
+  "skipHash": "#main"
+}

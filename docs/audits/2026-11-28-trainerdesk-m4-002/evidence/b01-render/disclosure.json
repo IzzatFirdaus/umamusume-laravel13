@@ -1,0 +1,38 @@
+[
+  {
+    "text": "Why four destinations",
+    "rect": {
+      "x": 957.515625,
+      "y": 805.03125,
+      "width": 279.484375,
+      "height": 16,
+      "top": 805.03125,
+      "right": 1237,
+      "bottom": 821.03125,
+      "left": 957.515625
+    },
+    "display": "list-item",
+    "parent": "DETAILS",
+    "theme": "light",
+    "before": false,
+    "opens": true
+  },
+  {
+    "text": "Why four destinations",
+    "rect": {
+      "x": 957.515625,
+      "y": 805.03125,
+      "width": 279.484375,
+      "height": 16,
+      "top": 805.03125,
+      "right": 1237,
+      "bottom": 821.03125,
+      "left": 957.515625
+    },
+    "display": "list-item",
+    "parent": "DETAILS",
+    "theme": "dark",
+    "before": false,
+    "opens": true
+  }
+]
