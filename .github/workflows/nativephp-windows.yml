@@ -58,10 +58,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Remove ELECTRON_RUN_AS_NODE if present
-        shell: pwsh
-        run: Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
-
       - name: Setup PHP 8.5
         uses: shivammathur/setup-php@v2
         with:
@@ -126,21 +122,29 @@ jobs:
       - name: Build frontend
         run: npm run build
 
-      - name: Pre-build environment guard
-        run: composer run pre-native-build --no-interaction
-
       - name: Install NSIS (Nullsoft Scriptable Install System)
         shell: pwsh
         run: choco install nsis -y --no-progress
 
       - name: Build NativePHP electron plugin
         working-directory: nativephp/electron
+        shell: pwsh
         run: |
+          Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
           npm ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm run plugin:build
 
       - name: Build NativePHP Windows installer
-        run: php artisan native:build win x64 --no-interaction
+        shell: pwsh
+        run: |
+          Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
+          if ($null -ne [Environment]::GetEnvironmentVariable('ELECTRON_RUN_AS_NODE', 'Process')) {
+            throw 'ELECTRON_RUN_AS_NODE must be absent in the build process.'
+          }
+          composer run pre-native-build --no-interaction
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          php artisan native:build win x64 --no-interaction
 
       - name: List dist contents
         shell: pwsh
