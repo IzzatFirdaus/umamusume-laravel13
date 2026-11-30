@@ -6,7 +6,6 @@ defineOptions({ inheritAttrs: false });
 interface Props {
     modelValue: string | number | File | null;
     type?: 'text' | 'number' | 'email' | 'password' | 'search' | 'file';
-    id: string;
     /**
      * `name`-or-`id`, matching the shape `BaseSelect` already documents: a field that carries an
      * `id` and no `name` is a real call site in this tree (the turn-edit form's eleven inputs, for
@@ -14,7 +13,14 @@ interface Props {
      * The `name` attribute is what a native form submit would read, and no in-tree form relies on
      * it (every write goes through Inertia's `useForm`, which posts the JS object), so requiring it
      * here was a type stricter than the component's own behaviour.
+     *
+     * `id`-or-`name`, not `id`-and-`name`: `inputId` below already falls back from `id` to `name`,
+     * and seventeen call sites pass only `name`. Requiring `id` rejected those the component
+     * already supports. At least one of the two is still required at the call site because the
+     * label's `for` and the error/hint ids need an anchor; that invariant is documented rather than
+     * enforced, since a union prop type is not expressible in `defineProps<Props>()`.
      */
+    id?: string;
     name?: string;
     label?: string;
     placeholder?: string;
@@ -64,16 +70,16 @@ const emit = defineEmits<{
     keydown: [event: KeyboardEvent];
 }>();
 
-const inputId = props.id;
+const inputId = props.id ?? props.name ?? '';
 const describedBy = computed(() => {
     // When there's an error, return ONLY the error ID to match the old inline behavior
     // where aria-describedby was exactly the error ID (e.g., "error-targets_Speed").
     if (props.error) {
-        return `error-${props.id.replace(/^field-/, '')}`;
+        return `error-${inputId.replace(/^field-/, '')}`;
     }
     const ids = [props.ariaDescribedby];
     if (props.hint) {
-        ids.push(`hint-${props.id.replace(/^field-/, '')}`);
+        ids.push(`hint-${inputId.replace(/^field-/, '')}`);
     }
     return ids.filter(Boolean).join(' ') || undefined;
 });
@@ -182,6 +188,6 @@ function onKeydown(event: KeyboardEvent): void {
         :class="valueClass"
         class="mt-1 block w-full min-h-11 rounded-md border border-rule bg-raised px-2 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring transition-colors duration-150 ease-out disabled:bg-sunken disabled:text-ink-muted disabled:cursor-not-allowed"
     />
-    <p v-if="hint" :id="`hint-${id.replace(/^field-/, '')}`" class="mt-1 text-sm text-ink-muted">{{ hint }}</p>
-    <p v-if="error" :id="`error-${id.replace(/^field-/, '')}`" class="mt-1 text-sm text-risk" role="alert">{{ error }}</p>
+    <p v-if="hint" :id="`hint-${inputId.replace(/^field-/, '')}`" class="mt-1 text-sm text-ink-muted">{{ hint }}</p>
+    <p v-if="error" :id="`error-${inputId.replace(/^field-/, '')}`" class="mt-1 text-sm text-risk" role="alert">{{ error }}</p>
 </template>

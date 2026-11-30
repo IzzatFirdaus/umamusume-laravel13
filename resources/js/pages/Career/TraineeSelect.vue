@@ -457,7 +457,7 @@ const selectedFormOptions = computed(() =>
  * a seasonal one — and `character_card_id` decides the run's rarity, so the write is the same draft PUT
  * the card row uses (R3-06). A single-form trainee never sees this control: there is nothing to choose.
  */
-function pickSelectedForm(cardId: string | number | null): void {
+function pickSelectedForm(cardId: string | number | string[] | null): void {
     if (props.selected === null || cardId === null) {
         return;
     }

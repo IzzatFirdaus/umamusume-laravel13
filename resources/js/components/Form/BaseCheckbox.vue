@@ -4,7 +4,12 @@ import { computed } from 'vue';
 interface Props {
     modelValue: boolean | string | number;
     id: string;
-    name: string;
+    /**
+     * `id`-or-`name`, matching `BaseInput`/`BaseSelect`: the `name` attribute is what a native form
+     * submit would read, and no in-tree form relies on it (every write goes through Inertia's
+     * `useForm`), so requiring it rejected call sites the component already supports.
+     */
+    name?: string;
     label?: string;
     value?: string | number;
     hint?: string;

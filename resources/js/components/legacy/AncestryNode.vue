@@ -78,7 +78,7 @@ withDefaults(defineProps<{
     rankLabel: 'Not recorded',
 });
 
-const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
+const emit = defineEmits<{ 'update:modelValue': [value: string | number | string[] | null] }>();
 </script>
 
 <template>

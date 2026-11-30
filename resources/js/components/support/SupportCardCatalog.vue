@@ -364,11 +364,13 @@ function goToPage(page: number): void {
             >
                 <!-- Compare checkbox (C17) -->
                 <BaseCheckbox
-                    v-model="selectedCards"
+                    :id="`compare-${card.id}`"
+                    :model-value="isCardSelected(card.id)"
                     :value="card.id"
                     :disabled="!isCardSelected(card.id) && selectedCards.length >= 3"
                     :label="`Compare ${card.name}`"
                     sr-only-label
+                    @update:model-value="() => toggleCardSelection(card.id)"
                     class="min-h-11"
                 />
 
