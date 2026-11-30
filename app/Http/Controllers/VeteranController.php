@@ -98,6 +98,10 @@ final class VeteranController extends Controller
             ],
         ));
 
+        // Two careers filed the same day in the same scenario print the same label; the page's own
+        // rows carry the discriminator so the checkbox a Trainer ticks names one career (TECH-007).
+        $rows->setCollection(collect(VeteranRow::disambiguate($rows->getCollection()->all())));
+
         return Inertia::render('Veterans/Index', [
             'veterans' => $rows,
             'order' => $order,
@@ -278,6 +282,10 @@ final class VeteranController extends Controller
                 'aptitudes' => $run->umamusume->aptitudeAxes(),
             ]);
         }, $veterans);
+
+        // The column headings are the comparison's own selection labels, so a collision there is the
+        // same defect the library's list has (TECH-007).
+        $columns = VeteranRow::disambiguate($columns);
 
         // The selection list is gone: the library owns the checkboxes now, so this page no longer needs
         // every filed career to offer them. That removes a query that loaded every Veteran with its run

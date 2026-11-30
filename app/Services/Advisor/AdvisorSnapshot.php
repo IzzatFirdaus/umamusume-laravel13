@@ -176,7 +176,7 @@ final readonly class AdvisorSnapshot
                     'id' => $r->id,
                     'slot' => $r->scenario_slot_id,
                     'race' => $r->scenario_race_id,
-                    'status' => $r->status?->value,
+                    'status' => $r->status->value,
                     'placement' => $r->placement,
                     'grade_points' => $r->grade_points_earned,
                 ])

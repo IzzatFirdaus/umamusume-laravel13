@@ -161,6 +161,32 @@ final class VeteranRow
     }
 
     /**
+     * The same rows, with a discriminator added only where two labels in one payload collide.
+     *
+     * `label()` is trainee, scenario and the run's creation date at day resolution, so two careers
+     * started the same day in the same scenario print byte-identical text (TECH-007). The run id is
+     * appended for those rows and for no others: it is stored identity rather than a position in the
+     * sort order, so the label survives a reload or a different order (criterion 2), and a label that
+     * already stands alone is left exactly as it was (criterion 3).
+     *
+     * @param  list<array{label: string, run_id: int}>  $rows
+     * @return list<array{label: string, run_id: int}>
+     */
+    public static function disambiguate(array $rows): array
+    {
+        /** @var array<string, int> $counts */
+        $counts = [];
+
+        foreach ($rows as $row) {
+            $counts[$row['label']] = ($counts[$row['label']] ?? 0) + 1;
+        }
+
+        return array_map(static fn (array $row): array => $counts[$row['label']] < 2
+            ? $row
+            : array_merge($row, ['label' => $row['label'].' · #'.$row['run_id']]), $rows);
+    }
+
+    /**
      * A human-readable label that disambiguates careers trained in the same form: trainee, scenario and
      * the date the run started (`A-95`). The date is the only stored start marker; without it the library
      * can print two identical "Vodka" rows.
