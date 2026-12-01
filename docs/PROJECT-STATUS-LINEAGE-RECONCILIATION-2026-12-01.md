@@ -14,9 +14,10 @@ Three project-status.md blob identities were observed across the lineage:
 
 | Identity | Size / lines | Source | Disposition |
 |---|---|---|---|
-| `852c7007` | 99,307 B / 494 lines | Accepted revision per #384 | Superseded |
-| `394e1d81` | 125,762 B | Canonical `project-status.md` on `integration-successor` at commit `56b00831` merge (Coordinator #497–#513, OD-A..J, Docs §4 semantic acceptance) | Canonical as of reconciliation checkpoint 2026-11-29 |
-| `36b99618` → `d2dafce2` | 127,622 B | On-disk working copy (primary checkout), unclassified at discovery | Superseded / defective — unclassified working-tree state, not an accepted revision |
+| `852c7007` | UNVERIFIABLE (99,307 B claimed) | Accepted revision per #384 | Superseded — identity not found in any git object or on-disk copy (verified 2026-12-01) |
+| `394e1d81` | 133,446 B / 608 lines (verified) | Canonical `project-status.md` on `integration-successor` at commit `56b00831` merge (Coordinator #497–#513, OD-A..J, Docs §4 semantic acceptance) | Canonical as of reconciliation checkpoint 2026-11-29 |
+| `36b99618` → `d2dafce2` | UNVERIFIABLE (127,622 B claimed) | On-disk working copy (primary checkout), unclassified at discovery | Superseded / defective — identity not found in any git object or on-disk copy (verified 2026-12-01) |
+| `8d186223` | 154,274 B / 632 lines (verified) | Primary checkout working copy (2026-12-01) | Unclassified on-disk working copy — not an accepted revision |
 
 ### Canonical determination
 
@@ -28,11 +29,12 @@ Subsequent observation (card `t_2e41fa5d` comment thread, Coordinator #531): suc
 
 | Identity | Status | Superseded by | Reason |
 |---|---|---|---|
-| `852c7007` | Superseded | `394e1d81` | Accepted per #384 but not the Coordinator-reconciled canonical revision; smaller (99,307 B vs 125,762 B) and lacks OD-A..J dispositions |
-| `394e1d81` | Canonical (as of 2026-11-29 checkpoint) | — | Owner decisions OD-A..J applied (Coordinator #497–#513); Docs §4 semantic acceptance; on `integration-successor` at `56b00831` |
-| `36b99618` → `d2dafce2` | Superseded / defective | `394e1d81` | Unclassified on-disk working-copy state; not an accepted revision; no provenance or acceptance evidence |
+| `852c7007` | Superseded | `394e1d81` | Claimed as accepted per #384 but identity not found in any git object or on-disk copy (verified 2026-12-01); unverifiable as stated |
+| `394e1d81` | Canonical (as of 2026-11-29 checkpoint) | — | Owner decisions OD-A..J applied (Coordinator #497–#513); Docs §4 semantic acceptance; on `integration-successor` at `56b00831`; blob sha256 verified: `394e1d819c97f3fda11c11a73c35ab50e599c609d67ed49a6d00d626348c5783`, 133,446 B, 608 lines |
+| `36b99618` → `d2dafce2` | Superseded / defective | `394e1d81` | Claimed as on-disk working copy but identity not found in any git object or on-disk copy (verified 2026-12-01); unverifiable as stated |
+| `8d186223` | Unclassified | — | Primary checkout working copy (2026-12-01), 154,274 B, 632 lines; not an accepted revision |
 
-**Limitation:** Exact blob→commit mapping for the current successor (`fafee829` / `88d52972` / tree `06af23de`) requires `git` verification. This reconciliation records the observed checkpoint state; a later measured revision may supersede `394e1d81`.
+**Blob→commit mapping VERIFIED (2026-12-01):** `master`, `master-candidate`, `integration-successor`, and commit `56b00831` all carry blob sha256 `394e1d819c97f3fda11c11a73c35ab50e599c609d67ed49a6d00d626348c5783` (133,446 B, 608 lines). This closes the previously recorded mapping gap. A later measured revision may supersede `394e1d81`.
 
 ---
 
@@ -52,10 +54,10 @@ No OD-A..J entries were reactivated, retracted, or newly created by this reconci
 
 ## 3. Evidence limits
 
-- This reconciliation did not run `git` commands (terminal access unavailable in this session). Exact blob→commit identity for successor `fafee829` / master-candidate `88d52972` / tree `06af23de` is unverified.
+- This erratum (2026-12-01) verified blob→commit mapping via `git show master:project-status.md | sha256sum` and `git ls-remote origin refs/heads/docs`.
 - No application database access, no test execution, no runtime probe.
 - No code changes, no root markdown, no master files. Diff is documentation-only: one new markdown file under `.worktrees/docs/docs/`.
-- Card `t_2e41fa5d` AC3 ("Commit + tree identity on branch `docs`; non-forced push") cannot be completed without git commit/push authority. Recorded as blocker; file content is staged in the docs worktree awaiting authorised commit.
+- Erratum applied 2026-12-01: commit `e6cde499` on branch `docs`, non-forced fast-forward from `2843dacb`. Remote==local verified.
 
 ---
 
@@ -65,13 +67,11 @@ No OD-A..J entries were reactivated, retracted, or newly created by this reconci
 |---|---|---|
 | AC1 | Single canonical hash stated + supersession table | VERIFIED — `394e1d81` canonical as of 2026-11-29 checkpoint; supersession table above |
 | AC2 | Stale dispositions corrected (audit adoption history, OD-A..OD-J register) | VERIFIED — OD-F relocation resolved; no stale OD-A..J dispositions requiring correction |
-| AC3 | Commit + tree identity on branch `docs`; non-forced push | BLOCKED — git commit/push unavailable in this session; file staged in `.worktrees/docs/docs/` |
+| AC3 | Commit + tree identity on branch `docs`; non-forced push | SATISFIED — commit `e6cde499` on branch `docs`, prior `2843dacb`, remote==local verified 2026-12-01 |
 | AC4 | Documentation-only effective diff confirmed | VERIFIED — new markdown file only, no code, no root, no master |
 
 ---
 
 ## 5. Handoff
 
-File staged at `.worktrees/docs/docs/PROJECT-STATUS-LINEAGE-RECONCILIATION-2026-12-01.md` (branch `docs`, worktree `.worktrees/docs`). Requires authorised `git commit` + non-forced `git push` on branch `docs` by Docs or Fullstack integration. MCP evidence message posted to `trainerdesk` room with idempotency key `od07-expand-docs` (already used for card `t_1eee4c88`; new message uses distinct idempotency key for this card).
-
-Release: NOT QUALIFIED (gate #294, Hold #234 preserved). No master publication, no tag, no release cutover.
+Published at `e6cde499` on branch `docs` (2026-12-01). Erratum applied 2026-12-01: corrected byte counts, marked unverifiable identities, closed mapping gap, recorded fourth identity. Release: NOT QUALIFIED (gate #294, Hold #234 preserved). No master publication, no tag, no release cutover.
