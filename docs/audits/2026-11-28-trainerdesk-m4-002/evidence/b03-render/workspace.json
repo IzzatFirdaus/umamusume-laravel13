@@ -1,0 +1,954 @@
+{
+  "utc": "2026-11-28T11:47:42.054Z",
+  "browser": "153.0.8010.12",
+  "pages": {
+    "S-015": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "status": 200,
+      "h1": "Rice Shower",
+      "headings": [
+        "Stats and state",
+        "Scenario",
+        "Advisor",
+        " Why this answer ",
+        "AI advisor",
+        "Where to go",
+        " Races in this run ",
+        " Recorded in this run ",
+        " This turn "
+      ],
+      "inputs": 0,
+      "fixture": "active Unity Cup",
+      "issues": [],
+      "incomplete": [
+        "color-contrast",
+        "th-has-data-cells"
+      ]
+    },
+    "S-016": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "status": 200,
+      "h1": "Rice Shower",
+      "headings": [
+        "Run identity"
+      ],
+      "inputs": 13,
+      "fixture": "active Unity Cup",
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    "S-017": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "status": 200,
+      "h1": "Team workspace",
+      "headings": [
+        "Blue Bloom",
+        "Preseason rounds",
+        "Team attribute grades",
+        "Team formation",
+        "Sprint 0/3",
+        "Mile 0/3",
+        "Medium 0/3",
+        "Long 0/3",
+        "Dirt 0/3"
+      ],
+      "inputs": 18,
+      "fixture": "active Unity Cup",
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    "S-019": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "status": 200,
+      "h1": "Pick this turn's action",
+      "headings": [
+        "Disciplines",
+        "Other actions",
+        "Why this action",
+        "Recorded outcome"
+      ],
+      "inputs": 35,
+      "fixture": "active Unity Cup",
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    "S-020": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "status": 200,
+      "h1": "Enter a race, or skip the turn",
+      "headings": [
+        "Available this turn",
+        "Fuchu Umamusume Stakes",
+        "Consecutive races"
+      ],
+      "inputs": 8,
+      "fixture": "active Unity Cup",
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    "S-021": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "status": 200,
+      "h1": "Plan the calendar",
+      "headings": [
+        "Deadlines",
+        "Planning from",
+        "Held figures",
+        "Readiness",
+        "Mandatory races",
+        "Upcoming races",
+        "Optional races",
+        "Rival races",
+        "Reward comparison"
+      ],
+      "inputs": 0,
+      "fixture": "active Unity Cup",
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    "S-022": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "status": 200,
+      "h1": "A training event is asking",
+      "headings": [
+        "What the event shows",
+        "Record the outcome",
+        "This event's provenance"
+      ],
+      "inputs": 7,
+      "fixture": "active Unity Cup",
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    "S-023": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "status": 200,
+      "h1": "Choose what to inherit",
+      "headings": [
+        "Inheritance",
+        "Parent A · Vodka",
+        "Parent B · Maruzensky",
+        "Result of this pick"
+      ],
+      "inputs": 4,
+      "fixture": "active Unity Cup",
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    "S-024": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "status": 200,
+      "h1": "Spend 173 Skill Points",
+      "headings": [
+        "Skill Point budget",
+        "Skills",
+        "Why the hint ladder is not linear",
+        "Add a skill",
+        "Your target",
+        " Skill Point coverage ∑CalculatedThe sum of the base prices of the skills still to learn, against the last recorded Skill Point total.",
+        " Purchasable skills ∑CalculatedEvery priced skill the run has not acquired, sorted by base SP cost, against the last recorded Skill Point total.",
+        " Recommended Calculated",
+        "Hint discounts"
+      ],
+      "inputs": 49,
+      "fixture": "active Unity Cup",
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    "S-025": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "status": 200,
+      "h1": "Every logged turn, race and event",
+      "headings": [
+        "Card reference",
+        "Published card profile",
+        "Published skills",
+        "Objective and scenario schedule",
+        "Mechanics reference",
+        "The record",
+        "Phase grouping"
+      ],
+      "inputs": 2,
+      "fixture": "active Unity Cup",
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    "S-026": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "status": 200,
+      "h1": "Matikanefukukitaru · URA Finale",
+      "headings": [
+        "How this career ended",
+        "Final stats",
+        "Skills learned",
+        "Aptitudes",
+        "Finale-ready check",
+        "What can be banked",
+        "Export",
+        "Race history",
+        "Scenario result"
+      ],
+      "inputs": 0,
+      "fixture": "completed",
+      "issues": [
+        [
+          "definition-list",
+          2,
+          [
+            ".tiles"
+          ]
+        ]
+      ],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    "S-027": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "status": 200,
+      "h1": "Save Veteran",
+      "headings": [
+        "What this career recorded",
+        "Sparks it carries",
+        "Not computed",
+        "Tags",
+        "Stat",
+        "Distance",
+        "Surface",
+        "Running style",
+        "Record kind"
+      ],
+      "inputs": 1,
+      "fixture": "completed",
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    "S-028": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "status": 200,
+      "h1": "This run's six slots",
+      "headings": [
+        "The six slots",
+        "Choose a card",
+        "Deck analysis"
+      ],
+      "inputs": 10,
+      "fixture": "active Unity Cup",
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    "S-029": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "status": 200,
+      "h1": "Rice Shower",
+      "headings": [
+        " This cannot be undone "
+      ],
+      "inputs": 1,
+      "fixture": "active Unity Cup",
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    "S-030": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "status": 200,
+      "h1": "Turn 67",
+      "headings": [
+        " Correct turn 67 by hand "
+      ],
+      "inputs": 13,
+      "fixture": "active Unity Cup",
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    }
+  },
+  "blocked": [],
+  "fail": [],
+  "err": [],
+  "assets": [
+    "/build/assets/spa-cnIPQhFo.js",
+    "/build/assets/Index-42f-GXMR.js",
+    "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-_LotgQqV.js",
+    "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-BjKaPQXM.js",
+    "/build/assets/ArtworkSlot.vue_vue_type_script_setup_true_lang-CtPl_yfC.js",
+    "/build/assets/skillDisplay-DXDmk67y.js",
+    "/build/assets/StatusPill.vue_vue_type_script_setup_true_lang-DwGJ5OCu.js",
+    "/build/assets/buttonStyles-BLNg7SpG.js",
+    "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-u1KG0Bwv.js",
+    "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-CrcLZUeJ.js",
+    "/build/assets/Timeline-8cnmSbxY.js",
+    "/build/assets/Note-BV1RC4CW.js",
+    "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js",
+    "/build/assets/turnDisplay-B0yd8sRY.js",
+    "/build/assets/CareerReferencePanel.vue_vue_type_script_setup_true_lang-B0zD7ELi.js",
+    "/build/assets/Cockpit-Ds5EMSUo.js",
+    "/build/assets/AlertRow.vue_vue_type_script_setup_true_lang-BzpGp-5u.js",
+    "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-DCOSad_P.js",
+    "/build/assets/ProvenanceBadge.vue_vue_type_script_setup_true_lang-AEG2co9y.js",
+    "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-11J8FN8s.js",
+    "/build/assets/RunSettings-DTwNDz3h.js",
+    "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-DYe-KE70.js",
+    "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-XAAuSmwz.js",
+    "/build/assets/TeamEdit-BqPrvVTw.js",
+    "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-BkOBUX0c.js",
+    "/build/assets/TrainingDetail-mMLXqmvM.js",
+    "/build/assets/StatBadge.vue_vue_type_script_setup_true_lang-CakG31Ln.js",
+    "/build/assets/RaceDecision-Cp931owm.js",
+    "/build/assets/raceSuitability-BgUumy_1.js",
+    "/build/assets/RacePlanner-rTbR3euH.js",
+    "/build/assets/EventDecision-DfPDHm3h.js",
+    "/build/assets/InheritanceEvent-Dp3FatKt.js",
+    "/build/assets/SkillsPlanner-IiA-OD_A.js",
+    "/build/assets/SearchableSkillPicker.vue_vue_type_script_setup_true_lang-CnytU2eE.js",
+    "/build/assets/Result-DsiSFzoS.js",
+    "/build/assets/SaveVeteran-DIv8S1Zv.js",
+    "/build/assets/SparkChip.vue_vue_type_script_setup_true_lang-DGfL0o9G.js",
+    "/build/assets/BaseTextarea.vue_vue_type_script_setup_true_lang-BpEGYswm.js",
+    "/build/assets/Builder-gy9w3s--.js",
+    "/build/assets/SupportSlot.vue_vue_type_script_setup_true_lang-BvI9w2Uu.js",
+    "/build/assets/SupportTypeMark.vue_vue_type_script_setup_true_lang-DcAZYxFy.js",
+    "/build/assets/ConfirmDelete-CMkYlodb.js",
+    "/build/assets/TurnEdit-CSHqIj1q.js"
+  ]
+}

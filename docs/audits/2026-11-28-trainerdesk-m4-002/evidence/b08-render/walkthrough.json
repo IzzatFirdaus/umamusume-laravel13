@@ -1,0 +1,52 @@
+{
+  "pref": [
+    "Layout width",
+    "Bento composition. Grouped cards at the default shell width (1152px).",
+    "Target defaults",
+    "Default scenario",
+    "Write a backup",
+    "Export is a file download. A backup is a complete copy you can restore from.",
+    "Theme",
+    "The default palette.",
+    "This is the app’s only theme control, a four-option choice, not a two-way switch. The options are shown as radios so they read side by side. There is no per-page switching anywhere else in the product.",
+    "Language",
+    "Interface language",
+    "This build is Global-labelled only: the corpus holds no other language's strings, so there is nothing to switch to.",
+    "Game vocabulary is the client's own English either way; the language setting changes the interface, not the game terms.",
+    "Reset layout to defaults"
+  ],
+  "help": "The turn loop\n\nOne turn, one committed action. Everything else is a record of it.\n\nOpen a career from Careers. Turn, Energy, Mood and the next obligation are in the first screen.\nPick this turn's action: training, a race, an event or a rest. Each one is a decision you record, not a result the tool guesses.\nRecord the outcome. The turn is written only after the action resolves.\nThe timeline keeps every turn with its deltas, so the run can be read back.\n\n○\nUndo. Four career screens draw an Undo turn control and every one of them is disabled in this build, so a committed turn cannot be taken back from the screens. Correct a wrong value on the screen that owns it. The control is stated as disabled rather than left off, so nobody reads its absence as permission to look for it elsewhere.\n\nKeyboard\n\nThe screens are operable without a pointer.\n\nTab / Shift+Tab\tMove between controls. The focus ring is always visible.\nEnter / Space\tActivate the focused control, including a card that is itself the button.\nEsc\tClose the mobile More disclosure and return focus to it.\nSkip to content\tThe first control on every screen; it lands in the page body, past the navigation.\n1–5 (training decisions only)\tPick the matching option on a training decision. Ignored while typing in a field.\nEnter (training decisions only)\tRecord the focused choice on a training decision.\nEsc (training decisions only)\tGo back from a training decision.\nWhat the tags mean\n\nOn",
+  "jumps": [],
+  "missing": "404\n\nThat page does not exist\n\nThe address did not match any screen. Nothing was changed and nothing was lost.\n\nWhere would you like to go?\n\nIf you followed a link from inside the app, that link is broken and worth reporting. If you typed the address, check it against one of these.\n\nDashboard\nCareers\nDatabase\nWhat this page does not do\n\nIt does not redirect you somewhere else automatically. A silent redirect hides the broken link that sent you here, which is the thing worth fixing.",
+  "exits": [
+    [
+      "Dashboard",
+      "/"
+    ],
+    [
+      "Careers",
+      "/training-runs"
+    ],
+    [
+      "Database",
+      "/database"
+    ]
+  ],
+  "tested": [
+    [
+      "/",
+      200,
+      "Trainer Desk"
+    ],
+    [
+      "/training-runs",
+      200,
+      "Trainer Desk"
+    ],
+    [
+      "/database",
+      200,
+      "Trainer Desk"
+    ]
+  ]
+}

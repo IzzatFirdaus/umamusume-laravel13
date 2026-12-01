@@ -1,0 +1,17 @@
+# B-01 closeout | AUD-20261128-002
+2026-11-28 UTC. OBSERVED_RENDERED unless stated otherwise. Only Dashboard, Career list and connecting shell. Prior source-only checkpoints are historical. No new screenshots, axe runs or responsive sweep. No additional formal finding. Dashboard FAIL (F02); Career list BLOCKED for full acceptance. Both M2 partial.
+
+|Check|Result|
+|---|---|
+|200% root text at 320 CSS px|Shared chrome Help ends at x=341.78. Dashboard KPI card flex rows place Browse catalog, Skill search and Browse cards beyond the viewport; Browse catalog ends at x=371.91. Career list scenario select ends at x=343. Actual horizontal scroll: 52px and 23px respectively. After scrolling, each named control could take focus and passed pointer hit-testing. No activation of outbound destinations. Extra scrolling confirmed; no loss of these controls demonstrated. Not a whole-page SC 1.4.4 pass.|
+|Native Chromium 400% zoom|Separate disposable browser profile with default zoom `log(4)/log(1.2)`, non-emulated viewport, 1280px outer window. Both routes: DPR 4, visual viewport scale 1, 316 CSS px inner width, document scroll width 316. No page-wide horizontal scrolling at native zoom. Does not rule out local table scrolling or all clipping.|
+|Career data|Same cockpit href on both surfaces. Dashboard explicitly says “No logged turn has recorded Energy for this career” and “Turn 1 logged · imported at turn 67.” List reports 67 / 72; visible columns trainee, scenario, turn, position, status and actions. Neither sampled main text labels Mood. List offers no equivalent Energy or Mood value in that row. No inferred zero, missing capability or domain contradiction.|
+|Shell|Mobile current page exposed via aria-current: Home versus Career. Keyboard More/Escape and focus restoration already observed; first Tab reaches skip link, desktop transition focuses H1. Open More links 44px high in both sampled mobile sizes. No navigation to unrelated destinations.|
+|Exact axe coverage|axe-core 4.13.0; full document, default populated states only, two routes × 390/1280 CSS px × light/dark = eight scans. `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`. Zero **reported violations**. Incomplete/pass/NA rule counts not retained. No automated results for 320/768, enlarged text, native zoom, open More or filtered-empty state.|
+
+### Framework sweep applied to existing observations
+A (H1): logged versus imported note communicates state; save latency unmeasured. B (WCAG 2.1.1/2.5.8): keyboard and target evidence above; F02 is a house-rule issue. C (H9): no-match search names recovery; no writes tested. D (H4): shell current marker changes with route. E (H6): calendar and logged/import labels remove need to infer position from count. F (grouping): Dashboard separates resume, counts and quick actions; list labels filters before tabular results; extra lateral scroll in enlarged card rows. G (1.3.1/4.1.2): table headers, native disclosure, route heading and automated sample; no comprehensive AT or contrast verdict. H (H2/2.4.6): Energy explanation and list labels retain their distinct meanings. No severity inferred from gaps.
+
+UNMEASURED: genuine no-career state, loading/error transitions, mutation-dependent validation, screen-reader announcements and complete manual contrast/obstruction in all states. Scope closed, not product sign-off. No B-02.
+
+[Overflow and wording](closeout.json) · [shell reach](shell-reach.json) · [native zoom](native-zoom.json) · [retained axe samples](verified-metrics.json).

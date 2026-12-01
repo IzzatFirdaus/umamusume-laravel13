@@ -1,0 +1,419 @@
+{
+  "utc": "2026-11-28T12:24:16.741Z",
+  "browser": "153.0.8010.12",
+  "fixtures": [
+    "ura",
+    "unity"
+  ],
+  "completed": [
+    "ura"
+  ],
+  "pages": {
+    "board-ura": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "heads": [
+        "Trainee goals",
+        "Mandatory races",
+        "Happy Meek",
+        "URA Finale",
+        "Published stat caps"
+      ],
+      "sample": "Cockpit\nTraining\nRaces\nSkills\nEvents\nInheritance\nDeck\nTimeline\nResult\n\nResult: Available when the career is completed.\n\n○\nThe race calendar renders in this screen's Races in this run column: this run's recorded races, the turn being decided, and the mandatory races still to come.\n\n○\nNot reached: A trainee objective is past due with no entry recorded in this run\n\n○\nDue now: Satsuki Sho is due now and no result is recorded\n\nTrainee goals\n●\nParticipate in Junior Make Debut\nRecorded\nJunior year, turn 12\n○\nEarn 5000 fans\nNot reached\nClassic year, turn 4\n◉\nPlace top 5 in Satsuki Sho\nDue now\nClassic year, turn 7\nRecord this race\n○\nPlace top 5 in Tokyo Yushun (Japanese Derby)\nUpcoming\nClassic year, turn 10\nRecord this race\n○\nPlace top 3 in Arima Kinen\nUpcoming\nClassic year, turn 24\nRecord this race\n○\nPlace top 3 in Tenno Sho (Spring)\nUpcoming\nSenior year, turn 8\nRecord this race\n○\nPlace top 3 in Takarazuka Kinen\nUpcoming\nSenior year, turn 12\nRecord this race\n○\nJapan Cup\nUpcoming\nSenior year, turn 22\nRecord this race\n○\nPlace 1st in Arima Kinen\nUpcoming\nSenior year, turn 24\nRecord this race\n\nGoals Achieved 1 of 9\n\nMandatory races\n●\nJunior Make Debut\nRecorded\nJunior year, turn 12\n○\nURA Finals Qualifier\nUpcoming\nN/A\nRecord this race\n○\nURA Finals Semifinal\nUpcoming\nN/A\nRecord this race\n○\nURA Finals Final (URA)\nUpcoming\nN/A\nRecord this race\nHappy Meek\nCurrent level\nN/A\nNo column stores a Happy Meek level and no route writes one, so this run records none. A Trainer-entered level needs a schema proposal first.\nDuel availability\nN/A\nNothing stored or configured says whether a duel is open for this run, so the screen does not claim one way or the other.\nPotential reward\nN/A\nNo column stores a reward for this run, so nothing is owed to it. The published duel rewards are a scenario rule, and they read on the duel panel rather than here.\nFinal-race contribution\nN/A\nNo source states how a Happy Meek level changes the finale, so nothing is computed here. This is held computation, not a missing reading.\nURA Finale\n●\nDocumented\n\nRuleset version: \nN/A\n, No source defines a Global ruleset version, so this run stores none to print.\n.\n\nScenario ruleset date: 2026-07-01 (rework). July 1, 2026 rework raised caps from 1200 to 1400 in all five stats, added Happy Meek duels, and granted +200 per-stat cap bonus. Config records cap_bonus at [200,200,200,200,200]. Source: The mechanics reference guide and the scenario publisher references\n\nPublished stat caps\n\nVerified 2026-11-02 · the date the matrix was last checked against its sources; nothing here was fetched on it\n\nPublished caps from ",
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "large": 320
+    },
+    "board-unity": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "heads": [
+        "Team Race",
+        "Unity Cup progress",
+        "Burst count bands",
+        "Special Training",
+        "Trainee goals",
+        "Mandatory races",
+        "Team race coverage",
+        "Team race shape",
+        "Team",
+        "Spirit",
+        "Team Rank",
+        "Team stat grades",
+        "Unity Cup",
+        "Published stat caps"
+      ],
+      "sample": "Cockpit\nTraining\nRaces\nSkills\nEvents\nInheritance\nDeck\nTimeline\nResult\n\nResult: Available when the career is completed.\n\n○\nThe race calendar renders in this screen's Races in this run column: this run's recorded races, the turn being decided, and the mandatory races still to come.\n\nTeam Race\n\nNo team races recorded. Circles are entered on the race form as the number the client showed before you committed.\n\nUnity Cup progress\n\nUnity Trainings 55 · Spirit Bursts 6 / 5 Extreme\n\nBurst count bands\n~\nEstimated\nReward by combined Spirit Burst and Extreme Spirit Burst count\nTotal bursts\tReward\n4–6\tIgnited Spirit Lv1 (white hint), +10 to the matching stat, +10 SP\n7–9\tIgnited Spirit Lv3 (white hint), +20 to the matching stat, +20 SP\n10–12 (this run)\tBurning Spirit Lv1 (gold hint), +30 to the matching stat, +30 SP\n13+\tBurning Spirit Lv3 (gold hint), +40 to the matching stat, +40 SP\n\n⚠\nThree parts of this table are publisher conflicts, not settled facts: whether Extreme Bursts count toward the total, where the low bands' edges fall, and the month of the payout event.\n\nSource: config 02-unity-cup.md, transcribed there from GameTora\n\nThe two publishers put the low bands in different places: GameTora prints an overlapping \"4 to 9\" and \"7 to 9\", which cannot both hold, so these edges are the tool's own and a run near the boundary may sit in the neighbouring band on another sheet.\n\nThe gold versions arrive from the scripted event in Senior Year, Late November. This run: 11 bursts combined, inside the 10–12 band.\n\nSpirit Burst\n\nNo teammate burst states recorded. The six states are chargeable, charged, held, normal spent, extreme chargeable and extreme spent.\n\nSpecial Training\n\nThe extra Energy cost on Special Training was removed on 2026-07-01.\n\nA burst on the Wit facility grants 5 Energy recovery.\n\nPer-facility levels and per-member training state are not recorded here.\n\nTrainee goals\n○\nParticipate in Junior Make Debut\nNot reached\nJunior year, turn 12\nN/A\nRecord this race\n○\nPlace top 5 in Spring Stakes\nNot reached\nClassic year, turn 6\nFan gate: 1,750 fans.\nRecord this race\n○\nPlace top 5 in Tokyo Yushun (Japanese Derby)\nNot reached\nClassic year, turn 10\nFan gate: 6,000 fans.\nRecord this race\n○\nPlace top 3 in Kikuka Sho\nNot reached\nClassic year, turn 20\nFan gate: 7,500 fans.\nRecord this race\n×\nPlace top 3 in Nikkei Sho\nMissed\nSenior year, turn 6\nFan gate: 2,000 fans.\nRecord this race\n●\nPlace 1st in Tenno Sho (Spring)\nRecorded\nSenior year, turn 8\nFan gate: 20,000 fans.\n×\nPlace top 3 in Takarazuka Kinen\nMissed\nSenior year, turn 12\nFan gate: 20,000 fans.\nRecord this race\n○\nPla",
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "large": 385
+    },
+    "matrix": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "heads": [
+        "Caps",
+        "Panels each scenario composes",
+        "Last rework",
+        "Per-scenario detail",
+        "URA Finale",
+        "Unity Cup",
+        "Trackblazer",
+        "Our Grand Concert"
+      ],
+      "sample": "Database\nTrainees\nSupport cards\nSkills\nRaces\nScenarios\nEvents\nShop items\nSparks\nSources\nCaps\nSCENARIO\tLIVE ON GLOBAL\tSPEED\tSTAMINA\tPOWER\tGUTS\tWIT\nURA Finale\t2025-06-26\t1400\t1400\t1400\t1400\t1400\nUnity Cup\t2025-11-06\t1300\t1300\t1300\t1300\t1800\nTrackblazer\t2026-03-12\t1200\t1900\t1200\t1200\t1500\nOur Grand Concert\t2026-07-22\t1600\t1300\t1300\t1500\t1300\n\n○\nThe bold figure in each row is that scenario's outlier, and the outlier is its mechanical identity. Base is 1200 for every stat; the hard ceiling is 2000. Bold marks the outlier, not the maximum. Verified 2026-11-02 against the GameTora scenarios.json export and the Global prose sources the config header names. A verification date records when the matrix was checked, not when it was fetched, and nothing on this page was fetched today.\n\nPanels each scenario composes\nPANEL\tURA FINALE\tUNITY CUP\tTRACKBLAZER\tOUR GRAND CONCERT\nRace calendar\tIncluded\tIncluded\tNot included\tNot included\nTeam races\tNot included\tIncluded\tNot included\tNot included\nResult Point objectives\tNot included\tNot included\tIncluded\tNot included\nPro Shop\tNot included\tNot included\tIncluded\tNot included\nEpithet routes\tNot included\tNot included\tIncluded\tNot included\nTeam Rank ladder\tNot included\tIncluded\tNot included\tNot included\nCareer goals\tIncluded\tIncluded\tNot included\tIncluded\n\n○\nAn off panel draws nothing at all. The cockpit never shows an empty box for a system its scenario does not use, which is why URA Finale looks sparser than Unity Cup and both are correct.\n\nLast rework\nSCENARIO\tDATE\tWHAT IT MARKS\nURA Finale\t2026-07-01\tJuly 1, 2026 rework raised caps from 1200 to 1400 in all five stats, added Happy Meek duels, and granted +200 per-stat cap bonus. Config records cap_bonus at [200,200,200,200,200].\nUnity Cup\t2026-07-01\tJuly 1, 2026 rework raised caps (1200→1300 per stat, Wit to 1800), added Extreme Spirit Bursts, removed the Energy cost on Special Training, and changed Spirit Burst hints to use the card's own hint pool.\nTrackblazer\t2026-03-12\tMarch 12, 2026 Global launch as the third permanent scenario. No subsequent rework documented in any source in this repository.\nOur Grand Concert\t2026-07-22\tJuly 22, 2026 Global launch. The performance track was extracted from Game8 and GameTora on 2026-10-05 (primary read). No subsequent rework documented.\n\n○\nA rework date is not an app ruleset version. No source defines a Global ruleset version, so the version line elsewhere reads N/A and the two facts are never merged into one label.\n\nPer-scenario detail\n\nThe scenario's composition matrix, printed as it is. Caps are the base plus a per-stat bonus, and the bas",
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "large": 342
+    },
+    "events": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "heads": [
+        "Where events come from",
+        "Retry rules"
+      ],
+      "sample": "Database\nTrainees\nSupport cards\nSkills\nRaces\nScenarios\nEvents\nShop items\nSparks\nSources\nEVENT\tSERVERS\tCADENCE\tMECHANICS\tSOURCE\n\nChampions Meeting\n\t\n[JP]\n[Global]\n\tJP editions span 6 days and are 31 to 61 days apart in 2026; Global editions span 6 to 7 days and are 20 to 24 days apart.\tA three-round league: pick a league, then run preliminaries and a final with a team of three trained Umamusume.\t\n\nStory event\n\t\n[JP]\n[Global]\n\tJP editions run 11 to 17 days and start 29 to 62 days apart; the Global export is too short to state a cadence.\tCareer playthroughs bank Event Points for a reward track, a bingo-style card and an event-exclusive support card.\t\n\nLegend Race\n\t\n[JP]\n[Global]\n\tMonthly, each edition running about six days.\tTwo back-to-back limited stages, each against its own preset rival line-up.\t\n\nSpecial event (Spark and item research)\n\t\n[JP]\n\tOne observed window of about seven days; the opening time is not restated in the notices.\tA time-boxed objective chain that pays a progression currency, opened by an advance notice and closed by an end notice.\t\n\nMasters Challenge\n\t\n[JP]\n\tA long window; the observed edition ran at least five weeks.\tReplayable limited-time courses paying Carats and Crystal Shards, with expired races due for the Archives.\t\n\nSeason pass\n\t\n[JP]\n\tPeriodic; the cycle boundaries are not in any data export.\tA reward track fed by training activity, with a free tier and a once-per-period paid tier.\t\n?\nUnknown\n\n\nReal-world race campaign\n\t\n[JP]\n\tFollows the Japanese G1 calendar; five mission windows plus five mail gifts in phase one alone.\tHome-screen limited missions and mail gifts tied to the real-world G1 calendar, plus a commemorative Scout and store campaign.\t\n\nAnniversary campaign ladder\n\t\n[JP]\n\tNumbered phases per anniversary; the 5.5th ran its third phase from 2026-09-11.\tNumbered phases with daily access gifts, a select Scout and pass content.\t\n\nVersus race schedule notice\n\t\n[JP]\n\tSeasonal; the observed notice covered September to February.\tA notice listing the upcoming versus-race calendar; the contents were not read.\t\n~\nEstimated\n\n\nStory-unlock campaign\n\t\n[JP]\n[Global]\n\tRuns exactly as long as the paired debut Scout window.\tEpisodes 1 to 4 unlocked without the normal conditions; unwatched episodes re-lock.\t\n\n○\n10 recurring types. The client names the events and no effect is modelled where no source publishes one. This is the cadence reference, not a live schedule: the guide's dated snapshot of what was running on one day goes stale the day it is written.\n\nWhere events come from\nSupport-card events\tFires from the card in the deck.\nT",
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "large": 342
+    },
+    "shop": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "heads": [
+        "Shop rules",
+        "What the ratings are",
+        "Catalogue"
+      ],
+      "sample": "Database\nTrainees\nSupport cards\nSkills\nRaces\nScenarios\nEvents\nShop items\nSparks\nSources\nITEM\tCOST\tEFFECT\tRATING (ONE GUIDE)\nSpeed Notepad\t10\t+3 Speed\tLow priority filler only\nSpeed Manual\t15\t+7 Speed\tMust Buy\nSpeed Scroll\t30\t+15 Speed\tMust Buy\nVita 20\t35\tEnergy +20\tMust Buy\nVita 40\t55\tEnergy +40\tMust Buy\nRoyal Kale Juice\t70\tEnergy +100, Mood −1\tMust Buy, paired with a Mood item to offset the downside\nEnergy Drink MAX EX\t50\tMax Energy +8\tGenerally Skip\nPlain Cupcake\t30\tMood +1\tMust Buy, and the +1 has priority\nBerry Sweet Cupcake\t55\tMood +2\tMust Buy\nCoaching Megaphone\t40\tTraining bonus +20% for 4 turns\tSkip\n\n19 items · showing 10\n\nShow all\nShop rules\nUnlock\tAfter the Debut race\nRefresh\tEvery 6 turns\nCopies per item\t5\nSales\t10-20%\nStacking\tMulti-turn items cannot be used while active\nOverwrite\tA lower-grade item used before a higher one is wasted\n\n○\n\"Race-triggered items last 3 turns\" is recorded as unconfirmed. No source in the repository states a duration for that class, so the catalogue does not print one. No item on either client guarantees training success. The Artisan Cleat Hammer row prints 25 coins while the guide's 2026-10-15 note records 20 coins as the figure a second source corroborates, and the two are not reconciled here: the source ledger's Open conflicts row carries both.\n\nWhat the ratings are\n\nThe \"Rating\" column is one publisher's priorities, transcribed. It is not this tool's recommendation: no row is recommended, and a rating appears only where the publisher's item matched the catalogue's cost and effect exactly.\n\nITEMS\n19\nRATED\n19\nSOURCE\n1 guide\n\n○\nCoins scale with placement, 100 for first and less below. Result Points and Shop Coins are independent counters: a Pre-OP win pays the same coins as a G1 win but a fifth of the Result Points.\n\nConsumables and currencies, with the client's own effect string and where each is actually spent. Spendable items are not support effects: the spend site column is what tells a Career item from a Team Trials one.\n\nConsumables, and where each is actually spent. Read on 2026-09-27. Where this dataset comes fromNames are the guide's. Checked against the local item export on 2026-10-08: four of the ten match a client name there exactly, the other six are the guide's grouped labels. Open the source page\n\nCatalogue\n\n10 catalogue rows\n\n○\nThe Pro Shop table above is this page's reference table; the catalogue below is the shared data table this tool uses for its own lists, with a focusable scroll region. Both print the recorded facts and neither is a recommendation.\n\nShop item catalogue\nItem\tKind\tSpend site\tEff",
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "large": 342
+    }
+  },
+  "comparison": {
+    "ura": {
+      "cockpit": [
+        "URA Finale",
+        "Finale\tURA Finale: not yet reached",
+        "\tmet\tJunior Year · Turn 12",
+        "URA FINALE ONLY",
+        "Classic Year, turn 7. The calendar carries 9 races here.",
+        "Open Race Decision for turn 7",
+        "Finale Year",
+        "Finale Year",
+        "Finale Year"
+      ],
+      "training": [
+        "Undo turn 31",
+        "Record turn 32",
+        "The turn this entry records. As the client shows this turn, the calendar name and the index are the same fact: Senior Year Early October is turn 67. A run imported at a later position records that turn here."
+      ],
+      "races": [
+        "Satsuki Sho",
+        "The 34-percent Race Bonus breakpoint is the one the guide names for URA Finale and Unity Cup; the 50-percent row is Trackblazer's. A planner must print the payout the client shows rather than recompute it.",
+        "Races in a row raise the failure risk. Trackblazer publishes the odds; URA Finale and Unity Cup do not, so this screen states the count and not a probability.",
+        "Undo turn 31"
+      ],
+      "races/planner": [
+        "Classic Year · Turn 7"
+      ],
+      "timeline": [
+        "FINALE",
+        "31\tClassic · Early Apr\tTurn\tTurn recorded · Recorded as enteredEdit turn 31\t50\t99\t",
+        "After the grid · finale block (0)"
+      ]
+    },
+    "unity": {
+      "cockpit": [
+        "209,245 · Star (30,755 to Top Star)",
+        "Finale\t5 turns away",
+        "Spirit Burst Countdown\t11 combined (Gold Lv1 secured; 2 more for Gold Lv3). This counts normal plus Extreme bursts; a normal-only reading would need 1 more.",
+        "Unity Trainings\t55",
+        "Junior Make Debut fell due on turn 12, before the position this run stands at, and no race is recorded against it.",
+        "\tnot reached\tJunior Year · Turn 12",
+        "\tunknown\t5 turns away",
+        "\tunknown\t5 turns away",
+        "\tunknown\t5 turns away",
+        "Unity Cup finals is 5 turns away.",
+        "Senior Year, turn 19. The calendar carries 11 races here.",
+        "Open Race Decision for turn 19"
+      ],
+      "training": [
+        "Undo turn 67",
+        "Record turn 68",
+        "The turn this entry records. As the client shows this turn, the calendar name and the index are the same fact: Senior Year Early October is turn 67. A run imported at a later position records that turn here."
+      ],
+      "races": [
+        "The 34-percent Race Bonus breakpoint is the one the guide names for URA Finale and Unity Cup; the 50-percent row is Trackblazer's. A planner must print the payout the client shows rather than recompute it.",
+        "Races in a row raise the failure risk. Trackblazer publishes the odds; URA Finale and Unity Cup do not, so this screen states the count and not a probability.",
+        "Undo turn 67"
+      ],
+      "races/planner": [
+        "Next mandatory race: Junior Make Debut, Turn 12.",
+        "Junior Make Debut is due and not recorded Junior year, turn 12.",
+        "Senior Year · Turn 19"
+      ],
+      "timeline": [
+        "FINALE",
+        "67\tSenior · Early Oct\tTurn\tTurn recorded · Recorded as enteredEdit turn 67\tN/A\t173\t",
+        "After the grid · finale block (0)"
+      ]
+    }
+  },
+  "blocked": [],
+  "err": [],
+  "fail": [],
+  "assets": [
+    "/build/assets/spa-cnIPQhFo.js",
+    "/build/assets/skillDisplay-DXDmk67y.js",
+    "/build/assets/ArtworkSlot.vue_vue_type_script_setup_true_lang-CtPl_yfC.js",
+    "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-_LotgQqV.js",
+    "/build/assets/Index-42f-GXMR.js",
+    "/build/assets/StatusPill.vue_vue_type_script_setup_true_lang-DwGJ5OCu.js",
+    "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-BjKaPQXM.js",
+    "/build/assets/buttonStyles-BLNg7SpG.js",
+    "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-u1KG0Bwv.js",
+    "/build/assets/ScenarioDetail-BdVYjhKd.js",
+    "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-CrcLZUeJ.js",
+    "/build/assets/AlertRow.vue_vue_type_script_setup_true_lang-BzpGp-5u.js",
+    "/build/assets/ProvenanceBadge.vue_vue_type_script_setup_true_lang-AEG2co9y.js",
+    "/build/assets/TeamRaceFacilityPanel.vue_vue_type_script_setup_true_lang-DQx_Gy3L.js",
+    "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-DCOSad_P.js",
+    "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-XAAuSmwz.js",
+    "/build/assets/SubCell.vue_vue_type_script_setup_true_lang-MLBXBlSR.js",
+    "/build/assets/CareerGoalsPanel.vue_vue_type_script_setup_true_lang-BOpet5c3.js",
+    "/build/assets/Scenarios-DzAiaTqz.js",
+    "/build/assets/DatabaseNav.vue_vue_type_script_setup_true_lang-BQ8tCOxm.js",
+    "/build/assets/DataTable.vue_vue_type_script_setup_true_lang-dCE0qyKO.js",
+    "/build/assets/Events-BcNBtQGo.js",
+    "/build/assets/ReferenceDrawer.vue_vue_type_script_setup_true_lang-DsUZPx55.js",
+    "/build/assets/SourceNote.vue_vue_type_script_setup_true_lang-CQTpnaBH.js",
+    "/build/assets/ShopItems-BoBK-2oZ.js",
+    "/build/assets/SparkChip.vue_vue_type_script_setup_true_lang-f_KJ2mzM.js",
+    "/build/assets/Cockpit-Ds5EMSUo.js",
+    "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-11J8FN8s.js",
+    "/build/assets/TrainingDetail-mMLXqmvM.js",
+    "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-DYe-KE70.js",
+    "/build/assets/turnDisplay-B0yd8sRY.js",
+    "/build/assets/StatBadge.vue_vue_type_script_setup_true_lang-CakG31Ln.js",
+    "/build/assets/Note-BV1RC4CW.js",
+    "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js",
+    "/build/assets/RaceDecision-Cp931owm.js",
+    "/build/assets/raceSuitability-BgUumy_1.js",
+    "/build/assets/RacePlanner-rTbR3euH.js",
+    "/build/assets/Timeline-8cnmSbxY.js",
+    "/build/assets/CareerReferencePanel.vue_vue_type_script_setup_true_lang-B0zD7ELi.js"
+  ]
+}

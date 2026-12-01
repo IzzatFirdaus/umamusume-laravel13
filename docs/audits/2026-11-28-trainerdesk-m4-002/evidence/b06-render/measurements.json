@@ -1,0 +1,558 @@
+{
+  "utc": "2026-11-28T12:44:30.283Z",
+  "browser": "153.0.8010.12",
+  "pages": {
+    "31": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [
+        "Saved legacies",
+        "What a legacy is worth",
+        "Parents available"
+      ],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 342
+    },
+    "32": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [
+        "Rice Shower ライスシャワー",
+        " Sparks carried by this pair ",
+        " Preview for a new run ",
+        "Confirm Inheritance"
+      ],
+      "issues": [
+        [
+          "label",
+          2,
+          [
+            "li:nth-child(1) > .p-3.mt-3.bg-panel > .mt-3.gap-2 > .cursor-pointer.inline-flex.gap-2 > .size-6.text-chrome[type=\"checkbox\"]"
+          ]
+        ],
+        [
+          "listitem",
+          20,
+          [
+            "li:nth-child(1) > .rounded-\\[var\\(--radius-lg\\)\\].card.p-3"
+          ]
+        ]
+      ],
+      "incomplete": [
+        "color-contrast",
+        "form-field-multiple-labels"
+      ],
+      "enlarged": 575
+    },
+    "33": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [
+        "Compare recorded selections"
+      ],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 342
+    },
+    "34": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 421
+    },
+    "35": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [
+        "Base stats and growth",
+        "Profile",
+        "Aptitudes, full set",
+        "Surface",
+        "Distance",
+        "Style",
+        "Costumes",
+        "[Starry Nocturne]",
+        "Star breakthrough",
+        "Unique skill",
+        "Provenance",
+        "Skills on this form",
+        "Her unique skills Her unique skills",
+        "Her innate skills Her innate skills",
+        "Her awakening skills Her awakening skills",
+        "Her event skills Her event skills",
+        "Trainee goals",
+        "Her runs"
+      ],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 580
+    },
+    "36": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 440
+    },
+    "37": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [
+        "The source's own engine data",
+        "Displayed cost at each hint level",
+        "Readable description",
+        "Related",
+        "In your runs",
+        "Held by trainees",
+        "As her unique skill",
+        "Provenance"
+      ],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 428
+    },
+    "38": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [
+        "The seven types",
+        "Effects that decide a deck slot"
+      ],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 342
+    },
+    "39": {
+      "cells": [
+        [
+          320,
+          320,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          390,
+          390,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          768,
+          768,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(195, 217, 242)"
+        ],
+        [
+          320,
+          320,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          390,
+          390,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          768,
+          768,
+          "rgb(5, 10, 27)"
+        ],
+        [
+          1280,
+          1280,
+          "rgb(5, 10, 27)"
+        ]
+      ],
+      "h2": [
+        "Effects, as the source states them",
+        "Hinted skills",
+        "Event skills",
+        "Card",
+        "Where this card is used",
+        "Provenance"
+      ],
+      "issues": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "enlarged": 342
+    }
+  },
+  "blocked": [],
+  "fail": [],
+  "err": [],
+  "assets": [
+    "/build/assets/spa-cnIPQhFo.js",
+    "/build/assets/Index-BoyW5bVf.js",
+    "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-BjKaPQXM.js",
+    "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-_LotgQqV.js",
+    "/build/assets/skillDisplay-DXDmk67y.js",
+    "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-u1KG0Bwv.js",
+    "/build/assets/buttonStyles-BLNg7SpG.js",
+    "/build/assets/Index-DMZCB_Gq.js",
+    "/build/assets/DatabaseNav.vue_vue_type_script_setup_true_lang-BQ8tCOxm.js",
+    "/build/assets/TraineeCatalog.vue_vue_type_script_setup_true_lang-283HpHhO.js",
+    "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-DYe-KE70.js",
+    "/build/assets/Pagination.vue_vue_type_script_setup_true_lang-DoSMy5QX.js",
+    "/build/assets/ArtworkSlot.vue_vue_type_script_setup_true_lang-CtPl_yfC.js",
+    "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-XAAuSmwz.js",
+    "/build/assets/RarityChip.vue_vue_type_script_setup_true_lang-bLLR2y8w.js",
+    "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-BkOBUX0c.js",
+    "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-11J8FN8s.js",
+    "/build/assets/Index-BvCAjCuS.js",
+    "/build/assets/SkillCatalog.vue_vue_type_script_setup_true_lang-BMLo_IK_.js",
+    "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-DCOSad_P.js",
+    "/build/assets/Index-BxkFKGrt.js",
+    "/build/assets/SupportTypeMark.vue_vue_type_script_setup_true_lang-DcAZYxFy.js",
+    "/build/assets/Builder-BdGmGQY2.js",
+    "/build/assets/SparkChip.vue_vue_type_script_setup_true_lang-DGfL0o9G.js",
+    "/build/assets/AncestorEditor.vue_vue_type_script_setup_true_lang-CL6Gc04T.js",
+    "/build/assets/BaseRadio.vue_vue_type_script_setup_true_lang-CA90ocvM.js",
+    "/build/assets/Compare-JApd-lGq.js",
+    "/build/assets/Show-D6gRUeJQ.js",
+    "/build/assets/SkillRow.vue_vue_type_script_setup_true_lang-DSGIwJLm.js",
+    "/build/assets/SparkChip.vue_vue_type_script_setup_true_lang-f_KJ2mzM.js",
+    "/build/assets/Show-Cd9lJiVY.js",
+    "/build/assets/Show-2V6qb1BG.js"
+  ]
+}

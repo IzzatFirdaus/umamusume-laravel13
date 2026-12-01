@@ -1,0 +1,23 @@
+[
+  {
+    "route": "/preferences",
+    "dpr": 4,
+    "width": 316,
+    "scroll": 316,
+    "scale": 1
+  },
+  {
+    "route": "/help",
+    "dpr": 4,
+    "width": 316,
+    "scroll": 316,
+    "scale": 1
+  },
+  {
+    "route": "/audit-b08-not-found",
+    "dpr": 4,
+    "width": 316,
+    "scroll": 316,
+    "scale": 1
+  }
+]

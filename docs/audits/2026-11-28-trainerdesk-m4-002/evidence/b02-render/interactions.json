@@ -1,0 +1,65 @@
+{
+  "S-003": {
+    "steps": [],
+    "exit": [
+      [
+        "Cancel",
+        "/training-runs"
+      ]
+    ]
+  },
+  "S-004": {
+    "steps": [],
+    "exit": [
+      [
+        "Cancel",
+        "/training-runs"
+      ]
+    ],
+    "file": 1,
+    "paste": 2
+  },
+  "S-012": {
+    "steps": [
+      "Entry"
+    ],
+    "exit": [
+      [
+        "Back to the dashboard",
+        "/"
+      ]
+    ],
+    "entryNavigates": true
+  },
+  "S-013": {
+    "steps": [
+      "2Setup"
+    ],
+    "exit": [
+      [
+        "Back",
+        "/career/snapshot"
+      ]
+    ],
+    "scenario": [
+      "Choose a scenario",
+      "URA Finale",
+      "Unity Cup",
+      "Trackblazer",
+      "Our Grand Concert"
+    ],
+    "unknowns": 8
+  },
+  "S-014": {
+    "steps": [
+      "Review"
+    ],
+    "exit": [
+      [
+        "Edit the snapshot",
+        "/career/snapshot/setup"
+      ]
+    ],
+    "commitStillDisabled": true
+  }
+}

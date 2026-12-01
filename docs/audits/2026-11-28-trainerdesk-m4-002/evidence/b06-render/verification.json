@@ -1,0 +1,66 @@
+{
+  "34": {
+    "fields": [
+      "search",
+      "surface",
+      "distance",
+      "style",
+      "status",
+      "show_unconfirmed"
+    ],
+    "list": "Admire Vega\n\nアドマイヤベガ\n\nReleased (Global)\n[Starry Nocturne]\n★★★\nSSR\n2 forms\nTurf A\nMedium A\nEnd closer A\n\nGrowth on the trainee's own page · every stored form carries its growth row.",
+    "detail": "Admire Vega アドマイヤベガ"
+  },
+  "36": {
+    "fields": [
+      "scope",
+      "search",
+      "unique",
+      "type",
+      "distance"
+    ],
+    "list": "#LookatCurren",
+    "detail": "#LookatCurren"
+  },
+  "38": {
+    "fields": [
+      "q",
+      "type",
+      "rarity",
+      "server",
+      "sort"
+    ],
+    "list": "",
+    "detail": "Admire Vega [Aim for the Brightest]"
+  },
+  "issues": [
+    {
+      "id": "label",
+      "nodes": [
+        {
+          "html": "<input type=\"checkbox\" aria-invalid=\"false\" class=\"size-6 rounded-md border-rule bg-raised text-chrome focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring transition-colors duration-150 ease-out disabled:opacity-60 disabled:cursor",
+          "reason": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references "
+        },
+        {
+          "html": "<input type=\"checkbox\" checked=\"\" aria-invalid=\"false\" class=\"size-6 rounded-md border-rule bg-raised text-chrome focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring transition-colors duration-150 ease-out disabled:opacity-60 disa",
+          "reason": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references "
+        }
+      ],
+      "count": 2
+    },
+    {
+      "id": "listitem",
+      "nodes": [
+        {
+          "html": "<li class=\"card rounded-[var(--radius-lg)] p-3\">",
+          "reason": "Fix any of the following:\n  List item does not have a <ul>, <ol> parent element"
+        },
+        {
+          "html": "<li class=\"flex flex-wrap items-end gap-2 rounded-md border border-rule bg-panel p-2\">",
+          "reason": "Fix any of the following:\n  List item parent element has a role that is not role=\"list\""
+        }
+      ],
+      "count": 20
+    }
+  ]
+}

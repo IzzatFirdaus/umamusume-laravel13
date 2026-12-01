@@ -1,0 +1,38 @@
+[
+  {
+    "route": "/",
+    "tag": "A",
+    "focused": true,
+    "right": 319.78125,
+    "hit": true,
+    "scroll": 22
+  },
+  {
+    "route": "/",
+    "current": [
+      "Home"
+    ]
+  },
+  {
+    "route": "/training-runs",
+    "tag": "A",
+    "focused": true,
+    "right": 319.78125,
+    "hit": true,
+    "scroll": 22
+  },
+  {
+    "route": "/training-runs",
+    "tag": "SELECT",
+    "focused": true,
+    "right": 320,
+    "hit": true,
+    "scroll": 23
+  },
+  {
+    "route": "/training-runs",
+    "current": [
+      "Career"
+    ]
+  }
+]

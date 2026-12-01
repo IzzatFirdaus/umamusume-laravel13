@@ -1,0 +1,22 @@
+{
+  "events": {
+    "trigger": "Champions Meeting",
+    "closeControls": [
+      "Close"
+    ],
+    "focusReturned": true
+  },
+  "shop-items": {
+    "trigger": "Alarm Clock",
+    "closeControls": [
+      "Close"
+    ],
+    "focusReturned": true
+  },
+  "trackblazer": {
+    "empty": true
+  },
+  "our_grand_concert": {
+    "empty": true
+  }
+}

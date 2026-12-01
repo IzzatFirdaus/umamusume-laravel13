@@ -23,6 +23,8 @@ Central index for all audit artifacts in this repository. Organized by audit typ
 | **Trainer Desk v3 UX** | [`trainer-desk-v3-ux/`](trainer-desk-v3-ux/) | Trainer Desk v3 UX audit with scenario research |
 | | [`trainer-desk-v3-ux-retest/`](trainer-desk-v3-ux-retest/) | Retest screenshots for v3 UX |
 | **Advisor AI** | [`2026-11-22-advisor-ai-audit/`](2026-11-22-advisor-ai-audit/) | Advisor integration audit and [JSON response contract](2026-11-22-advisor-ai-audit/advisor-api-contract.json) |
+| | **M4 Final Frontend Product Audit** | [`2026-11-28-trainerdesk-m4-002/`](2026-11-28-trainerdesk-m4-002/) | M4 final frontend product audit — 29 files, 11 findings, acceptance withheld (AUD-20261128-002). Includes README.md, closure-memo.md, conditional-closure.md, reconciliation-v26.md, errata-additive.md, inventory-and-dispositions.md, evidence-review-v27-*.md, errors/, evidence/, flows/, pages/, shared/ |
+| | **TECH Technical Implementation Audit** | [`2026-11-28-technical-review/`](2026-11-28-technical-review/) | Independent technical implementation audit — 5 files, 17 finding groups (TECH-20261128-001). Includes README.md, findings-register.md, coverage-and-method.md, regression-register.md, root-cause-analysis.md |
 
 ## Navigation
 

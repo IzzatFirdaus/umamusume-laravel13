@@ -1,0 +1,483 @@
+{
+  "utc": "2026-11-28T11:29:28.285Z",
+  "browser": "153.0.8010.12",
+  "pages": {
+    "S-003": {
+      "cells": [
+        {
+          "width": 320,
+          "scroll": 320,
+          "bg": "rgb(195, 217, 242)",
+          "theme": "light"
+        },
+        {
+          "width": 390,
+          "scroll": 390,
+          "bg": "rgb(195, 217, 242)",
+          "theme": "light"
+        },
+        {
+          "width": 768,
+          "scroll": 768,
+          "bg": "rgb(195, 217, 242)",
+          "theme": "light"
+        },
+        {
+          "width": 1280,
+          "scroll": 1280,
+          "bg": "rgb(195, 217, 242)",
+          "theme": "light"
+        },
+        {
+          "width": 320,
+          "scroll": 320,
+          "bg": "rgb(5, 10, 27)",
+          "theme": "dark"
+        },
+        {
+          "width": 390,
+          "scroll": 390,
+          "bg": "rgb(5, 10, 27)",
+          "theme": "dark"
+        },
+        {
+          "width": 768,
+          "scroll": 768,
+          "bg": "rgb(5, 10, 27)",
+          "theme": "dark"
+        },
+        {
+          "width": 1280,
+          "scroll": 1280,
+          "bg": "rgb(5, 10, 27)",
+          "theme": "dark"
+        }
+      ],
+      "axes": [
+        {
+          "theme": "light",
+          "issues": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "theme": "dark",
+          "issues": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        }
+      ],
+      "status": 200,
+      "title": "Create a career",
+      "heads": [
+        "Create a career",
+        "Career"
+      ],
+      "copy": [
+        "One combobox for both the trainee and her costume. A trainee with nothing confirmed records the trainee alone.",
+        "Scenario (optional)",
+        "1 to 4, tracked in the Result Point meter on the run page. Only scenarios that compose the Result Point panel accept a value here.",
+        "Turns until the shop rotation as you read it. The scenario's own upper bound applies at the model layer.",
+        "Cancel"
+      ],
+      "buttons": [
+        [
+          "Create run",
+          false
+        ]
+      ]
+    },
+    "S-004": {
+      "cells": [
+        {
+          "width": 320,
+          "scroll": 320,
+          "bg": "rgb(195, 217, 242)",
+          "theme": "light"
+        },
+        {
+          "width": 390,
+          "scroll": 390,
+          "bg": "rgb(195, 217, 242)",
+          "theme": "light"
+        },
+        {
+          "width": 768,
+          "scroll": 768,
+          "bg": "rgb(195, 217, 242)",
+          "theme": "light"
+        },
+        {
+          "width": 1280,
+          "scroll": 1280,
+          "bg": "rgb(195, 217, 242)",
+          "theme": "light"
+        },
+        {
+          "width": 320,
+          "scroll": 320,
+          "bg": "rgb(5, 10, 27)",
+          "theme": "dark"
+        },
+        {
+          "width": 390,
+          "scroll": 390,
+          "bg": "rgb(5, 10, 27)",
+          "theme": "dark"
+        },
+        {
+          "width": 768,
+          "scroll": 768,
+          "bg": "rgb(5, 10, 27)",
+          "theme": "dark"
+        },
+        {
+          "width": 1280,
+          "scroll": 1280,
+          "bg": "rgb(5, 10, 27)",
+          "theme": "dark"
+        }
+      ],
+      "axes": [
+        {
+          "theme": "light",
+          "issues": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "theme": "dark",
+          "issues": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        }
+      ],
+      "status": 200,
+      "title": "Import a run",
+      "heads": [
+        "Bring in a historical career",
+        "Source",
+        "What the importer looks for",
+        "Files you can upload"
+      ],
+      "copy": [
+        "Paste the CSV",
+        "Scenario (optional)",
+        "Preview import",
+        "Cancel",
+        "Nothing is written on this step. The preview shows every row the file carries, and each run field can be corrected there before the run exists.",
+        "What the importer looks for",
+        "Header row\tThe first line is the header. This app's own order goes straight in; any other order is mapped in the Source card before the preview.",
+        "The five stats\tSpeed, Stamina, Power, Guts and Wit on every row, within the chosen scenario's ceilings.",
+        "The importer states what it found rather than blocking on what it did not: a sheet with the optional cells empty is a normal outcome, not an error.",
+        "A CSV file, or a plain-text file holding the same rows: the sheet this app exports from a run page. Every row is shown for review before anything is written."
+      ],
+      "buttons": [
+        [
+          "Paste",
+          false
+        ],
+        [
+          "Upload",
+          false
+        ],
+        [
+          "Preview import",
+          false
+        ]
+      ]
+    },
+    "S-012": {
+      "cells": [
+        {
+          "width": 320,
+          "scroll": 320,
+          "bg": "rgb(195, 217, 242)",
+          "theme": "light"
+        },
+        {
+          "width": 390,
+          "scroll": 390,
+          "bg": "rgb(195, 217, 242)",
+          "theme": "light"
+        },
+        {
+          "width": 768,
+          "scroll": 768,
+          "bg": "rgb(195, 217, 242)",
+          "theme": "light"
+        },
+        {
+          "width": 1280,
+          "scroll": 1280,
+          "bg": "rgb(195, 217, 242)",
+          "theme": "light"
+        },
+        {
+          "width": 320,
+          "scroll": 320,
+          "bg": "rgb(5, 10, 27)",
+          "theme": "dark"
+        },
+        {
+          "width": 390,
+          "scroll": 390,
+          "bg": "rgb(5, 10, 27)",
+          "theme": "dark"
+        },
+        {
+          "width": 768,
+          "scroll": 768,
+          "bg": "rgb(5, 10, 27)",
+          "theme": "dark"
+        },
+        {
+          "width": 1280,
+          "scroll": 1280,
+          "bg": "rgb(5, 10, 27)",
+          "theme": "dark"
+        }
+      ],
+      "axes": [
+        {
+          "theme": "light",
+          "issues": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "theme": "dark",
+          "issues": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        }
+      ],
+      "status": 200,
+      "title": "Start from existing snapshot",
+      "heads": [
+        "Start from existing snapshot",
+        " Record your position "
+      ],
+      "copy": [
+        "Review",
+        "Enter the snapshot",
+        "Back to the dashboard"
+      ],
+      "buttons": [
+        [
+          "Review",
+          true
+        ]
+      ]
+    },
+    "S-013": {
+      "cells": [
+        {
+          "width": 320,
+          "scroll": 320,
+          "bg": "rgb(195, 217, 242)",
+          "theme": "light"
+        },
+        {
+          "width": 390,
+          "scroll": 390,
+          "bg": "rgb(195, 217, 242)",
+          "theme": "light"
+        },
+        {
+          "width": 768,
+          "scroll": 768,
+          "bg": "rgb(195, 217, 242)",
+          "theme": "light"
+        },
+        {
+          "width": 1280,
+          "scroll": 1280,
+          "bg": "rgb(195, 217, 242)",
+          "theme": "light"
+        },
+        {
+          "width": 320,
+          "scroll": 320,
+          "bg": "rgb(5, 10, 27)",
+          "theme": "dark"
+        },
+        {
+          "width": 390,
+          "scroll": 390,
+          "bg": "rgb(5, 10, 27)",
+          "theme": "dark"
+        },
+        {
+          "width": 768,
+          "scroll": 768,
+          "bg": "rgb(5, 10, 27)",
+          "theme": "dark"
+        },
+        {
+          "width": 1280,
+          "scroll": 1280,
+          "bg": "rgb(5, 10, 27)",
+          "theme": "dark"
+        }
+      ],
+      "axes": [
+        {
+          "theme": "light",
+          "issues": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "theme": "dark",
+          "issues": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        }
+      ],
+      "status": 200,
+      "title": "Record an existing career",
+      "heads": [
+        "Record an existing career",
+        "Scenario",
+        "Trainee",
+        "Career position",
+        "Current state",
+        "Notes",
+        "Recorded on their own screens"
+      ],
+      "copy": [
+        "Review",
+        "Scenario",
+        "Scenario *",
+        "Choose a scenario",
+        "Where the career stands, as the client spells it. This run starts from here; it does not start from turn 1.",
+        "The numbers the client shows now. Type a number when you have read it, tick \"I don't know this value\" when the client does not show it, or leave it blank when you have not filled it in. The review says which of the three each field is.",
+        "Back"
+      ],
+      "buttons": []
+    },
+    "S-014": {
+      "cells": [
+        {
+          "width": 320,
+          "scroll": 320,
+          "bg": "rgb(195, 217, 242)",
+          "theme": "light"
+        },
+        {
+          "width": 390,
+          "scroll": 390,
+          "bg": "rgb(195, 217, 242)",
+          "theme": "light"
+        },
+        {
+          "width": 768,
+          "scroll": 768,
+          "bg": "rgb(195, 217, 242)",
+          "theme": "light"
+        },
+        {
+          "width": 1280,
+          "scroll": 1280,
+          "bg": "rgb(195, 217, 242)",
+          "theme": "light"
+        },
+        {
+          "width": 320,
+          "scroll": 320,
+          "bg": "rgb(5, 10, 27)",
+          "theme": "dark"
+        },
+        {
+          "width": 390,
+          "scroll": 390,
+          "bg": "rgb(5, 10, 27)",
+          "theme": "dark"
+        },
+        {
+          "width": 768,
+          "scroll": 768,
+          "bg": "rgb(5, 10, 27)",
+          "theme": "dark"
+        },
+        {
+          "width": 1280,
+          "scroll": 1280,
+          "bg": "rgb(5, 10, 27)",
+          "theme": "dark"
+        }
+      ],
+      "axes": [
+        {
+          "theme": "light",
+          "issues": [],
+          "incomplete": [
+            "aria-valid-attr-value",
+            "color-contrast"
+          ]
+        },
+        {
+          "theme": "dark",
+          "issues": [],
+          "incomplete": [
+            "aria-valid-attr-value",
+            "color-contrast"
+          ]
+        }
+      ],
+      "status": 200,
+      "title": "Review snapshot",
+      "heads": [
+        "Review snapshot"
+      ],
+      "copy": [
+        "This is exactly what will be written. Read it back: a field marked Unknown is one the client did not show, and a field marked Not provided is one you left alone. They are different statements, and the run keeps them apart.",
+        "Review",
+        "No snapshot has been entered yet, so every field reads \"Not provided\". Fill the form first; this screen is the read-back, not the entry.",
+        "Not provided · Scenario",
+        "I understand this snapshot cannot be undone.",
+        "This snapshot records where the career stands. The trainee's owned skills are added afterwards on the run's Skills planner, which marks each one as acquired when you add it.",
+        "Record snapshot",
+        "Edit the snapshot"
+      ],
+      "buttons": [
+        [
+          "Record snapshot",
+          true
+        ]
+      ]
+    }
+  },
+  "blocked": [],
+  "fail": [],
+  "err": [],
+  "assets": [
+    "/build/assets/spa-cnIPQhFo.js",
+    "/build/assets/Create-xho44d2N.js",
+    "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-BjKaPQXM.js",
+    "/build/assets/Card.vue_vue_type_script_setup_true_lang-Csn07Uyu.js",
+    "/build/assets/skillDisplay-DXDmk67y.js",
+    "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-_LotgQqV.js",
+    "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-DYe-KE70.js",
+    "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-11J8FN8s.js",
+    "/build/assets/buttonStyles-BLNg7SpG.js",
+    "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-u1KG0Bwv.js",
+    "/build/assets/Import-CQ16JF8L.js",
+    "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-XAAuSmwz.js",
+    "/build/assets/BaseTextarea.vue_vue_type_script_setup_true_lang-BpEGYswm.js",
+    "/build/assets/Entry-BsxMriOr.js",
+    "/build/assets/Setup-QnBKC8mO.js",
+    "/build/assets/StatBadge.vue_vue_type_script_setup_true_lang-CakG31Ln.js",
+    "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-BkOBUX0c.js",
+    "/build/assets/Review-DbU1G62-.js"
+  ]
+}

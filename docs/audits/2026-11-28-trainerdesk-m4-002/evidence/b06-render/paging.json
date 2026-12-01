@@ -1,0 +1,22 @@
+{
+  "34": {
+    "page": null,
+    "sort": []
+  },
+  "36": {
+    "page": null,
+    "sort": []
+  },
+  "38": {
+    "page": null,
+    "sort": [
+      "name",
+      "type",
+      "rarity",
+      "released",
+      "friendship_bonus",
+      "initial_friendship_gauge"
+    ],
+    "selected": "type"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "status": 404,
+  "method": "GET",
+  "path": "/training-runs/{id}/cockpit/cockpit",
+  "blocked": []
+}

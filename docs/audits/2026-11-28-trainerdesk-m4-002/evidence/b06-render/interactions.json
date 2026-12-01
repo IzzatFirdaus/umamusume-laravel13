@@ -1,0 +1,24 @@
+{
+  "34": [
+    "Nothing matches \"NoMatchingTrainerAudit\". If a trainee you expect is not in the catalog, that is a gap in the fetched data rather than a mistake in the query."
+  ],
+  "36": [
+    "Nothing matches “NoMatchingTrainerAudit”. Clear returns the full catalog for this scope."
+  ],
+  "38": [
+    "Nothing matches the name \"NoMatchingTrainerAudit\""
+  ],
+  "controls": [
+    [
+      "",
+      "Rented from a friend"
+    ],
+    [
+      "",
+      "Rented from a friend"
+    ]
+  ],
+  "compare": [
+    "Compare recorded selections"
+  ]
+}
