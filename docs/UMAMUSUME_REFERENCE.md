@@ -1590,7 +1590,7 @@ Game8 scenario pages, with the source noted per claim.
   **The duel's reward ladder, by duel level (added 2026-11-12).** umamusu.wiki prints a table Game8
   produced, and it is the first per-level figure set this document has carried:
   the challenged stat pays **+10 at level 1, +12 at 2, +15 at 3, +18 at 4, +20 at 5, +25 at MAX**;
-  **+30 skill points** at every winning level; **+4 max energy**; and **+1 hint** on that stat's Racing
+  **+30 skill points** at every winning level; **+4 points [stat cap raise]**; and **+1 hint** on that stat's Racing
   Spirit skill. A loss pays **+5 to the challenged stat and +15 skill points** at levels 1–3, then
   **+10** to the stat at levels 4 and 5 and **+15 at MAX**, with the 15 skill points unchanged
   ([umamusu.wiki Game:The Beginning: URA Finale](https://umamusu.wiki/Game:The_Beginning:_URA_Finale),
@@ -2562,7 +2562,7 @@ load-bearing for any scenario walk.
 - When to read it: Before citing a scenario fact; to verify a URL or tier
 
 **`ura-finale-test-case.md`**
-- What it holds: URA Finale test case: scenario key `ura_finale`, caps 1400×5, Special Week's 8-row goal ladder, fan gates (Early Feb Senior 60,000/40,000 turf/dirt; Early April 70,000/60,000 plus green Akikawa bond; Late Dec 120,000/80,000), Happy Meek duel ladder by level (+10/+25 stat, +30 SP per win, +4 max energy), finals on turns 74/76/78, deck shape, 15 test states S1–S15, 10 assertions
+- What it holds: URA Finale test case: scenario key `ura_finale`, caps 1400×5, Special Week's 8-row goal ladder, fan gates (Early Feb Senior 60,000/40,000 turf/dirt; Early April 70,000/60,000 plus green Akikawa bond; Late Dec 120,000/80,000), Happy Meek duel ladder by level (+10/+25 stat, +30 SP per win, +4 points [stat cap raise]), finals on turns 74/76/78, deck shape, 15 test states S1–S15, 10 assertions
 - When to read it: URA Finale walk or audit
 
 **`trackblazer-test-case.md`**
@@ -2583,7 +2583,7 @@ load-bearing for any scenario walk.
 
 **URA Finale fan gates, timing added from the test case.** The three gates run on a fixed Senior-year calendar rather than being continuous: Early February (turf 60,000 / dirt 40,000 → Unique Skill level up), Early April (70,000 / 60,000 plus a green Director Akikawa bond → Unique Skill level up), Late December (120,000 / 80,000 → Unique Skill level up). The April gate's bond half has no column in the app and cannot be evaluated; a surface must print the requirement and the absence of a reading, never a verdict.
 
-**Happy Meek duel, added from the test case.** She appears from Junior early May at random facilities. Her icon carries an orange duel mark; training with her opens the duel, and a failed training starts no duel. Three options per duel: one is always the facility's stat, the other two are random among the five stats and Energy. Four odds states: `◎` high, `〇` average, `△` small, `✕` very small. Win: stat +10 at level 1 rising to +25 at MAX, +30 SP, +4 max energy, and a hint on that stat's Racing Spirit skill. Loss: +5 to +15 of the challenged stat and +15 SP. Six wins escalate her to a powered-up state; beating that state at the finals raises the chance at an enhanced spirit spark.
+**Happy Meek duel, added from the test case.** She appears from Junior early May at random facilities. Her icon carries an orange duel mark; training with her opens the duel, and a failed training starts no duel. Three options per duel: one is always the facility's stat, the other two are random among the five stats and Energy. Four odds states: `◎` high, `〇` average, `△` small, `✕` very small. Win: stat +10 at level 1 rising to +25 at MAX, +30 SP, +4 points [stat cap raise], and a hint on that stat's Racing Spirit skill. Loss: +5 to +15 of the challenged stat and +15 SP. Six wins escalate her to a powered-up state; beating that state at the finals raises the chance at an enhanced spirit spark.
 
 **Trackblazer `current_objective_index`, added from the test case.** The run column is 1-based; `1` is the debut race period. It is the one scenario-state column that exists (`training_runs.current_objective_index`).
 
