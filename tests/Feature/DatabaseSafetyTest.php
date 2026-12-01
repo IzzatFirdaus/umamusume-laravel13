@@ -68,6 +68,92 @@ function guardEnv(string $name, ?string $value): void
     $_SERVER[$name] = $value;
 }
 
+/**
+ * Build a disposable synthetic SQLite database with the minimum schema
+ * needed by the guard tests. Never touches the genuine operational database.
+ */
+if (! function_exists('makeSyntheticDb')) {
+    function makeSyntheticDb(string $label): string
+    {
+        $scratchDir = base_path('.scratch-uma/synthetic');
+        if (! is_dir($scratchDir)) {
+            mkdir($scratchDir, 0777, true);
+        }
+        $path = $scratchDir.'/'.$label.'-'.uniqid('', true).'.sqlite';
+        if (file_exists($path)) {
+            unlink($path);
+        }
+
+        $pdo = new PDO('sqlite:'.$path);
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $pdo->exec("CREATE TABLE umamusume (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            slug TEXT UNIQUE,
+            name TEXT,
+            name_ja TEXT,
+            match_key TEXT,
+            release_status TEXT DEFAULT 'global_released',
+            jp_debut_date TEXT,
+            global_debut_date TEXT,
+            is_manual INTEGER DEFAULT 0,
+            is_fixture INTEGER DEFAULT 0,
+            created_at TEXT,
+            updated_at TEXT
+        )");
+        $pdo->exec("INSERT INTO umamusume (slug, name, name_ja, release_status, created_at, updated_at)
+            VALUES ('synthetic-trainee', 'Synthetic Trainee', '合成練習生', 'global_released', datetime('now'), datetime('now'))");
+        $pdo->exec("CREATE TABLE training_runs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        umamusume_id INTEGER,
+        scenario TEXT,
+        status TEXT DEFAULT 'active',
+        inheritance_parent_a_id INTEGER,
+        inheritance_parent_b_id INTEGER,
+        notes TEXT,
+        created_at TEXT,
+        updated_at TEXT
+    )");
+        $pdo->exec('CREATE TABLE veterans (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        training_run_id INTEGER UNIQUE,
+        tags TEXT,
+        notes TEXT,
+        created_at TEXT,
+        updated_at TEXT
+    )');
+        $pdo->exec("INSERT INTO training_runs (umamusume_id, scenario, status, created_at, updated_at)
+        VALUES (1, 'climax', 'active', datetime('now'), datetime('now'))");
+        $pdo->exec("INSERT INTO veterans (training_run_id, tags, notes, created_at, updated_at)
+        VALUES (1, '[]', 'synthetic veteran', datetime('now'), datetime('now'))");
+        $pdo = null;
+
+        return $path;
+    }
+}
+
+/**
+ * Delete a synthetic fixture only when it lives under the synthetic scope.
+ * A path outside the scope throws instead of deleting — never risk the genuine DB.
+ */
+if (! function_exists('unlinkSynthetic')) {
+    function unlinkSynthetic(string $path): void
+    {
+        $scope = realpath(base_path('.scratch-uma/synthetic'));
+        $target = realpath($path);
+        $resolved = $target === false ? $path : $target;
+
+        if ($scope === false || ! str_starts_with(str_replace('\\', '/', $resolved), str_replace('\\', '/', $scope).'/')) {
+            throw new RuntimeException("refusing to unlink outside synthetic fixture scope: {$path}");
+        }
+
+        foreach ([$path, $path.'-wal', $path.'-shm'] as $candidate) {
+            if (is_file($candidate) && ! is_link($candidate)) {
+                @unlink($candidate);
+            }
+        }
+    }
+}
+
 it('refuses destructive command when no role declared and DB targets canonical', function () {
     Config::set('database.connections.sqlite.database', 'database/database.sqlite');
 
@@ -483,8 +569,9 @@ it('genuine Trainer operations and approved historical imports remain functional
     // canonical database. The identity is forced explicitly rather than
     // unset-inherited, because phpunit's forced env does not survive every
     // channel a child process consults.
+    $syntheticCanonical = makeSyntheticDb('trainer-path-canonical');
     $repo = 'D:/Projects/umamusume-laravel13';
-    $canonical = $repo.'/database/database.sqlite';
+    $canonical = $syntheticCanonical;
 
     $script = sys_get_temp_dir().'/guard-trainer-path-'.uniqid().'.php';
     file_put_contents($script, <<<PHP
@@ -516,12 +603,18 @@ PHP);
     expect($line)->toContain('count=');
     expect($line)->not->toContain('REFUSED');
     expect($line)->not->toContain('DatabaseSafetyViolation');
+
+    // Cleanup synthetic fixture
+    unlinkSynthetic($syntheticCanonical);
 });
 
 it('rejected operations leave the protected database unchanged', function () {
     // When assertWriteSafe throws, the database file must not be modified.
+    // Uses a synthetic canonical fixture — never the genuine operational database.
+    $syntheticCanonical = makeSyntheticDb('rejected-ops-canonical');
     guardEnv('UMA_DATABASE_ROLE', 'test');
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $syntheticCanonical);
+    Config::set('database-safety.canonical', $syntheticCanonical);
     Config::set('database-safety.isolated_roles', ['isolated', 'test', 'browser', 'scratch', 'e2']);
 
     $guard = app(DatabaseGuard::class);
@@ -540,6 +633,9 @@ it('rejected operations leave the protected database unchanged', function () {
 
     $sizeAfter = filesize($dbPath);
     expect($sizeBefore)->toBe($sizeAfter);
+
+    // Cleanup synthetic fixture
+    unlinkSynthetic($syntheticCanonical);
 });
 
 it('does not cache a connection refused by a ConnectionEstablished listener', function () {
