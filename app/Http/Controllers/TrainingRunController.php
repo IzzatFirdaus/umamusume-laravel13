@@ -1347,7 +1347,11 @@ class TrainingRunController extends Controller
      */
     private function budgetRefusal(StoreRunSkillRequest $request, TrainingRun $run, RunSkillInventory $inventory): ?string
     {
+        // ADR-0027 effective-turn reader: the applicable SP is the latest live row
+        // (superseded_by IS NULL) that recorded one. A same-turn correction must resolve to the
+        // correction, not the superseded original, so filter live rows before sorting by turn.
         $sp = $run->turnEntries
+            ->whereNull('superseded_by')
             ->sortByDesc('turn')
             ->first(static fn (TurnEntry $entry): bool => $entry->sp !== null)
             ?->sp;

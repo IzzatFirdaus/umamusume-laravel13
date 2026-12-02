@@ -154,7 +154,11 @@ final class SkillsPlannerController extends Controller
      */
     private function runSkillPoints(TrainingRun $run): ?int
     {
+        // ADR-0027 effective-turn reader: only live rows (superseded_by IS NULL) carry the
+        // applicable SP. Append-only corrections share the original turn number, so sorting by
+        // turn alone could select a superseded observation; filter first, then take the latest.
         $recorded = $run->turnEntries
+            ->whereNull('superseded_by')
             ->sortByDesc('turn')
             ->first(static fn (TurnEntry $entry): bool => $entry->sp !== null);
 
