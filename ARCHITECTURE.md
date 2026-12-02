@@ -581,32 +581,30 @@ says so.
 
 ## 14. Project Identification
 
-## OD-CAS Appearance & Character Accents
+## 15. Appearance resolution (OD-CAS)
 
-**Independent base theme.** Azure Daybreak (light) / Midnight Circuit (dark) bases w/ independent character accents; Dreamer's Dawn standalone replaces EVA-01 after separate approval. Three approved pilot characters: **special-week**, **rice-shower**, **gold-ship**. Six qualified combinations per role (brand-accent, brand-accent-ink, primary-action, on-primary-action).
+Appearance is one server-composed snapshot, not per-surface state. `AppServiceProvider` shares
+`app.theme`, `app.characterAccent` (effective), `app.requestedCharacterAccent` (retained) and
+`app.preferencesRevision`; `resources/views/app.blade.php` prints `data-theme` and
+`data-character-accent` on `<html>` for first paint, and `useAppearance()` applies the same four
+props on every Inertia visit.
 
-| Role | Token | Light | Dark | G-18 pair |
-|---|---|---|---|---|
-| Chrome field | `--color-brand-chrome` | `#2255FF` | `#1A3FCC` | on-chrome on brand-chrome (text ≥ 4.5:1) |
-| Chrome ink | `--color-on-brand-chrome` | `#FFFFFF` | `#FFFFFF` | — |
-| Chrome accent stripe | `--color-brand-accent` | `#FF77CC` | `#CC5FA8` | brand-accent on brand-chrome (non-text ≥ 1.2:1) |
-| Primary action | `--color-primary-action` / `--color-on-primary-action` | `#2255FF` / `#FFFFFF` | `#1A3FCC` / `#FFFFFF` | aliases `--color-brand-chrome`; one filled action inherits pair |
-| Positive status | `--color-status-positive` / `--color-status-positive-ink` | `#BBDD11` / `#0D0C0F` | `#8FBF09` / `#0D0C0F` | status-positive-ink on status-positive (text ≥ 4.5:1) |
-| Brand accent (violet) | `--color-brand-accent-ink` | `#8877FF` | `#9F8FFF` | brand-accent-ink on page (text ≥ 4.5:1) |
-| Brand accent soft (chip bg) | `--color-brand-accent-soft` | `#EEEBFF` | `#2A2640` | brand-accent-ink on brand-accent-soft (text ≥ 4.5:1) |
-| Status caution | `--color-status-caution` | `#FFE9A8` | `#8A6F1A` | status-caution-ink on status-caution (text ≥ 4.5:1) |
-| Skill Points identity | `--color-sp` | `#009FE1` | `#4FC3F7` | client cyan, fills/rules/tint only |
-| Risk / rejected | `--color-risk` | `#800014` | `#FF6B7A` | reserved: training failure/rejection only |
-| Turn chip anchor | `--color-anchor` | `#0B6FB8` | `#8FC4EE` | deliberately NOT `--color-down`; blue means "went down" |
-| Focus ring | `--color-ring` | `#4E7906` | `#7FCC09` | 3:1 non-text boundary in both themes; green alone fails light at 1.88 |
+**Preference storage.** Appearance lives in the existing key-value `preferences` table: `theme` is
+one row, and the structured blob is one row keyed `settings` whose `character_accent` key holds one
+of `Preference::CHARACTER_ACCENTS`. Absence is the default — no row means follow-the-OS, and
+`resolvedTheme()` returns null rather than pinning a theme.
 
-Four scoped semantic roles; leaf-only primary-action opt-in; protected gameplay/navigation semantics; private revision-row architecture (opaque epoch-counter); atomic compare-and-advance; cross-document request identity/correlation; legacy compatibility/rollback; first-paint appearance; authoritative client resolution; preferences controls/reset; EVA-01 suppression/restoration; accessibility (no fabricated contrast values; measured ratios 4.5:1+, 3:1 dark, house 44px, widths 1280/768/390/320; no color-mix derivations; no new infra).
+**Write ordering.** `__preferences_revision` is a private row carrying an opaque `epoch-counter`
+token advanced by compare-and-advance on the stored value. SQLite's `lockForUpdate` is a no-op in the
+installed grammar, so correctness rests on the write-first compare rather than on a row lock. A
+response whose revision is not strictly newer than the last applied one is ignored; a response with
+no revision (pre-cutover) is always applied.
 
----
+**EVA-01.** The `eva01` palette suppresses the accent: the resolver removes `data-character-accent`
+while the stored selection is retained server-side, so leaving `eva01` restores it.
 
-### P9 canonical documentation closure
-
-Personally author P9 sections: DESIGN.md (§5), SCREEN_SPEC.md (§ screen inventory), CHANGELOG.md, ARCHITECTURE.md, PRD.md, project-status.md, ledger, ADR/erratum. Distinguish implemented vs runtime-verified behaviour. Keep ten-character expansion + Dreamer's Dawn deferred.
+Status: implemented (`ab2a6956`); static and typecheck green; runtime and contrast evidence NOT RUN
+(O3 held, gate #294).
 
 | Field | Value |
 |---|---|
@@ -617,7 +615,7 @@ Personally author P9 sections: DESIGN.md (§5), SCREEN_SPEC.md (§ screen invent
 | Deployment | **None.** Loopback only, by design (`PRD.md` §6) |
 | Last updated | 2026-10-22 (revision 0.3) |
 
-## 15. Glossary
+## 16. Glossary
 
 | Term | Meaning |
 |---|---|

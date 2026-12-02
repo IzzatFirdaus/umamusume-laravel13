@@ -168,45 +168,234 @@ and the corpus-transcription caveat above holds. Replacing those two stubs is th
 
 > **Two guards bind this amendment.** (a) The brand chrome lives on the **top bar** and, amended 2026-10-15, on the primary action fill through the `--color-primary-action` alias; it is not a card or sidebar surface. The top bar's accent stripe is a **thin 2px rule at the bar's bottom edge**, not a gradient. (b) The status-positive lime is **not** an action colour: `--color-status-positive` (the status lime) is a status role, and the action fill is blue. A status pill and a primary button never render the same fill. Amended 2026-10-15: the action role is no longer `--color-green`, so the clause above reading "the action role is unchanged" is superseded, as is §2.1's pre-2026-10-15 sentence making green the action colour.
 
-## 5. Appearance & Character Accents (OD-CAS)
+### 2.2 Typography
 
-**Independent base theme.** Azure Daybreak (light) / Midnight Circuit (dark) bases w/ independent character accents; Dreamer's Dawn standalone replaces EVA-01 after separate approval. Three approved pilot characters: **special-week**, **rice-shower**, **gold-ship**. Six qualified character-mode combinations per role (brand-accent, brand-accent-ink, primary-action, on-primary-action).
+Owner ruling 2026-09-27: monospace numerals, clean legible sans UI text, no
+external fonts (offline constraint + C-8 dependency gate).
 
-| Role | Token | Light (default) | Dark (override) | G-18 pair |
-|---|---|---|---|---|
-| Chrome field | `--color-brand-chrome` | `#2255FF` | `#1A3FCC` | on-chrome on brand-chrome (text ≥ 4.5:1) |
-| Chrome ink | `--color-on-brand-chrome` | `#FFFFFF` | `#FFFFFF` | — |
-| Chrome accent stripe | `--color-brand-accent` | `#FF77CC` | `#CC5FA8` | brand-accent on brand-chrome (non-text ≥ 1.2:1) |
-| Primary action | `--color-primary-action` / `--color-on-primary-action` | `#2255FF` / `#FFFFFF` | `#1A3FCC` / `#FFFFFF` | aliases `--color-brand-chrome`; one filled action inherits pair |
-| Positive status | `--color-status-positive` / `--color-status-positive-ink` | `#BBDD11` / `#0D0C0F` | `#8FBF09` / `#0D0C0F` | status-positive-ink on status-positive (text ≥ 4.5:1) |
-| Brand accent (violet) | `--color-brand-accent-ink` | `#8877FF` | `#9F8FFF` | brand-accent-ink on page (text ≥ 4.5:1) |
-| Brand accent soft (chip bg) | `--color-brand-accent-soft` | `#EEEBFF` | `#2A2640` | brand-accent-ink on brand-accent-soft (text ≥ 4.5:1) |
-| Status caution | `--color-status-caution` | `#FFE9A8` | `#8A6F1A` | status-caution-ink on status-caution (text ≥ 4.5:1) |
-| Skill Points identity | `--color-sp` | `#009FE1` | `#4FC3F7` | client cyan, fills/rules/tint only |
-| Skill Points text | `--color-sp-ink` | `#0E7490` | `#4FC3F7` | client cyan measures 2.66–2.98 as text on light surfaces (research §3.4 fail); text uses stepped value |
-| Risk / rejected | `--color-risk` | `#800014` | `#FF6B7A` | reserved: training failure and rejection only |
-| Turn chip anchor | `--color-anchor` | `#0B6FB8` | `#8FC4EE` | deliberately NOT `--color-down`; blue means "went down" |
-| Focus ring | `--color-ring` | `#4E7906` | `#7FCC09` | 3:1 non-text boundary in both themes; green alone fails light at 1.88 (measured 5.17/4.88/4.61 light/panel/page; 7.61/9.51/9.79 dark) |
+- UI text: `--font-sans: ui-sans-serif, system-ui, sans-serif`.
+  **Existing (closed 2026-10-04):** the pending one-line change this bullet used to
+  carry has landed. `app.css` declares the system stack and its comment records the
+  close, naming the reason: the skeleton's `'Instrument Sans'` named a font the app
+  neither bundles nor loads, which also broke the offline requirement (NFR-1). Nothing
+  loads an external font anywhere in the tree.
+- `app.css`'s own header comment still says "Dark is the shipped default" twelve lines
+  above a block that correctly declares light. **Intended:** that comment is stale
+  against §2.1's light-first ruling and is a source-file fix, out of scope here.
+  **Closed 2026-10-09 by `554a6b4`**, which rewrote the sentence to name light as the default and
+  repointed the same block's two dead citations to `docs/research-scratch/DESIGN-CORPUS.md`; §11's
+  close-out list carries the detail. The text above stands as the record of what was stale.
+- Numerals, stats, dates, ids: `--font-mono: ui-monospace, 'Cascadia Mono',
+  'Segoe UI Mono', Consolas, monospace` with
+  `font-variant-numeric: tabular-nums` on every stat cell and timestamp.
+  Raceboard amber display numerals are the motif (research doc §3.7).
+- Scale (Proposed, standard Tailwind sizes, reason = desk density):
+  body `text-sm`, table cells `text-sm`, section headers `text-lg font-600`,
+  page title `text-2xl font-600`, one `h1` per page.
+  **Amended 2026-10-14 (Track 2-F/2-C, owner-signed): the Critical tier gets its own step, so the
+  page title moves to `text-3xl font-semibold`.** Measured across twelve screens at 1280×900, every
+  `h1` computed 24px while section headers computed 18px — a 6px gap, one step on the Tailwind ramp,
+  which is why the title read as a section header that happened to come first rather than as the
+  page's own voice. `text-3xl` (30px) doubles the gap to 12px without touching the Heading, Body or
+  Metadata tiers. The four tiers as they now stand:
 
-Four scoped semantic role overrides (brand-accent, brand-accent-ink, primary-action, on-primary-action); leaf-only primary-action opt-in; protected gameplay and navigation semantics; private revision-row architecture (opaque epoch-counter, delayed/equal rejections, null revision always applies); atomic compare-and-advance; cross-document request identity/correlation; legacy compatibility/rollback; first-paint appearance; authoritative client resolution; preferences controls/reset; EVA-01 suppression/restoration; accessibility (no fabricated contrast values; measured ratios 4.5:1+ light, 3:1 dark, house 44px, widths 1280/768/390/320; no color-mix derivations; no new infra).
+  | Tier | Contains | Treatment |
+  | --- | --- | --- |
+  | Critical | Page title | `text-3xl font-semibold text-ink-strong` |
+  | Heading | Section headers, panel titles | `text-lg font-semibold text-ink-strong` |
+  | Body | Content | `text-sm` |
+  | Metadata | Labels, hints, timestamps | `text-xs text-ink-muted` |
 
----
+  The size carries the tier, not a typeface: the display-font proposal below stays parked, so the
+  Critical tier renders from the same system stack as everything else. One `h1` per page still holds.
+  It is emitted in **two** kinds of place, and the second is not an oversight: `AppLayout.vue`'s
+  `#title` heading, which `CareerLayout.vue` and `SetupLayout.vue` forward into rather than rendering
+  their own, and the three standalone error documents (`errors/404`, `errors/419`, `errors/500`),
+  which are full documents that cannot mount the shell — `errors.500` deliberately never touches the
+  database, so it cannot share a path that reads a preference from it. A first pass at this amendment
+  claimed one home for the `h1`; the measured 404 at 24px against the shell's 30px is what disproved
+  it. The sentence above stands as the record of the 24px rule.
 
-### P9 canonical documentation closure
+> **Amended 2026-10-15 (Track 2-F, owner-signed, extending the typography amendment above): the four tiers carry colour and position, not only size.** The table above names the sizes; this paragraph names the rest of each tier.
+>
+> | Tier | Colour | Position | What sits here |
+> |---|---|---|---|
+> | Critical | `text-ink-strong` | Top of the page, above the fold | The page `h1`, the primary action, the KPI value in a stat card |
+> | Heading | `text-ink-strong` | Above its region | Section headers, panel titles, dialog titles |
+> | Body | `text-ink` | In its region | Content, table cells, form values, list rows |
+> | Metadata | `text-ink-muted` | Beside or below its Body | Labels, hints, timestamps, provenance, row counts |
+>
+> The rule the tiers carry: **weight and colour are monotone across the four tiers** — Critical is the heaviest and strongest, Metadata is the lightest and quietest, and no tier reverses the order. A Metadata element that renders at Body weight is a defect, not a styling choice.
+>
+> > **Amended 2026-10-17 (design-contract pass, plan slice 0.2, owner instruction): the page `h1` is the shell's, and a page never repeats it in body copy.**
+> >
+> > "One `h1` per page" gains its mechanism, measured on the 2026-10-17 tree: the `h1` is emitted once, by `AppLayout.vue`'s `#title` slot, and `CareerLayout.vue` and `SetupLayout.vue` forward their pages' titles into that slot rather than rendering their own. A page that needs a title-level element below the shell `h1` uses an `h2` region heading, never a second title at the same weight, and content headings begin at `h2` without skipping a level; a card's block title sits at `h3` under its `h2` region (the Cockpit's "Recommendation" block, 2026-10-08, is the recorded precedent).
+> >
+> > The wizard's six steps demonstrated the failure both ways and their fixes are the record: the 2026-10-17 UX audit measured every step with no page heading after the in-body `<h1>` became a styled `<p>` (finding A-102, `0d3a69c`), and `253f957` closed the other direction by deleting the in-body title that duplicated the layout `h1`. The net state on `253f957`: the shell `#title` `h1` alone names each step (`66f2029` moved the six names to the owner-signed Critical tier through that one slot), and the step's content begins with eyebrow, subtitle and card `h2`s below it. The 2026-10-15 Critical-tier table above is unchanged; this amendment fixes where the `h1` lives, not its size or colour.
+>
+> > **Amended 2026-10-17 (design-contract pass, plan slice 0.3, owner instruction): the primary action's Critical-tier membership is weight, position and target size, not ink.**
+> >
+> > The 2026-10-15 tier table places "the primary action" in a row whose colour column reads `text-ink-strong`, and for the one filled action on a screen that cell is superseded: a filled primary carries its own pair, `--color-primary-action` with `--color-on-primary-action`. That pair is not pending: it landed with the 2026-10-15 Track 2-D ruling in `resources/css/app.css:292` (aliased from the brand-chrome pair) and reads 29 `bg-primary-action` consumers across `resources/js` measured on 2026-10-17. What the Critical tier owns for the primary action is its weight, its once-per-screen position under §2.3's structure rule, and the house 44px target; the status lime (`--color-status-positive`) never fills it, exactly as §2.1's guard (b) rules. The 2026-10-17 UX audit measured the one-filled-primary convention holding across all 48 routes (finding X-4). Its "lime primary" phrasing on the Cockpit rows echoes the 2026-10-12 audit's pre-Track-2-D screenshots and is superseded by the landed token, not by a re-style.
+> >
+> > **Re-measured 2026-10-22 (UX audit F-20): 33 consumers, not 29** — `bg-primary-action` counted over
+> > `resources/js/**/*.{vue,ts}` on this tree. The rest of the paragraph stands; only the count moved,
+> > which is what a dated number does. Nothing here is a contract row, so no pair list changes.
 
-Personally author P9 sections: DESIGN.md (§5), SCREEN_SPEC.md (§ screen inventory), CHANGELOG.md, ARCHITECTURE.md, PRD.md, project-status.md, ledger, ADR/erratum. Distinguish implemented behaviour from runtime-verified behaviour. Keep ten-character expansion + Dreamer's Dawn standalone theme registered as outstanding follow-on requirements. Do not implement deferred features yet.
+- The research package's rounded display-font proposal ("M PLUS Rounded 1s" /
+   self-hosted Nunito) stays parked: it needs a C-8 dependency approval and
+   the owner's ruling asks for a neutral sans.
 
-## 6. O3 readiness disposition (read-only)
+> **Amended 2026-10-15 (Track 2-C, owner-signed): the display-font proposal is closed permanently.**
+>
+> The Critical tier (`text-3xl font-semibold` per the 2026-10-14 amendment) renders from the system stack named in §2.2's first bullet, at the size and weight that amendment already set. No display face is added; no `@font-face` block ships; no `resources/fonts/` directory is created. C-8 stays unexercised for typography.
+>
+> **Why the proposal closed rather than shipped.** Four reasons, recorded so a later pass does not re-open the question on the same evidence. (a) The 2026-10-14 size amendment already carries the tier: the `h1` at 30px against section headers at 18px is a 12px step, double the previous 6px gap, and it reads as a tier without a face. (b) §7's offline constraint binds: a bundled face is a second asset to version and load, for a page title whose content is Latin and whose character is carried by weight. (c) C-8 approval is a permanent governance cost — would need to exist and stay valid — for an aesthetic gain the size amendment already delivers. (d) The HLF reference the proposal cited renders its `h1` at heavy weight from a system-adjacent sans; what reads as display in the reference is size and weight, not typeface identity, and this amendment follows the reference rather than inventing a face for it.
+>
+> **What reads as the app's visual voice, since it is not the face.** `docs/research-scratch/PLANS-AND-BRIEFS.md` section `## frontend-fidelity-2026-10-13.md` §2.1 lists "no display voice" as one of its wireframe tells. What clears the tell is the header convention (eyebrow + `h1` + one-line subtitle), the accent budget (one action per screen — the blue `--color-primary-action`; amended 2026-10-15 from lime), the chip and badge vocabulary, and the sub-cell density — all of which ship in Track 1 slices without a font. The tier system carries the hierarchy; the face is redundant to it.
 
-Recover QR-1, gate #294, Hold #234, P0, S1, V2.7 dispositions; identify precise owner decision, execution mechanism, containment prerequisites, candidate identity, private deps/build, DB identities, fixture provenance, loopback server, isolation controls, commands, cleanup. Use existing containment architecture. O3 runtime execution held until prerequisites established; O4 remains held.
+### 2.3 Spacing and layout
 
-## 7. Continue autonomously
+- Desktop-first: primary target 1280px+. **Existing:** `max-w-6xl` appears nowhere in
+  the tree, so the proposal below it is superseded by what shipped. The measured widths
+  are `max-w-5xl` for the shell (nav and `main`, `components/layout.blade.php`), `max-w-3xl`
+  for the in-page forms and long copy blocks on the run screen, and `max-w-lg` for the
+  single-column create form. Mobile must not break (R-03 floor: no overflow, tap targets
+  via labeled controls) but is not a design driver (PRD §2, PRODUCT Operating Context).
+  *Dated correction 2026-10-08 (documentation-sync pass): the shell the 5xl width belongs to is no
+  longer a Blade component. Slice B1 deleted `components/layout.blade.php`; the shipped shell is the
+  Inertia `AppLayout.vue` (with `CareerLayout.vue` / `SetupLayout.vue` for the career surfaces).
+  The width value stands — only the host it is named on is stale.*
+- **Recommended:** retire the `max-w-6xl` line rather than keep a proposed token that
+   no surface uses. Ratified widths, in one place: 5xl shell, 3xl form, lg narrow form.
 
-Complete all authorised documentation, evidence reconciliation, static verification, candidate preservation and runtime-readiness work yourself. No roadmap, no delegation, no additional agents, no new worktrees, no repeated architecture investigations.
+> **Amended 2026-10-15 (Dashboard layout, owner-signed): a fourth shell width joins the ratified set — `max-w-7xl` — gated by a preference and an env flag.**
+>
+> The three widths below remain the defaults. `max-w-7xl` (1280px) is added as a **user-selectable** wider shell for the Dashboard only, activated by `dashboard_layout = 'wide'` **and** `DASHBOARD_WIDE_BENTO_ENABLED=true`. Absent either condition, the Dashboard falls back to `max-w-5xl`.
+>
+> The reason: the Dashboard's bento grid carries five regions; at 1920+ the 5xl shell leaves a disproportionate right margin. The wider shell is a display optimisation for wide monitors, not a change to the shell's default or its mobile behaviour. Below 1280px the width collapses to the same breakpoints the current bento uses.
+>
+> Enforcement: `PreferenceControllerTest` pins the flag → preference → render chain; the Dashboard's browser spec asserts 5xl at flag=false, 7xl at flag=true. The wide shell does **not** appear as a default in this bullet's opening sentence; it appears as a conditional fourth option.
+>
+> **Amended 2026-10-15 (wide-screen measure, owner instruction): the two Dashboard shell widths above move, and the wide one moves again.** The text above stands as written on the day it was signed; this supersedes its numbers.
+>
+> Bento's shell default is now `max-w-6xl` (1152px) rather than `max-w-5xl` (1024px), and the user-selectable wide shell is 1536px rather than 1280px. Focused is unchanged: its own `max-w-3xl` grid is what makes it narrow, and the shell around it stays at the ratified 5xl. Because the measure lives on `main` in `AppLayout.vue`, the 6xl default reaches every screen that layout renders, not only the Dashboard; the 1536px step stays Dashboard-only, since it needs the `dashboard` prop the other screens do not carry.
+>
+> The wide shell is carried by a new token, `--container-shell-wide: 96rem` in `resources/css/app.css`, because Tailwind v4's container scale stops at `--container-7xl` (1280px) and this section's own rule forbids an arbitrary value. `max-w-screen-2xl` is not available in v4 at all: it compiles to no CSS, which would leave `main` uncapped and the page edge-to-edge.
+>
+> Two corrections to the bullets above, from the shipped code: the stored value is `dashboard_layout = 'wide_bento'`, not `'wide'`; and the Dashboard's grid no longer carries a page-level `max-w-*`, because a cap on the grid re-caps the widened shell back to its own value.
+>
+> Enforcement: `dashboard.spec.ts` asserts the shell class and measures `#main`'s bounding box at a 1920 viewport in three bands (bento ~1152, wide ~1536, focused grid ~768 with `#main` at 1024). Bands, not `>=` floors, so a cap that fails to compile and runs uncapped to the full 1,664px column fails the spec.
+>
+> **Amended 2026-10-15 (vocabulary rename and vertical fill): the sentence above about `'wide_bento'` is superseded, and it flipped back.** The stored values are now `compact` / `standard` / `wide`, with `resources/js/composables/useLayout.ts` mapping the legacy `focused` / `bento` / `wide_bento` in one place, so the original `'wide'` in this block's first paragraph is the current truth again. Compact now carries its own shell cap (`max-w-3xl` on `main`, 768px), which is why the enforcement line's `#main at 1024` no longer describes it. Vertically, the Dashboard grid carries `min-h-full`: `main` already stretches to the viewport, and a grid's default `align-content: stretch` gives the leftover to both auto rows, so the regions end at the shell's content box instead of mid-screen. Measured at 1920 × 1080 the column `main` offers is 950px (viewport less the 82px banner and `main`'s own 48px padding) and the grid fills all 950. A `>= 1000` fill floor is therefore unreachable on this shell without `h-screen`, and the spec measures the fill against the column instead.
+>
+> **Amended 2026-10-15 (same day, vertical fill withdrawn): the fill above is reverted and it was the wrong move.** `min-h-full` stretched every region to the shell's height, so each card became a border around its own content with 200-250px of empty space below it. A bordered box that is mostly empty reads as a broken panel; a page with a bottom margin reads as a finished page, so the margin is the lesser defect. The grid is now `items-start` with `gap-6`: every region keeps its own content height, no card carries more than 6px of internal void, and the shorter cards in a row no longer inflate to their tallest sibling. Standard and wide end at 577px and 541px of the 950px column. Filling the rest with content rather than boxes was measured and does not work at this density: the career stat cells are 70px and the Data Status KPI tiles 106px, so the largest available increase returns about 24px of a 373px gap. Closing that gap needs regions this screen does not have, which is a content decision and not a layout one.
+>
+> **Erratum 2026-10-16 (owner ruling).** The Dashboard-only scope of the 1536px wide step, ruled in the third amendment above, is superseded. Every screen renders the composition its configured mode names: **standard** renders the bento composition at the 1152px shell; **wide** renders the wide-bento composition at the 1536px shell; **compact** renders the focused composition at the 768px reading measure. The legacy `wide_bento` stored value remains valid and maps to `wide`. The sentence above stands as written on the day it was signed; this replaces its scope, not its record.
+- **768px is the supported minimum (amended 2026-09-29, KI-25), and the floor above
+  is narrower than it read.** "No overflow" was measured and is false below 768px for
+  exactly two surfaces: the race calendar and the turn log are wide tables whose content
+  is 476px at the narrowest viewport tested. Neither is squeezed to fit and neither is
+  hidden — both scroll horizontally inside a focusable region (`overflow-x-auto` with
+  `role="region"`, `tabindex="0"` and an `aria-label`), so the clipped columns are
+  reachable by arrow keys and not by trackpad alone. Below 768px that is the contract for
+  these two regions: usable and scrolling, deliberately not reflowed. Everything else on
+  those screens still reflows as before.
+- **Status of the line above (2026-09-29, R85):** the 768px minimum is a **proposal, not a ratified
+  contract**, and it rests on an attribute read rather than a browser measurement. It was written on the
+  strength of closing KI-25; KI-25 is re-opened, and the measurement that would justify the number —
+  arrow-key traversal, the document `scrollWidth` after scoping, the other columns and regions — has not
+  been taken. It also contradicts `docs/research-scratch/DESIGN-CORPUS.md` section "CONSTRAINTS.md" D-40's standing sentence that no
+  mobile-first compromise is accepted in exchange for desktop density; that reconciliation is a ruling
+  (R82) and is deliberately **not** made here. Read this bullet as held, not landed.
+- Scale: Tailwind default 0.25rem increments, no arbitrary values
+  (tailwindcss-development rule). Table rows `py-1.5 px-3`; forms
+  `space-y-3`; cards `p-4`; section gaps `mt-8`.
+- Structure per surface: one h1, one primary action per screen, filters as a
+  single inline form row, pagination under tables.
+- Radius `rounded-md` consistently; borders `1px --color-rule`.
+  **Amended 2026-10-14 (Track 2-A, owner-signed): radius is a declared scale, not one value.**
+  `app.css`'s `@theme static` carries `--radius-sm: 6px`, `--radius-md: 10px`, `--radius-lg: 14px`,
+  `--radius-xl: 16px` and `--radius-pill: 999px`. Cards take `rounded-md` or `rounded-lg`, dialogs
+  `rounded-xl`, pills and chips `rounded-pill`. Borders stay `1px --color-rule`; the sentence above
+  stands as the record of what was ruled before this amendment. One exception is deliberate:
+  `turn-chip` is pinned to `--radius-sm`, because its 6px corner is measured from client frame
+  `194819` and a scale amendment must not move a measured motif.
+- Shadows: none. Separation comes from the rule edge and the raised/sunken step
+   (research doc §3.7 consequence 2).
 
-## 8. Final deliverable
+> **Amended 2026-10-15 (Track 2-B, owner-signed): elevation is permitted for overlays only, and the mechanism is `drop-shadow`, not `box-shadow`.**
+>
+> The line above is preserved as the record of the flat era. What changes: a single elevation tier exists for **overlays** — modal dialogs, floating panels, the recommendation card, and dropdown menus — and nowhere else. Cards, tables, list rows, and form fields keep the flat contract; separation on those surfaces still comes from the rule edge and the raised/sunken step.
+>
+> The mechanism is `filter: drop-shadow()`, not `box-shadow`. The precedent is the official properties' own CSS, measured in the research corpus's §6 web study (`docs/research-scratch/DESIGN-CORPUS.md:4104-4116`): the site carries **zero** `box-shadow` and **zero** `linear-gradient`/`radial-gradient`, and all depth comes from `drop-shadow`. A `box-shadow` implementation would be a house invention; a `drop-shadow` implementation matches the source.
+>
+> One token is declared: `--shadow-overlay` in `app.css`'s `@theme static` block. The value is `0 4px 12px rgb(0 0 0 / 0.18)` in the light theme and `0 6px 16px rgb(0 0 0 / 0.32)` in the dark theme — the only pair this amendment adds. The token is `static` (not pruned), and G-18's pair list gains one row: `scrim-overlay on page` (non-text, ≥ 1.2:1).
+>
+> **What this does not do:** it does not give cards elevation, it does not add a hover-lift, and it does not resurrect the "soft drop shadows" that §1.4 banned. The ban was about *marketing* shadow — a decorative glow that costs reading speed and buys nothing. An overlay shadow is functional: it says "this surface is above the page, and dismissing it returns you to the page behind." Two surfaces, no more.
+- **Amended 2026-09-27: three franchise motifs are material, not elevation, and are
+  allowed.** An earlier reading of this section treated them as generic decoration and
+  banned them along with drop shadows. That was wrong on the evidence: each is measured
+  from a specific client frame and each carries meaning rather than gloss. They are
+  implemented as named `@utility` rules in `app.css`, not as arbitrary values.
 
-Report exact commits, actual canonical doc changes, P1–P9 dispositions, test provenance, integration lineage, O3/O4 status, deferred CE1–CE8/SW1–SW14. The near-white surface
+  | Motif | Spec | Where | Why it is not decoration |
+  | --- | --- | --- | --- |
+  | Enamel sheen | research §6.1 | primary action button only | The client's buttons are glossy enamel, and the sheen marks the one confirm control per screen. Hard-edged single split at about 34%, never a feathered ramp (research D-112). |
+  | Argyle lattice bleed | research §6.3 | capsule headers | The client's most repeated element, measured across frames `234521`, `230755`, `232345`. It identifies a header as chrome rather than as data. |
+  | Torn-page turn chip | research §6.6 | the Turn widget in the resource strip | Frame `194819`. Tab strip plus two punch holes. It is the run's timeline anchor, and in a run list it is the row's identity, because turn depth is the first thing a Trainer reads. |
+
+  Two limits survive the amendment. A capsule always carries a word, so its fill stays on
+  the accessible chrome step and never the client's bright lime, where white measures
+  1.99:1 (research §6.3, D-3). And none of the three is a shadow: the rule above is
+  untouched.
+
+  *Dated exception 2026-11-10 (Scenario detail only).* The **Career Scenario detail** page
+  (`SCR-CAR-029`, `/training-runs/{run}/scenario`) heads its cards with the plain `h2` the
+  other twenty-one career pages use, and prints no `CapsuleHeader` anywhere. Owner ruling
+  **W.1 = C** (section `## 2026-11-10-scenario-detail-remodel.md` of
+  `docs/research-scratch/PROCESS-PLANS.md`, "Addendum — 2026-11-10",
+  §A.4) applied page-wide, on the target drawing
+  `docs/design-research/scenario-detail-hfw-2026-11-09/scenario-detail-hfw.html`, which renders
+  fourteen `h2` and zero capsule elements. The reason is measured rather than aesthetic: the
+  design-language survey (section `## scenario-detail-design-language-survey-2026-11-09.md` of
+  `docs/research-scratch/AUDIT-AND-VERIFICATION.md`, §2–§3) found the capsule this page's single divergence from the app's majority — one call
+  site, zero other pages — so the page adopts the majority and the motif keeps its remaining
+  use elsewhere. This does not amend the argyle row above: the motif stays sanctioned, its
+  tokens and `CapsuleHeader.vue` are unchanged, and no other page moves. A scenario panel that
+  draws on another host keeps whatever chrome that host's page uses.
+
+### 2.4 Character accents (OD-CAS)
+
+Owner-authorised independently of the base theme: a character accent is a second, orthogonal
+selection on top of Azure Daybreak (light) / Midnight Circuit (dark). Three pilot characters are
+approved — `special-week`, `rice-shower`, `gold-ship` — held in `Preference::CHARACTER_ACCENTS`
+and stored as the single string `settings.character_accent`. `eva01` suppresses the accent; the
+Trainer's stored selection is retained and returns when the theme leaves `eva01`.
+
+The accent is **CSS data, not a token fork**: `resources/css/app.css` overrides exactly four roles
+per (base, character) pair — `--color-brand-accent`, `--color-brand-accent-ink`,
+`--color-primary-action`, `--color-on-primary-action` — after the theme blocks, so every other role
+keeps its base value. No `--color-*` name is added; the 102-token census and the 19 `useRole`
+mappings are untouched. `--color-brand-accent-soft`, `--color-ring`, and every gameplay, focus,
+selection, status and provenance role are preserved.
+
+| Base | Character | `--color-brand-accent` | `--color-brand-accent-ink` | `--color-primary-action` | `--color-on-primary-action` |
+|---|---|---|---|---|---|
+| daybreak | `special-week` | `#9C287E` | `#8C2471` | `#9C287E` | `#FFFFFF` |
+| daybreak | `rice-shower` | `#384A86` | `#384A86` | `#384A86` | `#FFFFFF` |
+| daybreak | `gold-ship` | `#AB2340` | `#9A203A` | `#AB2340` | `#FFFFFF` |
+| midnight | `special-week` | `#EE6DCB` | `#EE6DCB` | `#EE6DCB` | `#050A1B` |
+| midnight | `rice-shower` | `#A6B6F5` | `#A6B6F5` | `#A6B6F5` | `#050A1B` |
+| midnight | `gold-ship` | `#FF8098` | `#FF8098` | `#FF8098` | `#050A1B` |
+
+Values are the accepted synthetic successor's functional values (frozen harness, MCP #929), not
+derived through `color-mix` and not reused across bases. The resolver writes `data-theme` as
+`light` / `dark` / `eva01`, or removes it for follow-the-OS; the stylesheet gates the dark ramp on
+`html[data-theme='dark']` and treats light as the `@theme static` default, so the accent selectors
+key on those two states. Status: authored; contrast re-measurement is the browser gate's job and was
+not run (O3 held, gate #294).
+
+> **2026-10-24 — owner ruling: surfaces carry colour.** The near-white surface
 > constraint in `DESIGN-CORPUS.md` P1 is overridden by owner direction ("i dont intend for
 > white sheet of an ui, thats tasteless. i dont even want it to be documented to just be
 > white page. it should be colourful. and in dark mode can also have some of the colours
@@ -658,202 +847,6 @@ inside the test is stale, not the table's location.
 > would clear 4.89:1 if the brief's hue is wanted more literally, but the shipped value is both darker
 > and already measured, so moving it would buy hue fidelity at the cost of contrast headroom.
 
-
-### 2.2 Typography
-
-Owner ruling 2026-09-27: monospace numerals, clean legible sans UI text, no
-external fonts (offline constraint + C-8 dependency gate).
-
-- UI text: `--font-sans: ui-sans-serif, system-ui, sans-serif`.
-  **Existing (closed 2026-10-04):** the pending one-line change this bullet used to
-  carry has landed. `app.css` declares the system stack and its comment records the
-  close, naming the reason: the skeleton's `'Instrument Sans'` named a font the app
-  neither bundles nor loads, which also broke the offline requirement (NFR-1). Nothing
-  loads an external font anywhere in the tree.
-- `app.css`'s own header comment still says "Dark is the shipped default" twelve lines
-  above a block that correctly declares light. **Intended:** that comment is stale
-  against §2.1's light-first ruling and is a source-file fix, out of scope here.
-  **Closed 2026-10-09 by `554a6b4`**, which rewrote the sentence to name light as the default and
-  repointed the same block's two dead citations to `docs/research-scratch/DESIGN-CORPUS.md`; §11's
-  close-out list carries the detail. The text above stands as the record of what was stale.
-- Numerals, stats, dates, ids: `--font-mono: ui-monospace, 'Cascadia Mono',
-  'Segoe UI Mono', Consolas, monospace` with
-  `font-variant-numeric: tabular-nums` on every stat cell and timestamp.
-  Raceboard amber display numerals are the motif (research doc §3.7).
-- Scale (Proposed, standard Tailwind sizes, reason = desk density):
-  body `text-sm`, table cells `text-sm`, section headers `text-lg font-600`,
-  page title `text-2xl font-600`, one `h1` per page.
-  **Amended 2026-10-14 (Track 2-F/2-C, owner-signed): the Critical tier gets its own step, so the
-  page title moves to `text-3xl font-semibold`.** Measured across twelve screens at 1280×900, every
-  `h1` computed 24px while section headers computed 18px — a 6px gap, one step on the Tailwind ramp,
-  which is why the title read as a section header that happened to come first rather than as the
-  page's own voice. `text-3xl` (30px) doubles the gap to 12px without touching the Heading, Body or
-  Metadata tiers. The four tiers as they now stand:
-
-  | Tier | Contains | Treatment |
-  | --- | --- | --- |
-  | Critical | Page title | `text-3xl font-semibold text-ink-strong` |
-  | Heading | Section headers, panel titles | `text-lg font-semibold text-ink-strong` |
-  | Body | Content | `text-sm` |
-  | Metadata | Labels, hints, timestamps | `text-xs text-ink-muted` |
-
-  The size carries the tier, not a typeface: the display-font proposal below stays parked, so the
-  Critical tier renders from the same system stack as everything else. One `h1` per page still holds.
-  It is emitted in **two** kinds of place, and the second is not an oversight: `AppLayout.vue`'s
-  `#title` heading, which `CareerLayout.vue` and `SetupLayout.vue` forward into rather than rendering
-  their own, and the three standalone error documents (`errors/404`, `errors/419`, `errors/500`),
-  which are full documents that cannot mount the shell — `errors.500` deliberately never touches the
-  database, so it cannot share a path that reads a preference from it. A first pass at this amendment
-  claimed one home for the `h1`; the measured 404 at 24px against the shell's 30px is what disproved
-  it. The sentence above stands as the record of the 24px rule.
-
-> **Amended 2026-10-15 (Track 2-F, owner-signed, extending the typography amendment above): the four tiers carry colour and position, not only size.** The table above names the sizes; this paragraph names the rest of each tier.
->
-> | Tier | Colour | Position | What sits here |
-> |---|---|---|---|
-> | Critical | `text-ink-strong` | Top of the page, above the fold | The page `h1`, the primary action, the KPI value in a stat card |
-> | Heading | `text-ink-strong` | Above its region | Section headers, panel titles, dialog titles |
-> | Body | `text-ink` | In its region | Content, table cells, form values, list rows |
-> | Metadata | `text-ink-muted` | Beside or below its Body | Labels, hints, timestamps, provenance, row counts |
->
-> The rule the tiers carry: **weight and colour are monotone across the four tiers** — Critical is the heaviest and strongest, Metadata is the lightest and quietest, and no tier reverses the order. A Metadata element that renders at Body weight is a defect, not a styling choice.
->
-> > **Amended 2026-10-17 (design-contract pass, plan slice 0.2, owner instruction): the page `h1` is the shell's, and a page never repeats it in body copy.**
-> >
-> > "One `h1` per page" gains its mechanism, measured on the 2026-10-17 tree: the `h1` is emitted once, by `AppLayout.vue`'s `#title` slot, and `CareerLayout.vue` and `SetupLayout.vue` forward their pages' titles into that slot rather than rendering their own. A page that needs a title-level element below the shell `h1` uses an `h2` region heading, never a second title at the same weight, and content headings begin at `h2` without skipping a level; a card's block title sits at `h3` under its `h2` region (the Cockpit's "Recommendation" block, 2026-10-08, is the recorded precedent).
-> >
-> > The wizard's six steps demonstrated the failure both ways and their fixes are the record: the 2026-10-17 UX audit measured every step with no page heading after the in-body `<h1>` became a styled `<p>` (finding A-102, `0d3a69c`), and `253f957` closed the other direction by deleting the in-body title that duplicated the layout `h1`. The net state on `253f957`: the shell `#title` `h1` alone names each step (`66f2029` moved the six names to the owner-signed Critical tier through that one slot), and the step's content begins with eyebrow, subtitle and card `h2`s below it. The 2026-10-15 Critical-tier table above is unchanged; this amendment fixes where the `h1` lives, not its size or colour.
->
-> > **Amended 2026-10-17 (design-contract pass, plan slice 0.3, owner instruction): the primary action's Critical-tier membership is weight, position and target size, not ink.**
-> >
-> > The 2026-10-15 tier table places "the primary action" in a row whose colour column reads `text-ink-strong`, and for the one filled action on a screen that cell is superseded: a filled primary carries its own pair, `--color-primary-action` with `--color-on-primary-action`. That pair is not pending: it landed with the 2026-10-15 Track 2-D ruling in `resources/css/app.css:292` (aliased from the brand-chrome pair) and reads 29 `bg-primary-action` consumers across `resources/js` measured on 2026-10-17. What the Critical tier owns for the primary action is its weight, its once-per-screen position under §2.3's structure rule, and the house 44px target; the status lime (`--color-status-positive`) never fills it, exactly as §2.1's guard (b) rules. The 2026-10-17 UX audit measured the one-filled-primary convention holding across all 48 routes (finding X-4). Its "lime primary" phrasing on the Cockpit rows echoes the 2026-10-12 audit's pre-Track-2-D screenshots and is superseded by the landed token, not by a re-style.
-> >
-> > **Re-measured 2026-10-22 (UX audit F-20): 33 consumers, not 29** — `bg-primary-action` counted over
-> > `resources/js/**/*.{vue,ts}` on this tree. The rest of the paragraph stands; only the count moved,
-> > which is what a dated number does. Nothing here is a contract row, so no pair list changes.
-
-- The research package's rounded display-font proposal ("M PLUS Rounded 1s" /
-   self-hosted Nunito) stays parked: it needs a C-8 dependency approval and
-   the owner's ruling asks for a neutral sans.
-
-> **Amended 2026-10-15 (Track 2-C, owner-signed): the display-font proposal is closed permanently.**
->
-> The Critical tier (`text-3xl font-semibold` per the 2026-10-14 amendment) renders from the system stack named in §2.2's first bullet, at the size and weight that amendment already set. No display face is added; no `@font-face` block ships; no `resources/fonts/` directory is created. C-8 stays unexercised for typography.
->
-> **Why the proposal closed rather than shipped.** Four reasons, recorded so a later pass does not re-open the question on the same evidence. (a) The 2026-10-14 size amendment already carries the tier: the `h1` at 30px against section headers at 18px is a 12px step, double the previous 6px gap, and it reads as a tier without a face. (b) §7's offline constraint binds: a bundled face is a second asset to version and load, for a page title whose content is Latin and whose character is carried by weight. (c) C-8 approval is a permanent governance cost — would need to exist and stay valid — for an aesthetic gain the size amendment already delivers. (d) The HLF reference the proposal cited renders its `h1` at heavy weight from a system-adjacent sans; what reads as display in the reference is size and weight, not typeface identity, and this amendment follows the reference rather than inventing a face for it.
->
-> **What reads as the app's visual voice, since it is not the face.** `docs/research-scratch/PLANS-AND-BRIEFS.md` section `## frontend-fidelity-2026-10-13.md` §2.1 lists "no display voice" as one of its wireframe tells. What clears the tell is the header convention (eyebrow + `h1` + one-line subtitle), the accent budget (one action per screen — the blue `--color-primary-action`; amended 2026-10-15 from lime), the chip and badge vocabulary, and the sub-cell density — all of which ship in Track 1 slices without a font. The tier system carries the hierarchy; the face is redundant to it.
-
-### 2.3 Spacing and layout
-
-- Desktop-first: primary target 1280px+. **Existing:** `max-w-6xl` appears nowhere in
-  the tree, so the proposal below it is superseded by what shipped. The measured widths
-  are `max-w-5xl` for the shell (nav and `main`, `components/layout.blade.php`), `max-w-3xl`
-  for the in-page forms and long copy blocks on the run screen, and `max-w-lg` for the
-  single-column create form. Mobile must not break (R-03 floor: no overflow, tap targets
-  via labeled controls) but is not a design driver (PRD §2, PRODUCT Operating Context).
-  *Dated correction 2026-10-08 (documentation-sync pass): the shell the 5xl width belongs to is no
-  longer a Blade component. Slice B1 deleted `components/layout.blade.php`; the shipped shell is the
-  Inertia `AppLayout.vue` (with `CareerLayout.vue` / `SetupLayout.vue` for the career surfaces).
-  The width value stands — only the host it is named on is stale.*
-- **Recommended:** retire the `max-w-6xl` line rather than keep a proposed token that
-   no surface uses. Ratified widths, in one place: 5xl shell, 3xl form, lg narrow form.
-
-> **Amended 2026-10-15 (Dashboard layout, owner-signed): a fourth shell width joins the ratified set — `max-w-7xl` — gated by a preference and an env flag.**
->
-> The three widths below remain the defaults. `max-w-7xl` (1280px) is added as a **user-selectable** wider shell for the Dashboard only, activated by `dashboard_layout = 'wide'` **and** `DASHBOARD_WIDE_BENTO_ENABLED=true`. Absent either condition, the Dashboard falls back to `max-w-5xl`.
->
-> The reason: the Dashboard's bento grid carries five regions; at 1920+ the 5xl shell leaves a disproportionate right margin. The wider shell is a display optimisation for wide monitors, not a change to the shell's default or its mobile behaviour. Below 1280px the width collapses to the same breakpoints the current bento uses.
->
-> Enforcement: `PreferenceControllerTest` pins the flag → preference → render chain; the Dashboard's browser spec asserts 5xl at flag=false, 7xl at flag=true. The wide shell does **not** appear as a default in this bullet's opening sentence; it appears as a conditional fourth option.
->
-> **Amended 2026-10-15 (wide-screen measure, owner instruction): the two Dashboard shell widths above move, and the wide one moves again.** The text above stands as written on the day it was signed; this supersedes its numbers.
->
-> Bento's shell default is now `max-w-6xl` (1152px) rather than `max-w-5xl` (1024px), and the user-selectable wide shell is 1536px rather than 1280px. Focused is unchanged: its own `max-w-3xl` grid is what makes it narrow, and the shell around it stays at the ratified 5xl. Because the measure lives on `main` in `AppLayout.vue`, the 6xl default reaches every screen that layout renders, not only the Dashboard; the 1536px step stays Dashboard-only, since it needs the `dashboard` prop the other screens do not carry.
->
-> The wide shell is carried by a new token, `--container-shell-wide: 96rem` in `resources/css/app.css`, because Tailwind v4's container scale stops at `--container-7xl` (1280px) and this section's own rule forbids an arbitrary value. `max-w-screen-2xl` is not available in v4 at all: it compiles to no CSS, which would leave `main` uncapped and the page edge-to-edge.
->
-> Two corrections to the bullets above, from the shipped code: the stored value is `dashboard_layout = 'wide_bento'`, not `'wide'`; and the Dashboard's grid no longer carries a page-level `max-w-*`, because a cap on the grid re-caps the widened shell back to its own value.
->
-> Enforcement: `dashboard.spec.ts` asserts the shell class and measures `#main`'s bounding box at a 1920 viewport in three bands (bento ~1152, wide ~1536, focused grid ~768 with `#main` at 1024). Bands, not `>=` floors, so a cap that fails to compile and runs uncapped to the full 1,664px column fails the spec.
->
-> **Amended 2026-10-15 (vocabulary rename and vertical fill): the sentence above about `'wide_bento'` is superseded, and it flipped back.** The stored values are now `compact` / `standard` / `wide`, with `resources/js/composables/useLayout.ts` mapping the legacy `focused` / `bento` / `wide_bento` in one place, so the original `'wide'` in this block's first paragraph is the current truth again. Compact now carries its own shell cap (`max-w-3xl` on `main`, 768px), which is why the enforcement line's `#main at 1024` no longer describes it. Vertically, the Dashboard grid carries `min-h-full`: `main` already stretches to the viewport, and a grid's default `align-content: stretch` gives the leftover to both auto rows, so the regions end at the shell's content box instead of mid-screen. Measured at 1920 × 1080 the column `main` offers is 950px (viewport less the 82px banner and `main`'s own 48px padding) and the grid fills all 950. A `>= 1000` fill floor is therefore unreachable on this shell without `h-screen`, and the spec measures the fill against the column instead.
->
-> **Amended 2026-10-15 (same day, vertical fill withdrawn): the fill above is reverted and it was the wrong move.** `min-h-full` stretched every region to the shell's height, so each card became a border around its own content with 200-250px of empty space below it. A bordered box that is mostly empty reads as a broken panel; a page with a bottom margin reads as a finished page, so the margin is the lesser defect. The grid is now `items-start` with `gap-6`: every region keeps its own content height, no card carries more than 6px of internal void, and the shorter cards in a row no longer inflate to their tallest sibling. Standard and wide end at 577px and 541px of the 950px column. Filling the rest with content rather than boxes was measured and does not work at this density: the career stat cells are 70px and the Data Status KPI tiles 106px, so the largest available increase returns about 24px of a 373px gap. Closing that gap needs regions this screen does not have, which is a content decision and not a layout one.
->
-> **Erratum 2026-10-16 (owner ruling).** The Dashboard-only scope of the 1536px wide step, ruled in the third amendment above, is superseded. Every screen renders the composition its configured mode names: **standard** renders the bento composition at the 1152px shell; **wide** renders the wide-bento composition at the 1536px shell; **compact** renders the focused composition at the 768px reading measure. The legacy `wide_bento` stored value remains valid and maps to `wide`. The sentence above stands as written on the day it was signed; this replaces its scope, not its record.
-- **768px is the supported minimum (amended 2026-09-29, KI-25), and the floor above
-  is narrower than it read.** "No overflow" was measured and is false below 768px for
-  exactly two surfaces: the race calendar and the turn log are wide tables whose content
-  is 476px at the narrowest viewport tested. Neither is squeezed to fit and neither is
-  hidden — both scroll horizontally inside a focusable region (`overflow-x-auto` with
-  `role="region"`, `tabindex="0"` and an `aria-label`), so the clipped columns are
-  reachable by arrow keys and not by trackpad alone. Below 768px that is the contract for
-  these two regions: usable and scrolling, deliberately not reflowed. Everything else on
-  those screens still reflows as before.
-- **Status of the line above (2026-09-29, R85):** the 768px minimum is a **proposal, not a ratified
-  contract**, and it rests on an attribute read rather than a browser measurement. It was written on the
-  strength of closing KI-25; KI-25 is re-opened, and the measurement that would justify the number —
-  arrow-key traversal, the document `scrollWidth` after scoping, the other columns and regions — has not
-  been taken. It also contradicts `docs/research-scratch/DESIGN-CORPUS.md` section "CONSTRAINTS.md" D-40's standing sentence that no
-  mobile-first compromise is accepted in exchange for desktop density; that reconciliation is a ruling
-  (R82) and is deliberately **not** made here. Read this bullet as held, not landed.
-- Scale: Tailwind default 0.25rem increments, no arbitrary values
-  (tailwindcss-development rule). Table rows `py-1.5 px-3`; forms
-  `space-y-3`; cards `p-4`; section gaps `mt-8`.
-- Structure per surface: one h1, one primary action per screen, filters as a
-  single inline form row, pagination under tables.
-- Radius `rounded-md` consistently; borders `1px --color-rule`.
-  **Amended 2026-10-14 (Track 2-A, owner-signed): radius is a declared scale, not one value.**
-  `app.css`'s `@theme static` carries `--radius-sm: 6px`, `--radius-md: 10px`, `--radius-lg: 14px`,
-  `--radius-xl: 16px` and `--radius-pill: 999px`. Cards take `rounded-md` or `rounded-lg`, dialogs
-  `rounded-xl`, pills and chips `rounded-pill`. Borders stay `1px --color-rule`; the sentence above
-  stands as the record of what was ruled before this amendment. One exception is deliberate:
-  `turn-chip` is pinned to `--radius-sm`, because its 6px corner is measured from client frame
-  `194819` and a scale amendment must not move a measured motif.
-- Shadows: none. Separation comes from the rule edge and the raised/sunken step
-   (research doc §3.7 consequence 2).
-
-> **Amended 2026-10-15 (Track 2-B, owner-signed): elevation is permitted for overlays only, and the mechanism is `drop-shadow`, not `box-shadow`.**
->
-> The line above is preserved as the record of the flat era. What changes: a single elevation tier exists for **overlays** — modal dialogs, floating panels, the recommendation card, and dropdown menus — and nowhere else. Cards, tables, list rows, and form fields keep the flat contract; separation on those surfaces still comes from the rule edge and the raised/sunken step.
->
-> The mechanism is `filter: drop-shadow()`, not `box-shadow`. The precedent is the official properties' own CSS, measured in the research corpus's §6 web study (`docs/research-scratch/DESIGN-CORPUS.md:4104-4116`): the site carries **zero** `box-shadow` and **zero** `linear-gradient`/`radial-gradient`, and all depth comes from `drop-shadow`. A `box-shadow` implementation would be a house invention; a `drop-shadow` implementation matches the source.
->
-> One token is declared: `--shadow-overlay` in `app.css`'s `@theme static` block. The value is `0 4px 12px rgb(0 0 0 / 0.18)` in the light theme and `0 6px 16px rgb(0 0 0 / 0.32)` in the dark theme — the only pair this amendment adds. The token is `static` (not pruned), and G-18's pair list gains one row: `scrim-overlay on page` (non-text, ≥ 1.2:1).
->
-> **What this does not do:** it does not give cards elevation, it does not add a hover-lift, and it does not resurrect the "soft drop shadows" that §1.4 banned. The ban was about *marketing* shadow — a decorative glow that costs reading speed and buys nothing. An overlay shadow is functional: it says "this surface is above the page, and dismissing it returns you to the page behind." Two surfaces, no more.
-- **Amended 2026-09-27: three franchise motifs are material, not elevation, and are
-  allowed.** An earlier reading of this section treated them as generic decoration and
-  banned them along with drop shadows. That was wrong on the evidence: each is measured
-  from a specific client frame and each carries meaning rather than gloss. They are
-  implemented as named `@utility` rules in `app.css`, not as arbitrary values.
-
-  | Motif | Spec | Where | Why it is not decoration |
-  | --- | --- | --- | --- |
-  | Enamel sheen | research §6.1 | primary action button only | The client's buttons are glossy enamel, and the sheen marks the one confirm control per screen. Hard-edged single split at about 34%, never a feathered ramp (research D-112). |
-  | Argyle lattice bleed | research §6.3 | capsule headers | The client's most repeated element, measured across frames `234521`, `230755`, `232345`. It identifies a header as chrome rather than as data. |
-  | Torn-page turn chip | research §6.6 | the Turn widget in the resource strip | Frame `194819`. Tab strip plus two punch holes. It is the run's timeline anchor, and in a run list it is the row's identity, because turn depth is the first thing a Trainer reads. |
-
-  Two limits survive the amendment. A capsule always carries a word, so its fill stays on
-  the accessible chrome step and never the client's bright lime, where white measures
-  1.99:1 (research §6.3, D-3). And none of the three is a shadow: the rule above is
-  untouched.
-
-  *Dated exception 2026-11-10 (Scenario detail only).* The **Career Scenario detail** page
-  (`SCR-CAR-029`, `/training-runs/{run}/scenario`) heads its cards with the plain `h2` the
-  other twenty-one career pages use, and prints no `CapsuleHeader` anywhere. Owner ruling
-  **W.1 = C** (section `## 2026-11-10-scenario-detail-remodel.md` of
-  `docs/research-scratch/PROCESS-PLANS.md`, "Addendum — 2026-11-10",
-  §A.4) applied page-wide, on the target drawing
-  `docs/design-research/scenario-detail-hfw-2026-11-09/scenario-detail-hfw.html`, which renders
-  fourteen `h2` and zero capsule elements. The reason is measured rather than aesthetic: the
-  design-language survey (section `## scenario-detail-design-language-survey-2026-11-09.md` of
-  `docs/research-scratch/AUDIT-AND-VERIFICATION.md`, §2–§3) found the capsule this page's single divergence from the app's majority — one call
-  site, zero other pages — so the page adopts the majority and the motif keeps its remaining
-  use elsewhere. This does not amend the argyle row above: the motif stays sanctioned, its
-  tokens and `CapsuleHeader.vue` are unchanged, and no other page moves. A scenario panel that
-  draws on another host keeps whatever chrome that host's page uses.
 
 ## 3. Component inventory (Vue, and the surviving Blade)
 
@@ -1583,6 +1576,27 @@ than re-reads.
   intent rather than retired: `[40rem]` (4 sites) as a `--measure-md` token candidate,
   `[minmax(0,Nrem)_minmax(0,1fr)]` (6 sites) as a `--grid-sidebar-main` candidate, and `[26rem]` as a
   sibling of the measure. The other 12 are one-offs (viewport heights, layout fixes, a vendor selector).
+
+*Dated update 2026-12-02 (OD-CAS P4 registry repair; every dated read above is preserved as written).*
+
+- **The character-accent registry was dead, and the G-18 gate never measured it.** P4 shipped six
+  blocks keyed `html[data-theme='daybreak']` / `html[data-theme='midnight']`, but the resolver
+  (`Preference::resolvedTheme()`, `app.blade.php`) writes only `light`, `dark`, `eva01` or no
+  attribute at all: no document ever carried `daybreak` or `midnight`, so all six blocks lost the
+  cascade and a stored accent changed nothing on screen. The blocks are now keyed
+  `html[data-theme='dark']` and `html:not([data-theme='dark'])` — the second covers both the
+  absent-attribute (follow-the-OS, light) case and an explicit `light`. `DesignTokensTest` gains a
+  source-level ratchet (`keys the character-accent registry on a theme value the resolver writes`)
+  so the palette names cannot come back.
+- **The six combinations are now measured, and the case is non-vacuous.** `brand-accent-ink`,
+  `brand-accent`, `primary-action` and `on-primary-action` are re-pointed per (base, character), so
+  each combination is a new ink/fill pair that `g18ContractPairs()` never saw by name. A new browser
+  case drives `data-theme` + `data-character-accent` on the live root and asserts 4.5:1 for the
+  accent ink on `page`/`panel`/`raised`/`sunken` and for `on-primary-action` on `primary-action`.
+  A ratio-only gate would have passed a broken registry, because the base pair is itself a
+  contracted G-18 row; the case therefore also reads the base value with no attribute and fails if a
+  combination does not move away from it. Measured: worst pair 4.68:1 (`midnight`/`special-week`
+  ink on `sunken`), and rewriting the built selectors back to the palette names turns the case red.
 
 *Dated update 2026-11-14 (stat Slice A + C1a; the 2026-10-27 note above is preserved as written).*
 

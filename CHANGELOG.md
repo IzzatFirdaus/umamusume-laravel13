@@ -20,7 +20,8 @@ truth for mechanics; the two ADRs that contradicted it were amended rather than 
 ### Added
 
 - **OD-CAS character appearance system (P1–P9, 2026-12-02, integration/od-integration-09-20261201)** -
-  Independent base theme (`azure-daybreak` light / `midnight-circuit` dark) plus a per-character
+  Independent base theme (Azure Daybreak light / Midnight Circuit dark; `data-theme` carries
+  `light`, `dark` or `eva01`, and absence follows the OS) plus a per-character
   accent (`special-week`, `rice-shower`, `gold-ship`); `eva-01` carries no character accent. Four
   scoped semantic roles (`--color-brand-accent`, `--color-brand-accent-ink`,
   `--color-primary-action`, `--color-on-primary-action`) resolve six qualified character-mode
@@ -33,7 +34,13 @@ truth for mechanics; the two ADRs that contradicted it were amended rather than 
   correlation keys on request identity + `appearanceReadId` receipt, not revision order, with
   `rebaselineIfCommitted()` preserving drafts on uncertain outcomes. First paint is server-resolved
   (G-20); no runtime/browser verification of this slice yet (O3 held, gate #294). Implementation:
-  `ab2a6956` on `integration/od-integration-09-20261201`, parent `d7156663`.
+  `ab2a6956` on `integration/od-integration-09-20261201`, parent `d7156663`. Two defects found and
+  repaired before handoff: the P4 registry keyed on `data-theme='daybreak'` / `'midnight'`, which no
+  document ever carries, so all six accent blocks were dead and a stored accent changed nothing on
+  screen (now keyed on `dark` and `:not([data-theme='dark'])`, with a source gate in
+  `tests/Feature/DesignTokensTest.php`); and the P9 documentation commit `604ccf6b` spliced
+  agent-prompt text into `DESIGN.md`, `ARCHITECTURE.md`, `PRD.md` and the frozen
+  `DOCUMENTATION-INVENTORY-2026-09-30.md`, which is reverted and rewritten from the implementation.
   Deferred, registered not implemented: ten-character expansion (CE1–CE8) and Dreamer's Dawn
   standalone theme (SW1–SW14).
 - **Autonomous inter-agent communication protocol** - `AGENTS.md` §10a establishes permanent

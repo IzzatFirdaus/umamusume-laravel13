@@ -251,7 +251,7 @@ Preserve existing functionality; a source presence or historical pass is not fin
 | Advisor ADR-0038 | Accepted; integration regression at latest supplied SHA | C0 §5; C4 optional operational acceptance only if owner permits |
 | Telemetry / scheduler / launcher | Substantially implemented with later runtime evidence | FS classify remaining liveness, termination latency, generation tracing/association, actual scheduler/startup reliability; no provider enablement |
 | NativePHP | Local installer approved; qualification outstanding | C1/D/E; actual packaged executable evidence and owner-controlled release |
-| OD-CAS character appearance | Implemented (`ab2a6956`, parent `d7156663`); static/typecheck green; runtime NOT RUN (O3 held) | QR-1, gate #294, Hold #234, P0, S1, V2.7 dispositions; O3 runtime readiness proposal; CE1–CE8, SW1–SW14 deferred |
+| OD-CAS character appearance | Implemented (`ab2a6956`, parent `d7156663`); static/typecheck green; runtime NOT RUN (O3 held). P4 registry repaired: it keyed on `data-theme='daybreak'`/`'midnight'`, which no document carries, so all six accent blocks were dead; now keyed on `dark` / `:not([data-theme='dark'])`, guarded by `DesignTokensTest` | QR-1, gate #294, Hold #234, P0, S1, V2.7 dispositions; O3 runtime readiness proposal; CE1–CE8, SW1–SW14 deferred |
 
 ### 6.1 Unity Cup six-contract and roster acceptance
 
