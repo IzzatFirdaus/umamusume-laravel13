@@ -68,7 +68,7 @@ class Preference extends Model
      * synthetically qualified palettes. A stored value outside this list is not a character
      * the pilot holds, so it must not resolve as one; the reader returns null for it.
      */
-    public const CHARACTER_ACCENTS = ['special-week', 'rice-shower', 'gold-ship'];
+    public const CHARACTER_ACCENTS = ['special-week', 'rice-shower', 'gold-ship', 'silence-suzuka', 'tokai-teio', 'mejiro-mcqueen', 'symboli-rudolf', 'mayano-top-gun', 'haru-urara', 'agnes-tachyon'];
 
     /**
      * The languages this build can render. The corpus is Global-labelled, so there is one.
@@ -178,7 +178,7 @@ class Preference extends Model
     {
         $theme = static::get('theme');
 
-        return in_array($theme, ['light', 'dark', 'eva01'], true) ? $theme : null;
+        return in_array($theme, ['light', 'dark', 'eva01', 'dreamers-dawn'], true) ? $theme : null;
     }
 
     /**

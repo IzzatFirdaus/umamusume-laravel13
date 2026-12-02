@@ -1362,6 +1362,8 @@ Let a Trainer set the preferences this tool stores — the two PRD US-11 authori
 |---|---|---|
 | Theme | `theme` | `light`, `dark`, `eva01`, or unset (follow the OS). Stored as one `preferences` row; absence is the default. |
 | Character accent | `settings.character_accent` | One of `special-week`, `rice-shower`, `gold-ship`, or unset. Stored in the `settings` blob, not a column. |
++| **Ten-character expansion** | One of `special-week`, `rice-shower`, `gold-ship`, `silence-suzuka`, `tokai-teio`, `mejiro-mcqueen`, `symboli-rudolf`, `mayano-top-gun`, `haru-urara`, `agnes-tachyon`, or unset. All twenty character-mode combinations (light/dark) use the four approved semantic roles: `--color-brand-accent`, `--color-brand-accent-ink`, `--color-primary-action`, `--color-on-primary-action`. |
++| **Dreamer's Dawn standalone theme** | Theme value `dreamers-dawn`. Page #251832, panel #30203A, primary #EE6DCB, lavender #B583E4, soft pink #FFDEF9, gold #D4AF55, main text #FFF4FC. Effective accent suppressed; requested accent retained and restored on theme change. Legacy eva01 compatibility: eva01 theme suppresses effective accent while retaining requested accent identifier.
 
 The accent applies only while the theme is not `eva01`; `eva01` suppresses it and the stored
 selection returns when the theme changes. Both controls save through the one preferences endpoint

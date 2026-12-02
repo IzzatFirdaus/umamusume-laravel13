@@ -972,6 +972,112 @@ html:not([data-theme='dark'])[data-character-accent='gold-ship'] {
     --color-on-primary-action: #FFFFFF;
 }
 
+/* Light rules for the seven additional characters (silence-suzuka through agnes-tachyon),
+   extending the four-role registry beyond the three pilot palettes. Each rule overrides
+   exactly four semantic roles: brand-accent, brand-accent-ink, primary-action,
+   on-primary-action. The 102-token census and 19 useRole mappings are untouched. */
+html:not([data-theme='dark'])[data-character-accent='silence-suzuka'] {
+    --color-brand-accent: #087A46;
+    --color-brand-accent-ink: #087A46;
+    --color-primary-action: #087A46;
+    --color-on-primary-action: #FFFFFF;
+}
+
+html:not([data-theme='dark'])[data-character-accent='tokai-teio'] {
+    --color-brand-accent: #245EAA;
+    --color-brand-accent-ink: #245EAA;
+    --color-primary-action: #245EAA;
+    --color-on-primary-action: #FFFFFF;
+}
+
+html:not([data-theme='dark'])[data-character-accent='mejiro-mcqueen'] {
+    --color-brand-accent: #00787F;
+    --color-brand-accent-ink: #00787F;
+    --color-primary-action: #00787F;
+    --color-on-primary-action: #FFFFFF;
+}
+
+html:not([data-theme='dark'])[data-character-accent='symboli-rudolf'] {
+    --color-brand-accent: #1C7763;
+    --color-brand-accent-ink: #1C7763;
+    --color-primary-action: #1C7763;
+    --color-on-primary-action: #FFFFFF;
+}
+
+html:not([data-theme='dark'])[data-character-accent='mayano-top-gun'] {
+    --color-brand-accent: #A64612;
+    --color-brand-accent-ink: #A64612;
+    --color-primary-action: #A64612;
+    --color-on-primary-action: #FFFFFF;
+}
+
+html:not([data-theme='dark'])[data-character-accent='haru-urara'] {
+    --color-brand-accent: #AE345A;
+    --color-brand-accent-ink: #AE345A;
+    --color-primary-action: #AE345A;
+    --color-on-primary-action: #FFFFFF;
+}
+
+html:not([data-theme='dark'])[data-character-accent='agnes-tachyon'] {
+    --color-brand-accent: #167479;
+    --color-brand-accent-ink: #167479;
+    --color-primary-action: #167479;
+    --color-on-primary-action: #FFFFFF;
+}
+
+/* Dark rules for the seven additional characters, ordered after the light rules so the
+   accent wins on the roles it sets while every other role keeps the theme value. */
+html[data-theme='dark'][data-character-accent='silence-suzuka'] {
+    --color-brand-accent: #29BD70;
+    --color-brand-accent-ink: #29BD70;
+    --color-primary-action: #29BD70;
+    --color-on-primary-action: #FFFFFF;
+}
+
+html[data-theme='dark'][data-character-accent='tokai-teio'] {
+    --color-brand-accent: #79AFFF;
+    --color-brand-accent-ink: #79AFFF;
+    --color-primary-action: #79AFFF;
+    --color-on-primary-action: #FFFFFF;
+}
+
+html[data-theme='dark'][data-character-accent='mejiro-mcqueen'] {
+    --color-brand-accent: #44D7DE;
+    --color-brand-accent-ink: #44D7DE;
+    --color-primary-action: #44D7DE;
+    --color-on-primary-action: #FFFFFF;
+}
+
+html[data-theme='dark'][data-character-accent='symboli-rudolf'] {
+    --color-brand-accent: #66D5B7;
+    --color-brand-accent-ink: #66D5B7;
+    --color-primary-action: #66D5B7;
+    --color-on-primary-action: #FFFFFF;
+}
+
+html[data-theme='dark'][data-character-accent='mayano-top-gun'] {
+    --color-brand-accent: #FFAC72;
+    --color-brand-accent-ink: #FFAC72;
+    --color-primary-action: #FFAC72;
+    --color-on-primary-action: #FFFFFF;
+}
+
+html[data-theme='dark'][data-character-accent='haru-urara'] {
+    --color-brand-accent: #FA7395;
+    --color-brand-accent-ink: #FA7395;
+    --color-primary-action: #FA7395;
+    --color-on-primary-action: #FFFFFF;
+}
+
+html[data-theme='dark'][data-character-accent='agnes-tachyon'] {
+    --color-brand-accent: #61D8DC;
+    --color-brand-accent-ink: #61D8DC;
+    --color-primary-action: #61D8DC;
+    --color-on-primary-action: #FFFFFF;
+}
+
+
+
 html[data-theme='dark'][data-character-accent='special-week'] {
     --color-brand-accent: #EE6DCB;
     --color-brand-accent-ink: #EE6DCB;

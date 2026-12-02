@@ -50,7 +50,7 @@ class UpdatePreferenceRequest extends FormRequest
             // it as `theme=`, and the framework's ConvertEmptyStringsToNull middleware turns that
             // into null before this list is read, so null is the stated answer and a key nobody
             // sent is not. `required` would reject follow-the-OS as if it were missing.
-            'theme' => ['present', 'nullable', Rule::in(['light', 'dark', 'eva01'])],
+            'theme' => ['present', 'nullable', Rule::in(['light', 'dark', 'eva01', 'dreamers-dawn'])],
             'failure_estimate' => ['present', Rule::in(['off', 'on'])],
             // `present` for the same reason theme is, and the screen sends the blob it renders.
             // Null is the stated answer for "store no structured preferences", which the

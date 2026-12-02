@@ -1853,7 +1853,26 @@ system owns.
   `h2`, and a page never repeats its title in body copy. The wizard's A-102 lineage (`0d3a69c`'s styled
   `<p>`, `66f2029`'s Critical tier, `253f957`'s duplicate-title deletion) is recorded as the precedent.
   No size, colour or token moves.
-- **2026-10-17** — Design-contract pass, plan slice 0.3: §2.2's Critical-tier row for the primary action
+- **2026-10-17** — Design-contract pass, plan slice 0.11: §5 gains the unreachable-destination amendment -
+  a missing destination renders as non-focusable named absence (the shipped `to: null` and quick-action
+  shapes), `aria-disabled` is not an acceptable substitute because it does not cancel activation, a
+  forbidden reachable action uses native disabled semantics or a named absence, and the §29 empty-state
+  voice is bound as the rule migrated screens inherit. `SCR-CAR-002` gains the dated note recording the
+  mechanism and the `stepAbsent` defect found in it. Consolidation of shipped behavior; no component
+  changed and no owner ruling moved.
+
+- **2026-12-02** — Ten-character appearance expansion: CHARACTER_ACCENTS extended from three pilot
+  identifiers to ten, adding silence-suzuka, tokai-teio, mejiro-mcqueen, symboli-rudolf, mayano-top-gun,
+  haru-urara and agnes-tachyon. All twenty character-mode combinations (10 × light/dark) use the four
+  approved semantic roles: `--color-brand-accent`, `--color-brand-accent-ink`, `--color-primary-action`,
+  `--color-on-primary-action`. Pilot palettes (special-week, rice-shower, gold-ship) preserved unchanged.
+  Dreamer's Dawn standalone theme introduced: page #251832, panel #30203A, primary #EE6DCB, lavender #B583E4,
+  soft pink #FFDEF9, gold #D4AF55, main text #FFF4FC. Ten-character census (102 tokens) and 19
+  useRole mappings preserved. Effective accent suppressed under EVA-01 and Dreamer's Dawn; requested
+  accent retained and restored on theme change. Legacy eva01 compatibility maintained through resolvedTheme()
+  allowlist and appearanceSnapshot() null-suppression.
+
+- **2026-12-02** — Design-contract pass, plan slice 0.3: §2.2's Critical-tier row for the primary action
   is narrowed to weight, position and target size; the filled pair is `--color-primary-action` /
   `--color-on-primary-action`, recorded as landed (29 consumers) rather than pending, and the status lime
   stays a non-action role. The audit's "lime primary" Cockpit phrasing is marked superseded by the token

@@ -246,6 +246,13 @@ const CHARACTER_ACCENT_OPTIONS: ReadonlyArray<{ value: string; label: string; hi
     { value: 'special-week', label: 'Special Week', hint: 'Pastel pink accent.' },
     { value: 'rice-shower', label: 'Rice Shower', hint: 'Dark-adapted blue accent.' },
     { value: 'gold-ship', label: 'Gold Ship', hint: 'Crimson accent. Kept distinct from status reds by the pick-line and word rule.' },
+    { value: 'silence-suzuka', label: 'Silence Suzuka', hint: 'Silence Suzuka accent.' },
+    { value: 'tokai-teio', label: 'Tokai Teio', hint: 'Tokai Teio accent.' },
+    { value: 'mejiro-mcqueen', label: 'Mejiro McQueen', hint: 'Mejiro McQueen accent.' },
+    { value: 'symboli-rudolf', label: 'Symboli Rudolf', hint: 'Symboli Rudolf accent.' },
+    { value: 'mayano-top-gun', label: 'Mayano Top Gun', hint: 'Mayano Top Gun accent.' },
+    { value: 'haru-urara', label: 'Haru Urara', hint: 'Haru Urara accent.' },
+    { value: 'agnes-tachyon', label: 'Agnes Tachyon', hint: 'Agnes Tachyon accent.' },
 ];
 
 /*
@@ -279,7 +286,7 @@ const THEME_OPTIONS: ReadonlyArray<{ value: string; label: string; hint: string 
     { value: '', label: 'Follow the system', hint: 'OS decides. Nothing stored.' },
     { value: 'light', label: 'Light', hint: 'The default palette.' },
     { value: 'dark', label: 'Dark', hint: 'The measured dark ramp.' },
-    { value: 'eva01', label: 'Evangelion Unit-01', hint: 'The measured third palette.' },
+    { value: 'dreamers-dawn', label: "Dreamer's Dawn", hint: 'Special Week standalone theme replacing EVA-01.' },
 ];
 
 /*
@@ -519,9 +526,9 @@ function submit(): void {
         .filter((card) => !shownCards.value.includes(card.id))
         .map((card) => card.id);
 
-    // OD-CAS P5: the None option is an explicit-null reset, not an empty string. The request
-    // validation allowlists only the three ids (and nullable), so '' would be refused; send null
-    // so the controller removes the character_accent key while leaving the base theme untouched.
+    // OD-CAS P5: the None option is an explicit-null reset, not an empty string.
+    // The request validation allowlists only the ten ids (and nullable), so '' would be refused;
+    // send null so the controller removes the character_accent key while leaving the base theme untouched.
     if (form.settings.character_accent === '') {
         form.settings.character_accent = null;
     }
@@ -561,13 +568,12 @@ function submit(): void {
                         document.getElementById(cid)?.focus();
                     } else {
                         document.getElementById(`error-block-${firstKey}`)?.focus();
-                    };
+                    }
                 });
             },
         });
     }
 }
-
 function runBackup(): void {
     backupForm.post(props.backupUrl, { preserveScroll: true });
 }

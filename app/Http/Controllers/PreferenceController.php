@@ -38,7 +38,7 @@ class PreferenceController extends Controller
         $settings = Preference::settings();
 
         return Inertia::render('Preferences/Edit', [
-            'theme' => in_array($theme, ['light', 'dark', 'eva01'], true) ? $theme : null,
+            'theme' => in_array($theme, ['light', 'dark', 'eva01', 'dreamers-dawn'], true) ? $theme : null,
             'failureEstimate' => Preference::get('failure_estimate') ?? 'off',
             // D18b (SCREEN-024): the stored structured preferences, normalised so the page never
             // tests for a missing offset. `stat_target_defaults` carries the matrix's own stat

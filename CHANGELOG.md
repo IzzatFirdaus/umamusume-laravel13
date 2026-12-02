@@ -885,3 +885,15 @@ Moved out of non-goal 3, verbatim:
 recorded Legacy selection data, and no inheritance computation.
 
 ### 2026-09-29 — D-1 amended and D-3 added by `ADR-0011`; A-6 provenance history
+
+### 2026-12-02 — Ten-character appearance expansion and Dreamer's Dawn.
+CHARACTER_ACCENTS extended from three pilot identifiers to ten (silence-suzuka, tokai-teio,
+mejiro-mcqueen, symboli-rudolf, mayano-top-gun, haru-urara, agnes-tachyon). All twenty character-mode
+combinations (10 × light/dark) use the four approved semantic roles: `--color-brand-accent`,
+`--color-brand-accent-ink`, `--color-primary-action`, `--color-on-primary-action`. Pilot palettes
+special-week, rice-shower, gold-ship preserved unchanged. Dreamer's Dawn standalone theme introduced:
+page #251832, panel #30203A, primary #EE6DCB, lavender #B583E4, soft pink #FFDEF9, gold #D4AF55,
+main text #FFF4FC. Effective accent suppressed under EVA-01 and Dreamer's Dawn; requested accent
+retained and restored on theme change. Legacy eva01 compatibility maintained through resolvedTheme()
+allowlist and appearanceSnapshot() null-suppression. Ten-character census (102 tokens) and 19
+useRole mappings preserved. Build and typecheck passed.

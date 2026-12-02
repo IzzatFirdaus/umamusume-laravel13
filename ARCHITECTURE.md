@@ -594,6 +594,17 @@ one row, and the structured blob is one row keyed `settings` whose `character_ac
 of `Preference::CHARACTER_ACCENTS`. Absence is the default — no row means follow-the-OS, and
 `resolvedTheme()` returns null rather than pinning a theme.
 
+**Ten-character expansion.** CHARACTER_ACCENTS extended from three pilot identifiers to ten, adding
+silence-suzuka, tokai-teio, mejiro-mcqueen, symboli-rudolf, mayano-top-gun, haru-urara and agnes-tachyon.
+All twenty character-mode combinations (10 × light/dark) use the four approved semantic roles:
+`--color-brand-accent`, `--color-brand-accent-ink`, `--color-primary-action`, `--color-on-primary-action`.
+Pilot palettes (special-week, rice-shower, gold-ship) preserved unchanged.
+
+**Dreamer's Dawn standalone theme.** Theme value `dreamers-dawn`. Page #251832, panel #30203A, primary #EE6DCB,
+lavender #B583E4, soft pink #FFDEF9, gold #D4AF55, main text #FFF4FC. Effective accent suppressed;
+requested accent retained and restored on theme change. Legacy eva01 compatibility maintained through
+resolvedTheme() allowlist and appearanceSnapshot() null-suppression.
+
 **Write ordering.** `__preferences_revision` is a private row carrying an opaque `epoch-counter`
 token advanced by compare-and-advance on the stored value. SQLite's `lockForUpdate` is a no-op in the
 installed grammar, so correctness rests on the write-first compare rather than on a row lock. A
