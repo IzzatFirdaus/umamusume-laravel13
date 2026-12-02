@@ -30,6 +30,10 @@ const props = defineProps<{
         name_ja: string | null;
         is_unique: boolean;
         sp_cost: number | null;
+        cost?: number | null;
+        source?: string | null;
+        catalog_gap?: boolean;
+        conflict?: string | null;
         recorded: { status: string; turn: number | null; current_level: number | null; hint_level: number | null } | null;
         conditions: string | null;
         fit: FitCell[];
@@ -111,11 +115,17 @@ async function move(delta: number): Promise<void> {
             Recorded: {{ props.row.recorded.status }}
             <template v-if="props.row.recorded.turn !== null"> on turn {{ props.row.recorded.turn }}</template>
         </p>
+        <p v-if="props.row.source" class="mt-1 text-xs text-ink-muted">Observed in career report {{ props.row.source }}.</p>
+        <p v-if="props.row.conflict" class="mt-1 text-xs text-ink-muted">{{ props.row.conflict }}</p>
+        <p v-if="props.row.catalog_gap" class="mt-1 text-xs text-ink-muted">This observed variant is not linked in the catalog and is read-only.</p>
+        <p v-if="props.row.recorded?.status !== 'Acquired' && props.row.cost !== undefined" class="mt-1 text-xs text-ink-muted">
+            Learn cost: <span :title="props.row.cost === null ? 'No learn cost is recorded.' : undefined">{{ props.row.cost === null ? 'N/A' : props.row.cost + ' SP' }}</span>
+        </p>
 
 <!-- ADR-0029 D4: the level an acquired skill reached in this run, 1..6. Hint levels are a
          support-card fact and are not this row's. -->
         <label
-            v-if="props.row.recorded !== null && props.row.recorded.status === 'Acquired'"
+            v-if="props.row.id !== null && props.row.recorded !== null && props.row.recorded.status === 'Acquired'"
             class="mt-1 flex items-center gap-2 text-xs text-ink-muted"
         >
             <span>Level</span>
@@ -135,7 +145,7 @@ async function move(delta: number): Promise<void> {
              No-cost pool skills keep the selector with the "no published cost" caption;
              no "hints do not apply" copy. Skills outside the pool show no selector. -->
         <label
-            v-if="props.row.recorded !== null && props.row.in_pool"
+            v-if="props.row.id !== null && props.row.recorded !== null && props.row.in_pool"
             class="mt-1 flex items-center gap-2 text-xs text-ink-muted"
         >
             <span>Hint level</span>

@@ -38,7 +38,7 @@ const glyphs: Record<string, string> = {
 };
 
 const words: Record<string, string> = {
-    completed: 'Recorded',
+    completed: 'Completed',
     current: 'Due now',
     upcoming: 'Upcoming',
     missed: 'Missed',
@@ -84,7 +84,7 @@ const deadlineTitle = (row: GoalRow): string | undefined =>
             >
                 <span v-if="row.state !== null" aria-hidden="true" class="font-mono">{{ glyph(row.state) }}</span>
                 <span class="font-medium">{{ row.label }}</span>
-                <span v-if="row.state !== null" class="text-xs text-ink-muted">{{ word(row.state) }}</span>
+                <span v-if="row.state !== null" class="text-xs text-ink-muted" :title="row.evidence_title ?? undefined">{{ row.evidence_label ?? word(row.state) }}</span>
 
                 <span v-if="row.state !== null" class="text-xs text-ink-muted" :title="deadlineTitle(row)">
                     {{ deadline(row) }}

@@ -1798,6 +1798,13 @@ Implemented 2026-10-05 (slice D5, run-scoped, commit `05e9584`); row and section
 
 ### SCR-CAR-007 — Support Deck Builder (run-scoped)
 
+**Dated addition 2026-12-03: support events.** Each selected card with a sourced event catalog exposes
+its chain and random events, evidence status, reward signals, and source. Received but unpurchased
+hints can establish the same chain evidence as owned skills. Exclusive rewards in the documented
+Rice Shower deck support inferred progress through preceding stages; a shared reward identifies
+possible sources only. A picker candidate does not inherit completion evidence from an unequipped
+card. Catalog eligibility and inferred progress create no recorded event rows or bond changes.
+
 #### Purpose
 
 Choose the six support cards an existing run starts with (`ADR-0014`, PRD FR-A-4). The wizard's step 5 (`SCR-CAR-009`) is the draft twin of this surface, entered before the run exists.
@@ -1929,6 +1936,14 @@ Implemented 2026-10-06 (slice D7).
 ---
 
 ### SCR-CAR-011 — Career Cockpit
+
+**Dated correction 2026-12-03: imported goal clearance.** The exact documented Rice Shower Unity Cup
+import supplements recorded goal results with source evidence. At the report's turn 67, three Senior
+goals are explicitly cleared and four Junior/Classic goals are inferred cleared from progression.
+Both the advisor and trainee goal panel show Debut completed; the ladder reads seven of eight, with
+Arima still upcoming. Report and inference labels explain the basis without inventing placements.
+Ordinary snapshots receive no such overlay. Entered, Scheduled, Skipped, and NotOffered alone do not
+complete a mandatory obligation. Calendar comparisons use the absolute career turn consistently.
 
 **Dated note 2026-10-22 (UX audit F-04).** The section nav rendered an unreachable tab as
 `<span role="link" aria-disabled="true" tabindex="0" :title>`. `DESIGN.md` §5 (a)'s 2026-10-17 amendment
@@ -2360,6 +2375,17 @@ Implemented 2026-10-07 (slice D10).
 
 ### SCR-CAR-014 — Event Decision
 
+**Dated addition 2026-12-03: applicable event catalog.** Before the existing recorded-history section,
+the page shows a searchable catalog filtered by source and evidence state. The source set has
+100 entries: 28 Rice Shower events, 25 shared career events, 30 events across her six documented
+supports, and 17 Unity Cup milestones and encounters. Shared entries include the shrine visit,
+raffle, summer camps, inheritance checkpoints, seasonal fan checks, and conditional race follow-ups.
+This is distinct from the recorded-choice groups described below: eligibility, observed
+milestones, inferred completion, ambiguous reward sources, and future events are labelled separately.
+Recorded preseason outcomes override imported round claims. Existing free-text event logs are retained
+and are not silently treated as screenshot-confirmed choices. The Unity Cup source does not supply a
+complete Global story-title list; descriptive labels and the coverage note disclose that gap.
+
 `GET /training-runs/{run}/events` name `runs.events.decision`, and `POST /training-runs/{run}/events` name `runs.events.store`, `App\Http\Controllers\Career\EventDecisionController`. SCREEN-012, plan §8 D11. Record-only: an event choice and its observed outcome go to the existing TurnEvent mechanism (`ADR-0003`), the same write grain the run screen's panels use, with one new Form Request (`StoreTurnEventRequest`) rather than an inline validation. No new column, no migration, no event catalog table.
 
 Reached from the Cockpit's action grid, whose Event entry opens it (`SCR-CAR-011`), and by URL.
@@ -2582,6 +2608,17 @@ Implemented 2026-10-06 (D16 read half).
 
 ### SCR-CAR-016 — Skills Planner
 
+**Dated correction 2026-12-03: received skills and remaining SP.** The source-matched Rice Shower
+snapshot lists all 44 observed skills: 11 owned, 32 priced but unpurchased, and Wait-and-See with no
+observed price. The Available group includes unaffordable skills. Bare Suggested rows remain planning
+suggestions until availability is established; recorded hints and source observations are evidence.
+Owned ○ and available ◎ variants remain separate. Imported observations show their source and any
+conflict; stored Trainer state takes precedence. Missing canonical catalog rows remain visible and
+read-only. The complete awakening catalog does not grant unobserved skills to this snapshot.
+Observed gold prices include unowned prerequisites, which are counted once when also selected and
+removed when already owned. The 173 SP snapshot is remaining SP, so imported owned skills are not
+charged again. Reads do not create pivots, record purchases, or alter SP.
+
 `GET /training-runs/{run}/skills` name `runs.skills.planner`, `App\Http\Controllers\Career\SkillsPlannerController`. Plan §8 D13; the plan ids it `SCR-013` because it is design-2.0-only, so nothing in `docs/research-scratch/PLANS-AND-BRIEFS.md` section `## screen-spec-2.0.md` describes it. Whether and what to learn, against the build target. Reached by URL only: the header link the plan named lived on the retired record screen, and no 2.0 surface carries `runs.skills.planner`, which R2-07 files as a reachability gap (a route with no link into it). The Cockpit's action grid does not grow an entry for it: that grid is the turn's decisions, and skills are build-level.
 
 Read-only except one write it does not own: the reorder posts to the existing `runs.build-target.update` and its `StoreBuildTargetRequest`, because `skill_priorities` lives in `build_target` and that write owns the field. `runs.skills.sync` validates acquisition statuses only and the `run_skills` pivot carries no order column, so the plan's wording that the reorder saves through it cannot hold; the deviation is recorded in the D13 hand-off.
@@ -2642,6 +2679,17 @@ Seven cells per skill, in the order distance, surface, style, course, weather, g
 Implemented 2026-10-07 (slice D13).
 
 ### SCR-CAR-017 — Career Timeline
+
+**Dated correction 2026-12-03: sparse imported history.** The rail includes unlinked races at their
+calendar date, events with a recorded turn even when no stat snapshot exists there, and source-bound
+goal/round evidence. A race with neither a turn link nor a calendar date displays N/A with a reason,
+after dated rows. The Rice Shower import adds Junior/Classic goal clearance and four reported round
+wins; Arima remains at Senior Late December. Reconstructed rows expose report/inference provenance
+and add no historical stats, SP transactions, exact placements, rewards, or event choices. Actual
+recorded contrary outcomes override the report. Goal and Scenario round filter chips are composed
+when those rows exist. The imported turn-67 origin remains the origin of the recorded snapshot, not
+an assertion that the earlier reconstructed rows were logged at that time. These rules supersede the
+original turn-linked-only and reserved-glyph descriptions below.
 
 `GET /training-runs/{run}/timeline` name `runs.timeline`, `App\Http\Controllers\Career\TimelineController`. SCREEN-018, plan §8 D14. A read screen that flattens the run's `turn_entries`, race log entries tied to a turn, and event log entries into one ordered rail the page renders oldest-first. Reached from the Cockpit's left column and by URL. **No new write route**; every value on the page comes from data the existing routes already own.
 

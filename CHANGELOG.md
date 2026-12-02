@@ -19,6 +19,11 @@ truth for mechanics; the two ADRs that contradicted it were amended rather than 
 
 ### Added
 
+- **Imported career evidence and event catalog** - The documented Rice Shower Unity Cup snapshot
+  now exposes 44 observed skills (11 owned, 32 priced but unpurchased, and Wait-and-See with an
+  unknown price), plus a sourced catalog of trainee events, selected support-card events, and
+  Unity Cup milestones. The deck shows inferred chain progress from received rewards. Shared
+  rewards remain ambiguous, and future or merely eligible events are labelled accordingly.
 - **Autonomous inter-agent communication protocol** - `AGENTS.md` §10a establishes permanent
   `trainerdesk-chat` MCP coordination: mandatory inbox checks at execution boundaries, outbound
   message triggers, message types, and rules distinguishing coordination data from authorization.
@@ -42,6 +47,18 @@ truth for mechanics; the two ADRs that contradicted it were amended rather than 
 
 ### Fixed
 
+- **Rice Shower goal history** - The source-matched Senior snapshot clears Junior Make Debut and
+  the earlier mandatory goals with explicit report/inference labels. Junior and Classic goals
+  and the four reported preseason wins appear in the timeline; unlinked races use their calendar
+  dates instead of all appearing at turn 67. Exact placements, rewards, and historical stats are
+  not invented. Recorded contrary outcomes take precedence.
+- **Received skill visibility and pricing** - Available skills remain listed when unaffordable.
+  Owned skills, received hints, and planning suggestions are distinguished. The planner and save
+  validation share observed prerequisite prices and do not charge the imported owned skills again
+  against the snapshot's remaining SP. Catalog gaps remain visible as read-only source observations.
+- **Imported career preservation** - Rerunning `RosyDreamsRiceShowerSeeder` retains an existing
+  run and Trainer edits. Fresh imports keep future races Scheduled and omit the two event choices
+  the report never substantiated. Existing logs remain intact; no reseed is needed for the read fixes.
 - **Hint discount ladder** (§1.1.4) - `config/uma.php` `skills.hint_discount` carries Lv1 10% / Lv2 20%
   / Lv3 30% / Lv4 35% / Lv Max 40%, and `App\Services\HintDiscount` prices a skill at
   `floor(base × (1 − discount))`. ADR-0011 and ADR-0029 are amended: the ladder exists in the client
