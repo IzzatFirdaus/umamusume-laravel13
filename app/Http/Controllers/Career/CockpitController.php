@@ -16,6 +16,7 @@ use App\Models\RosterMember;
 use App\Models\Skill;
 use App\Models\TrainingRun;
 use App\Models\TurnEntry;
+use App\Models\TraineeGoal;
 use App\Services\Advisor\Advice;
 use App\Services\Advisor\AdvisorSnapshot;
 use App\Services\Advisor\NextDecision;

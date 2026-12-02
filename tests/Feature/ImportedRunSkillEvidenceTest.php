@@ -133,15 +133,20 @@ it('resolves the live SP from a same-turn correction, not the superseded origina
 
     $correction = $run->turnEntries()->create([
         'turn' => 67,
+        'speed' => $original->speed,
+        'stamina' => $original->stamina,
+        'power' => $original->power,
+        'guts' => $original->guts,
+        'wit' => $original->wit,
         'sp' => 100,
         'corrected_from' => $original->id,
         'superseded_by' => null,
     ]);
     $original->update(['superseded_by' => $correction->id]);
 
-    $rows = importedSkillPageRows($run->fresh());
+    $props = test()->get(route('runs.skills.planner', $run))->assertOk()->viewData('page')['props'];
 
-    expect($rows['sp'])->toBe(100);
+    expect($props['purchasable']['sp'])->toBe(100);
 });
 
 it('accepts the 172 SP observed plan without charging eleven snapshot-owned skills again', function (): void {

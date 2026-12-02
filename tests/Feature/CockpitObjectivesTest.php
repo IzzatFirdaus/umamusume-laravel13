@@ -292,6 +292,10 @@ it('does not mark a placement objective completed from a recorded missed placeme
         'turn' => 12,
         'career_year' => RaceCatalogSlot::YEAR_JUNIOR,
         'source_order' => 1,
+        'source_cond_id' => 1,
+        'source_cond_type' => 1,
+        'source_cond_value' => 0,
+        'source_target_type' => 1,
         'source_url' => 'synthetic://pr28-01',
     ]);
 
