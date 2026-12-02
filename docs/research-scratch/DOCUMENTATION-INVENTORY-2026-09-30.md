@@ -652,7 +652,9 @@ Counts and locations, no rewrites, per the owner's ruling. Patterns that scored 
 | §22 chatbot residue                              | 0                   |                                                                                                                                                                                                                                                                |
 | §23 knowledge-limit disclaimers and guesses      | 0                   | Section 11's `unknown` verdicts name what is missing rather than guessing                                                                                                                                                                                      |
 | §24 heading restated in first sentence           | 0                   |                                                                                                                                                                                                                                                                |
-| §25 writing about the previous version           | 1, deliberate       | Section 2 limit 6 and section 14 exist to correct earlier claims forward instead of overwriting them. That is the repo's stated convention, not a tell                                                                                                         |
+| §25 writing about the previous version           | 1, deliberate       | Section 2 limit 6 and section 14 exist to correct earlier claims forward instead of overwriting them. That is the repo's stated convention, not a tell                                                                                                                                |
+| OD-CAS character appearance system            | Implemented; static/typecheck green; runtime NOT RUN (O3 held) | QR-1, gate #294, Hold #234, P0, S1, V2.7 dispositions; O3 runtime readiness proposal; CE1–CE8, SW1–SW14 deferred |
+
 
 Sentence cadence across the prose lines runs 5 to 97 words with no even mid-length run, which `humanizer` lists as a human signal rather than something to fix.
 

@@ -19,6 +19,23 @@ truth for mechanics; the two ADRs that contradicted it were amended rather than 
 
 ### Added
 
+- **OD-CAS character appearance system (P1–P9, 2026-12-02, integration/od-integration-09-20261201)** -
+  Independent base theme (`azure-daybreak` light / `midnight-circuit` dark) plus a per-character
+  accent (`special-week`, `rice-shower`, `gold-ship`); `eva-01` carries no character accent. Four
+  scoped semantic roles (`--color-brand-accent`, `--color-brand-accent-ink`,
+  `--color-primary-action`, `--color-on-primary-action`) resolve six qualified character-mode
+  combinations from a single authoritative server snapshot (Blade + Inertia + form read one
+  payload: `characterAccent` effective + `requestedCharacterAccent` retained +
+  `preferencesRevision`). Preferences write is a private `__preferences_revision` row advanced by
+  atomic compare-and-advance (SQLite `lockForUpdate` is a no-op in the installed grammar, so
+  correctness rests on the write-first compare); revision ordering is opaque `epoch-counter` —
+  delayed/equal responses rejected, null revision (pre-cutover) always applies; committed-outcome
+  correlation keys on request identity + `appearanceReadId` receipt, not revision order, with
+  `rebaselineIfCommitted()` preserving drafts on uncertain outcomes. First paint is server-resolved
+  (G-20); no runtime/browser verification of this slice yet (O3 held, gate #294). Implementation:
+  `ab2a6956` on `integration/od-integration-09-20261201`, parent `d7156663`.
+  Deferred, registered not implemented: ten-character expansion (CE1–CE8) and Dreamer's Dawn
+  standalone theme (SW1–SW14).
 - **Autonomous inter-agent communication protocol** - `AGENTS.md` §10a establishes permanent
   `trainerdesk-chat` MCP coordination: mandatory inbox checks at execution boundaries, outbound
   message triggers, message types, and rules distinguishing coordination data from authorization.

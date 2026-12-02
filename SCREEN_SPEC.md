@@ -1356,7 +1356,16 @@ Let a Trainer set the preferences this tool stores — the two PRD US-11 authori
 - **Language** — a disabled single-option select, because the corpus is Global-labelled and the writer refuses a second language.
 - **Dashboard** — a table of the dashboard regions that can be switched off, with the live control in the "Shown" column. Hidden regions are excluded, not collapsed.
 
-*Dated note 2026-10-26 (S11.1):* the Game-version panel and the Import link left this screen with the wireframe's card set. The corpus verification date is read by the screens that show it (`Database/Index`, `Database/Scenarios`, the Dashboard's data status) from the same `config('scenarios.verified_at')`, and the import route is reachable from the Careers index. `PreferenceController` no longer carries `verifiedAt` or `importUrl`.
+#### OD-CAS character accent
+
+| Screen / Form | Field | Light | Dark | Notes |
+|---|---|---|---|---|
+| Preferences form (`preferences.update`) | `character_accent` (JSON blob keyed `settings`, e.g. `{special-week:true, rice-shower:false, gold-ship:true}`) | default effective = server snapshot; dark override via `html[data-theme='dark']` | same JSON read by theme composer from stored theme in `preferences`; no row-by-hand insertion | One endpoint for all writable preferences; one save verb; Export/Backup separate routes; failure_estimate persists and reads back without changing calculation |
+| Edit.vue | `useAppearance.ts` resolver + `rebaselineIfCommitted()` | renders current appearance state per role token | dark overrides measured pair values | P3 resolver behaviour exercised in browser; typecheck exit 0 |
+
+*OD-CAS P9 closure: this screen is the wireframe's `preferences.html` → HFW Parity Rewrite ships; four-category tablist removed; card set replaced by app-owned panels.*
+
+*Dated note 2026-10-26 (S11.1):* Game-version panel and Import link left this screen with wireframe card set. Corpus verification date read by screens via `config('scenarios.verified_at')`. `PreferenceController` no longer carries `verifiedAt` or `importUrl`.
 
 *Dated note 2026-10-08 (D18b): the three "no column" absences in General and Recommendation became controls. The structured preferences live in one row of the `preferences` table keyed `settings`, a JSON blob whose key set is `Preference::SETTINGS_KEYS` — not a column, because a nullable column on a key-value table would be read by nothing, and the row the blob would live in cannot exist without also filling the NOT NULL `value` it duplicates. The plan's §8.6 D18b records the reasoning.*
 

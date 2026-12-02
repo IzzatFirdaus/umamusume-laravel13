@@ -168,7 +168,45 @@ and the corpus-transcription caveat above holds. Replacing those two stubs is th
 
 > **Two guards bind this amendment.** (a) The brand chrome lives on the **top bar** and, amended 2026-10-15, on the primary action fill through the `--color-primary-action` alias; it is not a card or sidebar surface. The top bar's accent stripe is a **thin 2px rule at the bar's bottom edge**, not a gradient. (b) The status-positive lime is **not** an action colour: `--color-status-positive` (the status lime) is a status role, and the action fill is blue. A status pill and a primary button never render the same fill. Amended 2026-10-15: the action role is no longer `--color-green`, so the clause above reading "the action role is unchanged" is superseded, as is §2.1's pre-2026-10-15 sentence making green the action colour.
 
-> **2026-10-24 — owner ruling: surfaces carry colour.** The near-white surface
+## 5. Appearance & Character Accents (OD-CAS)
+
+**Independent base theme.** Azure Daybreak (light) / Midnight Circuit (dark) bases w/ independent character accents; Dreamer's Dawn standalone replaces EVA-01 after separate approval. Three approved pilot characters: **special-week**, **rice-shower**, **gold-ship**. Six qualified character-mode combinations per role (brand-accent, brand-accent-ink, primary-action, on-primary-action).
+
+| Role | Token | Light (default) | Dark (override) | G-18 pair |
+|---|---|---|---|---|
+| Chrome field | `--color-brand-chrome` | `#2255FF` | `#1A3FCC` | on-chrome on brand-chrome (text ≥ 4.5:1) |
+| Chrome ink | `--color-on-brand-chrome` | `#FFFFFF` | `#FFFFFF` | — |
+| Chrome accent stripe | `--color-brand-accent` | `#FF77CC` | `#CC5FA8` | brand-accent on brand-chrome (non-text ≥ 1.2:1) |
+| Primary action | `--color-primary-action` / `--color-on-primary-action` | `#2255FF` / `#FFFFFF` | `#1A3FCC` / `#FFFFFF` | aliases `--color-brand-chrome`; one filled action inherits pair |
+| Positive status | `--color-status-positive` / `--color-status-positive-ink` | `#BBDD11` / `#0D0C0F` | `#8FBF09` / `#0D0C0F` | status-positive-ink on status-positive (text ≥ 4.5:1) |
+| Brand accent (violet) | `--color-brand-accent-ink` | `#8877FF` | `#9F8FFF` | brand-accent-ink on page (text ≥ 4.5:1) |
+| Brand accent soft (chip bg) | `--color-brand-accent-soft` | `#EEEBFF` | `#2A2640` | brand-accent-ink on brand-accent-soft (text ≥ 4.5:1) |
+| Status caution | `--color-status-caution` | `#FFE9A8` | `#8A6F1A` | status-caution-ink on status-caution (text ≥ 4.5:1) |
+| Skill Points identity | `--color-sp` | `#009FE1` | `#4FC3F7` | client cyan, fills/rules/tint only |
+| Skill Points text | `--color-sp-ink` | `#0E7490` | `#4FC3F7` | client cyan measures 2.66–2.98 as text on light surfaces (research §3.4 fail); text uses stepped value |
+| Risk / rejected | `--color-risk` | `#800014` | `#FF6B7A` | reserved: training failure and rejection only |
+| Turn chip anchor | `--color-anchor` | `#0B6FB8` | `#8FC4EE` | deliberately NOT `--color-down`; blue means "went down" |
+| Focus ring | `--color-ring` | `#4E7906` | `#7FCC09` | 3:1 non-text boundary in both themes; green alone fails light at 1.88 (measured 5.17/4.88/4.61 light/panel/page; 7.61/9.51/9.79 dark) |
+
+Four scoped semantic role overrides (brand-accent, brand-accent-ink, primary-action, on-primary-action); leaf-only primary-action opt-in; protected gameplay and navigation semantics; private revision-row architecture (opaque epoch-counter, delayed/equal rejections, null revision always applies); atomic compare-and-advance; cross-document request identity/correlation; legacy compatibility/rollback; first-paint appearance; authoritative client resolution; preferences controls/reset; EVA-01 suppression/restoration; accessibility (no fabricated contrast values; measured ratios 4.5:1+ light, 3:1 dark, house 44px, widths 1280/768/390/320; no color-mix derivations; no new infra).
+
+---
+
+### P9 canonical documentation closure
+
+Personally author P9 sections: DESIGN.md (§5), SCREEN_SPEC.md (§ screen inventory), CHANGELOG.md, ARCHITECTURE.md, PRD.md, project-status.md, ledger, ADR/erratum. Distinguish implemented behaviour from runtime-verified behaviour. Keep ten-character expansion + Dreamer's Dawn standalone theme registered as outstanding follow-on requirements. Do not implement deferred features yet.
+
+## 6. O3 readiness disposition (read-only)
+
+Recover QR-1, gate #294, Hold #234, P0, S1, V2.7 dispositions; identify precise owner decision, execution mechanism, containment prerequisites, candidate identity, private deps/build, DB identities, fixture provenance, loopback server, isolation controls, commands, cleanup. Use existing containment architecture. O3 runtime execution held until prerequisites established; O4 remains held.
+
+## 7. Continue autonomously
+
+Complete all authorised documentation, evidence reconciliation, static verification, candidate preservation and runtime-readiness work yourself. No roadmap, no delegation, no additional agents, no new worktrees, no repeated architecture investigations.
+
+## 8. Final deliverable
+
+Report exact commits, actual canonical doc changes, P1–P9 dispositions, test provenance, integration lineage, O3/O4 status, deferred CE1–CE8/SW1–SW14. The near-white surface
 > constraint in `DESIGN-CORPUS.md` P1 is overridden by owner direction ("i dont intend for
 > white sheet of an ui, thats tasteless. i dont even want it to be documented to just be
 > white page. it should be colourful. and in dark mode can also have some of the colours
