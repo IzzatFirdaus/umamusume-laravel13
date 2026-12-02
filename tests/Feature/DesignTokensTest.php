@@ -310,6 +310,39 @@ it('resolves every var() reference in app.css to a declared custom property', fu
     expect($unresolved)->toBe([], 'app.css references a custom property it never declares: '.implode(', ', $unresolved));
 });
 
+/*
+ * OD-CAS P4: the character-accent registry keys on `data-theme` values the resolver actually writes.
+ *
+ * The registry shipped naming the palettes (`data-theme='daybreak'`, `data-theme='midnight'`) while
+ * `useAppearance()` and `app.blade.php` write `light` / `dark` / `eva01` or nothing at all. No
+ * document ever carried those two strings, so all six blocks were dead and a Trainer's accent
+ * changed nothing on screen. A source-level gate is the cheap half: the attribute values are a
+ * closed set, and the set is the resolver's, not the palette's.
+ */
+it('keys the character-accent registry on a theme value the resolver writes', function (): void {
+    $css = (string) file_get_contents(base_path('resources/css/app.css'));
+    $css = (string) preg_replace('#/\*.*?\*/#s', '', $css);
+
+    // Every accent block is `html[...][data-character-accent=...]`. Take the attribute selectors off
+    // the front of each rule and read the `data-theme` value out of them, if any.
+    preg_match_all('/^html([^{]*)\[data-character-accent=/m', $css, $prefixes);
+
+    $named = [];
+    foreach ($prefixes[1] as $prefix) {
+        if (preg_match_all("/data-theme='([a-z0-9-]+)'/", $prefix, $m) > 0) {
+            $named = array_merge($named, $m[1]);
+        }
+    }
+    $named = array_values(array_unique($named));
+
+    // The resolver's closed set: `Preference::resolvedTheme()` allows these, and null means the
+    // attribute is absent — which is the light ramp, and what a `:not([data-theme='dark'])` covers.
+    $unknown = array_values(array_diff($named, ['light', 'dark', 'eva01']));
+
+    expect($prefixes[1])->not->toBeEmpty('no accent registry blocks found — the P4 registry is gone')
+        ->and($unknown)->toBe([], 'the accent registry keys on a theme value the resolver never writes: '.implode(', ', $unknown));
+});
+
 /**
  * The non-colour scale tokens (plan 1.1).
  *
@@ -547,11 +580,13 @@ function g18GradeBadgeTokens(): array
  * empty string rather than by falling back to the probe's inherited colour, which
  * is the silent false pass D-288 was written about.
  */
-function resolvedTokenScript(array $names, string $theme): string
+function resolvedTokenScript(array $names, string $theme, ?string $accent = null): string
 {
     return sprintf(
         '(() => {'
         .'document.documentElement.dataset.theme = %s;'
+        .'if (%s === null) { delete document.documentElement.dataset.characterAccent; }'
+        .'else { document.documentElement.dataset.characterAccent = %s; }'
         .'const root = getComputedStyle(document.documentElement);'
         .'const probe = document.createElement("span");'
         .'probe.style.cssText = "position:absolute;left:-9999px;top:0";'
@@ -568,6 +603,8 @@ function resolvedTokenScript(array $names, string $theme): string
         .'return out;'
         .'})()',
         json_encode($theme),
+        json_encode($accent),
+        json_encode($accent),
         json_encode(array_values($names)),
     );
 }
@@ -881,6 +918,121 @@ describe('browser contrast and token resolution (D-288, G-18)', function (): voi
      * because that list's count and key order are themselves contracted (`:718-742`) and
      * `DesignDocEnforcementTest` re-reads them against DESIGN.md §10.
      */
+    /*
+     * OD-CAS P4 (2026-12-02): the character-accent registry changes four roles per (base, character)
+     * and nothing measured them. G-18 covers the *base* `brand-accent-ink` on its surfaces, but an
+     * accent block re-points `brand-accent-ink`, `brand-accent`, `primary-action` and
+     * `on-primary-action`, so the six accepted combinations are six new ink/fill pairs that no
+     * contract row ever saw. The values are literal hex in app.css, so the ratio is a property of two
+     * declared strings — but the *binding* one (which block wins for a given attribute pair) is only
+     * answerable by the cascade, so this case drives the attributes on the live root and reads the
+     * resolved properties back rather than diffing source text.
+     *
+     * `eva01` is absent by construction: the resolver removes `data-character-accent` under that
+     * theme, so there is no accent/eva01 pair to measure.
+     */
+    it('keeps every character accent legible as text and as an action fill', function (): void {
+        $page = visit('/umamusume');
+
+        $combos = [
+            'light' => ['special-week', 'rice-shower', 'gold-ship'],
+            'dark' => ['special-week', 'rice-shower', 'gold-ship'],
+        ];
+
+        $surfaces = ['page', 'panel', 'raised', 'sunken'];
+
+        /*
+         * Non-vacuity control. Every accent block falls back to the base theme value when the
+         * attribute pair does not match, and the base pair also clears 4.5:1 (it is a contracted G-18
+         * row), so a broken registry would pass a ratio-only gate. The base value is therefore read
+         * with no attribute first, and each combination must move away from it.
+         */
+        $baseline = [];
+        foreach (array_keys($combos) as $theme) {
+            /** @var array<string, array{raw: string, resolved: string}> $base */
+            $base = (array) $page->script(resolvedTokenScript(
+                ['--color-brand-accent-ink', '--color-primary-action'],
+                $theme,
+            ));
+            $baseline[$theme] = [
+                'ink' => $base['--color-brand-accent-ink']['resolved'] ?? '',
+                'action' => $base['--color-primary-action']['resolved'] ?? '',
+            ];
+        }
+
+        foreach ($combos as $theme => $characters) {
+            foreach ($characters as $character) {
+                $names = array_merge(
+                    [
+                        '--color-brand-accent-ink', '--color-brand-accent',
+                        '--color-primary-action', '--color-on-primary-action',
+                    ],
+                    array_map(static fn (string $role): string => '--color-'.$role, $surfaces),
+                );
+
+                /** @var array<string, array{raw: string, resolved: string}> $resolved */
+                $resolved = (array) $page->script(
+                    resolvedTokenScript($names, $theme, $character)
+                );
+
+                $accentInk = parseComputedColor($resolved['--color-brand-accent-ink']['resolved'] ?? '');
+                $onAction = parseComputedColor($resolved['--color-on-primary-action']['resolved'] ?? '');
+                $action = parseComputedColor($resolved['--color-primary-action']['resolved'] ?? '');
+
+                expect($accentInk)->not->toBeNull(sprintf(
+                    '%s/%s: --color-brand-accent-ink did not resolve to a colour, so the accent registry is dead for this pair.',
+                    $theme,
+                    $character,
+                ));
+
+                expect($onAction)->not->toBeNull(sprintf('%s/%s: --color-on-primary-action did not resolve.', $theme, $character));
+                expect($action)->not->toBeNull(sprintf('%s/%s: --color-primary-action did not resolve.', $theme, $character));
+
+                expect($resolved['--color-brand-accent-ink']['resolved'] ?? '')->not->toBe(
+                    $baseline[$theme]['ink'],
+                    sprintf(
+                        '%s/%s: brand-accent-ink still resolves to the base theme value, so the accent block'
+                        .' did not bind and the ratios below are measuring the base palette, not the accent.',
+                        $theme,
+                        $character,
+                    ),
+                );
+
+                expect($resolved['--color-primary-action']['resolved'] ?? '')->not->toBe(
+                    $baseline[$theme]['action'],
+                    sprintf('%s/%s: primary-action still resolves to the base value; the accent block did not bind.', $theme, $character),
+                );
+
+                $actionRatio = contrastRatio($onAction, $action);
+                expect($actionRatio)->toBeGreaterThanOrEqual(4.5, sprintf(
+                    '%s/%s: on-primary-action on primary-action measures %.2f:1, under the 4.5:1 text ratio. '
+                    .'That pair is button label ink on its own fill.',
+                    $theme,
+                    $character,
+                    $actionRatio,
+                ));
+
+                foreach ($surfaces as $role) {
+                    $surface = parseComputedColor($resolved['--color-'.$role]['resolved'] ?? '');
+
+                    expect($surface)->not->toBeNull(sprintf('%s/%s: --color-%s did not resolve.', $theme, $character, $role));
+
+                    $ratio = contrastRatio($accentInk, $surface);
+
+                    expect($ratio)->toBeGreaterThanOrEqual(4.5, sprintf(
+                        '%s/%s: brand-accent-ink on --color-%s measures %.2f:1, under the 4.5:1 WCAG AA text'
+                        .' threshold. The accent ink is printed as text on this surface, so it owes the text'
+                        .' ratio, not the 3:1 boundary ratio (G-18).',
+                        $theme,
+                        $character,
+                        $role,
+                        $ratio,
+                    ));
+                }
+            }
+        }
+    });
+
     it('keeps --color-risk legible as text on every surface it is set on', function (): void {
         $page = visit('/umamusume');
 
