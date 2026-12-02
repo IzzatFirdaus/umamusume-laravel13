@@ -10,6 +10,7 @@ use App\Http\Requests\StoreTurnEventRequest;
 use App\Models\TrainingRun;
 use App\Models\TurnEntry;
 use App\Models\TurnEvent;
+use App\Services\Career\CareerEventCatalog;
 use App\Services\ScenarioCaps;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -19,10 +20,9 @@ use Inertia\Response;
  * The Event Decision, `SCR-CAR-014` (SCREEN-012, plan §8 D11). Records an event choice and its
  * observed outcome over the existing TurnEvent mechanism.
  *
- * **No event catalog exists**, so "known outcomes per choice" are derived from the run's own
- * recorded TurnEvents: choices seen before with their recorded notes, grouped by (source type,
- * event name). A choice whose row carries no recorded outcome is flagged incomplete and the
- * screen prints the manual-choice warning. Nothing is invented from the corpus.
+ * The sourced event catalog describes eligibility and separately labelled progression evidence.
+ * Known outcomes per choice still come only from this run's recorded TurnEvents. Reading the
+ * catalog never creates log entries or supplies a choice or reward that was not recorded.
  *
  * **The advisor refuses.** `TrainerAdvisor` ranks training actions only and holds no event
  * advice, so the advisor section renders "No recommendation available" with that reason, and
@@ -52,6 +52,7 @@ class EventDecisionController extends Controller
             'run' => $this->runSection($run),
             'state' => $this->stateSection($run, $latest),
             'events' => $this->eventRows($run),
+            'catalog' => (new CareerEventCatalog($run))->forRun(),
             'known' => $this->knownOutcomes($run),
             'advisor' => $this->advisorSection(),
             'write' => $this->writeSection($run),

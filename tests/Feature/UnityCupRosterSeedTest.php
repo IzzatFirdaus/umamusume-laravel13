@@ -8,8 +8,8 @@ use App\Models\Skill;
 use App\Models\SupportCard;
 use App\Models\TrainingRun;
 use App\Models\Umamusume;
-use Illuminate\Support\Facades\DB;
 use Database\Seeders\RosyDreamsRiceShowerSeeder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * §1.9 of `docs/[Rosy_Dreams]Rice_Shower_Unity-Cup.md` records 17 named team members plus the
@@ -97,6 +97,16 @@ it('seeds the eighteen members the report names', function (): void {
     expect($run->rosterMembers()->count())->toBe(18)
         ->and($run->rosterMembers()->where('is_trainee', true)->sole()->name)->toBe('Rice Shower')
         ->and($run->rosterMembers()->where('is_trainee', false)->count())->toBe(17);
+});
+
+it('does not invent event choices when importing a report with no event log', function (): void {
+    $this->seed(RosyDreamsRiceShowerSeeder::class);
+
+    $run = TrainingRun::where('import_source', ROSY_SOURCE)->sole();
+
+    expect($run->turnEvents()->count())->toBe(0)
+        ->and($run->raceEntries()->where('status', 'Scheduled')->count())->toBe(2)
+        ->and($run->turnEntries()->count())->toBe(1);
 });
 
 it('places the five ACEs in the columns §1.8 reads off the Team tab', function (): void {
