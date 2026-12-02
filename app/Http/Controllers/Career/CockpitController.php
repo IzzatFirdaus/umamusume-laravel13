@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Career;
 
 use App\Domain\Career\CareerPosition;
 use App\Enums\PerformanceType;
+use App\Enums\RaceEntryStatus;
 use App\Enums\RunStatus;
 use App\Enums\TurnChoice;
 use App\Http\Controllers\Controller;
@@ -19,6 +20,7 @@ use App\Services\Advisor\Advice;
 use App\Services\Advisor\AdvisorSnapshot;
 use App\Services\Advisor\NextDecision;
 use App\Services\Advisor\TrainerAdvisor;
+use App\Services\Career\CareerGoalEvidence;
 use App\Services\Career\RaceStripBuilder;
 use App\Services\Career\ScenarioSectionBuilder;
 use App\Services\Career\TeamPanelBuilder;
@@ -968,22 +970,36 @@ class CockpitController extends Controller
         }
 
         $rows = [];
-        $next = $run->nextTurnToPlay();
-        // KI-173: a `Scheduled` row is the calendar slot, not an observed entry decision, so it
-        // settles no obligation. Counting it would print `completed` for a race nobody has run.
+        $next = $run->decisionTurn();
+        // Only a completed race or sourced clearance settles an obligation. Entering, scheduling,
+        // skipping, or reporting that a race was not offered does not complete it.
         $entered = $run->raceEntries
-            ->filter(fn (RaceEntry $entry): bool => $entry->status->recordsEntry() === true)
+            ->filter(fn (RaceEntry $entry): bool => $entry->status === RaceEntryStatus::Completed)
             ->pluck('race_catalog_slot_id')
             ->filter()
             ->all();
 
         foreach ($this->obligationSlots($run) as $slot) {
             $class = $this->obligationClass($slot);
-            $recorded = in_array($slot->id, $entered, true);
+            $evidence = CareerGoalEvidence::forSlot($run, $slot);
+            // A recorded missed placement overrides inferred clearance (PR28-01): a Completed
+            // entry whose recorded place exceeds the requirement must not read as achieved.
+            $goal = TraineeGoal::query()
+                ->where('umamusume_id', $run->umamusume_id)
+                ->where('race_catalog_slot_id', $slot->id)
+                ->first();
+            $missedPlacement = $goal !== null && CareerGoalEvidence::recordedMissedPlacement(
+                $run,
+                $slot->id,
+                $goal->goal_type,
+                $goal->required_placement,
+            );
+            $recorded = ! $missedPlacement && (in_array($slot->id, $entered, true) || $evidence !== null);
             $state = match (true) {
                 $recorded => 'completed',
                 $slot->turn === null => 'unknown',
-                $slot->isAtOrBeforeTurn($next) && $slot->turnIndex() < (int) $next['turn_index'] => 'not_reached',
+                $slot->isAtOrBeforeTurn($next)
+                    && $slot->turnIndex() - TrainingRun::TURNS_PER_YEAR < (int) $next['turn_index'] => 'not_reached',
                 $slot->isAtOrBeforeTurn($next) => 'current',
                 default => 'upcoming',
             };
@@ -1005,22 +1021,22 @@ class CockpitController extends Controller
                 // No source in this repository states what changes when an obligation is not met, so the
                 // field stays null rather than carrying an invented consequence.
                 'consequence' => null,
-                'source' => 'race_catalog_slots',
+                'source' => $evidence['source'] ?? 'race_catalog_slots',
                 'badge' => 'calculated',
-                'title' => match ($state) {
+                'title' => $evidence === null ? match ($state) {
                     'completed' => 'Compared race_entries.race_catalog_slot_id against this '
-                        .'race_catalog_slots row: an entered race points at it.',
+                        .'race_catalog_slots row: a completed race points at it.',
                     'not_reached' => 'Compared race_catalog_slots.year and .turn against the turn this run is '
                     .'deciding: the slot fell due at turn '.$slot->turnNumber().', before this run\'s position at '
-                    .'turn '.(int) $next['turn'].', and no race_entries row points at it.',
+                    .'turn '.(int) $next['turn'].', and no completed race result settles it.',
                     'current' => 'Compared race_catalog_slots.year and .turn against the turn this run is '
-                            .'deciding: the slot has arrived and no race_entries row points at it.',
+                            .'deciding: the slot has arrived and no completed race result settles it.',
                     'upcoming' => 'Compared race_catalog_slots.year and .turn against the turn this run is '
-                        .'deciding: the slot falls later, and no race_entries row points at it.',
+                        .'deciding: the slot falls later, and no completed race result settles it.',
                     default => 'The source states no turn for this slot (race_catalog_slots.turn is null), '
                         .'so it cannot be placed in the grid. It is an obligation the calendar names and '
                         .'the tool cannot date.',
-                },
+                } : $evidence['label'].'. '.$evidence['description'],
                 'class' => $class,
                 // The row's scope, carried so the table can say which obligations every scenario shares
                 // and which belong to this one alone. `forScenario()` unions `scenario_key IS NULL` with

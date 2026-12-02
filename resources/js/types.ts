@@ -128,6 +128,9 @@ export interface GoalRow {
     turn: number | null;
     race_url: string | null;
     absence: string | null;
+    /** Imported clearance can be documented or inferred without an exact finishing place. */
+    evidence_label?: string | null;
+    evidence_title?: string | null;
     /** U-05b / R8: fans this race requires; null when the calendar publishes none. */
     fan_gate: number | null;
     fan_gate_label: string;
