@@ -190,7 +190,7 @@ function heartbeatStatusText(): string {
 }
 
 const props = defineProps<{
-    theme: 'light' | 'dark' | 'eva01' | null;
+    theme: 'light' | 'dark' | 'eva01' | 'dreamers-dawn' | null;
     failureEstimate: 'on' | 'off';
     settings: {
         default_scenario: string | null;
@@ -286,7 +286,8 @@ const THEME_OPTIONS: ReadonlyArray<{ value: string; label: string; hint: string 
     { value: '', label: 'Follow the system', hint: 'OS decides. Nothing stored.' },
     { value: 'light', label: 'Light', hint: 'The default palette.' },
     { value: 'dark', label: 'Dark', hint: 'The measured dark ramp.' },
-    { value: 'dreamers-dawn', label: "Dreamer's Dawn", hint: 'Special Week standalone theme replacing EVA-01.' },
+    { value: 'eva01', label: 'Eva-01', hint: 'The measured third palette.' },
+    { value: 'dreamers-dawn', label: "Dreamer's Dawn", hint: 'Special Week standalone theme (fourth palette; EVA-01 is preserved).' },
 ];
 
 /*
@@ -668,12 +669,13 @@ function runBackup(): void {
                         />
                     </div>
 
-                    <!-- OD-CAS P5: EVA-01 is a standalone base that carries no accent. The
-                         selection is retained (not cleared) and returns when the theme leaves
-                         EVA-01, so the Trainer does not have to re-pick it. -->
-                    <p v-if="form.theme === 'eva01'" class="mt-2.5 text-xs text-ink-muted">
-                        The standalone EVA-01 theme shows no character accent. Your selection is kept and
-                        returns when you switch back to Light, Dark, or Follow the system.
+                    <!-- OD-CAS P5: EVA-01 and Dreamer's Dawn are standalone bases that carry no
+                         accent. The selection is retained (not cleared) and returns when the theme
+                         leaves the standalone base, so the Trainer does not have to re-pick it. -->
+                    <p v-if="form.theme === 'eva01' || form.theme === 'dreamers-dawn'" class="mt-2.5 text-xs text-ink-muted">
+                        The standalone EVA-01 or Dreamer's Dawn theme shows no character accent. Your
+                        selection is kept and returns when you switch back to Light, Dark, or Follow
+                        the system.
                     </p>
                 </section>
 

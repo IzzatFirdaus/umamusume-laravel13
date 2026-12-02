@@ -118,6 +118,8 @@ it('rejects character identifiers outside the allowlist without mutation', funct
                 'settings' => ['character_accent' => $id],
             ]);
         $settings = Preference::settings();
+        // Invalid character_accent values are rejected by validation;
+        // the settings blob must retain the originally permitted key.
         expect($settings['character_accent'])->toBe('special-week');
     }
 });
@@ -210,7 +212,7 @@ it('renders Dreamer\'s Dawn first paint with retained accent', function (): void
     $html = test()->get('/umamusume')->assertOk()->getContent();
 
     // Accent is retained (requested) but suppressed (effective null) under Dreamer's Dawn
-    expect($html)->toContain('data-character-accent="silence-suzuka"')
+    expect($html)->not->toContain('data-character-accent')
         ->and($html)->not->toMatch('/effective.*silence-suzuka/');
 });
 

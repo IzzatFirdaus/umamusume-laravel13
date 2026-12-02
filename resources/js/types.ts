@@ -7,11 +7,33 @@ declare module '@inertiajs/core' {
             version: string | null;
             ruleset: string | null;
             /** The stored theme, or null for follow-the-OS. Mirrors `Preference::resolvedTheme()`. */
-            theme: 'light' | 'dark' | 'eva01' | null;
-            /** OD-CAS P2: effective character accent (null under EVA-01). */
-            characterAccent: 'special-week' | 'rice-shower' | 'gold-ship' | null;
-            /** OD-CAS P2: the retained character selection (kept while EVA-01 suppresses it). */
-            requestedCharacterAccent: 'special-week' | 'rice-shower' | 'gold-ship' | null;
+            theme: 'light' | 'dark' | 'eva01' | 'dreamers-dawn' | null;
+            /** OD-CAS P2: effective character accent (null under EVA-01 or Dreamer's Dawn). */
+            characterAccent:
+                | 'special-week'
+                | 'rice-shower'
+                | 'gold-ship'
+                | 'silence-suzuka'
+                | 'tokai-teio'
+                | 'mejiro-mcqueen'
+                | 'symboli-rudolf'
+                | 'mayano-top-gun'
+                | 'haru-urara'
+                | 'agnes-tachyon'
+                | null;
+            /** OD-CAS P2: the retained character selection (kept while a standalone base suppresses it). */
+            requestedCharacterAccent:
+                | 'special-week'
+                | 'rice-shower'
+                | 'gold-ship'
+                | 'silence-suzuka'
+                | 'tokai-teio'
+                | 'mejiro-mcqueen'
+                | 'symboli-rudolf'
+                | 'mayano-top-gun'
+                | 'haru-urara'
+                | 'agnes-tachyon'
+                | null;
             /** OD-CAS P3: opaque revision token the client orders responses by; null pre-cutover. */
             preferencesRevision: string | null;
         };

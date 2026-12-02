@@ -272,7 +272,7 @@ class Preference extends Model
             'theme' => $theme,
             'settings' => $settings,
             // The standalone EVA-01 base carries no accent; the selection is retained regardless.
-            'characterAccent' => $theme === 'eva01' ? null : $requested,
+            'characterAccent' => in_array($theme, ['eva01', 'dreamers-dawn'], true) ? null : $requested,
             'requestedCharacterAccent' => $requested,
             'preferencesRevision' => static::revision(),
         ];

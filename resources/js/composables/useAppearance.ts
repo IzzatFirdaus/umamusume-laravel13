@@ -27,7 +27,17 @@ import { watch } from 'vue';
  * script only resolves the base theme for the no-preference case.
  */
 
-type AccentId = 'special-week' | 'rice-shower' | 'gold-ship';
+type AccentId =
+    | 'special-week'
+    | 'rice-shower'
+    | 'gold-ship'
+    | 'silence-suzuka'
+    | 'tokai-teio'
+    | 'mejiro-mcqueen'
+    | 'symboli-rudolf'
+    | 'mayano-top-gun'
+    | 'haru-urara'
+    | 'agnes-tachyon';
 
 /** Parse `epoch-counter` into a comparable rank; the trailing integer is the monotonic counter. */
 function revisionRank(token: string | null): { epoch: string; counter: number } | null {
@@ -49,7 +59,7 @@ export function useAppearance(): void {
     const onOsChange = (): void => apply();
 
     const apply = (): void => {
-        const theme = (page.props?.app?.theme ?? null) as 'light' | 'dark' | 'eva01' | null;
+        const theme = (page.props?.app?.theme ?? null) as 'light' | 'dark' | 'eva01' | 'dreamers-dawn' | null;
         const accent = (page.props?.app?.characterAccent ?? null) as AccentId | null;
         const revision = (page.props?.app?.preferencesRevision ?? null) as string | null;
 
@@ -81,8 +91,9 @@ export function useAppearance(): void {
             osQuery = null;
         }
 
-        // EVA-01 suppression; explicit-null reset; partial-response preservation.
-        const accentId = resolved === 'eva01' ? null : accent;
+        // Standalone-base suppression (EVA-01, Dreamer's Dawn); explicit-null reset;
+        // partial-response preservation.
+        const accentId = resolved === 'eva01' || resolved === 'dreamers-dawn' ? null : accent;
         if (accentId === null) {
             document.documentElement.removeAttribute('data-character-accent');
         } else {

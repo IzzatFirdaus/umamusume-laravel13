@@ -932,6 +932,97 @@ html[data-theme='eva01'] {
 }
 
 /*
+ * Dreamer's Dawn (OD-CAS Option C, owner-approved fourth theme, 2026-12-03).
+ * Standalone Special Week base. Page #251832, panel #30203A, primary #EE6DCB,
+ * lavender #B583E4, soft pink #FFDEF9, gold #D4AF55, main text #FFF4FC.
+ * Character accent is suppressed under this theme (requested value retained and
+ * restored on leaving), matching EVA-01 semantics. Contrast measured WCAG 2.1:
+ * ink on page 15.61, ink on panel 14.07, primary on page 6.12, primary on panel 5.52,
+ * lavender on page 5.84, lavender on panel 5.26, pink on page 13.60, gold on page 8.02,
+ * gold on panel 7.22, page on primary 6.12. All >= 4.5:1 for normal text.
+ */
+html[data-theme='dreamers-dawn'] {
+    color-scheme: dark;
+
+    --color-page: #251832;
+    --color-panel: #30203A;
+    --color-raised: #3B2A4A;
+    --color-sunken: #1A1025;
+    --color-idle: #4A3A5A;
+    --color-disabled: #3B2A4A;
+
+    --color-rule: #B583E4;
+    --color-rule-soft: #655387;
+
+    --color-ink: #FFF4FC;
+    --color-ink-strong: #FFFFFF;
+    --color-ink-muted: #B583E4;
+    --color-ink-faint: #B583E4;
+
+    --color-brand-chrome: #EE6DCB;
+    --color-on-brand-chrome: #251832;
+    --color-brand-accent: #EE6DCB;
+    --color-brand-accent-ink: #EE6DCB;
+    --color-primary-action: #EE6DCB;
+    --color-on-primary-action: #251832;
+
+    --color-ring: #D4AF55;
+
+    --color-status-positive: #72C068;
+    --color-status-positive-ink: #251832;
+    --color-status-caution: #EE9B2E;
+    --color-status-caution-ink: #251832;
+    --color-green-tint: #254A29;
+    --color-green-line: #61B856;
+    --color-green-deep: #72C068;
+    --color-pick: #72C068;
+    --color-on-pick: #251832;
+    --color-risk: #FC8D93;
+    --color-on-risk: #251832;
+    --color-goal: #F2555A;
+    --color-goal-line: #EE9B2E;
+    --color-pick-line: #EE9B2E;
+    --color-sp-ink: #4FC3F7;
+    --color-rank: #B6B4C2;
+    --color-anchor: #8FC4EE;
+    --color-stat-speed: #7FA8E8;
+    --color-stat-stamina: #F08A96;
+    --color-stat-power: #C99A6B;
+    --color-stat-guts: #F08BB4;
+    --color-stat-wit: #8CC78A;
+    --color-stat-pal: #AEBB84;
+    --color-stat-group: #86C996;
+
+    --rule-card-head: var(--color-green);
+    --rule-card-edge: var(--color-rule-soft);
+
+    --color-stat-speed-ink: #7FA8E8;
+    --color-stat-stamina-ink: #F08A96;
+    --color-stat-power-ink: #C99A6B;
+    --color-stat-guts-ink: #F08BB4;
+    --color-stat-wit-ink: #8CC78A;
+    --color-stat-pal-ink: #AEBB84;
+    --color-stat-group-ink: #86C996;
+
+    --color-up: #B89825;
+    --color-down: #97D1F9;
+
+    --color-tint-speed: #1C1C1E;
+    --color-tint-stamina: #232325;
+    --color-tint-power: #2A2826;
+    --color-tint-guts: #1E1E20;
+    --color-tint-wit: #19191B;
+    --color-tint-sp: #171719;
+    --color-line-speed: #1C1C1E;
+    --color-line-stamina: #232325;
+    --color-line-power: #2A2826;
+    --color-line-guts: #1E1E20;
+    --color-line-wit: #19191B;
+
+    --shadow-card: none;
+}
+
+/*
  * OD-CAS P4 character-accent registry. One globally selected accent, a finite allowlist, and zero
  * new `--color-*` names: the 102-token census and the 19 `useRole` mappings are untouched. The
  * registry is CSS data keyed by `data-theme` + `data-character-accent`, ordered AFTER the theme
