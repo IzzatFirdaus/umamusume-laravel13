@@ -125,6 +125,25 @@ it('lets a recorded correction override an imported hint and acquisition status'
         ->and($rows[200351]['recorded']['status'])->toBe('Suggested');
 });
 
+it('resolves the live SP from a same-turn correction, not the superseded original (PR28-02)', function (): void {
+    ['run' => $run, 'skills' => $skills] = importedSkillsFixture();
+
+    $original = $run->turnEntries()->where('turn', 67)->firstOrFail();
+    $original->update(['sp' => 173, 'superseded_by' => null, 'corrected_from' => null]);
+
+    $correction = $run->turnEntries()->create([
+        'turn' => 67,
+        'sp' => 100,
+        'corrected_from' => $original->id,
+        'superseded_by' => null,
+    ]);
+    $original->update(['superseded_by' => $correction->id]);
+
+    $rows = importedSkillPageRows($run->fresh());
+
+    expect($rows['sp'])->toBe(100);
+});
+
 it('accepts the 172 SP observed plan without charging eleven snapshot-owned skills again', function (): void {
     ['run' => $run, 'skills' => $skills] = importedSkillsFixture();
     $this->post(route('runs.skills.sync', $run), ['skills' => [

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use App\Enums\RaceEntryStatus;
 use App\Enums\RunStatus;
+use App\Enums\TraineeGoalType;
 use App\Models\Advisor\BuildTargetPayload;
 use App\Models\RaceCatalogSlot;
 use App\Models\RaceEntry;
+use App\Models\TraineeGoal;
 use App\Models\TrainingRun;
 use App\Models\TurnEntry;
 use App\Models\Umamusume;
@@ -274,6 +276,36 @@ it('marks a recorded obligation completed from the entry that points at the slot
     expect($row['state'])->toBe('completed')
         // The comparison is against a stored row, so the title says which two things were compared.
         ->and($row['title'])->toContain('race_entries');
+});
+
+it('does not mark a placement objective completed from a recorded missed placement (PR28-01)', function (): void {
+    $run = objectiveRun('unity_cup', 12);
+    $slot = objectiveSlot('unity_cup', 'Saihai Sho', RaceCatalogSlot::YEAR_JUNIOR, 12);
+
+    // A placement objective requiring top 3, but the recorded result is 8th: the Completed
+    // entry must not satisfy the objective merely because it is Completed.
+    TraineeGoal::query()->create([
+        'umamusume_id' => $run->umamusume_id,
+        'race_catalog_slot_id' => $slot->id,
+        'goal_type' => TraineeGoalType::Placement,
+        'required_placement' => 3,
+        'turn' => 12,
+        'career_year' => RaceCatalogSlot::YEAR_JUNIOR,
+        'source_order' => 1,
+        'source_url' => 'synthetic://pr28-01',
+    ]);
+
+    RaceEntry::factory()->create([
+        'training_run_id' => $run->id,
+        'race_catalog_slot_id' => $slot->id,
+        'status' => RaceEntryStatus::Completed,
+        'placement' => 8,
+        'turn_entry_id' => $run->turnEntries()->where('turn', 12)->firstOrFail()->id,
+    ]);
+
+    $row = objectiveRows($run->fresh())[0];
+
+    expect($row['state'])->not->toBe('completed');
 });
 
 it('never reports a mandatory race as missed, because nothing in the tree says it became unattainable', function (): void {

@@ -970,7 +970,19 @@ class CockpitController extends Controller
         foreach ($this->obligationSlots($run) as $slot) {
             $class = $this->obligationClass($slot);
             $evidence = CareerGoalEvidence::forSlot($run, $slot);
-            $recorded = in_array($slot->id, $entered, true) || $evidence !== null;
+            // A recorded missed placement overrides inferred clearance (PR28-01): a Completed
+            // entry whose recorded place exceeds the requirement must not read as achieved.
+            $goal = TraineeGoal::query()
+                ->where('umamusume_id', $run->umamusume_id)
+                ->where('race_catalog_slot_id', $slot->id)
+                ->first();
+            $missedPlacement = $goal !== null && CareerGoalEvidence::recordedMissedPlacement(
+                $run,
+                $slot->id,
+                $goal->goal_type,
+                $goal->required_placement,
+            );
+            $recorded = ! $missedPlacement && (in_array($slot->id, $entered, true) || $evidence !== null);
             $state = match (true) {
                 $recorded => 'completed',
                 $slot->turn === null => 'unknown',

@@ -19,6 +19,22 @@ use App\Models\TrainingRun;
  */
 final class CareerGoalEvidence
 {
+    public static function recordedMissedPlacement(TrainingRun $run, ?int $slotId, TraineeGoalType $type, ?int $requiredPlacement): bool
+    {
+        if ($slotId === null || $type !== TraineeGoalType::Placement || $requiredPlacement === null) {
+            return false;
+        }
+
+        $run->loadMissing('raceEntries');
+        $entries = $run->raceEntries->where('race_catalog_slot_id', $slotId);
+
+        return $entries->contains(
+            static fn (RaceEntry $entry): bool => $entry->status === RaceEntryStatus::Completed
+                && $entry->placement !== null
+                && (int) $entry->placement > (int) $requiredPlacement,
+        );
+    }
+
     /**
      * @return array{kind: string, label: string, source: string, description: string}|null
      */
@@ -80,6 +96,10 @@ final class CareerGoalEvidence
             ->where('umamusume_id', $run->umamusume_id)
             ->where('race_catalog_slot_id', $slot->id)
             ->first();
+
+        if ($goal !== null && self::recordedMissedPlacement($run, $slot->id, $goal->goal_type, $goal->required_placement)) {
+            return null;
+        }
 
         return $goal === null ? null : self::forGoal($run, $goal);
     }
