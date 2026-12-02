@@ -83,7 +83,9 @@ class UpdatePreferenceRequest extends FormRequest
             'settings.language' => ['nullable', Rule::in(Preference::LANGUAGES)],
             'settings.dashboard_layout' => ['nullable', Rule::in(['compact', 'standard', 'wide', 'focused', 'bento', 'wide_bento'])],
             'settings.dashboard_hidden_cards' => ['nullable', 'array'],
-            'settings.dashboard_hidden_cards.*' => ['string', Rule::in(['active_career', 'next_best_action', 'quick_actions', 'recent_veterans', 'data_status'])],
+           ' settings.dashboard_hidden_cards.*' => ['string', Rule::in(['active_career', 'next_best_action', 'quick_actions', 'recent_veterans', 'data_status'])],
+            // The character accent value must be one of the matrix's authorized identifiers.
+            'settings.character_accent' => ['nullable', 'string', Rule::in(Preference::CHARACTER_ACCENTS)],
         ];
     }
 

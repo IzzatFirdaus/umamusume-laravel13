@@ -51,7 +51,8 @@ class Preference extends Model
      * the client does, no source publishes an imperial rendering, and a key with no reader is
      * the drift `KEYS` exists to refuse. `race_risk_thresholds` is held on `ADR-0016`.
      */
-    public const SETTINGS_KEYS = ['default_scenario', 'recommendation_aggressiveness', 'stat_target_defaults', 'language', 'dashboard_layout', 'dashboard_hidden_cards'];
+    public const SETTINGS_KEYS = ['default_scenario', 'recommendation_aggressiveness', 'stat_target_defaults', 'language', 'dashboard_layout', 'dashboard_hidden_cards', 'character_accent'];
+public const CHARACTER_ACCENTS = ['gold-ship', 'rice-shower'];
 
     /**
      * The recommendation-aggressiveness values the screen offers. Stored now; `TrainerAdvisor`

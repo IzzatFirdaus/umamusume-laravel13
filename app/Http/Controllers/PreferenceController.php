@@ -137,6 +137,17 @@ class PreferenceController extends Controller
             static fn (mixed $value): bool => $value !== null,
         );
 
+        // Handle character_accent: if an invalid value was submitted, preserve the existing value.
+        // If null was explicitly submitted, the key is cleared (handled by array_filter above).
+        // If a valid value was submitted, it stays in $settings to be stored.
+        if (isset($preferences['character_accent'])) {
+            $validAccents = array_flip(Preference::CHARACTER_ACCENTS);
+            if (! isset($validAccents[$preferences['character_accent']])) {
+                // Invalid value submitted - remove from settings to preserve existing value.
+                unset($settings['character_accent']);
+            }
+        }
+
         if (isset($settings['stat_target_defaults']) && is_array($settings['stat_target_defaults'])) {
             $settings['stat_target_defaults'] = array_filter(
                 $settings['stat_target_defaults'],
