@@ -220,6 +220,8 @@ class PreferenceController extends Controller
         // The blob is stored whole and sparse: a key the form sent as null is an unset preference,
         // not a null to store — the model's own rule for absence, and the reason a saved-empty
         // blob drops the row the way the theme's follow-the-OS does.
+        // OD-CAS P1: explicit null for character_accent removes only that leaf;
+        // omission preserves the existing selection.
         $rawSettings = (array) ($preferences['settings'] ?? []);
         $currentSettings = Preference::settings();
         $newSettings = [];
@@ -229,9 +231,13 @@ class PreferenceController extends Controller
                     if (! is_null($rawSettings['character_accent'])) {
                         $newSettings['character_accent'] = $rawSettings['character_accent'];
                     }
+                    // If null (explicit removal), do not add to newSettings — the leaf is cleared.
+                    // Do not fall through to preserve existing value.
                 } elseif (isset($currentSettings['character_accent'])) {
                     $newSettings['character_accent'] = $currentSettings['character_accent'];
                 }
+                // If key absent from rawSettings and absent from currentSettings: key omitted,
+                // nothing stored (accent carried forward from prior save if one existed).
             } elseif (isset($rawSettings[$key])) {
                 $newSettings[$key] = $rawSettings[$key];
             }

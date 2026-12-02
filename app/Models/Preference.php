@@ -201,7 +201,7 @@ class Preference extends Model
      */
     public static function effectiveCharacterAccent(): ?string
     {
-        if (static::resolvedTheme() === 'eva01') {
+        if (in_array(static::resolvedTheme(), ['eva01', 'dreamers-dawn'], true)) {
             return null;
         }
 
