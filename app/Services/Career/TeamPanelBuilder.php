@@ -130,9 +130,21 @@ final class TeamPanelBuilder
         $alerts = [];
 
         foreach ($slots as $slot) {
-            $recorded = $entered->contains($slot->id);
-            $turn = $slot->turnNumber();
-            $reached = $slot->isAtOrBeforeTurn($next);
+            $evidence = CareerGoalEvidence::forSlot($run, $slot);
+            // PR28-01: a recorded missed placement overrides inferred clearance (same rule as
+            // CockpitController obligation path). Participation-only goals keep semantics because
+            // recordedMissedPlacement short-circuits false for non-Placement types.
+            $goal = TraineeGoal::query()
+                ->where('umamusume_id', $run->umamusume_id)
+                ->where('race_catalog_slot_id', $slot->id)
+                ->first();
+            $missedPlacement = $goal !== null && CareerGoalEvidence::recordedMissedPlacement(
+                $run,
+                $slot->id,
+                $goal->goal_type,
+                $goal->required_placement,
+            );
+            $recorded = ! $missedPlacement && ($entered->contains($slot->id) || $evidence !== null);
 
             $state = match (true) {
                 $recorded => 'completed',

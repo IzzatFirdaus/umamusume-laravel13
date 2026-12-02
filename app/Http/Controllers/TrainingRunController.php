@@ -1339,8 +1339,9 @@ class TrainingRunController extends Controller
      */
     private function budgetRefusal(StoreRunSkillRequest $request, TrainingRun $run): ?string
     {
-        $sp = $run->turnEntries
-            ->sortByDesc('turn')
+        // ADR-0027 effective-turn reader: latest live row (superseded_by IS NULL), newest turn first.
+        $sp = $run->liveTurnEntries()
+            ->orderBy('turn', 'desc')
             ->first(static fn (TurnEntry $entry): bool => $entry->sp !== null)
             ?->sp;
 
