@@ -1,6 +1,6 @@
 import { createApp, defineComponent, h, nextTick, type DefineComponent } from 'vue';
 import { createInertiaApp, router } from '@inertiajs/vue3';
-import { useTheme } from './composables/useTheme';
+import { useAppearance } from './composables/useAppearance';
 // Feature-detected polyfills for non-Baseline tooltip platform features
 // (popover="hint" + interestfor). Each polyfill self-aborts when native
 // support exists; never imported unconditionally.
@@ -68,11 +68,11 @@ createInertiaApp({
     progress: false,
     resolve: async (name) => (await pages[`./pages/${name}.vue`]()).default,
     setup({ el, App, props, plugin }) {
-        // The theme sync lives here rather than in a layout because not every page renders one, and
+        // The appearance sync lives here rather than in a layout because not every page renders one, and
         // the Blade shell that carries `data-theme` is never re-rendered by an Inertia visit.
         const Root = defineComponent({
             setup() {
-                useTheme();
+                useAppearance();
 
                 return () => h(App, props);
             },

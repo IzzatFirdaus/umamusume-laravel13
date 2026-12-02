@@ -5,6 +5,8 @@ import { buttonClasses } from '../../components/Form/buttonStyles';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import Note from '../../components/ui/Note.vue';
 import { Head, useForm } from '@inertiajs/vue3';
+import { readAppearance } from '../../composables/appearanceState';
+import { buildPreferencePayload, committedReceipt, type PreferenceDraft } from './preferencePayload';
 import { computed, nextTick, onUnmounted, onMounted, ref } from 'vue';
 
 /*
@@ -16,9 +18,8 @@ import { computed, nextTick, onUnmounted, onMounted, ref } from 'vue';
  * The wireframe is the authority on shape, and the app is the authority on state. Where the two
  * disagree, the difference is recorded here and at the point it is made, rather than papered over:
  *
- *   - The wireframe's Theme row is three options. This build stores a fourth resolved palette
- *     (`eva01`, owner request 2026-10-24), and a stored value a Trainer may already have chosen
- *     cannot be dropped from the only control that sets it, so the fourth option renders too.
+ *   - The appearance contract has four normal choices. A retained EVA-01 selection is
+ *     displayed only for a Trainer already using it, so it can be deliberately replaced.
  *   - The wireframe's Language select offers Japanese. This build's corpus is Global-labelled only
  *     and the writer refuses a second language, so the control carries the one option that exists
  *     and says why in its own hint.
@@ -190,7 +191,7 @@ function heartbeatStatusText(): string {
 }
 
 const props = defineProps<{
-    theme: 'light' | 'dark' | 'eva01' | null;
+    theme: 'light' | 'dark' | 'eva01' | 'dreamers-dawn' | null;
     failureEstimate: 'on' | 'off';
     settings: {
         default_scenario: string | null;
@@ -200,6 +201,8 @@ const props = defineProps<{
         language: string | null;
         dashboard_layout: string | null;
         dashboard_hidden_cards: string[] | null;
+        /** OD-CAS P1: the character accent leaf (allowlisted id or null = no character). */
+        character_accent: string | null;
     };
     scenarioOptions: { value: string; label: string }[];
     statOrder: string[];
@@ -208,6 +211,10 @@ const props = defineProps<{
     backupUrl: string;
     /** The `dashboard.wide_bento_enabled` flag (DL.14): when false, Wide Bento stays disabled. */
     wideBentoEnabled: boolean;
+    /** OD-CAS P2: the current private revision token, or null in pre-cutover legacy mode. */
+    preferencesRevision: string | null;
+    characterAccentOptions: { value: string; label: string; hint: string }[];
+    updateUrl: string;
 }>();
 
 const form = useForm({
@@ -226,8 +233,21 @@ const form = useForm({
         // an unset row falls back to `standard`, the default the radios now carry.
         dashboard_layout: props.settings.dashboard_layout ?? 'standard',
         dashboard_hidden_cards: props.settings.dashboard_hidden_cards ?? [],
+        // OD-CAS P1: the character accent leaf. Absent/null = no character (the empty option).
+        // Typed `string | null` so the None option can submit an explicit null (P5 reset).
+        character_accent: (props.settings.character_accent ?? '') as string | null,
     },
 });
+
+/*
+ * OD-CAS P5: the character accent selector. One globally selected accent from the backend
+ * allowlist (Preference::CHARACTER_ACCENTS), or None for no character. The value is a stable
+ * character id, never a hex; the palette itself lives in the CSS registry (app.css P4).
+ */
+const CHARACTER_ACCENT_OPTIONS = computed(() => [
+    { value: '', label: 'No accent', hint: 'Keep the base appearance.' },
+    ...props.characterAccentOptions,
+]);
 
 /*
  * preferences.html:78-98. Each width states its own number, because "Compact / Standard / Wide"
@@ -253,15 +273,16 @@ const LAYOUT_OPTIONS: ReadonlyArray<{ value: string; label: string; hint: string
 
 /*
  * preferences.html:137-159. A choice of options, not a two-way switch: the empty value is the
- * absence of a stored row, so "Follow the system" writes nothing. `eva01` is a standalone fourth
- * palette this build stores.
+ * absence of a stored row, so "Follow the system" removes the explicit theme preference.
+ * The legacy EVA-01 option is shown only when it is already stored.
  */
-const THEME_OPTIONS: ReadonlyArray<{ value: string; label: string; hint: string }> = [
-    { value: '', label: 'Follow the system', hint: 'OS decides. Nothing stored.' },
-    { value: 'light', label: 'Light', hint: 'The default palette.' },
-    { value: 'dark', label: 'Dark', hint: 'The measured dark ramp.' },
-    { value: 'eva01', label: 'Evangelion Unit-01', hint: 'The measured third palette.' },
-];
+const THEME_OPTIONS = computed(() => [
+    { value: '', label: 'Follow the system', hint: 'Follow your operating system colour preference.' },
+    { value: 'light', label: 'Azure Daybreak', hint: 'A bright daytime appearance.' },
+    { value: 'dark', label: 'Midnight Circuit', hint: 'A dark nighttime appearance.' },
+    { value: 'dreamers-dawn', label: "Dreamer's Dawn", hint: 'A standalone plum, lavender and rose appearance.' },
+    ...(props.theme === 'eva01' ? [{ value: 'eva01', label: 'EVA-01 (legacy)', hint: 'Your saved legacy appearance. Choose another theme to move on.' }] : []),
+]);
 
 /*
  * The default scenario is one of the scenarios the matrix composes, named by the matrix's own
@@ -357,16 +378,27 @@ function commitReset(): void {
     submit();
 }
 
+// OD-CAS P5: warn before leaving with an unsaved draft. Inertia preserves the page on
+// navigation, but a full document unload (close, reload, external link) would lose the draft.
+const onBeforeUnload = (event: BeforeUnloadEvent): void => {
+    if (isDirty.value) {
+        event.preventDefault();
+        event.returnValue = '';
+    }
+};
+
 onUnmounted(() => {
     stopTelemetryPolling();
     if (resetTimer !== null) {
         clearTimeout(resetTimer);
     }
+    window.removeEventListener('beforeunload', onBeforeUnload);
 });
 
 onMounted(() => {
     void fetchTelemetryStatus();
     startTelemetryPolling();
+    window.addEventListener('beforeunload', onBeforeUnload);
 });
 
 /*
@@ -396,6 +428,7 @@ const describedBy = (key: string): string | undefined => {
 
 const firstControlId = (key: string): string | null => {
     if (key === 'theme') return 'field-theme_light';
+    if (key === 'settings.character_accent') return 'settings_character_accent_none';
     if (key === 'settings.dashboard_layout') return 'field-settings_dashboard_layout_standard';
     if (key === 'settings.dashboard_hidden_cards') return 'dashboard_card_active_career';
     // The stat-target rows and the default-scenario select answer for themselves: they are excluded
@@ -411,7 +444,7 @@ const firstControlId = (key: string): string | null => {
 const blockErrorKeys = computed<string[]>(() =>
     visibleErrors.value.filter((key) => {
         if (key.startsWith('settings.stat_target_defaults.') && key !== 'settings.stat_target_defaults') return false;
-        if (key === 'settings.default_scenario') return false;
+        if (key === 'settings.default_scenario' || key === 'settings.character_accent') return false;
         return true;
     }),
 );
@@ -423,8 +456,10 @@ const blockErrorKeys = computed<string[]>(() =>
 const errorKeys: ReadonlyArray<string> = [
     'theme',
     'failure_estimate',
+    'settings.character_accent',
     'settings.default_scenario',
     'settings.recommendation_aggressiveness',
+    'settings.language',
     'settings.stat_target_defaults',
     ...props.statOrder.map((stat) => `settings.stat_target_defaults.${stat}`),
     'settings.dashboard_layout',
@@ -437,50 +472,85 @@ const visibleErrors = computed<string[]>(() => errorKeys.filter((key) => errorOf
 
 /*
  * The clean/dirty state drives the savebar: the wireframe disables the control while clean and
- * prints "All changes saved" (preferences.html:62-63). Inertia's own `form.isDirty` does not see
- * writes made through the nested `settings` proxy, and `shownCards` is a separate ref, so the
- * screen compares a snapshot of everything it will submit against the seeded one instead. The
+ * prints "All changes saved" (preferences.html:62-63). Dashboard checkbox state lives in a
+ * separate ref, so this comparison covers the complete submitted draft and advances only after
+ * the server receipt confirms this dispatch. The
  * snapshot reads the nested proxy through `JSON.stringify`, which walks every leaf, so a write to
  * one stat target is a write the comparison sees.
  */
-const snapshot = () =>
-    JSON.stringify({
-        theme: form.theme,
-        failure_estimate: form.failure_estimate,
-        settings: form.settings,
-        shown: shownCards.value,
-    });
+function draft(): PreferenceDraft {
+    const values = form.data();
 
-// Re-baselined after every successful save: the screen is clean again the moment the store holds
-// what the form shows, so the comparison is against the last committed state, not the page load.
-const pristine = ref<string>(snapshot());
-const isDirty = computed<boolean>(() => snapshot() !== pristine.value);
+    return {
+        ...values,
+        settings: {
+            ...values.settings,
+            dashboard_hidden_cards: DASHBOARD_CARDS.filter((card) => !shownCards.value.includes(card.id)).map((card) => card.id),
+        },
+    };
+}
+
+const snapshot = (): string => JSON.stringify(draft());
+const pristine = ref(snapshot());
+const baselineDraft = ref<PreferenceDraft>(JSON.parse(pristine.value));
+const baselineRevision = ref(props.preferencesRevision);
+const isDirty = computed(() => snapshot() !== pristine.value);
+const saveError = ref('');
+
+function focusErrors(): void {
+    void nextTick(() => document.getElementById('preferences-errors')?.focus());
+}
 
 function submit(): void {
-    // Sync the inverted checkbox state back into the stored blob: hide = the regions NOT shown.
-    form.settings.dashboard_hidden_cards = DASHBOARD_CARDS
-        .filter((card) => !shownCards.value.includes(card.id))
-        .map((card) => card.id);
+    if (form.processing || !isDirty.value) return;
+    saveError.value = '';
+    if (typeof window.crypto?.getRandomValues !== 'function') {
+        saveError.value = 'This browser could not identify the save request. Reload the page before trying again.';
+        focusErrors();
+        return;
+    }
 
-    form.put('/preferences', {
-        onSuccess: () => {
-            pristine.value = snapshot();
+    const submitted = draft();
+    const submittedSnapshot = JSON.stringify(submitted);
+    const expected = baselineRevision.value;
+    const requestId = Array.from(window.crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+    const payload = buildPreferencePayload(submitted, baselineDraft.value);
+    const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        'X-TrainerDesk-Preferences-Request': requestId,
+    };
+    if (expected !== null) headers['X-TrainerDesk-Preferences-Baseline'] = expected;
+
+    form.transform(() => payload).put(props.updateUrl, {
+        headers,
+        preserveScroll: true,
+        onSuccess: (page) => {
+            const appearance = readAppearance(page.props.app);
+            if (!committedReceipt(page.props.flash ?? {}, appearance, requestId, expected)) {
+                saveError.value = 'This save could not be confirmed. Your draft is retained. Reload the saved preferences before trying again.';
+                focusErrors();
+                return;
+            }
+
+            // If a control changed while the request was in flight, it remains dirty. A later
+            // response never adopts those newer, unsent values as the committed baseline.
+            baselineDraft.value = JSON.parse(submittedSnapshot);
+            baselineRevision.value = appearance?.preferencesRevision ?? null;
+            pristine.value = submittedSnapshot;
         },
-        onError: () => {
-            const firstKey = Object.keys(form.errors)[0];
-
-            void nextTick(() => {
-                const cid = firstControlId(firstKey);
-                if (cid !== null) {
-                    document.getElementById(cid)?.focus();
-                } else {
-                    document.getElementById(`error-block-${firstKey}`)?.focus();
-                }
-            });
+        onError: focusErrors,
+        onHttpException: () => {
+            saveError.value = 'The server did not confirm this save. Your draft is retained. Reload the saved preferences before trying again.';
+            focusErrors();
+            return false;
+        },
+        onNetworkError: () => {
+            saveError.value = 'The connection ended before this save was confirmed. Your draft is retained. Reload the saved preferences before trying again.';
+            focusErrors();
+            return false;
         },
     });
 }
-
 function runBackup(): void {
     backupForm.post(props.backupUrl, { preserveScroll: true });
 }
@@ -508,6 +578,24 @@ function runBackup(): void {
                 </template>
             </PageHeader>
         </template>
+
+        <section
+            v-if="saveError || visibleErrors.length"
+            id="preferences-errors"
+            class="mb-3.5 rounded-md border border-risk bg-panel p-4 text-risk"
+            role="alert"
+            tabindex="-1"
+            aria-labelledby="preferences-errors-heading"
+        >
+            <h2 id="preferences-errors-heading" class="font-semibold">Preferences need your attention</h2>
+            <p v-if="saveError">{{ saveError }}</p>
+            <ul v-if="visibleErrors.length" class="list-disc pl-5">
+                <li v-for="key in visibleErrors" :key="key">
+                    <a v-if="firstControlId(key)" :href="`#${firstControlId(key)}`" class="underline">{{ errorOf(key) }}</a>
+                    <span v-else>{{ errorOf(key) }}</span>
+                </li>
+            </ul>
+        </section>
 
         <!-- HFW `.grid g-side`: 2.1fr / 1fr, collapsing to one column in Compact. The crossings live
              in `resources/css/layout-grid.css`. -->
@@ -554,6 +642,41 @@ function runBackup(): void {
                     </Note>
                 </section>
 
+                <section class="card" aria-labelledby="pref-character-accent-heading">
+                    <h2 id="pref-character-accent-heading">Character accent</h2>
+                    <p class="sub">
+                        One character accent applied across every page. No accent keeps the base appearance.
+                        Standalone appearances retain your selection without applying it.
+                    </p>
+
+                    <div class="flex flex-col gap-2.5" role="radiogroup" aria-labelledby="pref-character-accent-heading">
+                        <BaseRadio
+                            v-for="option in CHARACTER_ACCENT_OPTIONS"
+                            :key="option.value"
+                            v-model="form.settings.character_accent"
+                            :id="`settings_character_accent_${option.value || 'none'}`"
+                            name="settings[character_accent]"
+                            :aria-describedby="errorOf('settings.character_accent') ? 'error-character-accent' : undefined"
+                            card
+                            :label="option.label"
+                            :value="option.value"
+                            :hint="option.hint"
+                        />
+                    </div>
+
+                    <p v-if="errorOf('settings.character_accent')" id="error-character-accent" class="mt-2 text-risk">
+                        {{ errorOf('settings.character_accent') }}
+                    </p>
+
+                    <!-- OD-CAS P5: EVA-01 and Dreamer's Dawn are standalone bases that carry no
+                         accent. The selection is retained (not cleared) and returns when the theme
+                         leaves the standalone base, so the Trainer does not have to re-pick it. -->
+                    <p v-if="form.theme === 'eva01' || form.theme === 'dreamers-dawn'" class="mt-2.5 text-xs text-ink-muted">
+                        Character accents are inactive in this standalone appearance. Your selection is retained
+                        and returns when you save Azure Daybreak, Midnight Circuit or Follow the system.
+                    </p>
+                </section>
+
                 <section class="card" aria-labelledby="pref-targets-heading">
                     <h2 id="pref-targets-heading">Target defaults</h2>
                     <p class="sub">
@@ -591,7 +714,7 @@ function runBackup(): void {
                             :options="SCENARIO_OPTIONS"
                             :aria-describedby="describedBy('settings.default_scenario')"
                             :error="form.errors['settings.default_scenario']"
-                            @update:model-value="(v: string | number | null) => (form.settings.default_scenario = String(v ?? ''))"
+                            @update:model-value="(v: string | number | string[] | null) => (form.settings.default_scenario = String(v ?? ''))"
                         />
                     </div>
                 </section>
@@ -639,14 +762,12 @@ function runBackup(): void {
                             :label="option.label"
                             :value="option.value"
                             :hint="option.hint"
-                            @update:model-value="(v: string | number | null) => (form.theme = String(v ?? ''))"
+                            @update:model-value="(v: string | number | string[] | null) => (form.theme = String(v ?? ''))"
                         />
                     </div>
 
                     <Note class="mt-2.5">
-                        This is the app&rsquo;s only theme control, a four-option choice, not a
-                        two-way switch. The options are shown as radios so they read side by side.
-                        There is no per-page switching anywhere else in the product.
+                        Changes take effect after Save changes and apply throughout the app.
                     </Note>
 
                     <!-- A separate stored preference the wireframe predates (Preference::KEYS holds

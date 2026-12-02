@@ -590,7 +590,95 @@ says so.
 | Deployment | **None.** Loopback only, by design (`PRD.md` §6) |
 | Last updated | 2026-10-22 (revision 0.3) |
 
-## 15. Glossary
+## 15. Appearance resolution (OD-CAS)
+
+**Source repair contract, 2026-12-03.** Storage remains the existing key/value `preferences` table;
+there is no new column, endpoint, account concept or browser persistence. `theme` is a separate row,
+`settings.character_accent` is a leaf, and `__preferences_revision` is private metadata excluded from
+the ordinary writable/exported keys. `Preference::CHARACTER_ACCENTS` owns ten identifiers and the
+server derives picker options from it. TypeScript unions describe the transport; they are not a
+second runtime allowlist.
+
+`Preference::SETTINGS_KEYS` remains exactly the six ordinary replacement keys: `default_scenario`,
+`recommendation_aggressiveness`, `stat_target_defaults`, `language`, `dashboard_layout` and
+`dashboard_hidden_cards`. `REQUEST_SETTINGS_KEYS` adds the separately handled accent. Unknown stored
+keys are retained as opaque values and cannot be overwritten through this request boundary.
+
+### Request and transaction
+
+`UpdatePreferenceRequest` accepts either the complete ordinary form (`theme`, `failure_estimate`,
+`settings`) or exactly `{"settings":{"character_accent": value}}`. The latter is JSON-only and
+requires a current revision. The original bound body must contain a top-level object and the exact
+accent string or literal JSON null. Empty, whitespace, padded, wrong-case, wrong-type and unknown
+values reject the entire request before a write. Malformed JSON, unsupported media, unknown keys and
+uploaded files are refused; query parameters cannot complete a missing body. Ordinary fields retain
+Laravel trimming and empty-string normalization. In particular, an empty theme still means system.
+
+`UpdatePreferences` owns the mutation inside one SQLite transaction. With a baseline, its first write
+is compare-and-advance on `__preferences_revision`; a mismatch, invalid token or exhausted counter
+refuses mutation. Without a baseline it first obtains the writer reservation using a no-op UPDATE:
+a legacy full form is allowed only while the revision row is absent, and a sparse request is refused.
+No request initializes or repairs the revision marker. This preserves the existing pre-cutover full
+writer while preventing a racing cutover from being bypassed. `initializeRevision()` remains explicit
+and idempotent; an existing corrupt marker is left untouched.
+
+The token grammar is an epoch of 1–128 ASCII characters (first/last alphanumeric, internal letters,
+digits, dot, underscore, colon or hyphen), a separating hyphen, and a canonical nonnegative decimal
+counter of at most 32 digits. Leading zeros, signs, surrounding whitespace and overflow are rejected.
+Incrementing uses decimal string arithmetic; the client compares `bigint` counters within the same
+epoch. A different epoch requires a fresh document rather than trusting unordered old/new epochs.
+
+After acquiring the write reservation, the action decodes the stored settings as an object. Corrupt,
+list or scalar JSON produces a refusal and leaves the original bytes and revision intact. Full forms
+replace only the six ordinary keys; a missing accent is preserved, literal null removes only that
+leaf, and a valid ID sets it. Sparse requests leave ordinary keys, theme and failure estimate alone.
+The settings row is deleted only when no settings remain. Every subsequent write and revision advance
+rolls back together on failure. Snapshot memo state is cleared even after a rolled-back attempt.
+
+### Authoritative snapshot and save confirmation
+
+`appearanceSnapshot()` reads theme, settings and revision inside one read transaction, so all three
+SELECTs observe the same SQLite snapshot. It memoizes only for the current Request object. Both the
+Inertia middleware and Blade composer use it; the Preferences editor also uses the same snapshot for
+its appearance fields and baseline. Mutation invalidates the memo. Query-budget accounting remains
+three appearance SELECTs per request, then zero for reuse.
+
+`HandleInertiaRequests` shares `app` through `Inertia::always()`. The installed Inertia Laravel 3
+resolver retains this complete object through nested `only` and `except` partial projections. It
+contains `theme`, effective `characterAccent`, retained `requestedCharacterAccent`,
+`preferencesRevision` and backend `characterAccents`. Both standalone themes return effective null.
+The Blade shell emits matching first-paint attributes. 404/419 compose only their existing base
+appearance; the 500 view stays outside the database-backed composer.
+
+The root-mounted `useAppearance()` watches page props rather than relying on a `navigate` event for
+same-URL replacements. It accepts only a complete consistent snapshot. Equal/older revisions,
+missing fields, post-cutover null revisions and foreign epochs cannot replace a newer confirmed
+appearance. Explicit nulls in a complete newer snapshot are resets. A separate render step handles
+OS colour changes without passing the revision gate again. Exactly one media listener is attached
+while following the system and removed for explicit themes or scope disposal. Prefetch does not
+apply a snapshot until navigation; stale history then fails the same revision comparison.
+
+`Edit.vue` submits with `useForm` and its processing/error lifecycle. Its immutable dispatch snapshot
+uses the baseline revision captured with that draft. An accent-only edit sends the sparse body; an
+ordinary edit omits an unchanged accent. The existing baseline header is
+`X-TrainerDesk-Preferences-Baseline`. A new 32-character lowercase hex CSPRNG dispatch identity uses
+`X-TrainerDesk-Preferences-Request`. The server echoes it as `flash.appearanceReadId`, alongside
+`preferencesOutcome` and `preferencesSavedRevision`. The form becomes pristine only when the receipt
+matches this request, the complete snapshot, and the immediate successor of its baseline. Mid-flight
+edits remain dirty. Validation, conflict, HTTP and network failures retain the draft; an unknown
+outcome never claims that storage was unchanged. Legacy full clients without the request-ID header
+receive a server-generated receipt but gain no revision bypass.
+
+### Scope and verification
+
+The source retains light/dark base palettes and frozen pilot values. Dawn supplies all existing
+semantic roles and a dedicated supplied-artwork candidate. The broader bento arrangement is proposed
+in SCREEN_SPEC.md and remains unimplemented. Numerical contrast, pure frontend tests, syntax and
+build checks can run without Laravel; Pest, Playwright, Larastan/application bootstrap and independent
+acceptance remain held by O3. Master reconciliation, production artwork adoption and O4 integration
+are separate dispositions. See [2026-12-03 source repair handoff](docs/sitrep/2026-12-03-appearance-source-repair.md).
+
+## 16. Glossary
 
 | Term | Meaning |
 |---|---|
