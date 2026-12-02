@@ -4,7 +4,7 @@
     preference wins, then the OS, then light. `$theme` is composed server-side by
     AppServiceProvider for this view.
 --}}
-<html lang="en" @if (! empty($theme)) data-theme="{{ $theme }}" @endif>
+<html lang="en" @if (! empty($theme)) data-theme="{{ $theme }}" @endif @if (! empty($characterAccent)) data-character-accent="{{ $characterAccent }}" @endif>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

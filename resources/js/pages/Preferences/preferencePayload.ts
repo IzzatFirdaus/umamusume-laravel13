@@ -1,0 +1,49 @@
+import { revisionRank, type AppearanceSnapshot } from '../../composables/appearanceState';
+
+export interface PreferenceDraft {
+    theme: string;
+    failure_estimate: 'on' | 'off';
+    settings: {
+        default_scenario: string;
+        recommendation_aggressiveness: string;
+        stat_target_defaults: Record<string, number | string>;
+        language: string;
+        dashboard_layout: string;
+        dashboard_hidden_cards: string[];
+        character_accent: string | null;
+    };
+}
+
+function ordinary(draft: PreferenceDraft) {
+    const { character_accent: accent, ...settings } = draft.settings;
+    void accent;
+
+    return { theme: draft.theme || null, failure_estimate: draft.failure_estimate, settings };
+}
+
+export function buildPreferencePayload(current: PreferenceDraft, baseline: PreferenceDraft) {
+    const accent = current.settings.character_accent || null;
+    const changedAccent = accent !== (baseline.settings.character_accent || null);
+    const full = ordinary(current);
+
+    if (changedAccent && JSON.stringify(full) === JSON.stringify(ordinary(baseline))) {
+        return { settings: { character_accent: accent } };
+    }
+
+    return {
+        ...full,
+        settings: changedAccent ? { ...full.settings, character_accent: accent } : full.settings,
+    };
+}
+
+/** A receipt belongs to this dispatch and the exact committed snapshot, not just any success. */
+export function committedReceipt(flash: Record<string, unknown>, snapshot: AppearanceSnapshot | null, requestId: string, expected: string | null): boolean {
+    if (snapshot === null || flash.preferencesOutcome !== 'committed' || flash.appearanceReadId !== requestId
+        || !Object.hasOwn(flash, 'preferencesSavedRevision') || flash.preferencesSavedRevision !== snapshot.preferencesRevision) return false;
+    if (expected === null) return snapshot.preferencesRevision === null;
+    if (snapshot.preferencesRevision === null) return false;
+    const before = revisionRank(expected);
+    const after = revisionRank(snapshot.preferencesRevision);
+
+    return before !== null && after !== null && before.epoch === after.epoch && after.counter === before.counter + 1n;
+}
