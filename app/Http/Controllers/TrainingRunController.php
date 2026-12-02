@@ -1347,10 +1347,14 @@ class TrainingRunController extends Controller
      */
     private function budgetRefusal(StoreRunSkillRequest $request, TrainingRun $run, RunSkillInventory $inventory): ?string
     {
-        // ADR-0027 effective-turn reader: latest live row (superseded_by IS NULL), newest turn first.
+        // ADR-0027 effective-turn reader: latest live row (superseded_by IS NULL) carrying a
+        // recorded SP. Query-level non-null filter (explicit zero preserved; unknown SP skipped),
+        // then reorder to newest turn first — liveTurnEntries() already applies `turn` ASC, so a
+        // plain orderByDesc would be secondary and select the oldest row.
         $sp = $run->liveTurnEntries()
-            ->orderBy('turn', 'desc')
-            ->first(static fn (TurnEntry $entry): bool => $entry->sp !== null)
+            ->whereNotNull('sp')
+            ->reorder('turn', 'desc')
+            ->first()
             ?->sp;
 
         /** @var list<array<string, mixed>> $entries */

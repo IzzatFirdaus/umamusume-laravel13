@@ -9,7 +9,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Advisor\BuildTargetPayload;
 use App\Models\Skill;
 use App\Models\TrainingRun;
-use App\Models\TurnEntry;
 use App\Services\Career\RunSkillInventory;
 use App\Services\HintDiscount;
 use App\Services\SkillSpendCoverage;
@@ -155,11 +154,14 @@ final class SkillsPlannerController extends Controller
     private function runSkillPoints(TrainingRun $run): ?int
     {
         // ADR-0027 effective-turn reader: only live rows (superseded_by IS NULL) carry the
-        // applicable SP. Append-only corrections share the original turn number, so sorting by
-        // turn alone could select a superseded observation; filter first, then take the latest.
+        // applicable SP. Append-only corrections share the original turn number, so filter to
+        // live rows with a recorded SP first (explicit zero preserved; unknown SP skipped), then
+        // take the newest turn — liveTurnEntries() already applies `turn` ASC, so a plain
+        // orderByDesc would be secondary and select the oldest row.
         $recorded = $run->liveTurnEntries()
-            ->orderBy('turn', 'desc')
-            ->first(static fn (TurnEntry $entry): bool => $entry->sp !== null);
+            ->whereNotNull('sp')
+            ->reorder('turn', 'desc')
+            ->first();
 
         return $recorded?->sp;
     }
