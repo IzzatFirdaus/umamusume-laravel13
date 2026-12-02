@@ -122,10 +122,15 @@ class Preference extends Model
      */
     public static function advanceRevision(string $expected): bool
     {
-        return static::query()
+        $advanced = static::query()
             ->whereKey(self::REVISION_KEY)
             ->where('value', $expected)
             ->update(['value' => self::successor($expected)]) === 1;
+
+        self::$appearanceMemo = null;
+        self::$appearanceMemoOwner = null;
+
+        return $advanced;
     }
 
     /**
@@ -203,8 +208,81 @@ class Preference extends Model
         return static::requestedCharacterAccent();
     }
 
+    /**
+     * The request object that owns the current snapshot memo, or null outside a request.
+     *
+     * The container's `request` is a singleton per request and is rebound (a new object) for the
+     * next one, so identity is enough to tell two requests apart. `app()` is guarded because the
+     * model can be reached from a console command that has no request at all.
+     */
+    private static function currentRequest(): ?object
+    {
+        if (! function_exists('app') || ! app()->bound('request')) {
+            return null;
+        }
+
+        return app('request');
+    }
+
+    /**
+     * The per-request memo for `appearanceSnapshot()`, cleared by every writer below.
+     *
+     * The Inertia middleware and the Blade view composer both ask for the snapshot on a full page
+     * load; without the memo that is six reads, and the shell budget is three. The memo is keyed on
+     * the request object, not on the process, so a long-lived worker (and the test client, which
+     * makes several requests in one process) cannot serve a stale snapshot to the next request.
+     *
+     * @var array{theme: ?string, settings: array<string, mixed>, characterAccent: ?string, requestedCharacterAccent: ?string, preferencesRevision: ?string}|null
+     */
+    private static ?array $appearanceMemo = null;
+
+    private static ?object $appearanceMemoOwner = null;
+
+    /**
+     * The whole appearance snapshot in three reads rather than six.
+     *
+     * The Inertia share and the Blade view composer both need theme, effective accent, requested
+     * accent and revision. Asking each accessor for its own answer cost one query apiece and put
+     * seven more on every page — enough to break the cockpit and catalogue query budgets, which
+     * is how this was found. The settings blob and the theme row are read once here and the four
+     * values are derived from them, so the snapshot is also internally consistent by construction:
+     * no interleaved write can make `theme` and `characterAccent` disagree.
+     *
+     * @return array{theme: ?string, settings: array<string, mixed>, characterAccent: ?string, requestedCharacterAccent: ?string, preferencesRevision: ?string}
+     */
+    public static function appearanceSnapshot(): array
+    {
+        $owner = self::currentRequest();
+
+        if ($owner !== null && self::$appearanceMemo !== null && self::$appearanceMemoOwner === $owner) {
+            return self::$appearanceMemo;
+        }
+
+        self::$appearanceMemoOwner = $owner;
+
+        $theme = static::resolvedTheme();
+        $settings = static::settings();
+        $stored = $settings['character_accent'] ?? null;
+
+        $requested = is_string($stored) && in_array($stored, static::CHARACTER_ACCENTS, true)
+            ? $stored
+            : null;
+
+        return self::$appearanceMemo = [
+            'theme' => $theme,
+            'settings' => $settings,
+            // The standalone EVA-01 base carries no accent; the selection is retained regardless.
+            'characterAccent' => $theme === 'eva01' ? null : $requested,
+            'requestedCharacterAccent' => $requested,
+            'preferencesRevision' => static::revision(),
+        ];
+    }
+
     public static function put(string $key, string $value): void
     {
+        self::$appearanceMemo = null;
+        self::$appearanceMemoOwner = null;
+
         static::query()->updateOrCreate(['key' => $key], ['value' => $value]);
     }
 

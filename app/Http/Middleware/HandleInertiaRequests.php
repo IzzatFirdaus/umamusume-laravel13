@@ -38,6 +38,11 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        // One read of the appearance store, shared by `app` and `preferences` below: each accessor
+        // used to query for itself, and seven extra queries per page broke the cockpit and
+        // catalogue budgets.
+        $appearance = Preference::appearanceSnapshot();
+
         return [
             ...parent::share($request),
             'app' => [
@@ -49,7 +54,16 @@ class HandleInertiaRequests extends Middleware
                 // The Blade shell writes `data-theme` on the first paint, and an Inertia visit never
                 // re-renders it. Shared so `useTheme` can move the attribute with the stored value
                 // instead of waiting for a full reload. Null means follow-the-OS.
-                'theme' => Preference::resolvedTheme(),
+                'theme' => $appearance['theme'],
+                // OD-CAS P2: the authoritative appearance snapshot. `characterAccent` is the
+                // effective value (null under EVA-01); `requestedCharacterAccent` is the retained
+                // selection. The client applies these rather than re-reading the blob, so first
+                // paint and navigation cannot diverge.
+                'characterAccent' => $appearance['characterAccent'],
+                'requestedCharacterAccent' => $appearance['requestedCharacterAccent'],
+                // OD-CAS P3: the opaque revision the client orders responses by (delayed-response
+                // rejection). Null pre-cutover.
+                'preferencesRevision' => $appearance['preferencesRevision'],
             ],
             // The one confirmation surface (the Blade shell's `session('status')`), shared so
             // ported pages and the layout render it the same way.
@@ -59,17 +73,8 @@ class HandleInertiaRequests extends Middleware
             // Shared so every page can read display preferences without each controller
             // re-querying the store (PLAN 6B.14, 6B.15).
             'preferences' => [
-                'settings' => Preference::settings(),
+                'settings' => $appearance['settings'],
             ],
-            // OD-CAS P2: the authoritative appearance snapshot. `characterAccent` is the effective
-            // value (null under EVA-01); `requestedCharacterAccent` is the retained selection.
-            // The client applies these rather than re-reading the blob, so first paint and
-            // navigation cannot diverge.
-            'characterAccent' => Preference::effectiveCharacterAccent(),
-            'requestedCharacterAccent' => Preference::requestedCharacterAccent(),
-            // OD-CAS P3: the opaque revision the client orders responses by (delayed-response
-            // rejection). Null pre-cutover.
-            'preferencesRevision' => Preference::revision(),
             // The Dashboard's layout gate (DL.14): a config fact shared so the page's `wide_bento`
             // branch and the Settings radio read one flag rather than two.
             'dashboard' => [

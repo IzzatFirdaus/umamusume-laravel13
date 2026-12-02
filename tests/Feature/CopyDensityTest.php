@@ -48,7 +48,9 @@ it('shows the distance-band note once, above the race list', function (): void {
 it('carries the no-suggestion explanation once above the review list, not on each card', function (): void {
     $source = (string) file_get_contents(base_path('resources/js/pages/Review/Index.vue'));
 
-    expect(substr_count($source, 'fuzzy-match any trainee'))->toBe(1);
+    // `78ef0ea7` reworded "any trainee" to "any record" — the row is a record, not always a
+    // trainee. The density rule is unchanged: one sentence, above the list, not on each card.
+    expect(substr_count($source, 'fuzzy-match any record'))->toBe(1);
 });
 
 it('carries the record-only banner only on the Legacy builder', function (): void {
