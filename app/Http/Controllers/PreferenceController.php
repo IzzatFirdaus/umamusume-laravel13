@@ -228,8 +228,15 @@ class PreferenceController extends Controller
         foreach (Preference::SETTINGS_KEYS as $key) {
             if ($key === 'character_accent') {
                 if (array_key_exists('character_accent', $rawSettings)) {
-                    if (! is_null($rawSettings['character_accent'])) {
+                    // 8e52247f parity: an invalid non-null value preserves the existing
+                    // selection rather than being stored; explicit null clears the leaf.
+                    if (! is_null($rawSettings['character_accent'])
+                        && in_array($rawSettings['character_accent'], Preference::CHARACTER_ACCENTS, true)) {
                         $newSettings['character_accent'] = $rawSettings['character_accent'];
+                    } elseif (! is_null($rawSettings['character_accent'])) {
+                        if (isset($currentSettings['character_accent'])) {
+                            $newSettings['character_accent'] = $currentSettings['character_accent'];
+                        }
                     }
                     // If null (explicit removal), do not add to newSettings — the leaf is cleared.
                     // Do not fall through to preserve existing value.
