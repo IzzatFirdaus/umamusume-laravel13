@@ -4,7 +4,7 @@ import { BaseButton, BaseCheckbox, BaseInput, BaseRadio, BaseSelect } from '../.
 import { buttonClasses } from '../../components/Form/buttonStyles';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import Note from '../../components/ui/Note.vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, useForm, usePage, router } from '@inertiajs/vue3';
 import { computed, nextTick, onUnmounted, onMounted, ref } from 'vue';
 
 /*
@@ -200,6 +200,8 @@ const props = defineProps<{
         language: string | null;
         dashboard_layout: string | null;
         dashboard_hidden_cards: string[] | null;
+        /** OD-CAS P1: the character accent leaf (allowlisted id or null = no character). */
+        character_accent: string | null;
     };
     scenarioOptions: { value: string; label: string }[];
     statOrder: string[];
@@ -208,6 +210,8 @@ const props = defineProps<{
     backupUrl: string;
     /** The `dashboard.wide_bento_enabled` flag (DL.14): when false, Wide Bento stays disabled. */
     wideBentoEnabled: boolean;
+    /** OD-CAS P2: the current private revision token, or null in pre-cutover legacy mode. */
+    preferencesRevision: string | null;
 }>();
 
 const form = useForm({
@@ -226,8 +230,23 @@ const form = useForm({
         // an unset row falls back to `standard`, the default the radios now carry.
         dashboard_layout: props.settings.dashboard_layout ?? 'standard',
         dashboard_hidden_cards: props.settings.dashboard_hidden_cards ?? [],
+        // OD-CAS P1: the character accent leaf. Absent/null = no character (the empty option).
+        // Typed `string | null` so the None option can submit an explicit null (P5 reset).
+        character_accent: (props.settings.character_accent ?? '') as string | null,
     },
 });
+
+/*
+ * OD-CAS P5: the character accent selector. One globally selected accent from the pilot
+ * allowlist (Preference::CHARACTER_ACCENTS), or None for no character. The value is a stable
+ * character id, never a hex; the palette itself lives in the CSS registry (app.css P4).
+ */
+const CHARACTER_ACCENT_OPTIONS: ReadonlyArray<{ value: string; label: string; hint: string }> = [
+    { value: '', label: 'None', hint: 'No character accent. The base appearance only.' },
+    { value: 'special-week', label: 'Special Week', hint: 'Pastel pink accent.' },
+    { value: 'rice-shower', label: 'Rice Shower', hint: 'Dark-adapted blue accent.' },
+    { value: 'gold-ship', label: 'Gold Ship', hint: 'Crimson accent. Kept distinct from status reds by the pick-line and word rule.' },
+];
 
 /*
  * preferences.html:78-98. Each width states its own number, because "Compact / Standard / Wide"
@@ -357,16 +376,27 @@ function commitReset(): void {
     submit();
 }
 
+// OD-CAS P5: warn before leaving with an unsaved draft. Inertia preserves the page on
+// navigation, but a full document unload (close, reload, external link) would lose the draft.
+const onBeforeUnload = (event: BeforeUnloadEvent): void => {
+    if (isDirty.value) {
+        event.preventDefault();
+        event.returnValue = '';
+    }
+};
+
 onUnmounted(() => {
     stopTelemetryPolling();
     if (resetTimer !== null) {
         clearTimeout(resetTimer);
     }
+    window.removeEventListener('beforeunload', onBeforeUnload);
 });
 
 onMounted(() => {
     void fetchTelemetryStatus();
     startTelemetryPolling();
+    window.addEventListener('beforeunload', onBeforeUnload);
 });
 
 /*
@@ -456,16 +486,48 @@ const snapshot = () =>
 const pristine = ref<string>(snapshot());
 const isDirty = computed<boolean>(() => snapshot() !== pristine.value);
 
+const page = usePage();
+
+/**
+ * OD-CAS P2/P5 outcome correlation (request-identity, not revision ordering). A conflict or
+ * uncertain save returns a 302 back — an Inertia "success" — carrying
+ * `preferencesOutcome: 'unconfirmed'` plus the server's `appearanceReadId`. Only a committed
+ * outcome with a present receipt may rebaseline the draft; an unconfirmed or receipt-less
+ * response leaves the draft dirty and surfaces the error, so the screen never reports "clean"
+ * for a save that did not land. Revision order alone cannot distinguish a committed write from
+ * a refused one, so the correlation is on the committed outcome + receipt.
+ */
+function rebaselineIfCommitted(): void {
+    const flash = (page.props?.flash ?? {}) as { preferencesOutcome?: string; appearanceReadId?: string };
+    const committed =
+        flash.preferencesOutcome === 'committed' &&
+        typeof flash.appearanceReadId === 'string' &&
+        flash.appearanceReadId !== '';
+
+    if (!committed) {
+        void nextTick(() => document.getElementById('error-block-preferencesOutcome')?.focus());
+
+        return;
+    }
+
+    pristine.value = snapshot();
+}
+
 function submit(): void {
     // Sync the inverted checkbox state back into the stored blob: hide = the regions NOT shown.
     form.settings.dashboard_hidden_cards = DASHBOARD_CARDS
         .filter((card) => !shownCards.value.includes(card.id))
         .map((card) => card.id);
 
-    form.put('/preferences', {
-        onSuccess: () => {
-            pristine.value = snapshot();
-        },
+    // OD-CAS P5: the None option is an explicit-null reset, not an empty string. The request
+    // validation allowlists only the three ids (and nullable), so '' would be refused; send null
+    // so the controller removes the character_accent key while leaving the base theme untouched.
+    if (form.settings.character_accent === '') {
+        form.settings.character_accent = null;
+    }
+
+    const options = {
+        onSuccess: () => rebaselineIfCommitted(),
         onError: () => {
             const firstKey = Object.keys(form.errors)[0];
 
@@ -478,7 +540,32 @@ function submit(): void {
                 }
             });
         },
-    });
+    };
+
+    if (props.preferencesRevision !== null) {
+        // Post-cutover: mandatory expected-revision precondition + transactional advance.
+        router.put('/preferences', form.data(), {
+            headers: { 'X-TrainerDesk-Preferences-Baseline': props.preferencesRevision },
+            ...options,
+        });
+    } else {
+        form.put('/preferences', {
+            onSuccess: () => {
+                pristine.value = snapshot();
+            },
+            onError: () => {
+                const firstKey = Object.keys(form.errors)[0];
+                void nextTick(() => {
+                    const cid = firstControlId(firstKey);
+                    if (cid !== null) {
+                        document.getElementById(cid)?.focus();
+                    } else {
+                        document.getElementById(`error-block-${firstKey}`)?.focus();
+                    };
+                });
+            },
+        });
+    }
 }
 
 function runBackup(): void {
@@ -552,6 +639,36 @@ function runBackup(): void {
                         collapses to the standard breakpoints, so choosing Wide on a laptop changes
                         nothing.
                     </Note>
+                </section>
+
+                <section class="card" aria-labelledby="pref-character-accent-heading">
+                    <h2 id="pref-character-accent-heading">Character accent</h2>
+                    <p class="sub">
+                        One character accent applied across every page. None keeps the base appearance.
+                        The standalone EVA-01 theme shows no accent.
+                    </p>
+
+                    <div class="flex flex-col gap-2.5" role="radiogroup" aria-labelledby="pref-character-accent-heading">
+                        <BaseRadio
+                            v-for="option in CHARACTER_ACCENT_OPTIONS"
+                            :key="option.value"
+                            v-model="form.settings.character_accent"
+                            :id="`settings_character_accent_${option.value || 'none'}`"
+                            name="settings[character_accent]"
+                            card
+                            :label="option.label"
+                            :value="option.value"
+                            :hint="option.hint"
+                        />
+                    </div>
+
+                    <!-- OD-CAS P5: EVA-01 is a standalone base that carries no accent. The
+                         selection is retained (not cleared) and returns when the theme leaves
+                         EVA-01, so the Trainer does not have to re-pick it. -->
+                    <p v-if="form.theme === 'eva01'" class="mt-2.5 text-xs text-ink-muted">
+                        The standalone EVA-01 theme shows no character accent. Your selection is kept and
+                        returns when you switch back to Light, Dark, or Follow the system.
+                    </p>
                 </section>
 
                 <section class="card" aria-labelledby="pref-targets-heading">

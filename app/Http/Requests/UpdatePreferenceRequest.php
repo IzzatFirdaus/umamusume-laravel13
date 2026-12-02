@@ -84,6 +84,8 @@ class UpdatePreferenceRequest extends FormRequest
             'settings.dashboard_layout' => ['nullable', Rule::in(['compact', 'standard', 'wide', 'focused', 'bento', 'wide_bento'])],
             'settings.dashboard_hidden_cards' => ['nullable', 'array'],
             'settings.dashboard_hidden_cards.*' => ['string', Rule::in(['active_career', 'next_best_action', 'quick_actions', 'recent_veterans', 'data_status'])],
+            // OD-CAS P1: character accent leaf. Explicit null removes only it; valid ID sets it.
+            'settings.character_accent' => ['nullable', 'string', Rule::in(Preference::CHARACTER_ACCENTS)],
         ];
     }
 

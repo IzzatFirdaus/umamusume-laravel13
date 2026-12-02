@@ -50,14 +50,25 @@ class Preference extends Model
      * `units` is deliberately absent: `RaceCatalogSlot::distanceLabel()` prints metres because
      * the client does, no source publishes an imperial rendering, and a key with no reader is
      * the drift `KEYS` exists to refuse. `race_risk_thresholds` is held on `ADR-0016`.
+     *
+     * `character_accent` is the OD-CAS character appearance preference (P1): one of the three
+     * pilot-qualified identifiers, or null/absent for no character. Stored as a leaf in the
+     * settings blob; omission preserves the existing selection, explicit null removes only it.
      */
-    public const SETTINGS_KEYS = ['default_scenario', 'recommendation_aggressiveness', 'stat_target_defaults', 'language', 'dashboard_layout', 'dashboard_hidden_cards'];
+    public const SETTINGS_KEYS = ['default_scenario', 'recommendation_aggressiveness', 'stat_target_defaults', 'language', 'dashboard_layout', 'dashboard_hidden_cards', 'character_accent'];
 
     /**
      * The recommendation-aggressiveness values the screen offers. Stored now; `TrainerAdvisor`
      * reads it in a follow-up slice, which the control's own `title` says.
      */
     public const AGGRESSIVENESS = ['conservative', 'balanced', 'aggressive'];
+
+    /**
+     * The character accent identifiers the OD-CAS pilot authorizes (P1): the three
+     * synthetically qualified palettes. A stored value outside this list is not a character
+     * the pilot holds, so it must not resolve as one; the reader returns null for it.
+     */
+    public const CHARACTER_ACCENTS = ['special-week', 'rice-shower', 'gold-ship'];
 
     /**
      * The languages this build can render. The corpus is Global-labelled, so there is one.
@@ -69,6 +80,75 @@ class Preference extends Model
     protected $keyType = 'string';
 
     protected $primaryKey = 'key';
+
+    /**
+     * The private concurrency-metadata row (OD-CAS P2, accepted #959). Not a Trainer setting:
+     * it carries the monotonic epoch+counter opaque token that fences stale writes. Excluded
+     * from export automatically (export reads the `settings` key only). No DDL — the table is
+     * key string PK / value text, so this is one more row of its own.
+     */
+    public const REVISION_KEY = '__preferences_revision';
+
+    /**
+     * The stored revision token, or null when the editor is unavailable (absent/corrupt row).
+     * A missing token refuses all writes rather than implying an initial baseline (#959 clause 1).
+     */
+    public static function revision(): ?string
+    {
+        return static::get(self::REVISION_KEY);
+    }
+
+    /**
+     * Activation-only initialization of the revision row (separately authorised; #959 clause 1).
+     * Idempotent by contract: a second call must not rotate or revalidate an existing row.
+     * The caller (activation) must prove re-seed/updateOrCreate never recreates or rotates it.
+     */
+    public static function initializeRevision(string $token): void
+    {
+        if (static::revision() === null) {
+            static::put(self::REVISION_KEY, $token);
+        }
+    }
+
+    /**
+     * Atomic write-first compare-and-advance in one transaction (#959 clause 3).
+     *
+     * The first statement conditionally updates the reserved row `WHERE key=? AND value=?`.
+     * Exactly one affected row is required (feasible per `Builder::update`); zero rows = conflict
+     * (a stale or foreign baseline), and no preference mutation is applied. On success the caller
+     * re-reads/validates raw settings in the same transaction and applies mutations.
+     *
+     * Returns true when the revision advanced (caller may proceed), false on conflict.
+     */
+    public static function advanceRevision(string $expected): bool
+    {
+        return static::query()
+            ->whereKey(self::REVISION_KEY)
+            ->where('value', $expected)
+            ->update(['value' => self::successor($expected)]) === 1;
+    }
+
+    /**
+     * The successor token: a fresh monotonic epoch+counter opaque value, server-owned (#959 clause 2).
+     * Grammar/bounds are server-controlled; no wrap/reuse within an epoch. The value is opaque to
+     * the client (ABA-admitted at value level, blocked by monotonic advance — clause 8).
+     *
+     * ponytail: counter is the trailing integer segment of the current token, incremented by one;
+     * the epoch prefix is preserved. Upgrade path: a dedicated epoch table if an epoch ever needs
+     * to rotate independently of the counter.
+     */
+    private static function successor(string $current): string
+    {
+        $epoch = $current;
+        $counter = 0;
+
+        if (preg_match('/^(?<epoch>.+)-(?<counter>\d+)$/', $current, $matches) === 1) {
+            $epoch = $matches['epoch'];
+            $counter = (int) $matches['counter'];
+        }
+
+        return $epoch.'-'.(string) ($counter + 1);
+    }
 
     /**
      * The stored value for a key, or null when the Trainer has never set it.
@@ -94,6 +174,33 @@ class Preference extends Model
         $theme = static::get('theme');
 
         return in_array($theme, ['light', 'dark', 'eva01'], true) ? $theme : null;
+    }
+
+    /**
+     * The requested character accent: the stored `settings.character_accent`, or null when the
+     * key is absent or holds a value outside the allowlist. This is the Trainer's selection,
+     * retained even while EVA-01 suppresses it (so leaving EVA-01 restores it).
+     */
+    public static function requestedCharacterAccent(): ?string
+    {
+        $accent = static::settings()['character_accent'] ?? null;
+
+        return is_string($accent) && in_array($accent, static::CHARACTER_ACCENTS, true) ? $accent : null;
+    }
+
+    /**
+     * The effective character accent for first paint: the requested accent, or null under the
+     * standalone EVA-01 base (which carries no accent). The server composes this so the document
+     * root and the Inertia payload agree on one authoritative value — no independent client read
+     * that could produce an inconsistent snapshot.
+     */
+    public static function effectiveCharacterAccent(): ?string
+    {
+        if (static::resolvedTheme() === 'eva01') {
+            return null;
+        }
+
+        return static::requestedCharacterAccent();
     }
 
     public static function put(string $key, string $value): void

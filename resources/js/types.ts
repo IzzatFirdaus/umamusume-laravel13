@@ -8,6 +8,12 @@ declare module '@inertiajs/core' {
             ruleset: string | null;
             /** The stored theme, or null for follow-the-OS. Mirrors `Preference::resolvedTheme()`. */
             theme: 'light' | 'dark' | 'eva01' | null;
+            /** OD-CAS P2: effective character accent (null under EVA-01). */
+            characterAccent: 'special-week' | 'rice-shower' | 'gold-ship' | null;
+            /** OD-CAS P2: the retained character selection (kept while EVA-01 suppresses it). */
+            requestedCharacterAccent: 'special-week' | 'rice-shower' | 'gold-ship' | null;
+            /** OD-CAS P3: opaque revision token the client orders responses by; null pre-cutover. */
+            preferencesRevision: string | null;
         };
         flash: {
             status: string | null;

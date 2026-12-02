@@ -61,6 +61,15 @@ class HandleInertiaRequests extends Middleware
             'preferences' => [
                 'settings' => Preference::settings(),
             ],
+            // OD-CAS P2: the authoritative appearance snapshot. `characterAccent` is the effective
+            // value (null under EVA-01); `requestedCharacterAccent` is the retained selection.
+            // The client applies these rather than re-reading the blob, so first paint and
+            // navigation cannot diverge.
+            'characterAccent' => Preference::effectiveCharacterAccent(),
+            'requestedCharacterAccent' => Preference::requestedCharacterAccent(),
+            // OD-CAS P3: the opaque revision the client orders responses by (delayed-response
+            // rejection). Null pre-cutover.
+            'preferencesRevision' => Preference::revision(),
             // The Dashboard's layout gate (DL.14): a config fact shared so the page's `wide_bento`
             // branch and the Settings radio read one flag rather than two.
             'dashboard' => [
