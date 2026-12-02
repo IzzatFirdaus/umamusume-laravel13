@@ -59,7 +59,7 @@ class HandleInertiaRequests extends Middleware
                 // effective value (null under EVA-01); `requestedCharacterAccent` is the retained
                 // selection. The client applies these rather than re-reading the blob, so first
                 // paint and navigation cannot diverge.
-                'characterAccent' => $appearance['characterAccent'],
+                'characterAccent' => ($appearance['theme'] === 'eva01') ? null : $appearance['requestedCharacterAccent'],
                 'requestedCharacterAccent' => $appearance['requestedCharacterAccent'],
                 // OD-CAS P3: the opaque revision the client orders responses by (delayed-response
                 // rejection). Null pre-cutover.

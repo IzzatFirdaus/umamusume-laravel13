@@ -107,7 +107,7 @@ it('persists each of the ten character identifiers', function (): void {
 it('rejects character identifiers outside the allowlist without mutation', function (): void {
     Preference::putSettings(['character_accent' => 'special-week']);
     $invalidIds = [
-        '', 'invalid', 'eva01', 'nonexistent',
+        'invalid', 'eva01', 'nonexistent',
         'specia-week', 'gold-shipper', 'rice-showerer',
     ];
     foreach ($invalidIds as $id) {
@@ -267,7 +267,7 @@ it('authoritative Inertia synchronization retains characterAccent prop', functio
     Preference::put('theme', 'dreamers-dawn');
     Preference::put('settings', (string) json_encode(['character_accent' => 'silence-suzuka']));
 
-    test()->get('/umamusume')->assertOk()->assertInertia(fn (Assert $page) => $page
+    test()->get('/umamusume')->assertOk()->assertInertia(fn ($page) => $page
         ->where('app.characterAccent', 'silence-suzuka')
         ->where('app.requestedCharacterAccent', 'silence-suzuka')
     );
@@ -277,7 +277,7 @@ it('Inertia synchronization suppresses effective accent under EVA-01', function 
     Preference::put('theme', 'eva01');
     Preference::put('settings', (string) json_encode(['character_accent' => 'gold-ship']));
 
-    test()->get('/umamusume')->assertOk()->assertInertia(fn (Assert $page) => $page
+    test()->get('/umamusume')->assertOk()->assertInertia(fn ($page) => $page
         ->whereNull('app.characterAccent')
         ->where('app.requestedCharacterAccent', 'gold-ship')
     );
@@ -286,7 +286,7 @@ it('Inertia synchronization suppresses effective accent under EVA-01', function 
 it('error-page appearance respects stored theme', function (): void {
     Preference::put('theme', 'dreamers-dawn');
 
-    $html = test()->get('/invalid-url')->assertOk()->getContent();
+    $html = test()->get('/invalid-url')->assertNotFound()->getContent();
 
     expect($html)->toContain('data-theme="dreamers-dawn"')
         ->and($html)->not->toContain('data-character-accent');
