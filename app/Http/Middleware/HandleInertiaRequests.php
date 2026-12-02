@@ -56,9 +56,10 @@ class HandleInertiaRequests extends Middleware
                 // instead of waiting for a full reload. Null means follow-the-OS.
                 'theme' => $appearance['theme'],
                 // OD-CAS P2: the authoritative appearance snapshot. `characterAccent` is the
-                // effective value (null under EVA-01); `requestedCharacterAccent` is the retained
-                // selection. The client applies these rather than re-reading the blob, so first
-                // paint and navigation cannot diverge.
+                // effective value (null under EVA-01; the requested accent under Dreamer's Dawn,
+                // which the client re-suppresses by theme). `requestedCharacterAccent` is the
+                // retained selection. The client applies these rather than re-reading the blob, so
+                // first paint and navigation cannot diverge.
                 'characterAccent' => ($appearance['theme'] === 'eva01') ? null : $appearance['requestedCharacterAccent'],
                 'requestedCharacterAccent' => $appearance['requestedCharacterAccent'],
                 // OD-CAS P3: the opaque revision the client orders responses by (delayed-response
