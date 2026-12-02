@@ -231,3 +231,63 @@ it('prices a gold priority and its separately selected prerequisite once in ever
         ->and($props['recommended']['total'])->toBe(323)
         ->and(array_sum(array_column($props['recommended']['rows'], 'hint_adjusted_cost')))->toBe(323);
 });
+
+it('preserves original and superseded rows and resolves live SP across correction chains (PR28-02)', function (): void {
+    ['run' => $run] = importedSkillsFixture();
+
+    $original = $run->turnEntries()->where('turn', 67)->firstOrFail();
+    $original->update(['sp' => 173, 'superseded_by' => null, 'corrected_from' => null]);
+
+    $correction = $run->turnEntries()->create([
+        'turn' => 67,
+        'speed' => $original->speed,
+        'stamina' => $original->stamina,
+        'power' => $original->power,
+        'guts' => $original->guts,
+        'wit' => $original->wit,
+        'sp' => 100,
+        'corrected_from' => $original->id,
+        'superseded_by' => null,
+    ]);
+    $original->update(['superseded_by' => $correction->id]);
+
+    // Planner reads the live correction, not the superseded original.
+    $props = test()->get(route('runs.skills.planner', $run))->assertOk()->viewData('page')['props'];
+    expect($props['purchasable']['sp'])->toBe(100);
+
+    // Original row is preserved and still points at its correction.
+    expect($original->fresh()->superseded_by)->toBe($correction->id)
+        ->and($correction->fresh()->corrected_from)->toBe($original->id);
+
+    // A second correction at the same turn chains off the first; live SP follows the newest.
+    $second = $run->turnEntries()->create([
+        'turn' => 67,
+        'speed' => $original->speed,
+        'stamina' => $original->stamina,
+        'power' => $original->power,
+        'guts' => $original->guts,
+        'wit' => $original->wit,
+        'sp' => 0,
+        'corrected_from' => $correction->id,
+        'superseded_by' => null,
+    ]);
+    $correction->update(['superseded_by' => $second->id]);
+
+    $props = test()->get(route('runs.skills.planner', $run))->assertOk()->viewData('page')['props'];
+    expect($props['purchasable']['sp'])->toBe(0);
+
+    // Unknown SP stays unknown: a live row with null sp is silent, the newest answer wins.
+    $third = $run->turnEntries()->create([
+        'turn' => 68,
+        'speed' => $original->speed,
+        'stamina' => $original->stamina,
+        'power' => $original->power,
+        'guts' => $original->guts,
+        'wit' => $original->wit,
+        'sp' => null,
+        'corrected_from' => null,
+        'superseded_by' => null,
+    ]);
+    $props = test()->get(route('runs.skills.planner', $run))->assertOk()->viewData('page')['props'];
+    expect($props['purchasable']['sp'])->toBe(0);
+});
