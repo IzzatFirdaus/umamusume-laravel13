@@ -97,7 +97,7 @@ and carry only genuine differences.
 | Skill recording and hint level | `app/Models/RunSkill.php`, `ADR-0035`, `config/uma.php` `skills.hint_discount` |
 | Career objectives and completion | `config/scenarios.php` `objective_priority`, `app/Http/Controllers/Career/ResultController.php`, `SCREEN_SPEC.md` §§2, 4, 6 |
 | Veterans, Legacy reuse and transfers | `app/Models/Veteran.php`, `app/Http/Controllers/VeteranController.php`, `docs/research/flows-veterans-legacy.md` |
-| Advisor layer | `ADR-0038` is **proposed**; `config/advisor_ai.php` master switch defaults off, so shipped recommendations are unchanged. Uncommitted advisor code in the working tree is not a ruling. |
+| Advisor layer | `ADR-0038` is **accepted (2026-11-25)**; `config/advisor_ai.php` master switch defaults off, so shipped recommendations are unchanged. Uncommitted advisor code in the working tree is not a ruling. |
 | Loading, empty, error and unsupported states | `SCREEN_SPEC.md` §§2, 4, 6 and `ADR-0007`; `N/A` with disclosure, never a fabricated zero |
 | Persistence and reload | Form Requests in `app/Http/Requests/`, models in `app/Models/`, `docs/research/SYSTEM-FLOWS.md`; suite-green does not prove the dev database matches |
 
@@ -108,7 +108,7 @@ owning canonical roadmap and `KNOWN-ISSUES.md` decide what is worked.
 
 - **Cross-cutting, evidence-limited:** obtain attributable full Pest and browser runs before quoting the release bar; re-audit the two remaining `N/A` disclosure candidates in `SparkSummary.vue` and `RacePlanner.vue`. KI-127 is closed by an isolated 2/2 fixture, with the composed-surface pin deferred while the panel is a dead registration. KI-104 is closed with a dated body correction against accepted ADR-0027.
 - **Visual:** print and forced-colors opt-out, and limiting unconditional fixed backdrop attachment on narrow viewports, remain unimplemented; the EVA-01 green-share target remains recorded as unmet. The `#4A73A0` lines in `DESIGN.md` and `resources/css/app.css` are historical derivation steps, followed in both files by the shipped `#4E79A8`; they are not current-value claims.
-- **Owner-gated:** team-race slots and roster/preseason rows stay out of scope without a citable source and ADR; ADR-0038 remains proposed. BO-004 is recorded DONE with `--color-risk: #FF6F3B` (`docs/roadmap/DECISIONS-AND-DEPENDENCIES.md` D-6), and `win-unpacked` is ignored at `.gitignore:92`; neither is an active recommendation.
+- **Owner-gated:** team-race slots and roster/preseason rows stay out of scope without a citable source and ADR; ADR-0038 accepted (2026-11-25). BO-004 is recorded DONE with `--color-risk: #FF6F3B` (`docs/roadmap/DECISIONS-AND-DEPENDENCIES.md` D-6), and `win-unpacked` is ignored at `.gitignore:92`; neither is an active recommendation.
 - **Scenario-specific:** read each plan's `Current-state reconciliation` section. Scenario plans must not be used as a second roadmap, and a historical slice completion does not prove current behaviour.
 
 ## Supersession relationships
