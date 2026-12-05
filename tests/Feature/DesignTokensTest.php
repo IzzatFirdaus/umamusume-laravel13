@@ -404,12 +404,13 @@ it('paints the identity backdrop from one body utility and keeps it unmasked', f
     // The shell root: `text-ink` stays, an opaque `bg-page` would hide the art again.
     expect($layout)->toContain('flex min-h-screen text-ink');
 
-    // Per-theme resolution: three plates, one per theme. eva01 used to opt out (`none`); the
+    // Per-theme resolution: four plates, one per theme. eva01 used to opt out (`none`); the
     // 2026-11-19 Unit-01 commission gave it its own plate, so the opt-out is gone.
+    // dreamers-dawn joined as the fourth palette, painting its plate from a gradient + png.
     preg_match_all('/--backdrop-image:\s*([^;]+);/', $css, $matches);
     $resolved = array_map(static fn (string $value): string => trim($value), $matches[1]);
 
-    expect($resolved)->toHaveCount(3);
+    expect($resolved)->toHaveCount(4);
     expect(implode(' ', $resolved))->toContain('backdrop-daybreak-1920.webp');
     expect(implode(' ', $resolved))->toContain('backdrop-midnight-1920.webp');
     expect(implode(' ', $resolved))->toContain('backdrop-eva01-1920.webp');

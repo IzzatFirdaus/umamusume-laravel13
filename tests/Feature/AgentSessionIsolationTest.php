@@ -118,6 +118,9 @@ function makeSyntheticDbRows(string $label, int $rows): string
     $pdo = new PDO('sqlite:'.$path);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->beginTransaction();
+    // Row 1 comes from makeSyntheticDb() with a fixed slug; relabel it so every
+    // row carries the '<label>-' marker this fixture promises.
+    $pdo->prepare('UPDATE umamusume SET slug = ? WHERE id = 1')->execute([$label.'-1']);
     for ($i = 2; $i <= $rows; $i++) {
         $stmt = $pdo->prepare("INSERT INTO umamusume (slug, name, name_ja, release_status, created_at, updated_at)
             VALUES (?, ?, ?, 'global_released', datetime('now'), datetime('now'))");

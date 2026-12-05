@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Preference;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -182,6 +183,8 @@ it('returns the complete appearance snapshot through nested partial projections'
     Preference::put('theme', 'dreamers-dawn');
     $this->get('/preferences', [
         'X-Inertia' => 'true', 'X-Inertia-Partial-Component' => 'Preferences/Edit', $header => $projection,
+        // A fresh Inertia client reports the current asset version; without it a built manifest yields 409.
+        'X-Inertia-Version' => (string) app(HandleInertiaRequests::class)->version(request()),
     ])->assertOk()
         ->assertJsonPath('props.app.theme', 'dreamers-dawn')
         ->assertJsonPath('props.app.characterAccent', null)
