@@ -10,6 +10,8 @@ use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
+use JsonException;
+use stdClass;
 
 /**
  * The preferences PRD US-11 authorizes, and nothing else.
@@ -19,19 +21,40 @@ use Illuminate\Validation\Validator;
  * on believing the preference had been stored. The migration's own docblock says a third key is a
  * PRD change, and this is the boundary that enforces that.
  *
- * `theme` carries three stored values plus the absence of a row: light, dark, and the
- * standalone `eva01` palette (owner request 2026-10-24). The absence is follow-the-OS, which
+ * `theme` carries light, dark, Dreamer's Dawn and the retained legacy EVA-01 value. The absence is follow-the-OS, which
  * the controller stores as no row at all. `failure_estimate` is the on/off pair, off by
  * default (`ADR-0001` §3).
  *
  * `settings` is the structured preferences' one key (SCREEN-024, the D18b slice plan): one JSON
- * blob in one row, whose own key set is `Preference::SETTINGS_KEYS` and whose values are
+ * blob in one row, whose writable key set is `Preference::REQUEST_SETTINGS_KEYS` and whose values are
  * validated here rather than by a second layer. A nested key that is not in that list is refused
  * by the same `after` check the top level uses, because `validated()` would discard it just as
  * silently as it discards an unknown top-level key.
  */
 class UpdatePreferenceRequest extends FormRequest
 {
+    private ?stdClass $originalJson = null;
+
+    private ?string $bodyError = null;
+
+    private bool $accentOnly = false;
+
+    public function isAccentOnly(): bool
+    {
+        return $this->accentOnly;
+    }
+
+    /**
+     * Query parameters and uploaded files cannot fill in missing submitted preferences.
+     * Ordinary fields retain Laravel's existing trimming and empty-string normalization.
+     *
+     * @return array<string, mixed>
+     */
+    public function validationData(): array
+    {
+        return $this->isJson() ? $this->json()->all() : $this->request->all();
+    }
+
     public function authorize(): bool
     {
         return true; // local-only tool; no auth surface (ARCHITECTURE §8)
@@ -42,6 +65,13 @@ class UpdatePreferenceRequest extends FormRequest
      */
     public function rules(): array
     {
+        if ($this->accentOnly) {
+            return [
+                'settings' => ['required', 'array'],
+                'settings.character_accent' => ['present', 'nullable', 'string', Rule::in(Preference::CHARACTER_ACCENTS)],
+            ];
+        }
+
         /** @var list<string> $statOrder */
         $statOrder = array_values((array) config('scenarios.stat_order'));
 
@@ -50,11 +80,11 @@ class UpdatePreferenceRequest extends FormRequest
             // it as `theme=`, and the framework's ConvertEmptyStringsToNull middleware turns that
             // into null before this list is read, so null is the stated answer and a key nobody
             // sent is not. `required` would reject follow-the-OS as if it were missing.
-            'theme' => ['present', 'nullable', Rule::in(['light', 'dark', 'eva01'])],
+            'theme' => ['present', 'nullable', Rule::in(Preference::THEMES)],
             'failure_estimate' => ['present', Rule::in(['off', 'on'])],
             // `present` for the same reason theme is, and the screen sends the blob it renders.
             // Null is the stated answer for "store no structured preferences", which the
-            // controller resolves by dropping the row rather than by storing an empty object.
+            // action resolves by resetting ordinary keys while retaining omitted accent and opaque keys.
             'settings' => ['present', 'nullable', 'array'],
             // The value must be a key the matrix actually composes: a stored scenario the config
             // no longer names would pre-select a card that does not exist.
@@ -83,8 +113,8 @@ class UpdatePreferenceRequest extends FormRequest
             'settings.language' => ['nullable', Rule::in(Preference::LANGUAGES)],
             'settings.dashboard_layout' => ['nullable', Rule::in(['compact', 'standard', 'wide', 'focused', 'bento', 'wide_bento'])],
             'settings.dashboard_hidden_cards' => ['nullable', 'array'],
-           ' settings.dashboard_hidden_cards.*' => ['string', Rule::in(['active_career', 'next_best_action', 'quick_actions', 'recent_veterans', 'data_status'])],
-            // The character accent value must be one of the matrix's authorized identifiers.
+            'settings.dashboard_hidden_cards.*' => ['string', Rule::in(['active_career', 'next_best_action', 'quick_actions', 'recent_veterans', 'data_status'])],
+            // OD-CAS P1: character accent leaf. Explicit null removes only it; valid ID sets it.
             'settings.character_accent' => ['nullable', 'string', Rule::in(Preference::CHARACTER_ACCENTS)],
         ];
     }
@@ -97,7 +127,30 @@ class UpdatePreferenceRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        $settings = $this->input('settings');
+        $mediaType = strtolower(trim(explode(';', (string) $this->header('Content-Type'))[0]));
+
+        if ($this->isJson()) {
+            try {
+                $body = json_decode($this->getContent(), false, 512, JSON_THROW_ON_ERROR);
+                if (! $body instanceof stdClass) {
+                    $this->bodyError = 'Preferences must be submitted as a JSON object.';
+                } else {
+                    $this->originalJson = $body;
+                    $this->accentOnly = array_keys(get_object_vars($body)) === ['settings']
+                        && isset($body->settings)
+                        && $body->settings instanceof stdClass
+                        && array_keys(get_object_vars($body->settings)) === ['character_accent'];
+                }
+            } catch (JsonException) {
+                $this->bodyError = 'The submitted preferences are not valid JSON.';
+            }
+        }
+
+        if (! in_array($mediaType, ['', 'application/json', 'application/x-www-form-urlencoded', 'multipart/form-data'], true)) {
+            $this->bodyError = 'This preferences request uses an unsupported content type.';
+        }
+
+        $settings = $this->validationData()['settings'] ?? null;
 
         if (is_array($settings) && is_array($settings['dashboard_hidden_cards'] ?? null)) {
             $settings['dashboard_hidden_cards'] = array_values(array_filter(
@@ -112,7 +165,16 @@ class UpdatePreferenceRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator): void {
-            $unknown = array_diff(array_keys($this->all()), Preference::KEYS, ['_token', '_method']);
+            if ($this->bodyError !== null) {
+                $validator->errors()->add('preferences', $this->bodyError);
+            }
+
+            if ($this->allFiles() !== []) {
+                $validator->errors()->add('preferences', 'Preferences do not accept uploaded files.');
+            }
+
+            $data = $this->validationData();
+            $unknown = array_diff(array_keys($data), Preference::KEYS, ['_token', '_method']);
 
             if ($unknown !== []) {
                 $validator->errors()->add(
@@ -121,16 +183,31 @@ class UpdatePreferenceRequest extends FormRequest
                 );
             }
 
-            $settings = $this->input('settings');
+            $settings = $data['settings'] ?? null;
 
             if (is_array($settings)) {
-                $unknownSettings = array_diff(array_keys($settings), Preference::SETTINGS_KEYS);
+                $unknownSettings = array_diff(array_keys($settings), Preference::REQUEST_SETTINGS_KEYS);
 
                 if ($unknownSettings !== []) {
                     $validator->errors()->add(
                         'settings',
                         'The settings blob carries only the keys the preference matrix lists.',
                     );
+                }
+
+                if (array_key_exists('character_accent', $settings)) {
+                    $rawSettings = $this->originalJson?->settings ?? null;
+                    $mediaType = strtolower(trim(explode(';', (string) $this->header('Content-Type'))[0]));
+
+                    if ($mediaType !== 'application/json' || ! $rawSettings instanceof stdClass
+                        || ! property_exists($rawSettings, 'character_accent')) {
+                        $validator->errors()->add('settings.character_accent', 'Submit the character accent as a JSON value.');
+                    } else {
+                        $accent = $rawSettings->character_accent;
+                        if ($accent !== null && (! is_string($accent) || ! in_array($accent, Preference::CHARACTER_ACCENTS, true))) {
+                            $validator->errors()->add('settings.character_accent', 'Choose a listed character or No accent.');
+                        }
+                    }
                 }
             }
         });

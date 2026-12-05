@@ -8,10 +8,11 @@ const base =
 
 const variants: Record<ButtonVariant, string> = {
     // The one filled action on a screen: solid brand, white label, no shine. The border is the same
-    // colour as the fill so a primary and a secondary sitting side by side keep the same box height.
+    // colour as the fill. In forced colours a double border distinguishes the primary action
+    // from a secondary action even while neither is focused.
     // The fill names the action role, which aliases the chrome pair, so the button no longer depends
     // on the top bar's token name.
-    primary: 'border border-primary-action bg-primary-action px-4 text-on-primary-action hover:bg-primary-action/90',
+    primary: 'border border-primary-action bg-primary-action px-4 text-on-primary-action hover:bg-primary-action/90 forced-colors:border-double forced-colors:border-4',
     secondary: 'border border-rule bg-raised px-4 text-ink hover:bg-panel',
     destructive: 'border border-risk bg-raised px-4 text-risk hover:bg-panel',
     ghost: 'border-transparent bg-transparent px-4 text-ink hover:bg-sunken',

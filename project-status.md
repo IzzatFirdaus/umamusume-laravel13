@@ -1,5 +1,33 @@
 # TrainerDesk — Project Status
 
+
+## Appearance source update: 2026-12-03 (MYT)
+
+The current appearance repair is bound to the owner-supplied `integration-od09.7z`, SHA-256
+`249c1978e6fc06c1b4d1acce4e783449620b065eda5309d0e4766feb43dc7643`, and a before/after file manifest.
+The archive carries a Windows worktree `.git` pointer without its common object store. Consequently
+its HEAD, branch ancestry and the disputed master incident are not independently verifiable here.
+No replacement Git history was invented and no primary checkout was modified.
+
+Source implementation now covers strict sparse/full preference writes, transactional preservation,
+correlated save confirmation, coherent appearance reads, all ten accents, Dawn's complete semantic
+palette and the supplied-artwork candidate. The current HFW layout is retained; the seven-card bento
+amendment is concrete but pending owner approval. Production artwork adoption remains a separate
+review decision.
+
+Verified source evidence includes PHP syntax, scoped Pint, the production build, TypeScript-only
+checking and 11 isolated frontend checks. The configured `vue-tsc` executable is absent from the
+available reused tooling; `vue-tsgo` reports 18 errors in unchanged database pages and none in the
+modified appearance files. Tooling is not an exact lockfile recreation. The contrast audit has 622
+checks and 10 explicit protected-palette diagnostics; all 20 normal/hover/action-text matrices and
+all 105 Dawn checks pass. UI lint exits zero in report/ratchet mode with findings, not a clean scan.
+
+O3 application/browser/Larastan execution, independent acceptance, master incident reconciliation
+and O4 integration remain held or unverified. Historical passing counts below do not release them.
+See [the exact source handoff](docs/sitrep/2026-12-03-appearance-source-repair.md).
+
+## Prior project-wide checkpoint (preserved)
+
 **Status date:** 2026-11-28 (MYT, UTC+8)  
 **Status provenance (this revision, 2026-11-28):** Docs verified actual local Git state in the primary checkout and all eleven registered worktrees at this checkpoint — not a report relay. The previously supplied Project copy pinned `3b9415c6` and is **older** than the observed `fd9f3e2e` checkpoint; its `3b9415c6` pin is retained as history, not as current tip. No application database access, no test execution, no runtime probe was performed for this revision.  
 **Application:** Trainer Desk / TrainerDesk  

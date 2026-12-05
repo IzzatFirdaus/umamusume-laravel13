@@ -1352,12 +1352,83 @@ Let a Trainer set the preferences this tool stores — the two PRD US-11 authori
 - **Layout width** — Standard / Wide / Compact as radio tiles, each stating its own measure (1152px, 1536px, one reading column), with the note that names the three ratified widths. `Wide` stays disabled while `dashboard.wide_bento_enabled` is off (DL.14).
 - **Target defaults** — the five stat-target inputs (each against the engine ceiling) and the default scenario, the sixth cell the wireframe draws. An unset stat is an empty field: the build-target step starts blank rather than at zero.
 - **Data** — Export (link, a streamed JSON download of `training_runs`, `turn_entries`, `veterans` and the settings blob) and Backup (a server-side `VACUUM INTO` snapshot under `storage/app/backups/`, path returned in the flash, never streamed). Import is not on this card: the route stays reachable from the Careers index and the Help screen.
-- **Theme** — Follow the system / Light / Dark as radio tiles, plus the fourth palette this build stores (`eva01`, owner request 2026-10-24), because a stored value cannot be dropped from the only control that sets it. The Numeric failure-estimate toggle sits under the theme card's note: it is a separate stored key (PRD US-11) the wireframe predates.
+- **Theme** — Follow the system / Azure Daybreak / Midnight Circuit / Dreamer's Dawn as radio tiles; EVA-01 appears only for an existing legacy selection. The Numeric failure-estimate toggle sits under the theme card's note: it is a separate stored key (PRD US-11) the wireframe predates.
 - **Language** — a disabled single-option select, because the corpus is Global-labelled and the writer refuses a second language.
 - **Dashboard** — a table of the dashboard regions that can be switched off, with the live control in the "Shown" column. Hidden regions are excluded, not collapsed.
 
-*Dated note 2026-10-26 (S11.1):* the Game-version panel and the Import link left this screen with the wireframe's card set. The corpus verification date is read by the screens that show it (`Database/Index`, `Database/Scenarios`, the Dashboard's data status) from the same `config('scenarios.verified_at')`, and the import route is reachable from the Careers index. `PreferenceController` no longer carries `verifiedAt` or `importUrl`.
+#### Appearance — Preferences form (`preferences.edit`)
 
+**2026-12-03 source correction.** The current implementation retains the HFW card structure. It
+repairs appearance controls and feedback; the separate bento proposal below is not implemented.
+The table records the current appearance contract for this GitHub candidate.
+
+| Control | Stored field | Behaviour |
+|---|---|---|
+| Follow the system | Absent `theme` row | Follows live OS colour preference without writing it. |
+| Azure Daybreak | `theme: light` | Ordinary light base with optional character accent. |
+| Midnight Circuit | `theme: dark` | Ordinary dark base with optional character accent. |
+| Dreamer's Dawn | `theme: dreamers-dawn` | Standalone plum/rose palette; retained accent is inactive. |
+| EVA-01 (legacy) | Existing `theme: eva01` | Shown only when already selected; retained accent is inactive. No migration or destructive retirement. |
+| Character accent | `settings.character_accent` | No accent plus the ten backend-supplied choices; displayed names retain their complete identities. |
+
+The ten IDs are listed in PRD.md §9. The form retains requested accent under standalone themes and
+explains that saving an ordinary theme restores it. One Save changes action uses the named
+`preferences.update` route. An accent-only edit submits the exact sparse JSON body; an ordinary edit
+uses the full form and includes accent only when deliberately changed. Controls change the draft,
+not the global appearance, until the server supplies an authoritative snapshot.
+
+A dispatch captures its draft and revision. Save is disabled while clean or processing. A correlated
+committed receipt advances only that submitted baseline; later edits remain dirty. Validation and
+conflict errors retain the draft and focus the error summary near the top. Accent errors are also
+shown next to the radio group and linked with `aria-describedby`. HTTP/network failures show that the
+save was not confirmed, retain the draft and require reloading the saved state before retrying an
+uncertain result. They never claim a successful write or an unchanged database without evidence.
+
+Runtime and rendered accessibility acceptance remain held under O3. Static contrast results and
+protected exceptions are recorded in DESIGN.md §2.4 and the dated source handoff.
+
+#### Proposed bento amendment (owner decision pending; not implemented)
+
+The complete proposed card order is Layout width, Theme, Character accents, Dashboard, Target
+defaults, General preferences, Data. This order is also the DOM and keyboard order. The General card
+moves the existing language constraint and numeric failure-estimate control together; recommendation
+aggressiveness continues to round-trip unchanged unless a separate control requirement is approved.
+All five stat inputs, null/zero semantics, scenario selection, dashboard visibility/reset, Export and
+Backup remain. This proposal adds no preference, category tab or automatic save.
+
+| Committed layout | Composition at sufficient content width | Accent options |
+|---|---|---|
+| Wide, 1536px cap | 12-track grid: row 1 Layout 4 / Theme 8; row 2 Accents 8 / Dashboard 4; row 3 Targets 6 / General 3 / Data 3 | Four columns where names fit; reduce before controls overflow. |
+| Standard, 1152px cap | Two columns: Layout / Theme; full-width Accents; Dashboard / Targets; General / Data | Three columns where available width permits. |
+| Compact, 768px or established reading-column policy | Seven cards stacked in the semantic order above | Two internal columns when they fit; one on narrow screens. |
+| Narrow content / zoomed layout | One card column without CSS visual reordering or horizontal scrolling | One option per row as needed; labels wrap intact. |
+
+Implementation approach after approval:
+
+1. Amend the current HFW card-grid requirement explicitly, then use the existing shell layout mode
+   and `resources/css/layout-grid.css` breakpoint conventions for the page grid. Resolve actual
+   available width with the sidebar present/collapsed; do not copy viewport width alone into spans.
+   Avoid fixed row heights or artificial equal-height interiors.
+2. Keep the form model, payload builder, receipt logic, one Save action, update route and data actions
+   intact. Use a flat semantic card sequence; place spans without changing DOM order.
+3. Present the four normal theme radios horizontally where practical. Show a retained EVA-01 value
+   truthfully. Theme previews describe the choice locally and must not mutate root attributes.
+4. Render No accent plus ten character radio tiles. Each tile has the full character name, approved
+   identity subtitle, selected indicator and a compact semantic swatch. The preview uses the relevant
+   ordinary base, carries no extra data/remote image dependency and never claims official colours.
+   Labels and a persistent selection mark convey state without relying only on colour.
+5. Preserve the Wide availability flag. A draft width change may illustrate the local proposal but
+   must not globally change the shell before a confirmed save. Keep error summary and linked field
+   messages visible at every width and keep the minimum 44px target.
+6. Qualify Wide/Standard desktop, tablet, 390px, 320px, 200% zoom/text resizing, long character names,
+   keyboard order, error focus, forced colours, reduced motion and clean/dirty/saving/conflict states.
+   Cover all twenty palettes through a reusable matrix rather than duplicating the entire journey.
+
+Owner decision requested when reviewing this concrete specification: approve this amendment to
+SCR-SYS-002's HFW arrangement, or retain the current repaired layout. No bento CSS or reordered card
+implementation is included in the current candidate.
+
+*Dated note 2026-10-26 (S11.1):* the Game-version panel and the Import link left this screen with the wireframe's card set. The corpus verification date is read by the screens that show it (`Database/Index`, `Database/Scenarios`, the Dashboard's data status) from the same `config('scenarios.verified_at')`, and the import route is reachable from the Careers index. `PreferenceController` no longer carries `verifiedAt` or `importUrl`.
 *Dated note 2026-10-08 (D18b): the three "no column" absences in General and Recommendation became controls. The structured preferences live in one row of the `preferences` table keyed `settings`, a JSON blob whose key set is `Preference::SETTINGS_KEYS` — not a column, because a nullable column on a key-value table would be read by nothing, and the row the blob would live in cannot exist without also filling the NOT NULL `value` it duplicates. The plan's §8.6 D18b records the reasoning.*
 
 #### Actor / Access
@@ -1370,17 +1441,17 @@ Any; no auth concept applies.
 
 #### Layout / Content
 
-`<Head title="Preferences">` and the `#head` slot; `PageHeader` with the eyebrow "Settings", the `h1` "Preferences" and the lede "Layout, language, theme and the target defaults a new career starts from. Stored in the database, not the browser."; the head's actions slot holds the state line and the screen's one primary verb ("Save changes"). One `<form>` wraps the two-column card grid: the wide column holds Layout width, Target defaults and Data; the narrow column holds Theme, Language and Dashboard. The Backup action posts on its own (it is a second action, not a field of the preferences form). Form errors render below the cards, always reachable, and the control that caused one takes focus. The Save button is the screen's only Level 2 element, and it is disabled while the form is clean.
+`<Head title="Preferences">` and the `#head` slot; `PageHeader` with the eyebrow "Settings", the `h1` "Preferences" and the lede "Layout, language, theme and the target defaults a new career starts from. Stored in the database, not the browser."; the head's actions slot holds the state line and the screen's one primary verb ("Save changes"). One `<form>` wraps the two-column card grid: the wide column holds Layout width, Character accent, Target defaults and Data; the narrow column holds Theme, Language and Dashboard. The Backup action posts on its own (it is a second action, not a field of the preferences form). An accessible error summary before the cards takes focus after rejection; field errors remain linked to their controls, including an inline accent error. The Save button is the screen's only Level 2 element, and it is disabled while the form is clean.
 
 #### States
 
 | State               | Behaviour                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Default (clean)     | The head's state line reads "All changes saved" and the Save control is disabled. Unedited, the form is clean, so the screen says so rather than inviting a write that changes nothing. The theme radio group shows the stored value or follow-the-OS; the failure-estimate checkbox reflects `off`/`on`.                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Form dirty          | A write anywhere on the screen — including a nested one, a stat-target default — turns the state line to "Unsaved changes" and enables the Save control. The comparison is against the last committed state, re-baselined after every successful save, so a saved form is clean again the moment the store holds what the form shows.                                                                                                                                                                                                                                                                                                                                                        |
+| Form dirty          | A write anywhere on the screen — including a nested one, a stat-target default — turns the state line to "Unsaved changes" and enables the Save control. The comparison is against the last committed state, re-baselined only after a matching committed receipt, so a saved form is clean again the moment the store holds what the form shows.                                                                                                                                                                                                                                                                                                                                                        |
 | Named absence       | An unrecorded value is named with its reason, never defaulted and never dashed. The vocabulary is closed and the names do not move: **schema absence** (no key exists to store it, including a key whose existence is another screen's open question); **governance hold** (the action is destructive and `AGENTS.md` §5 scopes it to the owner); **trust-model absence** (no source at all publishes the value, so there is nothing to print); **sourcing absence** (the client itself prints the value, and no source publishes an alternative form of it, so a preference over it has nothing to convert to). On this screen the case is a stat-target default nobody entered: the field is empty, and the card's own line says the build-target step starts blank.                                                                                                                                                                                                                   |
 | Constrained control | A fifth *shape*, not a fifth class: the control is present and enabled-looking but cannot change, because there is exactly one legal value. Language is the case: a disabled single-option select whose hint names the constraint. A disabled control that hid the one available value would be a lie, and offering a second value would be a false choice. The write path still accepts the key, so what the screen states is what the store holds.                                                                                                                                                                                                                                                                          |
-| Form error          | The refused submission keeps the user on the page; Inertia sets `form.errors`, the relevant message renders with an `id` referenced by `aria-describedby` on its control, and focus moves to the first invalid control. A whole-blob refusal names no control, so the message block below the cards is the answer.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Form error          | The refused submission keeps the draft and the user on the page. Inertia sets `form.errors`; a summary before the cards receives focus, and field errors remain linked with `aria-describedby`, including the accent field. Whole-form and uncertain outcomes are shown in the same discoverable summary.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Export              | A streamed JSON download (`StreamedResponse`), rows written through a cursor rather than buffered whole, with `Content-Disposition: attachment`. The four top-level keys are the export's contract and `PreferenceControlsTest` pins them.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Backup              | A server-side snapshot under `storage/app/backups/`, the path returned in the same `role="status"` flash the save uses. Nothing is downloaded. A failure is unhandled on purpose: there is no second feedback channel to invent, and the app's own 500 document (`SCR-SYS-004`) is the error state the rest of this tool uses.                                                                                                                                                                                                                                                                                                                                                                                                   |
 | Loading (submit)    | `:aria-busy` on the form, a "Saving" state line and a "Saving" button label; the card grid stays in the tab order and is not trapped.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
@@ -1389,7 +1460,14 @@ First paint stays correct because the theme is composed server-side (D-104); the
 
 #### Validation & Error Handling
 
-`UpdatePreferenceRequest`: `theme` present-and-nullable, in `light`/`dark` (the empty string is the stated follow-the-OS answer, and `ConvertEmptyStringsToNull` turns the form's empty choice into null before the rules are read); `failure_estimate` present, in `off`/`on`; `settings` present-and-nullable, carrying the structured blob whose own keys are `Preference::SETTINGS_KEYS` — `default_scenario` must be a key the matrix composes, `recommendation_aggressiveness` is one of `conservative`/`balanced`/`aggressive`, `stat_target_defaults` carries exactly the matrix's five stats between 0 and `ScenarioCaps::hardCap()`, and `language` is `en`. Any other input key, top-level or nested, is refused outright, because `validated()` would drop it silently and the screen would keep believing the preference had been stored. Follow-the-OS deletes the row rather than storing the word `system`, and a blob whose keys are all cleared deletes its row for the same reason: absence is the default, not a null to interpret.
+The two request shapes and their validation/persistence semantics are defined in ARCHITECTURE.md §15.
+The full form requires theme, failure estimate and settings. Ordinary blank theme retains the
+Follow-the-system convention; accent requires its original exact JSON string or literal null.
+Only the six ordinary settings keys participate in replacement/reset semantics. Unknown submitted
+keys reject the request; omitted accent and opaque stored keys survive ordinary resets. Corrupt
+stored JSON and invalid/missing/stale revision state are refusals, never repair-by-overwrite paths.
+An empty final settings object removes the row. The five stat bounds, scenario allowlist, disabled
+English-only language selection and dashboard-layout flag retain their existing rules.
 
 #### Implementation References
 
