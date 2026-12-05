@@ -43,6 +43,8 @@ class SafeDatabaseManager extends DatabaseManager
      */
     public function connection($name = null)
     {
+        $this->assertBrowserConnection(enum_value($name) ?: $this->getDefaultConnection());
+
         try {
             $connection = parent::connection($name);
         } catch (Throwable $e) {
@@ -80,6 +82,7 @@ class SafeDatabaseManager extends DatabaseManager
     public function reconnect($name = null): Connection
     {
         $name = enum_value($name) ?: $this->getDefaultConnection();
+        $this->assertBrowserConnection($name);
         [$database] = $this->parseConnectionName($name);
 
         try {
@@ -91,6 +94,30 @@ class SafeDatabaseManager extends DatabaseManager
             $this->purge($name);
 
             throw $e;
+        }
+    }
+
+    public function connectUsing(\UnitEnum|string $name, array $config, bool $force = false)
+    {
+        if (getenv('UMA_BROWSER_BOOTSTRAP') === '1') {
+            throw new DatabaseSafetyViolation('Browser connection refused: dynamic connections are not allowed.');
+        }
+
+        return parent::connectUsing($name, $config, $force);
+    }
+
+    private function assertBrowserConnection(string $name): void
+    {
+        if (getenv('UMA_BROWSER_BOOTSTRAP') !== '1') {
+            return;
+        }
+
+        $target = getenv('UMA_EXPECTED_DATABASE');
+        $config = $this->app->make('config')->get('database.connections.sqlite');
+        if ($name !== 'sqlite' || ! is_string($target) || ! is_array($config)
+            || ($config['driver'] ?? null) !== 'sqlite' || ($config['database'] ?? null) !== $target
+            || ! in_array($config['url'] ?? null, [null, ''], true) || isset($config['read']) || isset($config['write'])) {
+            throw new DatabaseSafetyViolation('Browser connection refused: effective SQLite configuration changed.');
         }
     }
 }

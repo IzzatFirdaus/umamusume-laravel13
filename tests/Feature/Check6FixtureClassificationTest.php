@@ -1,9 +1,11 @@
 <?php
 
 use App\Enums\ReleaseStatus;
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\CharacterCard;
 use App\Models\Umamusume;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Tests\TestCase;
 
 /**
@@ -51,7 +53,7 @@ final class Check6FixtureClassificationTest extends TestCase
 
     public function test_fixture_rows_excluded_from_catalog_index(): void
     {
-        // A catalogue-eligible row should appear in the API index.
+        // A catalogue-eligible row should appear on the catalogue page.
         Umamusume::factory()->catalogue()->create([
             'name' => 'Catalog Trainee',
             'slug' => 'catalog-trainee',
@@ -63,12 +65,16 @@ final class Check6FixtureClassificationTest extends TestCase
             'slug' => 'fixture-trainee',
         ]);
 
-        $response = $this->getJson(route('api.v1.umamusume.index'));
+        $url = route('catalog.index');
+        $version = app(HandleInertiaRequests::class)
+            ->version(Request::create($url));
 
-        $response->assertOk();
-        $slugs = collect($response->json('data'))->pluck('slug');
-        expect($slugs)->toContain('catalog-trainee');
-        expect($slugs)->not->toContain('fixture-trainee');
+        $this->get($url, ['X-Inertia' => 'true', 'X-Inertia-Version' => $version ?? ''])
+            ->assertOk()
+            ->assertHeader('X-Inertia', 'true')
+            ->assertJsonPath('component', 'Catalog/Index')
+            ->assertJsonCount(1, 'props.umamusumes.data')
+            ->assertJsonPath('props.umamusumes.data.0.slug', 'catalog-trainee');
     }
 
     public function test_fixture_rows_excluded_from_api_v1_index(): void

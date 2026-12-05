@@ -105,11 +105,18 @@ export function refuseIdentityPreflightForTest(): void {
     identityPreflightFailed = true;
 }
 
-export const test = base.extend<{ identityPreflight: void }>({
+export const test = base.extend<{ identityPreflight: void }, { workerIdentityPreflight: void }>({
+    workerIdentityPreflight: [
+        async ({}, use, workerInfo) => {
+            await verifyIdentityPreflight(workerInfo.project.use.baseURL ?? '', readHarnessManifest, verifyServerIdentity);
+            await use();
+        },
+        { auto: true, scope: 'worker' },
+    ],
     // `auto: true` is what makes this mandatory rather than opt-in: Playwright requests the
     // fixture for every test in a file that imports this `test`, whether or not the spec mentions it.
     identityPreflight: [
-        async ({ baseURL }, use) => {
+        async ({ baseURL, workerIdentityPreflight: _workerIdentityPreflight }, use) => {
             await verifyIdentityPreflight(baseURL ?? '', readHarnessManifest, verifyServerIdentity);
             await use();
         },
