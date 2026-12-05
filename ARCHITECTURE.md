@@ -590,7 +590,20 @@ says so.
 | Deployment | **None.** Loopback only, by design (`PRD.md` §6) |
 | Last updated | 2026-10-22 (revision 0.3) |
 
-## 15. Glossary
+## 15. Appearance preferences
+
+The server resolves one appearance snapshot for the initial Blade render and subsequent Inertia
+visits. The snapshot carries the selected theme, the requested and effective character accents,
+the valid accent IDs, and the current revision. EVA-01 and Dreamer's Dawn suppress the effective
+accent while retaining the requested accent. An absent theme follows the operating system.
+
+Full preferences saves replace the submitted ordinary settings and preserve opaque saved keys
+and an omitted accent. A sparse JSON save edits only the accent, and an explicit null clears it.
+The request rejects unknown keys and invalid accents before any write. The save action checks
+and advances the private revision in the same SQLite transaction as persistence. A correlated
+receipt confirms a save to the client, which retains a newer draft if an older save responds.
+
+## 16. Glossary
 
 | Term | Meaning |
 |---|---|

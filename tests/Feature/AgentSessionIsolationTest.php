@@ -118,6 +118,11 @@ function makeSyntheticDbRows(string $label, int $rows): string
     $pdo = new PDO('sqlite:'.$path);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->beginTransaction();
+    // Every row this fixture adds has to carry the label, base row included. The marker probe
+    // counts `LIKE '<label>-%'`, so an unprefixed seed row made a five-row fixture report four
+    // markers: the count tracked the loop instead of the fixture. Rename it rather than lowering
+    // the expectation — the assertion was right and the fixture was off by one.
+    $pdo->exec("UPDATE umamusume SET slug = '".$label."-1' WHERE slug = 'synthetic-trainee'");
     for ($i = 2; $i <= $rows; $i++) {
         $stmt = $pdo->prepare("INSERT INTO umamusume (slug, name, name_ja, release_status, created_at, updated_at)
             VALUES (?, ?, ?, 'global_released', datetime('now'), datetime('now'))");

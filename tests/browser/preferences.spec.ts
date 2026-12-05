@@ -29,11 +29,10 @@ test('Preferences renders its heading, the savebar and the shell nav', async ({ 
 test('the screen is the wireframe card grid, in its reading order', async ({ page }) => {
     await ready(page);
 
-    // preferences.html:73-189: left column Layout width / Target defaults / Data, right column
-    // Theme / Language / Dashboard. Those five cards are the screen.
     const headings = await page.locator('.card > h2').allTextContents();
     expect(headings).toEqual([
         'Layout width',
+        'Character accent',
         'Target defaults',
         'Data',
         'Theme',
@@ -86,18 +85,14 @@ test('layout width is three stated options with their widths', async ({ page }) 
 test('theme is a choice of options, not a two-way switch', async ({ page }) => {
     await ready(page);
 
-    // preferences.html:137-159 draws three. This build stores a fourth resolved palette (`eva01`,
-    // owner request 2026-10-24), and a stored value a Trainer may already have selected cannot be
-    // dropped from the only control that sets it, so the fourth option renders too.
     const radios = page.locator('input[name="theme"]');
     await expect(radios).toHaveCount(4);
-    for (const label of ['Follow the system', 'Light', 'Dark', 'Evangelion Unit-01']) {
+    for (const label of ['Follow the system', 'Azure Daybreak', 'Midnight Circuit', "Dreamer's Dawn"]) {
         await expect(page.getByText(label, { exact: true })).toBeVisible();
     }
-    await expect(page.getByText('OS decides. Nothing stored.')).toBeVisible();
-
-    // The note states the one fact the card exists to state: this is the app's only theme control.
-    await expect(page.getByText(/only theme control/)).toBeVisible();
+    await expect(page.locator('input[name="theme"][value="eva01"]')).toHaveCount(0);
+    await expect(page.getByText('Follow your operating system colour preference.')).toBeVisible();
+    await expect(page.getByText('Changes take effect after Save changes and apply throughout the app.')).toBeVisible();
 });
 
 test('the language control is the one language the corpus holds, and says why', async ({ page }) => {
@@ -333,20 +328,37 @@ test('the saved dashboard layout and hidden cards survive a reload and reflect o
 test('Reset layout to defaults is a two-click confirm that commits', async ({ page }) => {
     await ready(page);
 
-    const reset = page.getByRole('button', { name: 'Reset layout to defaults' });
-    await reset.click();
-    await expect(page.getByRole('button', { name: 'Reset?' })).toBeVisible();
+    const compact = page.getByLabel(/^Compact/);
+    const standard = page.getByLabel(/^Standard/);
+    await expect(standard).toBeChecked();
 
-    // The arm is announced, not only re-labelled (AUD-20261102-003 F-06). The button's `aria-label`
-    // carries the same sentence, but a label is read only when focus is on the control; the live
-    // region is what tells a Trainer who activated the button by name that its state changed.
-    await expect(page.getByRole('status').filter({ hasText: 'Reset armed.' })).toBeVisible();
-    // The focused button also carries the sentence, for a Trainer who navigates by control rather
-    // than by live region.
-    await expect(page.getByRole('button', { name: 'Reset?' })).toHaveAttribute('aria-label', /five seconds/);
+    const save = page.getByRole('button', { name: 'Save changes' });
+    const saved = page.getByRole('status').filter({ hasText: 'Preferences saved.' });
+    try {
+        await compact.check();
+        await save.click();
+        await expect(saved).toBeVisible();
+        await ready(page);
+        await expect(compact).toBeChecked();
 
-    await page.getByRole('button', { name: 'Reset?' }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Preferences saved.' })).toBeVisible();
+        await page.getByRole('button', { name: 'Reset layout to defaults' }).click();
+        const confirm = page.getByRole('button', { name: 'Reset?' });
+        await expect(confirm).toBeVisible();
+        await expect(page.getByRole('status').filter({ hasText: 'Reset armed.' })).toBeVisible();
+        await expect(confirm).toHaveAttribute('aria-label', /five seconds/);
+
+        await confirm.click();
+        await expect(saved).toBeVisible();
+        await ready(page);
+        await expect(standard).toBeChecked();
+    } finally {
+        await ready(page);
+        if (await compact.isChecked()) {
+            await standard.check();
+            await save.click();
+            await expect(saved).toBeVisible();
+        }
+    }
 });
 
 test('sizes the preferences controls to the 44px contract and refrains at 320px', async ({ page }) => {

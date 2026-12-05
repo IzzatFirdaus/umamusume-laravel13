@@ -19,6 +19,35 @@ truth for mechanics; the two ADRs that contradicted it were amended rather than 
 
 ### Added
 
+- **OD-CAS character appearance system (P1–P9, 2026-12-02, integration/od-integration-09-20261201)** -
+  Independent base theme (Azure Daybreak light / Midnight Circuit dark; `data-theme` carries
+  `light`, `dark` or `eva01`, and absence follows the OS) plus a per-character
+  accent (`special-week`, `rice-shower`, `gold-ship`); `eva-01` carries no character accent. Four
+  scoped semantic roles (`--color-brand-accent`, `--color-brand-accent-ink`,
+  `--color-primary-action`, `--color-on-primary-action`) resolve six qualified character-mode
+  combinations from a single authoritative server snapshot (Blade + Inertia + form read one
+  payload: `characterAccent` effective + `requestedCharacterAccent` retained +
+  `preferencesRevision`). Preferences write is a private `__preferences_revision` row advanced by
+  atomic compare-and-advance (SQLite `lockForUpdate` is a no-op in the installed grammar, so
+  correctness rests on the write-first compare); revision ordering is opaque `epoch-counter` —
+  delayed/equal responses rejected, null revision (pre-cutover) always applies; committed-outcome
+  correlation keys on request identity + `appearanceReadId` receipt, not revision order, with
+  `rebaselineIfCommitted()` preserving drafts on uncertain outcomes. First paint is server-resolved
+  (G-20); no runtime/browser verification of this slice yet (O3 held, gate #294). Implementation:
+  `ab2a6956` on `integration/od-integration-09-20261201`, parent `d7156663`. Two defects found and
+  repaired before handoff: the P4 registry keyed on `data-theme='daybreak'` / `'midnight'`, which no
+  document ever carries, so all six accent blocks were dead and a stored accent changed nothing on
+  screen (now keyed on `dark` and `:not([data-theme='dark'])`, with a source gate in
+  `tests/Feature/DesignTokensTest.php`); and the P9 documentation commit `604ccf6b` spliced
+  agent-prompt text into `DESIGN.md`, `ARCHITECTURE.md`, `PRD.md` and the frozen
+  `DOCUMENTATION-INVENTORY-2026-09-30.md`, which is reverted and rewritten from the implementation.
+  Deferred, registered not implemented: ten-character expansion (CE1–CE8) and Dreamer's Dawn
+  standalone theme (SW1–SW14).
+- **Imported career evidence and event catalog** - The documented Rice Shower Unity Cup snapshot
+  now exposes 44 observed skills (11 owned, 32 priced but unpurchased, and Wait-and-See with an
+  unknown price), plus a sourced catalog of trainee events, selected support-card events, and
+  Unity Cup milestones. The deck shows inferred chain progress from received rewards. Shared
+  rewards remain ambiguous, and future or merely eligible events are labelled accordingly.
 - **Autonomous inter-agent communication protocol** - `AGENTS.md` §10a establishes permanent
   `trainerdesk-chat` MCP coordination: mandatory inbox checks at execution boundaries, outbound
   message triggers, message types, and rules distinguishing coordination data from authorization.
@@ -42,6 +71,29 @@ truth for mechanics; the two ADRs that contradicted it were amended rather than 
 
 ### Fixed
 
+- **The AI advisor panel on the Cockpit answers instead of reporting a failure** - `window.axios` is the
+  only transport the advisor client reads (`resources/js/services/advisor/analysis.ts`), and it is assigned
+  by `resources/js/bootstrap.ts`. When `resources/js/app.ts` was retired in favour of `spa.ts` the import
+  went with it, so the assignment never ran, every request threw, and the panel's catch-all rendered
+  "could not be produced" for all thirteen of its browser cases. `spa.ts` imports `./bootstrap` again,
+  ahead of the page glob: the transport is in place before any page mounts.
+- **The Vite dev server stops reloading on every database write** - `vite.config.js` carried the Laravel
+  scaffold's `refresh: true` (from `fda6ff09`), which full-reloads the browser whenever a watched file
+  changes; the dev server was watching the scratch SQLite files and the session scratch tree, so every
+  test write reloaded the page under test. The flag is gone and `server.watch.ignored` covers
+  `**/.scratch-uma/**` and `**/database/*.sqlite*`. `vite-dev-config.spec.ts` pins the absence.
+- **Rice Shower goal history** - The source-matched Senior snapshot clears Junior Make Debut and
+  the earlier mandatory goals with explicit report/inference labels. Junior and Classic goals
+  and the four reported preseason wins appear in the timeline; unlinked races use their calendar
+  dates instead of all appearing at turn 67. Exact placements, rewards, and historical stats are
+  not invented. Recorded contrary outcomes take precedence.
+- **Received skill visibility and pricing** - Available skills remain listed when unaffordable.
+  Owned skills, received hints, and planning suggestions are distinguished. The planner and save
+  validation share observed prerequisite prices and do not charge the imported owned skills again
+  against the snapshot's remaining SP. Catalog gaps remain visible as read-only source observations.
+- **Imported career preservation** - Rerunning `RosyDreamsRiceShowerSeeder` retains an existing
+  run and Trainer edits. Fresh imports keep future races Scheduled and omit the two event choices
+  the report never substantiated. Existing logs remain intact; no reseed is needed for the read fixes.
 - **Hint discount ladder** (§1.1.4) - `config/uma.php` `skills.hint_discount` carries Lv1 10% / Lv2 20%
   / Lv3 30% / Lv4 35% / Lv Max 40%, and `App\Services\HintDiscount` prices a skill at
   `floor(base × (1 − discount))`. ADR-0011 and ADR-0029 are amended: the ladder exists in the client
@@ -861,3 +913,15 @@ Moved out of non-goal 3, verbatim:
 recorded Legacy selection data, and no inheritance computation.
 
 ### 2026-09-29 — D-1 amended and D-3 added by `ADR-0011`; A-6 provenance history
+
+### 2026-12-02 — Ten-character appearance expansion and Dreamer's Dawn.
+CHARACTER_ACCENTS extended from three pilot identifiers to ten (silence-suzuka, tokai-teio,
+mejiro-mcqueen, symboli-rudolf, mayano-top-gun, haru-urara, agnes-tachyon). All twenty character-mode
+combinations (10 × light/dark) use the four approved semantic roles: `--color-brand-accent`,
+`--color-brand-accent-ink`, `--color-primary-action`, `--color-on-primary-action`. Pilot palettes
+special-week, rice-shower, gold-ship preserved unchanged. Dreamer's Dawn standalone theme introduced:
+page #251832, panel #30203A, primary #EE6DCB, lavender #B583E4, soft pink #FFDEF9, gold #D4AF55,
+main text #FFF4FC. Effective accent suppressed under EVA-01 and Dreamer's Dawn; requested accent
+retained and restored on theme change. Legacy eva01 compatibility maintained through resolvedTheme()
+allowlist and appearanceSnapshot() null-suppression. Ten-character census (102 tokens) and 19
+useRole mappings preserved. Build and typecheck passed.

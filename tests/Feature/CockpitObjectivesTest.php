@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use App\Enums\RaceEntryStatus;
 use App\Enums\RunStatus;
+use App\Enums\TraineeGoalType;
 use App\Models\Advisor\BuildTargetPayload;
 use App\Models\RaceCatalogSlot;
 use App\Models\RaceEntry;
+use App\Models\TraineeGoal;
 use App\Models\TrainingRun;
 use App\Models\TurnEntry;
 use App\Models\Umamusume;
@@ -234,7 +236,8 @@ it('marks a mandatory race that has not arrived as upcoming, with the turn the c
 });
 
 it('reads a due-and-not-recorded obligation as current and puts it in the priority line', function (): void {
-    $run = objectiveRun('unity_cup', 12);
+    // Eleven completed turns put a new career at the turn-12 decision.
+    $run = objectiveRun('unity_cup', 11);
     objectiveSlot('unity_cup', 'Saihai Sho', RaceCatalogSlot::YEAR_JUNIOR, 12);
     $run->update(['build_target' => BuildTargetPayload::fromArray([
         'purpose' => 'StoryClear',
@@ -275,15 +278,49 @@ it('marks a recorded obligation completed from the entry that points at the slot
         ->and($row['title'])->toContain('race_entries');
 });
 
+it('does not mark a placement objective completed from a recorded missed placement (PR28-01)', function (): void {
+    $run = objectiveRun('unity_cup', 12);
+    $slot = objectiveSlot('unity_cup', 'Saihai Sho', RaceCatalogSlot::YEAR_JUNIOR, 12);
+
+    // A placement objective requiring top 3, but the recorded result is 8th: the Completed
+    // entry must not satisfy the objective merely because it is Completed.
+    TraineeGoal::query()->create([
+        'umamusume_id' => $run->umamusume_id,
+        'race_catalog_slot_id' => $slot->id,
+        'goal_type' => TraineeGoalType::Placement,
+        'required_placement' => 3,
+        'turn' => 12,
+        'career_year' => RaceCatalogSlot::YEAR_JUNIOR,
+        'source_order' => 1,
+        'source_cond_id' => 1,
+        'source_cond_type' => 1,
+        'source_cond_value' => 0,
+        'source_target_type' => 1,
+        'source_url' => 'synthetic://pr28-01',
+    ]);
+
+    RaceEntry::factory()->create([
+        'training_run_id' => $run->id,
+        'race_catalog_slot_id' => $slot->id,
+        'status' => RaceEntryStatus::Completed,
+        'placement' => 8,
+        'turn_entry_id' => $run->turnEntries()->where('turn', 12)->firstOrFail()->id,
+    ]);
+
+    $row = objectiveRows($run->fresh())[0];
+
+    expect($row['state'])->not->toBe('completed');
+});
+
 it('never reports a mandatory race as missed, because nothing in the tree says it became unattainable', function (): void {
     // Turn 30 with a mandatory slot at turn 12 that was never entered: the run has moved past it. That is
-    // the same stored fact as "not entered yet", so the honest state is current, not missed.
+    // a past deadline with no result, so the honest state is not_reached, not missed.
     $run = objectiveRun('unity_cup', 30);
     objectiveSlot('unity_cup', 'Saihai Sho', RaceCatalogSlot::YEAR_JUNIOR, 12);
 
     expect(objectiveRows($run))->toBeArray()
         ->and(collect(objectiveRows($run))->firstWhere('state', 'missed'))->toBeNull()
-        ->and(objectiveRows($run)[0]['state'])->toBe('current');
+        ->and(objectiveRows($run)[0]['state'])->toBe('not_reached');
 });
 
 it('draws a fan-gate threshold from the slot row rather than from a number in the code', function (): void {
@@ -386,7 +423,7 @@ it('takes the ordering from config, so changing the list changes which obligatio
 it('lets a due obligation outrank the advisor\'s own inability to rank a session', function (): void {
     // The obligation is actionable whatever the advisor is missing, so the priority line names the race
     // while `refusal` still reports the missing input. Tier 2 over tier 4 in screen-spec-2.0 §29.
-    $run = objectiveRun('unity_cup', 12);
+    $run = objectiveRun('unity_cup', 11);
     objectiveSlot('unity_cup', 'Saihai Sho', RaceCatalogSlot::YEAR_JUNIOR, 12);
     $run->update(['build_target' => null]);
 

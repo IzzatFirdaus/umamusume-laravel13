@@ -57,14 +57,17 @@ test('roster walks the add-edit-remove lifecycle on a fresh run', async ({ page 
 
     // Empty state: a fresh run has no rows, so the panel says so rather than fabricating a count.
     await expect(roster.getByText(/No team roster has been recorded/)).toBeVisible();
-    await expect(roster.getByText('0 of 20 slots recorded', { exact: false })).toBeVisible();
+    // The count is `N recorded · M not yet recorded` (`TeamRoster.vue:471-488`). It has never read
+    // `N of 20 slots recorded`: `git log -S 'slots recorded' -- TeamRoster.vue` returns nothing, so
+    // the earlier assertion named copy no component has ever rendered (OD-08 stale selector).
+    await expect(roster).toContainText('0 recorded');
 
     // Add by name only. The form is `useForm` posting `runs.roster.store`; the success path resets
     // the form and the Inertia redirect lands the page back on itself with the new row rendered.
     await roster.getByRole('button', { name: 'Add member' }).click();
     await roster.locator('#roster_new_name').fill('Haru Urara');
     await roster.locator('form').getByRole('button', { name: 'Add member' }).click();
-    await expect(roster.getByText('1 of 20 slots recorded', { exact: false })).toBeVisible(WRITE);
+    await expect(roster).toContainText('1 recorded');
 
     // The new row is a table row, and an unrecorded stat renders a dash rather than a zero: a member
     // added by name has no reading yet, and `0` would be a claim about a record that does not exist.
@@ -113,7 +116,7 @@ test('roster walks the add-edit-remove lifecycle on a fresh run', async ({ page 
     await savedRow.getByRole('button', { name: /^Edit/ }).click();
     await page.getByRole('dialog', { name: /Edit Haru Urara/ }).getByRole('button', { name: 'Remove from roster' }).click();
 
-    await expect(roster.getByText('0 of 20 slots recorded', { exact: false })).toBeVisible(WRITE);
+    await expect(roster).toContainText('0 recorded');
     await expect(roster.getByText(/No team roster has been recorded/)).toBeVisible();
     await expect(roster.getByText('Haru Urara')).toHaveCount(0);
 });
@@ -172,7 +175,7 @@ test('closing the member editor without saving changes nothing', async ({ page }
     await roster.getByRole('button', { name: 'Add member' }).click();
     await roster.locator('#roster_new_name').fill('Tokai Teio');
     await roster.locator('form').getByRole('button', { name: 'Add member' }).click();
-    await expect(roster.getByText('1 of 20 slots recorded', { exact: false })).toBeVisible(WRITE);
+    await expect(roster).toContainText('1 recorded');
 
     await roster.locator('tbody tr').first().getByRole('button', { name: /^Edit/ }).click();
     const dialog = page.getByRole('dialog', { name: /Edit Tokai Teio/ });
@@ -208,12 +211,12 @@ test('roster refuses a second ACE in one category', async ({ page }) => {
         await roster.locator('form').getByRole('button', { name: 'Add member' }).click();
 
         if (name === 'First ACE') {
-            await expect(roster.getByText('1 of 20 slots recorded', { exact: false })).toBeVisible(WRITE);
+            await expect(roster).toContainText('1 recorded');
         }
     }
 
     await expect(roster.getByText(/already has its ACE/i)).toBeVisible(WRITE);
-    await expect(roster.getByText('1 of 20 slots recorded', { exact: false })).toBeVisible();
+    await expect(roster).toContainText('1 recorded');
 });
 
 test('roster searches and filters over the recorded rows', async ({ page }) => {

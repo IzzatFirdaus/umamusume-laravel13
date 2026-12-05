@@ -48,7 +48,14 @@ it('shows the distance-band note once, above the race list', function (): void {
 it('carries the no-suggestion explanation once above the review list, not on each card', function (): void {
     $source = (string) file_get_contents(base_path('resources/js/pages/Review/Index.vue'));
 
-    expect(substr_count($source, 'fuzzy-match any trainee'))->toBe(1);
+    /*
+     * `78ef0ea7` (OD-INTEGRATION-02, F02/F11/TECH-015) reworded the sentence this case pins:
+     * "fuzzy-match any trainee" became "fuzzy-match any record", because the row can be a support
+     * card or a skill, not only a trainee, and the lore gate bans the framing on those surfaces.
+     * The sentence moved, the density rule did not: it still has to appear once, above the list,
+     * rather than once per card. The assertion follows the shipped copy.
+     */
+    expect(substr_count($source, 'fuzzy-match any record'))->toBe(1);
 });
 
 it('carries the record-only banner only on the Legacy builder', function (): void {

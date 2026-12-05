@@ -80,8 +80,10 @@ KI-128 CLOSED — Delete moved to its own footer door /training-runs/{run}/delet
 KI-129 CLOSED — affirmed 2026-11-10 per owner dispatch: the capsule is intentional on the scenario section, DESIGN.md:497 sanction stands; extension and removal rejected. No code change
 KI-169 IMPLEMENTED, PENDING RELEASE VERIFICATION — `canChangeScenario()` now exists at `app/Models/TrainingRun.php:571` (landed `94310152`); `tests/Feature/ScenarioImmutabilityTest.php` 6 passed / 33 assertions at this HEAD. Not independently re-measured in a clean release run and not release-qualifying until a full-suite run confirms the 12-failure BAD METHOD CALL cluster stays gone. Was OPEN at master `6e17dca0` / `b9a714f2` — pre-existing gap, NOT introduced by the docs-merge code restore. Index flipped 2026-11-27; body below keeps the original filing. See docs/sitrep/CHECK7-FAILURE-TRIAGE-2026-11-26.md.
 KI-170 OPEN — `SeededProvenanceNoteRefreshTest` 6 RED: seeder note features unlanded. Filed 2026-11-27 (Fullstack D1 triage at `fd9f3e2e`). Test expects (a) tracker evidence limit sentence appended to every imported note, (b) stale seed-owned note refreshed on re-seed, (c) missing note filled on re-seed, (d) seeded trainee/card pair repaired in place by published card identity, (e) Rosy Turn-67 endpoint limit appended, (f) Run-3 short-lived fixture disclosure removed on re-seed. None of these exist in `UraFinaleRunsSeeder`/`RosyDreamsRiceShowerSeeder`/`ImportHistoricalRun` on any branch (incl. baseline `6cc3ede1`); the limit string lives only in the test. Pre-existing RED, test ahead of impl — NOT a Fullstack regression. The `Scheduled`-vs-`Entered` sub-case (KI-171) WAS a real seeder defect and is fixed in tree (`RosyDreamsRiceShowerSeeder::RACES` Kyoto Daishoten + Arima Kinen now `Scheduled`); that one case green. Remaining 6 are Backend seeder scope (one requirement, one owner) — routed to Backend, not blind-implemented here. Release-blocking until owner rules implement-vs-rewrite-test-contract.
-KI-173 OPEN — rendered-copy hygiene 3 RED at `fd9f3e2e` (Fullstack D1 triage 2026-11-27), all PEER-OWNED source defects, not stale tests: (1) `UiHygieneTest` "repository identifier" — `app/Services/DatabaseSafety/DatabaseGuard.php:278,283` carry a source-file path (Backend-owned P0 file); (2) `UiHygieneTest` "visible N/A without title" — `resources/js/components/career/TeamOverview.vue:147,161,166,171,176,211` + `TeamRoster.vue:481` (Frontend-owned); (3) `RenderedCopyHygieneTest` "em/en dash" — `resources/js/components/career/TeamRoster.vue:121,648,692` (Frontend-owned). Routed to Backend (DatabaseGuard) + Frontend (Vue) per one-owner rule; not fixed in this Fullstack pass. Release-blocking until owners land fixes and the three cases go green.
-KI-174 OPEN — `CockpitDeferredPropsTest` 3 RED at `fd9f3e2e` (Fullstack D1 triage 2026-11-27): test expects an Inertia::defer secondary `performance` region + a `performance_input` capability-flag prop; `CockpitController` renders `performance` inline (`:326`) and ships no `performance_input` prop. Confirmed absent at baseline `6cc3ede1` too — pre-existing test-ahead-of-impl, the unlanded Inertia::defer cockpit-secondary optimisation (memory: DESIGN.md baseline rows 107 vs 114). Frontend/UX-owned; not a Fullstack regression. Routed; release-blocking until the defer region + flag land or owner rewrites the contract.
+KI-173 CLOSED 2026-12-03 — rendered-copy hygiene 3 RED at `fd9f3e2e` (Fullstack D1 triage 2026-11-27), all three verified fixed at composed candidate `ad23a8d5`: (1) `DatabaseGuard.php:274` `targetsCanonical()` returns bool with no rendered path at former 278/283; (2) every `TeamOverview.vue` unrecorded-value branch carries a `title` (153,160,167,172,177,182,217) or the shared `AbsenceValue.vue` reason (194-198,222-228), no bare `class="v na"` text left; (3) the four U+2013/U+2014 in `TeamRoster.vue` sit at 15,28,186,327 in comment prose only, none rendered. Closed by line-referenced source inspection, not execution (four-test exception spent, `UiHygieneTest` broad run under gate #294); D2 re-confirms mechanically.
+KI-174 CLOSED 2026-12-03 — `CockpitDeferredPropsTest` 3 RED at `fd9f3e2e` (Fullstack D1 triage 2026-11-27) verified fixed at `ad23a8d5`: `CockpitController.php:338` ships `performance_input` => `acceptsPerformanceObservations()`, `:339` ships `Inertia::defer(..., 'cockpit-secondary', true)`; all three test cases have matching implementation surfaces. Closed by source inspection, not execution (four-test exception spent, gate #294); D2 re-confirms mechanically.
+KI-175 OPEN — `career-cockpit.spec.ts:501` final assertion gets 0 `getByText('Recommended',{exact:true})` on `/training` (filed 2026-12-03 at composed candidate `a806550b`). Pre-existing at master `8e52247f`: `TrainingDetail.vue`, `TrainingDecisionController.php`, `TrainerAdvisor.php`, `TrainingRun.php` all byte-identical, and the same locator failed identically at c2 `d378b0aa`. Cockpit half of the case green (60/100 state, ranked advisor, axe clean, 44 px door). Chip renders on `option.key === props.advisor.action` (`TrainingDetail.vue:661`), so the recommendation is null on that route. Not fixed: master-identical path, no composition justification. Preview cost: one 15 s timeout.
+KI-176 OPEN — `career-skills-planner.spec.ts:406` budget-bar case hangs 240 s on `Plan Gourmand` (filed 2026-12-03 at `a806550b`). Spec byte-identical to master; the chip is disabled because `SkillsPlannerController.php:499` gates on `in_pool` from `RunSkillInventory::availableExportIds()`, and cards 24/95 do not hold exports `201351`/`202371`. Gate landed `5ce7ec85` (2026-11-04) before the spec `7bb664f3` (2026-11-05) ⇒ fixture-selection defect, not a regression. Release-blocking until owner rules re-point fixture vs. re-seed card. Preview cost: one 240 s timeout.
 KI-130 TERMINAL — not dispatched; index corrected 2026-11-17 (S2 P2): body: TERMINAL - owner ruling A (2026-10-25)
 KI-131 CLOSED — 9674180d + 20df32a6: run-scoped aria-labels on the two colliding steps; consumers re-pinned (support-deck, section-nav); cockpit-forms pin edited in a peer-dirty file and rides that file's landing
 KI-132 TERMINAL — two-key split ruled by owner; slice not dispatched here, scheduled separately; index corrected 2026-11-17 (S2 P2): body: TERMINAL - deferred to R1 payload-contract pass
@@ -5588,3 +5590,109 @@ refresh, in-place repair) in Backend's ownership. Per "one requirement, one impl
 routed to Backend, not blind-implemented in this Fullstack pass. Release-blocking until Backend implements
 the seeder features OR the owner rules the test contract should be rewritten to match the verbatim-notes
 behaviour. Do not renumber; KI-171/172 referenced by the test are closed and not reopened here.
+
+## KI-173 Rendered-copy hygiene: three RED cases filed at `fd9f3e2e` (2026-11-27), all three verified fixed at composed candidate `ad23a8d5` - CLOSED 2026-12-03
+
+**Filed.** Fullstack D1 triage at `fd9f3e2e`, 2026-11-27. Three separate `UiHygieneTest` /
+`RenderedCopyHygieneTest` cases, each a peer-owned source defect rather than a stale test.
+
+**Case 1 - source-file path printed from `DatabaseGuard`.** Filed against
+`app/Services/DatabaseSafety/DatabaseGuard.php:278,283`. At `ad23a8d5` the file prints no source path:
+`targetsCanonical()` (line 274) returns `bool` from `sameFile(...)` and carries no path text. The
+`base_path()` uses at lines 70, 467, 594 and 600 build filesystem identities for comparison and for the
+config-cache guard; none is rendered. Case closed by source inspection of the candidate file.
+
+**Case 2 - `N/A` rendered without a `title`.** Filed against
+`resources/js/components/career/TeamOverview.vue:147,161,166,171,176,211`. At `ad23a8d5` every
+unrecorded-value branch carries an accessible reason: the direct `title` branches at lines 153, 160, 167,
+172, 177, 182 and 217, and the two remaining branches at 194-198 and 222-228 which render the shared
+`resources/js/components/AbsenceValue.vue` component — that component exists specifically to replace a
+bare `title` with a reason reachable by more than a mouse. No bare `class="v na"` text remains.
+
+**Case 3 - em/en dash in shipped copy.** Filed against
+`resources/js/components/career/TeamRoster.vue:121,648,692`. At `ad23a8d5` the four U+2013/U+2014
+occurrences in that file are at lines 15, 28, 186 and 327, all inside `//` or `/* */` comment prose; no
+rendered string carries one. Case closed by line inspection.
+
+**Status note.** The three cases were not re-executed as part of this closure: the standing four-test
+exception is spent, and a broad `UiHygieneTest` run falls under gate #294. Closure here rests on direct
+source inspection of the named lines at `ad23a8d5`, which is the same evidence class the filing used
+(line-referenced source reading). A future full-suite checkpoint (D2) re-confirms them mechanically.
+
+## KI-174 `CockpitDeferredPropsTest` three RED: deferred `performance` region and `performance_input` flag absent - CLOSED 2026-12-03
+
+**Filed.** Fullstack D1 triage at `fd9f3e2e`, 2026-11-27. `CockpitController` rendered `performance`
+inline and shipped no `performance_input` prop, while the test expected an `Inertia::defer` secondary
+region plus the capability flag. Confirmed absent at baseline `6cc3ede1` as well, i.e. test-ahead-of-
+implementation rather than a regression.
+
+**Verified fixed at `ad23a8d5`.** `app/Http/Controllers/Career/CockpitController.php:338` ships
+`'performance_input' => $run->acceptsPerformanceObservations()`, and `:339` ships
+`'performance' => Inertia::defer(fn (): array => $this->performanceSection($run), 'cockpit-secondary', true)`.
+The test's three cases each have a matching implementation surface:
+`keeps the deferred performance reading out of the first cockpit payload` (`:35-36` expects
+`performance_input` true and `performance` missing), `returns the deferred performance reading on its
+group partial reload` (`:45-48` loads group `cockpit-secondary` and expects `performance.enabled` true,
+the five observation types, and an empty `observations` list), and `carries the capability flag false
+without requesting a deferred region the page will not draw` (`:61-62`). The `acceptsPerformanceObservations()`
+capability method the flag reads is at `app/Http/Controllers/Career/CockpitController.php:843`'s region.
+
+**Status note.** As with KI-173, closure rests on source inspection at `ad23a8d5` rather than execution:
+the four-test exception is spent and a `CockpitDeferredPropsTest` run falls under gate #294. D2 re-confirms
+mechanically.
+
+## KI-175 `career-cockpit.spec.ts:501` final assertion: `/training` renders no `Recommended` chip - OPEN
+
+**Filed.** D3 browser census at composed candidate `a806550b`, 2026-12-03. The case
+`records Energy through the cockpit correction and then marks one action` passes every cockpit-side
+assertion and fails its last line:
+
+```
+await go.click();
+await page.waitForURL(/\/training$/);
+await expect(page.getByText('Recommended', { exact: true })).toHaveCount(1);   // received 0
+```
+
+**Tree state.** Pre-existing, not composition drift. `resources/js/pages/Career/TrainingDetail.vue`,
+`app/Http/Controllers/Career/TrainingDecisionController.php`,
+`app/Services/Advisor/TrainerAdvisor.php` and `app/Models/TrainingRun.php` are all byte-identical to
+master `8e52247f` (`git diff --stat 8e52247f -- <path>` empty for each), and the same locator with the
+same expected/actual failed in the c2 baseline run at `d378b0aa`. The cockpit half is green in the same
+execution: state panel reads `60/100`, the advisor ranks (`Recommended action`,
+`Speed is 200 below target (the largest deficit).`, a `Source: … read 20dd-dd-dd` line), `Go to Speed`
+measures ≥44 px, and both axe scans report no violations.
+
+**Cause, not yet proven.** The chip at `TrainingDetail.vue:790` renders on
+`discipline.recommended`, computed at `:661` as `option.key === props.advisor.action`. That prop arrives
+from `TrainingDecisionController::advisorSection()` (`:635`) as `$advice->recommendation?->action`, and
+`TrainerAdvisor::bandAdvice()` (`:188`) leaves the recommendation null when `largestDeficit()` finds no
+stat below target. Since `/training` resolves its stats through `statsSource()` while the cockpit uses a
+different section builder, the two screens can rank differently for the same run. Not reproduced outside
+the browser: the failure DB was reset by the following suite.
+
+**Status.** Not fixed. The only files on the failing path are master-identical, so a fix would change
+shipped advisor behaviour with no composition justification.
+
+## KI-176 `career-skills-planner.spec.ts:406`: budget-bar case hangs 240 s on an out-of-pool fixture - OPEN
+
+**Filed.** Same census at `a806550b`, 2026-12-03. `moves the budget bar after each add and each remove`
+waits on `getByRole('checkbox', { name: 'Plan Gourmand' }).first()`, which resolves to
+`<input disabled type="checkbox" aria-label="Plan Gourmand"/>` and never becomes checkable (454 retries,
+`Test timeout of 240000ms exceeded`).
+
+**Tree state.** Pre-existing. `tests/browser/career-skills-planner.spec.ts` is byte-identical to master
+`8e52247f` (`git diff 8e52247f -- <path>` empty), and master's `SkillsPlannerController` gates by
+`export_id` the same way.
+
+**Cause.** `SkillsPlanner.vue:613` disables a row unless `row.in_pool`.
+`SkillsPlannerController.php:499` derives `inPool` from `$effective['available']`, which comes from
+`RunSkillInventory::availableExportIds()`; that set is built only from the card's `skills_unique`,
+`skills_innate` and `skills_awakening` plus imported evidence. The spec's `PRIORITIES` names
+`Gourmand` (export `201351`) and `Unstoppable` (export `202371`); Agnes Digital's cards (`24`, `95`) hold
+unique ids `100191` / `110191` and their innates, so neither skill is in the pool and the gate disables
+them correctly. The pool gate landed `5ce7ec85` (2026-11-04); the spec landed `7bb664f3` (2026-11-05),
+i.e. after the gate, so this is a fixture-selection defect rather than a product regression.
+
+**Status.** Not fixed. Remediation needs an owner ruling: re-point the fixture at in-pool skills of the
+card it creates, or seed a card whose pool contains `201351`/`202371`. Changing the gate would alter
+shipped game-rule behaviour; changing the fixture would weaken what the case asserts.

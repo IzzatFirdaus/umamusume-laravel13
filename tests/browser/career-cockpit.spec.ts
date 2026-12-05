@@ -176,7 +176,7 @@ test('names every absent value and refuses to rank until Energy is entered', asy
     // The header claims no position for a run that has logged nothing, and every reading is `N/A`
     // with a reason rather than a zero (D-220). No dash is printed anywhere (AGENTS.md §5).
     await expect(page.getByRole('heading', { name: 'Stats and state' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Advisor' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Advisor', exact: true })).toBeVisible();
     // `v3.0.0` retired the page-level action grid, so the surface that names a destination on this page
     // is the career stepper whose steps are what the grid's entries moved into (`CareerSectionNav.vue:103`).
     await expect(page.getByRole('navigation', { name: 'Career' })).toBeVisible();
@@ -385,7 +385,7 @@ test('lays out at 1280, 768 and 320 without a horizontal scroll', async ({ page 
 
         // Every region is in the accessibility tree at every width: nothing is hidden by a breakpoint.
         await expect(page.getByRole('navigation', { name: 'Career' })).toBeVisible();
-        await expect(page.getByRole('heading', { name: 'Advisor' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Advisor', exact: true })).toBeVisible();
         await expect(page.getByRole('heading', { name: 'Scenario' })).toBeVisible();
         // The doors the retired grid used to hold are the "Where to go" card's, and they stay in the
         // tree at the narrow width (`Cockpit.vue:1211`, `v3.0.0`).
@@ -396,7 +396,7 @@ test('lays out at 1280, 768 and 320 without a horizontal scroll', async ({ page 
     // above the doors it sends the Trainer to (design-2.0 §40). The grid this compared the recommendation
     // against retired in `v3.0.0`, and "Where to go" took its place as the page's door list.
     await page.setViewportSize({ width: 320, height: 900 });
-    const advisor = await page.getByRole('heading', { name: 'Advisor' }).boundingBox();
+    const advisor = await page.getByRole('heading', { name: 'Advisor', exact: true }).boundingBox();
     const doors = await page.getByRole('heading', { name: 'Where to go' }).boundingBox();
     expect((advisor?.y ?? 0), 'the recommendation is not above the doors on mobile').toBeLessThan(doors?.y ?? 0);
 });

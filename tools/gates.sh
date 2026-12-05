@@ -100,14 +100,17 @@ step "status register" python tools/audit_status_register.py KNOWN-ISSUES.md --i
 # without reddening a working slice. `--json` is parsed so the number is stated, not implied.
 composer_bin=(composer)
 if ! composer --version >/dev/null 2>&1; then
-    phar="/c/Users/exatf/AppData/Local/ComposerSetup/bin/composer.phar"
-    if [ -f "$phar" ]; then composer_bin=(php "$phar"); fi
+    # Native php does not translate MSYS paths, so the phar is addressed with a
+    # native drive path while the file test keeps the MSYS form. Derived from
+    # $HOME because a literal C:/Users/<name> path only works on one machine.
+    phar_msys="$HOME/AppData/Local/ComposerSetup/bin/composer.phar"
+    if [ -f "$phar_msys" ]; then composer_bin=(php "$(cygpath -m "$phar_msys" 2>/dev/null || printf '%s' "$phar_msys")"); fi
 fi
 printf '\n=== composer audit (pre-tag gate) ===\n'
 if "${composer_bin[@]}" --version >/dev/null 2>&1; then
     "${composer_bin[@]}" audit --no-interaction || printf 'composer audit: advisories above are advisory until tag time.\n'
 else
-    printf 'SKIPPED: no working composer on this host (see KI-4).\n'
+    printf 'SKIPPED: no working composer or phar found; audit did not run.\n'
 fi
 
 printf '\n=== npm audit --omit=dev (pre-tag gate) ===\n'

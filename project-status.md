@@ -12,6 +12,20 @@
 **Superseded pins (history, not current tip):** `fd9f3e2e` (2026-11-27 report — now the *remote* tip, not the local tip), `3b9415c6` (2026-11-26 report), `6e17dca086dae6eafbf8ed1fafb3a4d956b19e6f` (2026-11-26 published)  
 **Status provenance:** Docs measured local Git state directly at this checkpoint — `git rev-parse`, `git rev-list --left-right --count`, `git worktree list`, `sha256sum` of candidate files. MCP messages #132–#147 were read from the `trainerdesk` room. Earlier 23–26 November reports and the V2.2 prompt bundle are retained only where their claims are not superseded by this measurement. No application database access, no test execution, no operational process and no application code change was performed.
 
+## 2026-12-04 candidate convergence
+
+Fullstack remains accountable for the single convergence workspace. The committed baseline is
+local master at `8e52247f`. The staged and on-disk variants remain in their source worktrees.
+The candidate recovery retains approved appearance behavior and restores sourced Rice Shower
+evidence with placement and effective-turn Skill Point corrections. The recovery patch also
+carries the later scoped frontend and evaluator corrections. The existing C4 and successor
+test receipts retain their original source identities.
+
+The corrected S18-E1 contract is ratified. W-1 and W-2 still require rendered acceptance.
+KI-15 remains under research. Gate #294, Hold #234, P0 and S1 remain active. File-backed,
+browser, clean-install and packaged checks require independently accepted containment.
+Release qualification remains open.
+
 ## 0. Read this first
 
 This is the maintained project-state entry point for new sessions. Read it before using older chats or plans. It records current dispositions, decisions, dependencies and the next executable work; it does not replace canonical specifications, accepted ADRs, detailed incident records or the original cumulative requirement inventory. Where historical reports conflict with this reconciliation, do not revive their obsolete status or instructions. If new direct evidence conflicts with this file, reconcile the evidence and update the status explicitly; do not silently override approved scope or safety rules.

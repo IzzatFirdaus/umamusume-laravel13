@@ -452,7 +452,7 @@ class DatabaseGuard
 
         throw new DatabaseSafetyViolation(
             "{$context}: UMA_DATABASE_ROLE={$this->role()} but DB_DATABASE resolves to the canonical "
-            ."development database ".self::PROTECTED_LABEL.'. An isolated role may not write the real '
+            .'development database '.self::PROTECTED_LABEL.'. An isolated role may not write the real '
             .'data; point DB_DATABASE at an absolute scratch path.'
         );
     }
@@ -509,7 +509,7 @@ class DatabaseGuard
 
         throw new DatabaseSafetyViolation(
             "{$context}: UMA_DATABASE_ROLE={$this->role()} but DB_DATABASE resolves to the canonical "
-            ."development database ".self::PROTECTED_LABEL.'. An isolated workflow is not permitted to '
+            .'development database '.self::PROTECTED_LABEL.'. An isolated workflow is not permitted to '
             .'write the real data; point DB_DATABASE at an absolute scratch path.'
         );
     }

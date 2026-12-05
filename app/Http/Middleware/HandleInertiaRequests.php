@@ -6,6 +6,7 @@ use App\Enums\RunStatus;
 use App\Models\Preference;
 use App\Models\TrainingRun;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -38,28 +39,47 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        // One read of the appearance store, shared by `app` and `preferences` below: each accessor
+        // used to query for itself, and seven extra queries per page broke the cockpit and
+        // catalogue budgets.
+        $appearance = Preference::appearanceSnapshot();
+
         return [
             ...parent::share($request),
-            'app' => [
+            'app' => Inertia::always([
                 'name' => config('app.name'),
                 'version' => $this->appVersion(),
                 // No source defines a Global ruleset version (docs/proposals/design-2.0.md §48),
                 // so this is a named absence, never an invented number.
                 'ruleset' => null,
                 // The Blade shell writes `data-theme` on the first paint, and an Inertia visit never
-                // re-renders it. Shared so `useTheme` can move the attribute with the stored value
+                // re-renders it. Shared so `useAppearance` can move the attribute with the stored value
                 // instead of waiting for a full reload. Null means follow-the-OS.
-                'theme' => Preference::resolvedTheme(),
-            ],
+                'theme' => $appearance['theme'],
+                // OD-CAS P2: the authoritative appearance snapshot. `characterAccent` is the
+                // effective value (null under either standalone theme). `requestedCharacterAccent` is the
+                // retained selection. The client applies these rather than re-reading the blob, so
+                // first paint and navigation cannot diverge.
+                'characterAccent' => $appearance['characterAccent'],
+                'requestedCharacterAccent' => $appearance['requestedCharacterAccent'],
+                'characterAccents' => Preference::CHARACTER_ACCENTS,
+                // OD-CAS P3: the opaque revision the client orders responses by (delayed-response
+                // rejection). Null pre-cutover.
+                'preferencesRevision' => $appearance['preferencesRevision'],
+            ]),
             // The one confirmation surface (the Blade shell's `session('status')`), shared so
             // ported pages and the layout render it the same way.
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),
+                'error' => fn () => $request->session()->get('error'),
+                'preferencesOutcome' => fn () => $request->session()->get('preferencesOutcome'),
+                'appearanceReadId' => fn () => $request->session()->get('appearanceReadId'),
+                'preferencesSavedRevision' => fn () => $request->session()->get('preferencesSavedRevision'),
             ],
             // Shared so every page can read display preferences without each controller
             // re-querying the store (PLAN 6B.14, 6B.15).
             'preferences' => [
-                'settings' => Preference::settings(),
+                'settings' => $appearance['settings'],
             ],
             // The Dashboard's layout gate (DL.14): a config fact shared so the page's `wide_bento`
             // branch and the Settings radio read one flag rather than two.

@@ -40,11 +40,12 @@ use App\Models\TurnEvents\PerformancePayload;
 use App\Models\TurnEvents\ShopPurchasePayload;
 use App\Models\Umamusume;
 use App\Services\Advisor\NextDecision;
+use App\Services\Career\CareerEventCatalog;
 use App\Services\Career\CareerPositionLabel;
+use App\Services\Career\RunSkillInventory;
 use App\Services\CareerCalendar;
 use App\Services\DataPipeline\ArtworkMirror;
 use App\Services\DeckAnalysis;
-use App\Services\HintDiscount;
 use App\Services\IndependentTraining\Lifecycle;
 use App\Services\Legacy\VeteranRow;
 use App\Services\PageSize;
@@ -298,6 +299,7 @@ class TrainingRunController extends Controller
     {
         $run->loadMissing(['umamusume', 'deckSlots.supportCard']);
         $dictionary = SupportCardEffects::dictionary();
+        $events = new CareerEventCatalog($run);
 
         return Inertia::render('Support/Builder', [
             'run' => [
@@ -310,9 +312,10 @@ class TrainingRunController extends Controller
                 // chosen one, which is also when the Scenario Link derivation has nothing to run on.
                 'scenario_label' => $run->hasScenario() ? config('scenarios.scenarios.'.$run->scenarioKey().'.label') : null,
                 'run_url' => route('runs.cockpit', $run),
+                'events_url' => route('runs.events.decision', $run),
             ],
-            'slots' => $this->builderSlots($request, $run, $dictionary),
-            'picker' => $this->builderPicker($request, $run, $dictionary),
+            'slots' => $this->builderSlots($request, $run, $dictionary, $events),
+            'picker' => $this->builderPicker($request, $run, $dictionary, $events),
             'types' => $this->builderTypes(),
             'rarities' => $this->rarityWords(),
             'availabilities' => SupportCard::AVAILABILITIES,
@@ -327,7 +330,7 @@ class TrainingRunController extends Controller
      * @param  array<int, array{name: string, symbol: string|null, calc: string|null}>  $dictionary
      * @return list<array<string, mixed>>
      */
-    private function builderSlots(Request $request, TrainingRun $run, array $dictionary): array
+    private function builderSlots(Request $request, TrainingRun $run, array $dictionary, CareerEventCatalog $events): array
     {
         $stored = $run->deckSlots->keyBy('slot_position');
         $rows = [];
@@ -342,7 +345,7 @@ class TrainingRunController extends Controller
                 // The role belongs to the position, not to the card parked in it (ADR-0014 correction 1).
                 'is_friend' => $position === DeckSlot::MAX_POSITION,
                 'selected' => (string) $selected,
-                'card' => $card === null ? null : $this->builderCard($card, $run, $dictionary),
+                'card' => $card === null ? null : $this->builderCard($card, $run, $dictionary, $events),
                 // The flag the slot records, or null when nobody has said (ADR-0023). It is the run's
                 // own fact, read from `deck_slots`, never derived from the player's current inventory.
                 'ownership' => $stored->get($position)?->ownership,
@@ -387,7 +390,7 @@ class TrainingRunController extends Controller
      * @param  array<int, array{name: string, symbol: string|null, calc: string|null}>  $dictionary
      * @return array<string, mixed>
      */
-    private function builderPicker(DeckPickerSearchRequest $request, TrainingRun $run, array $dictionary): array
+    private function builderPicker(DeckPickerSearchRequest $request, TrainingRun $run, array $dictionary, CareerEventCatalog $events): array
     {
         $equipped = $run->deckSlots->pluck('support_card_id')->all();
         $rarity = $request->validated('rarity');
@@ -432,7 +435,7 @@ class TrainingRunController extends Controller
         return [
             'page' => $query->paginate(PageSize::clamp($request->query('pageSize')))
                 ->withQueryString()
-                ->through(fn (SupportCard $card): array => $this->builderCard($card, $run, $dictionary)),
+                ->through(fn (SupportCard $card): array => $this->builderCard($card, $run, $dictionary, $events)),
             'offered' => $offered,
             'type' => $type,
             'rarity' => $rarity,
@@ -471,7 +474,7 @@ class TrainingRunController extends Controller
      * @param  array<int, array{name: string, symbol: string|null, calc: string|null}>  $dictionary
      * @return array<string, mixed>
      */
-    private function builderCard(SupportCard $card, TrainingRun $run, array $dictionary): array
+    private function builderCard(SupportCard $card, TrainingRun $run, array $dictionary, CareerEventCatalog $events): array
     {
         $scenarioLink = $this->scenarioLinkState($card, $run);
 
@@ -490,6 +493,7 @@ class TrainingRunController extends Controller
             'scenario_link' => $scenarioLink['state'],
             'scenario_link_note' => $scenarioLink['note'],
             'effects' => SupportCardEffects::atCap($card, $dictionary),
+            'events' => $events->forSupport($card),
         ];
     }
 
@@ -1256,7 +1260,8 @@ class TrainingRunController extends Controller
         // skills this post marks Acquired. Skipped and Suggested rows cost nothing, because the
         // client charges nothing for them. The three rule-bearing parts are one method so the
         // planner's bar, this refusal and any future reader cannot drift apart in three files.
-        $refusal = $this->budgetRefusal($request, $run);
+        $inventory = new RunSkillInventory($run);
+        $refusal = $this->budgetRefusal($request, $run, $inventory);
 
         if ($refusal !== null) {
             return redirect()
@@ -1269,7 +1274,7 @@ class TrainingRunController extends Controller
         // an acquired skill at a level nobody recorded. The refusal above stays outside the
         // transaction on purpose -- it is a read-and-compare gate, and a refusal must write nothing at
         // all, not open and roll back a transaction to prove it.
-        DB::transaction(function () use ($request, $run): void {
+        DB::transaction(function () use ($request, $run, $inventory): void {
             foreach ($request->validated()['skills'] as $entry) {
                 // The same scope the request rule applies, so the two cannot disagree about which rows
                 // are writable. The request is what refuses an ineligible skill; this is the second
@@ -1285,7 +1290,10 @@ class TrainingRunController extends Controller
                 // the boundary the write crosses.
                 $turn = $entry['turn_acquired'] ?? null;
                 $status = $request->acquisitionFor($entry);
-                $hintLevel = $entry['hint_level'] ?? null;
+                $evidence = $inventory->forSkill($skill);
+                $hintLevel = array_key_exists('hint_level', $entry)
+                    ? $entry['hint_level']
+                    : ($evidence['hint_level'] ?? null);
                 $run->setSkillStatus($skill, $status, $turn === null ? null : (int) $turn, $hintLevel === null ? null : (int) $hintLevel);
 
                 // ADR-0029 D4: the level lives in `skill_levels`, the acquisition status and turn stay
@@ -1337,74 +1345,22 @@ class TrainingRunController extends Controller
      * @param  StoreRunSkillRequest  $request  the validated sync payload
      * @param  TrainingRun  $run  the run whose recorded SP is the budget
      */
-    private function budgetRefusal(StoreRunSkillRequest $request, TrainingRun $run): ?string
+    private function budgetRefusal(StoreRunSkillRequest $request, TrainingRun $run, RunSkillInventory $inventory): ?string
     {
-        $sp = $run->turnEntries
-            ->sortByDesc('turn')
-            ->first(static fn (TurnEntry $entry): bool => $entry->sp !== null)
+        // ADR-0027 effective-turn reader: latest live row (superseded_by IS NULL) carrying a
+        // recorded SP. Query-level non-null filter (explicit zero preserved; unknown SP skipped),
+        // then reorder to newest turn first — liveTurnEntries() already applies `turn` ASC, so a
+        // plain orderByDesc would be secondary and select the oldest row.
+        $sp = $run->liveTurnEntries()
+            ->whereNotNull('sp')
+            ->reorder('turn', 'desc')
+            ->first()
             ?->sp;
-
-        if ($sp === null) {
-            return null;
-        }
 
         /** @var list<array<string, mixed>> $entries */
         $entries = $request->validated()['skills'];
-        /** @var list<int> $posted */
-        $posted = array_map(static fn (array $entry): int => (int) $entry['skill_id'], $entries);
 
-        $spend = 0;
-
-        // What the run has already bought. `skills()` carries `hint_level` on the pivot (TrainingRun
-        // :346), and a hint never lives orphaned (:416), so a recorded Acquired row always prices at
-        // the level the run holds for it.
-        foreach ($run->skills()->wherePivot('status', SkillAcquisition::Acquired->value)->get() as $skill) {
-            if (in_array($skill->id, $posted, true)) {
-                continue;
-            }
-
-            $spend += $this->skillPrice($skill->sp_cost, $skill->pivot->hint_level);
-        }
-
-        foreach ($entries as $entry) {
-            if ($request->acquisitionFor($entry) !== SkillAcquisition::Acquired) {
-                continue;
-            }
-
-            $skill = Skill::availableOnGlobal()->find((int) $entry['skill_id']);
-
-            $spend += $this->skillPrice($skill?->sp_cost, $entry['hint_level'] ?? null);
-        }
-
-        if ($spend <= $sp) {
-            return null;
-        }
-
-        return "The plan exceeds this run's Skill Points: {$spend} planned against {$sp} recorded, "
-            .'counting skills already acquired.';
-    }
-
-    /**
-     * One skill's cost to the plan: its hint-adjusted price, or nothing when the catalogue states none.
-     *
-     * A null base and a null hint are different absences and both mean "charge nothing here": a skill
-     * with no published cost cannot be priced (`ADR-0015`), and one with no recorded hint level is
-     * priced at base. `mixed` in, because the two callers hand over a cast model attribute and a raw
-     * validated array value respectively.
-     */
-    private function skillPrice(mixed $spCost, mixed $hintLevel): int
-    {
-        if (! is_int($spCost) && ! (is_string($spCost) && ctype_digit($spCost))) {
-            return 0;
-        }
-
-        $base = (int) $spCost;
-
-        if ($hintLevel === null || $hintLevel === '') {
-            return $base;
-        }
-
-        return HintDiscount::price($base, is_int($hintLevel) ? $hintLevel : (string) $hintLevel);
+        return $inventory->budgetRefusal($entries, $sp);
     }
 
     /**

@@ -514,3 +514,17 @@ each here:
 - Migrations, factories, and seeders run clean on a fresh SQLite file.
 - Zero banned-pattern hits (lore grep, see `tools/lore.php`) across repo text.
 - PHPStan level 6 clean; Pint clean.
+
+## 9. Appearance preferences (OD-CAS)
+
+The Trainer can choose Azure Daybreak, Midnight Circuit, EVA-01, Dreamer's Dawn, or follow the
+operating system. The independent character accent supports ten listed characters and an option
+to clear the selection. The two standalone themes suppress the visible accent and retain the
+Trainer's selection for a return to an ordinary theme.
+
+- The effective theme and accent are available on the initial server render and stay in sync
+  on subsequent navigation.
+- An accent affects brand accent, brand accent ink, primary action and its text. Gameplay,
+  status, focus and provenance keep their theme values.
+- Invalid input leaves saved preferences intact. An older save response cannot overwrite a
+  more recent appearance or discard a newer draft.

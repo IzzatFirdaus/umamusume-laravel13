@@ -608,7 +608,7 @@ class TrainingDecisionController extends Controller
         /** @var array<string, int|null> $levels */
         $levels = array_fill_keys(array_keys(self::FACILITY_COLUMNS), null);
 
-        foreach ($run->turnEntries->sortByDesc('turn') as $entry) {
+        foreach ($run->liveTurnEntries->sortByDesc('turn') as $entry) {
             foreach (self::FACILITY_COLUMNS as $stat => $column) {
                 if ($levels[$stat] === null && $entry->{$column} !== null) {
                     $levels[$stat] = (int) $entry->{$column};
@@ -804,7 +804,7 @@ class TrainingDecisionController extends Controller
      */
     private function statsSource(TrainingRun $run): ?TurnEntry
     {
-        $latest = $run->turnEntries->sortByDesc('turn')->first();
+        $latest = $run->effectiveLatestTurn();
 
         if ($latest !== null) {
             return $latest;

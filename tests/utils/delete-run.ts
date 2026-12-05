@@ -40,4 +40,9 @@ export async function deleteRun(page: Page, runUrl: string): Promise<void> {
         response.status(),
         `the teardown DELETE failed: ${response.status()} ${response.headers()['location'] ?? ''}`,
     ).toBe(302);
+    const location = response.headers()['location'];
+    expect(
+        location && new URL(location, response.url()).pathname,
+        'the teardown did not reach the runs list',
+    ).toBe('/training-runs');
 }
