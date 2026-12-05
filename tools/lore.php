@@ -22,10 +22,10 @@ declare(strict_types=1);
  * Usage:  php tools/lore.php          repo-wide, tracked files   (mirrors `make lore`)
  *         php tools/lore.php code     app paths, untracked too   (mirrors `make lore-code`)
  *
- * Both stay report-only, like the Makefile's `|| true`: the Lore Guardian decides
- * whether a hit is a violation (CONSTRAINTS.md §3, AGENTS.md), so the script's job is
- * to surface, not to fail. The exit code is always 0; the hit count is printed so a
- * caller can assert on it.
+ * Both stay report-only: the Lore Guardian decides whether a hit is a violation
+ * (CONSTRAINTS.md §3, AGENTS.md), so a completed sweep exits 0 even when it prints hits.
+ * A git, pattern or diagnostic-rendering failure exits 2: that is not a clean sweep and
+ * must not be read as one. The hit count is printed so a caller can assert on it.
  *
  * Every rendered line is bounded by tools/lore-snippet.php (L1): the match window is
  * centred on the hit, so a term at byte 4,000,000 of a minified capture still prints as
@@ -52,10 +52,13 @@ require __DIR__.'/lore-snippet.php';
 
 $mode = ($argv[1] ?? '') === 'code' ? 'code' : 'docs';
 
-// Flags and patterns are the Makefile's, copied literally. Dropping `-E` while
-// keeping `-w` turns the pattern into a basic regex, where `|` is a literal bar and
-// the whole alternation matches nothing — a clean sweep that means nothing. If a
-// pattern changes, both copies change and LoreGateParityTest fails naming the diff.
+// This is the only copy of the flags and patterns. The Makefile delegates here, so a
+// change lands in one place; LoreGateParityTest executes both entrypoints and compares
+// their reports. Dropping `-E` while keeping `-w` would turn the pattern into a basic
+// regex, where `|` is a literal bar and the whole alternation matches nothing — a
+// clean sweep that means nothing. The fifth element tells the renderer whether `-w`
+// applies; it is not inferred from the pattern, because emoji and phrase patterns are
+// deliberately not word-bounded.
 // L1/L2: captured source data is C-4 class 3 (verbatim game/client source where the term
 // is data, not framing), and the docs sweep used to print it whole: one 5.96 MB minified
 // line under here made a 33.7 MB report. The exclusion is by path because the data
@@ -71,21 +74,21 @@ $appExcluded = [':!database/seeders/data/**'];
 
 $runs = $mode === 'code'
     ? [
-        ['-inwE', 'horse|horses|sire|sires|foal|foals|mare|mares|filly|jockey|saddle|bridle|hoof|hooves|mane|paddock|tack|reins|herd|mount', array_merge($appPaths, $appExcluded), true],
-        ['-inwE', 'dam|stable|wisdom|motivation|strength|endurance|luck|agility|charisma|gacha|jewel|factor|grass|sand|friend|planned|archived|account|login', array_merge($appPaths, $appExcluded), true],
-        ['-inE', 'condition gauge|pick-?up banner|share link', array_merge($appPaths, $appExcluded), true],
+        ['-inwE', 'horse|horses|sire|sires|foal|foals|mare|mares|filly|jockey|saddle|bridle|hoof|hooves|mane|paddock|tack|reins|herd|mount', array_merge($appPaths, $appExcluded), true, true],
+        ['-inwE', 'dam|stable|wisdom|motivation|strength|endurance|luck|agility|charisma|gacha|jewel|factor|grass|sand|friend|planned|archived|account|login', array_merge($appPaths, $appExcluded), true, true],
+        ['-inE', 'condition gauge|pick-?up banner|share link', array_merge($appPaths, $appExcluded), true, false],
     ]
     : [
-        ['-inE', 'horse|sire|foal|🏇', $excluded, false],
-        ['-inwE', 'dam|mare|stable', $excluded, false],
-        ['-inwE', 'stallion|colt|filly|gelding|equine|pony|thoroughbred|breeding|pairing|bloodline|pedigree|lineage|hoof|mane|tail|withers', $excluded, false],
+        ['-inE', 'horse|sire|foal|🏇', $excluded, false, false],
+        ['-inwE', 'dam|mare|stable', $excluded, false, true],
+        ['-inwE', 'stallion|colt|filly|gelding|equine|pony|thoroughbred|breeding|pairing|bloodline|pedigree|lineage|hoof|mane|tail|withers', $excluded, false, true],
     ];
 
 $total = 0;
 $exempt = 0;
 $truncated = 0;
 
-foreach ($runs as [$flags, $pattern, $paths, $untracked]) {
+foreach ($runs as [$flags, $pattern, $paths, $untracked, $wholeWord]) {
     $command = ['git', 'grep', $flags];
 
     if ($untracked) {
@@ -126,7 +129,16 @@ foreach ($runs as [$flags, $pattern, $paths, $untracked]) {
             }
 
             $total++;
-            [$line, $wasTruncated] = lore_snippet($hit, $pattern);
+
+            try {
+                [$line, $wasTruncated] = lore_snippet($hit, $pattern, $wholeWord);
+            } catch (RuntimeException $e) {
+                // A diagnostic that cannot locate the matched term is a scanner failure,
+                // not a hit to print and not a clean run. Exit 2 so the caller can tell
+                // this apart from report-only completion (0) and from findings (0).
+                fwrite(STDERR, "lore: diagnostic render failed: {$e->getMessage()}\n");
+                exit(2);
+            }
 
             if ($wasTruncated) {
                 $truncated++;

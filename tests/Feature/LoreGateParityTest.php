@@ -4,58 +4,36 @@ declare(strict_types=1);
 use Symfony\Component\Process\Process;
 
 /*
- * The lore gates exist twice — once in the Makefile, once in tools/lore.php — and
- * T7 kept both deliberately: `make` is the interface named in CONSTRAINTS.md, and the
- * composer script is the one that runs on a host without GNU make (KI-4).
+ * The lore gates are one implementation now. The Makefile targets delegate to
+ * tools/lore.php, so there is no second banned-pattern list to drift: the old
+ * parity test compared two copies of the greps, and LORE-01 removed the copy
+ * instead of teaching the test to tolerate it.
  *
- * Two copies of a banned-pattern list is exactly the arrangement D-286 warns about, so
- * this pins them against each other. It compares the pattern strings themselves rather
- * than re-parsing flags and pathspecs from both files: the list of banned words is the
- * part that must agree, and a test that reimplements two parsers to compare them is a
- * test that fails for its own reasons.
+ * What remains worth pinning is behaviour. These cases assert that the Makefile
+ * target is the delegation line and nothing else, that the runner still declares
+ * three sweeps per mode, and that invoking `make lore` produces byte-for-byte
+ * the same report as invoking the PHP entrypoint directly. String inspection is
+ * kept only for the parts that are genuinely source contracts (target shape,
+ * marker guard); the parity claim itself is executed.
  */
 
 /**
- * The `git grep` command lines of a Makefile target's recipe, one per swept pattern.
+ * The recipe lines of a Makefile target, trimmed, without blank lines.
  *
  * @return list<string>
  */
-function makefileRecipes(string $target): array
+function makefileTargetLines(string $target): array
 {
     $make = (string) file_get_contents(base_path('Makefile'));
 
-    if (preg_match('/^'.preg_quote($target, '/').':\n((?:[\t ].*\n?)*)/m', $make, $m) !== 1) {
+    if (preg_match('/^'.preg_quote($target, '/').':[ \t]*\n((?:[ \t]+.*\n?)*)/m', $make, $m) !== 1) {
         return [];
     }
 
     return array_values(array_filter(
         array_map('trim', explode("\n", trim($m[1]))),
-        static fn (string $line): bool => str_starts_with($line, 'git grep'),
+        static fn (string $line): bool => $line !== '',
     ));
-}
-
-/**
- * Every "…" quoted search pattern in a Makefile target body, in order.
- *
- * @return list<string>
- */
-function makefilePatterns(string $target): array
-{
-    $make = (string) file_get_contents(base_path('Makefile'));
-
-    if (preg_match('/^'.preg_quote($target, '/').':\n((?:[\t ].*\n?)*)/m', $make, $m) !== 1) {
-        return [];
-    }
-
-    $patterns = [];
-
-    foreach (explode("\n", trim($m[1])) as $line) {
-        if (preg_match('/git grep[^\n]*?"([^"]*)"/', trim($line), $p) === 1) {
-            $patterns[] = $p[1];
-        }
-    }
-
-    return $patterns;
 }
 
 /**
@@ -88,6 +66,51 @@ function scriptPatterns(string $mode): array
     return $patterns;
 }
 
+/**
+ * The first GNU make binary this host exposes, if any.
+ */
+function loreMakeBinary(): ?string
+{
+    static $binary = null;
+    static $checked = false;
+
+    if ($checked) {
+        return $binary;
+    }
+
+    $checked = true;
+
+    foreach (['make', 'mingw32-make', 'gmake'] as $candidate) {
+        try {
+            $process = new Process([$candidate, '--version']);
+            $process->run();
+
+            if ($process->isSuccessful()) {
+                return $binary = $candidate;
+            }
+        } catch (Throwable) {
+            // Not on PATH; try the next spelling.
+        }
+    }
+
+    return null;
+}
+
+/**
+ * Run a command from the repository root and return its observable result.
+ *
+ * @param  list<string>  $command
+ * @param  array<string, string>|null  $env
+ * @return array{0: int|null, 1: string, 2: string}
+ */
+function runLoreCommand(array $command, ?array $env = null): array
+{
+    $process = new Process($command, base_path(), $env);
+    $process->run();
+
+    return [$process->getExitCode(), $process->getOutput(), $process->getErrorOutput()];
+}
+
 it('keeps both Makefile lore targets present, as T7 required', function (): void {
     $make = (string) file_get_contents(base_path('Makefile'));
 
@@ -97,27 +120,23 @@ it('keeps both Makefile lore targets present, as T7 required', function (): void
         ->and($make)->toMatch('/^lore-code:/m');
 });
 
-it('declares three greps in each mode in both implementations', function (): void {
-    expect(makefilePatterns('lore'))->toHaveCount(3)
-        ->and(makefilePatterns('lore-code'))->toHaveCount(3)
-        ->and(scriptPatterns('docs'))->toHaveCount(3)
+it('delegates both Makefile lore targets to the authoritative PHP scanner', function (string $target, string $command): void {
+    $lines = makefileTargetLines($target);
+
+    // LORE-01: one evaluator. A copied grep pipeline here is the defect that let the
+    // two implementations disagree about flags, exclusions, markers and exit status.
+    expect($lines)->toBe([$command])
+        ->and(implode("\n", $lines))->not->toContain('git grep')
+        ->and(implode("\n", $lines))->not->toContain('cut -c1-300');
+})->with([
+    ['lore', 'php tools/lore.php'],
+    ['lore-code', 'php tools/lore.php code'],
+]);
+
+it('declares three greps in each mode in the authoritative runner', function (): void {
+    expect(scriptPatterns('docs'))->toHaveCount(3)
         ->and(scriptPatterns('code'))->toHaveCount(3);
 });
-
-it('bans the same words in the Makefile and in the runner', function (string $target, string $mode): void {
-    $fromMake = makefilePatterns($target);
-    $fromScript = scriptPatterns($mode);
-
-    // Compared as sets: order between the two files is cosmetic, a pattern present in
-    // one and missing from the other is the defect.
-    sort($fromMake);
-    sort($fromScript);
-
-    expect($fromScript)->toBe($fromMake);
-})->with([
-    ['lore', 'docs'],
-    ['lore-code', 'code'],
-]);
 
 it('exposes both gates as composer scripts pointing at the runner', function (): void {
     $composer = json_decode((string) file_get_contents(base_path('composer.json')), true);
@@ -134,6 +153,52 @@ it('prints a hit count, so silence cannot read as a pass', function (string $mod
     expect($output)->toMatch('/lore-'.$mode.': \d+ hit\(s\)/')
         ->and($output)->not->toContain('outside repository');
 })->with(['docs', 'code']);
+
+it('runs the same report through make and the PHP entrypoint', function (string $target, string $mode): void {
+    $make = loreMakeBinary();
+
+    if ($make === null) {
+        $this->markTestSkipped('GNU make is unavailable here; CI runs this parity check.');
+    }
+
+    $phpArgs = $mode === 'code' ? ['code'] : [];
+    [$phpCode, $phpOut, $phpErr] = runLoreCommand(['php', base_path('tools/lore.php'), ...$phpArgs]);
+    [$makeCode, $makeOut, $makeErr] = runLoreCommand([$make, '-s', $target]);
+
+    // LORE-05: parity is an execution claim. The Makefile is a one-line delegation, so
+    // any difference here is a real entrypoint defect, not a cosmetic source diff.
+    expect($makeCode)->toBe($phpCode)
+        ->and($makeOut)->toBe($phpOut)
+        ->and($makeErr)->toBe($phpErr);
+})->with([
+    ['lore', 'docs'],
+    ['lore-code', 'code'],
+]);
+
+it('exits nonzero when git grep fails, instead of reporting a clean sweep', function (): void {
+    $dir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'lore-invalid-git-dir-'.bin2hex(random_bytes(4));
+    mkdir($dir);
+
+    try {
+        // Force the git calls inside the runner to fail without replacing the executable:
+        // GIT_DIR points at a directory that is not a repository. This is portable and
+        // exercises the actual Process failure path, not a source string.
+        $env = getenv();
+
+        if (! is_array($env)) {
+            $env = [];
+        }
+
+        $env['GIT_DIR'] = $dir;
+
+        [$code, , $err] = runLoreCommand(['php', base_path('tools/lore.php')], $env);
+
+        expect($code)->toBe(2)
+            ->and($err)->toContain('git grep failed');
+    } finally {
+        @rmdir($dir);
+    }
+});
 
 /**
  * Every `<!-- lore-ignore-line ... -->` directive the tracked tree carries.
@@ -185,18 +250,11 @@ it('filters marked lines in the docs gate and refuses to in the code gate', func
     $runner = (string) file_get_contents(base_path('tools/lore.php'));
 
     // R51 puts markers in `docs/` and nowhere else, so only the docs gate honours one.
-    foreach (makefileRecipes('lore') as $recipe) {
-        expect($recipe)->toContain('lore-ignore-line');
-    }
-
-    // An illegal marker outside `docs/` must buy nothing: the line it tried to hide
-    // still prints. A slice that adds the pipe to `lore-code` has opened the exemption.
-    foreach (makefileRecipes('lore-code') as $recipe) {
-        expect($recipe)->not->toContain('lore-ignore-line');
-    }
-
-    // And the runner's filter is mode-guarded, so the two copies agree on which gate skips.
-    expect($runner)->toMatch("/\\\$mode === 'docs' && str_contains\\(\\\$hit, '<!-- lore-ignore-line'\\)/");
+    // The Makefile now delegates, so there is no second filter to compare; the runner's
+    // mode guard is the only place the exemption can live.
+    expect(makefileTargetLines('lore'))->toBe(['php tools/lore.php'])
+        ->and(makefileTargetLines('lore-code'))->toBe(['php tools/lore.php code'])
+        ->and($runner)->toMatch("/\\\$mode === 'docs' && str_contains\\(\\\$hit, '<!-- lore-ignore-line'\\)/");
 });
 
 it('keeps every line marker inside docs/', function (): void {
@@ -230,18 +288,15 @@ it('has the marker actually in use, so the guards above are not reading an empty
     expect(loreMarkers())->not->toBeEmpty();
 });
 
-it('excludes database/seeders/data/ from lore-code in both implementations (R62)', function (): void {
+it('excludes database/seeders/data/ from lore-code in the authoritative runner (R62)', function (): void {
     $make = (string) file_get_contents(base_path('Makefile'));
     $php = (string) file_get_contents(base_path('tools/lore.php'));
 
     // R62: committed client-export prose is source data, exempt under C-4 class 3.
-    // The exclusion must exist in both copies and they must agree on the pathspec.
-    expect($make)->toContain(':!database/seeders/data/**')
-        ->and($php)->toContain(':!database/seeders/data/**');
-
-    // Count occurrences: three greps in each implementation, each carrying the exclusion.
-    expect(substr_count($make, ':!database/seeders/data/**'))->toBe(3)
-        ->and(substr_count($php, ':!database/seeders/data/**'))->toBeGreaterThanOrEqual(1);
+    // The exclusion lives in the runner now; the Makefile only delegates.
+    expect($php)->toContain("':!database/seeders/data/**'")
+        ->and(substr_count($php, "':!database/seeders/data/**'"))->toBeGreaterThanOrEqual(1)
+        ->and($make)->toContain('php tools/lore.php code');
 });
 
 it('excludes captured source data and committed seed data from the docs sweep (L1/L2)', function (): void {
@@ -251,13 +306,9 @@ it('excludes captured source data and committed seed data from the docs sweep (L
     // C-4 class 3: captured game/client source is data, not framing. The docs sweep must
     // skip it by path - it holds a 5.96 MB single-line capture that once produced a 33.7 MB
     // report - while authored prose beside it stays in scope.
-    foreach (makefileRecipes('lore') as $recipe) {
-        expect($recipe)->toContain(':!docs/research-scratch-source/data')
-            ->and($recipe)->toContain('database/seeders/data');
-    }
-
     expect($php)->toContain("':!docs/research-scratch-source/data/**'")
-        ->and($php)->toContain("':!database/seeders/data/**'");
+        ->and($php)->toContain("':!database/seeders/data/**'")
+        ->and(makefileTargetLines('lore'))->toBe(['php tools/lore.php']);
 });
 
 it('bounds every diagnostic line, so a minified capture cannot overflow the buffer (L1)', function (): void {
