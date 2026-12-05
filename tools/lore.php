@@ -27,6 +27,11 @@ declare(strict_types=1);
  * to surface, not to fail. The exit code is always 0; the hit count is printed so a
  * caller can assert on it.
  *
+ * Every rendered line is bounded by tools/lore-snippet.php (L1): the match window is
+ * centred on the hit, so a term at byte 4,000,000 of a minified capture still prints as
+ * readable evidence while the report stays inside the host's output buffer. Bounding is
+ * presentation only - the count printed last covers every match the greps returned.
+ *
  * Line marker (R51). A hit line carrying a `<!-- lore-ignore-line ... -->` comment is
  * skipped and counted separately, which is what stops the gate's own ruling tables from
  * inflating the total every time a slice records a new itemization row. The comment
@@ -43,6 +48,7 @@ declare(strict_types=1);
 use Symfony\Component\Process\Process;
 
 require dirname(__DIR__).'/vendor/autoload.php';
+require __DIR__.'/lore-snippet.php';
 
 $mode = ($argv[1] ?? '') === 'code' ? 'code' : 'docs';
 
@@ -50,7 +56,12 @@ $mode = ($argv[1] ?? '') === 'code' ? 'code' : 'docs';
 // keeping `-w` turns the pattern into a basic regex, where `|` is a literal bar and
 // the whole alternation matches nothing — a clean sweep that means nothing. If a
 // pattern changes, both copies change and LoreGateParityTest fails naming the diff.
-$excluded = [':!vendor', ':!node_modules'];
+// L1/L2: captured source data is C-4 class 3 (verbatim game/client source where the term
+// is data, not framing), and the docs sweep used to print it whole: one 5.96 MB minified
+// line under here made a 33.7 MB report. The exclusion is by path because the data
+// directory is the captured corpus, not authored prose; the reports beside it stay in
+// scope. `database/seeders/data/` is the same ruling (R62) and the same overflow risk.
+$excluded = [':!vendor', ':!node_modules', ':!docs/research-scratch-source/data/**', ':!database/seeders/data/**'];
 $appPaths = ['app/**', 'config/**', 'resources/**', 'routes/**', 'database/**', 'tests/**', 'lang/**'];
 // R62: committed client-export prose inside database/seeders/data/ is source data,
 // exempt under C-4 class 3 (verbatim game/client source data where the term is data,
@@ -72,6 +83,7 @@ $runs = $mode === 'code'
 
 $total = 0;
 $exempt = 0;
+$truncated = 0;
 
 foreach ($runs as [$flags, $pattern, $paths, $untracked]) {
     $command = ['git', 'grep', $flags];
@@ -114,11 +126,17 @@ foreach ($runs as [$flags, $pattern, $paths, $untracked]) {
             }
 
             $total++;
-            echo $hit."\n";
+            [$line, $wasTruncated] = lore_snippet($hit, $pattern);
+
+            if ($wasTruncated) {
+                $truncated++;
+            }
+
+            echo $line."\n";
         }
     }
 }
 
-echo "lore-{$mode}: {$total} hit(s)".($mode === 'docs' ? ", {$exempt} exempt line(s)" : '')."\n";
+echo "lore-{$mode}: {$total} hit(s)".($mode === 'docs' ? ", {$exempt} exempt line(s)" : '').($truncated > 0 ? ", {$truncated} bounded line(s)" : '')."\n";
 
 exit(0);

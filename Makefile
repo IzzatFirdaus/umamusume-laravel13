@@ -53,10 +53,10 @@ backup:
 # page rather than a new hit, so it is filtered here (R51). tools/lore.php applies the
 # same filter; LoreGateParityTest fails if either copy stops honouring it.
 lore:
-	git grep -inE "horse|sire|foal|🏇" -- ':!vendor' ':!node_modules' | grep -v "<!-- lore-ignore-line" || true
-	git grep -inwE "dam|mare|stable" -- ':!vendor' ':!node_modules' | grep -v "<!-- lore-ignore-line" || true
+	git grep -inE "horse|sire|foal|🏇" -- ':!vendor' ':!node_modules' ':!docs/research-scratch-source/data' ':!database/seeders/data' | grep -v "<!-- lore-ignore-line" | cut -c1-300 || true
+	git grep -inwE "dam|mare|stable" -- ':!vendor' ':!node_modules' ':!docs/research-scratch-source/data' ':!database/seeders/data' | grep -v "<!-- lore-ignore-line" | cut -c1-300 || true
 	# 16 additional patterns from docs/research-scratch/GOVERNANCE.md §2.1 (banned vocabulary for characters)
-	git grep -inwE "stallion|colt|filly|gelding|equine|pony|thoroughbred|breeding|pairing|bloodline|pedigree|lineage|hoof|mane|tail|withers" -- ':!vendor' ':!node_modules' | grep -v "<!-- lore-ignore-line" || true
+	git grep -inwE "stallion|colt|filly|gelding|equine|pony|thoroughbred|breeding|pairing|bloodline|pedigree|lineage|hoof|mane|tail|withers" -- ':!vendor' ':!node_modules' ':!docs/research-scratch-source/data' ':!database/seeders/data' | grep -v "<!-- lore-ignore-line" | cut -c1-300 || true
 
 # Extended gate over shipped code, additive to `lore` rather than a replacement.
 #

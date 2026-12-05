@@ -243,3 +243,35 @@ it('excludes database/seeders/data/ from lore-code in both implementations (R62)
     expect(substr_count($make, ':!database/seeders/data/**'))->toBe(3)
         ->and(substr_count($php, ':!database/seeders/data/**'))->toBeGreaterThanOrEqual(1);
 });
+
+it('excludes captured source data and committed seed data from the docs sweep (L1/L2)', function (): void {
+    $make = (string) file_get_contents(base_path('Makefile'));
+    $php = (string) file_get_contents(base_path('tools/lore.php'));
+
+    // C-4 class 3: captured game/client source is data, not framing. The docs sweep must
+    // skip it by path - it holds a 5.96 MB single-line capture that once produced a 33.7 MB
+    // report - while authored prose beside it stays in scope.
+    foreach (makefileRecipes('lore') as $recipe) {
+        expect($recipe)->toContain(':!docs/research-scratch-source/data')
+            ->and($recipe)->toContain('database/seeders/data');
+    }
+
+    expect($php)->toContain("':!docs/research-scratch-source/data/**'")
+        ->and($php)->toContain("':!database/seeders/data/**'");
+});
+
+it('bounds every diagnostic line, so a minified capture cannot overflow the buffer (L1)', function (): void {
+    $output = (string) shell_exec('php '.escapeshellarg(base_path('tools/lore.php')).' 2>&1');
+
+    $longest = 0;
+
+    foreach (explode("\n", $output) as $line) {
+        $longest = max($longest, strlen($line));
+    }
+
+    // 33.7 MB and a 5,957,985-byte line before the fix; every line is now a bounded
+    // window, and the hit count on the last line still covers every match found.
+    expect(strlen($output))->toBeLessThan(2_000_000)
+        ->and($longest)->toBeLessThan(600)
+        ->and($output)->toMatch('/lore-docs: \d+ hit\(s\)/');
+});
