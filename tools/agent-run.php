@@ -184,8 +184,8 @@ if (file_exists($scratch) || is_link($scratch)) {
         exit(1);
     }
 
-    // Build in a directory exclusively allocated to this invocation. On
-    // failure only private staging files are eligible for automatic cleanup.
+    // Build in a directory allocated exclusively to this invocation. Roll
+    // back only published paths that still identify our private staged files.
     $staging = $scratchDir.'/.seed-'.bin2hex(random_bytes(16));
     if (! mkdir($staging, 0700)) {
         throw new RuntimeException('Unable to allocate private scratch staging.');
@@ -193,6 +193,7 @@ if (file_exists($scratch) || is_link($scratch)) {
 
     $seed = $staging.'/seed.sqlite';
     $receipt = $staging.'/provenance.json';
+    $published = [];
     try {
         $source = new PDO('sqlite:'.$sourcePath, null, null, [PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READONLY]);
         $source->exec("VACUUM INTO '".str_replace("'", "''", $seed)."'");
@@ -202,15 +203,25 @@ if (file_exists($scratch) || is_link($scratch)) {
         // A hard link publishes without replacing an existing path. Retain an
         // ownership anchor so replacing the published path cannot recycle the
         // original file identity while its receipt is still in use.
-        if (! link($seed, $scratch.'.anchor') || ! link($seed, $scratch)
-            || ! link($receipt, $scratch.'.provenance.json')) {
-            throw new RuntimeException('Could not publish a new owned scratch without replacing existing files.');
+        // Publish the database last so normal readers cannot see it before
+        // both pieces of its ownership record exist.
+        foreach ([$scratch.'.anchor' => $seed, $scratch.'.provenance.json' => $receipt, $scratch => $seed] as $destination => $staged) {
+            if (! link($staged, $destination)) {
+                throw new RuntimeException('Could not publish a new owned scratch without replacing existing files.');
+            }
+            $published[$destination] = $staged;
         }
         if (! sessionOwnsScratch($scratch, $sessionKey, $sourcePath)) {
             throw new RuntimeException('Unable to verify published scratch ownership.');
         }
     } catch (Throwable $e) {
         $seedFailure = $e->getMessage();
+        foreach (array_reverse($published, true) as $destination => $staged) {
+            $identity = scratchIdentity($staged);
+            if ($identity !== null && scratchIdentity($destination) === $identity) {
+                unlink($destination);
+            }
+        }
     } finally {
         foreach ([$seed, $seed.'-journal', $seed.'-wal', $seed.'-shm', $receipt] as $file) {
             if (is_file($file) && ! is_link($file)) {

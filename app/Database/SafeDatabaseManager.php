@@ -8,6 +8,7 @@ use App\Exceptions\DatabaseSafetyViolation;
 use App\Services\DatabaseSafety\AgentSessionGuard;
 use App\Services\DatabaseSafety\DatabaseGuard;
 use Illuminate\Database\Connection;
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DatabaseManager;
 use Throwable;
 use UnitEnum;
@@ -99,7 +100,7 @@ class SafeDatabaseManager extends DatabaseManager
     }
 
     /** @param array<string, mixed> $config */
-    public function connectUsing(UnitEnum|string $name, array $config, bool $force = false): Connection
+    public function connectUsing(UnitEnum|string $name, array $config, bool $force = false): ConnectionInterface
     {
         $this->assertSafeTargets($config);
 

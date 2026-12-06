@@ -3,7 +3,6 @@
 use App\Exceptions\DatabaseSafetyViolation;
 use App\Services\DatabaseSafety\AgentSessionGuard;
 use App\Services\DatabaseSafety\DatabaseGuard;
-use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
 
@@ -29,12 +28,7 @@ $currentSyntheticCanonical = null;
 if (! function_exists('makeSyntheticDb')) {
     function makeSyntheticDb(string $label): string
     {
-        $scratchDir = base_path('.scratch-uma/synthetic');
-        if (! is_dir($scratchDir)) {
-            mkdir($scratchDir, 0777, true);
-        }
-        $path = $scratchDir.'/'.$label.'-'.uniqid('', true).'.sqlite';
-        unlinkSynthetic($path);
+        $path = allocateAgentSyntheticFixture($label);
 
         $pdo = new PDO('sqlite:'.$path);
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -83,29 +77,46 @@ if (! function_exists('makeSyntheticDb')) {
     }
 }
 
-/**
- * Every fixture delete goes through here. Scope is the only test: these tests
- * point `database-safety.canonical` at a synthetic stand-in on purpose, so
- * comparing against that key cannot work. The genuine file is never under the
- * synthetic scope, so it is unreachable from this helper — and a path outside
- * the scope throws instead of deleting, because a silent `@unlink()` on a
- * function return is one refactor away from deleting the Trainer's database.
- */
+function agentSyntheticScope(): string
+{
+    $scope = base_path('.scratch-uma/synthetic');
+    if (! is_dir($scope) && ! mkdir($scope, 0700, true) && ! is_dir($scope)) {
+        throw new RuntimeException('Unable to create the agent evaluator fixture scope.');
+    }
+
+    $expected = realpath(base_path()).DIRECTORY_SEPARATOR.'.scratch-uma'.DIRECTORY_SEPARATOR.'synthetic';
+    if (realpath($scope) !== $expected) {
+        throw new RuntimeException('Agent evaluator fixture scope resolves outside the checkout.');
+    }
+
+    return $expected;
+}
+
+function allocateAgentSyntheticFixture(string $label): string
+{
+    $directory = agentSyntheticScope().DIRECTORY_SEPARATOR.'agent-test-'.bin2hex(random_bytes(16));
+    if (! mkdir($directory, 0700)) {
+        throw new RuntimeException('Unable to allocate a private agent evaluator fixture.');
+    }
+
+    return $directory.DIRECTORY_SEPARATOR.$label.'.sqlite';
+}
+
 function unlinkSynthetic(string $path): void
 {
-    $scope = realpath(base_path('.scratch-uma/synthetic'));
-    $target = realpath($path);
-    $resolved = $target === false ? $path : $target;
-
-    if ($scope === false || ! str_starts_with(str_replace('\\', '/', $resolved), str_replace('\\', '/', $scope).'/')) {
-        throw new RuntimeException("refusing to unlink outside synthetic fixture scope: {$path}");
+    $scope = agentSyntheticScope();
+    $directory = dirname($path);
+    if (dirname($directory) !== $scope || ! str_starts_with(basename($directory), 'agent-test-')
+        || realpath($directory) !== $directory) {
+        throw new RuntimeException('Refusing to clean a fixture outside its private agent evaluator directory.');
     }
 
-    foreach ([$path, $path.'-wal', $path.'-shm'] as $candidate) {
+    foreach ([$path, $path.'-journal', $path.'-wal', $path.'-shm'] as $candidate) {
         if (is_file($candidate) && ! is_link($candidate)) {
-            @unlink($candidate);
+            unlink($candidate);
         }
     }
+    rmdir($directory);
 }
 
 /**
@@ -250,8 +261,10 @@ function setAgentMarkers(bool $present): void
             unset($_SERVER[$marker], $_ENV[$marker]);
         }
     }
-    putenv('UMA_OPERATOR_ACKNOWLEDGED');
-    unset($_SERVER['UMA_OPERATOR_ACKNOWLEDGED'], $_ENV['UMA_OPERATOR_ACKNOWLEDGED']);
+    foreach (['UMA_DATABASE_ROLE', 'UMA_OPERATOR_ACKNOWLEDGED', 'UMA_ALLOW_CANONICAL_DESTRUCTIVE', 'UMA_EXPECTED_DATABASE'] as $name) {
+        putenv($name);
+        unset($_SERVER[$name], $_ENV[$name]);
+    }
 }
 
 it('refuses the connection itself when an agent session targets canonical without isolation', function () use (&$currentSyntheticCanonical) {
@@ -262,7 +275,8 @@ it('refuses the connection itself when an agent session targets canonical withou
     $agentGuard = app(AgentSessionGuard::class);
 
     expect($agentGuard->isAgentSession())->toBeTrue();
-    expect($guard->targetsCanonical())->toBeTrue();
+    expect($guard->targetsCanonical())->toBeTrue()
+        ->and($guard->role())->toBeNull();
 
     expect(fn () => DB::connection())->toThrow(DatabaseSafetyViolation::class, 'cannot connect to the canonical development database');
 });
@@ -272,10 +286,10 @@ it('treats a misleading role as no isolation when the resolved path is canonical
     // The role claims "development" — a label, not isolation. The refusal keys
     // off the resolved file, so the label cannot authorise the write.
     putenv('UMA_DATABASE_ROLE=development');
-    $_SERVER['UMA_DATABASE_ROLE'] = 'development';
+    $_SERVER['UMA_DATABASE_ROLE'] = $_ENV['UMA_DATABASE_ROLE'] = 'development';
     Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
-    $agentGuard = app(AgentSessionGuard::class);
+    expect(app(DatabaseGuard::class)->role())->toBe('development');
 
     expect(fn () => DB::connection())->toThrow(DatabaseSafetyViolation::class, 'cannot connect to the canonical development database');
 });
@@ -288,10 +302,11 @@ it('refuses the connection when the operator explicitly acknowledges', function 
     // hatch. The agent-marker fail-safe therefore still refuses.
     setAgentMarkers(true);
     putenv('UMA_OPERATOR_ACKNOWLEDGED=yes');
+    putenv('UMA_ALLOW_CANONICAL_DESTRUCTIVE=true');
     Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
-    $agentGuard = app(AgentSessionGuard::class);
-
+    expect(app(DatabaseGuard::class)->role())->toBeNull()
+        ->and(app(DatabaseGuard::class)->allowsCanonicalDestructive())->toBeFalse();
     expect(fn () => DB::connection())->toThrow(DatabaseSafetyViolation::class, 'cannot connect to the canonical development database');
 });
 
@@ -301,12 +316,9 @@ it('never refuses the Trainer path when no agent marker is present', function ()
 
     $agentGuard = app(AgentSessionGuard::class);
 
-    expect($agentGuard->isAgentSession())->toBeFalse();
-
-    // Canonical target, no marker: the Trainer's own app must pass untouched.
-    $event = new ConnectionEstablished(DB::connection());
-    $agentGuard->onConnectionEstablished($event);
-    expect(true)->toBeTrue();
+    expect($agentGuard->isAgentSession())->toBeFalse()
+        ->and(app(DatabaseGuard::class)->role())->toBeNull()
+        ->and(DB::table('umamusume')->value('slug'))->toBe('synthetic-trainee');
 });
 
 it('launcher subprocess refuses the canonical database and persists nothing', function () {
@@ -320,6 +332,8 @@ it('launcher subprocess refuses the canonical database and persists nothing', fu
     file_put_contents($script, <<<PHP
 <?php
 // Use the generated disposable file as both target and simulated protected identity.
+putenv('UMA_DATABASE_ROLE');
+unset(\$_SERVER['UMA_DATABASE_ROLE'], \$_ENV['UMA_DATABASE_ROLE']);
 \$repo = '{$repo}';
 \$canonical = '{$canonical}';
 putenv('DB_DATABASE='.\$canonical);
@@ -649,7 +663,7 @@ it('refuses a corrupt existing session database without deleting it', function (
 it('removes a partially written session copy when seeding fails', function () {
     // Magic-valid but structurally invalid source: validation passes the header
     // gate, the VACUUM fails, and the half-written destination must not survive.
-    $fixture = base_path('.scratch-uma/synthetic/broken-'.uniqid('', true).'.sqlite');
+    $fixture = allocateAgentSyntheticFixture('broken');
     file_put_contents($fixture, "SQLite format 3\0".str_repeat("\0", 96).'not-a-real-database');
 
     $marker = 'seed-failure-'.uniqid('', true);
