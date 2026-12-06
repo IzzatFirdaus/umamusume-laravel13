@@ -21,7 +21,7 @@
 | Layer | Technology |
 |-------|------------|
 | Runtime | PHP `^8.4.1` with `pdo_sqlite` and `intl` |
-| Framework | Laravel 13 (13.42.0) |
+| Framework | Laravel 13 (version pinned in `composer.lock`) |
 | Database | SQLite only (WAL + busy_timeout) |
 | Frontend | Inertia.js + Vue 3 + TypeScript |
 | Styling | Tailwind CSS v4 (CSS-first `@theme`, no config file) |
