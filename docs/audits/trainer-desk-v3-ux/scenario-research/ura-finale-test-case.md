@@ -29,7 +29,7 @@ what that costs the audit.
 | Duel trigger | Her icon carries an orange duel mark; training with her opens the duel. A **failed** training starts no duel | C1 | C |
 | Duel options | Three: one is always the facility's stat, the other two are random among the five stats and Energy | B1, C1 | B |
 | Duel odds indicator | Four states, `◎` high, `〇` average, `△` small, `✕` very small | C1 | C |
-| Duel reward, win | Stat +10 at level 1 rising to +25 at MAX, +30 skill points, +4 max energy, and a hint for that stat's Racing Spirit skill | B1, C1 | B |
+| Duel reward, win | Stat +10 at level 1 rising to +25 at MAX, +30 skill points, +4 points [stat cap raise], and a hint for that stat's Racing Spirit skill | B1, C1 | B |
 | Duel reward, loss | +5 to +15 of the challenged stat and +15 skill points | B1, C1 | B |
 | Duel escalation | Each win raises Happy Meek's level; at MAX she appears powered up in the finals | B1, C1 | B |
 | Wins to MAX | **Conflicting:** Game8 says six wins, a community guide says five | C1 | C |

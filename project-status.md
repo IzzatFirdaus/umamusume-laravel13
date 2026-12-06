@@ -26,6 +26,15 @@ KI-15 remains under research. Gate #294, Hold #234, P0 and S1 remain active. Fil
 browser, clean-install and packaged checks require independently accepted containment.
 Release qualification remains open.
 
+## 2026-12-06 Cloud convergence
+
+The Cloud candidate is based on published master `ec477eb8` and the replayed Cloud
+checkpoint `6332768e`. The owner-approved replacement Composer lock is recorded in
+`VERSION.md`. The original B1 transfer archives and receipts remain unavailable in Cloud.
+The current candidate requires eligible independent B1 acceptance under §4.2 and real
+private Windows packaged acceptance before release. Gate #294, Hold #234, P0 and S1
+remain active.
+
 ## 0. Read this first
 
 This is the maintained project-state entry point for new sessions. Read it before using older chats or plans. It records current dispositions, decisions, dependencies and the next executable work; it does not replace canonical specifications, accepted ADRs, detailed incident records or the original cumulative requirement inventory. Where historical reports conflict with this reconciliation, do not revive their obsolete status or instructions. If new direct evidence conflicts with this file, reconcile the evidence and update the status explicitly; do not silently override approved scope or safety rules.

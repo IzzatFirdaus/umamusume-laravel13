@@ -109,6 +109,15 @@ The exact approved lock containing 13.44.1 remains a required transfer input. Re
 locked production dependencies after recovering it. The earlier zero-high finding above is
 historical.
 
+**Cloud dependency correction (2026-12-06).** The Cloud candidate uses Laravel Framework
+13.44.1 and Symfony HTTP Foundation, HTTP Kernel, Mailer and Routing 8.1.12. The owner
+authorised this exact replacement when the original approved lock proved unavailable.
+The Composer lock is blob `ed3d8cbbfdaefc9614642b252e567637d9913013`, SHA-256
+`ccaaeddfb3aa6f9d551b70f5bfccaa51f1b3721a152b7082e56b29ae736f6377`. Fresh isolated
+production and development installs matched their locked packages. Composer and npm
+production audits both returned zero findings. The separate audit including development
+dependencies reported one unrated Symfony YAML advisory (CVE-2026-123792).
+
 ## Phase 1 exit criteria (owner ruling 2026-10-18)
 
 Phase 1 is complete when all four criteria below are satisfied. The owner declared the *criteria*, not the
