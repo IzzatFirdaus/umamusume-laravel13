@@ -120,7 +120,19 @@ it('validates and forwards Laravel’s effective configuration without changing 
 });
 
 it('keeps a normal cached scratch read bound to its generated file', function (): void {
-    $directory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'trainerdesk-cache-'.bin2hex(random_bytes(16));
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) {
+        throw new RuntimeException('Could not resolve the checkout for the unit fixture.');
+    }
+
+    $scope = $root;
+    foreach (['.scratch-uma', 'synthetic'] as $component) {
+        $scope .= DIRECTORY_SEPARATOR.$component;
+        if ((! is_dir($scope) && ! mkdir($scope, 0700) && ! is_dir($scope)) || realpath($scope) !== $scope) {
+            throw new RuntimeException('The unit fixture scope must resolve inside the checkout.');
+        }
+    }
+    $directory = $scope.DIRECTORY_SEPARATOR.'trainerdesk-cache-'.bin2hex(random_bytes(16));
     if (! mkdir($directory, 0700)) {
         throw new RuntimeException('Could not allocate a private unit fixture.');
     }
@@ -144,8 +156,13 @@ it('keeps a normal cached scratch read bound to its generated file', function ()
             ->and($cached->table('fixture_marker')->value('label'))->toBe('owned-scratch');
     } finally {
         $this->manager->purge('scratch');
-        if (is_file($path) && ! is_link($path)) {
-            unlink($path);
+        if (realpath($directory) !== $directory) {
+            throw new RuntimeException('The private unit fixture directory changed.');
+        }
+        foreach ([$path, $path.'-journal', $path.'-wal', $path.'-shm'] as $file) {
+            if (is_file($file) && ! is_link($file)) {
+                unlink($file);
+            }
         }
         rmdir($directory);
     }
