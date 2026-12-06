@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 
 /*
@@ -103,9 +104,9 @@ function loreMakeBinary(): ?string
  * @param  array<string, string>|null  $env
  * @return array{0: int|null, 1: string, 2: string}
  */
-function runLoreCommand(array $command, ?array $env = null): array
+function runLoreCommand(array $command, ?array $env = null, ?string $cwd = null): array
 {
-    $process = new Process($command, base_path(), $env);
+    $process = new Process($command, $cwd ?? base_path(), $env);
     $process->run();
 
     return [$process->getExitCode(), $process->getOutput(), $process->getErrorOutput()];
@@ -154,6 +155,53 @@ it('prints a hit count, so silence cannot read as a pass', function (string $mod
         ->and($output)->not->toContain('outside repository');
 })->with(['docs', 'code']);
 
+it('pins every banned term the sweeps declare, so a deletion has to be a decision', function (): void {
+    // The old parity test compared two copies of the term lists; LORE-01 removed the
+    // copy. Counting sweeps is not the same guard: dropping one alternative leaves three
+    // sweeps and the gate silently stops detecting that term. The terms are not spelled here
+    // because `tests/` is inside the lore-code paths, so a literal list would be a
+    // self-hit. A per-sweep digest pins the exact text and points at the sweep that
+    // moved. A deliberate term change updates the values from the failure diff.
+    $digest = static fn (string $mode): array => array_map(
+        static fn (string $pattern): string => substr(hash('sha256', $pattern), 0, 12),
+        scriptPatterns($mode),
+    );
+
+    expect($digest('docs'))->toBe(['6d5ceb8c058a', '40ea8d2b7042', 'f2f1a9006ff5'])
+        ->and($digest('code'))->toBe(['310bbaf6dd86', '9ac4b4846495', '5042b8b49e69']);
+});
+
+it('reports a clean checkout as zero hits instead of failing silently', function (string $mode): void {
+    $dir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'lore-clean-'.bin2hex(random_bytes(4));
+    mkdir($dir);
+
+    try {
+        runLoreCommand(['git', 'init', '-q'], null, $dir);
+
+        $env = getenv();
+
+        if (! is_array($env)) {
+            $env = [];
+        }
+
+        // The real tree always has hits, so `prints a hit count` above cannot tell
+        // "scanned and found nothing" from "scanned nothing". An empty repository is the
+        // only input that separates those, and it must exit 0 with a zero count.
+        $env['LORE_ROOT'] = $dir;
+
+        [$code, $out, $err] = runLoreCommand(
+            ['php', base_path('tools/lore.php'), ...($mode === 'code' ? ['code'] : [])],
+            $env,
+        );
+
+        expect($code)->toBe(0)
+            ->and($err)->toBe('')
+            ->and(trim($out))->toBe("lore-{$mode}: 0 hit(s)".($mode === 'docs' ? ', 0 exempt line(s)' : ''));
+    } finally {
+        File::deleteDirectory($dir);
+    }
+})->with(['docs', 'code']);
+
 it('runs the same report through make and the PHP entrypoint', function (string $target, string $mode): void {
     $make = loreMakeBinary();
 
@@ -195,6 +243,17 @@ it('exits nonzero when git grep fails, instead of reporting a clean sweep', func
 
         expect($code)->toBe(2)
             ->and($err)->toContain('git grep failed');
+
+        // The recorded way to run the gate is `make lore`, so the failure has to survive
+        // that entrypoint too: a recipe that swallows exit 2 reports a clean sweep.
+        $make = loreMakeBinary();
+
+        if ($make !== null) {
+            [$makeCode, , $makeErr] = runLoreCommand([$make, '-s', 'lore'], $env);
+
+            expect($makeCode)->toBe(2)
+                ->and($makeErr)->toContain('git grep failed');
+        }
     } finally {
         @rmdir($dir);
     }

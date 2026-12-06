@@ -52,6 +52,11 @@ require __DIR__.'/lore-snippet.php';
 
 $mode = ($argv[1] ?? '') === 'code' ? 'code' : 'docs';
 
+// LORE-05: the scanner can be pointed at another checkout. The parity test uses this to
+// run a genuinely clean sweep (0 hits, exit 0) instead of asserting the shape of the
+// always-hit real tree. Absent the variable, the gate scans the repository it lives in.
+$root = getenv('LORE_ROOT') ?: dirname(__DIR__);
+
 // This is the only copy of the flags and patterns. The Makefile delegates here, so a
 // change lands in one place; LoreGateParityTest executes both entrypoints and compares
 // their reports. Dropping `-E` while keeping `-w` would turn the pattern into a basic
@@ -102,7 +107,7 @@ foreach ($runs as [$flags, $pattern, $paths, $untracked, $wholeWord]) {
         $command[] = $path;
     }
 
-    $process = new Process($command, dirname(__DIR__));
+    $process = new Process($command, $root);
     $process->run();
 
     // git grep exits 1 when it matched nothing and 0 when it did; anything else is a
