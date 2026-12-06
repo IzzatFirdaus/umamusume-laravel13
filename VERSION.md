@@ -74,6 +74,11 @@ S5.9 is the slice that closes them.
 
 ## Release state
 
+**Published refs checked 2026-12-06.** GitHub `master` was
+`ec477eb8d48bdcb1a31176deae4522701bf405c3`. The published tag query returned `0.1.0` and `2.1.0`.
+There was no published `3.0.0` or `v3.0.0` tag. The local tag and divergence figures below describe
+the earlier Windows candidate.
+
 `master` is **0 behind and 82 ahead** of `origin/master` at `a25210f5`
 (`git rev-list --left-right --count origin/master...HEAD` -> `0  82`). No `3.0.0` tag exists
 (`git tag -l 'v3*'` is empty). The application runs on loopback and is not deployable: `AGENTS.md` §1 and

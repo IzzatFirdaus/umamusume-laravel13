@@ -91,6 +91,9 @@ tools/                    # lore.php (lore gate), gate.py, doc_census.py
 
 ### Initial Setup
 
+Use these setup commands for a fresh checkout and a new database. Agent qualification uses
+the disposable boundary in `project-status.md` §4.2.
+
 ```bash
 # 1. Clone and configure environment
 git clone https://github.com/IzzatFirdaus/umamusume-laravel13.git
@@ -114,14 +117,13 @@ composer setup
 # Start dev environment (serve + queue + logs + Vite HMR)
 composer dev
 
-# Or serve for browser testing (uses file session/cache drivers)
-composer serve:browser
+# Browser qualification uses the registered private Playwright harness after containment acceptance.
 ```
 
 ### Data Setup
 
 ```bash
-# Seed catalog from committed offline data (no network required)
+# Seed a new disposable database from committed offline data (no network required)
 php artisan migrate:fresh --seed
 
 # Fetch from live sources (requires network, robots.txt compliance)
@@ -207,7 +209,8 @@ npm run dev        # Development with HMR
 - **Design tokens only**: `bg-page`, `text-ink`, `border-rule`, etc.
 - **Zero `dark:` utilities** and zero skeleton palette classes
 - **Scenario names** from `config/scenarios.php` only (hardcoded names are defects)
-- **Empty states**: Every data view renders empty, loading, and error states
+- **Data views**: Empty, data and error states are required. User-initiated async actions
+  show loading feedback per ADR-0007.
 - **Unrecorded values**: Render as `N/A` with disclosure `title`, never defaults
 - **Global client vocabulary only** (see `lang/en/uma.php`)
 
@@ -225,7 +228,7 @@ npm run dev        # Development with HMR
 ### Architecture Rules
 
 - **Pipeline stages isolated**: fetch → snapshot → parse → normalize → match → promote | review
-- **SourceFetcher** is the only outbound HTTP path (SSRF allowlist in `config('uma.sources')`)
+- **SourceFetcher** owns outbound data pipeline requests (allowlist in `config('uma.sources')`)
 - **Snapshot hashing**: Unchanged hash short-circuits pipeline run
 - **NameNormalizer** is pure (NFKD, lowercase, separators stripped)
 - **Match tiers**: Exact/Alias auto-promote; Fuzzy/None go to review queue
@@ -271,17 +274,17 @@ When documents disagree:
 | Full test suite | `composer test` |
 | Run all tests | `php artisan test --compact` |
 | Style check | `composer lint` |
-| Style fix | `vendor/bin/pint --test --format agent <paths>` |
+| Scoped style check | `vendor/bin/pint --test --format agent <paths>` |
 | Static analysis | `vendor/bin/phpstan analyse --no-progress --memory-limit=1G` |
 | TypeScript check | `npm run typecheck` |
-| Fresh DB + seed | `php artisan migrate:fresh --seed` |
+| Fresh disposable DB + seed | `php artisan migrate:fresh --seed` after containment acceptance |
 | Fetch all sources | `php artisan uma:fetch` |
 | Backup database | `php artisan uma:backup` |
 | Mirror artwork | `php artisan uma:fetch-art` |
 | Route list | `php artisan route:list` |
 | Lore gate (docs) | `composer lore` |
 | Lore gate (code) | `composer lore-code` |
-| Dependency audit | `composer audit && npm audit --omit=dev` |
+| Production dependency audit | Run `composer audit --locked --no-dev` and `npm audit --omit=dev` |
 
 ## Important Files
 
@@ -298,7 +301,7 @@ When documents disagree:
 | `KNOWN-ISSUES.md` | Live defect register (KI-nn) |
 | `CHANGELOG.md` | Notable changes (Keep a Changelog format) |
 | `VERSION.md` | Current version, pre-release status |
-| `docs/adr/README.md` | ADR index (0001-0030) |
+| `docs/adr/README.md` | ADR index |
 | `docs/UMAMUSUME_REFERENCE.md` | Source-cited mechanics corpus |
 
 ## Security Model
@@ -308,8 +311,9 @@ When documents disagree:
 - **No `{!! !!}`** on source data (Blade auto-escape)
 - **URLs in fetched bodies never followed** (config allowlist only)
 - **Trainer input** goes through Form Requests
-- **Phase 1 has no secrets**: Any future key goes in `.env` only
-- **SSRF protection**: All outbound HTTP through `SourceFetcher` with allowlist
+- **Runtime secrets**: Use the configured environment for approved provider credentials.
+  NativePHP injects its request secret for the local packaged listener.
+- **Data pipeline HTTP**: `SourceFetcher` checks the source allowlist
 
 ## Known Limitations
 
@@ -361,7 +365,7 @@ Before reporting a change complete:
 6. `npm run lint:ui`
 7. `composer lore` and `composer lore-code` with ruling per hit
 8. `composer audit` and `npm audit --omit=dev` (when dependencies changed)
-9. `php artisan migrate:status` clean on dev database (when schema changed)
+9. Verify migrations on the approved disposable database when schema changes
 
 ## Additional Resources
 
