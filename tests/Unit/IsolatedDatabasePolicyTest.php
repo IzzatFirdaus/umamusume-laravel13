@@ -118,3 +118,35 @@ it('validates and forwards Laravel’s effective configuration without changing 
 
     expect($this->manager->connection('scratch'))->toBe($connection);
 });
+
+it('keeps a normal cached scratch read bound to its generated file', function (): void {
+    $directory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'trainerdesk-cache-'.bin2hex(random_bytes(16));
+    if (! mkdir($directory, 0700)) {
+        throw new RuntimeException('Could not allocate a private unit fixture.');
+    }
+    $path = $directory.DIRECTORY_SEPARATOR.'scratch.sqlite';
+
+    try {
+        $config = ['driver' => 'sqlite', 'database' => $path];
+        Container::getInstance()->make('config')->set('database.connections.scratch', $config);
+        $_SERVER['UMA_EXPECTED_DATABASE'] = $path;
+        $scratch = new SQLiteConnection(new PDO('sqlite:'.$path), $path, '', $config);
+        $this->factory->expects('make')->with($config, 'scratch')->once()->andReturn($scratch);
+
+        $connection = $this->manager->connection('scratch');
+        $connection->statement('CREATE TABLE fixture_marker (label TEXT NOT NULL)');
+        $connection->table('fixture_marker')->insert(['label' => 'owned-scratch']);
+        $cached = $this->manager->connection('scratch');
+        $main = $cached->selectOne("SELECT file FROM pragma_database_list WHERE name = 'main'");
+
+        expect($cached)->toBe($connection)
+            ->and(realpath($main->file))->toBe(realpath($path))
+            ->and($cached->table('fixture_marker')->value('label'))->toBe('owned-scratch');
+    } finally {
+        $this->manager->purge('scratch');
+        if (is_file($path) && ! is_link($path)) {
+            unlink($path);
+        }
+        rmdir($directory);
+    }
+});
