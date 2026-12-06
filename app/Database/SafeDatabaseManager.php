@@ -47,6 +47,7 @@ class SafeDatabaseManager extends DatabaseManager
     {
         $name = enum_value($name) ?: $this->getDefaultConnection();
         [$database] = $this->parseConnectionName($name);
+        $this->assertBrowserConnection($name);
 
         try {
             if (isset($this->connections[$name]) && $this->requiresTargetValidation()) {
@@ -76,6 +77,8 @@ class SafeDatabaseManager extends DatabaseManager
     public function reconnect($name = null): Connection
     {
         $name = enum_value($name) ?: $this->getDefaultConnection();
+        $this->assertBrowserConnection($name);
+
         try {
             return parent::reconnect($name);
         } catch (Throwable $e) {
@@ -125,6 +128,25 @@ class SafeDatabaseManager extends DatabaseManager
             } elseif ($guard->isIsolatedRole() && $guard->expectedDatabaseIsDeclared()) {
                 throw new DatabaseSafetyViolation('An isolated workflow with an expected SQLite database requires the SQLite driver.');
             }
+        }
+    }
+
+    /**
+     * Refuse a browser-bootstrap connection whose effective SQLite identity
+     * drifted from the invocation-owned target (containment FS-INT-4).
+     */
+    private function assertBrowserConnection(string $name): void
+    {
+        if (getenv('UMA_BROWSER_BOOTSTRAP') !== '1') {
+            return;
+        }
+
+        $target = getenv('UMA_EXPECTED_DATABASE');
+        $config = $this->app->make('config')->get('database.connections.sqlite');
+        if ($name !== 'sqlite' || ! is_string($target) || ! is_array($config)
+            || ($config['driver'] ?? null) !== 'sqlite' || ($config['database'] ?? null) !== $target
+            || ! in_array($config['url'] ?? null, [null, ''], true) || isset($config['read']) || isset($config['write'])) {
+            throw new DatabaseSafetyViolation('Browser connection refused: effective SQLite configuration changed.');
         }
     }
 

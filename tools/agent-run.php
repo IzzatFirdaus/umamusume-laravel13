@@ -65,10 +65,11 @@ function envString(string $name): ?string
 // concurrent agent sessions never share a scratch file (acceptance test G.7).
 $sessionId = null;
 foreach (['CLAUDE_SESSION_ID', 'CODEBUDDY_SESSION_ID'] as $marker) {
-    $value = envString($marker);
-    if ($value !== null && $value !== '') {
-        $sessionId = $value;
-        break;
+    foreach ([$_SERVER[$marker] ?? null, $_ENV[$marker] ?? null, getenv($marker)] as $value) {
+        if (is_string($value) && $value !== '') {
+            $sessionId = $value;
+            break 2;
+        }
     }
 }
 // The whole marker is hashed, never truncated: two distinct markers sharing an

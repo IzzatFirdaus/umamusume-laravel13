@@ -1,8 +1,8 @@
-import { execSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { createHash, randomUUID } from 'node:crypto';
+import { lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
@@ -61,40 +61,88 @@ export function removeScratchDatabase(path: string): void {
     }
 }
 
-export const SCRATCH_DATABASE = scratchDatabasePath();
-
-/**
- * Where this repository's setup publishes the path it resolved.
- *
- * `scratchDatabasePath()` is **per process**, not per run: it stamps `process.pid` and the load-time
- * millisecond. The config, the setup and every worker are separate processes, so three of them
- * compute three different paths — and `DatabaseSync` on a path that does not exist creates an empty
- * database rather than failing, so a fixture reading the wrong path reports "no such table" against a
- * file it just invented.
- *
- * This has now been paid for three times: `ura-completed-run.ts` (the `SCRATCH_DATABASE`-per-process
- * fix recorded in `CHANGELOG.md`), `b6a7d0f0` (the dashboard absence probe), and
- * `tests/utils/review-candidates.ts`, which called the function at use time and so opened a fresh empty
- * file on every call.
- *
- * The fix is one published value rather than three smarter consumers: setup writes the path it
- * migrated, and every helper reads `resolvedScratchDatabase()`. The pointer lives in the OS temp
- * directory, keyed by this repository's root, so two clones cannot collide and nothing is added to
- * the tree.
- */
-function pointerPath(): string {
-    const key = createHash('sha1').update(repoRoot).digest('hex').slice(0, 12);
-
-    return join(tmpdir(), `trainer-desk-playwright-scratch-${key}.path`);
+export function reserveBrowserOutput(): string {
+    if (process.argv.some((argument) => argument === '--output' || argument.startsWith('--output='))) {
+        throw new Error('browser identity: the runner output directory is managed by the harness.');
+    }
+    const root = resolve(repoRoot, '.scratch-uma');
+    if (process.env.TEST_WORKER_INDEX === undefined) {
+        mkdirSync(root, { recursive: true });
+        if (!lstatSync(root).isDirectory() || realpathSync(root) !== root) {
+            throw new Error('browser identity: scratch root must not be redirected.');
+        }
+        process.env.PLAYWRIGHT_OUTPUT_RESERVATION = mkdtempSync(join(root, 'browser-output-'));
+    }
+    const reservation = process.env.PLAYWRIGHT_OUTPUT_RESERVATION;
+    if (!reservation || dirname(reservation) !== root || !/^browser-output-[a-z0-9]+$/i.test(reservation.slice(root.length + 1))
+        || !lstatSync(reservation, { throwIfNoEntry: false })?.isDirectory() || realpathSync(reservation) !== reservation) {
+        throw new Error('browser identity: missing invocation output reservation.');
+    }
+    return join(reservation, 'results');
 }
 
-/**
- * The scratch path the current suite actually migrated.
- *
- * Resolution order: `PLAYWRIGHT_SCRATCH_DB` (a named path wins, as it always has) → the pointer the
- * setup wrote → the per-process default. The last fallback keeps a bare import working outside a
- * Playwright run (a unit test, an ad-hoc script); inside a run the pointer is always present.
- */
+export function assignBrowserTarget(): void {
+    const requested = process.env.PLAYWRIGHT_SCRATCH_DB ?? scratchDatabasePath({});
+    if (!isAbsolute(requested) || requested.split(/[\\/]/).some((part) => part === '..' || part === '.')) {
+        throw new Error('browser identity: expected an absolute scratch path without traversal.');
+    }
+    process.env.PLAYWRIGHT_SCRATCH_DB = resolve(requested);
+    if (process.env.TEST_WORKER_INDEX === undefined) {
+        delete process.env.PLAYWRIGHT_HARNESS_IDENTITY;
+    }
+}
+
+export function validateBrowserDatabase(path: string): string {
+    const scratch = resolve(repoRoot, '.scratch-uma');
+    const target = resolve(path);
+    if (!isAbsolute(path) || path.split(/[\\/]/).some((part) => part === '..' || part === '.')
+        || !target.startsWith(scratch + (process.platform === 'win32' ? '\\' : '/'))
+        || !/^[a-z0-9_-]+\.sqlite$/i.test(target.slice(dirname(target).length + 1))
+        || /(?:^|[\\/])(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|[\\/]|$)/i.test(target)) {
+        throw new Error('browser identity: expected an absolute SQLite target under the checkout scratch directory.');
+    }
+    // Create one directory at a time. Do not follow junctions or accept path aliases.
+    const parent = dirname(target);
+    for (const part of parent.slice(resolve(repoRoot).length + 1).split(/[\\/]/)) {
+        if (!/^[a-z0-9_-]+(?:\.[a-z0-9_-]+)*$/i.test(part) && part !== '.scratch-uma') {
+            throw new Error('browser identity: invalid scratch directory component.');
+        }
+    }
+    return target;
+}
+
+function claimBrowserDatabase(path: string): string {
+    const target = validateBrowserDatabase(path);
+    const createDirectory = (dir: string): void => {
+        if (dir === resolve(repoRoot)) {
+            return;
+        }
+        createDirectory(dirname(dir));
+        try {
+            mkdirSync(dir);
+        } catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
+                throw error;
+            }
+        }
+        if (!lstatSync(dir).isDirectory() || realpathSync(dir) !== dir) {
+            throw new Error('browser identity: scratch directory is not a real directory in this checkout.');
+        }
+    };
+    createDirectory(dirname(target));
+    // An exclusive directory belongs to exactly one invocation. Never reuse or unlink an old claim.
+    const claim = `${target}.owner`;
+    mkdirSync(claim);
+    for (const suffix of ['-wal', '-shm', '-journal']) {
+        if (lstatSync(`${target}${suffix}`, { throwIfNoEntry: false }) !== undefined) {
+            throw new Error('browser identity: SQLite sidecar already exists. Choose a fresh target.');
+        }
+    }
+    writeFileSync(target, '', { flag: 'wx' });
+    return claim;
+}
+
+/** Workers inherit the assigned target; never consult a checkout-wide scratch pointer. */
 export function resolvedScratchDatabase(env: NodeJS.ProcessEnv = process.env): string {
     const named = env.PLAYWRIGHT_SCRATCH_DB;
 
@@ -102,17 +150,7 @@ export function resolvedScratchDatabase(env: NodeJS.ProcessEnv = process.env): s
         return isAbsolute(named) ? named : resolve(repoRoot, named);
     }
 
-    try {
-        const published = readFileSync(pointerPath(), 'utf8').trim();
-
-        if (published !== '') {
-            return published;
-        }
-    } catch {
-        // No setup has run in this checkout yet; fall through to the per-process default.
-    }
-
-    return scratchDatabasePath(env);
+    throw new Error('browser identity: no invocation scratch database was assigned.');
 }
 
 /**
@@ -215,26 +253,6 @@ export function assertBuildSnapshot(env: NodeJS.ProcessEnv = process.env): void 
 }
 
 /**
- * Removes the scratch pointer file created by the browser test harness.
- */
-export function removeScratchPointer(): void {
-    // Remove only the pointer this run published. A peer session's pointer stays in place, and a
-    // pointer that names a different database is never touched even if it uses this key.
-    try {
-        const path = pointerPath();
-        const published = readFileSync(path, 'utf8').trim();
-        const own = resolvedScratchDatabase();
-        const comparable = (value: string): string => value.replace(/\\/g, '/').toLowerCase();
-
-        if (published !== '' && comparable(published) === comparable(own)) {
-            rmSync(path, { force: true });
-        }
-    } catch {
-        // No pointer, or a transient lock: leaving it behind is safer than deleting a peer's.
-    }
-}
-
-/**
  * The browser role runs with Inertia DevTools switched off (R3-32).
  *
  * `DevToolsServiceProvider::register()` flushes and then prunes its entry cache inside the handled
@@ -292,7 +310,7 @@ function newestSourceMtime(root: string): number {
     return newest;
 }
 
-export default async function globalSetup(): Promise<void> {
+export default async function globalSetup(): Promise<() => Promise<void>> {
     // KI-101 (2026-10-16 half, S-RS-COMPLETE-1 slice B.1): refuse to run against a stale bundle.
     // The harness serves whatever `public/build` holds; a Vue change that lands after the last
     // `npm run build` is invisible to every spec, which then report the old bundle's behaviour as
@@ -327,94 +345,120 @@ export default async function globalSetup(): Promise<void> {
         }
     }
 
-    // Fail if a cached config would override the harness environment and point the server
-    // at the canonical development database instead of the scratch file.
-    try {
-        execSync('php artisan config:clear', {
-            cwd: repoRoot,
-            stdio: 'ignore',
-        });
-    } catch {
-        // Config cache might not exist; that's fine.
+    for (const dependency of ['vendor', 'node_modules']) {
+        const directory = resolve(repoRoot, dependency);
+        if (!lstatSync(directory, { throwIfNoEntry: false })?.isDirectory() || realpathSync(directory) !== directory) {
+            throw new Error(`browser identity: ${dependency} must be private to this checkout.`);
+        }
     }
 
-    // Prove the application honours the flag the harness is about to hand the server, rather than
-    // trusting that a name typed into an env block reaches `config()`.
-    //
-    // Deliberately not an assertion that `storage/inertia-devtools` is absent: that directory belongs to
-    // the dev role as well, and a peer's `composer dev` in this shared worktree populates it. Failing on
-    // its existence would block every browser run for a condition the browser role did not cause.
-    const devtoolsState = execSync('php artisan config:show inertia.devtools.enabled', {
-        cwd: repoRoot,
-        env: { ...process.env, ...DEVTOOLS_ENV },
-        encoding: 'utf8',
-    });
+    const { assertHarnessBaseUrl, assertPortAvailable, fetchIdentity, assertIdentity } = await import('./support/server-identity');
+    const port = Number(process.env.PLAYWRIGHT_PORT ?? 8123);
+    const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? `http://127.0.0.1:${port}`;
+    assertHarnessBaseUrl(baseURL, port);
+    await assertPortAvailable(port);
 
-    if (!devtoolsState.includes('false')) {
-        throw new Error(
-            'R3-32: the browser role would boot with Inertia DevTools recording on. '
-            + `Expected \`inertia.devtools.enabled\` to resolve to false under ${JSON.stringify(DEVTOOLS_ENV)}, `
-            + `got: ${devtoolsState.trim()}`,
-        );
+    const requested = process.env.PLAYWRIGHT_SCRATCH_DB;
+    if (!requested) {
+        throw new Error('browser identity: no invocation database was assigned.');
     }
-
-    // Publish the path before it is used, so every worker and fixture resolves this one file rather
-    // than computing a pid-stamped path of its own (see `resolvedScratchDatabase`).
-    writeFileSync(pointerPath(), SCRATCH_DATABASE);
-
-    // Only this invocation's path is removed. The KI-80 defect was this step reaching a shared file.
-    removeScratchDatabase(SCRATCH_DATABASE);
-
-    // Laravel refuses a SQLite path that does not exist — `SQLiteDatabaseDoesNotExistException` from
-    // `SQLiteConnector::parseDatabasePath()` — so the file is created empty and `migrate` fills it.
-    writeFileSync(SCRATCH_DATABASE, '');
-
+    const claim = claimBrowserDatabase(requested);
+    const scratchDatabase = resolve(requested);
+    const runToken = randomUUID();
+    writeFileSync(join(claim, 'token'), runToken, { flag: 'wx' });
+    const identity = { port, baseURL, scratchDatabase, runToken };
+    const isolatedVariables = /^(?:APP_CONFIG_CACHE|DB_.*|UMA_DATABASE_ROLE|UMA_EXPECTED_DATABASE|UMA_BROWSER_IDENTITY_TOKEN|UMA_BROWSER_BOOTSTRAP|NATIVEPHP_.*|INERTIA_DEVTOOLS_ENABLED|PHP_CLI_SERVER_WORKERS)$/i;
     const harnessEnv = {
-        ...process.env,
+        ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !isolatedVariables.test(key))),
         ...DEVTOOLS_ENV,
-        DB_DATABASE: SCRATCH_DATABASE,
+        APP_CONFIG_CACHE: relative(repoRoot, join(claim, 'unused-config.php')),
+        UMA_BROWSER_BOOTSTRAP: '1',
+        NATIVEPHP_RUNNING: 'false',
+        DB_CONNECTION: 'sqlite',
+        DB_URL: '',
+        DB_DATABASE: scratchDatabase,
         UMA_DATABASE_ROLE: 'browser',
-        UMA_EXPECTED_DATABASE: SCRATCH_DATABASE,
+        UMA_EXPECTED_DATABASE: scratchDatabase,
+        UMA_BROWSER_IDENTITY_TOKEN: runToken,
     };
-
-    execSync('php artisan migrate --seed --no-interaction', {
-        cwd: repoRoot,
-        env: harnessEnv,
-        stdio: 'inherit',
-    });
-
-    // Prove the application will open the scratch database with the harness environment.
-    // A zero exit alone is not enough: it also has to report the browser role, this run's path as
-    // both the resolved and the expected database, and a non-canonical target.
-    const guardOutput = execSync('php artisan uma:db-guard', {
-        cwd: repoRoot,
-        env: harnessEnv,
-        encoding: 'utf8',
-    });
-
-    process.stdout.write(guardOutput);
-
-    const guardLine = (label: string): string => guardOutput
-        .split(/\r?\n/)
-        .find((line) => line.trimStart().startsWith(label))?.trim() ?? '';
-    const comparable = (value: string): string => value.replace(/\\/g, '/').toLowerCase();
-    const guardChecks: Array<[string, boolean]> = [
-        ['browser role', guardLine('role').includes('browser')],
-        ['resolved scratch database', comparable(guardLine('resolved')).includes(comparable(SCRATCH_DATABASE))],
-        ['expected scratch database', comparable(guardLine('expected')).includes(comparable(SCRATCH_DATABASE))],
-        ['non-canonical target', guardLine('targets canonical').endsWith('no')],
-        ['safe identity verdict', guardOutput.includes('Database identity is safe.')],
-    ];
-    const failedGuardChecks = guardChecks.filter(([, passed]) => !passed).map(([name]) => name);
-
-    if (failedGuardChecks.length > 0) {
-        throw new Error(
-            `browser identity: uma:db-guard did not confirm ${failedGuardChecks.join(', ')} `
-            + 'for the scratch database this setup just migrated.',
-        );
+    const options = { cwd: repoRoot, env: harnessEnv, encoding: 'utf8' } as const;
+    const output = execFileSync('php', ['artisan', 'uma:db-guard', '--no-ansi'], options);
+    const value = (name: string): string | undefined => output.split(/\r?\n/)
+        .map((line) => line.split(/\s*:\s*/, 1)[0].trim() === name ? line.slice(line.indexOf(':') + 1).trim() : undefined)
+        .find((line) => line !== undefined);
+    const resolved = value('resolved');
+    if (value('role') !== 'browser' || value('targets canonical') !== 'no' || !resolved
+        || resolve(resolved) !== scratchDatabase || value('expected') !== scratchDatabase
+        || !output.includes('Database identity is safe.')) {
+        throw new Error('browser identity: application did not resolve the claimed browser database.');
     }
+    const devtoolsState = execFileSync('php', ['artisan', 'config:show', 'inertia.devtools.enabled'], options);
+    if (!devtoolsState.includes('false')) {
+        throw new Error('browser identity: Inertia DevTools must be disabled.');
+    }
+    // Keep the database and claim as evidence. No setup or teardown path may replace them.
+    execFileSync('php', ['artisan', 'migrate', '--seed', '--no-interaction'], { ...options, stdio: 'inherit' });
 
-    // Name the bundle this run is about to measure. `global-teardown.ts` re-reads it and fails the
-    // run if a concurrent build swapped the assets mid-way.
-    process.env.PLAYWRIGHT_BUILD_ID = captureBuildSnapshot().id;
+    const child = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', 'public', 'tests/browser/server-router.php'],
+        { cwd: repoRoot, env: harnessEnv, stdio: 'ignore' });
+    let startupError: Error | undefined;
+    child.once('error', (error) => { startupError = error; });
+    const killOwnedChild = (): void => {
+        if (child.exitCode === null && child.signalCode === null && child.pid) {
+            child.kill();
+        }
+    };
+    const hasExited = (): boolean => child.exitCode !== null || child.signalCode !== null;
+    const stop = async (): Promise<void> => {
+        delete process.env.PLAYWRIGHT_HARNESS_IDENTITY;
+        try {
+            if (child.pid && !hasExited()) {
+                await new Promise<void>((done, reject) => {
+                    const onExit = (): void => {
+                        clearTimeout(timer);
+                        done();
+                    };
+                    const timer = setTimeout(() => {
+                        child.removeListener('exit', onExit);
+                        reject(new Error(`browser identity: exit not confirmed for owned PHP PID ${child.pid}; scratch retained.`));
+                    }, 5_000);
+                    child.once('exit', onExit);
+                    killOwnedChild();
+                });
+            }
+        } finally {
+            if (!child.pid || hasExited()) {
+                process.removeListener('exit', killOwnedChild);
+            }
+        }
+    };
+    process.once('exit', killOwnedChild);
+    try {
+        const deadline = Date.now() + 60_000;
+        while (Date.now() < deadline) {
+            if (startupError || child.exitCode !== null || child.signalCode !== null) {
+                throw startupError ?? new Error('browser identity: owned server exited during startup.');
+            }
+            const actual = await fetchIdentity(baseURL).catch(() => undefined);
+            if (actual) {
+                assertIdentity(actual, identity);
+                if (actual.serverPid !== child.pid) {
+                    throw new Error('browser identity: server PID does not match the owned child.');
+                }
+                process.env.PLAYWRIGHT_HARNESS_IDENTITY = JSON.stringify({ ...identity, serverPid: child.pid });
+                process.env.PLAYWRIGHT_ARTIFACT_DIR = claim;
+                process.env.PLAYWRIGHT_BUILD_ID = captureBuildSnapshot().id;
+                return stop;
+            }
+            await new Promise((done) => setTimeout(done, 100));
+        }
+        throw new Error('browser identity: owned server did not become ready.');
+    } catch (error) {
+        try {
+            await stop();
+        } catch (shutdownError) {
+            throw new AggregateError([error, shutdownError], 'Browser startup failed and server exit was not confirmed.');
+        }
+        throw error;
+    }
 }

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\ReleaseStatus;
 use App\Models\MatchCandidate;
 use App\Models\Umamusume;
 use Database\Seeders\UmamusumeRosterSeeder;
@@ -33,4 +34,23 @@ it('does not create duplicate candidates on a re-run', function (): void {
     expect(MatchCandidate::query()
         ->where('source_key', UmamusumeRosterSeeder::SOURCE_KEY)
         ->count())->toBe($candidateCountAfterFirstRun);
+});
+
+it('links an imported Global roster entry to its committed source', function (): void {
+    $sourceKey = UmamusumeRosterSeeder::SOURCE_KEY;
+    $source = config('uma.sources.'.$sourceKey);
+
+    (new UmamusumeRosterSeeder)->run();
+
+    $trainee = Umamusume::query()->where('external_ref', 'gametora:char:1001')->sole();
+
+    expect($trainee->release_status)->toBe(ReleaseStatus::GlobalReleased)
+        ->and($trainee->is_fixture)->toBeFalse();
+
+    $this->assertDatabaseHas('data_sources', [
+        'umamusume_id' => $trainee->id,
+        'source_key' => $sourceKey,
+        'url' => $source['url'],
+        'snapshot_path' => 'database/seeders/data/'.$source['seed_file'],
+    ]);
 });

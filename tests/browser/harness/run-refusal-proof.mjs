@@ -11,24 +11,32 @@
  * and the driver says which marker was written.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const dir = join(process.cwd(), '.scratch-uma', 'refusal-proof');
+const root = realpathSync(fileURLToPath(new URL('../../../', import.meta.url)));
+const localModules = join(root, 'node_modules');
+if (realpathSync(localModules) !== localModules) {
+    throw new Error('The refusal proof requires private node_modules.');
+}
+
+const scratch = join(root, '.scratch-uma');
+mkdirSync(scratch, { recursive: true });
+if (realpathSync(scratch) !== scratch) {
+    throw new Error('The refusal proof scratch root must not be redirected.');
+}
+const dir = mkdtempSync(join(scratch, 'refusal-proof-'));
 const bodyMarker = join(dir, 'body-ran.txt');
 const setupMarker = join(dir, 'before-each-ran.txt');
 
-rmSync(dir, { recursive: true, force: true });
-mkdirSync(dir, { recursive: true });
-
 const result = spawnSync(
-    'npx',
-    ['playwright', 'test', '--config', 'tests/browser/harness/playwright.refusal.config.ts'],
+    process.execPath,
+    [join(localModules, '@playwright', 'test', 'cli.js'), 'test', '--config', 'tests/browser/harness/playwright.refusal.config.ts'],
     {
-        cwd: process.cwd(),
+        cwd: root,
         env: { ...process.env, REFUSAL_PROOF_DIR: dir },
         encoding: 'utf8',
-        shell: true,
     },
 );
 
@@ -55,6 +63,7 @@ const checks = [
     ['the failure is not a port clash', !/already occupied/i.test(errorMessage)],
     ['the failure is the identity probe rejecting the token', /does not carry this run's identity token/i.test(errorMessage)],
     ['the specimen test did not pass', status !== 'passed'],
+    ['the mutating beforeAll did not execute', !existsSync(join(dir, 'before-all-ran.txt'))],
     ['the mutating beforeEach did not execute', !setupRan],
     ['the test body did not execute', !bodyRan],
 ];

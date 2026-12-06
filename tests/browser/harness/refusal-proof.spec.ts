@@ -8,7 +8,7 @@ import { join } from 'node:path';
  * Nothing here imports a refusal helper or calls one. The file looks like any other mutating spec in
  * this suite: an `import` of the enforced `test`, a `beforeEach` that sets something up, and a body
  * that writes. It is only ever executed by `run-refusal-proof.mjs` through
- * `playwright.refusal.config.ts`, whose web server carries the wrong identity token.
+ * `playwright.refusal.config.ts`, whose loopback stub returns the wrong identity token.
  *
  * Both halves write a marker file, so the driver can check after the run whether the fixture really
  * stopped them. A suite that merely reported a failure would not distinguish "the preflight
@@ -16,6 +16,10 @@ import { join } from 'node:path';
  */
 
 const markerPath = (name: string): string => join(process.env.REFUSAL_PROOF_DIR ?? process.cwd(), name);
+
+test.beforeAll(() => {
+    appendFileSync(markerPath('before-all-ran.txt'), 'suite setup executed\n');
+});
 
 test.beforeEach(() => {
     // Mutating setup. Must NOT run: the preflight fixture is requested before any user hook.
