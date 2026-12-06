@@ -176,13 +176,15 @@ it('reports a clean checkout as zero hits instead of failing silently', function
     mkdir($dir);
 
     try {
-        runLoreCommand(['git', 'init', '-q'], null, $dir);
+        // Ambient GIT_* (worktrees, CI) would aim git at another repo; the gate must see only $dir.
+        $ambient = getenv();
+        $env = array_filter(
+            is_array($ambient) ? $ambient : [],
+            static fn (string $key): bool => ! str_starts_with($key, 'GIT_'),
+            ARRAY_FILTER_USE_KEY,
+        );
 
-        $env = getenv();
-
-        if (! is_array($env)) {
-            $env = [];
-        }
+        runLoreCommand(['git', 'init', '-q'], $env, $dir);
 
         // The real tree always has hits, so `prints a hit count` above cannot tell
         // "scanned and found nothing" from "scanned nothing". An empty repository is the
