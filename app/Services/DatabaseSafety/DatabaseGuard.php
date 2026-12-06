@@ -330,6 +330,10 @@ class DatabaseGuard
 
     public function allowsCanonicalDestructive(): bool
     {
+        if ($this->isIsolatedRole()) {
+            return false;
+        }
+
         // An agent session never inherits operator authority from its parent
         // process, so an agent child carrying UMA_OPERATOR_ACKNOWLEDGED=yes and
         // UMA_ALLOW_CANONICAL_DESTRUCTIVE=true from an operator shell cannot
@@ -424,6 +428,8 @@ class DatabaseGuard
             return;
         }
 
+        $this->assertNotCanonical($commandName, $connectionName);
+
         if ($this->allowsCanonicalDestructive()) {
             return;
         }
@@ -509,8 +515,8 @@ class DatabaseGuard
 
         throw new DatabaseSafetyViolation(
             "{$context}: UMA_DATABASE_ROLE={$this->role()} but DB_DATABASE resolves to the canonical "
-            .'development database '.self::PROTECTED_LABEL.'. An isolated workflow is not permitted to '
-            .'write the real data; point DB_DATABASE at an absolute scratch path.'
+            .'development database '.self::PROTECTED_LABEL.'. An isolated workflow must use '
+            .'an absolute scratch path.'
         );
     }
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Database;
 
-use App\Exceptions\DatabaseSafetyViolation;
 use App\Services\DatabaseSafety\DatabaseGuard;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
@@ -28,9 +27,8 @@ use function Illuminate\Support\enum_value;
  * process. It is bound as the container's `db` service by
  * `DatabaseGuardServiceProvider` and requires no framework (vendor) edits.
  *
- * It also re-checks the expected-database identity on every resolution
- * (FS-INT-4): an isolated role that named `UMA_EXPECTED_DATABASE` at boot must
- * not be allowed to switch to a different scratch database after boot.
+ * It checks the protected and expected database identities before resolving
+ * or refreshing an isolated connection.
  */
 class SafeDatabaseManager extends DatabaseManager
 {
@@ -43,11 +41,14 @@ class SafeDatabaseManager extends DatabaseManager
      */
     public function connection($name = null)
     {
-        try {
-            $connection = parent::connection($name);
-        } catch (Throwable $e) {
-            $name = $name ?? $this->getDefaultConnection();
+        $name = enum_value($name) ?: $this->getDefaultConnection();
+        [$database] = $this->parseConnectionName($name);
 
+        try {
+            $this->assertSafeTarget('SafeDatabaseManager::connection', (string) $database);
+
+            return parent::connection($name);
+        } catch (Throwable $e) {
             // A refused connection must not linger in `$this->connections`, or a
             // later `connection()` call would reuse it without re-dispatching
             // `ConnectionEstablished` and silently bypassing the guard.
@@ -55,21 +56,6 @@ class SafeDatabaseManager extends DatabaseManager
 
             throw $e;
         }
-
-        // Runtime expected-DB identity re-check: a post-boot config switch A→B
-        // must not silently serve a connection whose resolved path no longer
-        // matches UMA_EXPECTED_DATABASE.
-        try {
-            $this->app->make(DatabaseGuard::class)
-                ->assertExpectedDatabaseStill('SafeDatabaseManager::connection', $name ?? $this->getDefaultConnection());
-        } catch (DatabaseSafetyViolation $e) {
-            $name = $name ?? $this->getDefaultConnection();
-            $this->purge($name);
-
-            throw $e;
-        }
-
-        return $connection;
     }
 
     /**
@@ -83,8 +69,7 @@ class SafeDatabaseManager extends DatabaseManager
         [$database] = $this->parseConnectionName($name);
 
         try {
-            $this->app->make(DatabaseGuard::class)
-                ->assertExpectedDatabaseStill('SafeDatabaseManager::reconnect', (string) $database);
+            $this->assertSafeTarget('SafeDatabaseManager::reconnect', (string) $database);
 
             return parent::reconnect($name);
         } catch (Throwable $e) {
@@ -92,5 +77,12 @@ class SafeDatabaseManager extends DatabaseManager
 
             throw $e;
         }
+    }
+
+    private function assertSafeTarget(string $context, string $database): void
+    {
+        $guard = $this->app->make(DatabaseGuard::class);
+        $guard->assertNotCanonical($context, $database);
+        $guard->assertExpectedDatabaseStill($context, $database);
     }
 }

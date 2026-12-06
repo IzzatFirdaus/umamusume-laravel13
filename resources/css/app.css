@@ -1235,6 +1235,14 @@ html[data-theme='dark'][data-character-accent='gold-ship'] {
  * a pile of arbitrary values. DESIGN.md §2.3 amendment; research §6.1 and §6.3.
  */
 
+@utility primary-action-border {
+    border-color: var(--color-primary-action);
+
+    html[data-theme='dark']:not([data-character-accent]) & {
+        border-color: var(--color-rule);
+    }
+}
+
 /* Enamel is gone (2026-10-15). The variant named for the gloss was collapsed into `primary`, which
    carries the brand fill, so there is no second path to the action colour and no stripe utility to
    keep alive for it. */

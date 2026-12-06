@@ -118,6 +118,11 @@ production and development installs matched their locked packages. Composer and 
 production audits both returned zero findings. The separate audit including development
 dependencies reported one unrated Symfony YAML advisory (CVE-2026-123792).
 
+**Review remediation (2026-12-06).** The successor adopts the reviewed one-package update
+to Symfony YAML 8.1.11 in the development dependency set. The production package set
+retains Laravel 13.44.1 and the other previously approved versions. The successor lock
+has SHA-256 `a8c83f2acc9a4f52655d5f9968c647fd91f6abef2c79fdd7d50e099749085915`.
+
 ## Phase 1 exit criteria (owner ruling 2026-10-18)
 
 Phase 1 is complete when all four criteria below are satisfied. The owner declared the *criteria*, not the
