@@ -5,6 +5,9 @@ on:
     workflows: ["NativePHP Windows Build"]
     types: [completed]
   workflow_call:
+    outputs:
+      installer_sha256:
+        value: ${{ jobs.qualification.outputs.installer_sha256 }}
 
 permissions:
   contents: read
@@ -19,6 +22,8 @@ jobs:
     if: ${{ github.event.repository.private && vars.TRAINERDESK_E1_PRIVATE_RUN == 'enabled' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)) }}
     runs-on: windows-latest
     timeout-minutes: 30
+    outputs:
+      installer_sha256: ${{ steps.packaged.outputs.installer_sha256 }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -54,6 +59,7 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: Run packaged evaluator on disposable private runner
+        id: packaged
         shell: pwsh
         env:
           E1_BUILD_RUN_ID: ${{ github.event.workflow_run.id || github.run_id }}
@@ -80,6 +86,14 @@ jobs:
           New-Item -ItemType Directory -Path $runParent | Out-Null
           $env:E1_RUNTIME_ROOT = Join-Path $runParent 'packaged-evaluator'
           npx playwright test --config=playwright.nativephp.config.ts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $summaries = @(Get-ChildItem -LiteralPath 'test-results' -Filter 'e1-summary.json' -File -Recurse)
+          if ($summaries.Count -ne 1) { throw 'Expected one packaged acceptance summary.' }
+          $summary = Get-Content -LiteralPath $summaries[0].FullName -Raw | ConvertFrom-Json
+          if ($summary.status -cne 'passed') { throw 'Packaged evaluator did not report a passing result.' }
+          $installerHash = (Get-Content -LiteralPath $env:E1_BUILD_RECEIPT -Raw | ConvertFrom-Json).installerSha256
+          if ($installerHash -cnotmatch '\A[0-9a-f]{64}\z') { throw 'Invalid tested installer checksum.' }
+          "installer_sha256=$installerHash" >> $env:GITHUB_OUTPUT
 
       - name: Upload sanitized packaged acceptance receipt
         if: always()
@@ -94,16 +108,24 @@ jobs:
     if: ${{ always() && github.event.repository.private && vars.TRAINERDESK_E1_PRIVATE_RUN == 'enabled' }}
     needs: [test-packaged-exe, gates]
     runs-on: windows-latest
+    outputs:
+      installer_sha256: ${{ steps.qualify.outputs.installer_sha256 }}
     steps:
       - name: Require both packaged acceptance and repository gates
+        id: qualify
         shell: pwsh
         env:
           PACKAGED_RESULT: ${{ needs.test-packaged-exe.result }}
           GATES_RESULT: ${{ needs.gates.result }}
+          INSTALLER_SHA256: ${{ needs.test-packaged-exe.outputs.installer_sha256 }}
         run: |
           if ($env:PACKAGED_RESULT -ne 'success' -or $env:GATES_RESULT -ne 'success') {
             throw 'Private E1 qualification requires both jobs to execute successfully.'
           }
+          if ($env:INSTALLER_SHA256 -cnotmatch '\A[0-9a-f]{64}\z') {
+            throw 'Private E1 qualification requires the tested installer checksum.'
+          }
+          "installer_sha256=$env:INSTALLER_SHA256" >> $env:GITHUB_OUTPUT
 
   # The repo's first gate job. The other workflow jobs build and package the installer; without
   # this one, a lint or citation failure could land with every job green. It runs the same

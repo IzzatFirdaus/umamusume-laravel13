@@ -13,14 +13,14 @@
 ### Key Characteristics
 - **Local-only**: Runs on loopback, no auth surface, no multi-user support, no public deploy
 - **SQLite only**: Single database file with WAL mode + busy_timeout
-- **No telemetry**: Completely offline-capable after initial data fetch
+- **Offline by default**: Optional Advisor inference and telemetry are disabled by default
 - **Single trainer**: All data belongs to one user, no accounts
 
 ## Technology Stack
 
 | Layer | Technology |
 |-------|------------|
-| Runtime | PHP >= 8.3 (developed on 8.5.8) with `pdo_sqlite` and `intl` |
+| Runtime | PHP `^8.4.1` with `pdo_sqlite` and `intl` |
 | Framework | Laravel 13 (13.42.0) |
 | Database | SQLite only (WAL + busy_timeout) |
 | Frontend | Inertia.js + Vue 3 + TypeScript |
@@ -165,7 +165,7 @@ npm run typecheck
 # UI linting
 npm run lint:ui
 
-# Lore gate (report-only, always exits 0)
+# Lore gate (report-mode hits with context rulings, nonzero on evaluator errors)
 composer lore        # Docs mode
 composer lore-code   # Code mode
 
@@ -175,8 +175,9 @@ npm run test:browser
 # Accessibility tests
 npm run test:a11y
 
-# Dependency audit
-composer audit && npm audit --omit=dev
+# Production dependency audits
+composer audit --locked --no-dev
+npm audit --omit=dev
 ```
 
 ### Build Assets
@@ -318,10 +319,9 @@ When documents disagree:
   wrong. Local gates are still the inner loop; CI covers the packaged Windows build and release.
 - **GNU make unavailable** on Windows (KI-4): Use `composer` scripts instead. Confirmed 2026-11-16 —
   `make --version` exits 127. The `Makefile` is present but unusable on this host.
-- **CI does not run the quality gates**: the three workflows build and acceptance-test the
-  packaged Windows app (`nativephp-windows.yml`, `nativephp-windows-acceptance.yml`, `release.yml`).
-  None of them runs `pest`, `pint`, `phpstan`, `npm run typecheck` or `npm run lint:ui`. Those gates
-  are local-only; a green CI run says the exe packaged, not that the suite passed.
+- **Windows CI runs the fast repository gate**: the NativePHP build and acceptance workflows
+  invoke `bash tools/gates.sh --fast --whole-tree-pint`. The full PHP/browser suites remain separate
+  qualification checks. An installer needs passing packaged acceptance on the approved private runner.
 - **SQLite only**: No MySQL/PostgreSQL support
 - **No image uploads**: Trainer-supplied files are cut (PRD §6.13)
 - **Artwork mirror is manual**: `uma:fetch-art` must be run explicitly
@@ -347,16 +347,8 @@ falsified rows are kept verbatim as the erratum's subject; treat the exit-0 meas
 
 ## Quality Bar (C-1 to C-9)
 
-The binding quality bar lives in `docs/research-scratch/GOVERNANCE.md` §CONSTRAINTS.md:
-- **C-1**: No new suppressions (`@phpstan-ignore`, `eslint-disable`, `@ts-ignore`, `# noqa`)
-- **C-2**: No stub bodies (`not implemented`, empty `catch {}`, TODO placeholders)
-- **C-3**: No deleted/skipped tests without owner approval
-- **C-4**: Lore gate enforcement (banned vocabulary)
-- **C-5**: No engine write to `is_manual = true` rows
-- **C-6**: No fact stored without provenance
-- **C-7**: No matching on display strings (use normalized `match_key`)
-- **C-8**: No fetch URL outside `config('uma.sources')` allowlist
-- **C-9**: No business logic in controllers
+Use the C-1 through C-9 thresholds and commands in `docs/research-scratch/GOVERNANCE.md`
+§CONSTRAINTS.md. The Floor in that section and `AGENTS.md` also applies to every change.
 
 ## Hand-off Verification Sequence
 

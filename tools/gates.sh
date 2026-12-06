@@ -10,13 +10,21 @@
 #   bash tools/gates.sh           every check
 #   bash tools/gates.sh --fast    everything except the PHP suite
 #
-# Exit: 0 green, 1 a check failed, 2 could not enter the repo root.
+# Add --whole-tree-pint in CI to check the entire checkout.
+# Exit: 0 green, 1 a check failed, 2 invalid invocation or could not enter the repo root.
 
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 
 fast=0
-[ "${1:-}" = "--fast" ] && fast=1
+whole_tree_pint=0
+for flag in "$@"; do
+    case "$flag" in
+        --fast) fast=1 ;;
+        --whole-tree-pint) whole_tree_pint=1 ;;
+        *) printf 'Unknown gate option: %s\n' "$flag" >&2; exit 2 ;;
+    esac
+done
 failed=()
 
 step() {
@@ -62,12 +70,15 @@ step "lore (code)"     php tools/lore.php code
 # invented failures gets ignored, which is worse than a slow gate, so phpstan keeps the
 # whole-project scope the §9 hand-off sequence names.
 # Details: .scratch-uma/hermes-audit-20261118/phpstan-scope-finding.md
-php_files=$(collect)
-if [ -n "$php_files" ]; then
-    # shellcheck disable=SC2086
-    step "pint"        php vendor/bin/pint --test --format agent $php_files
+if [ "$whole_tree_pint" -eq 1 ]; then
+    step "pint" php vendor/bin/pint --test --format agent
 else
-    printf '\n=== pint ===\nno changed PHP files; nothing to check\n'
+    mapfile -t php_files < <(collect)
+    if [ "${#php_files[@]}" -gt 0 ]; then
+        step "pint" php vendor/bin/pint --test --format agent "${php_files[@]}"
+    else
+        printf '\n=== pint ===\nno changed PHP files; nothing to check\n'
+    fi
 fi
 step "phpstan"     php vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 

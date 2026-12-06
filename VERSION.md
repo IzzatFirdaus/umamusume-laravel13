@@ -97,6 +97,13 @@ range affecting them; their older advisories are not reachable at these versions
 silently ignored, and upgrading past `13.43.0` is a dependency change that needs owner approval, not an
 autonomous act.
 
+**Cloud audit update (2026-12-06).** The interim lock still selects Laravel Framework 13.42.0.
+Composer 2.11.3 `audit --locked --no-dev` exited 1 against that lock with 19 advisory matches,
+including high-severity CVE-2026-142610. Its published Laravel 13 range ends before 13.44.1.
+The exact approved lock containing 13.44.1 remains a required transfer input. Re-audit all
+locked production dependencies after recovering it. The earlier zero-high finding above is
+historical.
+
 ## Phase 1 exit criteria (owner ruling 2026-10-18)
 
 Phase 1 is complete when all four criteria below are satisfied. The owner declared the *criteria*, not the
