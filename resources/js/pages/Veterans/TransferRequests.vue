@@ -261,7 +261,7 @@ const formatDate = (value: string | null): { text: string; absent: boolean } => 
                     >
                         <button
                             type="button"
-                            class="inline-flex min-h-11 items-center rounded-md bg-primary-action px-3 text-sm font-semibold text-on-primary-action transition-colors duration-150 ease-out"
+                            class="inline-flex min-h-11 items-center rounded-md primary-action-inset-border bg-primary-action px-3 text-sm font-semibold text-on-primary-action transition-colors duration-150 ease-out"
                             :disabled="loading"
                             @click="handleComplete(transfer)"
                         >Complete</button>

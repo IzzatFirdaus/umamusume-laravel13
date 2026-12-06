@@ -27,10 +27,13 @@ beforeEach(function () {
         throw new RuntimeException('The database safety fixture directory is outside its disposable scope.');
     }
 
-    $fixture = tempnam($directory, 'b1-fixture-');
-    if ($fixture === false || realpath(dirname($fixture)) !== $scope) {
-        throw new RuntimeException('Unable to allocate a disposable database safety fixture.');
+    $ownedDirectory = $scope.DIRECTORY_SEPARATOR.'b1-fixture-'.bin2hex(random_bytes(12));
+    if (! mkdir($ownedDirectory, 0700)) {
+        throw new RuntimeException('Unable to allocate a disposable database safety fixture directory.');
     }
+
+    $this->b1FixtureDirectory = $ownedDirectory;
+    $fixture = $ownedDirectory.DIRECTORY_SEPARATOR.'canonical.sqlite';
 
     Config::set('database-safety.canonical', $fixture);
     Config::set('database.connections.sqlite.database', $fixture);
@@ -57,15 +60,17 @@ beforeEach(function () {
 
 afterEach(function () {
     DB::purge('b1_fixture');
+    DB::purge('sqlite');
 
-    $fixture = (string) config('database-safety.canonical');
-    $scope = realpath(base_path('.scratch-uma/synthetic'));
-    if ($scope !== false && realpath(dirname($fixture)) === $scope && str_starts_with(basename($fixture), 'b1-fixture-')) {
+    $ownedDirectory = $this->b1FixtureDirectory ?? null;
+    if (is_string($ownedDirectory) && realpath($ownedDirectory) === $ownedDirectory) {
+        $fixture = $ownedDirectory.DIRECTORY_SEPARATOR.'canonical.sqlite';
         foreach ([$fixture, $fixture.'-journal', $fixture.'-wal', $fixture.'-shm'] as $file) {
             if (is_file($file) && ! is_link($file)) {
                 unlink($file);
             }
         }
+        rmdir($ownedDirectory);
     }
 
     Config::set('database.connections.sqlite.database', ':memory:');
@@ -170,12 +175,8 @@ it('refuses isolated role targeting canonical even with override env vars', func
 
     expect($guard->targetsCanonical())->toBeTrue();
 
-    try {
-        $guard->assertIsolatedContext('isolated role test');
-        expect(true)->toBeFalse();
-    } catch (DatabaseSafetyViolation $e) {
-        expect($e->getMessage())->toContain('isolated workflow is not permitted');
-    }
+    expect(fn () => $guard->assertIsolatedContext('isolated role test'))
+        ->toThrow(DatabaseSafetyViolation::class, 'An isolated workflow must use');
 });
 
 it('refuses browser role targeting canonical even with override env vars', function () {
@@ -188,12 +189,8 @@ it('refuses browser role targeting canonical even with override env vars', funct
 
     expect($guard->targetsCanonical())->toBeTrue();
 
-    try {
-        $guard->assertIsolatedContext('browser role test');
-        expect(true)->toBeFalse();
-    } catch (DatabaseSafetyViolation $e) {
-        expect($e->getMessage())->toContain('isolated workflow is not permitted');
-    }
+    expect(fn () => $guard->assertIsolatedContext('browser role test'))
+        ->toThrow(DatabaseSafetyViolation::class, 'An isolated workflow must use');
 });
 
 it('refuses destructive command on canonical without any operator confirmation', function () {
@@ -227,27 +224,14 @@ it('simulates LLM bypass attempt and remains blocked', function () {
     expect(fn () => $guard->assertCommandSafe($event->command, $event->input))->toThrow(DatabaseSafetyViolation::class);
 });
 
-it('allows intentional operator workflow with both override vars and interactive shell', function () {
-    // This test simulates the operator escape hatch: both vars set, no isolated role,
-    // and the guard is run in a context where isInteractiveShell returns true.
-    // In test context, posix_isatty(STDIN) is typically false, so the override is
-    // blocked. We test the logic directly.
-    Config::set('database.connections.sqlite.database', config('database-safety.canonical'));
-
-    $guard = app(DatabaseGuard::class);
-
-    // Verify the guard requires all three conditions
+it('refuses an intentional operator request without an interactive terminal', function () {
     guardEnv('UMA_ALLOW_CANONICAL_DESTRUCTIVE', 'true');
     guardEnv('UMA_OPERATOR_ACKNOWLEDGED', 'yes');
 
-    // In test context (non-TTY), the override is still blocked
-    expect($guard->allowsCanonicalDestructive())->toBeFalse();
-
-    // But the logic itself recognizes the two env vars
-    $reflection = new ReflectionClass($guard);
-    $method = $reflection->getMethod('isInteractiveShell');
-    $method->setAccessible(true);
-    expect($method->invoke($guard))->toBeFalse();
+    $guard = app(DatabaseGuard::class);
+    $terminal = (new ReflectionClass($guard))->getMethod('isInteractiveShell');
+    expect($terminal->invoke($guard))->toBeFalse()
+        ->and($guard->allowsCanonicalDestructive())->toBeFalse();
 });
 
 it('allows legitimate isolated positive control with disposable scratch DB', function () {

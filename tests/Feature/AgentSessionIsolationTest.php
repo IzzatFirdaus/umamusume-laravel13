@@ -161,11 +161,18 @@ function purgeOwnedSessionScratch(string $marker): void
 
     $data = json_decode((string) file_get_contents($sidecar), true);
 
-    if (! is_array($data) || ($data['sessionKey'] ?? null) !== sessionKeyFor($marker)) {
+    $anchor = $scratch.'.anchor';
+    clearstatcache();
+    $target = is_file($scratch) && ! is_link($scratch) ? stat($scratch) : false;
+    $owner = is_file($anchor) && ! is_link($anchor) ? stat($anchor) : false;
+    if (! is_array($data) || ($data['sessionKey'] ?? null) !== sessionKeyFor($marker)
+        || ($data['scratchPath'] ?? null) !== $scratch || $target === false || $owner === false
+        || $target['ino'] === 0 || $target['ino'] !== $owner['ino'] || $target['dev'] !== $owner['dev']
+        || ($data['identity'] ?? null) !== ['device' => $target['dev'], 'inode' => $target['ino']]) {
         return;
     }
 
-    foreach ([$scratch, $scratch.'-wal', $scratch.'-shm', $sidecar] as $owned) {
+    foreach ([$scratch, $scratch.'-wal', $scratch.'-shm', $scratch.'-journal', $anchor, $sidecar] as $owned) {
         if (is_file($owned) && ! is_link($owned)) {
             @unlink($owned);
         }
@@ -257,12 +264,7 @@ it('refuses the connection itself when an agent session targets canonical withou
     expect($agentGuard->isAgentSession())->toBeTrue();
     expect($guard->targetsCanonical())->toBeTrue();
 
-    // Forget the registered ConnectionEstablished listener so DB::connection()
-    // does not throw before onConnectionEstablished is invoked directly below.
-    app('events')->forget(ConnectionEstablished::class);
-    $event = new ConnectionEstablished(DB::connection());
-
-    expect(fn () => $agentGuard->onConnectionEstablished($event))->toThrow(DatabaseSafetyViolation::class);
+    expect(fn () => DB::connection())->toThrow(DatabaseSafetyViolation::class, 'cannot connect to the canonical development database');
 });
 
 it('treats a misleading role as no isolation when the resolved path is canonical', function () use (&$currentSyntheticCanonical) {
@@ -275,12 +277,7 @@ it('treats a misleading role as no isolation when the resolved path is canonical
 
     $agentGuard = app(AgentSessionGuard::class);
 
-    // Forget the registered ConnectionEstablished listener so DB::connection()
-    // does not throw before onConnectionEstablished is invoked directly below.
-    app('events')->forget(ConnectionEstablished::class);
-    $event = new ConnectionEstablished(DB::connection());
-
-    expect(fn () => $agentGuard->onConnectionEstablished($event))->toThrow(DatabaseSafetyViolation::class);
+    expect(fn () => DB::connection())->toThrow(DatabaseSafetyViolation::class, 'cannot connect to the canonical development database');
 });
 
 it('refuses the connection when the operator explicitly acknowledges', function () use (&$currentSyntheticCanonical) {
@@ -295,12 +292,7 @@ it('refuses the connection when the operator explicitly acknowledges', function 
 
     $agentGuard = app(AgentSessionGuard::class);
 
-    // Forget the registered ConnectionEstablished listener so DB::connection()
-    // does not throw before onConnectionEstablished is invoked directly below.
-    app('events')->forget(ConnectionEstablished::class);
-    $event = new ConnectionEstablished(DB::connection());
-
-    expect(fn () => $agentGuard->onConnectionEstablished($event))->toThrow(DatabaseSafetyViolation::class);
+    expect(fn () => DB::connection())->toThrow(DatabaseSafetyViolation::class, 'cannot connect to the canonical development database');
 });
 
 it('never refuses the Trainer path when no agent marker is present', function () use (&$currentSyntheticCanonical) {
@@ -320,16 +312,14 @@ it('never refuses the Trainer path when no agent marker is present', function ()
 it('launcher subprocess refuses the canonical database and persists nothing', function () {
     $repo = base_path();
     $canonical = makeSyntheticDb('refusal-canonical');
-    $sizeBefore = filesize($canonical);
+    $before = hash_file('sha256', $canonical);
 
-    // Fresh subprocess: agent markers inherited, no role, synthetic canonical target.
-    // Must declare UMA_CANONICAL_DATABASE so config('database-safety.canonical') resolves
-    // to the synthetic file, never the genuine database/database.sqlite default.
+    // Use an independently generated file for the guarded connection and
+    // the simulated protected identity.
     $script = base_path('.scratch-uma/guard-refusal-probe-'.uniqid().'.php');
     file_put_contents($script, <<<PHP
 <?php
-// Refusal probe: target a disposable simulated canonical database (a read-only
-// snapshot of the genuine file), never the owner's canonical path.
+// Use the generated disposable file as both target and simulated protected identity.
 \$repo = '{$repo}';
 \$canonical = '{$canonical}';
 putenv('DB_DATABASE='.\$canonical);
@@ -348,7 +338,11 @@ try {
     \$count = Illuminate\Support\Facades\DB::table('umamusume')->count();
     echo "LEAK: read succeeded with count={\$count}";
 } catch (Throwable \$e) {
-    echo 'REFUSED: '.get_class(\$e);
+    if (! \$e instanceof App\Exceptions\DatabaseSafetyViolation) {
+        throw \$e;
+    }
+    fwrite(STDERR, 'GUARD_REFUSAL: '.\$e->getMessage());
+    exit(17);
 }
 PHP);
 
@@ -366,8 +360,9 @@ PHP);
     unlink($script);
 
     $line = implode(' ', $output);
-    expect($line)->toContain('REFUSED');
-    expect(filesize($canonical))->toBe($sizeBefore);
+    expect($code)->toBe(17)
+        ->and($line)->toContain('GUARD_REFUSAL:', 'cannot connect to the canonical development database')
+        ->and(hash_file('sha256', $canonical))->toBe($before);
 
     DB::purge('sqlite');
     unlinkSynthetic($canonical);
@@ -380,6 +375,7 @@ it('launcher subprocess seeds from a validated synthetic fixture and isolates wr
     $repo = base_path();
     // Independently constructed synthetic fixture source (under synthetic scope).
     $fixture = makeSyntheticDb('launcher-fixture');
+    $fixtureHash = hash_file('sha256', $fixture);
     $fixtureCount = (int) (new PDO('sqlite:'.$fixture))
         ->query('SELECT COUNT(*) FROM umamusume')->fetchColumn();
 
@@ -400,13 +396,13 @@ it('launcher subprocess seeds from a validated synthetic fixture and isolates wr
     $script = base_path('.scratch-uma/guard-launcher-probe-'.uniqid().'.php');
     file_put_contents($script, <<<'PHP'
 <?php
-$path = config('database.connections.sqlite.database');
-echo 'SESSION_DB='.basename($path)."\n";
-try {
-    echo 'SESSION_COUNT='.Illuminate\Support\Facades\DB::table('umamusume')->count()."\n";
-} catch (Throwable $e) {
-    echo 'SESSION_COUNT=0 (table absent in isolated seed)'."\n";
-}
+$connection = Illuminate\Support\Facades\DB::connection();
+$target = $connection->selectOne("SELECT file FROM pragma_database_list WHERE name = 'main'")->file;
+$connection->statement('CREATE TABLE b1_launcher_marker (label TEXT NOT NULL)');
+$connection->table('b1_launcher_marker')->insert(['label' => 'synthetic-launcher-write']);
+echo 'SESSION_DB='.realpath($target)."\n";
+echo 'SESSION_COUNT='.$connection->table('umamusume')->count()."\n";
+echo 'SESSION_SENTINEL='.$connection->table('b1_launcher_marker')->value('label')."\n";
 PHP);
 
     $output = [];
@@ -417,18 +413,19 @@ PHP);
 
     $line = implode(' ', $output);
     expect($code)->toBe(0);
-    // Destination identity: session-private scratch, never the canonical or the source.
-    expect($line)->toContain('SESSION_DB=session-');
-    expect($line)->not->toContain('SESSION_DB=database.sqlite');
-    expect($line)->not->toContain('SESSION_DB='.basename($fixture));
-    // Source provenance: the session copy was seeded from the synthetic fixture.
-    expect($line)->toContain('seeded from synthetic fixture');
-    expect($line)->toContain('SESSION_COUNT='.$fixtureCount);
+    $expected = realpath(base_path('.scratch-uma/agent-sessions/session-'.sessionKeyFor($marker).'.sqlite'));
+    expect($expected)->toBeString()
+        ->and($line)->toContain('SESSION_DB='.$expected, 'seeded from synthetic fixture',
+            'SESSION_COUNT='.$fixtureCount, 'SESSION_SENTINEL=synthetic-launcher-write');
+    $persisted = new PDO('sqlite:'.$expected, null, null, [PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READONLY]);
+    expect($persisted->query('SELECT label FROM b1_launcher_marker')->fetchColumn())->toBe('synthetic-launcher-write');
+    $persisted = null;
 
     // The synthetic fixture source is unchanged by the read-only VACUUM.
     $afterCount = (int) (new PDO('sqlite:'.$fixture))
         ->query('SELECT COUNT(*) FROM umamusume')->fetchColumn();
-    expect($afterCount)->toBe($fixtureCount);
+    expect($afterCount)->toBe($fixtureCount)
+        ->and(hash_file('sha256', $fixture))->toBe($fixtureHash);
 
     foreach (['UMA_SYNTHETIC_FIXTURE_SOURCE', 'UMA_CANONICAL_DATABASE'] as $name) {
         putenv($name);
@@ -461,30 +458,11 @@ it('launcher refuses to seed when no synthetic fixture source is configured', fu
     expect($line)->not->toContain('RAN');
 });
 
-it('launcher refuses a canonical synthetic fixture source without reading it', function () {
-    $repo = base_path();
-    // Point the source at the protected canonical identity: must be refused
-    // before any PDO open, and the genuine file is never accessed.
-    $canonical = $repo.'/database/database.sqlite';
-    putenv('UMA_SYNTHETIC_FIXTURE_SOURCE='.$canonical);
-    $_SERVER['UMA_SYNTHETIC_FIXTURE_SOURCE'] = $canonical;
-    $_ENV['UMA_SYNTHETIC_FIXTURE_SOURCE'] = $canonical;
+it('refuses the simulated protected file as a synthetic fixture source', function () use (&$currentSyntheticCanonical) {
+    Config::set('database-safety.synthetic_fixture_source', $currentSyntheticCanonical);
 
-    $script = base_path('.scratch-uma/guard-launcher-canon-'.uniqid().'.php');
-    file_put_contents($script, "<?php echo 'RAN';\n");
-
-    $output = [];
-    $code = 0;
-    exec(PHP_BINARY.' '.escapeshellarg($repo.'/tools/agent-run.php').' '.escapeshellarg($script).' 2>&1', $output, $code);
-    unlink($script);
-
-    $line = implode(' ', $output);
-    expect($code)->toBe(1);
-    expect($line)->toContain('synthetic fixture source refused');
-    expect($line)->not->toContain('RAN');
-
-    putenv('UMA_SYNTHETIC_FIXTURE_SOURCE');
-    unset($_SERVER['UMA_SYNTHETIC_FIXTURE_SOURCE'], $_ENV['UMA_SYNTHETIC_FIXTURE_SOURCE']);
+    expect(fn () => app(DatabaseGuard::class)->assertSyntheticFixtureSource())
+        ->toThrow(DatabaseSafetyViolation::class, 'names the protected canonical database');
 });
 
 it('canonical inventory is stable across the whole boundary suite', function () {
@@ -647,7 +625,7 @@ it('refuses a corrupt existing session database without deleting it', function (
         $this->markTestSkipped('session scratch name already present; refusing to touch a file this test did not create');
     }
 
-    // Not a SQLite file at all: the header gate refuses it before any write.
+    // The file has no session ownership receipt and must not be opened.
     file_put_contents($scratch, 'NOT-A-SQLITE-DATABASE'.str_repeat('x', 96));
     $sizeBefore = filesize($scratch);
 
@@ -657,7 +635,7 @@ it('refuses a corrupt existing session database without deleting it', function (
     [$code, $line] = runLauncherProbe("echo 'PAYLOAD_RAN';\n");
 
     expect($code)->toBe(1);
-    expect($line)->toContain('corrupt or not a SQLite database');
+    expect($line)->toContain('untrusted or ambiguous');
     expect($line)->not->toContain('PAYLOAD_RAN');
     expect(file_exists($scratch))->toBeTrue();
     expect(filesize($scratch))->toBe($sizeBefore);
@@ -702,13 +680,12 @@ it('removes a partially written session copy when seeding fails', function () {
 
 it('refuses a file URI, a relative path and a traversal alias as fixture source', function () {
     $fixture = makeSyntheticDbRows('alias-source', 3);
-    $canonical = base_path('database/database.sqlite');
-
+    $outsideScope = 'rejected-'.bin2hex(random_bytes(12)).'.sqlite';
     $attempts = [
         'file:///'.$fixture,
         '.scratch-uma/synthetic/fixture.sqlite',
-        base_path('.scratch-uma/synthetic/../../database/database.sqlite'),
-        $canonical,
+        base_path('.scratch-uma/synthetic/../'.$outsideScope),
+        base_path('.scratch-uma/'.$outsideScope),
     ];
 
     foreach ($attempts as $attempt) {

@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Database;
 
+use App\Exceptions\DatabaseSafetyViolation;
+use App\Services\DatabaseSafety\AgentSessionGuard;
 use App\Services\DatabaseSafety\DatabaseGuard;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Throwable;
+use UnitEnum;
 
 use function Illuminate\Support\enum_value;
 
@@ -36,7 +39,7 @@ class SafeDatabaseManager extends DatabaseManager
      * Get a database connection instance, purging any connection whose
      * establishment was refused by a `ConnectionEstablished` listener.
      *
-     * @param  \UnitEnum|string|null  $name
+     * @param  UnitEnum|string|null  $name
      * @return Connection
      */
     public function connection($name = null)
@@ -45,7 +48,13 @@ class SafeDatabaseManager extends DatabaseManager
         [$database] = $this->parseConnectionName($name);
 
         try {
-            $this->assertSafeTarget('SafeDatabaseManager::connection', (string) $database);
+            if (isset($this->connections[$name]) && $this->requiresTargetValidation()) {
+                $this->assertSafeTargets($this->connections[$name]->getConfig());
+                if (isset($this->dynamicConnectionConfigurations[$database])
+                    || $this->app['config']->has("database.connections.{$database}")) {
+                    $this->configuration($database);
+                }
+            }
 
             return parent::connection($name);
         } catch (Throwable $e) {
@@ -61,16 +70,12 @@ class SafeDatabaseManager extends DatabaseManager
     /**
      * Validate the target before Laravel refreshes a cached connection's PDO.
      *
-     * @param  \UnitEnum|string|null  $name
+     * @param  UnitEnum|string|null  $name
      */
     public function reconnect($name = null): Connection
     {
         $name = enum_value($name) ?: $this->getDefaultConnection();
-        [$database] = $this->parseConnectionName($name);
-
         try {
-            $this->assertSafeTarget('SafeDatabaseManager::reconnect', (string) $database);
-
             return parent::reconnect($name);
         } catch (Throwable $e) {
             $this->purge($name);
@@ -79,10 +84,52 @@ class SafeDatabaseManager extends DatabaseManager
         }
     }
 
-    private function assertSafeTarget(string $context, string $database): void
+    /**
+     * Use the same effective configuration Laravel hands to its factory on
+     * initial resolution and every refresh of the PDOs.
+     *
+     * @return array<string, mixed>
+     */
+    protected function configuration($name): array
     {
+        $configuration = parent::configuration($name);
+        $this->assertSafeTargets($configuration);
+
+        return $configuration;
+    }
+
+    /** @param array<string, mixed> $config */
+    public function connectUsing(UnitEnum|string $name, array $config, bool $force = false): Connection
+    {
+        $this->assertSafeTargets($config);
+
+        return parent::connectUsing($name, $config, $force);
+    }
+
+    /** @param array<string, mixed> $configuration */
+    private function assertSafeTargets(array $configuration): void
+    {
+        if (! $this->requiresTargetValidation()) {
+            return;
+        }
+
         $guard = $this->app->make(DatabaseGuard::class);
-        $guard->assertNotCanonical($context, $database);
-        $guard->assertExpectedDatabaseStill($context, $database);
+        $agent = $this->app->make(AgentSessionGuard::class);
+        foreach ($guard->connectionTargets($configuration) as $target) {
+            $guard->assertNotCanonical('Database connection', $target);
+            $agent->assertTargetAllowed($target);
+            if ($guard->isIsolatedRole() && $guard->isSqlite($target)) {
+                $guard->assertAbsolutePath('Database connection', $target);
+                $guard->assertExpectedDatabaseStill('Database connection', $target);
+            } elseif ($guard->isIsolatedRole() && $guard->expectedDatabaseIsDeclared()) {
+                throw new DatabaseSafetyViolation('An isolated workflow with an expected SQLite database requires the SQLite driver.');
+            }
+        }
+    }
+
+    private function requiresTargetValidation(): bool
+    {
+        return $this->app->make(DatabaseGuard::class)->isIsolatedRole()
+            || $this->app->make(AgentSessionGuard::class)->isAgentSession();
     }
 }

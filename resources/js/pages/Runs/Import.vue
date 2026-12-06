@@ -701,14 +701,14 @@ const breadcrumb = computed(() =>
                             <button
                                 type="button"
                                 class="inline-flex min-h-11 items-center rounded px-3 text-sm font-medium transition-colors duration-150 ease-out"
-                                :class="mode === 'paste' ? 'bg-primary-action text-on-primary-action' : 'text-ink'"
+                                :class="mode === 'paste' ? 'primary-action-inset-border bg-primary-action text-on-primary-action' : 'text-ink'"
                                 :aria-pressed="mode === 'paste'"
                                 @click="mode = 'paste'"
                             >Paste</button>
                             <button
                                 type="button"
                                 class="inline-flex min-h-11 items-center rounded px-3 text-sm font-medium transition-colors duration-150 ease-out"
-                                :class="mode === 'upload' ? 'bg-primary-action text-on-primary-action' : 'text-ink'"
+                                :class="mode === 'upload' ? 'primary-action-inset-border bg-primary-action text-on-primary-action' : 'text-ink'"
                                 :aria-pressed="mode === 'upload'"
                                 @click="mode = 'upload'"
                             >Upload</button>

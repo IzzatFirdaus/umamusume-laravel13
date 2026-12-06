@@ -20,9 +20,8 @@ use Illuminate\Database\Events\ConnectionEstablished;
  *
  * This listener inverts the default for *agent-looking* processes: any process
  * that carries an agent session marker (`CLAUDE_SESSION_ID` / `CODEBUDDY_SESSION_ID`)
- * and targets the canonical file is refused **unless** it has explicitly
- * isolated itself (an isolated role with a non-canonical, absolute DB path) or
- * the operator has acknowledged the write (`UMA_OPERATOR_ACKNOWLEDGED=yes`).
+ * and targets the canonical file is refused. Agent sessions must use an
+ * isolated role with a non-canonical, absolute database path.
  * The Trainer's own interactive use — no session marker in the environment —
  * is never touched, so the application keeps working exactly as before.
  *
@@ -110,12 +109,13 @@ class AgentSessionGuard
      */
     public function onConnectionEstablished(ConnectionEstablished $event): void
     {
-        if (! $this->isAgentSession()) {
-            return;
-        }
+        $this->assertTargetAllowed($event->connection->getConfig());
+    }
 
-        $name = $event->connection->getConfig('name');
-        if (! $this->guard->targetsCanonical(is_string($name) ? $name : null)) {
+    /** @param array<string, mixed> $target */
+    public function assertTargetAllowed(array $target): void
+    {
+        if (! $this->isAgentSession() || ! $this->guard->targetsCanonical($target)) {
             return;
         }
 

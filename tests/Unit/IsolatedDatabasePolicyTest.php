@@ -9,11 +9,27 @@ use Illuminate\Config\Repository;
 use Illuminate\Container\Container;
 use Illuminate\Database\Connectors\ConnectionFactory;
 use Illuminate\Database\SQLiteConnection;
+use Illuminate\Support\ConfigurationUrlParser;
 
 beforeEach(function (): void {
     $this->previousContainer = Container::getInstance();
-    $this->previousRole = $_SERVER['UMA_DATABASE_ROLE'] ?? null;
-    $_SERVER['UMA_DATABASE_ROLE'] = 'test';
+    $this->previousEnvironment = [];
+    foreach ([
+        'CLAUDE_SESSION_ID' => null,
+        'CODEBUDDY_SESSION_ID' => null,
+        'UMA_EXPECTED_DATABASE' => null,
+        'UMA_DATABASE_ROLE' => 'test',
+        'UMA_ALLOW_CANONICAL_DESTRUCTIVE' => 'true',
+        'UMA_OPERATOR_ACKNOWLEDGED' => 'yes',
+    ] as $name => $value) {
+        $this->previousEnvironment[$name] = [$_SERVER[$name] ?? null, $_ENV[$name] ?? null, getenv($name)];
+        unset($_SERVER[$name], $_ENV[$name]);
+        putenv($name);
+        if ($value !== null) {
+            $_SERVER[$name] = $_ENV[$name] = $value;
+            putenv($name.'='.$value);
+        }
+    }
 
     $protected = sys_get_temp_dir().'/trainerdesk-policy-fixtures/protected.sqlite';
     $application = new Container;
@@ -39,10 +55,15 @@ beforeEach(function (): void {
 });
 
 afterEach(function (): void {
-    if ($this->previousRole === null) {
-        unset($_SERVER['UMA_DATABASE_ROLE']);
-    } else {
-        $_SERVER['UMA_DATABASE_ROLE'] = $this->previousRole;
+    foreach ($this->previousEnvironment as $name => [$server, $environment, $process]) {
+        unset($_SERVER[$name], $_ENV[$name]);
+        if ($server !== null) {
+            $_SERVER[$name] = $server;
+        }
+        if ($environment !== null) {
+            $_ENV[$name] = $environment;
+        }
+        putenv($process === false ? $name : $name.'='.$process);
     }
 
     Container::setInstance($this->previousContainer);
@@ -65,7 +86,7 @@ it('refuses protected maintenance independently of the connection path', functio
 });
 
 it('resolves an authorized scratch connection and reads back its synthetic row', function (): void {
-    $scratch = new SQLiteConnection(new PDO('sqlite::memory:'), ':memory:');
+    $scratch = new SQLiteConnection(new PDO('sqlite::memory:'), ':memory:', '', ['driver' => 'sqlite', 'database' => ':memory:']);
     $this->factory->expects('make')->with(
         ['driver' => 'sqlite', 'database' => ':memory:'],
         'scratch',
@@ -79,4 +100,21 @@ it('resolves an authorized scratch connection and reads back its synthetic row',
     $resolved = $this->manager->connection('scratch');
     expect($resolved)->toBe($scratch)
         ->and($resolved->table('fixture_marker')->value('label'))->toBe('disposable');
+});
+
+it('validates and forwards Laravel’s effective configuration without changing ordinary routing', function (): void {
+    $config = Container::getInstance()->make('config');
+    $config->set('database.connections.scratch', [
+        'driver' => 'sqlite',
+        'database' => 'unused-synthetic-default.sqlite',
+        'url' => 'sqlite:///:memory:',
+    ]);
+    $expected = (new ConfigurationUrlParser)->parseConfiguration(
+        $config->get('database.connections.scratch')
+    );
+    expect($expected['database'])->toBe(':memory:');
+    $connection = new SQLiteConnection(new PDO('sqlite::memory:'), ':memory:', '', $expected);
+    $this->factory->expects('make')->with($expected, 'scratch')->andReturn($connection);
+
+    expect($this->manager->connection('scratch'))->toBe($connection);
 });
