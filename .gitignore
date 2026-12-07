@@ -204,3 +204,18 @@ tools/__pycache__/
 /.scratch-audit/
 /docs/audits/**/screens/
 /docs/audits/**/screenshots/
+
+# Session scratch workspaces (agent workspace state, not project state)
+/.scratch-frontend/
+/.scratch-gates/
+
+# One-off tool output at the repo root: npm's UTF-16 diagnostics dump, a local
+# node.exe path shim, an empty scratch JSON, the Win32 NUL device name, and
+# timestamped copies of the tracked project-status.md (superseded snapshots).
+/listfiles.txt
+/node.cmd
+/d3-rows.json
+/nul
+/project-status_*.md
+/project-status - *.md
+
