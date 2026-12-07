@@ -413,7 +413,7 @@ const pickOptions = (): { value: string; label: string }[] => [
             </a>
             <button
                 type="button"
-                class="inline-flex min-h-11 items-center justify-center rounded-md border border-primary-action bg-primary-action px-4 text-sm font-semibold text-on-primary-action hover:bg-primary-action/90 disabled:opacity-60"
+                class="inline-flex min-h-11 items-center justify-center rounded-md border primary-action-border bg-primary-action px-4 text-sm font-semibold text-on-primary-action hover:bg-primary-action/90 disabled:opacity-60"
                 :disabled="form.processing"
                 @click="form.next = 'deck'; saving()"
             >

@@ -60,7 +60,7 @@ const props = defineProps<{
             <div class="mt-5 flex flex-wrap items-center gap-3">
                 <a
                     href="/career/snapshot/setup"
-                    class="inline-flex min-h-11 items-center rounded-md bg-primary-action px-4 text-sm font-bold text-on-primary-action"
+                    class="inline-flex min-h-11 items-center rounded-md primary-action-inset-border bg-primary-action px-4 text-sm font-bold text-on-primary-action"
                 >
                     Enter the snapshot
                 </a>

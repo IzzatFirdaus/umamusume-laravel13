@@ -119,7 +119,7 @@ const offerTransfer = (): void => {
         <PageHeader eyebrow="Veteran" :title="props.veteran.trainee" :title-ja="props.veteran.trainee_ja ?? undefined" :description="lede">
             <template #actions>
                 <a :href="props.libraryUrl" :class="doorClass">Back to library</a>
-                <a :href="props.runUrl" :class="`${doorClass} bg-primary-action font-semibold text-on-primary-action`">
+                <a :href="props.runUrl" :class="`${doorClass} primary-action-inset-border bg-primary-action font-semibold text-on-primary-action`">
                     Open the Cockpit
                 </a>
                 <button

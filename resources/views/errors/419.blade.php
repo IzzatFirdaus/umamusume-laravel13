@@ -55,7 +55,7 @@
             </p>
             <div class="mt-4 flex flex-wrap justify-center gap-3 text-sm">
                 <a href="{{ url()->previous() }}"
-                   class="inline-flex min-h-11 items-center rounded-full bg-primary-action px-4 font-bold text-on-primary-action">
+                   class="inline-flex min-h-11 items-center rounded-full primary-action-inset-border bg-primary-action px-4 font-bold text-on-primary-action">
                     Back to the screen you were on
                 </a>
                 <a href="{{ route('home') }}"
