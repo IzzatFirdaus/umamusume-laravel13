@@ -68,8 +68,7 @@ watch(
 );
 
 function currentStatus(row: PlanRow & { id: number }): string {
-    const recorded = row.recorded?.status === 'Available' ? 'Suggested' : row.recorded?.status;
-    return status.value[row.id] ?? recorded ?? props.options[0]?.value ?? '';
+    return status.value[row.id] ?? row.recorded?.status ?? props.options[0]?.value ?? '';
 }
 
 function currentTurn(row: PlanRow & { id: number }): string {
