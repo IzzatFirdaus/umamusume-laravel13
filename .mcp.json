@@ -23,23 +23,19 @@
       }
     },
     "playwright": {
-      "command": "cmd.exe",
+      "command": "node",
       "args": [
-        "/c",
-        "npx",
-        "-y",
-        "@playwright/mcp@0.0.38"
+        "tools/mcp/launch-mcp.cjs",
+        "@playwright/mcp@0.0.86"
       ],
       "env": {
         "MCP_SERVER_REQUEST_TIMEOUT": "120000"
       }
     },
     "firecrawl": {
-      "command": "cmd.exe",
+      "command": "node",
       "args": [
-        "/c",
-        "npx",
-        "-y",
+        "tools/mcp/launch-mcp.cjs",
         "firecrawl-mcp"
       ],
       "env": {

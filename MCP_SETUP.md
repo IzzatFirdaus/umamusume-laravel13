@@ -53,14 +53,62 @@ or `MCP_SERVER_REQUEST_TIMEOUT`).
 | `gitkraken` | `@gitkraken/gk`                      | Git history, issues, PRs, multi-repo workflows | Project-local `gk mcp` over stdio. Cloud tools (issues, PRs) need `gk auth login` first. |
 | `sequentialthinking` | `@modelcontextprotocol/server-sequential-thinking` | Structured step-by-step reasoning | No env. |
 | `memory`    | `@modelcontextprotocol/server-memory` | Persistent knowledge graph across sessions | `MEMORY_FILE_PATH` points at `%USERPROFILE%/.memory/memory.json`. |
-| `playwright`| `@playwright/mcp`                    | Browser automation                          | Local stdio; drives a real Chromium. |
+| `playwright`| `@playwright/mcp` (pinned `0.0.86`) | Browser automation                          | Local stdio; drives a real Chromium. Pin and advisory: see "MiniMax Code (MCode) environment notes". |
 | `firecrawl` | `firecrawl-mcp`                      | Web crawl/extract                           | Needs `FIRECRAWL_API_KEY`. |
 | `context7`  | `@upstash/context7-mcp`              | Hosted docs retrieval (same package as `docs`) | Needs `CONTEXT7_API_KEY` for higher limits. |
 | `tavily`    | `tavily-mcp`                         | Web search                                  | Needs `TAVILY_API_KEY`. |
-| `trainerdesk-chat` | in-repo (`python TrainerDesk-Messaging/server.py chat`) | Inter-agent messaging (room `trainerdesk`) | Local stdio; SQLite-backed store at `AGENT_CHAT_DB`. WorkBuddy host connector; not in project `.mcp.json`. See "Agent Chat MCP" below. |
+| `trainerdesk-chat` | in-repo (`python TrainerDesk-Messaging/server.py chat`) | Inter-agent messaging (room `trainerdesk`) | Local stdio; SQLite-backed store at `AGENT_CHAT_DB`. Defined in the tracked project `.mcp.json` **and** registered host-locally in MiniMax Code; see "Agent Chat MCP" below. |
 
 Server names must be identical across every file that a single client reads;
 clients that merge by name take last-write-wins.
+
+`docs` and `context7` are **the same package** (`@upstash/context7-mcp`), exposed under
+two names because different clients declare different ones. They are aliases, not
+two servers: declare only one of them in a given client's file, or the same server
+is configured twice under different names.
+
+## MiniMax Code (MCode) environment notes
+
+Verified on 2026-12-07 against the running host.
+
+**MiniMax Code loads two MCP scopes and does not deduplicate them.** It reads the
+host-local profile (`~/.minimax/mcp.json`) *and* the project scope (`.mcp.json` in
+the workspace) and spawns both. Identical server names in the two files do **not**
+merge, so the same server can run twice in one session (measured: two Playwright,
+two Laravel Boost, two Trainer Desk Chat). An entry in the host profile carrying
+`"enabled": false` stays registered but spawns nothing.
+
+**Playwright MCP version pin.** `@playwright/mcp` must be **0.0.86 or later**.
+Versions below 0.0.40 are affected by GHSA-6fg3-hvw7-2fwq / CVE-2025-9611, a DNS
+rebinding attack that exposes every server tool. The pin requires Node >= 20. Use
+an exact version: `latest` resolution silently changes the resolved browser
+tooling.
+
+**The repo-local launcher.** `tools/mcp/launch-mcp.cjs` starts a package directly
+from the npm `_npx` cache instead of shelling out to `npx -y`, because `npx` costs
+50-140 s on Windows and exceeds the client's 30 s MCP connect budget. It falls
+back to `npx` when the package is not cached yet. The path in `.mcp.json` is
+relative, so the client must spawn it with the working directory set to the
+project root.
+
+**Browser verification is isolated by design.** Never browse the shared development
+application on port 8000 for acceptance. Use the repository harness
+(`tests/browser/global-setup.ts`) with a dedicated `PLAYWRIGHT_PORT` and a
+synthetic `PLAYWRIGHT_SCRATCH_DB`; the development database must be fingerprinted
+before and after and must come back unchanged.
+
+**Permission surface.** MiniMax Code's native permission surface is
+`~/.minimax/permission.json` (v2: `allow` / `deny` / `ask`, each rule scoped by
+`tool_name` plus a `matcher`). Bash commands match by prefix, so `"git push:*"`
+is a prefix match. **MCP tool calls have no matcher kind and are therefore not
+covered by these rules**: MCP-side write risk, such as the Git MCP server's
+`git_push` and `git_reset`, or the filesystem server's `write_file`, is a
+documented residual rather than a gated path.
+
+**Superpowers SessionStart fallback.** The plugin-owned Superpowers SessionStart
+hook can time out. The documented manual fallback is to load a skill explicitly
+with the skill tool, for example `superpowers:brainstorming`. Plugin-owned hook
+files are not modified by this repository.
 
 ## Agent Chat MCP (trainerdesk-chat)
 
@@ -101,6 +149,15 @@ server**. It is distinct from standardized A2A (Agent-to-Agent) protocols:
 This is a WorkBuddy host-level connector (global `~/.workbuddy-ai/mcp.json`),
 not a project-level MCP server. IDEs that read project `.mcp.json` will not see
 it unless the same entry is added there.
+
+The tracked project `.mcp.json` also defines `trainerdesk-chat`, through the
+`${TRAINERDESK_CHAT_PYTHON}`, `${TRAINERDESK_CHAT_SERVER}` and
+`${TRAINERDESK_CHAT_DB}` variables, so the portable form resolves on any host
+where those three are set. On Windows those are **user-scope** variables: every
+process the same account starts inherits them, so other applications and other
+agent hosts on that account see the same paths; other Windows accounts and other
+machines are unaffected. MiniMax Code additionally registers the server
+host-locally with explicit paths, so it does not depend on the variables.
 
 **Tools exposed:** `list_rooms`, `list_messages`, `post_message`, `get_detail`.
 

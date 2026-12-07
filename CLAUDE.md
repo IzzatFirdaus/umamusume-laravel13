@@ -74,7 +74,7 @@ disagree, `PRD.md` wins; do not edit `PRODUCT.md` by hand (the plugin rewrites i
 **Browser tooling**: the `playwright-cli` skill in `.claude/skills/` drives a real browser for
 rendered checks, and the repo's own Playwright suite is `@playwright/test` with
 `playwright.config.ts` and specs under `tests/browser/` (`npm run test:browser`,
-session-private per `AGENTS.md` §9 "Testing and validation"). `.mcp.json` registers `filesystem`, `laravel-boost`, and `playwright` (the pruned 3-server set; `git` and `context7` were dropped for tool-count and cold-start reasons, and no inline secrets remain).
+session-private per `AGENTS.md` §9 "Testing and validation"). `.mcp.json` registers `laravel-boost`, `trainerdesk-chat`, `playwright` and `firecrawl` (the server set verified 2026-12-07; `filesystem` and `context7` are not registered, and no inline secrets remain). `playwright` is pinned to `@playwright/mcp@0.0.86` and starts through the repo-local launcher `tools/mcp/launch-mcp.cjs`; see `MCP_SETUP.md` section "MiniMax Code (MCode) environment notes".
 
 **Hooks**: `.claude/settings.local.json` (host-local, not in `git ls-files`) registers an
 impeccable design check after every `Edit`/`Write` and a deeper pass at `Stop`. The check
