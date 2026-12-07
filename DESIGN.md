@@ -817,6 +817,69 @@ external fonts (offline constraint + C-8 dependency gate).
   tokens and `CapsuleHeader.vue` are unchanged, and no other page moves. A scenario panel that
   draws on another host keeps whatever chrome that host's page uses.
 
+### 2.4 Character accents (OD-CAS)
+
+Owner-authorised independently of the base theme: a character accent is a second, orthogonal
+selection on top of Azure Daybreak (light) / Midnight Circuit (dark). Ten characters are approved —
+`special-week`, `rice-shower`, `gold-ship`, `silence-suzuka`, `tokai-teio`, `mejiro-mcqueen`,
+`symboli-rudolf`, `mayano-top-gun`, `haru-urara`, `agnes-tachyon` — held in
+`Preference::CHARACTER_ACCENTS` and stored as the single string `settings.character_accent`.
+`eva01` and `dreamers-dawn` suppress the accent; the Trainer's stored selection is retained and
+returns when the theme leaves either standalone base.
+
+The accent is **CSS data, not a token fork**: `resources/css/app.css` overrides exactly four roles
+per (base, character) pair — `--color-brand-accent`, `--color-brand-accent-ink`,
+`--color-primary-action`, `--color-on-primary-action` — after the theme blocks, so every other role
+keeps its base value. No `--color-*` name is added; the token census and the `useRole` mappings are
+untouched. `--color-brand-accent-soft`, `--color-ring`, and every gameplay, focus, selection, status
+and provenance role are preserved.
+
+All twenty character-mode combinations (10 × light/dark) use the same four approved semantic roles.
+The three pilot palettes are preserved unchanged from their accepted values; the seven added
+characters carry their own approved pairs.
+
+| Base | Character | `--color-brand-accent` | `--color-brand-accent-ink` | `--color-primary-action` | `--color-on-primary-action` |
+|---|---|---|---|---|---|
+| light | `special-week` | `#9C287E` | `#8C2471` | `#9C287E` | `#FFFFFF` |
+| light | `gold-ship` | `#AB2340` | `#9A203A` | `#AB2340` | `#FFFFFF` |
+| light | `agnes-tachyon` | `#1A777B` | `#115A5E` | `#156E73` | `#FFFFFF` |
+| dark | `special-week` | `#EE6DCB` | `#EE6DCB` | `#EE6DCB` | `#050A1B` |
+| dark | `gold-ship` | `#FF8098` | `#FF8098` | `#FF8098` | `#050A1B` |
+| dark | `rice-shower` | `#A6B6F5` | `#A6B6F5` | `#A6B6F5` | `#050A1B` |
+
+The resolver writes `data-theme` as `light` / `dark` / `eva01` / `dreamers-dawn`, or removes it for
+follow-the-OS; the stylesheet gates the dark ramp on `html[data-theme='dark']` and treats light as
+the `@theme static` default, so the accent selectors key on those states.
+
+**Dreamer's Dawn standalone theme.** Page `#251832`, panel `#30203A`, primary `#EE6DCB`, lavender
+`#B583E4`, soft pink `#FFDEF9`, gold `#D4AF55`, main text `#FFF4FC`. Effective accent suppressed;
+requested accent retained and restored on theme change.
+
+**Dark no-accent action boundary.** A primary action in dark with no accent carries
+`primary-action-border` or `primary-action-inset-border`, so the fill keeps a visible opaque edge
+against every surface instead of relying on fill-versus-surface contrast alone. Measured against
+`--color-rule`: page 4.87506:1, panel 3.799331:1, raised 3.163275:1, sunken 5.01708:1,
+brand-accent-soft 3.699439:1 — all above the 3:1 boundary threshold.
+
+### 2.5 Responsive settings composition (SCR-SYS-002)
+
+**Implemented 2026-12-07.** The Preferences screen is the first surface to use a strictly *compositional* bento: the card set, their contents and their single save verb are unchanged, and only how they are arranged responds to the space available. The November 2026 bento audit's classification of SCR-SYS-002 as a conventional settings form stands — this amendment does not make Preferences a dashboard, and nothing here should be copied onto a monitoring screen without its own justification.
+
+**One sequence, three compositions.** Seven cards in a fixed semantic order — Layout width, Theme, Character accents, Dashboard, Target defaults, General preferences, Data — which is also the DOM order and therefore the keyboard order in every mode. Only `grid-column` changes; there is no `order` property, no `grid-auto-flow` and no duplicated desktop/mobile form. That constraint is what keeps the reading order testable, and it is why the compositions are expressed purely as span changes.
+
+| Mode | Usable content width | Composition |
+|---|---|---|
+| Wide | 1484px (1536 cap − 52 padding) | 12 tracks: 4/8, 8/4, 6/3/3, active from 1280px usable |
+| Standard | 1100px (1152 cap − 52) | Two tracks from 760px; Character accents spans both |
+| Compact | 716px (768 cap − 52) | One track, always |
+| Narrow | any | One track in all three modes |
+
+**Measure the container, not the viewport.** The shell applies its width cap inside the content column, so the viewport says little about what a card actually receives. The page wrapper carries `container-type: inline-size` under the name `prefs`, and the spans are chosen from that measurement. A container cannot size-query its own element, so the container is the wrapper and the styled grid is its child — putting both on one element silently produces a single column at every width.
+
+**Tiles adapt on their own card width.** An accent tile carries a 220px floor and the composition caps the count (4 / 3 / 2 / 1); a theme tile pairs from 352px because it holds a short name and one hint line, where an accent tile holds a character name plus an identity subtitle. The per-card query is what makes a Wide half-column pair its theme tiles at 1280 while a genuinely narrow cell stacks.
+
+**State is never carried by colour.** Accent tiles show a swatch, but the swatch is `aria-hidden` and the checked state is carried by the label and the card's border rule. That is what keeps the tiles usable under forced colours, where the swatch resolves to a single system colour and conveys nothing.
+
 ## 3. Component inventory (Vue, and the surviving Blade)
 
 The shell is `resources/js/layouts/AppLayout.vue` (sidebar + mobile bottom nav + skip link,
