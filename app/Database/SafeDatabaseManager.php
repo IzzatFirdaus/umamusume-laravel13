@@ -10,8 +10,6 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Throwable;
 
-use function Illuminate\Support\enum_value;
-
 /**
  * DatabaseManager that never leaves a refused connection in the cache.
  *
@@ -70,27 +68,5 @@ class SafeDatabaseManager extends DatabaseManager
         }
 
         return $connection;
-    }
-
-    /**
-     * Validate the target before Laravel refreshes a cached connection's PDO.
-     *
-     * @param  \UnitEnum|string|null  $name
-     */
-    public function reconnect($name = null): Connection
-    {
-        $name = enum_value($name) ?: $this->getDefaultConnection();
-        [$database] = $this->parseConnectionName($name);
-
-        try {
-            $this->app->make(DatabaseGuard::class)
-                ->assertExpectedDatabaseStill('SafeDatabaseManager::reconnect', (string) $database);
-
-            return parent::reconnect($name);
-        } catch (Throwable $e) {
-            $this->purge($name);
-
-            throw $e;
-        }
     }
 }

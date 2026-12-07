@@ -84,17 +84,8 @@ interface OtherForm {
     slug: string;
 }
 
-/*
- * The question the page asks, so the head and the document title read the same.
- *
- * It follows the candidate's entity, which is the same field the queue uses to label the row
- * (`Review/Index.vue`: entity === 'race' ? 'Race' : 'Trainee Umamusume'). A hardcoded "trainee"
- * asked the wrong question on every race-origin candidate while the queue row above it said
- * "Race" - TD-02 in the 2026-11-22 browser review, still present at the 2026-12-07 baseline.
- */
-const heading = computed<string>(() =>
-    props.candidate.entity === 'race' ? 'Is this the right race?' : 'Is this the right trainee?',
-);
+/** The question the page asks, so the head and the document title read the same. */
+const heading = computed<string>(() => `Is this the right trainee?`);
 
 /**
  * What the page costs if it is answered wrong, stated once, next to the decision.

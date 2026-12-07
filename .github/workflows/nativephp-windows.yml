@@ -22,11 +22,6 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
-        with:
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/app/private/advisor-index/
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
@@ -55,76 +50,129 @@ jobs:
 
   build-windows:
     name: Build Windows installer
-    if: ${{ github.event.repository.private && vars.TRAINERDESK_E1_PRIVATE_RUN == 'enabled' }}
     runs-on: windows-latest
     timeout-minutes: 45
     needs: gates
 
     steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /tools/export-nativephp-input.py
-            /tools/build-nativephp-windows.ps1
-            /tools/check-electron-env.php
-            /artisan
-            /composer.json
-            /composer.lock
-            /package.json
-            /package-lock.json
-            /vite.config.js
-            /tsconfig*.json
-            /VERSION.md
-            /app/
-            !/app/private/advisor-index/
-            /bootstrap/
-            /config/
-            /database/
-            /lang/
-            /nativephp/
-            /public/
-            /resources/
-            /routes/
-            /storage/
-            !/storage/app/private/advisor-index/
+      - name: Checkout repository
+        uses: actions/checkout@v5
 
-      - uses: shivammathur/setup-php@v2
+      - name: Setup PHP 8.5
+        uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
           coverage: none
           extensions: zip, pdo_sqlite, mbstring, openssl, curl, fileinfo, tokenizer, xml, ctype, json, bcmath, intl, sockets
-          tools: composer:v2
 
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-
-      - uses: actions/setup-node@v5
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v5
         with:
           node-version: '24'
+          cache: npm
 
-      - name: Build exact candidate from sanitized input
-        shell: pwsh
-        env:
-          E1_APPROVED_TREE: ${{ vars.TRAINERDESK_E1_CANDIDATE_TREE }}
+      - name: Cache Composer dependencies
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~\AppData\Local\Composer\Cache
+            vendor
+          key: ${{ runner.os }}-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-composer-
+
+      - name: Prepare environment file
+        shell: bash
         run: |
-          $tree = git rev-parse 'HEAD^{tree}'
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if ($tree -cne $env:E1_APPROVED_TREE) { throw 'Build checkout is not the approved candidate.' }
-          $root = Join-Path $env:RUNNER_TEMP 'e1-build/source'
-          New-Item -ItemType Directory -Path (Split-Path -Parent $root) | Out-Null
-          python tools/export-nativephp-input.py HEAD $root
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          pwsh -NoProfile -File tools/build-nativephp-windows.ps1 -SourceRoot $root -CandidateTree $tree
+          set -euo pipefail
+          if [ -f .env ]; then rm -f .env; fi
+          if [ -f .env.example ]; then
+            cp .env.example .env
+            sed -i 's/^APP_ENV=.*/APP_ENV=production/' .env
+            sed -i 's/^APP_DEBUG=.*/APP_DEBUG=false/' .env
+            echo "Created .env from .env.example (production settings)"
+          else
+            echo 'APP_NAME="Trainer Desk"' > .env
+            echo 'APP_ENV=production' >> .env
+            echo 'APP_KEY=' >> .env
+            echo 'APP_DEBUG=false' >> .env
+            echo 'APP_URL=http://localhost' >> .env
+            echo '' >> .env
+            echo 'DB_CONNECTION=sqlite' >> .env
+            echo 'DB_DATABASE=database/database.sqlite' >> .env
+            echo '' >> .env
+            echo 'CACHE_STORE=file' >> .env
+            echo 'SESSION_DRIVER=file' >> .env
+            echo 'QUEUE_CONNECTION=sync' >> .env
+            echo '' >> .env
+            echo 'NATIVEPHP_UPDATER_ENABLED=true' >> .env
+            echo 'NATIVEPHP_NSIS_DELETE_APP_DATA=false' >> .env
+            echo "Created fallback .env (no .env.example in repo)"
+          fi
 
-      - name: Upload verified Windows installer and receipt to private run
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --optimize-autoloader --no-interaction
+
+      - name: Generate application key
+        run: php artisan key:generate --no-interaction --force
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Install NSIS (Nullsoft Scriptable Install System)
+        shell: pwsh
+        run: choco install nsis -y --no-progress
+
+      - name: Build NativePHP electron plugin
+        working-directory: nativephp/electron
+        shell: pwsh
+        run: |
+          Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
+          npm ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run plugin:build
+
+      - name: Build NativePHP Windows installer
+        shell: pwsh
+        run: |
+          Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
+          if ($null -ne [Environment]::GetEnvironmentVariable('ELECTRON_RUN_AS_NODE', 'Process')) {
+            throw 'ELECTRON_RUN_AS_NODE must be absent in the build process.'
+          }
+          composer run pre-native-build --no-interaction
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          php artisan native:build win x64 --no-interaction
+
+      - name: List dist contents
+        shell: pwsh
+        run: |
+          $dist = Join-Path $PWD 'nativephp/electron/dist'
+          if (Test-Path $dist) {
+            Get-ChildItem $dist -Recurse | Select-Object FullName, Length, LastWriteTime | Format-Table -AutoSize
+          } else {
+            Write-Warning "Dist directory not found: $dist"
+          }
+
+      - name: Upload Windows installer artifacts
         uses: actions/upload-artifact@v6
         with:
           name: nativephp-windows-installer
-          retention-days: 1
           path: |
-            ${{ runner.temp }}/e1-build/source/nativephp/electron/dist/Trainer Desk-3.0.0-setup.exe
-            ${{ runner.temp }}/e1-build/source/nativephp/electron/dist/e1-build-receipt.json
+            nativephp/electron/dist/**/*.exe
+            nativephp/electron/dist/**/*.7z
+            nativephp/electron/dist/**/*.blockmap
+            nativephp/electron/dist/latest.yml
           if-no-files-found: error
+
+      - name: Upload failure logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: nativephp-windows-failure-logs
+          path: |
+            nativephp/electron/dist/**/*.log
+            storage/logs/*.log
+          if-no-files-found: ignore

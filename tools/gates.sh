@@ -34,12 +34,14 @@ step() {
 # HEAD, which on a shared worktree is every peer's in-flight edit as well as your own, and it
 # reports their style errors as yours. `AGENTS.md` §9 forbids `pint --dirty` for the same reason.
 # The set here is `git diff --name-only HEAD` (tracked changes, staged or not) plus untracked
-# files, filtered to the extensions the tools under it read. An empty result is not a failure:
-# a clean tree has nothing for pint to check, and `pint --test` with no arguments is exactly what
-# this script exists to avoid.
+# files, filtered to the extensions the tools under it read. `--diff-filter=ACMR` drops deleted
+# paths: a file removed in the working tree is still listed by `diff HEAD`, and pint then aborts
+# the whole step with "path ... is not readable" instead of checking the files that exist. An
+# empty result is not a failure: a clean tree has nothing for pint to check, and `pint --test`
+# with no arguments is exactly what this script exists to avoid.
 collect() {
     {
-        git -c advice.statusHints=false diff --name-only HEAD 2>/dev/null
+        git -c advice.statusHints=false diff --name-only --diff-filter=ACMR HEAD 2>/dev/null
         git -c advice.statusHints=false ls-files --others --exclude-standard 2>/dev/null
     } | grep -E '\.(php|blade\.php)$' | sort -u
 }

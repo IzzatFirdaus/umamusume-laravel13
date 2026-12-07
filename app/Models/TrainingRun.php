@@ -1618,11 +1618,11 @@ class TrainingRun extends Model
 
         // The relation is loaded rather than read directly: a model reached through `fresh()` has an
         // empty collection, not a pending query, and reading it would silently answer null.
-        $this->loadMissing('liveTurnEntries');
+        $this->loadMissing('turnEntries');
 
         $column = 'facility_'.$stat;
 
-        foreach ($this->liveTurnEntries->sortByDesc('turn') as $entry) {
+        foreach ($this->turnEntries->sortByDesc('turn') as $entry) {
             if ($entry->{$column} !== null) {
                 return (int) $entry->{$column};
             }

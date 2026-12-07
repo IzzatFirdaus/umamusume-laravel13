@@ -22,14 +22,15 @@
  * `header.total_turns` (the calendar's own constant, never a literal). A stored turn past 72 is the
  * finale phase the client numbers on its own, so it renders as `Finale phase`, never as turn 73+.
  *
- * The write door for a recorded turn is the Timeline's `Edit turn` link, which routes to the
- * dedicated Turn Edit screen (`runs.turns.edit`, `C6b.2`) — this page hosts no correction form and
- * reads no correction query string.
+ * **The one query-string state** is `?edit_turn=<id>`, which names the turn the correction disclosure
+ * opens on (plan §9.6 ruling 2); the selector navigates it. There is one form family, the manual
+ * correction, and it posts to the route that already owns a turn write.
  *
- * **Loading and error are page-level** (ADR-0007): Inertia keeps the current page on screen during a
- * visit, so the state is announced rather than drawn as a skeleton. `invalid` and `exception` are
- * both cancelable, and returning `false` takes the failure out of Inertia's default modal so this
- * page's own `role="alert"` is the single surface.
+ * **Loading and error are page-level** (ADR-0007): the only user-initiated async action here is the
+ * correction, and Inertia keeps the current page on screen during a visit, so the state is announced
+ * rather than drawn as a skeleton. `invalid` and `exception` are both cancelable, and returning
+ * `false` takes the failure out of Inertia's default modal so this page's own `role="alert"` is the
+ * single surface.
  *
  * The props contract is declared locally: `defineProps<Imported>()` cannot resolve an imported type,
  * because TypeScript 7 ships no `lib/typescript.js` for `@vue/compiler-sfc` to load (plan §11). Every

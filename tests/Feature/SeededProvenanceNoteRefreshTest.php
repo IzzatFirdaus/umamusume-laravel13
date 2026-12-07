@@ -283,12 +283,9 @@ it('appends the Turn 67 endpoint limit to the Rosy Dreams note', function (): vo
         ->and($run->raceEntries()->count())->toBe(5)
         ->and($run->skills()->count())->toBe(11)
         ->and($run->turnEntries()->count())->toBe(1)
-        // Zero, not two. The seeder used to write two turn-67 event choices; the delivered seeder
-        // states neither choice is substantiated by the cited report section and imports none. This
-        // assertion follows the seeder and therefore asserts absence. Provenance rationale lives in
-        // `RosyDreamsRiceShowerSeeder`'s class docblock; the retention contract the same delivery
-        // introduces is covered by `ImportedCareerGoalEvidenceTest`
-        // ('preserves the existing import and Trainer edits when the seeder is rerun').
+        // Zero, not two: the two turn-67 event choices this seeder used to write were
+        // withdrawn as unsubstantiated by the cited report section (see the seeder's
+        // class docblock). The assertion followed the seeder, so it asserts absence.
         ->and($run->turnEvents()->count())->toBe(0);
 
     $this->get(route('runs.timeline', $run))
@@ -306,17 +303,19 @@ it('appends the Turn 67 endpoint limit to the Rosy Dreams note', function (): vo
 
     $reseeded = TrainingRun::where('import_source', $source)->sole();
 
-    // Retained, not refreshed. The delivered seeder returns early when an import already exists so a
-    // rerun cannot discard Trainer edits or invalidate saved run URLs (class docblock, 2026-12-03).
-    // The edit above therefore survives, and `$freshNote` is not restored.
-    expect($reseeded->id)->toBe($run->id)
-        ->and($reseeded->notes)->toBe($observed)
+    // Retention, not refresh: since 2026-12-03 an existing import is kept whole, including this
+    // table's primary key and any Trainer edit, so a re-seed must not restore the limit sentence
+    // over what the Trainer saved. The seeder's docblock records that contract.
+    expect($reseeded->notes)->toBe($observed)
+        ->and($reseeded->id)->toBe($run->id)
         ->and($reseeded->turnEntries()->sole()->energyReading()['text'])->toBeNull()
         ->and($reseeded->turnEntries()->sole()->energy)->toBeNull()
         ->and($reseeded->deckSlots()->count())->toBe(6)
         ->and($reseeded->raceEntries()->count())->toBe(5)
         ->and($reseeded->skills()->count())->toBe(11)
         ->and($reseeded->turnEntries()->count())->toBe(1)
+        // Still zero after the re-seed: a second seed run returns early, so it neither
+        // adds the withdrawn events back nor removes a Trainer's logged ones.
         ->and($reseeded->turnEvents()->count())->toBe(0);
 });
 

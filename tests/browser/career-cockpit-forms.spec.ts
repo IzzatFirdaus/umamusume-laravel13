@@ -139,13 +139,11 @@ test('records the Unity Cup team state through the team editor', async ({ page }
     // click, which is the KI-92 lesson. On an Active career the wrapper is open by default
     // (`:open="isActive"`, the merge's own design), so the click happens only when the panel is
     // closed — an unconditional toggle would close the panel this case is trying to open.
-    // v3.0.0: the team write is a page of its own, reached by the `Team setup` door. The write still
-    // sits behind a disclosure (`TeamEdit.vue`, "Team state form"), so the KI-92 lesson applies
-    // unchanged: its controls have no box until it opens, and the sweep must run after the click.
+    // v3.0.0: the team write is a page of its own, reached by the `Team setup` door. The disclosure
+    // this case opened is gone, and with it the open-state dance KI-92 needed: a page has no
+    // collapsed state to step around.
     await openTeamEdit(page);
     await page.locator('#app > *').first().waitFor();
-
-    await page.getByText('Team state form').click();
 
     const editor = page.locator('main');
 
@@ -197,13 +195,11 @@ test('records the per-stat team grades and reads them back on the panel', async 
     await expect(rows.first()).toContainText('N/A');
 
     await backToCockpit(page);
-    // v3.0.0: the team write is a page of its own, reached by the `Team setup` door. The write still
-    // sits behind a disclosure (`TeamEdit.vue`, "Team state form"), so its controls have no box until
-    // that opens; the grades live on it, which is why this case clicks before it selects.
+    // v3.0.0: the team write is a page of its own, reached by the `Team setup` door. The disclosure
+    // this case opened is gone, and with it the open-state dance KI-92 needed: a page has no
+    // collapsed state to step around.
     await openTeamEdit(page);
     await page.locator('#app > *').first().waitFor();
-
-    await page.getByText('Team state form').click();
 
     const editor = page.locator('main');
 
@@ -261,12 +257,11 @@ test('renders the Unity Cup scenario region without a runtime error, the bursts 
 test('closing the team editor without saving records nothing', async ({ page }) => {
     await openCockpit(page);
 
-    // v3.0.0: the team write is a page of its own, reached by the `Team setup` door. The write still
-    // sits behind a disclosure (`TeamEdit.vue`, "Team state form"), so opening it is part of the walk.
+    // v3.0.0: the team write is a page of its own, reached by the `Team setup` door. The disclosure
+    // this case opened is gone, and with it the open-state dance KI-92 needed: a page has no
+    // collapsed state to step around.
     await openTeamEdit(page);
     await page.locator('#app > *').first().waitFor();
-
-    await page.getByText('Team state form').click();
 
     const editor = page.locator('main');
     await editor.locator('input[name="team_name"]').fill('Blue Bloom');

@@ -246,7 +246,7 @@ const finaleText = computed(() => {
         <template #head>
             <PageHeader
                 eyebrow="Career timeline"
-                title="Every logged turn, race and event"
+                title="Career history and goals"
                 :description="props.run.trainee + '\u2019s ' + props.run.scenario_label + ' career, in order. ' + props.entries.length + ' ' + entryWord(props.entries.length) + '. Imported and inferred history carries its source alongside recorded turns.'"
             >
                 <template #actions>
@@ -384,7 +384,7 @@ const finaleText = computed(() => {
             <Note class="mt-2.5">
                 Turn rows carry recorded readings. Unlinked races use their calendar date; reconstructed goals use
                 their deadline and state whether clearance is reported or inferred. These rows add no historical stats,
-                SP spending, exact placements, or rewards. In these rows, an N/A is "not recorded", never zero.
+                SP spending, exact placements, or rewards. N/A means the value was not recorded.
             </Note>
         </section>
 

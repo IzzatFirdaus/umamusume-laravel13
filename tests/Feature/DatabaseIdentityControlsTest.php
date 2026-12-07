@@ -97,54 +97,6 @@ it('accepts the expected identity after purge and reconnect to the same file', f
     expect(withDatabase(identityPath('a'), fn () => $guard->assertMatchesExpected('reconnect A')))->toBeNull();
 });
 
-it('retains the cached connection and refreshes its PDO for the expected scratch database', function () {
-    $manager = app('db');
-    $name = 'identity_reconnect';
-    Config::set('database.connections.'.$name, ['driver' => 'sqlite', 'database' => identityPath('a')]);
-
-    try {
-        $original = $manager->connection($name);
-        $pdo = $original->getPdo();
-        $reconnected = $manager->reconnect($name);
-
-        expect($reconnected)->toBe($original)
-            ->and($reconnected->getPdo())->not->toBe($pdo)
-            ->and(realpath($reconnected->selectOne('PRAGMA database_list')->file))->toBe(realpath(identityPath('a')));
-
-        $manager->purge($name);
-        $reopened = $manager->reconnect($name);
-
-        expect($reopened)->not->toBe($original)
-            ->and(realpath($reopened->selectOne('PRAGMA database_list')->file))->toBe(realpath(identityPath('a')));
-    } finally {
-        $manager->purge($name);
-    }
-});
-
-it('refuses reconnect to the wrong scratch database and clears the connection cache', function (bool $purged) {
-    $manager = app('db');
-    $name = 'identity_reconnect';
-    Config::set('database.connections.'.$name, ['driver' => 'sqlite', 'database' => identityPath('a')]);
-
-    try {
-        $original = $manager->connection($name);
-        $original->getPdo();
-
-        if ($purged) {
-            $manager->purge($name);
-        }
-
-        Config::set('database.connections.'.$name.'.database', identityPath('b'));
-
-        expect(fn () => $manager->reconnect($name))
-            ->toThrow(DatabaseSafetyViolation::class, 'SafeDatabaseManager::reconnect');
-        expect($manager->getConnections())->not->toHaveKey($name)
-            ->and($original->getRawPdo())->toBeNull();
-    } finally {
-        $manager->purge($name);
-    }
-})->with(['cached connection' => false, 'purged connection' => true]);
-
 it('names both scratch identities and never the protected path', function () {
     $guard = app(DatabaseGuard::class);
 

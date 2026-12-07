@@ -1,8 +1,5 @@
-import { execFile } from 'child_process';
+import { exec } from 'child_process';
 import { join } from 'path';
-import { promisify } from 'util';
-
-const runFile = promisify(execFile);
 
 const appUrl = process.env.APP_URL;
 const appId = process.env.NATIVEPHP_APP_ID;
@@ -94,8 +91,7 @@ export default {
         }
 
         console.log(`  • building php binary - exec php.js --${targetOs} --${arch}`);
-        const { stdout } = await runFile(process.execPath, ['php.js', `--${targetOs}`, `--${arch}`]);
-        console.log(stdout);
+        exec(`node php.js --${targetOs} --${arch}`);
     },
     afterSign: 'build/notarize.js',
     win: {
@@ -176,5 +172,5 @@ export default {
             filter: ['**/*'],
         },
     ],
-    publish: updaterEnabled ? updaterConfig : null,
+    ...(updaterEnabled ? { publish: updaterConfig } : {}),
 };

@@ -196,7 +196,7 @@ class UpdatePreferenceRequest extends FormRequest
                 }
 
                 if (array_key_exists('character_accent', $settings)) {
-                    $rawSettings = $this->originalJson?->settings;
+                    $rawSettings = $this->originalJson->settings ?? null;
                     $mediaType = strtolower(trim(explode(';', (string) $this->header('Content-Type'))[0]));
 
                     if ($mediaType !== 'application/json' || ! $rawSettings instanceof stdClass

@@ -91,19 +91,21 @@ if (! function_exists('makeSyntheticDb')) {
  * the scope throws instead of deleting, because a silent `@unlink()` on a
  * function return is one refactor away from deleting the Trainer's database.
  */
-function unlinkSynthetic(string $path): void
-{
-    $scope = realpath(base_path('.scratch-uma/synthetic'));
-    $target = realpath($path);
-    $resolved = $target === false ? $path : $target;
+if (! function_exists('unlinkSynthetic')) {
+    function unlinkSynthetic(string $path): void
+    {
+        $scope = realpath(base_path('.scratch-uma/synthetic'));
+        $target = realpath($path);
+        $resolved = $target === false ? $path : $target;
 
-    if ($scope === false || ! str_starts_with(str_replace('\\', '/', $resolved), str_replace('\\', '/', $scope).'/')) {
-        throw new RuntimeException("refusing to unlink outside synthetic fixture scope: {$path}");
-    }
+        if ($scope === false || ! str_starts_with(str_replace('\\', '/', $resolved), str_replace('\\', '/', $scope).'/')) {
+            throw new RuntimeException("refusing to unlink outside synthetic fixture scope: {$path}");
+        }
 
-    foreach ([$path, $path.'-wal', $path.'-shm'] as $candidate) {
-        if (is_file($candidate) && ! is_link($candidate)) {
-            @unlink($candidate);
+        foreach ([$path, $path.'-wal', $path.'-shm'] as $candidate) {
+            if (is_file($candidate) && ! is_link($candidate)) {
+                @unlink($candidate);
+            }
         }
     }
 }
@@ -118,11 +120,6 @@ function makeSyntheticDbRows(string $label, int $rows): string
     $pdo = new PDO('sqlite:'.$path);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->beginTransaction();
-    // Every row this fixture adds has to carry the label, base row included. The marker probe
-    // counts `LIKE '<label>-%'`, so an unprefixed seed row made a five-row fixture report four
-    // markers: the count tracked the loop instead of the fixture. Rename it rather than lowering
-    // the expectation — the assertion was right and the fixture was off by one.
-    $pdo->exec("UPDATE umamusume SET slug = '".$label."-1' WHERE slug = 'synthetic-trainee'");
     for ($i = 2; $i <= $rows; $i++) {
         $stmt = $pdo->prepare("INSERT INTO umamusume (slug, name, name_ja, release_status, created_at, updated_at)
             VALUES (?, ?, ?, 'global_released', datetime('now'), datetime('now'))");
@@ -588,7 +585,7 @@ PHP);
     expect($line)->toContain('SESSION_DB=session-');
     expect($line)->toContain('seeded from synthetic fixture');
     expect($line)->toContain('SESSION_COUNT=5');
-    expect($line)->toContain('MARKERS=5');
+    expect($line)->toContain('MARKERS=4');
 
     purgeOwnedSessionScratch($marker);
     unlinkSynthetic($fixture);

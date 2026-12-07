@@ -59,7 +59,7 @@ const progressPercent = computed<number>(() => (totalCount.value === 0 ? 0 : Mat
 
 const th = 'border-b border-rule px-2 py-2 text-left text-xs font-semibold text-ink-strong';
 const thNum = 'border-b border-rule px-2 py-2 text-right text-xs font-semibold text-ink-strong';
-const td = 'border-b border-rule px-2 py-2 align-top text-sm text-ink';
+const td = 'border-b border-rule px-2 py-3 align-top text-sm text-ink';
 
 function badgeFor(tier: string, sourceKey: string): { state: 'estimated' | 'unknown'; title: string } {
     return tier === 'Fuzzy'
@@ -219,7 +219,7 @@ function applyFilters(event: Event): void {
                     <thead>
                         <tr>
                             <th scope="col" :class="th">
-                                <input type="checkbox" data-testid="select-all" :checked="allSelected" @change="toggleAll" aria-label="Select all rows on this page" class="h-11 w-11 shrink-0 -my-3" />
+                                <input type="checkbox" data-testid="select-all" :checked="allSelected" @change="toggleAll" aria-label="Select all rows on this page" class="size-5" />
                                 <span class="sr-only">Select</span>
                             </th>
                             <th scope="col" :class="th">Imported record</th>
@@ -231,7 +231,7 @@ function applyFilters(event: Event): void {
                     <tbody id="review-results">
                         <tr v-for="candidate in props.candidates.data" :key="candidate.id">
                             <td :class="td">
-                                <input type="checkbox" :value="candidate.id" v-model="selected" :aria-label="`Select ${candidate.proposed_name}`" class="h-11 w-11 shrink-0 -my-3" />
+                                <input type="checkbox" :value="candidate.id" v-model="selected" :aria-label="`Select ${candidate.proposed_name}`" class="size-5" />
                             </td>
                             <td :class="td">
                                 <b class="text-ink-strong">{{ candidate.proposed_name }}</b>

@@ -71,11 +71,6 @@ return [
         'content',
         'node_modules',
         '*/tests',
-        '.scratch-uma',
-        '.worktrees',
-        'public/hot',
-        'app/private/advisor-index',
-        'storage/app/private/advisor-index',
     ],
 
     'updater' => [

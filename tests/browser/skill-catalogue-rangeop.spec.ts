@@ -43,7 +43,7 @@ test.describe('Skill catalogue footer range-operator count (D6)', () => {
         const sentence = page.getByTestId('range-op-sentence');
 
         await expect(footer).toBeVisible();
-        await expect(sentence).toContainText('No skill in this scope has a recorded distance range.');
+        await expect(sentence).toContainText('no skill in the current catalog uses a range operator on distance');
 
         // SHR-1: the sentinel never renders as "0".
         await expect(sentence).not.toContainText('0');
@@ -67,13 +67,13 @@ test.describe('Skill catalogue footer range-operator count (D6)', () => {
 
         // Read the rendered number out of the DOM and compare it to the independent count.
         const rendered = await sentence.textContent();
-        const match = rendered?.match(/^(\d+) skills have distance ranges this filter cannot match\./);
+        const match = rendered?.match(/^(\d+) skills have range operators on distance/);
 
         expect(match, `footer did not render a count: ${JSON.stringify(rendered)}`).not.toBeNull();
         expect(Number(match?.[1])).toBe(expected);
 
         // The placeholder the D6 rule forbids would render "0"; assert it does not.
         await expect(sentence).not.toContainText('0');
-        await expect(sentence).not.toContainText('No skill in this scope has a recorded distance range.');
+        await expect(sentence).not.toContainText('no skill in the current catalog uses a range operator on distance');
     });
 });

@@ -8,14 +8,12 @@ import { Head, useForm } from '@inertiajs/vue3';
 import { readAppearance } from '../../composables/appearanceState';
 import { buildPreferencePayload, committedReceipt, type PreferenceDraft } from './preferencePayload';
 import { computed, nextTick, onUnmounted, onMounted, ref } from 'vue';
-import { useLayout } from '../../composables/useLayout';
 
 /*
  * The Preferences screen, ported from the wireframe
  * (`docs/design-research/frontend-v2-wireframes/preferences.html`): one page head carrying one save
- * verb, then — since SCR-SYS-002 (approved 2026-12-07) — one flat sequence of seven semantic cards
- * whose responsive bento composition is carried entirely by CSS spans. The wireframe's two
- * domain-column stacks are gone; the card contents and their order are the approved amendment's.
+ * verb, then the HFW's `.grid g-side` — Layout width / Target defaults / Data on the wide side,
+ * Theme / Language / Dashboard on the narrow one.
  *
  * The wireframe is the authority on shape, and the app is the authority on state. Where the two
  * disagree, the difference is recorded here and at the point it is made, rather than papered over:
@@ -219,10 +217,6 @@ const props = defineProps<{
     updateUrl: string;
 }>();
 
-// The committed layout mode drives the responsive composition; the draft selection changes the
-// preview note only, so an unsaved choice never reflows the page underneath the Trainer.
-const { mode: layoutMode } = useLayout();
-
 const form = useForm({
     theme: props.theme ?? '',
     failure_estimate: props.failureEstimate,
@@ -250,80 +244,30 @@ const form = useForm({
  * allowlist (Preference::CHARACTER_ACCENTS), or None for no character. The value is a stable
  * character id, never a hex; the palette itself lives in the CSS registry (app.css P4).
  */
-/*
- * The swatch colour is read from the cascade, never hardcoded: the accent registry in app.css is the
- * one authority for those four roles, so a palette edit never has to be mirrored here. It reads the
- * LIGHT base deliberately, not the currently applied theme: the tile sits in a card that keeps a
- * stable surface across themes, and a swatch that changed meaning with the theme would make two
- * characters look identical on one base and distinct on the other. The swatch is decorative and
- * carries no state - the label and the checked rule do that (UX-R02). A value the registry does not
- * define resolves to nothing and renders no swatch.
- */
-const swatchMap = ref<Record<string, string>>({});
-
-function accentSwatch(id: string): string | undefined {
-    return swatchMap.value[id];
-}
-
-/*
- * The accent registry keys its overrides on the <html> element, so a child probe cannot inherit
- * them. The map is therefore resolved once, before first paint, by reading each accepted value off
- * the real registry and restoring the root immediately in a finally block. Nothing is cached,
- * stored or applied: it is a read of the same authority the app itself uses, so a palette edit
- * never has to be mirrored here (UX-R02).
- */
-function resolveAccentSwatches(ids: string[]): void {
-    if (typeof document === 'undefined') return;
-    const root = document.documentElement;
-    const savedTheme = root.getAttribute('data-theme');
-    const savedAccent = root.getAttribute('data-character-accent');
-    const map: Record<string, string> = {};
-
-    try {
-        root.setAttribute('data-theme', 'light');
-        for (const id of ids) {
-            root.setAttribute('data-character-accent', id);
-            const resolved = getComputedStyle(root).getPropertyValue('--color-brand-accent').trim();
-            if (resolved !== '') map[id] = resolved;
-        }
-    } finally {
-        if (savedTheme === null) root.removeAttribute('data-theme');
-        else root.setAttribute('data-theme', savedTheme);
-        if (savedAccent === null) root.removeAttribute('data-character-accent');
-        else root.setAttribute('data-character-accent', savedAccent);
-        swatchMap.value = map;
-    }
-}
-
 const CHARACTER_ACCENT_OPTIONS = computed(() => [
     { value: '', label: 'No accent', hint: 'Keep the base appearance.' },
     ...props.characterAccentOptions,
 ]);
 
-onMounted(() => resolveAccentSwatches(props.characterAccentOptions.map((o) => o.value)));
-
 /*
  * preferences.html:78-98. Each width states its own number, because "Compact / Standard / Wide"
  * means nothing without 768 / 1152 / 1536 (annotation 2).
  */
-const LAYOUT_OPTIONS: ReadonlyArray<{ value: string; label: string; hint: string; schematic: 'compact' | 'standard' | 'wide' }> = [
+const LAYOUT_OPTIONS: ReadonlyArray<{ value: string; label: string; hint: string }> = [
     {
         value: 'standard',
         label: 'Standard',
         hint: 'Bento composition. Grouped cards at the default shell width (1152px).',
-        schematic: 'standard',
     },
     {
         value: 'wide',
         label: 'Wide',
         hint: 'Wide bento composition. The same grouping at the wider cap (1536px).',
-        schematic: 'wide',
     },
     {
         value: 'compact',
         label: 'Compact',
         hint: 'Focused composition. A single reading column, best for forms and long copy.',
-        schematic: 'compact',
     },
 ];
 
@@ -666,19 +610,17 @@ function runBackup(): void {
             </ul>
         </section>
 
-        <!-- SCR-SYS-002: one flat sequence of seven semantic cards. The wrapper is the size query
-             container so the composition measures the real usable width; the form carries the
-             committed layout mode and never reflows from an unsaved draft choice. -->
-        <div class="prefs-bento-shell">
+        <!-- HFW `.grid g-side`: 2.1fr / 1fr, collapsing to one column in Compact. The crossings live
+             in `resources/css/layout-grid.css`. -->
         <form
             id="preferences-form"
-            class="prefs-bento"
-            :data-prefs-layout="layoutMode"
+            class="grid gap-3.5 g-side [&>*]:m-0"
             :aria-busy="form.processing"
             @submit.prevent="submit"
         >
-            <!-- SCR-SYS-002: one flat sequence; the grid spans, not these comments, carry composition. -->
-                <section class="card" data-prefs-section="layout" aria-labelledby="pref-layout-heading">
+            <!-- LEFT COLUMN (preferences.html:73-129) -->
+            <div class="flex flex-col gap-3.5 [&>*]:m-0">
+                <section class="card" aria-labelledby="pref-layout-heading">
                     <h2 id="pref-layout-heading">Layout width</h2>
                     <p class="sub">
                         How much horizontal space pages use. Compact is best for forms; Wide is best for
@@ -700,7 +642,6 @@ function runBackup(): void {
                             :value="option.value"
                             :hint="option.hint"
                             :disabled="option.value === 'wide' && !props.wideBentoEnabled"
-                            :schematic="option.schematic"
                             :aria-describedby="describedBy('settings.dashboard_layout')"
                         />
                     </div>
@@ -714,42 +655,7 @@ function runBackup(): void {
                     </Note>
                 </section>
 
-                <section class="card" data-prefs-section="theme" aria-labelledby="pref-theme-heading">
-                    <h2 id="pref-theme-heading">Theme</h2>
-                    <p class="sub">
-                        Applied to every screen. &ldquo;Follow the system&rdquo; stores nothing, so the OS
-                        preference decides.
-                    </p>
-
-                    <!-- A choice of options, not a two-way switch: the empty value is the absence of
-                         a stored row, so "follow the system" writes nothing rather than storing the
-                         word `system`. `eva01` is a standalone third palette.
-
-                         The tiles are stacked one per row, full width, as the wireframe draws them:
-                         its markup asks for three columns through a `.grid2` class its own CSS never
-                         defines, so the rendered wireframe puts one tile on each row — and the
-                         narrow column is too small for three side by side to stay readable. -->
-                    <div class="flex flex-col gap-2.5" role="radiogroup" aria-labelledby="pref-theme-heading">
-                        <BaseRadio
-                            v-for="option in THEME_OPTIONS"
-                            :key="option.value"
-                            :model-value="form.theme"
-                            :id="controlId(`theme_${option.value || 'system'}`)"
-                            name="theme"
-                            card
-                            :label="option.label"
-                            :value="option.value"
-                            :hint="option.hint"
-                            @update:model-value="(v: string | number | string[] | null) => (form.theme = String(v ?? ''))"
-                        />
-                    </div>
-
-                    <Note class="mt-2.5">
-                        Changes take effect after Save changes and apply throughout the app.
-                    </Note>
-                </section>
-
-                <section class="card" data-prefs-section="accents" aria-labelledby="pref-character-accent-heading">
+                <section class="card" aria-labelledby="pref-character-accent-heading">
                     <h2 id="pref-character-accent-heading">Character accent</h2>
                     <p class="sub">
                         One character accent applied across every page. No accent keeps the base appearance.
@@ -768,7 +674,6 @@ function runBackup(): void {
                             :label="option.label"
                             :value="option.value"
                             :hint="option.hint"
-                            :swatch="option.value ? accentSwatch(option.value) : undefined"
                         />
                     </div>
 
@@ -785,48 +690,7 @@ function runBackup(): void {
                     </p>
                 </section>
 
-                <section class="card" data-prefs-section="dashboard" aria-labelledby="pref-dashboard-heading">
-                    <h2 id="pref-dashboard-heading">Dashboard</h2>
-
-                    <!-- The stored value is `dashboard_hidden_cards` (the regions to hide), so the
-                         toggles invert it: checked = shown. The submit handler recomputes the hidden
-                         list from the shown set. -->
-                    <table class="w-full border-collapse text-[12.5px]">
-                        <thead>
-                            <tr>
-                                <th class="border-b border-rule-soft px-2 pb-1.5 text-left text-[10px] font-extrabold uppercase tracking-[0.06em] text-ink-muted">Card</th>
-                                <th class="border-b border-rule-soft px-2 pb-1.5 text-right text-[10px] font-extrabold uppercase tracking-[0.06em] text-ink-muted">Shown</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="card in DASHBOARD_CARDS" :key="card.id">
-                                <td class="border-b border-rule-soft px-2 py-1.5">{{ card.label }}</td>
-                                <td class="border-b border-rule-soft px-2 py-1.5 text-right">
-                                    <BaseCheckbox
-                                        :model-value="isCardShown(card.id)"
-                                        :id="`dashboard_card_${card.id}`"
-                                        :name="`settings[dashboard_hidden_cards][${card.id}]`"
-                                        :label="card.label"
-                                        :sr-only-label="true"
-                                        :aria-describedby="describedBy('settings.dashboard_hidden_cards')"
-                                        @update:model-value="(v: boolean | string | number) => toggleCard(card.id, v === true)"
-                                    />
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <p class="mt-2.5 text-xs text-ink-muted">Hidden cards are excluded, not collapsed.</p>
-
-                    <div class="mt-2.5 flex flex-wrap items-center gap-3">
-                        <BaseButton type="button" variant="secondary" :aria-label="resetArmed ? 'Reset? Press again within five seconds to confirm reset.' : 'Reset layout to defaults'" @click="armReset">
-                            {{ resetArmed ? 'Reset?' : 'Reset layout to defaults' }}
-                        </BaseButton>
-                        <p role="status" class="sr-only">{{ resetStatus }}</p>
-                    </div>
-                </section>
-
-                <section class="card" data-prefs-section="targets" aria-labelledby="pref-targets-heading">
+                <section class="card" aria-labelledby="pref-targets-heading">
                     <h2 id="pref-targets-heading">Target defaults</h2>
                     <p class="sub">
                         What a new career's build-target step starts from. Empty means the step starts
@@ -868,26 +732,58 @@ function runBackup(): void {
                     </div>
                 </section>
 
-                <section class="card" data-prefs-section="general" aria-labelledby="pref-general-heading">
-                    <h2 id="pref-general-heading">General preferences</h2>
-                    <p class="sub">
-                        Settings that apply across the app but are not part of its appearance.
-                    </p>
-                    <BaseSelect
-                        :model-value="form.settings.language"
-                        :id="controlId('settings.language')"
-                        name="settings[language]"
-                        label="Interface language"
-                        :options="[{ value: 'en', label: 'English' }]"
-                        disabled
-                        hint="This build is Global-labelled only: the corpus holds no other language's strings, so there is nothing to switch to."
-                    />
+                <section class="card" aria-labelledby="pref-data-heading">
+                    <h2 id="pref-data-heading">Data</h2>
+                    <div class="flex flex-col gap-2">
+                        <a :href="props.exportUrl" :class="buttonClasses('secondary')">Export everything as JSON</a>
+                        <BaseButton type="button" variant="secondary" :disabled="backupForm.processing" @click="runBackup">
+                            {{ backupForm.processing ? 'Backing up' : 'Write a backup' }}
+                        </BaseButton>
+                        <p role="status" class="sr-only">{{ backupForm.processing ? 'Backing up…' : '' }}</p>
+                    </div>
                     <p class="mt-2.5 text-xs text-ink-muted">
-                        Game vocabulary is the client's own English either way; the language setting
-                        changes the interface, not the game terms.
+                        Export is a file download. A backup is a complete copy you can restore from.
+                    </p>
+                </section>
+            </div>
+
+            <!-- RIGHT COLUMN (preferences.html:131-189) -->
+            <div class="flex flex-col gap-3.5 [&>*]:m-0">
+                <section class="card" aria-labelledby="pref-theme-heading">
+                    <h2 id="pref-theme-heading">Theme</h2>
+                    <p class="sub">
+                        Applied to every screen. &ldquo;Follow the system&rdquo; stores nothing, so the OS
+                        preference decides.
                     </p>
 
-<!-- A separate stored preference the wireframe predates (Preference::KEYS holds
+                    <!-- A choice of options, not a two-way switch: the empty value is the absence of
+                         a stored row, so "follow the system" writes nothing rather than storing the
+                         word `system`. `eva01` is a standalone third palette.
+
+                         The tiles are stacked one per row, full width, as the wireframe draws them:
+                         its markup asks for three columns through a `.grid2` class its own CSS never
+                         defines, so the rendered wireframe puts one tile on each row — and the
+                         narrow column is too small for three side by side to stay readable. -->
+                    <div class="flex flex-col gap-2.5" role="radiogroup" aria-labelledby="pref-theme-heading">
+                        <BaseRadio
+                            v-for="option in THEME_OPTIONS"
+                            :key="option.value"
+                            :model-value="form.theme"
+                            :id="controlId(`theme_${option.value || 'system'}`)"
+                            name="theme"
+                            card
+                            :label="option.label"
+                            :value="option.value"
+                            :hint="option.hint"
+                            @update:model-value="(v: string | number | string[] | null) => (form.theme = String(v ?? ''))"
+                        />
+                    </div>
+
+                    <Note class="mt-2.5">
+                        Changes take effect after Save changes and apply throughout the app.
+                    </Note>
+
+                    <!-- A separate stored preference the wireframe predates (Preference::KEYS holds
                          `failure_estimate` alongside `theme`). Dropping it would strand the only
                          control that sets it, so it renders here rather than being lost. -->
                     <div class="mt-3 border-t border-rule-soft pt-3">
@@ -906,19 +802,64 @@ function runBackup(): void {
                     </div>
                 </section>
 
-                <section class="card" data-prefs-section="data" aria-labelledby="pref-data-heading">
-                    <h2 id="pref-data-heading">Data</h2>
-                    <div class="flex flex-col gap-2">
-                        <a :href="props.exportUrl" :class="buttonClasses('secondary')">Export everything as JSON</a>
-                        <BaseButton type="button" variant="secondary" :disabled="backupForm.processing" @click="runBackup">
-                            {{ backupForm.processing ? 'Backing up' : 'Write a backup' }}
-                        </BaseButton>
-                        <p role="status" class="sr-only">{{ backupForm.processing ? 'Backing up…' : '' }}</p>
-                    </div>
+                <section class="card" aria-labelledby="pref-language-heading">
+                    <h2 id="pref-language-heading">Language</h2>
+                    <BaseSelect
+                        :model-value="form.settings.language"
+                        :id="controlId('settings.language')"
+                        name="settings[language]"
+                        label="Interface language"
+                        :options="[{ value: 'en', label: 'English' }]"
+                        disabled
+                        hint="This build is Global-labelled only: the corpus holds no other language's strings, so there is nothing to switch to."
+                    />
                     <p class="mt-2.5 text-xs text-ink-muted">
-                        Export is a file download. A backup is a complete copy you can restore from.
+                        Game vocabulary is the client's own English either way; the language setting
+                        changes the interface, not the game terms.
                     </p>
                 </section>
+
+                <section class="card" aria-labelledby="pref-dashboard-heading">
+                    <h2 id="pref-dashboard-heading">Dashboard</h2>
+
+                    <!-- The stored value is `dashboard_hidden_cards` (the regions to hide), so the
+                         toggles invert it: checked = shown. The submit handler recomputes the hidden
+                         list from the shown set. -->
+                    <table class="w-full border-collapse text-[12.5px]">
+                        <thead>
+                            <tr>
+                                <th class="border-b border-rule-soft px-2 pb-1.5 text-left text-[10px] font-extrabold uppercase tracking-[0.06em] text-ink-muted">Card</th>
+                                <th class="border-b border-rule-soft px-2 pb-1.5 text-right text-[10px] font-extrabold uppercase tracking-[0.06em] text-ink-muted">Shown</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="card in DASHBOARD_CARDS" :key="card.id">
+                                <td class="border-b border-rule-soft px-2 py-1.5">{{ card.label }}</td>
+                                <td class="border-b border-rule-soft px-2 py-1.5 text-right">
+                                    <BaseCheckbox
+                                        :model-value="isCardShown(card.id)"
+                                        :id="`dashboard_card_${card.id}`"
+                                        :name="`settings[dashboard_hidden_cards][${card.id}]`"
+                                        :label="card.label"
+                                        :sr-only-label="true"
+                                        :aria-describedby="describedBy('settings.dashboard_hidden_cards')"
+                                        @update:model-value="(v: boolean | string | number) => toggleCard(card.id, v === true)"
+                                    />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p class="mt-2.5 text-xs text-ink-muted">Hidden cards are excluded, not collapsed.</p>
+
+                    <div class="mt-2.5 flex flex-wrap items-center gap-3">
+                        <BaseButton type="button" variant="secondary" :aria-label="resetArmed ? 'Reset? Press again within five seconds to confirm reset.' : 'Reset layout to defaults'" @click="armReset">
+                            {{ resetArmed ? 'Reset?' : 'Reset layout to defaults' }}
+                        </BaseButton>
+                        <p role="status" class="sr-only">{{ resetStatus }}</p>
+                    </div>
+                </section>
+            </div>
 
             <p
                 v-for="key in blockErrorKeys"
@@ -932,6 +873,5 @@ function runBackup(): void {
                 {{ errorOf(key) }}
             </p>
         </form>
-        </div>
     </AppLayout>
 </template>

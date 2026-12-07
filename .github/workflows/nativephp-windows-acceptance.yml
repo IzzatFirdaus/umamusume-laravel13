@@ -16,35 +16,38 @@ concurrency:
 
 jobs:
   test-packaged-exe:
-    if: ${{ github.event.repository.private && vars.TRAINERDESK_E1_PRIVATE_RUN == 'enabled' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)) }}
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: windows-latest
     timeout-minutes: 30
+    env:
+      NATIVEPHP_SECRET: ${{ secrets.NATIVEPHP_SECRET }}
     steps:
-      - uses: actions/checkout@v5
+      - name: Checkout repository
+        uses: actions/checkout@v5
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /package.json
-            /package-lock.json
-            /playwright.nativephp.config.ts
-            /tests/browser/nativephp-packaged.spec.ts
-            /tests/browser/support/nativephp-test.ts
+
+      - name: Generate NATIVEPHP_SECRET if not set
+        shell: pwsh
+        run: |
+          if (-not $env:NATIVEPHP_SECRET) {
+            $secret = -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 32 | ForEach-Object { [char]$_ })
+            echo "NATIVEPHP_SECRET=$secret" >> $env:GITHUB_ENV
+          }
 
       - uses: actions/setup-node@v5
         with: { node-version: '24', cache: 'npm' }
 
-      - run: npm ci
+      - run: npm ci && npx playwright install --with-deps chromium
 
-      - name: Download installer from called build
+      - name: Download installer artifact (called workflow — same run as build)
         if: ${{ github.event_name != 'workflow_run' }}
         uses: actions/download-artifact@v4
         with:
           name: nativephp-windows-installer
           path: artifacts
 
-      - name: Download installer from successful triggering build
+      - name: Download installer artifact (independent run — cross-run from trigger)
         if: ${{ github.event_name == 'workflow_run' }}
         uses: actions/download-artifact@v4
         with:
@@ -53,57 +56,87 @@ jobs:
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
 
-      - name: Run packaged evaluator on disposable private runner
-        shell: pwsh
-        env:
-          E1_BUILD_RUN_ID: ${{ github.event.workflow_run.id || github.run_id }}
-          E1_APPROVED_TREE: ${{ vars.TRAINERDESK_E1_CANDIDATE_TREE }}
+      - shell: pwsh
         run: |
-          $env:E1_CANDIDATE_TREE = git rev-parse 'HEAD^{tree}'
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if ($env:E1_CANDIDATE_TREE -cne $env:E1_APPROVED_TREE -or $env:RUNNER_ENVIRONMENT -cne 'github-hosted') {
-            throw 'Packaged acceptance requires the approved candidate on a fresh hosted runner.'
+          $installer = Get-ChildItem -Path "artifacts" -Filter "*.exe" -Recurse | Select-Object -First 1
+          if (-not $installer) {
+            Write-Error "No installer .exe found in artifacts/"
+            exit 1
           }
-          $env:E1_BUILD_RECEIPT = Join-Path $PWD 'artifacts/e1-build-receipt.json'
-          $env:E1_BUILD_RECEIPT_SHA256 = (Get-FileHash -LiteralPath $env:E1_BUILD_RECEIPT).Hash.ToLowerInvariant()
-          $env:E1_PROFILE_ROOT = [Environment]::GetFolderPath('UserProfile')
-          $env:E1_ACCOUNT_SID = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-          $env:E1_BOUNDARY_RECEIPT = Join-Path $env:RUNNER_TEMP 'e1-hosted-boundary.json'
-          @{
-            scope = 'nativephp-packaged-acceptance'
-            candidateTree = $env:E1_CANDIDATE_TREE
-            profileRoot = $env:E1_PROFILE_ROOT
-            sid = $env:E1_ACCOUNT_SID
-          } | ConvertTo-Json | Set-Content -LiteralPath $env:E1_BOUNDARY_RECEIPT -Encoding utf8NoBOM
-          $env:E1_BOUNDARY_RECEIPT_SHA256 = (Get-FileHash -LiteralPath $env:E1_BOUNDARY_RECEIPT).Hash.ToLowerInvariant()
-          $runParent = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'TrainerDesk-E1'
-          New-Item -ItemType Directory -Path $runParent | Out-Null
-          $env:E1_RUNTIME_ROOT = Join-Path $runParent 'packaged-evaluator'
-          npx playwright test --config=playwright.nativephp.config.ts
+          Start-Process -FilePath $installer.FullName -ArgumentList "/S" -Wait
+          $programsDir = Join-Path $env:LOCALAPPDATA "Programs"
+          $exePath = Get-ChildItem -Path $programsDir -Recurse -Filter "*.exe" | Where-Object { $_.Name -notmatch "uninstall" } | Select-Object -First 1
+          if (-not $exePath) {
+            Write-Error "No installed .exe found under $programsDir"
+            Write-Host "=== Diagnostic: contents of $programsDir ==="
+            Get-ChildItem -Path $programsDir -Recurse | Select-Object -First 50 | ForEach-Object { Write-Host $_.FullName }
+            Write-Host "=== Diagnostic: contents of C:\Program Files ==="
+            Get-ChildItem -Path "C:\Program Files" -Recurse -Filter "*.exe" | Select-Object -First 20 | ForEach-Object { Write-Host $_.FullName }
+            Write-Host "=== Diagnostic: contents of C:\Program Files (x86) ==="
+            Get-ChildItem -Path "C:\Program Files (x86)" -Recurse -Filter "*.exe" | Select-Object -First 20 | ForEach-Object { Write-Host $_.FullName }
+            exit 1
+          }
+          echo "NATIVEPHP_EXE_PATH=$($exePath.FullName)" >> $env:GITHUB_ENV
+          echo "Found app at $($exePath.FullName)"
 
-      - name: Upload sanitized packaged acceptance receipt
+      - run: npx playwright test --config=playwright.nativephp.config.ts
+        env: { NATIVEPHP_EXE_PATH: "${{ env.NATIVEPHP_EXE_PATH }}" }
+
+      - name: Collect packaged-app diagnostics
         if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: nativephp-e1-acceptance-summary
-          path: test-results/**/e1-summary.json
-          retention-days: 1
-          if-no-files-found: ignore
-
-  qualification:
-    if: ${{ always() && github.event.repository.private && vars.TRAINERDESK_E1_PRIVATE_RUN == 'enabled' }}
-    needs: [test-packaged-exe, gates]
-    runs-on: windows-latest
-    steps:
-      - name: Require both packaged acceptance and repository gates
         shell: pwsh
-        env:
-          PACKAGED_RESULT: ${{ needs.test-packaged-exe.result }}
-          GATES_RESULT: ${{ needs.gates.result }}
         run: |
-          if ($env:PACKAGED_RESULT -ne 'success' -or $env:GATES_RESULT -ne 'success') {
-            throw 'Private E1 qualification requires both jobs to execute successfully.'
+          $installRoot = Join-Path $env:LOCALAPPDATA 'Programs\trainer-desk'
+          $appDir = Join-Path $installRoot 'resources\build\app'
+          Write-Host "=== install root ==="
+          if (Test-Path $installRoot) { Get-ChildItem $installRoot -Force | Select-Object Name | Out-String | Write-Host } else { Write-Host "MISSING: $installRoot" }
+          Write-Host "=== resources/build/app top-level ==="
+          if (Test-Path $appDir) { Get-ChildItem $appDir -Force | Select-Object Name | Out-String | Write-Host } else { Write-Host "MISSING: $appDir" }
+          Write-Host "=== vendor/laravel server.php present ==="
+          Write-Host (Test-Path (Join-Path $appDir 'vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php'))
+          Write-Host "=== public/index.php present ==="
+          Write-Host (Test-Path (Join-Path $appDir 'public\index.php'))
+          Write-Host "=== php binary ==="
+          $php = Join-Path $installRoot 'resources\build\php\php.exe'
+          Write-Host "php.exe present: $(Test-Path $php)"
+          if (Test-Path $php) { & $php -v }
+          Write-Host "=== manual: php artisan native:config (30s cap) ==="
+          if (Test-Path $php) {
+            $env:LARAVEL_STORAGE_PATH = Join-Path $env:APPDATA 'trainer-desk\storage'
+            $env:NATIVEPHP_STORAGE_PATH = $env:LARAVEL_STORAGE_PATH
+            $env:NATIVEPHP_DATABASE_PATH = Join-Path $env:APPDATA 'trainer-desk\database\database.sqlite'
+            $env:NATIVEPHP_RUNNING = 'true'
+            $env:APP_ENV = 'production'
+            $env:APP_DEBUG = 'false'
+            $cfgJob = Start-Job -ScriptBlock { param($php, $dir) Set-Location $dir; & $php artisan native:config 2>&1 | Out-String } -ArgumentList $php, $appDir
+            if (Wait-Job $cfgJob -Timeout 30) { Write-Host (Receive-Job $cfgJob) } else { Write-Host 'TIMEOUT: native:config hung >30s'; Stop-Job $cfgJob }
+            Remove-Job $cfgJob -Force
+            Write-Host "=== manual: php artisan native:php-ini (30s cap) ==="
+            $iniJob = Start-Job -ScriptBlock { param($php, $dir) Set-Location $dir; & $php artisan native:php-ini 2>&1 | Out-String } -ArgumentList $php, $appDir
+            if (Wait-Job $iniJob -Timeout 30) { Write-Host (Receive-Job $iniJob) } else { Write-Host 'TIMEOUT: native:php-ini hung >30s'; Stop-Job $iniJob }
+            Remove-Job $iniJob -Force
           }
+          Write-Host "=== userData logs ==="
+          $ud = Join-Path $env:APPDATA 'trainer-desk'
+          if (Test-Path $ud) {
+            Get-ChildItem $ud -Recurse -Force | Select-Object FullName, Length | Format-Table -AutoSize | Out-String | Write-Host
+            Get-ChildItem $ud -Recurse -Filter *.log -Force | ForEach-Object {
+              Write-Host "--- $($_.FullName) ---"
+              Get-Content $_.FullName -Tail 300
+            }
+            New-Item -ItemType Directory -Force -Path 'appdata-dump' | Out-Null
+            Copy-Item $ud -Destination 'appdata-dump\trainer-desk' -Recurse -Force
+          } else {
+            Write-Host "MISSING: $ud"
+          }
+
+      - name: Upload packaged-app diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: packaged-app-diagnostics
+          path: appdata-dump
+          if-no-files-found: ignore
 
   # The repo's first gate job. The other workflow jobs build and package the installer; without
   # this one, a lint or citation failure could land with every job green. It runs the same
@@ -122,12 +155,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/app/private/advisor-index/
 
       - name: Setup PHP 8.5
         uses: shivammathur/setup-php@v2

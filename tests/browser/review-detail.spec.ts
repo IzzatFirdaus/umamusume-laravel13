@@ -50,11 +50,7 @@ test('renders the detail exactly once in the tree', async ({ page }) => {
 });
 
 test('offers the savebar with its status line and two named actions', async ({ page }) => {
-    // A real trainee source key, not the neutral `fixture` default: since ADR-0037 the entity
-    // discriminator is `config('uma.sources.<key>.entity')`, and `fixture` resolves to `unknown`,
-    // which suppresses the Confirm branch this case is about. The fixture doc names this exact
-    // requirement - callers asserting on promotability must pass a configured key.
-    const [candidate] = seedPendingCandidates(1, { suggested: true, sourceKey: 'gametora-characters' });
+    const [candidate] = seedPendingCandidates(1, { suggested: true });
 
     await page.goto(`/review/${candidate.id}`);
     await page.locator('#app > *').first().waitFor();
@@ -242,9 +238,7 @@ test('passes an axe scan at WCAG A and AA on the literal detail URL', async ({ p
 });
 
 test('offers a manual alias verdict when the required language is set', async ({ page }) => {
-    // Configured trainee key for the same reason as the savebar case: an alias can only be recorded
-    // against a promotable candidate, and `fixture` resolves to `unknown`.
-    const [candidate] = seedPendingCandidates(1, { suggested: true, sourceKey: 'gametora-characters' });
+    const [candidate] = seedPendingCandidates(1, { suggested: true });
     await page.goto('/review');
     await page.getByTestId('review-detail-link').click();
     await expect(page).toHaveURL(new RegExp(`/review/${candidate.id}$`));
