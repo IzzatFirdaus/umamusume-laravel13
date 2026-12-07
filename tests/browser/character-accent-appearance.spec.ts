@@ -286,7 +286,7 @@ test.describe('OD-CAS character accent appearance', () => {
 
     test('a same-URL accent save uses the exact sparse JSON contract and current dispatch headers', async ({ page }) => {
         await page.goto('/preferences');
-        const baseline = await page.evaluate(() => JSON.parse(document.querySelector('#app')!.getAttribute('data-page')!).props.app.preferencesRevision);
+        const baseline = await page.evaluate(() => JSON.parse(document.querySelector('script[data-page="app"]')!.textContent!).props.app.preferencesRevision);
         await page.locator(accentInput('agnes-tachyon')).check();
         const request = page.waitForRequest((value) => value.method() === 'PUT' && new URL(value.url()).pathname === '/preferences');
         await page.getByRole('button', { name: 'Save changes' }).click();

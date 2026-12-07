@@ -36,14 +36,6 @@ interface FitCell {
 
 interface PlanRow {
     id: number | null;
-    export_id: number | null;
-    cost: number | null;
-    source: string | null;
-    source_channels: string[];
-    conflict: string | null;
-    catalog_gap: boolean;
-    prerequisite_export_id: number | null;
-    prerequisite_cost: number | null;
     name: string;
     name_ja: string | null;
     is_unique: boolean;
@@ -66,7 +58,7 @@ interface PlanRow {
 }
 
 interface Group {
-    key: 'required' | 'available' | 'learned' | 'inherited' | 'suggested';
+    key: 'required' | 'available' | 'learned' | 'inherited';
     label: string;
     glyph: string;
     rows: PlanRow[];
@@ -108,7 +100,7 @@ const props = defineProps<{
      * shortfall against the run's recorded SP (M-BM-'2.2/M-BM-'2.3).
      */
     purchasable: {
-        rows: { id: number | null; export_id: number | null; name: string; sp_cost: number | null; hint_adjusted_cost: number; rarity: number | null; is_gold: boolean; affordable: boolean | null }[];
+        rows: { id: number; name: string; sp_cost: number; hint_adjusted_cost: number; rarity: number | null; is_gold: boolean; affordable?: boolean }[];
         total: number;
         count: number;
         sp: number | null;
@@ -191,32 +183,22 @@ const plannedRows = computed<PlanRow[]>(() => allRows.value.filter((row) => row.
  * was summing, and made a hinted plan look more expensive than the Learn screen charges.
  */
 function rowCost(row: PlanRow): number {
-    return row.cost ?? 0;
+    if (row.sp_cost === null) {
+        return 0;
+    }
+
+    return row.recorded?.hint_level !== null && row.recorded?.hint_level !== undefined
+        ? getHintAdjustedCost(row.sp_cost, row.recorded.hint_level)
+        : row.sp_cost;
 }
 
-const plannedSpend = computed(() => {
-    const selected = new Set(plannedRows.value.map((row) => row.export_id));
-    const prerequisites = new Set<number>();
-
-    return plannedRows.value.reduce((sum, row) => {
-        let cost = rowCost(row);
-        if (row.prerequisite_export_id !== null && row.prerequisite_cost !== null) {
-            if (selected.has(row.prerequisite_export_id) || prerequisites.has(row.prerequisite_export_id)) {
-                cost -= row.prerequisite_cost;
-            }
-            prerequisites.add(row.prerequisite_export_id);
-        }
-        return sum + cost;
-    }, 0);
-});
+const plannedSpend = computed(() => plannedRows.value.reduce((sum, row) => sum + rowCost(row), 0));
 
 const remaining = computed(() => (props.coverage.sp === null ? null : props.coverage.sp - plannedSpend.value));
 
 const budgetTitle = computed(() => (props.coverage.sp === null ? 'Spend Skill Points' : `Spend ${props.coverage.sp} Skill Points`));
 
-const canCommit = computed(() => plannedRows.value.length > 0
-    && plannedRows.value.every((row) => row.in_pool && row.id !== null && row.cost !== null && row.recorded?.status !== 'Acquired')
-    && remaining.value !== null && remaining.value >= 0);
+const canCommit = computed(() => plannedRows.value.length > 0 && remaining.value !== null && remaining.value >= 0);
 
 /** Slice 3.1: Gold skill warning — warn when White skills are selected but a Gold skill is within 50 SP of budget. */
 const goldSkillWarning = computed((): number | null => {
@@ -255,8 +237,7 @@ const goldSkillWarning = computed((): number | null => {
 });
 
 function togglePlan(id: number | null): void {
-    const row = allRows.value.find((candidate) => candidate.id === id);
-    if (id === null || row === undefined || !row.in_pool || row.cost === null || row.recorded?.status === 'Acquired') {
+    if (id === null) {
         return;
     }
 
@@ -287,8 +268,8 @@ pickerForm.post(props.run.skills_sync_url, {
 
 /** P2: hint discount percentage for a given hint level (1-5). */
 function getHintDiscount(level: number): number {
-    const key = level === 5 ? 'max' : level;
-    return props.hint_discount.find((step) => String(step.key) === String(key))?.discount ?? 0;
+    const discounts: Record<number, number> = { 1: 10, 2: 20, 3: 30, 4: 35, 5: 40 };
+    return discounts[level] ?? 0;
 }
 
 /** P2: hint-adjusted cost (floor of base * (1 - discount/100)). */
@@ -326,7 +307,7 @@ function saveLevel(row: PlanRow, value: string): void {
     router.post(props.run.skills_sync_url, {
         skills: [{
             skill_id: row.id,
-            status: row.recorded.status === 'Available' ? 'Suggested' : row.recorded.status,
+            status: row.recorded.status,
             turn_acquired: row.recorded.turn,
             current_level: value === '' ? null : Number(value),
         }],
@@ -345,7 +326,7 @@ function saveHint(row: PlanRow, value: number | null): void {
     router.post(props.run.skills_sync_url, {
         skills: [{
             skill_id: row.id,
-            status: row.recorded.status === 'Available' ? 'Suggested' : row.recorded.status,
+            status: row.recorded.status,
             turn_acquired: row.recorded.turn,
             current_level: row.recorded.current_level,
             hint_level: value,
@@ -523,7 +504,7 @@ const coverageConstants = computed(() =>
             <PageHeader
                 eyebrow="Skills planner"
                 :title="budgetTitle"
-                description="Track learned skills and available hints separately. Available skills remain visible even when your Skill Points do not cover their cost."
+                description="A hint lowers a skill's cost; the ladder is 10% / 20% / 30% / 35% / 40% off. A hint you have not earned still buys the skill at full price."
             >
                 <template #actions>
                     <a :href="props.run.run_url" class="inline-flex min-h-11 items-center rounded-md border border-rule bg-raised px-4 text-sm font-semibold text-ink hover:text-ink-strong">Back to cockpit</a>
@@ -608,17 +589,13 @@ const coverageConstants = computed(() =>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="row in visibleRows" :key="row.export_id ?? row.id ?? row.name" :class="row.id !== null && planned.includes(row.id) ? 'is-current bg-green-tint' : ''" class="border-b border-rule-soft">
+                            <tr v-for="row in visibleRows" :key="row.id ?? row.name" :class="row.id !== null && planned.includes(row.id) ? 'is-current bg-green-tint' : ''" class="border-b border-rule-soft">
                                 <td class="py-2 pr-2">
-                                    <input type="checkbox" :aria-label="'Plan ' + row.name" :checked="row.id !== null && planned.includes(row.id)" :disabled="row.id === null || !row.in_pool || row.cost === null || row.recorded?.status === 'Acquired'" @change="togglePlan(row.id)">
+                                    <input type="checkbox" :aria-label="'Plan ' + row.name" :checked="row.id !== null && planned.includes(row.id)" :disabled="row.id === null" @change="togglePlan(row.id)">
                                 </td>
                                 <td class="py-2 pr-3">
                                     <b>{{ row.name }}</b>
                                     <span class="block text-xs text-ink-muted">{{ row.conditions ?? 'conditions not recorded' }}</span>
-                                    <span v-if="row.source !== null" class="block text-xs text-ink-muted">Observed in career report {{ row.source }}<template v-if="row.source_channels.length"> · {{ row.source_channels.join(', ') }}</template></span>
-                                    <span v-if="row.conflict !== null" class="block text-xs text-ink-muted">{{ row.conflict }}</span>
-                                    <span v-if="row.catalog_gap" class="block text-xs text-ink-muted">The inherited variant is not linked in the catalog; this observation is read-only.</span>
-                                    <span v-if="(row.prerequisite_cost ?? 0) > 0" class="block text-xs text-ink-muted">Cost includes {{ row.prerequisite_cost }} SP for the unowned prerequisite.</span>
                                 </td>
                                 <td class="py-2 pr-3">{{ row.is_unique ? 'Unique' : 'Standard' }}</td>
                                 <td class="py-2 pr-3 text-right font-mono">{{ row.sp_cost ?? 'N/A' }}</td>
@@ -627,22 +604,23 @@ const coverageConstants = computed(() =>
                                         {{ getHintDiscount(row.recorded.hint_level) }}%
                                     </template>
                                     <template v-else>
-                                        <span class="text-ink-muted" title="No confirmed hint level is recorded; the quoted cost uses the available evidence.">N/A</span>
+                                        <span class="text-ink-muted" title="No hint level recorded; full base cost applies.">N/A</span>
                                     </template>
                                 </td>
                                 <td class="py-2 pr-3 text-right font-mono">
-                                    <b v-if="row.recorded?.status === 'Acquired'">Owned</b>
-                                    <b v-else :title="row.cost === null ? 'No learn cost is recorded for this skill.' : undefined">{{ row.cost ?? 'N/A' }}</b>
+                                    <template v-if="row.sp_cost !== null && row.recorded !== null && row.recorded.hint_level !== null">
+                                        <b>{{ getHintAdjustedCost(row.sp_cost, row.recorded.hint_level) }}</b>
+                                    </template>
+                                    <template v-else>
+                                        <b>{{ row.sp_cost ?? 'N/A' }}</b>
+                                    </template>
                                 </td>
                                 <td class="py-2 text-right">
-                                    <span v-if="row.recorded?.status === 'Acquired'" class="pill pill-neutral">Acquired</span>
-                                    <span v-else-if="row.in_pool" class="pill pill-neutral">Available<template v-if="row.hint_level !== null"> · Hint Lv{{ row.hint_level === 5 ? 'Max' : row.hint_level }}</template></span>
-                                    <span v-else-if="row.recorded !== null" class="pill pill-neutral">{{ row.recorded.status }}</span>
-                                    <span v-if="row.recorded?.status !== 'Acquired' && row.cost !== null && props.coverage.sp !== null && row.cost > props.coverage.sp" class="block text-xs text-ink-muted">Over budget</span>
-                                    <span v-if="row.id !== null && planned.includes(row.id) && remaining !== null && remaining < 0" class="pill pill-caution">Too expensive</span>
+                                    <span v-if="row.recorded !== null" class="pill pill-neutral">{{ row.recorded.status }}</span>
+                                    <span v-else-if="row.id !== null && planned.includes(row.id) && remaining !== null && remaining < 0" class="pill pill-caution">Too expensive</span>
                                     <span v-else-if="row.id !== null && planned.includes(row.id)" class="pill pill-caution">Planned</span>
-                                    <span v-else-if="row.catalog_gap" class="pill pill-neutral">Observed</span>
-                                    <span v-else-if="row.recorded?.status !== 'Acquired'" class="text-xs text-ink-muted">Not planned</span>
+                                    <span v-else-if="row.id === null" class="pill pill-neutral">Catalogue only</span>
+                                    <span v-else class="text-xs text-ink-muted">Not planned</span>
                                 </td>
                             </tr>
                         </tbody>
@@ -745,7 +723,7 @@ const coverageConstants = computed(() =>
                         <section aria-labelledby="skills-coverage-heading" class="mt-4 rounded-md border border-rule bg-panel p-4">
                             <h2 id="skills-coverage-heading" class="flex items-center gap-2 text-lg font-semibold text-ink-strong">
                                 Skill Point coverage
-                                <ProvenanceBadge state="calculated" title="The quoted costs of the skills still to learn, using recorded hints and prerequisite costs, against the last recorded Skill Point total." />
+                                <ProvenanceBadge state="calculated" title="The sum of the base prices of the skills still to learn, against the last recorded Skill Point total." />
                             </h2>
                             <!-- The computed line, or the named absence. A bare `N/A` here read as a panel that
                                  could never resolve; the total now prints whenever the catalogue prices every
@@ -770,8 +748,9 @@ const coverageConstants = computed(() =>
                                  because a discount applies only when a hint level sits on the skill, and no column
                                  records one, so nothing re-prices a row against the ladder. -->
                             <p class="mt-1 text-xs text-ink-muted">
-                                Costs use recorded hints and observed prerequisite costs. A cost that the report
-                                or catalog cannot establish is shown as N/A.
+                                Every figure above prices a skill at its base cost. The client charges less when a hint
+                                level sits on the skill; the ladder it applies is the Hint discounts section below, and a
+                                run records no hint level here, so no discount is applied to these rows.
                             </p>
                             <p v-if="coverageConstants !== ''" class="mt-1 text-xs text-ink-muted">
                                 {{ coverageConstants }}
@@ -782,7 +761,9 @@ const coverageConstants = computed(() =>
                                 class="mt-2 rounded-md border-2 border-goal-line bg-raised p-3 text-sm font-semibold text-ink-strong"
                             >
                                 <span aria-hidden="true" class="font-mono font-bold text-goal-line">!</span>
-                                {{ props.coverage.text }}
+                                {{ props.coverage.text }} The total prices every skill at its base; the client pays
+                                less when a hint level is on the skill, and this build does not record hint
+                                levels, so the sum is the honest one.
                             </p>
                             <p v-else-if="props.coverage.text !== ''" class="mt-2 text-sm text-ink">
                                 {{ props.coverage.text }}
@@ -795,7 +776,7 @@ const coverageConstants = computed(() =>
                         <section aria-labelledby="skills-purchasable-heading" class="mt-4 rounded-md border border-rule bg-panel p-4">
                             <h2 id="skills-purchasable-heading" class="flex items-center gap-2 text-lg font-semibold text-ink-strong">
                                 Purchasable skills
-                                <ProvenanceBadge state="calculated" title="Every priced available skill the run has not acquired, using recorded hints and prerequisite costs." />
+                                <ProvenanceBadge state="calculated" title="Every priced skill the run has not acquired, sorted by base SP cost, against the last recorded Skill Point total." />
                             </h2>
                             <p class="mt-1 text-sm text-ink">
                                 <span v-if="props.purchasable.count > props.purchasable.rows.length">Showing the cheapest </span>
@@ -811,7 +792,7 @@ const coverageConstants = computed(() =>
                                 >, a shortfall of <span class="font-mono tabular-nums">{{ props.purchasable.shortfall }}</span> SP</template></template>.
                             </p>
                             <p class="mt-1 text-xs text-ink-muted">
-                                This list includes availability established for this run, with unowned prerequisites included where recorded.
+                                This list reads the full catalogue, not this run's pool.
                             </p>
                             <!-- Gold skill warning: warn if any white skill is selected while a gold skill is within 50 SP.
                                  The surface is the caution pair from `app.css` -- `--color-status-caution` behind
@@ -838,7 +819,7 @@ const coverageConstants = computed(() =>
                             >
                                 <li
                                     v-for="skill in props.purchasable.rows"
-                                    :key="skill.id ?? skill.export_id ?? skill.name"
+                                    :key="skill.id"
                                     class="flex items-baseline justify-between gap-3"
                                     :class="[
                                         skill.affordable === false ? 'opacity-50 pointer-events-none' : '',
@@ -846,7 +827,7 @@ const coverageConstants = computed(() =>
                                     ]"
                                 >
                                     <span class="text-ink">{{ skill.name }}</span>
-                                    <span class="font-mono tabular-nums text-ink-strong">{{ skill.hint_adjusted_cost }} SP</span>
+                                    <span class="font-mono tabular-nums text-ink-strong">{{ skill.sp_cost }} SP</span>
                                     <span v-if="skill.is_gold" class="pill pill-yellow text-xs">Gold</span>
                                 </li>
                             </ol>
