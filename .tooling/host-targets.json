@@ -50,6 +50,16 @@
       "note": "APPLIED 2026-11-14 via exact-line surgery (scratch-uma/agent-controls-slice-h/hermes-edit.mjs, dry-run diff then --apply, backup config.yaml.bak-1794657583005): platform_toolsets.cli flow-array union (terminal removed; search added - file/web/code_execution already present), delegation keys uncommented-and-set (max_concurrent_children: 3, max_spawn_depth: 2, inherit_mcp_toolsets: false), mcp_servers playwright added with lazy, lazy:true set on laravel-boost/filesystem. Validated with a real YAML parse (PyYAML): all targets verified; second edit pass = 0 changes. Not converted to a manifest strategy: single-host one-shot, and the DSH append-yaml-row strategy pattern covers future rows."
     },
     {
+      "id": "hermes-mcp-playwright",
+      "path": "~/AppData/Local/hermes/config.yaml",
+      "format": "yaml",
+      "strategy": "hermes-config",
+      "note": "Playwright MCP, lazy. Starts the repo launcher tools/mcp/launch-mcp.cjs pinned to @playwright/mcp@0.0.86 - GHSA-6fg3-hvw7-2fwq / CVE-2025-9611 affect every build below 0.0.40, and the Hermes Playwright entry ran 0.0.38 until 2026-12-07. Reuses the launcher and the 0.0.86 pin already committed in tools/mcp/launch-mcp.cjs and .mcp.json, so Hermes and the repo resolve one patched copy with no npx cold start against the MCP connect budget. env MCP_SERVER_REQUEST_TIMEOUT=120000; cwd, connect_timeout and timeout mirror the live Hermes entry so a bootstrap replay is a no-op. The launcher path is absolute for this host - point it at that machine repo checkout elsewhere.",
+      "sets": [
+        { "key": "mcp_servers.playwright", "value": "{\"command\":\"C:\\\\Program Files\\\\nodejs\\\\node.exe\",\"args\":[\"D:\\\\Projects\\\\umamusume-laravel13\\\\tools\\\\mcp\\\\launch-mcp.cjs\",\"@playwright/mcp@0.0.86\"],\"env\":{\"MCP_SERVER_REQUEST_TIMEOUT\":\"120000\"},\"enabled\":true,\"lazy\":true,\"cwd\":\"D:\\\\Projects\\\\umamusume-laravel13\",\"connect_timeout\":60,\"timeout\":120}" }
+      ]
+    },
+    {
       "id": "hermes-delegation",
       "path": "~/AppData/Local/hermes/config.yaml",
       "format": "yaml",
