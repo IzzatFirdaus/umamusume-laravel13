@@ -13,8 +13,9 @@ import { useLayout } from '../../composables/useLayout';
 /*
  * The Preferences screen, ported from the wireframe
  * (`docs/design-research/frontend-v2-wireframes/preferences.html`): one page head carrying one save
- * verb, then the HFW's `.grid g-side` — Layout width / Target defaults / Data on the wide side,
- * Theme / Language / Dashboard on the narrow one.
+ * verb, then — since SCR-SYS-002 (approved 2026-12-07) — one flat sequence of seven semantic cards
+ * whose responsive bento composition is carried entirely by CSS spans. The wireframe's two
+ * domain-column stacks are gone; the card contents and their order are the approved amendment's.
  *
  * The wireframe is the authority on shape, and the app is the authority on state. Where the two
  * disagree, the difference is recorded here and at the point it is made, rather than papered over:
@@ -250,10 +251,13 @@ const form = useForm({
  * character id, never a hex; the palette itself lives in the CSS registry (app.css P4).
  */
 /*
- * The swatch colour is read from the live cascade, never hardcoded: the accent registry in app.css
- * is the one authority for those four roles, so the tile matches whatever the current base theme
- * actually resolves. The swatch is decorative and carries no state - the label and the checked rule
- * do that (UX-R02). A value the registry does not define resolves to nothing and renders no swatch.
+ * The swatch colour is read from the cascade, never hardcoded: the accent registry in app.css is the
+ * one authority for those four roles, so a palette edit never has to be mirrored here. It reads the
+ * LIGHT base deliberately, not the currently applied theme: the tile sits in a card that keeps a
+ * stable surface across themes, and a swatch that changed meaning with the theme would make two
+ * characters look identical on one base and distinct on the other. The swatch is decorative and
+ * carries no state - the label and the checked rule do that (UX-R02). A value the registry does not
+ * define resolves to nothing and renders no swatch.
  */
 const swatchMap = ref<Record<string, string>>({});
 
@@ -673,7 +677,7 @@ function runBackup(): void {
             :aria-busy="form.processing"
             @submit.prevent="submit"
         >
-            <!-- LEFT COLUMN (preferences.html:73-129) -->
+            <!-- SCR-SYS-002: one flat sequence; the grid spans, not these comments, carry composition. -->
                 <section class="card" data-prefs-section="layout" aria-labelledby="pref-layout-heading">
                     <h2 id="pref-layout-heading">Layout width</h2>
                     <p class="sub">
