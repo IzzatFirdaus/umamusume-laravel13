@@ -99,21 +99,28 @@ test('the bento composition follows the committed layout mode and the real usabl
     expect(standard.widths[2]).toBeGreaterThan(standard.widths[0] * 1.9);
     expect(standard.overflow).toBe(false);
 
-    // Compact: one track, seven full-width cards, accents capped at two columns.
-    await page.getByLabel(/^Compact/).check();
-    await page.getByRole('button', { name: 'Save changes' }).click();
-    await expect(page.getByText('All changes saved')).toBeVisible();
-    const compact = await measure();
-    expect(compact.mode).toBe('compact');
-    expect(compact.tracks).toBe(1);
-    expect(compact.accentCols).toBe(2);
-    expect(new Set(compact.widths).size).toBe(1);
-    expect(compact.overflow).toBe(false);
-
-    // Restore the baseline the other cases assume.
-    await page.getByLabel(/^Standard/).check();
-    await page.getByRole('button', { name: 'Save changes' }).click();
-    await expect(page.getByText('All changes saved')).toBeVisible();
+    try {
+        // Compact: one track, seven full-width cards, accents capped at two columns.
+        await page.getByLabel(/^Compact/).check();
+        await page.getByRole('button', { name: 'Save changes' }).click();
+        await expect(page.getByText('All changes saved')).toBeVisible();
+        const compact = await measure();
+        expect(compact.mode).toBe('compact');
+        expect(compact.tracks).toBe(1);
+        expect(compact.accentCols).toBe(2);
+        expect(new Set(compact.widths).size).toBe(1);
+        expect(compact.overflow).toBe(false);
+    } finally {
+        // Whatever happened above, the store must not be left in Wide or Compact for the cases
+        // that follow: the scratch database is shared across the spec.
+        await ready(page);
+        const standardRadio = page.getByLabel(/^Standard/);
+        if (!(await standardRadio.isChecked())) {
+            await standardRadio.check();
+            await page.getByRole('button', { name: 'Save changes' }).click();
+            await expect(page.getByText('All changes saved')).toBeVisible();
+        }
+    }
 });
 
 test('layout width is three stated options with their widths', async ({ page }) => {
@@ -145,14 +152,19 @@ test('layout width is three stated options with their widths', async ({ page }) 
 test('theme is a choice of options, not a two-way switch', async ({ page }) => {
     await ready(page);
 
-    // The four shipped labels, and the legacy palette that must not appear unless stored: the
-    // card's copy is the palette names, so a label the build no longer renders ("Light", "Dark")
-    // asserted here would pin the wireframe instead of the screen.
+    // preferences.html:137-159 draws three. This build stores a fourth resolved palette (`eva01`,
+    // owner request 2026-10-24), and a stored value a Trainer may already have selected cannot be
+    // dropped from the only control that sets it, so the fourth option renders too.
     const radios = page.locator('input[name="theme"]');
     await expect(radios).toHaveCount(4);
+    // Scoped to the Theme radiogroup: "Dreamer's Dawn" is also Special Week's approved accent
+    // identity subtitle, so an unscoped getByText matches twice and resolves ambiguously.
+    const themeGroup = page.getByRole('radiogroup', { name: 'Theme' });
     for (const label of ['Follow the system', 'Azure Daybreak', 'Midnight Circuit', "Dreamer's Dawn"]) {
-        await expect(page.getByText(label, { exact: true })).toBeVisible();
+        await expect(themeGroup.getByText(label, { exact: true })).toBeVisible();
     }
+    // The legacy standalone palette is retained for a stored value, but it is not offered as a new
+    // ordinary choice. Restored from 50c36ae7 after cbc57055 swept in a peer's working-tree edit.
     await expect(page.locator('input[name="theme"][value="eva01"]')).toHaveCount(0);
     await expect(page.getByText('Follow your operating system colour preference.')).toBeVisible();
     await expect(page.getByText('Changes take effect after Save changes and apply throughout the app.')).toBeVisible();
@@ -391,20 +403,46 @@ test('the saved dashboard layout and hidden cards survive a reload and reflect o
 test('Reset layout to defaults is a two-click confirm that commits', async ({ page }) => {
     await ready(page);
 
-    const reset = page.getByRole('button', { name: 'Reset layout to defaults' });
-    await reset.click();
-    await expect(page.getByRole('button', { name: 'Reset?' })).toBeVisible();
+    // The reset only commits from a dirty draft, so the test plants one first and restores in a
+    // finally: a mid-test failure must not leave the store in Compact for the cases after it.
+    const compact = page.getByLabel(/^Compact/);
+    const standard = page.getByLabel(/^Standard/);
+    await expect(standard).toBeChecked();
+    const save = page.getByRole('button', { name: 'Save changes' });
+    const saved = page.getByRole('status').filter({ hasText: 'Preferences saved.' });
 
-    // The arm is announced, not only re-labelled (AUD-20261102-003 F-06). The button's `aria-label`
-    // carries the same sentence, but a label is read only when focus is on the control; the live
-    // region is what tells a Trainer who activated the button by name that its state changed.
-    await expect(page.getByRole('status').filter({ hasText: 'Reset armed.' })).toBeVisible();
-    // The focused button also carries the sentence, for a Trainer who navigates by control rather
-    // than by live region.
-    await expect(page.getByRole('button', { name: 'Reset?' })).toHaveAttribute('aria-label', /five seconds/);
+    try {
+        await compact.check();
+        await save.click();
+        await expect(saved).toBeVisible();
+        await ready(page);
+        await expect(compact).toBeChecked();
 
-    await page.getByRole('button', { name: 'Reset?' }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Preferences saved.' })).toBeVisible();
+        await page.getByRole('button', { name: 'Reset layout to defaults' }).click();
+        const confirm = page.getByRole('button', { name: 'Reset?' });
+        await expect(confirm).toBeVisible();
+
+        // The arm is announced, not only re-labelled (AUD-20261102-003 F-06). The button's
+        // `aria-label` carries the same sentence, but a label is read only when focus is on the
+        // control; the live region is what tells a Trainer who activated the button by name that
+        // its state changed.
+        await expect(page.getByRole('status').filter({ hasText: 'Reset armed.' })).toBeVisible();
+        await expect(confirm).toHaveAttribute('aria-label', /five seconds/);
+
+        await confirm.click();
+        await expect(saved).toBeVisible();
+        // The committed state, not just the flash: Standard is what reset restores, and it has to
+        // survive a reload to prove the write rather than a client-only repaint.
+        await ready(page);
+        await expect(standard).toBeChecked();
+    } finally {
+        await ready(page);
+        if (await compact.isChecked()) {
+            await standard.check();
+            await save.click();
+            await expect(saved).toBeVisible();
+        }
+    }
 });
 
 test('sizes the preferences controls to the 44px contract and refrains at 320px', async ({ page }) => {

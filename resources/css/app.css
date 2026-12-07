@@ -1359,12 +1359,19 @@ html[data-theme='dark'][data-character-accent='gold-ship'] {
     gap: 0.625rem;
 }
 
+/*
+ * Order matters below. The narrow stack must beat every composition cap, so it is written LAST and
+ * with matching specificity: a lower-specificity max-width rule loses to the compact cap and
+ * silently never applies, which is exactly the defect the independent review found.
+ */
 .prefs-bento[data-prefs-layout='compact'] [data-prefs-section='accents'] > [role='radiogroup'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 @container (max-width: 30rem) {
-    .prefs-bento [data-prefs-section='accents'] > [role='radiogroup'] {
+    .prefs-bento[data-prefs-layout='compact'] [data-prefs-section='accents'] > [role='radiogroup'],
+    .prefs-bento[data-prefs-layout='standard'] [data-prefs-section='accents'] > [role='radiogroup'],
+    .prefs-bento[data-prefs-layout='wide'] [data-prefs-section='accents'] > [role='radiogroup'] {
         grid-template-columns: minmax(0, 1fr);
     }
 }
