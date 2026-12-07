@@ -32,6 +32,7 @@ beforeEach(function (): void {
     }
 
     $protected = sys_get_temp_dir().'/trainerdesk-policy-fixtures/protected.sqlite';
+    $this->protected = $protected;
     $application = new Container;
     $application->instance('config', new Repository([
         'database-safety' => [
@@ -166,4 +167,60 @@ it('keeps a normal cached scratch read bound to its generated file', function ()
         }
         rmdir($directory);
     }
+});
+
+
+it('resolves an authorized in-memory connectUsing target through the factory', function (): void {
+    // An in-memory target has no file identity, so the identity check is
+    // skipped by design; the next case covers a declared, file-backed identity.
+    $config = ['driver' => 'sqlite', 'database' => ':memory:'];
+    $scratch = new SQLiteConnection(new PDO('sqlite::memory:'), ':memory:', '', $config);
+    $this->factory->expects('make')->once()->with($config, 'runtime')->andReturn($scratch);
+
+    expect($this->manager->connectUsing('runtime', $config))->toBe($scratch);
+});
+
+it('accepts a connectUsing target that matches the declared expected database', function (): void {
+    $path = sys_get_temp_dir().'/trainerdesk-connect-using-'.bin2hex(random_bytes(8)).'.sqlite';
+    $_SERVER['UMA_EXPECTED_DATABASE'] = $path;
+    $config = ['driver' => 'sqlite', 'database' => $path];
+    $scratch = new SQLiteConnection(new PDO('sqlite::memory:'), ':memory:', '', $config);
+    $this->factory->expects('make')->once()->with($config, 'identity-matched')->andReturn($scratch);
+
+    expect($this->manager->connectUsing('identity-matched', $config))->toBe($scratch);
+});
+
+it('refuses a canonical connectUsing target before the factory and keeps the refusal', function (): void {
+    $config = ['driver' => 'sqlite', 'database' => $this->protected];
+    $this->factory->shouldNotReceive('make');
+
+    expect(fn () => $this->manager->connectUsing('protected-runtime', $config))
+        ->toThrow(DatabaseSafetyViolation::class, 'An isolated workflow must use');
+    expect(fn () => $this->manager->connectUsing('protected-runtime', $config))
+        ->toThrow(DatabaseSafetyViolation::class, 'An isolated workflow must use');
+    // The refusal happens before Laravel registers the name, so nothing is left
+    // behind to reuse: a later `connection()` cannot resolve it at all.
+    expect(fn () => $this->manager->connection('protected-runtime'))
+        ->toThrow(InvalidArgumentException::class, 'Database connection [protected-runtime] not configured.');
+});
+
+it('refuses a canonical build target and the dynamic name it registered', function (): void {
+    $config = ['driver' => 'sqlite', 'database' => $this->protected];
+    $name = SafeDatabaseManager::calculateDynamicConnectionName($config);
+    $this->factory->shouldNotReceive('make');
+
+    expect(fn () => $this->manager->build($config))
+        ->toThrow(DatabaseSafetyViolation::class, 'An isolated workflow must use');
+    expect(fn () => $this->manager->connection($name))
+        ->toThrow(DatabaseSafetyViolation::class, 'An isolated workflow must use');
+});
+
+it('refuses a connectUsing target that drifted from the expected database', function (): void {
+    $_SERVER['UMA_EXPECTED_DATABASE'] = $this->protected.'-expected';
+    $this->factory->shouldNotReceive('make');
+
+    expect(fn () => $this->manager->connectUsing('drifted', [
+        'driver' => 'sqlite',
+        'database' => $this->protected.'-drifted',
+    ]))->toThrow(DatabaseSafetyViolation::class, 'after a runtime config switch');
 });
