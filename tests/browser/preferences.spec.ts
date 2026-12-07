@@ -145,18 +145,17 @@ test('layout width is three stated options with their widths', async ({ page }) 
 test('theme is a choice of options, not a two-way switch', async ({ page }) => {
     await ready(page);
 
-    // preferences.html:137-159 draws three. This build stores a fourth resolved palette (`eva01`,
-    // owner request 2026-10-24), and a stored value a Trainer may already have selected cannot be
-    // dropped from the only control that sets it, so the fourth option renders too.
+    // The four shipped labels, and the legacy palette that must not appear unless stored: the
+    // card's copy is the palette names, so a label the build no longer renders ("Light", "Dark")
+    // asserted here would pin the wireframe instead of the screen.
     const radios = page.locator('input[name="theme"]');
     await expect(radios).toHaveCount(4);
-    for (const label of ['Follow the system', 'Light', 'Dark', 'Evangelion Unit-01']) {
+    for (const label of ['Follow the system', 'Azure Daybreak', 'Midnight Circuit', "Dreamer's Dawn"]) {
         await expect(page.getByText(label, { exact: true })).toBeVisible();
     }
-    await expect(page.getByText('OS decides. Nothing stored.')).toBeVisible();
-
-    // The note states the one fact the card exists to state: this is the app's only theme control.
-    await expect(page.getByText(/only theme control/)).toBeVisible();
+    await expect(page.locator('input[name="theme"][value="eva01"]')).toHaveCount(0);
+    await expect(page.getByText('Follow your operating system colour preference.')).toBeVisible();
+    await expect(page.getByText('Changes take effect after Save changes and apply throughout the app.')).toBeVisible();
 });
 
 test('the language control is the one language the corpus holds, and says why', async ({ page }) => {
