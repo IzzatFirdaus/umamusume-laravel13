@@ -17,6 +17,18 @@ interface Props {
     hintId?: string;
     /** Draws the option as its own bordered tile, the way preferences.html renders each choice. */
     card?: boolean;
+    /**
+     * An accepted semantic colour rendered as a small swatch beside the name. Opt-in: the accent
+     * tiles use it, and no other card-mode consumer changes shape or colour because it is absent.
+     * The swatch is decorative — the label and the checked rule carry the state (UX-R02, UX-R07).
+     */
+    swatch?: string;
+    /**
+     * A small CSS-only schematic of the composition the option selects. Opt-in like `swatch`: the
+     * Layout width card uses it so the three words carry a shape, and no other consumer changes.
+     * Purely decorative — the label and hint state the meaning, and the schematic is aria-hidden.
+     */
+    schematic?: 'compact' | 'standard' | 'wide';
 }
 
 const props = defineProps<Props>();
@@ -84,7 +96,47 @@ function onFocus(event: FocusEvent): void {
             class="mt-0.5 size-4 shrink-0 rounded-full border-rule bg-raised text-chrome focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed"
         />
         <span class="min-w-0">
-            <span class="block text-[13px] font-extrabold text-ink-strong">{{ label }}</span>
+            <span class="flex items-center gap-1.5">
+                <span
+                    v-if="swatch"
+                    aria-hidden="true"
+                    data-radio-swatch
+                    class="size-2.5 shrink-0 rounded-full border border-rule-soft"
+                    :style="{ backgroundColor: swatch }"
+                ></span>
+                <span class="block text-[13px] font-extrabold text-ink-strong">{{ label }}</span>
+            </span>
+            <span
+                v-if="schematic"
+                aria-hidden="true"
+                data-radio-schematic
+                class="mt-1.5 flex gap-0.5"
+                :class="schematic === 'compact' ? 'flex-col' : 'items-stretch'"
+            >
+                <template v-if="schematic === 'compact'">
+                    <span v-for="n in 3" :key="n" class="block h-1.5 w-full rounded-sm bg-rule-soft"></span>
+                </template>
+                <template v-else-if="schematic === 'standard'">
+                    <span class="flex-1 space-y-0.5">
+                        <span class="block h-1.5 w-full rounded-sm bg-rule-soft"></span>
+                        <span class="block h-1.5 w-full rounded-sm bg-rule-soft"></span>
+                    </span>
+                    <span class="flex-1 space-y-0.5">
+                        <span class="block h-1.5 w-full rounded-sm bg-rule-soft"></span>
+                        <span class="block h-1.5 w-full rounded-sm bg-rule-soft"></span>
+                    </span>
+                </template>
+                <template v-else>
+                    <span class="w-1/3 space-y-0.5">
+                        <span class="block h-1.5 w-full rounded-sm bg-rule-soft"></span>
+                        <span class="block h-1.5 w-full rounded-sm bg-rule-soft"></span>
+                    </span>
+                    <span class="w-2/3 space-y-0.5">
+                        <span class="block h-1.5 w-full rounded-sm bg-rule-soft"></span>
+                        <span class="block h-1.5 w-full rounded-sm bg-rule-soft"></span>
+                    </span>
+                </template>
+            </span>
             <span v-if="hint" class="mt-0.5 block text-[11.5px] text-ink-muted">{{ hint }}</span>
             <span v-if="error" :id="`${radioId}-error`" class="mt-0.5 block text-[11.5px] text-risk" role="alert">{{ error }}</span>
         </span>

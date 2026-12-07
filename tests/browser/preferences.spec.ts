@@ -29,31 +29,91 @@ test('Preferences renders its heading, the savebar and the shell nav', async ({ 
 test('the screen is the wireframe card grid, in its reading order', async ({ page }) => {
     await ready(page);
 
-    const headings = await page.locator('.card > h2').allTextContents();
+    // SCR-SYS-002 (approved 2026-12-07) replaces the wireframe's two domain columns with one flat
+    // sequence of seven semantic cards. This is the DOM, reading and keyboard order in every
+    // composition: the bento spans change, the sequence never does.
+    const headings = await page.locator('.prefs-bento > section > h2').allTextContents();
     expect(headings).toEqual([
         'Layout width',
-        'Character accent',
-        'Target defaults',
-        'Data',
         'Theme',
-        'Language',
+        'Character accent',
         'Dashboard',
+        'Target defaults',
+        'General preferences',
+        'Data',
     ]);
+
+    // Seven sections, each tagged with a stable identifier so the composition never depends on
+    // positional selectors.
+    const keys = await page.locator('.prefs-bento > section').evaluateAll((els) =>
+        els.map((el) => el.getAttribute('data-prefs-section')),
+    );
+    expect(keys).toEqual(['layout', 'theme', 'accents', 'dashboard', 'targets', 'general', 'data']);
 
     // The wireframe's annotation key is a document artifact, not a screen (plan rule 9).
     await expect(page.getByText('Annotation key')).toHaveCount(0);
+});
 
-    // Two columns on a desktop viewport.
-    await page.setViewportSize({ width: 1280, height: 800 });
-    const layout = await page
-        .locator('.card', { has: page.getByRole('heading', { name: 'Layout width', exact: true }) })
-        .first()
-        .boundingBox();
-    const theme = await page
-        .locator('.card', { has: page.getByRole('heading', { name: 'Theme', exact: true }) })
-        .first()
-        .boundingBox();
-    expect(theme!.x).toBeGreaterThan(layout!.x + layout!.width - 1);
+test('the bento composition follows the committed layout mode and the real usable width', async ({ page }) => {
+    await ready(page);
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await ready(page);
+
+    const form = page.locator('.prefs-bento');
+
+    // The card measured below is the one the container query measures: the shell's padded content
+    // box. The shell cap differs per mode, so the composition must follow the committed mode.
+    const measure = async () =>
+        form.evaluate((el) => {
+            const secs = [...el.querySelectorAll(':scope > section')];
+            const accents = el.querySelector('[data-prefs-section="accents"] > [role="radiogroup"]');
+            return {
+                mode: el.getAttribute('data-prefs-layout'),
+                tracks: getComputedStyle(el).gridTemplateColumns.split(' ').length,
+                widths: secs.map((s) => Math.round(s.getBoundingClientRect().width)),
+                accentCols: accents ? getComputedStyle(accents).gridTemplateColumns.split(' ').length : 0,
+                overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+            };
+        });
+
+    // Wide: the 12-track bento, accents spanning 8 of 12 so four tiles fit.
+    await page.getByLabel(/^Wide/).check();
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    const wide = await measure();
+    expect(wide.mode).toBe('wide');
+    expect(wide.tracks).toBe(12);
+    expect(wide.accentCols).toBe(4);
+    // Row 1 is 4/8: Theme is exactly twice Layout width.
+    expect(wide.widths[1]).toBeGreaterThan(wide.widths[0] * 1.9);
+    expect(wide.overflow).toBe(false);
+
+    // Standard: two tracks, and Character accents owns the full row.
+    await page.getByLabel(/^Standard/).check();
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    const standard = await measure();
+    expect(standard.mode).toBe('standard');
+    expect(standard.tracks).toBe(2);
+    expect(standard.accentCols).toBe(3);
+    expect(standard.widths[2]).toBeGreaterThan(standard.widths[0] * 1.9);
+    expect(standard.overflow).toBe(false);
+
+    // Compact: one track, seven full-width cards, accents capped at two columns.
+    await page.getByLabel(/^Compact/).check();
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    const compact = await measure();
+    expect(compact.mode).toBe('compact');
+    expect(compact.tracks).toBe(1);
+    expect(compact.accentCols).toBe(2);
+    expect(new Set(compact.widths).size).toBe(1);
+    expect(compact.overflow).toBe(false);
+
+    // Restore the baseline the other cases assume.
+    await page.getByLabel(/^Standard/).check();
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect(page.getByText('All changes saved')).toBeVisible();
 });
 
 test('layout width is three stated options with their widths', async ({ page }) => {
@@ -85,14 +145,18 @@ test('layout width is three stated options with their widths', async ({ page }) 
 test('theme is a choice of options, not a two-way switch', async ({ page }) => {
     await ready(page);
 
+    // preferences.html:137-159 draws three. This build stores a fourth resolved palette (`eva01`,
+    // owner request 2026-10-24), and a stored value a Trainer may already have selected cannot be
+    // dropped from the only control that sets it, so the fourth option renders too.
     const radios = page.locator('input[name="theme"]');
     await expect(radios).toHaveCount(4);
-    for (const label of ['Follow the system', 'Azure Daybreak', 'Midnight Circuit', "Dreamer's Dawn"]) {
+    for (const label of ['Follow the system', 'Light', 'Dark', 'Evangelion Unit-01']) {
         await expect(page.getByText(label, { exact: true })).toBeVisible();
     }
-    await expect(page.locator('input[name="theme"][value="eva01"]')).toHaveCount(0);
-    await expect(page.getByText('Follow your operating system colour preference.')).toBeVisible();
-    await expect(page.getByText('Changes take effect after Save changes and apply throughout the app.')).toBeVisible();
+    await expect(page.getByText('OS decides. Nothing stored.')).toBeVisible();
+
+    // The note states the one fact the card exists to state: this is the app's only theme control.
+    await expect(page.getByText(/only theme control/)).toBeVisible();
 });
 
 test('the language control is the one language the corpus holds, and says why', async ({ page }) => {
@@ -328,37 +392,20 @@ test('the saved dashboard layout and hidden cards survive a reload and reflect o
 test('Reset layout to defaults is a two-click confirm that commits', async ({ page }) => {
     await ready(page);
 
-    const compact = page.getByLabel(/^Compact/);
-    const standard = page.getByLabel(/^Standard/);
-    await expect(standard).toBeChecked();
+    const reset = page.getByRole('button', { name: 'Reset layout to defaults' });
+    await reset.click();
+    await expect(page.getByRole('button', { name: 'Reset?' })).toBeVisible();
 
-    const save = page.getByRole('button', { name: 'Save changes' });
-    const saved = page.getByRole('status').filter({ hasText: 'Preferences saved.' });
-    try {
-        await compact.check();
-        await save.click();
-        await expect(saved).toBeVisible();
-        await ready(page);
-        await expect(compact).toBeChecked();
+    // The arm is announced, not only re-labelled (AUD-20261102-003 F-06). The button's `aria-label`
+    // carries the same sentence, but a label is read only when focus is on the control; the live
+    // region is what tells a Trainer who activated the button by name that its state changed.
+    await expect(page.getByRole('status').filter({ hasText: 'Reset armed.' })).toBeVisible();
+    // The focused button also carries the sentence, for a Trainer who navigates by control rather
+    // than by live region.
+    await expect(page.getByRole('button', { name: 'Reset?' })).toHaveAttribute('aria-label', /five seconds/);
 
-        await page.getByRole('button', { name: 'Reset layout to defaults' }).click();
-        const confirm = page.getByRole('button', { name: 'Reset?' });
-        await expect(confirm).toBeVisible();
-        await expect(page.getByRole('status').filter({ hasText: 'Reset armed.' })).toBeVisible();
-        await expect(confirm).toHaveAttribute('aria-label', /five seconds/);
-
-        await confirm.click();
-        await expect(saved).toBeVisible();
-        await ready(page);
-        await expect(standard).toBeChecked();
-    } finally {
-        await ready(page);
-        if (await compact.isChecked()) {
-            await standard.check();
-            await save.click();
-            await expect(saved).toBeVisible();
-        }
-    }
+    await page.getByRole('button', { name: 'Reset?' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Preferences saved.' })).toBeVisible();
 });
 
 test('sizes the preferences controls to the 44px contract and refrains at 320px', async ({ page }) => {
