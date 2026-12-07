@@ -219,3 +219,221 @@ latency ceiling for the classifier path.
 - Copilot `preToolUse` command hooks are fail-closed on exit 2 and on crashes, but
   **timeouts are fail-open**. A hook that hangs therefore silently stops enforcing.
   Keep the classifier path well under its timeout; the preflight enforces 500ms.
+
+---
+
+## 7. Hermes S1 reconciliation (2026-11-27)
+
+### What broke and why it was invisible
+
+The 2026-11-14 Hermes posture (toolset narrowing, delegation caps, `mcp_servers`) was applied by a
+one-shot exact-line edit (`scratch-uma/agent-controls-slice-h/hermes-edit.mjs`) and recorded as a
+`noop` target. A later runtime config rewrite (schema bump) reset `config.yaml` to defaults; every
+`config.yaml.good.*` backup from 2026-11-27 already shows the reset state, so the drift predates
+this session. The repo preflight only checked repo declarations, not the live Hermes config, so the
+reset was invisible to every gate. **Do not attribute the reset to a specific update without
+evidence** — the backups show the state was already default when this session began.
+
+### Fix: bootstrap-replayable `hermes-config` strategy
+
+`host-targets.json` now carries a `hermes-config` strategy (`bootstrap-host.mjs`): for each
+`{key, value}` it runs `hermes config get <key> --json`, compares to the wanted literal parsed to
+canonical JSON, and runs `hermes config set` only on a real diff. Backs up `config.yaml` once per
+run; prints key names only (never values). Idempotent: a second run reports 0 changes. This is the
+supported mechanism — no hand-editing of `config.yaml` (the patch tool is security-blocked from it).
+
+Targets reconciled: `platform_toolsets.cli` = `[file, web, search, code_execution]` (terminal
+removed), `delegation.{max_concurrent_children:3, max_spawn_depth:2, inherit_mcp_toolsets:false}`,
+`hooks.pre_tool_call` (two entries, below), `mcp_servers.{laravel-boost, playwright}` lazy.
+
+### `code_execution` policy bypass (found + fixed)
+
+`code-exec-guard.mjs` existed but was registered nowhere, and the terminal hook matcher
+(`terminal|process`) does not cover `code_execution`. `execute_code` sends its Python body in
+`tool_input.code` (not `command`), so even a registered guard that only read `command` would allow
+`subprocess.run(["cat", ".env"])`. The guard now extracts `tool_input.code` and scans it for
+shell-exec sinks (`subprocess.*`, `os.system/popen`, `commands.getoutput`), reconstructing the inner
+command for the shared policy classifier. A second `pre_tool_call` entry
+(`node .tooling/code-exec-guard.mjs`, matcher `execute_code`, `fail_closed:true`) is registered - the matcher is
+the Hermes TOOL name (`execute_code`), not the `code_execution` TOOLSET name: Hermes matches a matcher
+against the tool name with a full-match regex, so a toolset-name matcher never fires (corrected 2026-12-07).
+
+### Adapter tests (synthetic — simulated stdin, not live dispatch)
+
+The following are **synthetic adapter tests**: JSON payloads piped directly to the hook scripts on
+stdin, verifying the adapter logic (classify, fail-closed, exit codes). They do NOT prove Hermes
+runtime dispatch, hook registration, or consent. For live dispatch evidence, see "Live dispatch"
+below.
+
+- terminal `cat .env` → exit 2, block (adapter).
+- code_execution `subprocess.run(["cat",".env"])` → exit 2, block (adapter).
+- code_execution `print(1+1)` → exit 0, allow (adapter).
+
+### Hook registration (config)
+
+`hermes config get hooks.pre_tool_call --json` → two entries (absolute commands, because Hermes consent is keyed on the
+exact command string):
+1. `<hermes-home>/tools/node-*/node.exe D:/Projects/umamusume-laravel13/.claude/hooks/hermes-pretooluse.mjs` (matcher `terminal|process`, timeout 15, fail_closed)
+2. `<hermes-home>/tools/node-*/node.exe D:/Projects/umamusume-laravel13/.tooling/code-exec-guard.mjs` (matcher `execute_code`, timeout 15, fail_closed)
+
+Verified via `hermes config get` (canonical JSON) and `hooks-preflight.mjs` check
+"hermes pre_tool_call hooks registered" (PASS, 2 hooks).
+
+### Consent (approval-dependent blocker)
+
+State as of 2026-12-07: consent EXISTS but is STALE. There are two allowlists, one per Hermes home
+(`~/AppData/Local/hermes/shell-hooks-allowlist.json` for the default profile and
+`~/AppData/Local/hermes/profiles/trainerdesk/shell-hooks-allowlist.json` for the trainerdesk profile), each with
+two approvals - four in total. Every approval predates the 2026-12-01 script edits, so `hermes hooks doctor`
+reports `script modified since approval` for all four and the controls are not trusted to fire until the owner
+re-approves. The allowlist records the approved script MTIME, not a content hash, so content drift since
+approval cannot be proven from the allowlist alone. Consent is granted only via:
+- Interactive CLI prompt on first use
+- `hermes hooks test --accept-hooks`
+- `HERMES_ACCEPT_HOOKS=1` env var
+- `hooks_auto_accept: true` in config
+
+Never hand-edit `shell-hooks-allowlist.json`.
+
+### Live dispatch (blocked — consent pending)
+
+A live dispatch test (legitimate call + policy denial from a fresh Hermes session) requires
+consent approval first. Until approved, the hooks are registered but dormant. The synthetic
+adapter tests above prove the scripts work; they do not prove Hermes fires them.
+
+### `hermes hooks test` — what it actually tests
+
+`hermes hooks test` is a synthetic adapter test: it fires `_DEFAULT_PAYLOADS` (e.g.
+`{"tool_name":"terminal","args":{"command":"echo hello"}}`) through the registered hook command
+via subprocess. It does NOT require consent (bypasses allowlist), does NOT prove live dispatch,
+and does NOT prove the hook fires during a real agent turn. It only proves the command is
+runnable and returns the expected exit code for the default payload.
+
+### Preflight 34/34 — exact checks
+
+`node .tooling/hooks-preflight.mjs` runs 34 checks in 8 groups (config-health 22, operational-readiness 12):
+
+1. **Hook file existence + syntax** (7 checks): each `.claude/hooks/*.mjs` exists and passes `node --check`.
+2. **Settings portability** (4 checks): `.claude/settings.json` parses, no `${CLAUDE_PROJECT_DIR}`, no absolute machine paths, every registered script exists.
+3. **No duplicate hooks** (1 check): no `.mjs` registered in more than one config source.
+4. **Policy classification** (3 checks): `rm -rf /` denied, `git status` allowed, `cat .env` denied.
+5. **Payload compatibility** (4 checks): non-shell passes, Claude shape denies `cat .env`, Copilot shape denies force-push, malformed input fails closed.
+6. **Latency** (1 check): classifier path < 500ms.
+7. **Skills registry** (2 checks): skill dirs discoverable, skills-lock parses (drift = warning).
+8. **Live Hermes runtime** (12 checks, skipped if `hermes` absent): CLI available, toolset narrowed (no `terminal`), both `pre_tool_call` hooks registered, hook matchers verified against the Hermes TOOL names, registered hook scripts present, MCP servers lazy + Boost absolute paths, trainerdesk S1 narrowing, trainerdesk Boost allowlist, trainerdesk A2A parked, and per-profile hook consent (default and trainerdesk). A missing OR stale approval blocks readiness.
+
+Total: 34. The "34/34" is the preflight's own count, not a live enforcement proof.
+
+### Preflight now checks the live runtime
+
+`hooks-preflight.mjs` gained twelve live checks (skipped when `hermes` is absent): CLI available,
+effective toolset narrowed, both `pre_tool_call` hooks registered, hook matchers verified against the
+Hermes tool names, registered hook scripts present, MCP servers lazy + Boost absolute paths, trainerdesk
+S1 narrowing, trainerdesk Boost allowlist, trainerdesk A2A parked, and per-profile hook consent
+(default and trainerdesk). Config-health (22) and operational-readiness (12) are reported separately:
+the consent checks fail closed when an approval is missing OR stale, so the live runtime preflight
+reports **OPERATIONAL READINESS: BLOCKED** until every `pre_tool_call` command is allowlisted and its
+script is unchanged since approval. An unconditional operational-readiness PASS is therefore
+impossible while either condition holds.
+
+### MCP
+
+`laravel-boost` and `playwright` registered lazy. `hermes mcp test playwright` connects (25 tools).
+`hermes mcp test laravel-boost` connects (10 tools, 2808ms) after fix: absolute php path
+(`C:\Users\exatf\AppData\Local\Programs\PHP\current\php.exe`), absolute artisan path
+(`D:\Projects\umamusume-laravel13\artisan`), and explicit `cwd` (`D:\Projects\umamusume-laravel13`).
+This resolves issue #113888 where stdio MCP servers spawned in the Hermes process directory instead
+of the session working directory, causing `Could not open input file: artisan`. The `cwd` field is
+the supported per-server working-directory override.
+
+Boost tool surface (10 tools, S1 audit):
+- **Read-only (9)**: `application-info`, `browser-logs`, `database-connections`, `database-query`
+  (SELECT only per description), `database-schema`, `get-absolute-url`, `last-error`,
+  `read-log-entries`, `search-docs`.
+- **Write (1)**: `record-rule` — persists a project rule to `.boost/rules/` committed file.
+- **Not exposed**: Tinker, Artisan command execution, arbitrary code execution.
+
+`trainerdesk-chat` retained as optional (needs `TRAINERDESK_CHAT_*` env + running server);
+`firecrawl` deferred (no `FIRECRAWL_API_KEY`).
+
+### Profile note
+
+A dedicated TrainerDesk Hermes profile now exists (`trainerdesk`, cloned from
+`default` on 2026-11-28). It isolates the S1-narrowed posture from other
+projects. The `hermes-config` strategy is profile-scoped by `HERMES_HOME`, and
+`BOOTSTRAP_HERMES_PROFILE=trainerdesk` targets it via `hermes -p`. The `default`
+profile, its credentials, sessions and built-in memory were not modified.
+
+### Change log
+
+| Date | Change | Reason |
+|---|---|---|
+| 2026-11-20 | Created | initial |
+| 2026-11-27 | Laravel Boost MCP working directory fix: absolute php + artisan paths + cwd; bootstrap canonicalJson key-sort; preflight +1 check (28/28) | issue #113888 "Could not open input file: artisan" |
+| 2026-11-28 | `trainerdesk` profile created + bootstrap targeted via `BOOTSTRAP_HERMES_PROFILE`; trainerdesk-chat MCP integrated; profile-aware bootstrap | Hermes final integration workstream |
+| 2026-11-28 | Operational acceptance: S1 toolset narrowing, Boost read-only allowlist, A2A parked, preflight split health/readiness | verified acceptance workstream |
+| 2026-11-28 | TinyFish web-integration closure: catalog + upstream MIT + remote-MCP OAuth probe, browser.cloud_provider=local in trainerdesk, preflight readiness BLOCKED-on-consent | closure 2026-11-28 |
+
+
+---
+
+## 8. Hermes security-control reconciliation (2026-12-07)
+
+### What was wrong
+
+| Defect | Evidence |
+|---|---|
+| The terminal hook wrote its block directive to **stderr** | Hermes parses **stdout** (`_parse_response` → `json.loads(stdout)`); a stderr directive is only read as a fallback message, so the agent saw the raw directive JSON nested inside the block message |
+| The code-execution guard emitted **one JSON object per line** | Hermes parses the whole stdout buffer as ONE object; a multi-line buffer fails `json.loads` and, with `fail_closed`, blocks every tool call |
+| The guard left the `{cmd}` placeholder unfilled | the block message reached the agent as `Blocked: use the Read tool instead of \`{cmd}\`.` |
+| The manifest declared the matcher as `code_execution` | that is the Hermes **TOOLSET** name; Hermes matches a matcher against the **TOOL** name with a full-match regex, so the guard never fired. The tool name is `execute_code` |
+| The preflight's consent check could not fail | it matched rows with `/(node\s+\S+\.mjs)/`, which never matches the Hermes command form `node.exe <path>`; every row was skipped, so a missing approval could still report green |
+| The preflight ignored **stale** approvals | `hermes hooks doctor` reports `script modified since approval`; the preflight never read that signal |
+
+### What changed
+
+- `.tooling/hook-consent.mjs` (new): parses `hermes hooks list` into one record per hook (command,
+  matcher, timeout, status, stale) and returns the consent failures; `matcherMatchesTool()` implements
+  Hermes' full-match semantics without relying on `RegExp.prototype.fullmatch`, which is absent from
+  some Node builds.
+- `.claude/hooks/hermes-pretooluse.mjs`: the block directive now goes to **stdout** as one
+  `{"action":"block","message":...}` object (exit 2 stays as the backstop).
+- `.tooling/code-exec-guard.mjs`: emits exactly **one** JSON object, fills `{cmd}` with the offending
+  token, and fails closed on an `execute_code` payload whose body cannot be read.
+- `.tooling/hooks-preflight.mjs`: the consent check is replaced by four checks - per-profile consent
+  (default + trainerdesk), matcher verification against the Hermes tool names, and registered hook
+  script presence. A missing or stale approval now blocks readiness.
+- `.tooling/host-targets.json`: `hooks.pre_tool_call` is **no longer written by the bootstrap** (see
+  below), the laravel-boost literal now carries the live `connect_timeout`/`timeout` keys so a replay
+  is a no-op, and a new `hermes-hooks-pre-tool-call` target records the portable requirement.
+
+### Why the bootstrap must not write `hooks.pre_tool_call`
+
+Hermes keys consent on the **exact command string**. A repo-declared command therefore cannot match
+an owner-granted approval: the hook would stay unregistered and silently never fire. Worse, a relative
+script path resolves against the gateway's working directory, so the hook would fail to spawn - and
+with `fail_closed: true` that blocks **every** tool call. The repo therefore records the requirement
+(script + matcher) and the preflight verifies the live state; consent stays owner-granted and the
+allowlist is never hand-edited.
+
+### Consent refresh procedure (owner)
+
+`hermes hooks revoke "<exact command>"` for each of the four registered commands, then approve again
+(interactive CLI prompt, or `hermes ... --accept-hooks`, `HERMES_ACCEPT_HOOKS=1`,
+`hooks_auto_accept: true`). The approval records the script mtime at approval time, so it must be
+refreshed after any edit to the script.
+
+### Change log
+
+| Date | Change | Reason |
+|---|---|---|
+| 2026-12-07 | Hermes security-control reconciliation: stdout block directive, single-object guard output, `{cmd}` fill, `execute_code` tool-name matcher, `.tooling/hook-consent.mjs`, stale-aware per-profile consent checks, bootstrap no longer writes `hooks.pre_tool_call` | owner approval pending |
+---
+
+## TinyFish web-integration closure (2026-11-28) — not activated
+
+- Catalog: `tinyfish` 0.2.5, MIT, repo github.com/tinyfish-io/tinyfish-web-agent-integrations, pinned `2b29d5c…`, requires Hermes >=0.19, external Python runtime, only `TINYFISH_API_KEY`. No `platforms` restriction.
+- Upstream source pin `2b29d5c…` plugin.yaml confirmed: providers web(`tinyfish`)/browser(`tinyfish`), tools `tinyfish_agent` + profile tools, hooks `pre_tool_call`/`pre_llm_call`/`on_session_finalize`.
+- Remote endpoint `https://agent.tinyfish.ai/mcp` answered unauthenticated `401 {"jsonrpc":"2.0","error":{"code":-31001,"message":"Unauthorized: Valid OAuth Bearer token required"}}` → HTTP+OAuth Bearer, not HMAC header. No API key present in either Hermes profile `.env`.
+- Integration **not configured/installed**: no `TINYFISH_API_KEY`, no owner approval. Wire protocol, tool schemas and free-tier limits remain to be confirmed under live config once an approved key is available.
+- storage: 7-day unencrypted tool-data ledger (prove-it) — no TinyFish storage artifact present in this run.

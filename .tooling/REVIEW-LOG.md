@@ -173,3 +173,150 @@ Facts that were recorded in host-targets.json or chat but belong here, so this l
 - No bootstrap-host.mjs re-run
 - No staging/commit
 - Peer files untouched (KNOWN-ISSUES.md, SCREEN_SPEC.md, docs/plans/*, etc.)
+
+---
+
+## 2026-11-27 — Hermes S1 reconciliation + code_execution bypass fix
+
+- **Scope**: Hermes integration remediation (bootstrap-replayable config, live preflight, MCP lazy, code_execution policy bypass). No app code touched.
+- **Root cause (evidence-based)**: 2026-11-14 Hermes posture was a one-shot `noop` exact-line edit; a runtime config rewrite reset `config.yaml` to defaults. All five `config.yaml.good.20261127-*` backups already show the default state, so the drift predates this session — reset not attributed to a specific update.
+- **Changes**:
+  - `host-targets.json`: `hermes-config` strategy (idempotent get-compare-set via `hermes config` CLI, backup-first, key-names-only output) + `hermes-mcp-laravel-boost` / `hermes-mcp-playwright` (lazy) targets; `hermes-mcp-trainerdesk-chat` (optional) + `hermes-mcp-firecrawl` (deferred) recorded as noop.
+  - `bootstrap-host.mjs`: new `applyHermesConfig` + `canonicalJson` (JSON `--json` compare).
+  - `code-exec-guard.mjs`: extracts `tool_input.code` + scans shell-exec sinks (subprocess/os.system/commands.getoutput) so `execute_code` can't smuggle denied commands; was previously unregistered and `code`-blind.
+  - `hooks-preflight.mjs`: +5 live Hermes runtime checks (CLI, toolset, hooks, MCP lazy, consent).
+  - Root artifacts `test_out.txt` + `.gitstate.tmp` relocated to `.scratch-uma/audit/`.
+### Verification (synthetic adapter tests + live config checks)
+  - `node .tooling/hooks-preflight.mjs` → **config-health 22/22 PASS**; **operational-readiness 9/9 checks executed with status BLOCKED** — two mandatory controls lack consent: `node .claude/hooks/hermes-pretooluse.mjs=PENDING`, `node .tooling/code-exec-guard.mjs=PENDING`. The split reporting is the corrected terminology: synthesis of config state and operational readiness are separate; a mandatory control without consent blocks readiness outright and prevents an unconditional PASS.
+  - `node .tooling/hooks.test.mjs` → all assertions pass; `node .tooling/policy.test.mjs` → 0 fail.
+  - `node .tooling/scripts/bootstrap-host.mjs` second run → 0 targets changed (idempotent, verified 2026-11-27).
+  - **Synthetic adapter tests** (piped stdin, not live dispatch): terminal `cat .env` → exit 2; code_execution `subprocess.run(["cat",".env"])` → exit 2; code_execution `print(1+1)` → exit 0. These prove adapter logic, not Hermes runtime dispatch.
+  - **Hook registration** (config): `hermes config get hooks.pre_tool_call --json` → 2 entries (hermes-pretooluse.mjs + code-exec-guard.mjs). Verified.
+  - **Consent**: both hooks `✗ not allowlisted` — live dispatch blocked until approval. Not bypassed.
+  - `hermes mcp test playwright` → connected, 21 tools. `hermes mcp test laravel-boost` → "Connection closed" (25.5s); direct MCP initialize handshake from repo root returns Laravel Boost 0.0.1. Failure not yet attributed (cwd vs timeout vs protocol).
+- **Approval-dependent blockers**: both `pre_tool_call` hooks show `✗ not allowlisted` — consent required (CLI prompt / `--accept-hooks` / `HERMES_ACCEPT_HOOKS=1` / `hooks_auto_accept:true`). Live dispatch unverified until approved. Not bypassed.
+- **Not done**: no profile created; no Firecrawl (no key); no TrainerDesk Chat (no env/server); no staging/commit; no live dispatch test (consent pending).
+
+---
+
+## 2026-11-27 — Verification gap closure (read-only audit + doc corrections)
+
+- **Scope**: Close outstanding verification gaps from prior remediation. No app code, no config changes, no profile/memory/provider changes.
+- **Desktop backend identified**: `hermes config path` → `C:\Users\exatf\AppData\Local\hermes\config.yaml`. Only `default` profile exists (`hermes profile list`). Desktop and CLI share same config root. No TrainerDesk profile created (would require owner approval).
+- **Hook verification corrected**: Prior report labeled `hermes hooks test` output as "live" — corrected to **synthetic adapter test** (fires `_DEFAULT_PAYLOADS` via subprocess, bypasses consent, does not prove live dispatch). Three separate checks now documented: (1) registration via `config get`, (2) consent via `hooks list` (pending), (3) live dispatch (blocked).
+- **execute_code matcher verified**: `code-exec-guard.mjs` reads `tool_input.code` (line 42) + `extractShellSink()` (line 45). Matcher `code_execution` recorded in `hooks.pre_tool_call` config. Synthetic tests: `subprocess cat .env` → exit 2; `print(1+1)` → exit 0. **Correction (2026-12-07):** `code_execution` is the Hermes TOOLSET name, not the tool name; Hermes matches a matcher against the tool name with a full-match regex, so this matcher never fired. The tool name is `execute_code`.
+- **Boost failure not attributed to cwd**: Prior report called it "test-harness cwd artifact" — corrected. Direct MCP handshake from repo root works (Laravel Boost 0.0.1); `hermes mcp test` fails from same cwd. Cause not distinguished (cwd vs timeout vs protocol). Further investigation needed.
+- **Preflight 27/27 decomposed**: 7 hook-file + 4 settings + 1 duplicate + 3 policy + 4 payload + 1 latency + 2 skills + 5 live Hermes = 27. Documented in MAINTENANCE.md §7.
+- **Idempotency verified**: `bootstrap-host.mjs` two consecutive runs → 0 changes both times.
+- **Memory config recovery**: All 5 `config.yaml.good.*` backups (2026-11-27) show `provider: ''` (built-in). No Hermes-side Mnemon integration found in any backup. DSH `cordis.patch.yml` uses `dsh-mnemon` / `mnemon-native` provider — separate from Hermes. DSH runtime has `MEMORY.md` (2279 bytes) + `USER.md` (1127 bytes) at `~/.mnemon/runtime/`. Hermes `memories/` dir is empty. **No evidence Hermes ever used Mnemon as memory provider.** Restoring DSH files to Hermes would mix systems — not proposed.
+- **code_execution isolation**: `code_execution` config is empty (uses runtime defaults). No sandbox config set. The `code-exec-guard.mjs` hook is the policy layer; runtime isolation (process/filesystem permissions) is whatever Hermes built-in provides — not independently verified. If TrainerDesk needs stronger isolation, disabling `code_execution` in a dedicated profile is the supported control.
+- **Doc corrections applied**: MAINTENANCE.md §7 (synthetic vs live labels, preflight decomposition, Boost attribution, consent blocker). REVIEW-LOG 2026-11-27 entry (same corrections).
+- **Remaining approval-dependent blockers**: (1) hook consent — both `pre_tool_call` hooks not allowlisted; (2) live dispatch test — needs consent first; (3) TrainerDesk profile — needs owner ask; (4) memory provider change — no evidence to justify; (5) USER.md/MEMORY.md restore — DSH files are DSH's, not Hermes'.
+- **Rollback**: All changes are doc-only (MAINTENANCE.md, REVIEW-LOG.md). No config, no code, no profile, no memory touched. Revert = `git checkout` on the two files.
+
+---
+
+## 2026-11-27 — Laravel Boost MCP working directory fix
+
+- **Scope**: Fix `Could not open input file: artisan` error when Hermes spawns Laravel Boost MCP subprocess. Root cause: stdio MCP servers without explicit `cwd` inherit Hermes process launch directory, not session working directory (issue #113888).
+- **Fix applied**:
+  - `mcp_servers.laravel-boost.command` → absolute php path (`C:\Users\exatf\AppData\Local\Programs\PHP\current\php.exe`)
+  - `mcp_servers.laravel-boost.args[0]` → absolute artisan path (`D:\Projects\umamusume-laravel13\artisan`)
+  - `mcp_servers.laravel-boost.cwd` → `D:\Projects\umamusume-laravel13` (supported per-server override)
+  - `host-targets.json` updated with corrected value
+  - `bootstrap-host.mjs` `canonicalJson` now sorts keys for order-independent comparison
+- **Verification**:
+  - `hermes mcp test laravel-boost` → Connected (2808ms), 10 tools discovered
+  - `bootstrap-host.mjs` two consecutive runs → 0 changes (idempotent)
+  - `hooks-preflight.mjs` → 28/28 pass (new check: "hermes laravel-boost uses absolute paths + cwd")
+- **Tool surface audit (S1)**:
+  - 9 read-only tools: `application-info`, `browser-logs`, `database-connections`, `database-query` (SELECT only), `database-schema`, `get-absolute-url`, `last-error`, `read-log-entries`, `search-docs`
+  - 1 write tool: `record-rule` (persists to `.boost/rules/`)
+  - Not exposed: Tinker, Artisan execution, arbitrary code execution
+- **Files changed**: `host-targets.json`, `bootstrap-host.mjs`, `hooks-preflight.mjs`, `MAINTENANCE.md`, `REVIEW-LOG.md`
+- **Rollback**: `git checkout` on changed files; `hermes config set mcp_servers.laravel-boost` to revert config.
+
+## 2026-11-28 — TrainerDesk profile + inter-agent integration (verified)
+
+- **Profile**: `hermes profile create trainerdesk --clone` created `profiles/trainerdesk/`. Default profile, credentials, sessions and built-in memory untouched. `memory.provider` remains empty (built-in) in both; no Mnemon/DSH import.
+- **Bootstrap targeting**: `bootstrap-host.mjs` now honours `BOOTSTRAP_HERMES_PROFILE` (`hermes -p <name>` on config get/set). Two consecutive profile-targeted runs: 3 targets applied, then 0 (idempotent). Verified keys in profile config: `platform_toolsets.cli`, `delegation.*`, `hooks.pre_tool_call`, `mcp_servers.laravel-boost`, `mcp_servers.playwright`.
+- **Hooks**: 2 pre_tool_call hooks registered in trainerdesk profile. Fail-closed behaviour confirmed synthetically (28/28 preflight). Consent still pending — `hermes hooks doctor` reports both "not allowlisted"; live dispatch NOT verified. No allowlist was hand-edited.
+- **Boost tools**: `hermes mcp test laravel-boost` Connected (10 tools). Actual read-only `tools/call` verified: `application-info` → PHP 8.5 / Laravel 13.42.0 / sqlite; `database-connections` → 7 named connections. These are protocol-level calls over the configured server, not a fresh Hermes agent session. `record-rule` remains the only write-capable Boost tool; exclusion not applied (no tool-filter config evidenced).
+- **trainerdesk-chat**: configured in trainerdesk profile (`python.exe -I -B -X utf8 server.py chat`, `AGENT_CHAT_DB` = shared `messages.sqlite3`). `hermes -p trainerdesk mcp test trainerdesk-chat` → Connected, 4 tools. Room `trainerdesk` had 253 pre-existing messages from WorkBuddy experts. Posted recipient-specific msg#254 (author `hermes-trainerdesk` → `coordinator`) and broadcast msg#255, both with idempotency keys. Verified in a fresh process: both persisted; idempotency replay returned #254; `get_detail` returned full body. No ack field exists in this MCP's message detail — acknowledgement is not supported by the protocol. No live WorkBuddy reply was captured in this run; cross-session bidirectionality remains partially verified (Hermes→DB→Hermes + read of existing WorkBuddy messages, not an active Expert reply).
+- **A2A**: `a2a-platform` v1.0.0 bundled and enabled (outbound tools `a2a_discover/call/list/history/orchestrate`); no `gateway.platforms.a2a` enabled in config — inbound not enabled, no endpoint exposed. `hermes mcp serve` moved to uninstalled `mcp-serve` plugin. CodeBuddy `--a2a` binary absent. No A2A task exchange performed; enabling inbound requires owner approval.
+- **Plugins**: catalog audited (14/16 candidates found; `disk-cleanup` and `security-guidance` bundled but not enabled; `hermes-memory-wiki` enabled). No plugin installed or enabled this run. LSP: installed pyright, typescript, vue-language-server, intelephense, yaml, bash, dockerfile, dart; `laravel-lsp` (.blade.php) manual-only/missing; no CSS/Tailwind-specific server.
+- **Files changed this run**: `.tooling/scripts/bootstrap-host.mjs`, `.tooling/MAINTENANCE.md`, `.tooling/REVIEW-LOG.md`, `project-status.md`.
+- **Rollback**: `git checkout` on the four files; `hermes -p trainerdesk config unset mcp_servers.trainerdesk-chat`; `hermes profile remove trainerdesk` (does not affect default).
+- **Blockers**: hook consent (interactive grant required), live dispatch, inbound A2A enablement, plugin install/enable, fresh Desktop session tool invocation, `record-rule` exclusion, live WorkBuddy Expert reply.
+
+## 2026-11-28 — Operational acceptance (verified)
+
+- **Profile audit**: `trainerdesk` `.env` has 23 keys, identical key names to `default` (11 API/token keys inherited by `--clone`); no profile-only secrets. `plugins/` dir empty, 13 skills, `memories/` empty (built-in provider retained). No DSH/Mnemon import. Default profile unchanged.
+- **S1 narrowing**: `platform_toolsets.cli` = `file,web,search` (terminal and code_execution removed). Both pre_tool_call hooks retain `fail_closed: true`. `plugins.disabled = [a2a-platform]` parks outbound A2A. Applied via bootstrap profile overrides and verified after two trainerdesk + two default runs: 0 changes each; `profile_only` target skipped on default.
+- **Boost allowlist**: `tools.include` = 9 read-only Boost tools; `record-rule` excluded; `resources: false`, `prompts: false`; cwd/absolute paths/lazy preserved.
+- **Fresh agent sessions (CLI, trainerdesk profile)**: `mcp__laravel-boost__application-info` returned Laravel 13.42.0 / PHP 8.5; `mcp__trainerdesk_chat__list_rooms` returned trainerdesk, mcp-standardization-20261126, trainerdesk-chat; `mcp__playwright__browser_tabs` listed one about:blank tab. These are real agent-session tool calls, not synthetic probes.
+- **Mailbox**: no reply to msg #254/#255 from any WorkBuddy Expert (last_id still 255). Bidirectional exchange with live Expert sessions remains unverified; Hermes has not impersonated any participant.
+- **Hooks**: fail-closed config verified; consent still pending. Live dispatch in CLI/Desktop not verified. No blanket auto-approval enabled; no allowlist hand-edited.
+- **Gateway**: single multiplexed gateway PID serves both profiles (same pid in both gateway.lock files); required for Desktop workflow — left running, not stopped or changed.
+- **Plugins**: no install/enable. `disk-cleanup` (hooks pre/post/session-end, auto-cleanup) and `security-guidance` (non-blocking warnings) remain not enabled; `hermes-memory-wiki` retained. `prove-it`: local read-only git + file stat, bounded 7-day redacted SQLite ledger, 2s probes, no network, MIT. `hermes-security`: parallel subagents up to 10, ~55 MB pinned osv-scanner download with SHA-256, network to osv.dev/deps.dev/endoflife.date, temp-copy test execution as user (not a sandbox) — not activated pending approval.
+- **Preflight**: config-health/operational-readiness split reported separately. config-health 22/22 PASS; operational-readiness 9/9 checks executed with status **BLOCKED** — two mandatory controls lack consent (`hermes-pretooluse.mjs=PENDING`, `code-exec-guard.mjs=PENDING`). BLOCKED prevents unconditional readiness PASS.
+## 2026-11-28 — Operational acceptance (verified)
+
+- **Profile audit**: `trainerdesk` `.env` has 23 keys, identical key names to `default` (11 API/token keys inherited by `--clone`); no profile-only secrets. `plugins/` dir empty, 13 skills, `memories/` empty (built-in provider retained). No DSH/Mnemon import. Default profile unchanged.
+- **S1 narrowing**: `platform_toolsets.cli` = `file,web,search` (terminal and code_execution removed). Both pre_tool_call hooks retain `fail_closed: true`. `plugins.disabled = [a2a-platform]` parks outbound A2A. `browser.cloud_provider = local` in trainerdesk. Applied via bootstrap profile overrides and verified after two trainerdesk + two default runs: 0 changes each; `profile_only` target skipped on default.
+- **Boost allowlist**: `tools.include` = 9 read-only Boost tools; `record-rule` excluded; `resources: false`, `prompts: false`; cwd/absolute paths/lazy preserved.
+- **Fresh agent sessions (CLI, trainerdesk profile)**: `mcp__laravel-boost__application-info` returned Laravel 13.42.0 / PHP 8.5; `mcp__trainerdesk_chat__list_rooms` returned trainerdesk, mcp-standardization-20261126, trainerdesk-chat; `mcp__playwright__browser_tabs` listed one about:blank tab. These are real agent-session tool calls, not synthetic probes.
+- **Mailbox**: no reply to msg #254/#255 from any WorkBuddy Expert (last_id still 255). Bidirectional exchange with live Expert sessions remains unverified; Hermes has not impersonated any participant.
+- **Hooks**: fail-closed config verified; consent still pending. Live dispatch in CLI/Desktop not verified. No blanket auto-approval enabled; no allowlist hand-edited.
+- **Gateway**: single multiplexed gateway PID serves both profiles (same pid in both gateway.lock files); required for Desktop workflow — left running, not stopped or changed.
+- **Plugins**: disk-cleanup scope = strictly HERMES_HOME + /tmp/hermes-* (no repo impact); security-guidance = pattern data only, non-blocking warnings. No activation without approval. prove-it/security deferred.
+- **A2A**: `a2a-platform` v1.0.0 enabled (outbound tools only); no `gateway.platforms.a2a` enabled in config — inbound not enabled, no endpoint exposed. `hermes mcp serve` moved to uninstalled `mcp-serve` plugin. CodeBuddy `--a2a` binary absent. No A2A task exchange performed.
+- **Browser**: default `browser.cloud_provider=nous` (Nous cloud browser, credit cost); trainerdesk `browser.cloud_provider=local` (explicit local Chromium). Playwright MCP remains the verification path.
+- **TinyFish**: see MAINTENANCE.md closure section — catalog 0.2.5 MIT, remote MCP OAuth 401, API key absent, not activated.
+- **Preflight methodology**: config-health (22) and operational-readiness (9) reported separately; mandatory unverified controls (e.g. hook consent) BLOCK readiness outright (exit 1) and prevent an unconditional PASS.
+- **Files changed this run**: `.tooling/scripts/bootstrap-host.mjs`, `.tooling/host-targets.json`, `.tooling/MAINTENANCE.md`, `.tooling/REVIEW-LOG.md`, `project-status.md`.
+- **Rollback**: `git checkout` on the files; `hermes -p trainerdesk config unset plugins.disabled mcp_servers.laravel-boost.tools mcp_servers.trainerdesk-chat browser.cloud_provider`; remove `profile_overrides`/`profile_only` from manifest to restore default-only bootstrap. CLI backups exist under `hermes/profile/config.yaml.bak-*`.
+- **Blockers**: hook consent (interactive grant required, per-command), live CLI/Desktop hook dispatch, live WorkBuddy Expert reply, plugin install/activation approval, TinyFish live config once API key is available.
+---
+
+## 2026-12-07 — Hermes security-control reconciliation (owner approval pending)
+
+- **Scope**: bounded governance and security-control reconciliation of the Hermes pre_tool_call controls.
+  No environment audit repeated, no MCode change, no tooling installed, no cached package removed, no push,
+  no agent interrupted, no release-qualification gate run.
+- **Evidence base**: Hermes v0.23.6 source (`hermes_cli/hooks.py`, `agent/shell_hooks.py`) read directly -
+  the wire contract is `{hook_event_name, tool_name, tool_input, session_id, cwd, profile, extra}`, the matcher
+  is a regex applied to the TOOL name with `fullmatch`, consent is keyed on the exact `(event, command)`
+  string, and `hermes hooks list` reports both the approval and the script-mtime drift.
+- **Defects found and fixed**:
+  1. terminal hook wrote the block directive to stderr instead of stdout (Hermes parses stdout) - the agent
+     received the directive JSON nested inside the block message;
+  2. code-execution guard emitted one JSON object per line - Hermes parses stdout as one object, and with
+     `fail_closed` that would block every tool call;
+  3. guard left the `{cmd}` placeholder unfilled in the block message;
+  4. manifest matcher `code_execution` is the TOOLSET name; the tool name is `execute_code`, so the guard
+     never fired;
+  5. the preflight consent check matched rows with `/(node\s+\S+\.mjs)/`, which never matches the Hermes
+     command form `node.exe <path>` - every row was skipped, so the check could not fail;
+  6. the preflight never read the stale-approval signal `hermes hooks doctor` reports.
+- **Changes**: `.tooling/hook-consent.mjs` (new), `.claude/hooks/hermes-pretooluse.mjs`,
+  `.tooling/code-exec-guard.mjs`, `.tooling/hooks-preflight.mjs`, `.tooling/hooks.test.mjs`,
+  `.tooling/host-targets.json`, `.tooling/MAINTENANCE.md`, `.tooling/REVIEW-LOG.md`.
+- **Portable matcher resolution**: the repo no longer WRITES `hooks.pre_tool_call`. Hermes consent is keyed
+  on the exact command string, so a repo-declared command cannot match an owner-granted approval, and a
+  relative script path resolves against the gateway cwd and fails closed on every tool call. The repo records
+  the requirement (script + `terminal|process` / `execute_code` matchers) in the `hermes-hooks-pre-tool-call`
+  target and the preflight verifies the live state.
+- **Verification**: `node .tooling/hooks.test.mjs` — all assertions passed (added: stdout directive shape, no
+  nested directive JSON, single-object guard output, `{cmd}` filled, fail-closed on an unreadable payload,
+  stale/missing/unreadable consent parsing, matcher full-match semantics). `node .tooling/hooks-preflight.mjs`
+  — config-health 22/22 PASS; operational-readiness BLOCKED by the stale approvals in both profiles, which is the
+  intended, honest result (no misleading green). Live matcher behaviour confirmed with `hermes hooks test`
+  (terminal `cat .env` → block; terminal `git status` → allow; execute_code smuggling `cat .env` → block;
+  benign code → allow).
+- **Owner decisions outstanding**: (1) review the script changes and re-approve consent for all four
+  registered commands (`hermes hooks revoke` + re-approve); (2) decide whether to push the reconciliation
+  commits; (3) decide whether to remove the unreferenced 0.0.38 copies; (4) confirm that the trainerdesk
+  profile's narrower toolset (no `code_execution`) is intended, since the guard there has no tool to guard.
+- **Rollback**: revert the commits on `integration/hermes-controls-20261207`; the live Hermes config was not
+  modified by this workstream, and the allowlists were not touched.

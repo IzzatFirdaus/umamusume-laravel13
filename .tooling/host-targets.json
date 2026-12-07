@@ -46,8 +46,34 @@
       "id": "hermes-config",
       "path": "~/AppData/Local/hermes/config.yaml",
       "format": "yaml",
-      "strategy": "noop",
-      "note": "APPLIED 2026-11-14 via exact-line surgery (scratch-uma/agent-controls-slice-h/hermes-edit.mjs, dry-run diff then --apply, backup config.yaml.bak-1794657583005): platform_toolsets.cli flow-array union (terminal removed; search added - file/web/code_execution already present), delegation keys uncommented-and-set (max_concurrent_children: 3, max_spawn_depth: 2, inherit_mcp_toolsets: false), mcp_servers playwright added with lazy, lazy:true set on laravel-boost/filesystem. Validated with a real YAML parse (PyYAML): all targets verified; second edit pass = 0 changes. Not converted to a manifest strategy: single-host one-shot, and the DSH append-yaml-row strategy pattern covers future rows."
+      "strategy": "hermes-config",
+      "note": "Re-applies the S1 Hermes posture via the supported `hermes config set` mechanism (idempotent: get-compare-set; backs up config.yaml first; never prints secret values). Replaces the 2026-11-14 one-shot exact-line surgery (which a runtime update reverted; see REVIEW-LOG). Sets: platform_toolsets.cli narrowed to file/web/search/code_execution/tinyfish/memory (terminal removed; memory restored 2026-11-28), delegation caps 3/2 + inherit_mcp_toolsets false. hooks.pre_tool_call is deliberately NOT written by the bootstrap: Hermes consent is keyed on the exact command string, so a repo-declared command would not match the owner-granted approval and would leave the control unregistered, and a relative script path would resolve against the gateway cwd and fail closed on every tool call. The portable requirement lives in the hermes-hooks-pre-tool-call target and is verified live by .tooling/hooks-preflight.mjs. TrainerDesk Chat stays optional (hermes-mcp-trainerdesk-chat target); Firecrawl deferred (no credential).",
+      "sets": [
+        { "key": "platform_toolsets.cli", "value": "[\"file\", \"web\", \"search\", \"code_execution\", \"tinyfish\", \"memory\"]" },
+        { "key": "delegation.max_concurrent_children", "value": "3" },
+        { "key": "delegation.max_spawn_depth", "value": "2" },
+        { "key": "delegation.inherit_mcp_toolsets", "value": "false" }
+      ],
+      "profile_overrides": {
+        "trainerdesk": {
+          "platform_toolsets.cli": "[\"file\", \"web\", \"search\", \"memory\"]"
+        }
+      }
+    },
+    {
+      "id": "hermes-mcp-laravel-boost",
+      "path": "~/AppData/Local/hermes/config.yaml",
+      "format": "yaml",
+      "strategy": "hermes-config",
+      "note": "Laravel Boost MCP, lazy (spawns on first tool call). Uses absolute paths for php executable and artisan script, plus explicit cwd, to avoid 'Could not open input file: artisan' when Hermes spawns the subprocess from its own launch directory (issue #113888). The cwd field is the supported per-server working-directory override.",
+      "sets": [
+        { "key": "mcp_servers.laravel-boost", "value": "{\"command\": \"C:\\\\Users\\\\exatf\\\\AppData\\\\Local\\\\Programs\\\\PHP\\\\current\\\\php.exe\", \"args\": [\"D:\\\\Projects\\\\umamusume-laravel13\\\\artisan\", \"boost:mcp\"], \"cwd\": \"D:\\\\Projects\\\\umamusume-laravel13\", \"enabled\": true, \"lazy\": true, \"connect_timeout\": 60, \"timeout\": 120}" }
+      ],
+      "profile_overrides": {
+        "trainerdesk": {
+          "mcp_servers.laravel-boost": "{\"command\": \"C:\\\\Users\\\\exatf\\\\AppData\\\\Local\\\\Programs\\\\PHP\\\\current\\\\php.exe\", \"args\": [\"D:\\\\Projects\\\\umamusume-laravel13\\\\artisan\", \"boost:mcp\"], \"cwd\": \"D:\\\\Projects\\\\umamusume-laravel13\", \"enabled\": true, \"lazy\": true, \"tools\": {\"include\": [\"application-info\", \"browser-logs\", \"database-connections\", \"database-query\", \"database-schema\", \"get-absolute-url\", \"last-error\", \"read-log-entries\", \"search-docs\"], \"resources\": false, \"prompts\": false}}"
+        }
+      }
     },
     {
       "id": "hermes-mcp-playwright",
@@ -60,18 +86,63 @@
       ]
     },
     {
+      "id": "hermes-trainerdesk-s1-profile",
+      "path": "~/AppData/Local/hermes/profiles/trainerdesk/config.yaml",
+      "format": "yaml",
+      "strategy": "hermes-config",
+      "profile_only": "trainerdesk",
+      "note": "TrainerDesk-only S1 settings. Persists the shared trainerdesk-chat mailbox entry (distinct participant identity is supplied per message, not in config), parks the a2a-platform plugin (plugins.disabled wins over plugins.enabled) so outbound A2A is off with no approved peer, and pins browser.cloud_provider=local so built-in browser tools use local Chromium instead of Nous cloud browser credits. Playwright MCP remains the TrainerDesk verification path. Inbound A2A / mcp-serve / CodeBuddy stay deferred. Applied only when BOOTSTRAP_HERMES_PROFILE=trainerdesk; default profile untouched.",
+      "sets": [
+        { "key": "mcp_servers.trainerdesk-chat", "value": "{\"command\": \"C:\\\\Program Files\\\\Python312\\\\python.exe\", \"args\": [\"-I\", \"-B\", \"-X\", \"utf8\", \"C:\\\\Users\\\\exatf\\\\TrainerDesk-Messaging\\\\server.py\", \"chat\"], \"env\": {\"AGENT_CHAT_DB\": \"C:\\\\Users\\\\exatf\\\\TrainerDesk-Messaging\\\\messages.sqlite3\", \"PYTHONIOENCODING\": \"utf-8\"}, \"enabled\": true, \"lazy\": true}" },
+        { "key": "plugins.disabled", "value": "[\"a2a-platform\"]" },
+        { "key": "browser.cloud_provider", "value": "local" }
+      ]
+    },
+    {
+      "id": "hermes-config-browser-local-default",
+      "path": "~/AppData/Local/hermes/config.yaml",
+      "format": "yaml",
+      "strategy": "hermes-config",
+      "profile_only": "default",
+      "note": "Pin browser.cloud_provider=local in the default profile so built-in browser tools use Hermes's packaged Chromium instead of the paid Nous cloud browser. Token-free credential audit is out of scope here (see project-status.md env-key audit).",
+      "sets": [
+        { "key": "browser.cloud_provider", "value": "local" }
+      ]
+    },
+    {
+      "id": "hermes-mcp-trainerdesk-chat",
+      "path": "~/AppData/Local/hermes/config.yaml",
+      "format": "yaml",
+      "strategy": "noop",
+      "note": "OPTIONAL integration, not applied by default. TrainerDesk Chat (agent-mailbox) needs TRAINERDESK_CHAT_PYTHON / _SERVER / _DB env vars (unset on this host) and a running server; enabling without them yields a dead child process. To enable: set the three env vars in Hermes .env, then `hermes config set mcp_servers.trainerdesk-chat '{command: <python>, args: [-I, -B, -X, utf8, <server>, chat], env: {AGENT_CHAT_DB: <db>}, enabled: true, lazy: true}'`. Retained as optional per owner instruction."
+    },
+    {
+      "id": "hermes-mcp-firecrawl",
+      "path": "~/AppData/Local/hermes/config.yaml",
+      "format": "yaml",
+      "strategy": "noop",
+      "note": "DEFERRED: no FIRECRAWL_API_KEY on this host. External technical research only; repo web_search/web_extract already cover the need. Enable when a key is available: `hermes config set mcp_servers.firecrawl '{command: cmd.exe, args: [/c, npx, -y, firecrawl-mcp], env: {FIRECRAWL_API_KEY: <key>}, enabled: true, lazy: true}'`."
+    },
+    {
       "id": "hermes-delegation",
       "path": "~/AppData/Local/hermes/config.yaml",
       "format": "yaml",
       "strategy": "noop",
-      "note": "APPLIED with hermes-config above (delegation.max_spawn_depth: 2, max_concurrent_children: 3, inherit_mcp_toolsets: false)."
+      "note": "Superseded by hermes-config (delegation.* keys now in its sets list). Kept as a record of the original 2026-11-14 application."
     },
     {
       "id": "hermes-shell-hooks",
       "path": "~/AppData/Local/hermes/shell-hooks-allowlist.json",
       "format": "json",
       "strategy": "noop",
-      "note": "APPLIED BY THE RUNTIME: pre_tool_call approval for hermes-pretooluse.mjs was recorded 2026-11-14T08:58Z when a live Hermes session fired the hook and the user approved it (on_session_end row pre-existing). No manual edit needed - the allowlist is approval-driven, not config-driven."
+      "note": "CONSENT, not config: a pre_tool_call hook only fires once its (event, command) pair is in the allowlist. There are TWO allowlists, one per Hermes home: ~/AppData/Local/hermes/shell-hooks-allowlist.json (default profile) and ~/AppData/Local/hermes/profiles/trainerdesk/shell-hooks-allowlist.json (trainerdesk profile). Consent is granted interactively (CLI prompt on first use), via `hermes ... --accept-hooks`, HERMES_ACCEPT_HOOKS=1, or hooks_auto_accept:true - never by hand-editing these files. As of 2026-12-07 all four approvals are STALE (approved 2026-11-29/11-30, scripts edited 2026-12-01), so `hermes hooks doctor` reports 2 issues per profile and the controls are not trusted to fire until the owner re-approves (`hermes hooks revoke` + re-approve). The allowlist records the approved script mtime, not a content hash, so content drift since approval cannot be proven from the allowlist alone."
+    },
+    {
+      "id": "hermes-hooks-pre-tool-call",
+      "path": "~/AppData/Local/hermes/config.yaml",
+      "format": "yaml",
+      "strategy": "noop",
+      "note": "REQUIREMENT, not config: the two pre_tool_call controls this repo owns, and their PORTABLE matcher semantics. .claude/hooks/hermes-pretooluse.mjs guards the shell tool (Hermes tool name `terminal`; matcher `terminal|process`) and .tooling/code-exec-guard.mjs guards the programmatic code tool (Hermes TOOL name `execute_code`; matcher `execute_code`). The `code_execution` TOOLSET name is not a tool name: Hermes matches a matcher against the tool name with a full-match regex, so a matcher of `code_execution` never fires - that was the 2026-12-07 divergence, resolved by using the tool name. Registration is consent-gated (hermes-shell-hooks target) and therefore NOT written by the bootstrap: a repo-declared command string would not match the owner-granted approval key, and a relative script path would resolve against the gateway cwd and fail closed on every tool call. The live state is verified by the .tooling/hooks-preflight.mjs checks 'hermes pre_tool_call hooks registered', 'hermes pre_tool_call matchers match Hermes tool names', 'hermes pre_tool_call hook scripts exist' and the two per-profile consent checks."
     },
     {
       "id": "codex-config-toml",
