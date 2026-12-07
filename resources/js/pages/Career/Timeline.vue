@@ -39,7 +39,7 @@ const props = defineProps<{
         kind: string;
         kind_label: string;
         glyph: '●' | '◉' | '○' | '×';
-        turn: number | null;
+        turn: number;
         action_label: string;
         before: Record<string, number | null> | null;
         /**
@@ -51,8 +51,6 @@ const props = defineProps<{
         actual: Record<string, number | null> | null;
         mood: string | null;
         result: string;
-        evidence_title?: string | null;
-        date_basis?: string;
         corrected: boolean;
         correction_id: string | null;
         /**
@@ -127,7 +125,7 @@ const yearOptions = computed(() => {
     const years = new Set<string>();
     for (const entry of props.entries) {
         const head = entry.position.split(' · ')[0];
-        if (head !== 'After the grid' && head !== 'Date not recorded') {
+        if (head !== 'After the grid') {
             years.add(head);
         }
     }
@@ -207,7 +205,7 @@ const revisionDate = (revision: { recorded_at: string | null }): string => {
  */
 const undoableTurn = computed(() =>
     latestLoggedTurn({
-        turnEntries: props.entries.flatMap((entry) => entry.kind === 'turn' && entry.turn !== null ? [{ turn: entry.turn }] : []),
+        turnEntries: props.entries.filter((entry) => entry.kind === 'turn'),
         career_position: props.run.career_position,
     }),
 );
@@ -246,8 +244,8 @@ const finaleText = computed(() => {
         <template #head>
             <PageHeader
                 eyebrow="Career timeline"
-                title="Career history and goals"
-                :description="props.run.trainee + '\u2019s ' + props.run.scenario_label + ' career, in order. ' + props.entries.length + ' ' + entryWord(props.entries.length) + '. Imported and inferred history carries its source alongside recorded turns.'"
+                title="Every logged turn, race and event"
+                :description="props.run.trainee + '\u2019s ' + props.run.scenario_label + ' career, in order. ' + props.entries.length + ' ' + entryWord(props.entries.length) + ' recorded. This is the auditable record behind the Result screen.'"
             >
                 <template #actions>
                     <a :href="resultUrl" class="inline-flex min-h-11 items-center rounded-md border border-rule bg-raised px-4 text-sm font-semibold text-ink hover:text-ink-strong">Career result</a>
@@ -314,8 +312,8 @@ const finaleText = computed(() => {
                         <tbody>
                             <template v-for="entry in visibleEntries" :key="entry.key">
                             <tr :class="entry.corrected ? 'is-current bg-green-tint' : ''" class="border-b border-rule-soft">
-                                <td class="py-2 pr-3 text-right font-mono" :title="entry.turn === null ? 'This entry has no recorded turn or calendar date.' : entry.date_basis">{{ entry.turn ?? 'N/A' }}</td>
-                                <td class="py-2 pr-3" :title="entry.date_basis">{{ entry.position }}</td>
+                                <td class="py-2 pr-3 text-right font-mono">{{ entry.turn }}</td>
+                                <td class="py-2 pr-3">{{ entry.position }}</td>
                                 <td class="py-2 pr-3">
                                     {{ entry.kind_label }}
                                     <!-- `ADR-0027` D-1c: the correction marks the row it replaced, and
@@ -328,7 +326,7 @@ const finaleText = computed(() => {
                                     >Updated</span>
                                 </td>
                                 <td class="py-2 pr-3">
-                                    <b>{{ entry.action_label }}</b> <span class="text-ink-muted" :title="entry.evidence_title ?? undefined">· {{ entry.result }}</span>
+                                    <b>{{ entry.action_label }}</b> <span class="text-ink-muted">· {{ entry.result }}</span>
                                     <!-- `C6b.2`: the turn-correction door, reached from the row it corrects.
                                          The house 44px target (`DESIGN.md` §12; the spec's own
                                          `main a, main button` sweep): `inline-flex min-h-11
@@ -382,9 +380,9 @@ const finaleText = computed(() => {
                 </div>
             </template>
             <Note class="mt-2.5">
-                Turn rows carry recorded readings. Unlinked races use their calendar date; reconstructed goals use
-                their deadline and state whether clearance is reported or inferred. These rows add no historical stats,
-                SP spending, exact placements, or rewards. N/A means the value was not recorded.
+                Turn numbers are the run's own; the position is the calendar's label for that turn. A turn row prints
+                the Energy reading and the Skill Points that turn recorded. Race and event rows record neither, so they
+                print N/A: an N/A is "not recorded", never zero.
             </Note>
         </section>
 

@@ -28,7 +28,11 @@ export function useAppearance(): void {
         }
     };
 
-    const stop = watch(() => page.props.app, (value) => {
+    // `page.props` is undefined until Inertia populates its own `page` ref, and this composable
+    // runs inside the root's `setup()` — before that. `readAppearance` treats a missing value as
+    // "not yet known", so the optional chain keeps the first read a no-op instead of a TypeError
+    // on every mount. The deep watcher still fires once the real props arrive.
+    const stop = watch(() => page.props?.app, (value) => {
         confirmed = acceptAppearance(confirmed, value);
         render();
     }, { immediate: true, deep: true });

@@ -1,5 +1,9 @@
 import { createApp, defineComponent, h, nextTick, type DefineComponent } from 'vue';
 import { createInertiaApp, router } from '@inertiajs/vue3';
+// `window.axios` is the transport the advisor client reads (`services/advisor/analysis.ts`).
+// The retired `app.ts` imported this; when it went with the Blade shell the import went too and
+// the AI panel answered "could not be produced" on every request.
+import './bootstrap';
 import { useAppearance } from './composables/useAppearance';
 // Feature-detected polyfills for non-Baseline tooltip platform features
 // (popover="hint" + interestfor). Each polyfill self-aborts when native

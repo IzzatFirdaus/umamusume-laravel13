@@ -161,7 +161,12 @@ defineExpose({ chooseRecord });
              while BaseInput's label wraps the input directly, so the input's top lands 4px above
              the selects'. The padding restores it. It is padding and not a height because the
              controls' own floor is the tree's 44px and neither control should be resized to fit. -->
-        <div class="pt-1">
+        <!--
+             Gated on the same rule the queue uses to call a row promotable: a race candidate has no
+             catalog trainee to merge into, so an "Umamusume id" field on it asks a question the
+             answer cannot satisfy. TD-02 in the 2026-11-22 browser review.
+        -->
+        <div v-if="promotable" class="pt-1">
             <BaseInput
                 :id="umamusumeId"
                 name="umamusume_id"

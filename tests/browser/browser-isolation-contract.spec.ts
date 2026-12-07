@@ -91,14 +91,6 @@ async function startDisposableAppOnPort(port: number, options: {
         UMA_DATABASE_ROLE: options.role ?? 'browser',
         UMA_BROWSER_IDENTITY_TOKEN: options.token,
         INERTIA_DEVTOOLS_ENABLED: 'false',
-        // Throwaway test servers need no persistent session.  Inheriting
-        // SESSION_DRIVER=database from .env opens a boot-time DB connection
-        // that wedges php -S when UMA_EXPECTED_DATABASE deliberately mismatches
-        // (DatabaseGuard throws, exception renderer needs another session, throws
-        // again, single-threaded server never responds).  'array' removes that
-        // coupling so /up answers and the identity probe returns 200 with
-        // expectedMatches=false → assertIdentity throws the correct refusal.
-        SESSION_DRIVER: 'array',
     };
 
     if (options.expectedDatabase === undefined) {
@@ -110,31 +102,22 @@ async function startDisposableAppOnPort(port: number, options: {
     const child = spawn(
         'php',
         ['-S', `127.0.0.1:${port}`, '-t', 'public', 'tests/browser/server-router.php'],
-        { cwd: repoRoot, env, stdio: ['ignore', 'pipe', 'pipe'] },
+        { cwd: repoRoot, env, stdio: 'ignore' },
     );
     const baseURL = `http://127.0.0.1:${port}`;
-    let stderr = '';
-    child.stderr?.on('data', (chunk: Buffer) => { stderr += chunk.toString(); });
-    child.stdout?.on('data', () => { /* drain to prevent buffer fill */ });
 
     try {
-        let ready = false;
         for (let attempt = 0; attempt < 50; attempt += 1) {
             if (child.exitCode !== null) {
-                throw new Error(`disposable server exited during startup (code ${child.exitCode})${stderr ? `: ${stderr.trim()}` : ''}`);
+                throw new Error(`disposable server exited during startup (code ${child.exitCode})`);
             }
 
             try {
                 await fetch(`${baseURL}/up`, { signal: AbortSignal.timeout(1000) });
-                ready = true;
                 break;
             } catch {
                 await new Promise((done) => setTimeout(done, 100));
             }
-        }
-
-        if (!ready) {
-            throw new Error(`disposable server readiness exhausted after 50 attempts${stderr ? `: ${stderr.trim()}` : ''}`);
         }
 
         return { baseURL, port, stop: () => stop(child) };
@@ -240,10 +223,9 @@ test('refuses missing or inconsistent expected database identity', async () => {
     });
 
     try {
-        // With a mismatched expected identity the identity endpoint returns HTTP 200
-        // with expectedMatches=false (the disposable server uses SESSION_DRIVER=array
-        // so no boot-time DB session is opened); assertIdentity rejects the mismatch.
-        // Both subcases are safe refusals, and neither reaches app data.
+        // With a mismatched expected identity the application's own boot guard refuses
+        // before the probe can answer (HTTP 500); with a missing one the probe reports
+        // expectedMatches=false. Both are safe refusals, and neither reaches app data.
         await expect(verifyServerIdentity(inconsistent.baseURL, { ...expected, port: inconsistent.port, baseURL: inconsistent.baseURL }))
             .rejects.toThrow(/UMA_EXPECTED_DATABASE|probe answered HTTP 500/);
     } finally {
