@@ -13,15 +13,15 @@
 ### Key Characteristics
 - **Local-only**: Runs on loopback, no auth surface, no multi-user support, no public deploy
 - **SQLite only**: Single database file with WAL mode + busy_timeout
-- **No telemetry**: Completely offline-capable after initial data fetch
+- **Offline by default**: Optional Advisor inference and telemetry are disabled by default
 - **Single trainer**: All data belongs to one user, no accounts
 
 ## Technology Stack
 
 | Layer | Technology |
 |-------|------------|
-| Runtime | PHP >= 8.3 (developed on 8.5.8) with `pdo_sqlite` and `intl` |
-| Framework | Laravel 13 (13.42.0) |
+| Runtime | PHP `^8.4.1` with `pdo_sqlite` and `intl` |
+| Framework | Laravel 13 (version pinned in `composer.lock`) |
 | Database | SQLite only (WAL + busy_timeout) |
 | Frontend | Inertia.js + Vue 3 + TypeScript |
 | Styling | Tailwind CSS v4 (CSS-first `@theme`, no config file) |
@@ -91,6 +91,9 @@ tools/                    # lore.php (lore gate), gate.py, doc_census.py
 
 ### Initial Setup
 
+Use these setup commands for a fresh checkout and a new database. Agent qualification uses
+the disposable boundary in `project-status.md` §4.2.
+
 ```bash
 # 1. Clone and configure environment
 git clone https://github.com/IzzatFirdaus/umamusume-laravel13.git
@@ -114,14 +117,13 @@ composer setup
 # Start dev environment (serve + queue + logs + Vite HMR)
 composer dev
 
-# Or serve for browser testing (uses file session/cache drivers)
-composer serve:browser
+# Browser qualification uses the registered private Playwright harness after containment acceptance.
 ```
 
 ### Data Setup
 
 ```bash
-# Seed catalog from committed offline data (no network required)
+# Seed a new disposable database from committed offline data (no network required)
 php artisan migrate:fresh --seed
 
 # Fetch from live sources (requires network, robots.txt compliance)
@@ -165,7 +167,7 @@ npm run typecheck
 # UI linting
 npm run lint:ui
 
-# Lore gate (report-only, always exits 0)
+# Lore gate (report-mode hits with context rulings, nonzero on evaluator errors)
 composer lore        # Docs mode
 composer lore-code   # Code mode
 
@@ -175,8 +177,9 @@ npm run test:browser
 # Accessibility tests
 npm run test:a11y
 
-# Dependency audit
-composer audit && npm audit --omit=dev
+# Production dependency audits
+composer audit --locked --no-dev
+npm audit --omit=dev
 ```
 
 ### Build Assets
@@ -206,7 +209,8 @@ npm run dev        # Development with HMR
 - **Design tokens only**: `bg-page`, `text-ink`, `border-rule`, etc.
 - **Zero `dark:` utilities** and zero skeleton palette classes
 - **Scenario names** from `config/scenarios.php` only (hardcoded names are defects)
-- **Empty states**: Every data view renders empty, loading, and error states
+- **Data views**: Empty, data and error states are required. User-initiated async actions
+  show loading feedback per ADR-0007.
 - **Unrecorded values**: Render as `N/A` with disclosure `title`, never defaults
 - **Global client vocabulary only** (see `lang/en/uma.php`)
 
@@ -224,7 +228,7 @@ npm run dev        # Development with HMR
 ### Architecture Rules
 
 - **Pipeline stages isolated**: fetch → snapshot → parse → normalize → match → promote | review
-- **SourceFetcher** is the only outbound HTTP path (SSRF allowlist in `config('uma.sources')`)
+- **SourceFetcher** owns outbound data pipeline requests (allowlist in `config('uma.sources')`)
 - **Snapshot hashing**: Unchanged hash short-circuits pipeline run
 - **NameNormalizer** is pure (NFKD, lowercase, separators stripped)
 - **Match tiers**: Exact/Alias auto-promote; Fuzzy/None go to review queue
@@ -270,17 +274,17 @@ When documents disagree:
 | Full test suite | `composer test` |
 | Run all tests | `php artisan test --compact` |
 | Style check | `composer lint` |
-| Style fix | `vendor/bin/pint --test --format agent <paths>` |
+| Scoped style check | `vendor/bin/pint --test --format agent <paths>` |
 | Static analysis | `vendor/bin/phpstan analyse --no-progress --memory-limit=1G` |
 | TypeScript check | `npm run typecheck` |
-| Fresh DB + seed | `php artisan migrate:fresh --seed` |
+| Fresh disposable DB + seed | `php artisan migrate:fresh --seed` after containment acceptance |
 | Fetch all sources | `php artisan uma:fetch` |
 | Backup database | `php artisan uma:backup` |
 | Mirror artwork | `php artisan uma:fetch-art` |
 | Route list | `php artisan route:list` |
 | Lore gate (docs) | `composer lore` |
 | Lore gate (code) | `composer lore-code` |
-| Dependency audit | `composer audit && npm audit --omit=dev` |
+| Production dependency audit | Run `composer audit --locked --no-dev` and `npm audit --omit=dev` |
 
 ## Important Files
 
@@ -297,7 +301,7 @@ When documents disagree:
 | `KNOWN-ISSUES.md` | Live defect register (KI-nn) |
 | `CHANGELOG.md` | Notable changes (Keep a Changelog format) |
 | `VERSION.md` | Current version, pre-release status |
-| `docs/adr/README.md` | ADR index (0001-0030) |
+| `docs/adr/README.md` | ADR index |
 | `docs/UMAMUSUME_REFERENCE.md` | Source-cited mechanics corpus |
 
 ## Security Model
@@ -307,8 +311,9 @@ When documents disagree:
 - **No `{!! !!}`** on source data (Blade auto-escape)
 - **URLs in fetched bodies never followed** (config allowlist only)
 - **Trainer input** goes through Form Requests
-- **Phase 1 has no secrets**: Any future key goes in `.env` only
-- **SSRF protection**: All outbound HTTP through `SourceFetcher` with allowlist
+- **Runtime secrets**: Use the configured environment for approved provider credentials.
+  NativePHP injects its request secret for the local packaged listener.
+- **Data pipeline HTTP**: `SourceFetcher` checks the source allowlist
 
 ## Known Limitations
 
@@ -318,10 +323,9 @@ When documents disagree:
   wrong. Local gates are still the inner loop; CI covers the packaged Windows build and release.
 - **GNU make unavailable** on Windows (KI-4): Use `composer` scripts instead. Confirmed 2026-11-16 —
   `make --version` exits 127. The `Makefile` is present but unusable on this host.
-- **CI does not run the quality gates**: the three workflows build and acceptance-test the
-  packaged Windows app (`nativephp-windows.yml`, `nativephp-windows-acceptance.yml`, `release.yml`).
-  None of them runs `pest`, `pint`, `phpstan`, `npm run typecheck` or `npm run lint:ui`. Those gates
-  are local-only; a green CI run says the exe packaged, not that the suite passed.
+- **Windows CI runs the fast repository gate**: the NativePHP build and acceptance workflows
+  invoke `bash tools/gates.sh --fast --whole-tree-pint`. The full PHP/browser suites remain separate
+  qualification checks. An installer needs passing packaged acceptance on the approved private runner.
 - **SQLite only**: No MySQL/PostgreSQL support
 - **No image uploads**: Trainer-supplied files are cut (PRD §6.13)
 - **Artwork mirror is manual**: `uma:fetch-art` must be run explicitly
@@ -347,16 +351,8 @@ falsified rows are kept verbatim as the erratum's subject; treat the exit-0 meas
 
 ## Quality Bar (C-1 to C-9)
 
-The binding quality bar lives in `docs/research-scratch/GOVERNANCE.md` §CONSTRAINTS.md:
-- **C-1**: No new suppressions (`@phpstan-ignore`, `eslint-disable`, `@ts-ignore`, `# noqa`)
-- **C-2**: No stub bodies (`not implemented`, empty `catch {}`, TODO placeholders)
-- **C-3**: No deleted/skipped tests without owner approval
-- **C-4**: Lore gate enforcement (banned vocabulary)
-- **C-5**: No engine write to `is_manual = true` rows
-- **C-6**: No fact stored without provenance
-- **C-7**: No matching on display strings (use normalized `match_key`)
-- **C-8**: No fetch URL outside `config('uma.sources')` allowlist
-- **C-9**: No business logic in controllers
+Use the C-1 through C-9 thresholds and commands in `docs/research-scratch/GOVERNANCE.md`
+§CONSTRAINTS.md. The Floor in that section and `AGENTS.md` also applies to every change.
 
 ## Hand-off Verification Sequence
 
@@ -369,7 +365,7 @@ Before reporting a change complete:
 6. `npm run lint:ui`
 7. `composer lore` and `composer lore-code` with ruling per hit
 8. `composer audit` and `npm audit --omit=dev` (when dependencies changed)
-9. `php artisan migrate:status` clean on dev database (when schema changed)
+9. Verify migrations on the approved disposable database when schema changes
 
 ## Additional Resources
 

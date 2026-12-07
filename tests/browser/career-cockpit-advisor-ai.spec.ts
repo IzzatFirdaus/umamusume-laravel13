@@ -46,12 +46,12 @@ test.afterEach(async ({ page }) => {
  */
 async function openCockpitAtTurn1(page: import('@playwright/test').Page): Promise<string> {
     const runUrl = await startCareer(page, 'unity_cup');
+    createdRunUrls.push(runUrl);
     const runId = /\/training-runs\/(\d+)/.exec(runUrl)?.[1] ?? '';
     await recordTurns(page, runId, 1, { energy: '80', choice: 'training-Speed' });
     const cockpitUrl = `${runUrl}/cockpit`;
     await page.goto(cockpitUrl, { waitUntil: 'domcontentloaded' });
     await page.locator('#app > *').first().waitFor();
-    createdRunUrls.push(runUrl);
 
     // The live revision this cockpit was rendered for. Fixtures stamp it so a 200 is accepted;
     // the same-turn case moves it to prove the opposite.

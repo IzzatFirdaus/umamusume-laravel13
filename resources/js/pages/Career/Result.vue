@@ -220,7 +220,7 @@ const bankable = [
                 <a
                     v-if="props.empty.reason === 'active'"
                     :href="props.run.cockpit_url"
-                    class="inline-flex min-h-11 items-center rounded-md bg-primary-action px-4 font-semibold text-on-primary-action"
+                    class="inline-flex min-h-11 items-center rounded-md primary-action-inset-border bg-primary-action px-4 font-semibold text-on-primary-action"
                 >Back to the Cockpit</a>
                 <a
                     :href="props.run.timeline_url"
@@ -606,12 +606,12 @@ const bankable = [
                     <a
                         v-if="props.save_veteran.veteran_url !== null"
                         :href="props.save_veteran.veteran_url"
-                        class="inline-flex min-h-11 items-center rounded-md bg-primary-action px-4 font-semibold text-on-primary-action"
+                        class="inline-flex min-h-11 items-center rounded-md primary-action-inset-border bg-primary-action px-4 font-semibold text-on-primary-action"
                     >View veteran</a>
                     <a
                         v-else
                         :href="props.save_veteran.url"
-                        class="inline-flex min-h-11 items-center rounded-md bg-primary-action px-4 font-semibold text-on-primary-action"
+                        class="inline-flex min-h-11 items-center rounded-md primary-action-inset-border bg-primary-action px-4 font-semibold text-on-primary-action"
                     >Save Veteran</a>
                     <p class="text-sm text-ink-muted">{{ props.save_veteran.reason }}</p>
                 </div>

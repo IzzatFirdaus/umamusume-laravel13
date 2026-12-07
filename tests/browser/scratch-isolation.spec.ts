@@ -2,7 +2,7 @@ import { expect, test } from './support/base-test';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeScratchDatabase, scratchDatabasePath } from './global-setup';
+import { removeScratchDatabase, scratchDatabasePath, validateBrowserDatabase } from './global-setup';
 
 /**
  * KI-80's two properties, checked without touching a database.
@@ -31,6 +31,14 @@ test('with no variable set, the default carries this process id so two runs diff
 
     expect(path).toMatch(new RegExp(`browser-scratch-${process.pid}-\\d+\\.sqlite$`));
     expect(path).not.toContain('database/browser-scratch.sqlite');
+});
+
+test('the browser target validator accepts only absolute SQLite paths inside scratch', () => {
+    const valid = scratchDatabasePath({});
+    expect(validateBrowserDatabase(valid)).toBe(valid);
+    expect(() => validateBrowserDatabase('relative.sqlite')).toThrow('absolute SQLite target');
+    expect(() => validateBrowserDatabase(valid.replace('.scratch-uma', 'database'))).toThrow('absolute SQLite target');
+    expect(() => validateBrowserDatabase(valid.replace(/[^/\\]+$/, 'NUL.sqlite'))).toThrow('absolute SQLite target');
 });
 
 test('the sweep deletes the file it owns and leaves a peer run untouched', () => {

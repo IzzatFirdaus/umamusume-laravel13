@@ -367,7 +367,7 @@ const factorGrades: { family: string; note: string }[] = [
             </p>
             <a
                 :href="props.file_veteran_url"
-                class="mt-3 inline-flex min-h-11 items-center rounded-md bg-primary-action px-4 font-semibold text-on-primary-action"
+                class="mt-3 inline-flex min-h-11 items-center rounded-md primary-action-inset-border bg-primary-action px-4 font-semibold text-on-primary-action"
             >Open the run list</a>
         </div>
 

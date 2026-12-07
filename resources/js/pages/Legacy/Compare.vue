@@ -335,7 +335,7 @@ const verdictPill = (verdict: string): string =>
             <button
                 type="submit"
                 :disabled="loading"
-                class="mt-3 inline-flex min-h-11 items-center rounded-md bg-primary-action px-4 font-semibold text-on-primary-action disabled:opacity-60"
+                class="mt-3 inline-flex min-h-11 items-center rounded-md primary-action-inset-border bg-primary-action px-4 font-semibold text-on-primary-action disabled:opacity-60"
             >
                 {{ loading ? 'Loading…' : 'Compare' }}
             </button>

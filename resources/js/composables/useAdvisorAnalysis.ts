@@ -228,14 +228,13 @@ export function useAdvisorAnalysis(
         invalidate();
     });
 
-    // Leaving the page aborts the in-flight request. Inertia fires `start` for hover prefetches
-    // too, and a prefetch is not navigation this block must serve, so the guard is the same one
-    // `useVisitState.ts` reasons through.
+    // A real visit cancels pending work and restores the request button if the rail stays mounted.
+    // Hover prefetches leave the pending request in place.
     const stopNav = router.on('start', (event) => {
         if (event.detail.visit.prefetch) {
             return;
         }
-        abortInFlight();
+        cancel();
     });
 
     onUnmounted(() => {

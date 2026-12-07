@@ -44,6 +44,8 @@
         }
     },
     "scripts": {
+        "agent": "@php tools/agent-run.php",
+        "agent:tinker": "@php tools/agent-run.php --tinker",
         "setup": [
             "composer install --no-interaction --prefer-dist",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
