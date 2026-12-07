@@ -1290,9 +1290,23 @@ html[data-theme='dark'][data-character-accent='gold-ship'] {
     align-items: start;
 }
 
+/*
+ * Every child resets its own margin. The card primitive and the retired two-column stacks supplied
+ * a 14px top margin, which is correct for a vertical stack and wrong here: in a grid the gap is the
+ * only separation, and a leftover margin pushes every card but the first down by 14px. Measured
+ * before this reset: Theme sat 14px below Layout width in the same row (PREF-VIS-01).
+ *
+ * The offending rule is `.card + .card { margin-top: 14px }`, a sibling rhythm from the stacked
+ * layout that outranks a plain child reset. It is neutralised on both axes here and nowhere else,
+ * so every other screen keeps the rhythm it was designed around.
+ */
 .prefs-bento > * {
-    margin: 0;
+    margin-block: 0;
     min-width: 0;
+}
+
+.prefs-bento > .card + .card {
+    margin-top: 0;
 }
 
 /* Standard and Wide: two columns, with Character accents owning the full row. */

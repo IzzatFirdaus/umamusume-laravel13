@@ -187,6 +187,32 @@ test('theme is a choice of options, not a two-way switch', async ({ page }) => {
     await expect(page.getByText('Changes take effect after Save changes and apply throughout the app.')).toBeVisible();
 });
 
+test('the accent state line reports what is applied, not what is drafted', async ({ page }) => {
+    await ready(page);
+
+    const state = page.locator('[data-accent-state]');
+    await expect(state).toBeVisible();
+
+    // With nothing saved and no accent stored, the line says what is on screen: no accent applied.
+    await expect(state).toHaveText(/No accent is applied/);
+
+    // Choosing an accent changes the DRAFT only. Until a receipt comes back the page still renders
+    // the old appearance, so the line must not start claiming the new choice is live. This is the
+    // assertion the draft-reading version of this line failed.
+    const accentGroup = page.getByRole('radiogroup', { name: 'Character accent' });
+    await accentGroup.getByRole('radio').nth(1).check();
+    await expect(page.getByText('Unsaved changes')).toBeVisible();
+    await expect(state).toHaveText(/No accent is applied/);
+
+    // A standalone theme carries no accent for as long as it is unsaved, so the line keeps
+    // describing the current ordinary appearance rather than the pending one.
+    const themeGroup = page.getByRole('radiogroup', { name: 'Theme' });
+    await themeGroup.getByRole('radio', { name: /Dreamer's Dawn/ }).check();
+    await expect(state).toHaveText(/No accent is applied/);
+    // The draft-scoped note is what speaks about the pending choice, and it appears now.
+    await expect(page.getByText(/Saving this theme turns character accents off/)).toBeVisible();
+});
+
 test('the language control is the one language the corpus holds, and says why', async ({ page }) => {
     await ready(page);
 
