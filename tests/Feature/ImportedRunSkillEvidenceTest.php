@@ -10,6 +10,7 @@ use App\Models\TrainingRun;
 use App\Models\TurnEntry;
 use App\Services\Career\ImportedRunEvidence;
 use App\Services\Career\RunSkillInventory;
+use Inertia\Testing\AssertableInertia;
 
 /** @return array{run: TrainingRun, skills: array<int, Skill>} */
 function importedSkillsFixture(): array
@@ -292,7 +293,7 @@ it('preserves original and superseded rows and resolves live SP across correctio
     expect($props['purchasable']['sp'])->toBe(0);
 });
 
-function correctedImportedSkillTurn(TurnEntry $original, int $sp): TurnEntry
+function correctedImportedSkillTurn(TurnEntry $original, ?int $sp): TurnEntry
 {
     $correction = $original->replicate();
     $correction->sp = $sp;
@@ -362,3 +363,43 @@ it('preserves both turn records and their correction links after rejecting an ac
         ->and($correction->corrected_from)->toBe($original->id)
         ->and($correction->superseded_by)->toBeNull();
 });
+
+it('uses the same effective Skill Points for the planner and a 172 SP acquisition', function (int $originalSp, ?int $correctedSp, int $effectiveSp): void {
+    ['run' => $run, 'skills' => $skills] = importedSkillsFixture();
+    $original = $run->turnEntries()->sole();
+    $original->update(['sp' => $originalSp]);
+
+    if ($correctedSp === null) {
+        $earlier = TurnEntry::factory()->for($run)->create(['turn' => 66, 'sp' => 170]);
+        correctedImportedSkillTurn($earlier, 172);
+    }
+
+    $this->get(route('runs.skills.planner', $run))->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
+        ->where('purchasable.sp', $originalSp));
+    correctedImportedSkillTurn($original, $correctedSp);
+    $this->get(route('runs.skills.planner', $run))->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
+        ->where('purchasable.sp', $effectiveSp));
+
+    $before = $run->skills()->wherePivot('status', 'Acquired')->count();
+    $response = $this->post(route('runs.skills.sync', $run), ['skills' => [
+        ['skill_id' => $skills[201311]->id, 'status' => 'Acquired', 'hint_level' => 4],
+        ['skill_id' => $skills[200302]->id, 'status' => 'Acquired', 'hint_level' => 1],
+    ]])->assertRedirect(route('runs.skills.planner', $run));
+
+    if ($effectiveSp < 172) {
+        $response->assertSessionHasErrors('skills');
+        expect(session('errors')->first('skills'))->toContain('172 planned against 171 recorded')
+            ->and($run->skills()->wherePivot('status', 'Acquired')->count())->toBe($before);
+
+        return;
+    }
+
+    $response->assertSessionHasNoErrors();
+    expect($run->skills()->wherePivot('status', 'Acquired')->count())->toBe($before + 2)
+        ->and($run->skills()->whereKey($skills[201311]->id)->wherePivot('status', 'Acquired')->exists())->toBeTrue()
+        ->and($run->skills()->whereKey($skills[200302]->id)->wherePivot('status', 'Acquired')->exists())->toBeTrue();
+})->with([
+    'same-turn correction drops below threshold' => [173, 171, 171],
+    'same-turn correction reaches threshold' => [171, 172, 172],
+    'cleared same-turn reading falls back to an earlier live correction' => [173, null, 172],
+]);

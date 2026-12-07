@@ -20,9 +20,8 @@ use Illuminate\Database\Events\ConnectionEstablished;
  *
  * This listener inverts the default for *agent-looking* processes: any process
  * that carries an agent session marker (`CLAUDE_SESSION_ID` / `CODEBUDDY_SESSION_ID`)
- * and targets the canonical file is refused **unless** it has explicitly
- * isolated itself (an isolated role with a non-canonical, absolute DB path) or
- * the operator has acknowledged the write (`UMA_OPERATOR_ACKNOWLEDGED=yes`).
+ * and targets the canonical file is refused. Agent sessions must use an
+ * isolated role with a non-canonical, absolute database path.
  * The Trainer's own interactive use — no session marker in the environment —
  * is never touched, so the application keeps working exactly as before.
  *
@@ -110,23 +109,13 @@ class AgentSessionGuard
      */
     public function onConnectionEstablished(ConnectionEstablished $event): void
     {
-        if (! $this->isAgentSession()) {
-            return;
-        }
+        $this->assertTargetAllowed($event->connection->getConfig());
+    }
 
-        if (! $this->guard->isSqlite() || ! $this->guard->isFileBacked()) {
-            return;
-        }
-
-        if (! $this->guard->targetsCanonical()) {
-            return;
-        }
-
-        // An isolated role with a canonical target was already refused at boot by
-        // `assertIsolatedContext`; reaching here means no isolated role was
-        // declared (or a misleading one was) and the process still points at the
-        // real file. The operator acknowledgement is the only way through.
-        if ($this->isOperatorAuthorised()) {
+    /** @param array<string, mixed> $target */
+    public function assertTargetAllowed(array $target): void
+    {
+        if (! $this->isAgentSession() || ! $this->guard->targetsCanonical($target)) {
             return;
         }
 
@@ -147,11 +136,8 @@ class AgentSessionGuard
         }
 
         throw new DatabaseSafetyViolation(
-            'Agent session ['.substr($session, 0, 8).'] established a connection to the canonical development '
-            ."database {$this->guard->canonicalPath()}. An agent process must isolate itself before touching the "
-            .'real data: set UMA_DATABASE_ROLE to an isolated role and DB_DATABASE to an absolute scratch path '
-            .'(see AGENTS.md section on database safety), or re-run with UMA_OPERATOR_ACKNOWLEDGED=yes to accept '
-            .'responsibility for this session.'
+            'Agent session ['.substr($session, 0, 8).'] cannot connect to the canonical development '
+            .'database. Use an isolated database role and an absolute scratch path.'
         );
     }
 }

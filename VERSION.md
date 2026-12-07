@@ -74,6 +74,11 @@ S5.9 is the slice that closes them.
 
 ## Release state
 
+**Published refs checked 2026-12-06.** GitHub `master` was
+`ec477eb8d48bdcb1a31176deae4522701bf405c3`. The published tag query returned `0.1.0` and `2.1.0`.
+There was no published `3.0.0` or `v3.0.0` tag. The local tag and divergence figures below describe
+the earlier Windows candidate.
+
 `master` is **0 behind and 82 ahead** of `origin/master` at `a25210f5`
 (`git rev-list --left-right --count origin/master...HEAD` -> `0  82`). No `3.0.0` tag exists
 (`git tag -l 'v3*'` is empty). The application runs on loopback and is not deployable: `AGENTS.md` §1 and
@@ -96,6 +101,27 @@ range affecting them; their older advisories are not reachable at these versions
 §5 gates on reachable critical/high, which this candidate clears. The medium is recorded here rather than
 silently ignored, and upgrading past `13.43.0` is a dependency change that needs owner approval, not an
 autonomous act.
+
+**Interim Cloud audit (2026-12-06).** The interim lock selected Laravel Framework 13.42.0.
+Composer 2.11.3 `audit --locked --no-dev` exited 1 against that lock with 19 advisory matches,
+including high-severity CVE-2026-142610. Its published Laravel 13 range ends before 13.44.1.
+The exact approved lock containing 13.44.1 remains a required transfer input. Re-audit all
+locked production dependencies after recovering it. The earlier zero-high finding above is
+historical.
+
+**Cloud dependency correction (2026-12-06).** The Cloud candidate uses Laravel Framework
+13.44.1 and Symfony HTTP Foundation, HTTP Kernel, Mailer and Routing 8.1.12. The owner
+authorised this exact replacement when the original approved lock proved unavailable.
+The Composer lock is blob `ed3d8cbbfdaefc9614642b252e567637d9913013`, SHA-256
+`ccaaeddfb3aa6f9d551b70f5bfccaa51f1b3721a152b7082e56b29ae736f6377`. Fresh isolated
+production and development installs matched their locked packages. Composer and npm
+production audits both returned zero findings. The separate audit including development
+dependencies reported one unrated Symfony YAML advisory (CVE-2026-123792).
+
+**Review remediation (2026-12-06).** The successor adopts the reviewed one-package update
+to Symfony YAML 8.1.11 in the development dependency set. The production package set
+retains Laravel 13.44.1 and the other previously approved versions. The successor lock
+has SHA-256 `a8c83f2acc9a4f52655d5f9968c647fd91f6abef2c79fdd7d50e099749085915`.
 
 ## Phase 1 exit criteria (owner ruling 2026-10-18)
 

@@ -71,6 +71,13 @@ truth for mechanics; the two ADRs that contradicted it were amended rather than 
 
 ### Fixed
 
+- The Advisor request button reappears when a real visit cancels analysis and the Cockpit stays
+  mounted. Prefetches leave the request in progress.
+- The Dreamer's Dawn build includes the supplied backdrop. Primary buttons have a distinct double
+  border in forced colours.
+- The Windows release workflow checks the published installer's SHA-256 against the installer that
+  passed packaged acceptance. Windows CI requests the whole-tree Pint check explicitly.
+
 - **The AI advisor panel on the Cockpit answers instead of reporting a failure** - `window.axios` is the
   only transport the advisor client reads (`resources/js/services/advisor/analysis.ts`), and it is assigned
   by `resources/js/bootstrap.ts`. When `resources/js/app.ts` was retired in favour of `spa.ts` the import

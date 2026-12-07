@@ -47,7 +47,7 @@ withDefaults(
             <slot name="right">
                 <button
                     type="button"
-                    class="inline-flex min-h-11 items-center rounded-md bg-primary-action px-4 text-sm font-semibold text-on-primary-action transition-colors duration-150 ease-out"
+                    class="inline-flex min-h-11 items-center rounded-md primary-action-inset-border bg-primary-action px-4 text-sm font-semibold text-on-primary-action transition-colors duration-150 ease-out"
                 >
                     Continue
                 </button>

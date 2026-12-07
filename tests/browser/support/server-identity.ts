@@ -1,8 +1,7 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { realpathSync } from 'node:fs';
 import { createServer } from 'node:net';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolvedScratchDatabase } from '../global-setup';
 
@@ -33,26 +32,20 @@ export interface ExpectedIdentity {
     baseURL: string;
     scratchDatabase: string;
     runToken: string;
-}
-
-/**
- * Config, global setup, the web server and each worker are separate processes.
- * The manifest is written once when the config is evaluated and read by the
- * preflight, so a worker never has to guess which port/path the runner chose.
- */
-function manifestPath(port: number): string {
-    const key = createHash('sha1').update(repoRoot).digest('hex').slice(0, 12);
-
-    return join(tmpdir(), `trainer-desk-browser-identity-${key}-${port}.json`);
-}
-
-export function publishHarnessManifest(identity: ExpectedIdentity): void {
-    mkdirSync(dirname(manifestPath(identity.port)), { recursive: true });
-    writeFileSync(manifestPath(identity.port), JSON.stringify(identity), 'utf8');
+    serverPid?: number;
 }
 
 export function readHarnessManifest(port: number): ExpectedIdentity {
-    return JSON.parse(readFileSync(manifestPath(port), 'utf8')) as ExpectedIdentity;
+    const owned = process.env.PLAYWRIGHT_HARNESS_IDENTITY;
+    if (owned !== undefined) {
+        const identity = JSON.parse(owned) as ExpectedIdentity;
+        if (identity.port !== port || identity.scratchDatabase !== resolvedScratchDatabase()) {
+            throw new Error('browser identity: worker target conflicts with the invocation identity.');
+        }
+        return identity;
+    }
+
+    throw new Error('browser identity: no invocation-owned server identity was published.');
 }
 
 export interface IdentityResponse {
@@ -64,11 +57,6 @@ export interface IdentityResponse {
     expectedMatches?: boolean;
     targetsCanonical?: boolean;
     serverPid?: number;
-}
-
-/** The session scratch path used when the caller did not name one. Port-bound so it is stable across processes. */
-export function defaultSessionDatabase(port: number): string {
-    return join(repoRoot, '.scratch-uma', 'sqlite', `browser-${port}.sqlite`);
 }
 
 /** A per-invocation token shared by the harness server process and this runner. */
@@ -146,6 +134,7 @@ export async function assertPortAvailable(port: number): Promise<void> {
 export async function fetchIdentity(baseURL: string): Promise<IdentityResponse> {
     const response = await fetch(`${baseURL.replace(/\/$/, '')}${IDENTITY_PATH}`, {
         signal: AbortSignal.timeout(15_000),
+        redirect: 'error',
         headers: { accept: 'application/json', 'cache-control': 'no-store' },
     });
 
@@ -167,6 +156,10 @@ export function assertIdentity(actual: IdentityResponse, expected: ExpectedIdent
 
     if (actual.role !== 'browser') {
         throw new Error(`browser identity: expected role browser, probe reported ${String(actual.role)}.`);
+    }
+
+    if (expected.serverPid !== undefined && actual.serverPid !== expected.serverPid) {
+        throw new Error('browser identity: serving PID does not match the invocation-owned child.');
     }
 
     if (actual.runToken !== expected.runToken) {

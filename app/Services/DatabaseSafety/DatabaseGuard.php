@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\DatabaseSafety;
 
 use App\Exceptions\DatabaseSafetyViolation;
+use Illuminate\Support\ConfigurationUrlParser;
 use Symfony\Component\Console\Input\InputInterface;
 
 /**
@@ -57,6 +58,11 @@ class DatabaseGuard
         $role = $this->role();
 
         return $role !== null && in_array($role, (array) config('database-safety.isolated_roles'), true);
+    }
+
+    public function expectedDatabaseIsDeclared(): bool
+    {
+        return $this->environment('UMA_EXPECTED_DATABASE') !== false;
     }
 
     /**
@@ -182,22 +188,67 @@ class DatabaseGuard
         return $connectionName ?? (string) config('database.default');
     }
 
-    public function isSqlite(?string $connectionName = null): bool
+    /**
+     * @param  array<string, mixed>|string|null  $connection
+     * @return array<string, mixed>
+     */
+    private function targetConfiguration(array|string|null $connection): array
     {
-        return (string) config("database.connections.{$this->connectionName($connectionName)}.driver") === 'sqlite';
+        if (is_array($connection)) {
+            return $connection;
+        }
+
+        $configuration = config('database.connections.'.$this->connectionName($connection));
+
+        return is_array($configuration)
+            ? (new ConfigurationUrlParser)->parseConfiguration($configuration)
+            : [];
     }
 
-    public function configuredPath(?string $connectionName = null): string
+    /** @param array<string, mixed>|string|null $connectionName */
+    public function isSqlite(array|string|null $connectionName = null): bool
     {
-        return (string) config("database.connections.{$this->connectionName($connectionName)}.database");
+        return ($this->targetConfiguration($connectionName)['driver'] ?? null) === 'sqlite';
+    }
+
+    /** @param array<string, mixed>|string|null $connectionName */
+    public function configuredPath(array|string|null $connectionName = null): string
+    {
+        return (string) ($this->targetConfiguration($connectionName)['database'] ?? '');
+    }
+
+    /**
+     * Enumerate the endpoint configurations the Laravel factory can select.
+     *
+     * @param  array<string, mixed>  $configuration
+     * @return iterable<array<string, mixed>>
+     */
+    public function connectionTargets(array $configuration): iterable
+    {
+        yield $configuration;
+
+        foreach (['read', 'write', 'direct'] as $type) {
+            $options = $configuration[$type] ?? null;
+            if (! is_array($options)) {
+                continue;
+            }
+
+            foreach (array_is_list($options) && $options !== [] ? $options : [$options] as $option) {
+                if (is_array($option)) {
+                    yield array_replace($configuration, $option);
+                }
+            }
+        }
     }
 
     /**
      * Whether the configured value names a physical file. `:memory:` and `mode=memory`
      * are in-memory and not file-backed; `file:` URIs name a physical file through their
      * embedded path component and are file-backed.
+     *
+     * @param  array<string, mixed>|string|null  $connectionName
      */
-    public function isFileBacked(?string $connectionName = null): bool
+    public function isFileBacked(array|string|null $connectionName = null): bool
     {
         $path = $this->configuredPath($connectionName);
 
@@ -238,8 +289,10 @@ class DatabaseGuard
      * A not-yet-created scratch file is normalised as far as the anchors go and
      * returned unresolved, because a workflow creating its own file is the
      * expected case rather than an error.
+     *
+     * @param  array<string, mixed>|string|null  $connectionName
      */
-    public function resolvedPath(?string $connectionName = null): string
+    public function resolvedPath(array|string|null $connectionName = null): string
     {
         if (! $this->isFileBacked($connectionName)) {
             return $this->configuredPath($connectionName);
@@ -270,8 +323,10 @@ class DatabaseGuard
 
     /**
      * Whether this connection would open the canonical development database.
+     *
+     * @param  array<string, mixed>|string|null  $connectionName
      */
-    public function targetsCanonical(?string $connectionName = null): bool
+    public function targetsCanonical(array|string|null $connectionName = null): bool
     {
         if (! $this->isSqlite($connectionName) || ! $this->isFileBacked($connectionName)) {
             return false;
@@ -330,6 +385,10 @@ class DatabaseGuard
 
     public function allowsCanonicalDestructive(): bool
     {
+        if ($this->isIsolatedRole()) {
+            return false;
+        }
+
         // An agent session never inherits operator authority from its parent
         // process, so an agent child carrying UMA_OPERATOR_ACKNOWLEDGED=yes and
         // UMA_ALLOW_CANONICAL_DESTRUCTIVE=true from an operator shell cannot
@@ -416,13 +475,18 @@ class DatabaseGuard
 
         $connectionName = is_string($connectionName) && $connectionName !== '' ? $connectionName : null;
 
-        if (! $this->isSqlite($connectionName) || ! $this->isFileBacked($connectionName)) {
-            return;
-        }
+        foreach ($this->connectionTargets($this->targetConfiguration($connectionName)) as $target) {
+            if ($this->targetsCanonical($target)) {
+                $this->assertNotCanonical($commandName, $target);
+                $this->assertCanonicalDestructiveAllowed($commandName);
 
-        if (! $this->targetsCanonical($connectionName)) {
-            return;
+                return;
+            }
         }
+    }
+
+    private function assertCanonicalDestructiveAllowed(string $commandName): void
+    {
 
         if ($this->allowsCanonicalDestructive()) {
             return;
@@ -478,8 +542,10 @@ class DatabaseGuard
     /**
      * A relative path makes the caller's working directory the database selector,
      * which is the mechanism that turned a missed prefix into a deleted file.
+     *
+     * @param  array<string, mixed>|string|null  $connectionName
      */
-    public function assertAbsolutePath(string $context, ?string $connectionName = null): void
+    public function assertAbsolutePath(string $context, array|string|null $connectionName = null): void
     {
         if (! $this->isIsolatedRole() || ! $this->isFileBacked($connectionName)) {
             return;
@@ -501,7 +567,8 @@ class DatabaseGuard
         );
     }
 
-    public function assertNotCanonical(string $context, ?string $connectionName = null): void
+    /** @param array<string, mixed>|string|null $connectionName */
+    public function assertNotCanonical(string $context, array|string|null $connectionName = null): void
     {
         if (! $this->isIsolatedRole() || ! $this->targetsCanonical($connectionName)) {
             return;
@@ -509,16 +576,18 @@ class DatabaseGuard
 
         throw new DatabaseSafetyViolation(
             "{$context}: UMA_DATABASE_ROLE={$this->role()} but DB_DATABASE resolves to the canonical "
-            .'development database '.self::PROTECTED_LABEL.'. An isolated workflow is not permitted to '
-            .'write the real data; point DB_DATABASE at an absolute scratch path.'
+            .'development database '.self::PROTECTED_LABEL.'. An isolated workflow must use '
+            .'an absolute scratch path.'
         );
     }
 
     /**
      * A positive identity check: when a workflow was started with the database it
      * intends, it says so, and this process proves it opened that one.
+     *
+     * @param  array<string, mixed>|string|null  $connectionName
      */
-    public function assertMatchesExpected(string $context, ?string $connectionName = null): void
+    public function assertMatchesExpected(string $context, array|string|null $connectionName = null): void
     {
         $expected = $this->environment('UMA_EXPECTED_DATABASE');
 
@@ -550,8 +619,10 @@ class DatabaseGuard
      *
      * The interactive app (no isolated role) is not bound by this: it may point
      * wherever it wants.
+     *
+     * @param  array<string, mixed>|string|null  $connectionName
      */
-    public function assertExpectedDatabaseStill(string $context, ?string $connectionName = null): void
+    public function assertExpectedDatabaseStill(string $context, array|string|null $connectionName = null): void
     {
         if (! $this->isIsolatedRole()) {
             return;
@@ -559,18 +630,18 @@ class DatabaseGuard
 
         $expected = $this->environment('UMA_EXPECTED_DATABASE');
 
-        if ($expected === false || ! $this->isFileBacked($connectionName)) {
+        if ($expected === false) {
             return;
         }
 
         $actual = $this->resolvedPath($connectionName);
 
-        if ($this->sameFile($actual, $expected)) {
+        if (($this->isFileBacked($connectionName) || $actual === $expected) && $this->sameFile($actual, $expected)) {
             return;
         }
 
         throw new DatabaseSafetyViolation(
-            "{$context}: UMA_EXPECTED_DATABASE={$expected} but DB_DATABASE resolves to {$actual} after a "
+            "{$context}: UMA_EXPECTED_DATABASE={$this->describe($expected)} but DB_DATABASE resolves to {$this->describe($actual)} after a "
             .'runtime config switch. An isolated role must keep the database it was started with; '
             .'reboot with the intended database instead.'
         );
@@ -603,8 +674,10 @@ class DatabaseGuard
     /**
      * The path to check for absoluteness/canonical comparison: for `file:` URIs,
      * the embedded filesystem path component; otherwise the configured value as-is.
+     *
+     * @param  array<string, mixed>|string|null  $connectionName
      */
-    private function pathForCheck(?string $connectionName = null): string
+    private function pathForCheck(array|string|null $connectionName = null): string
     {
         $path = $this->configuredPath($connectionName);
 

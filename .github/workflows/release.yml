@@ -17,13 +17,16 @@ jobs:
   acceptance:
     name: Packaged app acceptance
     needs: build
+    permissions:
+      contents: read
+      actions: read
     uses: ./.github/workflows/nativephp-windows-acceptance.yml
     secrets: inherit
 
   publish:
     name: Create GitHub Release
     needs: [build, acceptance]
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.acceptance.outputs.installer_sha256 != ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -35,11 +38,20 @@ jobs:
           name: nativephp-windows-installer
           path: artifacts
 
+      - name: Verify installer matches packaged acceptance
+        shell: bash
+        env:
+          TESTED_INSTALLER_SHA256: ${{ needs.acceptance.outputs.installer_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$TESTED_INSTALLER_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          printf '%s  %s\n' "$TESTED_INSTALLER_SHA256" 'artifacts/Trainer Desk-3.0.0-setup.exe' | sha256sum --check --strict
+
       - name: Publish release
         uses: softprops/action-gh-release@v3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           files: |
-            *.exe
-            *.yml
+            artifacts/Trainer Desk-3.0.0-setup.exe
+          fail_on_unmatched_files: true
           generate_release_notes: true

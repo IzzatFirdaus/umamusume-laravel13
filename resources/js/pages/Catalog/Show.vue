@@ -630,7 +630,7 @@ const cardH2 = 'text-base font-bold text-ink-strong';
                          same two draft keys, so the write is idempotent and needs no pending guard. -->
                     <button
                         type="button"
-                        class="inline-flex min-h-11 items-center rounded-md bg-primary-action px-4 text-sm font-bold text-on-primary-action"
+                        class="inline-flex min-h-11 items-center rounded-md primary-action-inset-border bg-primary-action px-4 text-sm font-bold text-on-primary-action"
                         @click="router.post(props.carry_url)"
                     >
                         Start career with {{ props.trainee.name }}

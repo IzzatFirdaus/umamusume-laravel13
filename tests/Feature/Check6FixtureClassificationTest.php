@@ -1,9 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
 use App\Enums\ReleaseStatus;
 use App\Models\CharacterCard;
 use App\Models\Umamusume;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
@@ -51,24 +56,21 @@ final class Check6FixtureClassificationTest extends TestCase
 
     public function test_fixture_rows_excluded_from_catalog_index(): void
     {
-        // A catalogue-eligible row should appear in the API index.
         Umamusume::factory()->catalogue()->create([
             'name' => 'Catalog Trainee',
             'slug' => 'catalog-trainee',
         ]);
-
-        // A factory fixture row should NOT appear.
         Umamusume::factory()->create([
             'name' => 'Fixture Trainee',
             'slug' => 'fixture-trainee',
         ]);
 
-        $response = $this->getJson(route('api.v1.umamusume.index'));
-
-        $response->assertOk();
-        $slugs = collect($response->json('data'))->pluck('slug');
-        expect($slugs)->toContain('catalog-trainee');
-        expect($slugs)->not->toContain('fixture-trainee');
+        $this->get(route('catalog.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Catalog/Index')
+                ->has('umamusumes.data', 1)
+                ->where('umamusumes.data.0.slug', 'catalog-trainee'));
     }
 
     public function test_fixture_rows_excluded_from_api_v1_index(): void
