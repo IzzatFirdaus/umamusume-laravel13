@@ -9,13 +9,18 @@ import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { classify } from './policy.mjs';
+import { parseHookList, consentProblems, matcherMatchesTool } from './hook-consent.mjs';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
 const JSON_OUT = process.argv.includes('--json');
 const results = [];
-const check = (name, fn) => {
-  try { const detail = fn(); results.push({ name, ok: true, detail: detail ?? '' }); }
-  catch (err) { results.push({ name, ok: false, detail: String(err && err.message ? err.message : err) }); }
+// Checks are tagged so operators can tell static repository health apart from
+// live operational controls. A synthetic adapter test is never proof of dispatch,
+// and a mandatory control whose consent is pending blocks readiness.
+let DEFAULT_KIND = 'config-health';
+const check = (name, fn, kind = DEFAULT_KIND) => {
+  try { const detail = fn(); results.push({ name, ok: true, detail: detail ?? '', kind }); }
+  catch (err) { results.push({ name, ok: false, detail: String(err && err.message ? err.message : err), kind }); }
 };
 const fail = (msg) => { throw new Error(msg); };
 
@@ -163,13 +168,175 @@ check('skills-lock.json parses', () => {
   return `${names.length} locked`;
 });
 
-// Report.
+// 8. Live Hermes runtime — verify the ACTUAL effective configuration, not just
+// repo declarations. These are tagged operational-readiness, not config-health.
+// gate; a toolset narrowing that a runtime update reverted is no narrowing. These
+// checks shell out to the `hermes` CLI (the supported surface) and fail if the
+// live state disagrees with the intended posture. Skipped (pass) when `hermes`
+// is not on PATH so the preflight still runs on a machine without Hermes.
+DEFAULT_KIND = 'operational-readiness';
+function hermesConfigGet(key) {
+  try {
+    return execFileSync('hermes', ['config', 'get', key, '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  } catch { return null; }
+}
+const haveHermes = (() => { try { execFileSync('hermes', ['--version'], { stdio: 'ignore' }); return true; } catch { return false; } })();
+check('hermes CLI available', () => {
+  if (!haveHermes) return 'absent (skipped live checks)';
+  return 'on PATH';
+});
+check('hermes effective toolset narrowed (no terminal)', () => {
+  if (!haveHermes) return 'skipped';
+  const cli = hermesConfigGet('platform_toolsets.cli');
+  if (cli === null) fail('platform_toolsets.cli not set');
+  const tools = JSON.parse(cli);
+  if (tools.includes('terminal')) fail('terminal still in cli toolset: ' + cli);
+  for (const t of ['file', 'web', 'search', 'code_execution']) if (!tools.includes(t)) fail(`missing ${t} in cli toolset: ${cli}`);
+  return tools.join(',');
+});
+check('hermes pre_tool_call hooks registered', () => {
+  if (!haveHermes) return 'skipped';
+  const hooks = hermesConfigGet('hooks.pre_tool_call');
+  if (hooks === null) fail('hooks.pre_tool_call not set');
+  const entries = JSON.parse(hooks);
+  const cmds = entries.map((e) => e.command).join(' | ');
+  if (!cmds.includes('hermes-pretooluse.mjs')) fail('terminal hook not registered');
+  if (!cmds.includes('code-exec-guard.mjs')) fail('code_execution guard not registered');
+  return `${entries.length} hooks`;
+});
+check('hermes mcp servers lazy (laravel-boost, playwright)', () => {
+  if (!haveHermes) return 'skipped';
+  const mcp = hermesConfigGet('mcp_servers');
+  if (mcp === null || mcp === 'null') fail('no mcp_servers configured');
+  const servers = JSON.parse(mcp);
+  for (const name of ['laravel-boost', 'playwright']) {
+    if (!servers[name]) fail(`missing mcp server ${name}`);
+    if (servers[name].lazy !== true) fail(`${name} not lazy`);
+  }
+  return Object.keys(servers).join(',');
+});
+check('hermes laravel-boost uses absolute paths + cwd', () => {
+  if (!haveHermes) return 'skipped';
+  const mcp = hermesConfigGet('mcp_servers');
+  if (mcp === null || mcp === 'null') fail('no mcp_servers configured');
+  const boost = JSON.parse(mcp)['laravel-boost'];
+  if (!boost) fail('laravel-boost not configured');
+  if (!boost.cwd) fail('laravel-boost missing cwd (subprocess spawns in Hermes launch dir)');
+  if (!boost.command || !boost.command.includes('php')) fail('laravel-boost command not absolute php path');
+  if (!boost.args || !boost.args[0] || !boost.args[0].includes('artisan')) fail('laravel-boost args[0] not absolute artisan path');
+  return 'cwd + absolute paths ok';
+});
+check('trainerdesk profile S1 narrowing', () => {
+  if (!haveHermes) return 'skipped';
+  const raw = execFileSync('hermes', ['-p', 'trainerdesk', 'config', 'get', 'platform_toolsets.cli', '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const tools = JSON.parse(raw);
+  for (const t of ['terminal', 'code_execution']) if (tools.includes(t)) fail('trainerdesk still exposes ' + t);
+  return tools.join(',');
+});
+check('trainerdesk Boost allowlist excludes record-rule', () => {
+  if (!haveHermes) return 'skipped';
+  const raw = execFileSync('hermes', ['-p', 'trainerdesk', 'config', 'get', 'mcp_servers.laravel-boost', '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const boost = JSON.parse(raw);
+  const inc = boost?.tools?.include;
+  if (!Array.isArray(inc) || inc.length === 0) fail('no Boost tool include allowlist');
+  if (inc.includes('record-rule')) fail('record-rule still allowed');
+  if (inc.length > 9) fail('unexpected extra Boost tools: ' + inc.slice(9).join(','));
+  return `${inc.length} read-only tools`;
+});
+check('trainerdesk outbound A2A parked', () => {
+  if (!haveHermes) return 'skipped';
+  const raw = execFileSync('hermes', ['-p', 'trainerdesk', 'config', 'get', 'plugins.disabled', '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const disabled = JSON.parse(raw);
+  if (!Array.isArray(disabled) || !disabled.includes('a2a-platform')) fail('a2a-platform not parked');
+  return 'a2a-platform disabled';
+});
+// Consent is read from Hermes' own hooks list output, which reports the
+// per-command approval AND the script-mtime drift that makes an approval stale.
+// A hook that is not allowlisted never fires; a hook whose script changed after
+// approval is approved against content that no longer exists. Both are consent
+// failures, so both block readiness. Unreadable output is a failure too: an
+// unknown consent state is never a pass.
+const hookListCache = new Map();
+function hermesHookRows(profile) {
+  if (!haveHermes) return null;
+  if (hookListCache.has(profile)) return hookListCache.get(profile);
+  let out = '';
+  try {
+    const args = profile ? ['-p', profile] : [];
+    out = execFileSync('hermes', [...args, 'hooks', 'list'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  } catch { out = ''; }
+  const rows = parseHookList(out);
+  hookListCache.set(profile, rows);
+  return rows;
+}
+check('hermes hooks consent (individual, per command)', () => {
+  if (!haveHermes) return 'skipped';
+  const rows = hermesHookRows('default');
+  const problems = consentProblems(rows);
+  if (problems.length) fail('hook consent not effective: ' + problems.join(', '));
+  return `${rows.length} hooks allowlisted and current`;
+});
+check('hermes trainerdesk hooks consent (individual, per command)', () => {
+  if (!haveHermes) return 'skipped';
+  const rows = hermesHookRows('trainerdesk');
+  const problems = consentProblems(rows);
+  if (problems.length) fail('hook consent not effective: ' + problems.join(', '));
+  return `${rows.length} hooks allowlisted and current`;
+});
+check('hermes pre_tool_call matchers match Hermes tool names', () => {
+  if (!haveHermes) return 'skipped';
+  const raw = hermesConfigGet('hooks.pre_tool_call');
+  if (raw === null) fail('hooks.pre_tool_call not set');
+  const entries = JSON.parse(raw);
+  // Hermes matches the matcher against the TOOL name with fullmatch. The
+  // code_execution TOOLSET name never matches a tool name, so a guard
+  // registered under it silently never fires.
+  const guard = entries.find((e) => String(e.command).includes('code-exec-guard.mjs'));
+  if (!guard) fail('code_execution guard not registered');
+  if (!matcherMatchesTool(guard.matcher, 'execute_code')) fail(`guard matcher "${guard.matcher}" does not match the Hermes tool name execute_code`);
+  if (matcherMatchesTool(guard.matcher, 'code_execution')) fail(`guard matcher "${guard.matcher}" matches the code_execution TOOLSET name, not a tool name - it never fires`);
+  const terminal = entries.find((e) => String(e.command).includes('hermes-pretooluse.mjs'));
+  if (!terminal) fail('terminal hook not registered');
+  if (!matcherMatchesTool(terminal.matcher, 'terminal')) fail(`terminal hook matcher "${terminal.matcher}" does not match the Hermes tool name terminal`);
+  return `${entries.length} hooks, matchers verified`;
+});
+check('hermes pre_tool_call hook scripts exist', () => {
+  if (!haveHermes) return 'skipped';
+  const raw = hermesConfigGet('hooks.pre_tool_call');
+  if (raw === null) fail('hooks.pre_tool_call not set');
+  for (const e of JSON.parse(raw)) {
+    const m = String(e.command).match(/(\S+\.mjs)\s*$/);
+    if (!m) continue;
+    if (!existsSync(m[1])) fail(`registered hook script missing: ${m[1]}`);
+  }
+  return 'all registered hook scripts present';
+});
+
+// Report. Config-health and operational-readiness are reported separately.
+// A failed mandatory control (e.g. hook consent) blocks readiness outright.
 const failed = results.filter((r) => !r.ok);
+const ready = results.filter((r) => r.kind === 'operational-readiness');
+const blockers = ready.filter((r) => !r.ok).map((r) => r.name + ': ' + r.detail);
+const readiness = blockers.length ? 'BLOCKED' : 'READY';
 if (JSON_OUT) {
-  console.log(JSON.stringify({ ok: failed.length === 0, results, warnings }, null, 2));
+  const byKind = (k) => results.filter((r) => r.kind === k);
+  console.log(JSON.stringify({
+    ok: failed.length === 0,
+    config_health: byKind('config-health'),
+    operational_readiness: { status: readiness, blockers, checks: byKind('operational-readiness') },
+    results, warnings,
+    note: 'operational readiness is BLOCKED while any mandatory control is unverified or lacks consent'
+  }, null, 2));
 } else {
-  for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.detail ? '  (' + r.detail + ')' : ''}`);
+  for (const kind of ['config-health', 'operational-readiness']) {
+    const rows = results.filter((r) => r.kind === kind);
+    console.log(`\n[${kind}]`);
+    for (const r of rows) console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.detail ? '  (' + r.detail + ')' : ''}`);
+    console.log(`${rows.filter((r) => r.ok).length}/${rows.length} passed`);
+  }
   for (const w of warnings) console.log(`WARN  ${w}`);
-  console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
+  console.log(`\nTOTAL ${results.length - failed.length}/${results.length} checks passed`);
+  console.log(`OPERATIONAL READINESS: ${readiness}${blockers.length ? ' — ' + blockers.join('; ') : ''}`);
+  console.log('NOTE  synthetic adapter tests never prove live hook dispatch; consent is per command.');
 }
 process.exit(failed.length === 0 ? 0 : 1);

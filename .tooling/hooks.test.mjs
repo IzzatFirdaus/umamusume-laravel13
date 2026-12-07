@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert';
+import { parseHookList, consentProblems, matcherMatchesTool } from './hook-consent.mjs';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HOOK = join(REPO, '.claude', 'hooks', 'claude-pretooluse.mjs');
@@ -86,5 +87,76 @@ const phpEdit = run(IMPECCABLE, pre('Edit', { file_path: 'app/Models/Foo.php' })
 assert.strictEqual(phpEdit.code, 0, 'PHP edit must exit 0');
 assert.strictEqual(run(IMPECCABLE, pre('Edit', { file_path: 'resources/js/Pages/Home.vue' })).code, 0, 'Vue edit must exit 0');
 assert.strictEqual(run(IMPECCABLE, 'not json').code, 0, 'impeccable must tolerate malformed input');
+
+
+// 10. Hermes wire contract: the block directive is ONE JSON object on stdout.
+// Hermes parses stdout with json.loads(); a directive on stderr is only read
+// as a fallback message, which nests the raw directive JSON inside the block
+// message the agent sees.
+function runFull(hook, payload) {
+  try {
+    const stdout = execFileSync(process.execPath, [hook], {
+      input: typeof payload === 'string' ? payload : JSON.stringify(payload),
+      encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    return { code: 0, stdout: stdout ?? '', stderr: '' };
+  } catch (err) {
+    return { code: err.status ?? 1, stdout: String(err.stdout ?? ''), stderr: String(err.stderr ?? '') };
+  }
+}
+const HERMES_PAYLOAD = (tool, toolInput) => ({
+  hook_event_name: 'pre_tool_call', tool_name: tool, tool_input: toolInput,
+  session_id: 'hermes-test', cwd: REPO, profile: 'default', extra: {},
+});
+const HERMES_TERMINAL = join(REPO, '.claude', 'hooks', 'hermes-pretooluse.mjs');
+const HERMES_GUARD = join(REPO, '.tooling', 'code-exec-guard.mjs');
+
+const terminalDeny = runFull(HERMES_TERMINAL, HERMES_PAYLOAD('terminal', { command: 'cat .env' }));
+assert.strictEqual(terminalDeny.code, 2, 'Hermes terminal deny must exit 2');
+let terminalDirective = null;
+try { terminalDirective = JSON.parse(terminalDeny.stdout.trim()); }
+catch { assert.fail('terminal hook must emit one JSON directive on stdout, got: ' + terminalDeny.stdout); }
+assert.strictEqual(terminalDirective.action, 'block', 'terminal directive must be a block');
+assert.ok(!terminalDirective.message.includes('"action"'), 'block message must not embed the raw directive JSON');
+assert.ok(/Read tool/i.test(terminalDirective.message), 'block message must name the replacement tool');
+
+const terminalAllow = runFull(HERMES_TERMINAL, HERMES_PAYLOAD('terminal', { command: 'git status' }));
+assert.strictEqual(terminalAllow.code, 0, 'a trusted terminal command must pass');
+assert.strictEqual(terminalAllow.stdout.trim(), '', 'an allowed call must emit no directive');
+
+const guardDeny = runFull(HERMES_GUARD, HERMES_PAYLOAD('execute_code', { code: "import subprocess\nsubprocess.run(['cat', '.env'])" }));
+assert.strictEqual(guardDeny.code, 2, 'a smuggled cat .env must be blocked');
+const guardDirective = JSON.parse(guardDeny.stdout.trim());
+assert.strictEqual(guardDirective.decision, 'block', 'guard directive must be a block');
+assert.ok(!guardDirective.reason.includes('{cmd}'), 'the {cmd} placeholder must be filled with the offending token');
+assert.strictEqual(guardDeny.stdout.trim().split('\n').length, 1, 'the guard must emit exactly one JSON object');
+
+const guardAllow = runFull(HERMES_GUARD, HERMES_PAYLOAD('execute_code', { code: "print('hello')" }));
+assert.strictEqual(guardAllow.code, 0, 'benign code must pass');
+assert.strictEqual(JSON.parse(guardAllow.stdout.trim()).decision, 'allow');
+
+const guardNoBody = runFull(HERMES_GUARD, HERMES_PAYLOAD('execute_code', {}));
+assert.strictEqual(guardNoBody.code, 2, 'an unreadable execute_code payload must fail closed');
+
+// 11. Consent parsing: a stale approval or a missing approval is a failure,
+// never a pass; unreadable output is a failure, never a pass.
+const CLEAN_HOOKS = [
+  'Configured shell hooks (2 total):',
+  '',
+  '  [pre_tool_call]',
+  "    - C:/hermes/node.exe D:/repo/.claude/hooks/hermes-pretooluse.mjs matcher='terminal|process' (timeout=15s, \u2713 allowed)",
+  '      approved_at: 2026-11-30T02:36:33.986812Z',
+].join('\n');
+assert.deepStrictEqual(consentProblems(parseHookList(CLEAN_HOOKS)), [], 'a current approval must produce no problem');
+const STALE_HOOKS = CLEAN_HOOKS + '\n      \u26a0 script modified since approval (was 2026-11-29T13:18:44.902817Z, now 2026-12-01T12:43:01.708575Z) - run hooks doctor to re-validate';
+assert.ok(consentProblems(parseHookList(STALE_HOOKS)).some((p) => p.includes('STALE')), 'a stale approval must be reported');
+const PENDING_HOOKS = CLEAN_HOOKS.replace('\u2713 allowed', '\u2717 not allowlisted');
+assert.ok(consentProblems(parseHookList(PENDING_HOOKS)).some((p) => p.includes('not-allowlisted')), 'a missing approval must be reported');
+assert.ok(consentProblems(parseHookList('')).length > 0, 'unreadable hook output must be a problem, never a pass');
+
+// 12. Matcher semantics follow Hermes: fullmatch against the TOOL name.
+assert.strictEqual(matcherMatchesTool('execute_code', 'execute_code'), true, 'the tool name must match');
+assert.strictEqual(matcherMatchesTool('code_execution', 'execute_code'), false, 'the toolset name must not match a tool name');
+assert.strictEqual(matcherMatchesTool('terminal|process', 'terminal'), true, 'the terminal tool must match');
 
 console.log('hooks.test.mjs: all assertions passed');
