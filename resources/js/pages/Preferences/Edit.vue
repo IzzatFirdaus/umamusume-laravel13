@@ -708,9 +708,9 @@ function runBackup(): void {
                     <p v-if="!props.wideBentoEnabled" class="mt-1 text-xs text-ink-muted">Wide is held behind DL.14 in this build and is unavailable until that ships.</p>
 
                     <Note class="mt-2.5">
-                        The widths are the ratified ones: 768 / 1152 / 1536. Below 1280px the wide shell
-                        collapses to the standard breakpoints, so choosing Wide on a laptop changes
-                        nothing.
+                        The widths are the ratified ones: 768 / 1152 / 1536. A wide page takes the
+                        widest cap; below that the shell narrows, so a smaller window gets the
+                        narrower composition while your choice is kept for when there is room again.
                     </Note>
                 </section>
 
@@ -754,6 +754,24 @@ function runBackup(): void {
                     <p class="sub">
                         One character accent applied across every page. No accent keeps the base appearance.
                         Standalone appearances retain your selection without applying it.
+                    </p>
+
+                    <!--
+                        The tiles show what is STORED; this line states what is currently APPLIED. Without
+                        it a Trainer cannot tell whether the checked tile is live or merely remembered
+                        (PREF-VIS-05). Under a standalone theme the two genuinely differ, and the sentence
+                        below is the only place that distinction reaches the screen.
+                    -->
+                    <p class="mt-2 text-xs text-ink-muted" data-accent-state>
+                        <template v-if="form.theme === 'eva01' || form.theme === 'dreamers-dawn'">
+                            Inactive in this standalone appearance — your selection is stored and returns when you save an ordinary theme.
+                        </template>
+                        <template v-else-if="form.settings.character_accent">
+                            Applied now: the checked accent. Save changes to keep a different one.
+                        </template>
+                        <template v-else>
+                            No accent applied — the base appearance shows through.
+                        </template>
                     </p>
 
                     <div class="flex flex-col gap-2.5" role="radiogroup" aria-labelledby="pref-character-accent-heading">
