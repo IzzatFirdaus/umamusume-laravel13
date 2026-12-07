@@ -42,3 +42,42 @@ The 2026-12-03 proposal's own preamble, "owner decision pending; not implemented
 by the 2026-12-07 approval. The two historical findings it must not silently override are preserved:
 the November audit's "conventional settings form, no change" verdict (R-02) remains true of the
 interaction model, and the frozen palette findings remain untouched.
+
+
+## Cross-screen findings (FE-10)
+
+The 2026-11-22 browser review produced eight technical defects, TD-01 to TD-08. Its own
+**rendered re-validation of 2026-11-24 supersedes** the earlier read-only table and is the
+authority cited here. That re-validation measured the rendered pages with Playwright against
+session-private SQLite databases (6 passed on `review-findings-regression.spec.ts`; 41 passed
+across `dashboard`, `catalog-detail` and `career-snapshot`).
+
+| ID | Severity | Rendered verdict | Disposition for this assignment |
+|---|---|---|---|
+| TD-01 | High | FIXED — Back/Cancel address `{run_url}/cockpit` | Verified upstream; regression spec named |
+| TD-02 | High | FIXED — race imports use race language | Verified upstream |
+| TD-03 | Medium | PARTIALLY FIXED — label correct, destination unresolved | **Owner decision.** `veteran_url` now exists in the Dashboard payload, so the rebind is unblocked on the backend, but changing what a Veteran row opens is a product ruling, not a defect fix. Not implemented here. |
+| TD-04 | Medium | FIXED — completed career keeps the nine-step spine | Verified upstream |
+| TD-05 | Medium | FIXED — `Voice actor` label | Verified upstream |
+| TD-06 | Medium | FIXED — absence sentence de-duplicated | Verified upstream |
+| TD-07 | Medium | FIXED — searchable trainee picker | Verified upstream |
+| TD-08 | Medium | PARTIALLY FIXED — filters shipped, conflict facet unbuilt | **Backend dependency D-2.** `DatabaseController::sources()` sends no dataset identity on conflict rows, so no frontend can filter on it. Not implementable here. |
+
+### Why nothing was reimplemented
+
+Seven of eight are already fixed with named regression specs. The two remainders are an owner
+ruling and a backend field, neither of which a frontend change can legitimately supply. Rebuilding
+them would have meant inventing a product decision or fabricating a filter over data the server
+does not send.
+
+### The nine revision areas vs the ND set
+
+`docs/sitrep/UIUX-REVISION-RECONCILIATION-2026-11-26.md` §1 establishes that the "nine UI/UX
+revisions" are nine **revision areas**, not the ND-1..ND-16 owner-decision set, and that no
+authoritative mapping equates the two. §4 records all ND packets as awaiting owner ruling.
+
+Consequence for this assignment: auditing other screens against the nine areas is authorised, since
+they are house rules applied continuously. **Reversing a current layout or behaviour is not** — that
+is the ND set and is owner-gated. Any cross-screen finding that would reverse behaviour is therefore
+recorded, never implemented. The Preferences redesign was authorised by an explicit approval naming
+that screen; no equivalent approval exists for other screens.
