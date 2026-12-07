@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Advisor\BuildTargetPayload;
 use App\Models\Skill;
 use App\Models\TrainingRun;
-use App\Services\Career\RunSkillInventory;
+use App\Models\TurnEntry;
 use App\Services\HintDiscount;
 use App\Services\SkillSpendCoverage;
 use Illuminate\Support\Collection;
@@ -32,12 +32,9 @@ final class SkillsPlannerController extends Controller
     /** The fit dimensions, in the order the prompt lists them. */
     private const FIT_KEYS = ['distance', 'surface', 'style', 'course', 'weather', 'ground', 'phase'];
 
-    private RunSkillInventory $inventory;
-
     public function show(TrainingRun $run): Response
     {
-        $run->load(['umamusume', 'turnEntries', 'skills', 'characterCard', 'skillLevels']);
-        $this->inventory = new RunSkillInventory($run);
+        $run->load(['umamusume', 'turnEntries', 'skills', 'characterCard']);
 
         $target = $run->buildTarget();
         $catalog = $this->catalogFor($run);
@@ -90,50 +87,88 @@ final class SkillsPlannerController extends Controller
     }
 
     /**
-     * Every priced, unpurchased skill with confirmed availability, including over-budget rows.
-     * Observed Learn prices and recorded hint levels come from the same reader as the write guard.
+     * A-0.8: the priced skills the run has not acquired, sorted by base cost, with the sum and the shortfall
+     * against the run's recorded SP (§2.2/§2.3).
      *
-     * @return array{rows: list<array<string, mixed>>, total: int, count: int, sp: int|null, shortfall: int|null}
+     * Read-only and catalogue-only: the `skills` table carries `sp_cost`, so no schema is involved. A
+     * skill already acquired is excluded — its SP is spent, not still to buy — and an unpriced row is
+     * excluded rather than summed as zero (D-220). The sum prices every skill at its base; the client
+     * pays less with hints, which no column holds (G-SK-3), so the figure is the honest one. With no
+     * recorded SP (`sp` null) the pool still lists and sums, and the shortfall is null rather than a
+     * claim the run cannot afford.
+     *
+     * @return array{rows: list<array{id: int, name: string, sp_cost: int, hint_adjusted_cost: int}>, total: int, count: int, sp: int|null, shortfall: int|null}
      */
     private function purchasableSection(TrainingRun $run): array
     {
+        $acquired = $run->skills
+            ->filter(static fn (Skill $skill): bool => $skill->pivot->status === SkillAcquisition::Acquired->value)
+            ->pluck('id')
+            ->all();
+
+        // ponytail: the payload is capped at the 100 cheapest rows; a run's pool can price well over a
+        // hundred skills and shipping all of them is a slow page for a reference list. The full pool
+        // size travels as `count` so the panel can say "cheapest 100 of N". Upgrade path: paginate the
+        // list if the panel ever needs the whole pool at once.
+        // R7-85: the panel listed the whole catalogue -- 476 priced skills, 7140 SP -- against a run
+        // that can only ever learn its own pool. `poolSkillIds()` is the game's rule and the
+        // recommendation already used it; this panel was the one place that ignored it, so the
+        // shortfall it stated was the catalogue's rather than the run's.
+        $poolSkillIds = $this->poolSkillIds($run);
+
+        $base = Skill::query()
+            ->availableOnGlobal()
+            ->whereIn('export_id', $poolSkillIds)
+            ->whereNotIn('id', $acquired)
+            ->whereNotNull('sp_cost');
+
+        $count = (clone $base)->count();
+
+        // The same recorded hint levels the fill panel reads. A Suggested row carries its level,
+        // so a purchasable skill can be discounted too; quoting the base here made the Cost column
+        // disagree with the recommendation and with the server's budget refusal.
+        $recordedHints = $run->skills->mapWithKeys(
+            static fn (Skill $skill): array => [(int) $skill->id => $skill->pivot->hint_level]
+        );
+
+        $rows = $base
+            ->orderBy('sp_cost')
+            ->orderBy('name')
+            ->limit(100)
+            ->get(['id', 'name', 'sp_cost', 'rarity'])
+            ->map(static function (Skill $skill) use ($recordedHints): array {
+                $baseCost = (int) $skill->sp_cost;
+                $hintLevel = $recordedHints[(int) $skill->id] ?? null;
+
+                return [
+                    'id' => (int) $skill->id,
+                    'name' => (string) $skill->name,
+                    'sp_cost' => $baseCost,
+                    'hint_adjusted_cost' => $hintLevel === null ? $baseCost : HintDiscount::price($baseCost, (int) $hintLevel),
+                    'rarity' => $skill->rarity,
+                    'is_gold' => $skill->rarity !== null && in_array($skill->rarity, [3, 4, 5, 6], true),
+                ];
+            })
+            ->values()
+            ->all();
+
+        $latest = $run->turnEntries->sortByDesc('turn')->first();
         $sp = $this->runSkillPoints($run);
-        $rows = [];
 
-        foreach ($this->inventory->rows() as $record) {
-            if (! $record['available'] || $record['status'] === SkillAcquisition::Acquired->value) {
-                continue;
-            }
-
-            $cost = $this->inventory->cost($record);
-
-            if ($cost === null) {
-                continue;
-            }
-
-            $skill = $record['skill'];
-            $rows[] = [
-                'id' => $skill?->id,
-                'export_id' => $record['export_id'],
-                'name' => $record['name'],
-                'sp_cost' => $record['base_cost'],
-                'hint_adjusted_cost' => $cost,
-                'cost' => $cost,
-                'prerequisite_export_id' => $record['evidence']['prerequisite_export_id'] ?? null,
-                'prerequisite_cost' => $this->inventory->prerequisiteCost($record),
-                'rarity' => $skill?->rarity,
-                'is_gold' => $skill?->rarity === 2,
-                'affordable' => $sp === null ? null : $sp >= $cost,
-            ];
+        // Add affordable flag based on current SP
+        if ($sp !== null) {
+            $rows = array_map(static fn (array $row): array => [
+                ...$row,
+                'affordable' => $sp >= $row['hint_adjusted_cost'],
+            ], $rows);
         }
 
-        $rows = collect($rows)->sortBy([['hint_adjusted_cost', 'asc'], ['name', 'asc']])->values()->all();
-        $total = array_sum(RunSkillInventory::quotedCosts($rows));
+        $total = array_sum(array_column($rows, 'sp_cost'));
 
         return [
             'rows' => $rows,
             'total' => $total,
-            'count' => count($rows),
+            'count' => $count,
             'sp' => $sp,
             'shortfall' => $sp === null ? null : max(0, $total - $sp),
         ];
@@ -153,15 +188,9 @@ final class SkillsPlannerController extends Controller
      */
     private function runSkillPoints(TrainingRun $run): ?int
     {
-        // ADR-0027 effective-turn reader: only live rows (superseded_by IS NULL) carry the
-        // applicable SP. Append-only corrections share the original turn number, so filter to
-        // live rows with a recorded SP first (explicit zero preserved; unknown SP skipped), then
-        // take the newest turn — liveTurnEntries() already applies `turn` ASC, so a plain
-        // orderByDesc would be secondary and select the oldest row.
-        $recorded = $run->liveTurnEntries()
-            ->whereNotNull('sp')
-            ->reorder('turn', 'desc')
-            ->first();
+        $recorded = $run->turnEntries
+            ->sortByDesc('turn')
+            ->first(static fn (TurnEntry $entry): bool => $entry->sp !== null);
 
         return $recorded?->sp;
     }
@@ -177,7 +206,7 @@ final class SkillsPlannerController extends Controller
      * catalogue base the row prints as "base", `hint_adjusted_cost` is what the plan spends.
      *
      * @param  list<array<string, mixed>>  $required
-     * @return array{rows: list<array<string, mixed>>, total: int, count: int, sp: int|null, shortfall: int|null}
+     * @return array{rows: list<array{id: int, name: string, sp_cost: int, hint_adjusted_cost: int}>, total: int, count: int, sp: int|null, shortfall: int|null}
      */
     private function recommendedSection(TrainingRun $run, array $required): array
     {
@@ -199,15 +228,16 @@ final class SkillsPlannerController extends Controller
         // Step 1: Build a map of required skills with their hint-adjusted costs
         $requiredCosts = [];
         $requiredIds = [];
-        $quotedRequiredCosts = RunSkillInventory::quotedCosts($required);
 
         foreach ($required as $row) {
-            if ($row['id'] === null || ! $row['in_pool']) {
-                continue; // no confirmed, linked availability
+            if ($row['id'] === null) {
+                continue; // skill not in catalogue
             }
             $baseCost = $row['sp_cost'] === null ? null : (int) $row['sp_cost'];
             $hintLevel = $row['recorded']['hint_level'] ?? null;
-            $cost = $quotedRequiredCosts[$row['name']];
+            $cost = $baseCost !== null && $hintLevel !== null
+                ? HintDiscount::price($baseCost, $hintLevel)
+                : $baseCost;
 
             if ($cost !== null) {
                 $requiredCosts[$row['id']] = $cost;
@@ -220,25 +250,50 @@ final class SkillsPlannerController extends Controller
         $remainingSp = $sp - $priorityTotal;
 
         // Step 3: Fill with cheapest remaining skills from the pool
-        $fillCandidates = collect($this->purchasableSection($run)['rows'])
-            ->filter(static fn (array $row): bool => $row['id'] !== null && ! in_array($row['id'], $requiredIds, true))
-            ->values()->all();
+        $acquiredIds = $run->skills
+            ->filter(static fn (Skill $skill): bool => $skill->pivot->status === SkillAcquisition::Acquired->value)
+            ->pluck('id')
+            ->all();
+
+        // Hint levels the run has recorded, keyed by catalogue id. A hint is not a priority-only
+        // fact: `setSkillHintLevel()` attaches a Suggested row for any pooled skill, and that
+        // recorded level prices the fill exactly as it prices a required row.
+        $recordedHints = $run->skills->mapWithKeys(
+            static fn (Skill $skill): array => [(int) $skill->id => $skill->pivot->hint_level]
+        );
+
+        $fillCandidates = Skill::query()
+            ->availableOnGlobal()
+            ->whereIn('export_id', $poolSkillIds)
+            ->whereNotIn('id', array_merge($acquiredIds, $requiredIds))
+            ->whereNotNull('sp_cost')
+            ->get(['id', 'name', 'sp_cost'])
+            ->map(static function (Skill $skill) use ($recordedHints): array {
+                $base = (int) $skill->sp_cost;
+                $hintLevel = $recordedHints[(int) $skill->id] ?? null;
+
+                return [
+                    'id' => (int) $skill->id,
+                    'name' => (string) $skill->name,
+                    'sp_cost' => $base,
+                    'hint_adjusted_cost' => $hintLevel === null ? $base : HintDiscount::price($base, (int) $hintLevel),
+                ];
+            })
+            // Cheapest displayed cost first, name as the deterministic tie-break the catalogue order
+            // already uses.
+            ->sortBy([['hint_adjusted_cost', 'asc'], ['name', 'asc']])
+            ->values()
+            ->all();
 
         $fillRows = [];
         $fillTotal = 0;
-        $selectedQuotes = array_values(array_filter($required, static fn (array $row): bool => $row['id'] !== null && $row['in_pool']));
 
         foreach ($fillCandidates as $candidate) {
-            $quoted = RunSkillInventory::quotedCosts([...$selectedQuotes, $candidate]);
-            $total = array_sum($quoted);
-
-            if ($total > $sp) {
-                continue;
+            if ($fillTotal + $candidate['hint_adjusted_cost'] > $remainingSp) {
+                break;
             }
-
             $fillRows[] = $candidate;
-            $selectedQuotes[] = $candidate;
-            $fillTotal = $total - $priorityTotal;
+            $fillTotal += $candidate['hint_adjusted_cost'];
         }
 
         // Step 4: Combine priority rows and fill rows
@@ -254,12 +309,7 @@ final class SkillsPlannerController extends Controller
             ->all();
 
         $allRows = array_merge($priorityRows, $fillRows);
-        $combinedCosts = RunSkillInventory::quotedCosts($selectedQuotes);
-        $allRows = array_map(static fn (array $row): array => [
-            ...$row,
-            'hint_adjusted_cost' => $combinedCosts[$row['name']],
-        ], $allRows);
-        $allTotal = array_sum(array_column($allRows, 'hint_adjusted_cost'));
+        $allTotal = $priorityTotal + $fillTotal;
         $allShortfall = max(0, $allTotal - $sp);
 
         return [
@@ -280,7 +330,26 @@ final class SkillsPlannerController extends Controller
      */
     private function poolSkillIds(TrainingRun $run): array
     {
-        return $this->inventory->availableExportIds();
+        $card = $run->characterCard;
+        if ($card === null) {
+            return [];
+        }
+
+        // Pre-event pool: unique + innate + awakening (the union of what the form can ever spend SP on)
+        $preEvent = array_merge(
+            $card->skills_unique ?? [],
+            $card->skills_innate ?? [],
+            $card->skills_awakening ?? [],
+        );
+
+        // Add event skills that the run has recorded as acquired
+        $acquiredEventIds = $run->skills
+            ->filter(static fn (Skill $skill): bool => $skill->pivot->status === SkillAcquisition::Acquired->value)
+            ->filter(static fn (Skill $skill): bool => in_array($skill->export_id, $card->skills_event ?? [], true))
+            ->pluck('export_id')
+            ->all();
+
+        return array_values(array_unique(array_merge($preEvent, $acquiredEventIds)));
     }
 
     /**
@@ -330,8 +399,25 @@ final class SkillsPlannerController extends Controller
      */
     private function coverageSection(TrainingRun $run, array $required): array
     {
-        $costs = RunSkillInventory::quotedCosts($required);
-        $unpriced = array_keys(array_filter($costs, static fn (?int $cost): bool => $cost === null));
+        $costs = [];
+        $unpriced = [];
+
+        foreach ($required as $row) {
+            $name = (string) $row['name'];
+            $baseCost = $row['sp_cost'] === null ? null : (int) $row['sp_cost'];
+            $hintLevel = $row['recorded']['hint_level'] ?? null;
+
+            // Price at hint-adjusted cost when hint_level is recorded, base cost otherwise
+            $cost = $baseCost !== null && $hintLevel !== null
+                ? HintDiscount::price($baseCost, $hintLevel)
+                : $baseCost;
+
+            $costs[$name] = $cost;
+
+            if ($cost === null) {
+                $unpriced[] = $name;
+            }
+        }
 
         $latest = $run->turnEntries->sortByDesc('turn')->first();
         $sp = $this->runSkillPoints($run);
@@ -391,58 +477,85 @@ final class SkillsPlannerController extends Controller
     }
 
     /**
-     * Owned outcomes take precedence over priorities. Received hints and report observations
-     * establish availability; an unconfirmed suggestion is kept in its own group.
+     * The four states, fixed in the order the screen explains them.
+     *
+     * Precedence, highest first: **Learned** (pivot `Acquired`) beats the plan, because the outcome
+     * is decisive and the SP is spent; **Required** is the priority list naming the skill;
+     * **Available** is a `Suggested` row no priority names; **Inherited** has no storage to read —
+     * `legacy_selection` carries parents and Sparks, never skills — so its list is the named
+     * absence. A `Skipped` row no priority names belongs to the run screen's own list, and one
+     * sentence says so.
      *
      * @param  list<array<string, mixed>>  $required
      * @return list<array<string, mixed>>
      */
     private function groupRows(TrainingRun $run, array $required, ?BuildTargetPayload $target): array
     {
-        $prioritisedIds = array_values(array_filter(array_column($required, 'id')));
+        $prioritised = array_fill_keys($this->priorityNames($run), true);
+        /** @var array<int, int> $levels */
+        $levels = $run->skillLevels->pluck('current_level', 'skill_id')->all();
+
+        // Pool skills for this run (game's rule: form's unique+innate+awakening + acquired event skills)
+        $poolSkillExportIds = $this->poolSkillIds($run);
+
         $available = [];
         $learned = [];
-        $suggested = [];
 
-        foreach ($this->inventory->rows() as $record) {
-            $row = $this->skillRow(
-                $record['skill'], $target, $record['recorded'], $record['name'],
-                $record['available'], $record,
-            );
+        foreach ($run->skills as $skill) {
+            $inPool = in_array($skill->export_id, $poolSkillExportIds, true);
 
-            if ($record['status'] === SkillAcquisition::Acquired->value) {
-                $learned[] = $row;
-            } elseif ($record['skill'] === null || ! in_array($record['skill']->id, $prioritisedIds, true)) {
-                if ($record['available']) {
-                    $available[] = $row;
-                } elseif ($record['status'] === SkillAcquisition::Suggested->value) {
-                    $suggested[] = $row;
-                }
+            if ($skill->pivot->status === SkillAcquisition::Acquired->value) {
+                $learned[] = $this->skillRow($skill, $target, [
+                    'status' => SkillAcquisition::Acquired->value,
+                    'turn' => $skill->pivot->turn_acquired,
+                    // ADR-0029 D4: the level the skill reached, or null when it was not recorded.
+                    'current_level' => $levels[$skill->id] ?? null,
+                    // Per-run hint level for pricing; null = not recorded (full base cost)
+                    'hint_level' => $skill->pivot->hint_level ?? null,
+                ], inPool: $inPool);
+            }
+
+            if ($skill->pivot->status === SkillAcquisition::Suggested->value
+                && ! array_key_exists($skill->name, $prioritised)) {
+                $available[] = $this->skillRow($skill, $target, [
+                    'status' => SkillAcquisition::Suggested->value,
+                    'turn' => $skill->pivot->turn_acquired,
+                    'current_level' => $levels[$skill->id] ?? null,
+                    'hint_level' => $skill->pivot->hint_level ?? null,
+                ], inPool: $inPool);
             }
         }
 
         return [
             [
-                'key' => 'required', 'label' => 'Required', 'glyph' => '!', 'rows' => $required,
+                'key' => 'required',
+                'label' => 'Required',
+                'glyph' => '!',
+                'rows' => $required,
                 'absent' => $target === null
-                    ? 'No build target is set on this run, so nothing is Required.'
+                    ? 'No build target is set on this run, so nothing is Required. This screen reorders the priorities a target names; it does not add any.'
                     : 'The build target names no skill priorities, so nothing is Required yet.',
             ],
             [
-                'key' => 'available', 'label' => 'Available', 'glyph' => '+', 'rows' => $available,
-                'absent' => 'No unpurchased skill availability is recorded for this run.',
+                'key' => 'available',
+                'label' => 'Available',
+                'glyph' => '+',
+                'rows' => $available,
+                'absent' => 'No skill is marked for this run yet. This planner is where a skill state is marked.',
             ],
             [
-                'key' => 'learned', 'label' => 'Learned', 'glyph' => '●', 'rows' => $learned,
+                'key' => 'learned',
+                'label' => 'Learned',
+                'glyph' => '●',
+                'rows' => $learned,
                 'absent' => 'No skill is learned yet.',
             ],
             [
-                'key' => 'inherited', 'label' => 'Inherited sources', 'glyph' => '◇', 'rows' => [],
-                'absent' => 'Observed inherited skills appear above with their acquisition status. An ancestor spark alone does not confirm receipt.',
-            ],
-            [
-                'key' => 'suggested', 'label' => 'Suggested', 'glyph' => '?', 'rows' => $suggested,
-                'absent' => 'No additional suggestions await confirmation of availability.',
+                'key' => 'inherited',
+                'label' => 'Inherited',
+                'glyph' => '◇',
+                'rows' => [],
+                'absent' => 'No column holds the skills a Legacy configuration passes down, so there is nothing to list; the client\'s own inherited list is where a Trainer reads them.',
             ],
         ];
     }
@@ -474,17 +587,15 @@ final class SkillsPlannerController extends Controller
 
             $seen[$name] = true;
 
-            $skill = $catalog->get($name);
-            $effective = $skill === null ? null : $this->inventory->forSkill($skill);
             $pivot = $run->skills->first(fn (Skill $skill): bool => $skill->name === $name);
 
             // Learned wins over Required: the outcome is decisive and the SP is spent, so the
             // priority disappears from this list and shows in the Learned group instead.
-            if (($effective['status'] ?? null) === SkillAcquisition::Acquired->value) {
+            if ($pivot !== null && $pivot->pivot->status === SkillAcquisition::Acquired->value) {
                 continue;
             }
 
-            $recorded = $effective['recorded'] ?? null;
+            $recorded = null;
 
             if ($pivot !== null) {
                 $recorded = [
@@ -496,9 +607,9 @@ final class SkillsPlannerController extends Controller
             }
 
             $skill = $catalog->get($name);
-            $inPool = $effective['available'] ?? false;
+            $inPool = $skill !== null && in_array($skill->export_id, $poolSkillExportIds, true);
 
-            $rows[] = $this->skillRow($skill, $target, $recorded, $name, $inPool, $effective);
+            $rows[] = $this->skillRow($skill, $target, $recorded, $name, $inPool);
         }
 
         return $rows;
@@ -542,7 +653,6 @@ final class SkillsPlannerController extends Controller
      * the raw conditions the source states.
      *
      * @param  array{status: string, turn: int|null, current_level: int|null, hint_level: int|null}|null  $recorded
-     * @param  array<string, mixed>|null  $effective
      * @return array<string, mixed>
      */
     private function skillRow(
@@ -551,30 +661,18 @@ final class SkillsPlannerController extends Controller
         ?array $recorded = null,
         ?string $priorityName = null,
         bool $inPool = true,
-        ?array $effective = null,
     ): array {
-        $effective ??= $skill === null ? null : $this->inventory->forSkill($skill);
-        $name = $effective['name'] ?? ($skill === null ? ($priorityName ?? '') : $skill->name);
-        $cost = $effective === null ? $skill?->sp_cost : $this->inventory->cost($effective);
-        $evidence = $effective['evidence'] ?? null;
+        $name = $skill === null ? ($priorityName ?? '') : $skill->name;
 
         $note = $this->prerequisiteNote($name);
         if (! $inPool && $skill !== null) {
-            $poolNote = "This suggestion is not in this run's pool: receipt or availability has not been recorded.";
+            $poolNote = "This run's selected form does not publish this skill; it is recordable as a target but not in this run's pool.";
             $note = $note !== null ? $note.' '.$poolNote : $poolNote;
         }
 
         return [
             'id' => $skill?->id,
-            'export_id' => $effective['export_id'] ?? $skill?->export_id,
             'name' => $name,
-            'cost' => $cost,
-            'source' => $evidence === null ? null : $evidence['source_section'],
-            'source_channels' => $evidence['source_channels'] ?? [],
-            'conflict' => $evidence['conflict'] ?? null,
-            'catalog_gap' => $skill === null && $evidence !== null,
-            'prerequisite_export_id' => $evidence['prerequisite_export_id'] ?? null,
-            'prerequisite_cost' => $effective === null ? null : $this->inventory->prerequisiteCost($effective),
             'name_ja' => $skill?->name_ja,
             // Walk-8 F-29 (plan v2 slice 3.5): the HINTS/TYPE filters act on these. `type` is
             // `skills.type` (Speed / Stamina / Power / Guts / Wit / Passive / Recovery), the same
@@ -583,7 +681,7 @@ final class SkillsPlannerController extends Controller
             // "cannot decide this row" rather than as a value.
             'type' => $skill?->type,
             'is_unique' => $skill !== null && $skill->is_unique,
-            'sp_cost' => $effective['base_cost'] ?? $skill?->sp_cost,
+            'sp_cost' => $skill?->sp_cost,
             'recorded' => $recorded,
             'hint_level' => $recorded['hint_level'] ?? null,
             'conditions' => $this->conditionsLine($skill),

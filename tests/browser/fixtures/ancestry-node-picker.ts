@@ -36,12 +36,9 @@ createApp({
                 // `:value` is controlled, so a fixture that recorded the emit without feeding it back
                 // would reset the element on the next patch and the keyboard step below would test
                 // nothing.
-                'onUpdate:modelValue': (value: string | number | string[] | null) => {
-                    // The node's pick control is single-select, so this fixture's callers only ever
-                    // receive a scalar id; narrow here rather than widening the modelled form field.
-                    const next = typeof value === 'string' ? value : value === null ? '' : String(value);
-                    picked.value = next;
-                    model.value = next;
+                'onUpdate:modelValue': (value: string) => {
+                    picked.value = value;
+                    model.value = value;
                 },
             }),
         ]),

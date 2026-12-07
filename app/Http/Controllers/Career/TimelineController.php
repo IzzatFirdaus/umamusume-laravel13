@@ -12,7 +12,6 @@ use App\Models\RaceEntry;
 use App\Models\TrainingRun;
 use App\Models\TurnEntry;
 use App\Models\TurnEvent;
-use App\Services\Career\CareerGoalEvidence;
 use App\Services\Career\CareerReference;
 use App\Services\CareerCalendar;
 use App\Services\Scenario\FinaleReader;
@@ -239,35 +238,30 @@ class TimelineController extends Controller
             }
 
             foreach ($run->turnEvents->where('turn', $turn->turn) as $event) {
-                $entries[] = $this->eventRow($run, (int) $turn->turn, $event);
+                $entries[] = $this->eventRow($run, $turn, $event);
             }
         }
 
-        // An unlinked race keeps its calendar date. The import's snapshot turn is not the date of
-        // every historical race, and must not move a future Arima Kinen into October either.
+        // R7-83: a race the Trainer recorded without tying it to a turn still belongs to the auditable
+        // record. The loop above walks turns and pulls each turn's races, so a race with no
+        // `turn_entry_id` could never appear — the Races screen's manual form allows exactly that link
+        // to be left null. These land after the last turn, at the run's own latest position, rather than
+        // claiming a turn the run never held.
+        //
+        // The latest *live* turn, not the latest row in the history: a superseded row is not where the
+        // run stands (ADR-0027).
+        $latestTurn = $turns->isEmpty() ? 1 : (int) $turns->last()->turn;
+
         foreach ($run->raceEntries->whereNull('turn_entry_id') as $race) {
-            $slot = $race->raceCatalogSlot;
-            $calendarTurn = $slot?->turn === null ? null : $slot->turnIndex() - TrainingRun::TURNS_PER_YEAR;
-            $row = $this->raceRow($run, $calendarTurn, $race);
-            $row['date_basis'] = $calendarTurn === null ? 'Date not recorded' : 'Calendar date';
-            $entries[] = $row;
+            $entries[] = $this->raceRow($run, $latestTurn, $race);
         }
-
-        // A recorded event does not need a full stat snapshot at the same turn to be history.
-        foreach ($run->turnEvents->whereNotIn('turn', $turns->pluck('turn')) as $event) {
-            $entries[] = $this->eventRow($run, (int) $event->turn, $event);
-        }
-
-        $entries = [...$entries, ...CareerGoalEvidence::timelineRows($run)];
-        usort($entries, static fn (array $a, array $b): int => ($a['turn'] ?? PHP_INT_MAX) <=> ($b['turn'] ?? PHP_INT_MAX));
 
         // The HFW's Position column: the calendar's own label for the row's turn, read back through
         // `CareerPosition` so the page never re-derives year/phase arithmetic. A row outside the
         // 72-turn grid is the finale block.
         foreach ($entries as $index => $entry) {
-            $entries[$index]['position'] = $entry['turn'] === null
-                ? 'Date not recorded'
-                : $this->positionLabel((int) $entry['turn']);
+            $turn = (int) $entry['turn'];
+            $entries[$index]['position'] = $this->positionLabel($turn);
         }
 
         return $entries;
@@ -353,10 +347,9 @@ class TimelineController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function raceRow(TrainingRun $run, ?int $turnNumber, RaceEntry $race): array
+    private function raceRow(TrainingRun $run, int $turnNumber, RaceEntry $race): array
     {
         $title = $race->raceCatalogSlot->title ?? $race->scenarioSlot->title ?? 'a race with no calendar row';
-        $evidence = $race->raceCatalogSlot === null ? null : CareerGoalEvidence::forSlot($run, $race->raceCatalogSlot);
 
         return [
             'key' => 'race-'.$race->id,
@@ -375,9 +368,7 @@ class TimelineController extends Controller
             // The separator is the plain hyphen `EventCard.vue` spells the same state with: the em
             // dash is banned from shipped copy (AGENTS.md §5, R-02), and this string reaches the rail
             // verbatim.
-            'result' => ($evidence['label'] ?? $race->status->label())
-                .($race->placement !== null ? ' - '.$race->placementOrdinal() : ''),
-            'evidence_title' => $evidence === null ? null : $evidence['description'].' Source: '.$evidence['source'],
+            'result' => $race->status->label().($race->placement !== null ? ' - '.$race->placementOrdinal() : ''),
             'corrected' => false,
             'correction_id' => null,
             'decision_url' => route('runs.races.decision', $run),
@@ -387,7 +378,7 @@ class TimelineController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function eventRow(TrainingRun $run, int $turnNumber, TurnEvent $event): array
+    private function eventRow(TrainingRun $run, TurnEntry $turn, TurnEvent $event): array
     {
         $kind = $this->eventKind($event);
         $outcome = $event->origin_note !== null && $event->origin_note !== '' ? $event->origin_note : null;
@@ -398,7 +389,7 @@ class TimelineController extends Controller
             'kind' => $kind,
             'kind_label' => $this->eventLabel($kind),
             'glyph' => $kind === 'failure' ? '×' : '●',
-            'turn' => $turnNumber,
+            'turn' => $turn->turn,
             'action_label' => $this->eventActionLabel($event),
             'before' => null,
             'actual' => null,

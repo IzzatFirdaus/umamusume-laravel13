@@ -39,6 +39,18 @@ return [
     ],
 
     /*
+     * Autonomous execution bridge enablement.
+     * When true, the uma:exec-bridge command activates Hermes workers
+     * mapped from Kanban card assignees to Hermes worker lanes, coordinates
+     * via trainerdesk-chat MCP, and preserves all eight permanent WorkBuddy
+     * Expert session identities.
+     *
+     * Set to false (default) to disable - bridge respects S1, gate #294,
+     * and the eight permanent Experts without activating production workers.
+     */
+    'bridge_enabled' => env('UMA_BRIDGE_ENABLED', false),
+
+    /*
      * Spark targets the Trainer reads off the Legacy screen but that are not rows in the skill
      * catalogue. Both doors build their target pickers from these lists; a target is stored verbatim
      * (`ADR-0010`), so the spelling here is the client's own and is never normalised.

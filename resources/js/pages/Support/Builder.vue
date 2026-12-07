@@ -6,8 +6,6 @@ import ArtworkSlot from '../../components/ArtworkSlot.vue';
 import DeckAnalysis from '../../components/support/DeckAnalysis.vue';
 import SupportSlot from '../../components/support/SupportSlot.vue';
 import SupportTypeMark from '../../components/support/SupportTypeMark.vue';
-import CareerEventCatalog from '../../components/career/CareerEventCatalog.vue';
-import type { SupportEventCatalog } from '../../types/careerEvents';
 import { BaseInput, BaseSelect, BaseButton } from '../../components/Form';
 
 /*
@@ -47,7 +45,6 @@ interface Card {
     scenario_link: 'linked' | 'not_linked' | 'unknown';
     scenario_link_note: string | null;
     effects: Effect[];
-    events: SupportEventCatalog;
 }
 
 interface Slot {
@@ -93,7 +90,6 @@ const props = defineProps<{
         scenario: string | null;
         scenario_label: string | null;
         run_url: string;
-        events_url: string;
     };
     slots: Slot[];
     picker: {
@@ -421,28 +417,6 @@ function save(): void {
                 <p class="mt-1 text-xs text-ink-muted">
                     Saving replaces the whole deck: slots left empty are cleared.
                 </p>
-            </section>
-
-            <section class="card mt-5" aria-labelledby="support-events-heading">
-                <div class="flex flex-wrap items-baseline justify-between gap-2">
-                    <h2 id="support-events-heading">Support events and chain progress</h2>
-                    <a :href="run.events_url" class="inline-flex min-h-11 items-center text-sm font-medium text-ink-strong underline">All career events</a>
-                </div>
-                <p class="mt-1 text-sm text-ink-muted">
-                    Purchased skills and received, unpurchased hints both provide evidence. A shared reward does not prove that every possible source event completed.
-                </p>
-                <p v-if="slots.every((slot) => slot.card === null)" class="mt-3 text-sm text-ink-muted">Equip support cards to see their sourced events.</p>
-                <template v-for="slot in slots" :key="`events-${slot.position}`">
-                    <details v-if="slot.card !== null" class="mt-3 rounded-md border border-rule-soft p-3">
-                        <summary class="min-h-11 cursor-pointer py-2 text-sm font-semibold text-ink-strong">
-                            {{ slot.label }} · {{ slot.card.name }}
-                            <span v-if="slot.card.events.covered" class="ml-2 font-normal text-ink-muted">{{ slot.card.events.chain_completed }} of {{ slot.card.events.chain_length }} chain stages inferred completed</span>
-                            <span v-else class="ml-2 font-normal text-ink-muted">Event catalog unavailable</span>
-                        </summary>
-                        <p v-if="!slot.card.events.recorded_deck" class="mb-3 text-xs text-ink-muted">This card is a preview selection. Run history is not attributed to it before the deck is saved.</p>
-                        <CareerEventCatalog :items="slot.card.events.items" :id-prefix="`support-events-${slot.position}`" />
-                    </details>
-                </template>
             </section>
 
             <!-- HFW OVERRIDE (write fields): Swap/Add on a slot opens this picker; the wireframe

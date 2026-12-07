@@ -17,8 +17,8 @@ import SegmentedControl from '../../../resources/js/components/ui/SegmentedContr
 const text = ref('');
 const note = ref('');
 const checked = ref(false);
-const requiredChoice = ref<string | number | string[] | null>(null);
-const optionalChoice = ref<string | number | string[] | null>(null);
+const requiredChoice = ref<string | number | null>(null);
+const optionalChoice = ref<string | number | null>(null);
 const purpose = ref<string | null>('speed');
 
 const options = [
@@ -96,7 +96,7 @@ createApp({
                 options,
                 modelValue: requiredChoice.value,
                 required: true,
-                'onUpdate:modelValue': (v: string | number | string[] | null) => (requiredChoice.value = v),
+                'onUpdate:modelValue': (v: string | number | null) => (requiredChoice.value = v),
             }),
 
             // OPTIONAL select: identical but for `required`. Its sibling in the proof.
@@ -107,7 +107,7 @@ createApp({
                 options,
                 modelValue: optionalChoice.value,
                 required: false,
-                'onUpdate:modelValue': (v: string | number | string[] | null) => (optionalChoice.value = v),
+                'onUpdate:modelValue': (v: string | number | null) => (optionalChoice.value = v),
             }),
 
             h(SegmentedControl, {

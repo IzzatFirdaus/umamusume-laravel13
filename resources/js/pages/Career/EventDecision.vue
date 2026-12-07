@@ -2,8 +2,8 @@
 /*
  * The Event Decision, `SCR-CAR-014` (SCREEN-012, plan §8 D11). Record-only: an event choice and
  * its observed outcome go to TurnEvent, and the run's own recorded choices are the only
- * "known outcomes" the form shows. A separate sourced catalog describes eligible events and
- * labelled evidence; it never creates a choice or an occurrence in the recorded history.
+ * "known outcomes" the page shows. No event catalog exists, so nothing is derived from the
+ * corpus, and no score, confidence or probability is computed anywhere on this screen.
  *
  * **The advisor refuses** (design-2.0 §36): TrainerAdvisor ranks training actions only and holds
  * no event advice, so the rail prints "No recommendation available" with that reason. The
@@ -20,8 +20,6 @@
 import CareerLayout from '../../layouts/CareerLayout.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import Note from '../../components/ui/Note.vue';
-import CareerEventCatalog from '../../components/career/CareerEventCatalog.vue';
-import type { CareerEventCatalogItem } from '../../types/careerEvents';
 import { Head, useForm } from '@inertiajs/vue3';
 import { computed, nextTick, ref, watch } from 'vue';
 import { useVisitState } from '../../composables/useVisitState';
@@ -85,7 +83,6 @@ const props = defineProps<{
     run: RunSection;
     state: StateSection;
     events: EventRow[];
-    catalog: { items: CareerEventCatalogItem[]; coverage: string[]; snapshot_turn: number | null; history_note: string | null };
     known: KnownGroup[];
     advisor: AdvisorSection;
     write: WriteSection;
@@ -242,21 +239,6 @@ const metaTitle = (item: { value: number | string | null; band_text?: string | n
         <p v-if="visitFailed" role="alert" class="mb-3 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
             That screen did not load. Nothing was saved; try again.
         </p>
-
-        <section class="card mb-4" aria-labelledby="career-event-catalog-heading">
-            <h2 id="career-event-catalog-heading">Career event catalog</h2>
-            <p class="mb-3 mt-1 text-sm text-ink-muted">
-                Trainee, scenario and equipped support events, including received skill hints that have not been purchased.
-                Completed inferences, possible sources and upcoming events remain distinct from the saved history.
-            </p>
-            <CareerEventCatalog :items="props.catalog.items" id-prefix="career-events" filterable />
-            <details class="mt-3">
-                <summary class="min-h-11 cursor-pointer py-3 text-sm font-medium text-ink">Catalog coverage and interpretation</summary>
-                <ul class="list-disc space-y-1 pl-5 text-xs text-ink-muted">
-                    <li v-for="note in props.catalog.coverage" :key="note">{{ note }}</li>
-                </ul>
-            </details>
-        </section>
 
         <form @submit.prevent="submitChoice">
             <div class="grid gap-4 g-side">
@@ -451,7 +433,6 @@ const metaTitle = (item: { value: number | string | null; band_text?: string | n
 
         <details class="card mt-4">
             <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-ink-strong">Recorded events on this run</summary>
-            <p v-if="props.catalog.history_note !== null" class="mb-3 mt-1 text-sm text-ink-muted">{{ props.catalog.history_note }}</p>
             <p v-if="props.events.length === 0" class="mt-1 text-sm text-ink">{{ props.empty }}</p>
             <ul v-else class="mt-2 flex flex-col gap-2 text-sm">
                 <li v-for="event in props.events" :key="event.id" class="rounded-md border border-rule-soft bg-raised px-3 py-2">

@@ -14,6 +14,7 @@ use App\Enums\RosterDistance;
 use App\Enums\RunMode;
 use App\Enums\RunStatus;
 use App\Enums\SkillAcquisition;
+use App\Enums\TurnEventType;
 use App\Models\Legacy\LegacySelectionPayload;
 use App\Models\RosterMember;
 use App\Models\TrainingRun;
@@ -38,14 +39,17 @@ use Illuminate\Database\Seeder;
  *    so any figure here would be invented. The bar's low band is carried in `notes` as words instead.
  *  - `condition` is null. The frames give the race going (Soft) and the stablehand's verdict, not the
  *    turn's condition tile.
- *  - `current_objective_index` is null. That column belongs to Trackblazer's Grade Point periods,
- *    not to this trainee's goal ladder. Goal clearance is read from recorded and imported evidence.
+ *  - `current_objective_index` is null. The report lists three cleared goals and one active one; it
+ *    does not number them, so the index is unknown rather than implied.
  *  - Wit's 1800 cap has no column. `training_runs` holds `cap_speed` through `cap_guts` only, so the
  *    fifth figure stays in the report and out of the row.
  *
- * Re-run behaviour (2026-12-03): an existing import is retained, including its primary key and all
- * Trainer edits. ImportedRunEvidence supplies missing documented skills and goal history on read,
- * so displaying the complete snapshot does not require deleting and recreating the career.
+ * Re-run behaviour (updated 2026-11-15): idempotency now refreshes instead of skipping. A run already
+ * carrying the `import_source` label is deleted together with its deck slots, events, turn entries,
+ * race entries and skill pivots, and re-imported whole — the audit that motivated the deck and legacy
+ * imports needs a repeatable seed, not a first-run-only one. Nothing outside the run's own rows is
+ * touched, and the shared dev database was seeded from an explicit owner instruction (EX-12b) before
+ * this path existed; on that file the delete-and-reseed is a no-op save for run #14 itself.
  *
  * Corrections of 2026-11-15, each verified before this file was edited (the audit record is
  * `docs/audits/browser-observation-2026-11-15-followup/05-seeder-patch-review.md`):
@@ -57,9 +61,9 @@ use Illuminate\Database\Seeder;
  *  - The Legacy Select read-back (§1.5) is imported into `legacy_selection`, shaped exactly as
  *    `LegacySelectionPayload` validates it (`{legacies, affinity}`), and the two parent identities go
  *    to `inheritance_parent_a_id`/`_b_id` alongside it (`ADR-0010`).
- *  - The older seed supplied two event choices at turn 67. Neither choice is substantiated by the
- *    cited report section. New imports create no such rows; existing logged rows remain untouched.
- *    The event catalog and reward evidence describe possible and inferred events separately.
+ *  - Two event rows are seeded at turn 67, the run's only recorded turn, with `TurnEventType` values —
+ *    events on turns that no `turn_entries` row records would manufacture a timeline the run did not
+ *    have.
  *  - `team_rank` is written as `S` per §1.8's Team Info panel (`S (five stars)`), added by R6-48's
  *    2026-11-15 owner ruling after the column landed (`2026_11_15_143000`); before that the rank had
  *    no column and the Cockpit read "not recorded".
@@ -233,6 +237,31 @@ class RosyDreamsRiceShowerSeeder extends Seeder
             'affinity' => null,
         ];
     }
+
+    /**
+     * Two events on turn 67 — the run's only recorded turn — in `TurnEventType`'s own vocabulary, so
+     * the Events screen renders them without inventing a type string. Both are readings §1.6 and the
+     * deck panel support: the SupportCard row is Super Creek's, and the Character row is the trainee's
+     * own event the frames show. `bond_delta` and `choice_index` are recorded as read.
+     *
+     * @return list<array{event_type: TurnEventType, source_name: string, choice_index: int, choice_label: string, bond_delta: int}>
+     */
+    private const array EVENTS = [
+        [
+            'event_type' => TurnEventType::SupportCard,
+            'source_name' => 'Super Creek [Piece of Mind]',
+            'choice_index' => 0,
+            'choice_label' => 'Ask her to push through the fatigue.',
+            'bond_delta' => 5,
+        ],
+        [
+            'event_type' => TurnEventType::Character,
+            'source_name' => 'Rice Shower',
+            'choice_index' => 0,
+            'choice_label' => 'Have a small snack.',
+            'bond_delta' => 0,
+        ],
+    ];
 
     /**
      * Senior Early October, the moment the report reads off the client. The turn index is derived
@@ -526,11 +555,19 @@ class RosyDreamsRiceShowerSeeder extends Seeder
     {
         $source = self::SOURCE_FILE.' (Run '.self::RUN_LABEL.')';
 
-        // A seed rerun must not discard a Trainer's work or invalidate saved run URLs.
+        // Idempotent by refresh, not by skip (updated 2026-11-15): a prior import of this same report
+        // is deleted with its child rows before re-importing, so a second `db:seed` actually applies
+        // corrections. Deck slots, events, turn entries, race entries and skill pivots are named so a
+        // new child table never silently survives its parent's delete.
         $prior = TrainingRun::where('import_source', $source)->first();
 
         if ($prior !== null) {
-            return;
+            $prior->deckSlots()->delete();
+            $prior->turnEvents()->delete();
+            $prior->raceEntries()->delete();
+            $prior->skills()->detach();
+            $prior->turnEntries()->delete();
+            $prior->delete();
         }
 
         // The calendar yields a turn index from a position and the position needs that index, so a
@@ -674,6 +711,19 @@ class RosyDreamsRiceShowerSeeder extends Seeder
                 'is_ace' => $member['is_ace'] ?? false,
                 'is_trainee' => $member['is_trainee'] ?? false,
                 'position' => $idx + 1,
+            ]);
+        }
+
+        // Two events at turn 67 — the run's only recorded turn — so the Events screen has the readings
+        // §1.6 carries without manufacturing timeline entries for turns that were never recorded.
+        foreach (self::EVENTS as $event) {
+            $model->turnEvents()->create([
+                'turn' => $position->turnIndex,
+                'event_type' => $event['event_type']->value,
+                'source_name' => $event['source_name'],
+                'choice_index' => $event['choice_index'],
+                'choice_label' => $event['choice_label'],
+                'bond_delta' => $event['bond_delta'],
             ]);
         }
     }

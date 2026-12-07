@@ -312,7 +312,7 @@ test.describe('OD-CAS character accent appearance', () => {
         expect(writes).toEqual([]);
     });
 
-    test('a rejected raw accent keeps the draft and focuses a truthful error summary', async ({ page }) => {
+    test('a rejected raw accent keeps the draft and puts focus on the refusing control', async ({ page }) => {
         await savePreferences(page, 'gold-ship', 'light');
         await page.locator(accentInput('rice-shower')).check();
         await page.route('**/preferences', async (route) => {
@@ -320,7 +320,11 @@ test.describe('OD-CAS character accent appearance', () => {
             await route.continue({ postData: JSON.stringify({ settings: { character_accent: ' ' } }) });
         });
         await page.getByRole('button', { name: 'Save changes' }).click();
-        await expect(page.locator('#preferences-errors')).toBeFocused();
+        // SCREEN_SPEC.md SCR-PREF, "Form error": focus moves to the first invalid control, and the
+        // block below the cards is the answer only for a refusal that names no control. The accent's
+        // first control is the radio group's own first option (`firstControlId`). The 503 case below
+        // asserts the other half: a refusal naming no control focuses `#preferences-errors`.
+        await expect(page.locator('#settings_character_accent_none')).toBeFocused();
         await expect(page.locator('#error-character-accent')).toBeVisible();
         await expect(page.locator(accentInput('rice-shower'))).toBeChecked();
         await expect(page.getByRole('button', { name: 'Save changes' })).toBeEnabled();

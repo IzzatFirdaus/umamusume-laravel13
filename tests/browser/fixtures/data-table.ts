@@ -27,15 +27,6 @@ const rows = [
     { race: 'Hopeful Stakes', grade: null, fans: 0, href: null },
 ];
 
-/*
- * `h()` erases DataTable's `T` to the prop's constraint (`object`), so the only signature a fixture
- * can give `rowHref` is `(row: object) => ...`. Narrow the one field the link needs instead of
- * casting the row to a shape the helper never proves.
- */
-function hrefOf(row: object): string | null {
-    return 'href' in row && typeof row.href === 'string' ? row.href : null;
-}
-
 createApp({
     setup() {
         const sort = ref<{ key: string; direction: SortDirection } | null>({
@@ -66,7 +57,7 @@ createApp({
                     columns,
                     rows,
                     caption: 'Races with a row link',
-                    rowHref: hrefOf,
+                    rowHref: (row: Record<string, unknown>) => (row.href as string | null) ?? null,
                 }),
                 h(Pagination, {
                     id: 'pager',

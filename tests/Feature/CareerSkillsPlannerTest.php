@@ -40,7 +40,7 @@ final class CareerSkillsPlannerTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_distinguishes_confirmed_availability_from_suggestions_and_owned_skills(): void
+    public function test_names_the_four_states_and_where_each_is_read_from(): void
     {
         $run = $this->plannerRun();
         $withPivot = $this->skill('Required With Pivot', 100);
@@ -72,10 +72,7 @@ final class CareerSkillsPlannerTest extends TestCase
                 // longer costs anything.
                 ->where('groups.0.rows', fn (Collection $rows): bool => ! $rows->pluck('name')->contains('Wanted And Learned'))
                 ->where('groups.1.key', 'available')
-                ->where('groups.1.rows', [])
-                ->where('groups.4.key', 'suggested')
-                ->where('groups.4.rows.0.in_pool', false)
-                ->where('groups.4.rows.0.name', 'Marked Only')
+                ->where('groups.1.rows.0.name', 'Marked Only')
                 ->where('groups.2.key', 'learned')
                 ->where('groups.2.rows.0.name', 'Wanted And Learned')
                 ->where('groups.2.rows.0.recorded.turn', 7)
@@ -236,21 +233,21 @@ final class CareerSkillsPlannerTest extends TestCase
                 // Medium and ground 1 is Turf, both from the published maps the fit cells below cite;
                 // `running_style`, `phase` and `weather` have no published client phrasing, so they are
                 // named as an absence rather than decoded or echoed raw.
-                ->where('groups.4.rows.0.conditions', "Distance Medium, Turf, and one further condition this tool cannot state in the client's words")
+                ->where('groups.1.rows.0.conditions', "Distance Medium, Turf, and one further condition this tool cannot state in the client's words")
                 // Distance and surface: both number maps are published, so every evaluated cell,
                 // match or mismatch, cites the published map.
-                ->where('groups.4.rows.0.fit.0', fn ($cell): bool => $cell['state'] === 'matches'
+                ->where('groups.1.rows.0.fit.0', fn ($cell): bool => $cell['state'] === 'matches'
                     && str_contains((string) $cell['title'], 'Decoded by the published'))
-                ->where('groups.4.rows.0.fit.1', fn ($cell): bool => $cell['state'] === 'matches'
+                ->where('groups.1.rows.0.fit.1', fn ($cell): bool => $cell['state'] === 'matches'
                     && str_contains((string) $cell['title'], 'Decoded by the published'))
                 // Style: the condition records a number, but no sourced map turns it into the
                 // client's labels, so no comparison is claimed.
-                ->where('groups.4.rows.0.fit.2', fn ($cell): bool => $cell['state'] === 'unrecorded'
+                ->where('groups.1.rows.0.fit.2', fn ($cell): bool => $cell['state'] === 'unrecorded'
                     && str_contains((string) $cell['title'], 'no source maps the numbers'))
-                ->where('groups.4.rows.0.fit', fn (Collection $fit): bool => $fit->pluck('key')->all() === [
+                ->where('groups.1.rows.0.fit', fn (Collection $fit): bool => $fit->pluck('key')->all() === [
                     'distance', 'surface', 'style', 'course', 'weather', 'ground', 'phase',
                 ])
-                ->where('groups.4.rows.0.fit.5', fn ($cell): bool => $cell['state'] === 'unrecorded'
+                ->where('groups.1.rows.0.fit.5', fn ($cell): bool => $cell['state'] === 'unrecorded'
                     && str_contains((string) $cell['title'], 'build target')));
     }
 
@@ -267,7 +264,7 @@ final class CareerSkillsPlannerTest extends TestCase
         $this->get(route('runs.skills.planner', $run))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('groups.4.rows.0.fit.0', fn ($cell): bool => $cell['state'] === 'mismatch'
+                ->where('groups.1.rows.0.fit.0', fn ($cell): bool => $cell['state'] === 'mismatch'
                     && str_contains((string) $cell['title'], 'Decoded by the published')));
     }
 
@@ -340,10 +337,10 @@ final class CareerSkillsPlannerTest extends TestCase
         $response = $this->get(route('runs.skills.planner', $run));
         $response->assertOk();
 
-        // Verify the skill remains in Suggested and its distance fit cell matches Medium (3)
+        // Verify the skill appears in Available group and its distance fit cell matches Medium (3)
         $response->assertInertia(fn (Assert $page) => $page
-            ->where('groups.4.rows.0.name', 'Dual Distance Skill')
-            ->where('groups.4.rows.0.fit', fn (Collection $fit): bool => count($fit) === 7 && $fit[0]['state'] === 'matches'));
+            ->where('groups.1.rows.0.name', 'Dual Distance Skill')
+            ->where('groups.1.rows.0.fit', fn (Collection $fit): bool => count($fit) === 7 && $fit[0]['state'] === 'matches'));
 
         // Same skill against Long target — still matches via the second disjunct (4)
         $run->update(['build_target' => $this->target(['distance' => 'Long'])]);
@@ -351,7 +348,7 @@ final class CareerSkillsPlannerTest extends TestCase
         $this->get(route('runs.skills.planner', $run))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('groups.4.rows.0.fit', fn (Collection $fit): bool => count($fit) === 7 && $fit[0]['state'] === 'matches'));
+                ->where('groups.1.rows.0.fit', fn (Collection $fit): bool => count($fit) === 7 && $fit[0]['state'] === 'matches'));
     }
 
     public function test_offers_the_three_acquisition_statuses_the_editor_renders(): void
@@ -396,13 +393,13 @@ final class CareerSkillsPlannerTest extends TestCase
                     ->unique()
                     ->count() === 3)
                 // The recorded status and turn ride on the learned row the status editor reads them
-                // from; the two unconfirmed Suggested rows stay separate from Available.
+                // from; the two Suggested rows still to learn sit under Available.
                 ->where('groups.2.rows', fn (Collection $rows): bool => $rows->contains(
                     static fn (array $row): bool => $row['id'] === $first->id
                         && $row['recorded']['status'] === 'Acquired'
                         && $row['recorded']['turn'] === 9
                 ))
-                ->where('groups.4.rows', fn (Collection $rows): bool => $rows->count() === 2));
+                ->where('groups.1.rows', fn (Collection $rows): bool => $rows->count() === 2));
     }
 
     public function test_saves_several_skill_statuses_in_one_submit_through_the_planner_write(): void
@@ -589,9 +586,9 @@ final class CareerSkillsPlannerTest extends TestCase
                 ->where('groups.2.rows.0.is_unique', true)
                 ->where('groups.2.rows.0.recorded.status', 'Acquired')
                 ->where('groups.2.rows.0.recorded.turn', 12)
-                // Suggested keeps the unconfirmed target and its catalog price visible.
-                ->where('groups.4.rows.0.name', 'Gourmand')
-                ->where('groups.4.rows.0.sp_cost', 180));
+                // Available holds the skill still to learn, priced where the row states it.
+                ->where('groups.1.rows.0.name', 'Gourmand')
+                ->where('groups.1.rows.0.sp_cost', 180));
     }
 
     public function test_offers_only_client_named_global_skills_and_states_what_it_cannot_offer(): void

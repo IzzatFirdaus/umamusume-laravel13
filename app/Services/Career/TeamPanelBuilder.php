@@ -122,7 +122,7 @@ final class TeamPanelBuilder
         // KI-173: `Scheduled` is the imported calendar slot, not an observed entry decision, so it
         // settles no mandatory row. Counting it would print `completed` for a race nobody ran.
         $entered = $run->raceEntries
-            ->filter(fn (RaceEntry $entry): bool => $entry->status === RaceEntryStatus::Completed)
+            ->filter(fn (RaceEntry $entry): bool => $entry->status->recordsEntry())
             ->pluck('race_catalog_slot_id')
             ->filter();
 
@@ -130,21 +130,7 @@ final class TeamPanelBuilder
         $alerts = [];
 
         foreach ($slots as $slot) {
-            $evidence = CareerGoalEvidence::forSlot($run, $slot);
-            // PR28-01: a recorded missed placement overrides inferred clearance (same rule as
-            // CockpitController obligation path). Participation-only goals keep semantics because
-            // recordedMissedPlacement short-circuits false for non-Placement types.
-            $goal = TraineeGoal::query()
-                ->where('umamusume_id', $run->umamusume_id)
-                ->where('race_catalog_slot_id', $slot->id)
-                ->first();
-            $missedPlacement = $goal !== null && CareerGoalEvidence::recordedMissedPlacement(
-                $run,
-                $slot->id,
-                $goal->goal_type,
-                $goal->required_placement,
-            );
-            $recorded = ! $missedPlacement && ($entered->contains($slot->id) || $evidence !== null);
+            $recorded = $entered->contains($slot->id);
             $turn = $slot->turnNumber();
             $reached = $slot->isAtOrBeforeTurn($next);
 
@@ -164,8 +150,6 @@ final class TeamPanelBuilder
             $rows[] = [
                 'label' => (string) $slot->title,
                 'state' => $state,
-                'evidence_label' => $evidence['label'] ?? null,
-                'evidence_title' => $evidence === null ? null : $evidence['description'].' Source: '.$evidence['source'],
                 'year_label' => $slot->yearLabel(),
                 'turn' => $turn,
                 'race_url' => $recorded ? null : route('runs.races.decision', $run),
@@ -341,9 +325,7 @@ final class TeamPanelBuilder
 
         foreach ($goals as $goal) {
             $slot = $goal->raceCatalogSlot;
-            $recordedMet = $this->objectiveMet($goal, $run, $finished);
-            $evidence = $recordedMet ? null : CareerGoalEvidence::forGoal($run, $goal);
-            $met = $recordedMet || $evidence !== null;
+            $met = $this->objectiveMet($goal, $run, $finished);
             $metByOrder[$goal->source_order] = ($metByOrder[$goal->source_order] ?? false) || $met;
 
             $reached = $goal->isAtOrBeforeTurn($next);
@@ -374,8 +356,6 @@ final class TeamPanelBuilder
                 // vocabularies for one objective (TraineeGoal::obligationLine()).
                 'label' => $goal->obligationLine(),
                 'state' => $state,
-                'evidence_label' => $evidence['label'] ?? null,
-                'evidence_title' => $evidence === null ? null : $evidence['description'].' Source: '.$evidence['source'],
                 'year_label' => $goal->yearLabel(),
                 'turn' => $goal->turnWithinYear(),
                 // A door back to the picker only for a race this calendar carries that the run has not

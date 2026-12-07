@@ -99,16 +99,6 @@ it('seeds the eighteen members the report names', function (): void {
         ->and($run->rosterMembers()->where('is_trainee', false)->count())->toBe(17);
 });
 
-it('does not invent event choices when importing a report with no event log', function (): void {
-    $this->seed(RosyDreamsRiceShowerSeeder::class);
-
-    $run = TrainingRun::where('import_source', ROSY_SOURCE)->sole();
-
-    expect($run->turnEvents()->count())->toBe(0)
-        ->and($run->raceEntries()->where('status', 'Scheduled')->count())->toBe(2)
-        ->and($run->turnEntries()->count())->toBe(1);
-});
-
 it('places the five ACEs in the columns §1.8 reads off the Team tab', function (): void {
     $this->seed(RosyDreamsRiceShowerSeeder::class);
 
