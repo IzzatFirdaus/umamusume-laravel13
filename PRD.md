@@ -517,14 +517,22 @@ each here:
 
 ## 9. Appearance preferences (OD-CAS)
 
-The Trainer can choose Azure Daybreak, Midnight Circuit, EVA-01, Dreamer's Dawn, or follow the
-operating system. The independent character accent supports ten listed characters and an option
-to clear the selection. The two standalone themes suppress the visible accent and retain the
-Trainer's selection for a return to an ordinary theme.
+**US-11 extension.** The Trainer picks a theme and, independently, a character accent. The theme is
+`light`, `dark`, `eva01`, or absent (follow the OS). The accent is one of `special-week`,
+`rice-shower`, `gold-ship`, or none. `eva01` suppresses the accent without discarding the choice.
 
-- The effective theme and accent are available on the initial server render and stay in sync
-  on subsequent navigation.
-- An accent affects brand accent, brand accent ink, primary action and its text. Gameplay,
-  status, focus and provenance keep their theme values.
-- Invalid input leaves saved preferences intact. An older save response cannot overwrite a
-  more recent appearance or discard a newer draft.
+**Requirements.**
+
+- The effective appearance is resolved server-side and reaches first paint: `<html>` carries
+  `data-theme` and `data-character-accent` before any script runs.
+- The accent changes exactly four roles — brand accent, brand accent ink, primary action, and its
+  ink — and leaves every gameplay, status, focus and provenance role on its theme value.
+- A save is ordered by an opaque revision token; an out-of-order or equal response never overwrites a
+  newer applied one.
+- Absence is the default: no stored theme follows the OS, and no stored accent leaves the base
+  palette untouched.
+
+**Out of scope for this slice.** The ten-character expansion and the Dreamer's Dawn standalone theme
+are registered follow-ons, not implemented here. Runtime and contrast verification are held with O3
+(gate #294); this document records authored behaviour only.
+

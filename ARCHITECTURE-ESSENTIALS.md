@@ -24,7 +24,7 @@ is about the game rather than about this application.
 
 | Module | Location | Responsibility |
 |---|---|---|
-| Browser surface | `resources/js/pages/` (49 Vue pages), `resources/js/layouts/` (App, Setup, Career) | Every screen. The server ships props; the page owns its own empty / loading / error states |
+| Browser surface | `resources/js/pages/` (62 Vue pages), `resources/js/layouts/` (App, Setup, Career) | Every screen. The server ships props; the page owns its own empty / loading / error states |
 | Shared UI | `resources/js/components/` (`ui/`, `Form/`, `scenario/`, `career/`, `catalog/`, `database/`, `legacy/`, `review/`, `skills/`, `support/`) | Presentational components. No page-level data fetching |
 | Frontend domain | `resources/js/domain/`, `resources/js/composables/` | Pure turn-field and veteran-note shapes; the page visit lifecycle (`useVisitState`) |
 | HTTP layer | `app/Http/Controllers/` (+ `Career/`, 18 controllers), `Requests/` (25), `Resources/` (4) | Thin controllers, validation at the edge, JSON through API Resources |
@@ -34,10 +34,10 @@ is about the game rather than about this application.
 | Fetch engine | `app/Services/DataPipeline/` (+ `Parsers/`, `Contracts/`) | fetch → snapshot → parse → normalise → match → promote or queue for review |
 | Advisor | `app/Services/Advisor/` | `TrainerAdvisor` reads a run and returns a ranked next decision |
 | Scenario services | `app/Services/Scenario/`, `app/Services/Career/`, `app/Services/Legacy/` | The scenario's own panel builders, the career calendar, the ancestry graph |
-| Migrations | `database/migrations/` (62 files) | The schema, one dated file per change |
-| Tests | `tests/Feature/` (201), `tests/Unit/` (8), `tests/browser/` (80) | Pest for PHP, Playwright for the browser |
+| Migrations | `database/migrations/` (88 files) | The schema, one dated file per change |
+| Tests | `tests/Feature/` (304), `tests/Unit/` (14), `tests/browser/` (140 Playwright spec files) | Pest for PHP, Playwright for the browser |
 | Reference facts | `docs/UMAMUSUME_REFERENCE.md`, `docs/scenarios/`, `docs/research-scratch/` | What is true about the game, and where each claim came from |
-| Decisions | `docs/adr/` (27) with `docs/adr/CURRENT.md` | The ruling set. `CURRENT.md` is what is true now, and it is what a session reads before opening a body |
+| Decisions | `docs/adr/` (39) with `docs/adr/CURRENT.md` | The ruling set. `CURRENT.md` is what is true now, and it is what a session reads before opening a body |
 
 ## Key Architectural Invariants
 
@@ -86,7 +86,7 @@ is about the game rather than about this application.
 
 ## Stack (pinned 2026-10-22)
 
-- PHP 8.5.8, laravel/framework 13.32.0, inertiajs/inertia-laravel 3.5.1, SQLite only (WAL + busy_timeout), `database` cache + queue stores
+- PHP 8.5.8, laravel/framework 13.42.0, inertiajs/inertia-laravel 3.5.1, SQLite only (WAL + busy_timeout), `database` cache + queue stores
 - Pest 4.7.8 (feature-first), Larastan 3.12.1 level 6, Pint 1.32.1 (`pint.json`)
 - Tailwind v4 CSS-first (`@theme` in resources/css/app.css; NO tailwind.config.js), Vite 7, @inertiajs/vue3 2.3, Vue 3.5, TypeScript 7
 - Forbidden deps (cut in Pre-Mortem): sanctum, breeze, maatwebsite/excel, Redis. A SPA framework is **not** on that list: Inertia + Vue 3 is the shipped browser surface (`ADR-0020` §1, which withdrew the older "no Inertia/SPA" ban)

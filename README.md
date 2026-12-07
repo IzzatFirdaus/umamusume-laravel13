@@ -214,7 +214,7 @@ resources/views/          Blade: `app.blade.php` (the Inertia shell) and `errors
 resources/js/             Inertia + Vue 3 + TypeScript: `spa.ts`, `bootstrap.ts`, `types.ts`, `pages/**/*.vue` (62), `components/**/*.vue` (119), `layouts/`
 routes/                   web.php, api.php (named routes throughout)
 tests/                    Pest: Feature (100+ files) + Unit; tests/Fixtures stored bodies
-docs/                     adr/, scenarios/, UMAMUSUME_REFERENCE.md, research-scratch/ (governance masters)
+docs/                     adr/, scenarios/, UMAMUSUME_REFERENCE.md, MCP.md, SECURITY.md, research-scratch/ (governance masters)
 tools/                    lore.php (lore gate), gate.py (design-artifact gate), doc_census.py, roster-crosscheck.php
 ```
 
@@ -232,8 +232,10 @@ tools/                    lore.php (lore gate), gate.py (design-artifact gate), 
 | `AGENTS.md`                             | Agent roles, escalation paths, practical build notes                                                                                  |
 | `CLAUDE.md`                             | Coding rules for assistants                                                                                                           |
 | `KNOWN-ISSUES.md`                       | Pointer; defect register KI-01..KI-56 is archived in `docs/research-scratch/AUDIT-AND-VERIFICATION.md`; the root file carries KI-57 onward.   |
-| `docs/adr/README.md`                    | ADR index (`ADR-0001` to `ADR-0027`; 0027 is Proposed) with the errata convention                                                                       |
+| `docs/adr/README.md`                    | ADR index (`ADR-0001` to `ADR-0039`; derived index regenerated with `python3 tools/adr-index.py docs/adr --write`; Accepted binds only, Proposed does not bind) with the errata convention |
 | `MCP_SETUP.md`                         | MCP client configuration: where each client reads its servers, host gotchas, and Agent Chat MCP (`trainerdesk-chat`) cross-IDE setup    |
+| `docs/MCP.md`                          | MCP server inventory reachable from this session; session tooling only, not part of the deployed app                                 |
+| `docs/SECURITY.md`                     | App security model: no auth, no multi-user, loopback only, SQLite-only, SourceFetcher SSRF floor                                  |
 | `docs/research-scratch/SLICE-RECORDS.md` section `## execution-ledger-2026-10-17.md` | The append-only dispatch ledger: one numbered section per dispatch, with the gates run, the decisions taken and what was deferred |
 | `docs/UMAMUSUME_REFERENCE.md`           | Source-cited mechanics reference; live-ops claims are dated snapshots                                                                 |
 | `docs/scenarios/`                       | Per-scenario playing guides                                                                                                           |
@@ -258,7 +260,7 @@ See `CONTRIBUTING.md` for repository conventions, the documentation gates, and t
 
 ## Security
 
-No security document exists; the model is documented in `ARCHITECTURE.md` §8:
+The model is documented in `ARCHITECTURE.md` §8 and `docs/SECURITY.md`:
 
 - No auth surface, no multi-user support, no public deploy. Serve on loopback only.
 - Fetched pages are untrusted input: parsed as data, never rendered unescaped (Blade auto-escape, no `{!! !!}` on source data), URLs found in bodies never followed (config allowlist only).

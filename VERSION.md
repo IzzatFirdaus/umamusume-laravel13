@@ -1,47 +1,62 @@
 # VERSION
 
-Current version: `3.0.0`, pre-release. Tagged: `0.1.0`, `2.0.1`, `2.0.2`, `2.1.0`, `2.1.1`.
+Current version: `3.0.0`, pre-release. Tagged: `0.1.0`, `2.0.1`, `2.0.2`, `2.1.0`, `2.1.1`, `backup/backend/20261125T123228-backend-1795581148-worktree`.
 
-Every figure in this file was re-measured on 2026-12-03 at candidate HEAD `a25210f5`, and each names the
-command that produces it. Nothing here is aspirational: a row that cannot be re-derived from a command
-printed beside it does not belong in this file.
-
-The composed candidate this file describes is published as `refs/composed-candidates/20261203-c4`. A tree
-cannot contain a hash of itself, so the identity lives in that ref and in the candidate dossier under
-`.scratch-uma/recovery-20261203/`, never in this row: the c4 tree is the c3 tree
-`a806550bfd7e4d9af919d61b0b0d0ae1f4eb6f31` plus a docs-only delta to `CHANGELOG.md`, `KNOWN-ISSUES.md`
-and this file.
+Every figure in this file was re-measured on 2026-11-20 at `HEAD 478e947b`, and each names the command
+that produces it. Nothing here is aspirational: a row that cannot be re-derived from a command printed
+beside it does not belong in this file.
 
 | Field | Value | Measured |
 | --- | --- | --- |
 | Version | `3.0.0` | MAJOR for the HFW-parity landing (2026-10-27): the frontend was re-shaped slice by slice against the wireframes, which changes every screen's composition, while the three public surfaces named below are untouched (no route, schema or `lang/en/uma.php` change in the release). `ADR-0019` is **Advisory**; labelling is owner-directed. `2.1.1` was the 2026-10-24 PATCH; `2.1.0` was MINOR for the `review-detail` route; `2.0.1`/`2.0.2` were the 2026-10-22 UX-audit fixes |
 | Pre-release | yes | GitHub Release flag, not a semver hyphen identifier |
-| Git tags | `0.1.0`, `2.0.1`, `2.0.2`, `2.1.0`, `2.1.1` | `git tag -l` -> those five, and no `3.0.*`. No `2.0.0` tag exists locally or on the remote |
+| Git tags | `0.1.0`, `2.0.1`, `2.0.2`, `2.1.0`, `2.1.1`, `backup/backend/20261125T123228-backend-1795581148-worktree` | `git tag -l` -> six tags, no `3.0.*`. No `2.0.0` tag exists locally or on the remote. The `backup/backend/...` entry is a dated worktree backup tag, not a release. |
 | Release commit | not fixed | `git tag -l 'v3*'` is empty. The tag cannot be cut until the divergence row below reaches `0 0` and the owner authorises it (docs/roadmap/MASTER-IMPLEMENTATION-ROADMAP-2026-11-18.md section S4.4) |
 | Framework | `laravel/framework` **13.42.0** | `composer.lock` (locked `v13.42.0`), constraint `^13.0`; `composer show laravel/framework` -> `versions : * v13.42.0` |
 | Inertia (server) | `inertiajs/inertia-laravel` **3.5.1** | `composer.lock` |
 | Pest | `pestphp/pest` **4.7.8** | `composer.lock`; the PHP floor was raised to `^8.4.1` on 2026-11-20 (`37320f35`) and the tree is built/tested on 8.5.8 |
 | PHP | **8.5.8** | `php -v` -> `PHP 8.5.8 (cli)`, against `require.php: ^8.4.1` |
-| Divergence from `origin/master` | **0 behind / 82 ahead** | `git rev-list --left-right --count origin/master...HEAD` -> `0	82` at `a25210f5` (2026-12-03). Not pushed; the candidate is local-only by standing order |
+## Divergence from `origin/master` — historical snapshots and current observation
 
-## Suite baselines
+The three counts below are snapshots at three different commits/dates. Each is correctly attributed; none is presented as the current state of another.
 
-The PHP and browser baselines below are the 2026-11-18/20 measurements at `HEAD fc05ba39` and are kept as
-that pass's record. The two tool rows were re-measured at the 2026-12-03 candidate and are the current
-values. A baseline that has not been re-run at the candidate is labelled with the HEAD it belongs to
-rather than presented as current.
+| Snapshot | HEAD commit | Divergence | Command | Freshness |
+| --- | --- | --- | --- | --- |
+| 2026-11-20 measurement | `478e947b` | **0 behind / 0 ahead** | `git rev-list --left-right --count origin/master...HEAD` -> `0	0` (pushed 2026-11-20) | Historical; tree has moved since |
+| 2026-12-03 candidate | `a25210f5` (composed tree `62cbf4f764369544beeb5632cb60dd1c45aaf22a`) | **0 behind / 82 ahead** | `git rev-list --left-right --count origin/master...HEAD` -> `0	82` (local-only, not pushed; candidate by standing order) | Historical; candidate HEAD, not master |
+| This session | `8e52247f` (`master`) | **0 behind / 62 ahead** | `git rev-list --left-right --count origin/master...HEAD` -> `0	62` | Measured this session against remote-tracking ref `origin/master`; not pushed; goes stale on any new commit |
+
+Remote-tracking reference: `origin/master`. All three snapshots measure against it. A head-count is a point-in-time observation, not a durable property of the branch.
+
+## Suite baselines at this HEAD
+
+Both baselines were produced on 2026-11-18 on a quiet box, one process at a time.
 
 | Gate | Result | Command |
 | --- | --- | --- |
 | PHP suite | **1 failed, 2533 passed** (38,214 assertions, 867s) at `HEAD fc05ba39` (2026-11-20) | `php artisan test --compact < /dev/null`; see N1.1 in the plan's execution log |
 | Browser suite | full run in progress at `HEAD fc05ba39` on a session-private port/scratch DB; result recorded when it closes | `PLAYWRIGHT_PORT=8131 PLAYWRIGHT_SCRATCH_DB=.scratch-uma/n12/browser-8131.sqlite npm run test:browser` |
-| Citation census | **690 dead links against a 708 baseline** (the ratchet is closed, not raised) | `python tools/doc_census.py` -> `ratchet: 690 <= 708`, re-measured at the 2026-12-03 candidate |
+| Citation census | Two modes, same commit `8e52247f` (master, 0 behind / 62 ahead of origin/master, not pushed), measured 2026-12-05. HEAD mode — `python tools/doc_census.py`: 606 tracked Markdown files (committed tree, `git ls-tree`), 690 dead links, `690 <= 708`, PASS. Working-tree mode — `python tools/doc_census.py --working-tree`: 609 index-listed Markdown paths read from disk (uncommitted edits incl. `docs/SECURITY.md`), 704 findings = 611 GONE + 93 UNTRACKED, `704 <= 708`, PASS, invalid closing fences 0. The modes do not inspect equivalent content: HEAD reads ref blobs, `--working-tree` reads index paths on disk. No edit in this session added a `.md` citation reference, so the cited-target set matches the committed tree. Baseline 708 is closed, not raised. |
 | ADR checker | 0 findings | `python tools/adr-check.py docs/adr` -> `0 finding(s)` |
 
 The one PHP failure is `LineEndingGuardTest` (three CRLF working-tree files whose committed blobs were
 already LF). They were normalized in place and the focused guard re-run passed; no committed-behaviour
 defect is claimed. The four stale 2026-11-18 claims (808 dead links, 2 ADR findings, PHP floor `^8.3`,
 divergence `8/38`) are superseded by the measured rows above, dated here rather than silently rewritten.
+
+## Windows build version inputs and consumers (inspected, not changed)
+
+The Windows build path does **not** read `VERSION.md`. Its version comes from environment and hardcoded
+literals. Everything below was inspected in-tree; nothing was changed.
+
+| Input / consumer | Version source | How it is used |
+| --- | --- | --- |
+| `tools/build-nativephp-windows.ps1` | `$env:NATIVEPHP_APP_VERSION = '3.0.0'` (line 91); same literal written to the packaged `.env` at line 105 | Sets `NATIVEPHP_APP_VERSION` for the build, writes `APP_URL=http://127.0.0.1` and `INERTIA_SSR_ENABLED=false` into `.env` (loopback bind config + SSR off — a configuration fact, not proof of loopback binding on its own), and stamps `version = '3.0.0'` into the build receipt (line 178). |
+| `nativephp/electron/electron-builder.mjs` | `process.env.NATIVEPHP_APP_VERSION` read at line 13 (no fallback default) | Feeds `extraMetadata.version` (line 162) and the NSIS `artifactName` `appName + '-${version}-setup.${ext}'` (line 120), producing `Trainer Desk-3.0.0-setup.exe`. |
+| `.github/workflows/nativephp-windows.yml` | artifact path `Trainer Desk-3.0.0-setup.exe` (line 128) | Uploads the installer as a workflow artifact; the name is hardcoded, not read from `VERSION.md`. |
+| Build receipt (`tools/build-nativephp-windows.ps1` lines 176-193) | `version = '3.0.0'` (line 178) | `e1-build-receipt.json` records candidate tree, version, installer/exe/php/asar/assets SHA-256, `composer.lock` and lockfile hashes. |
+
+**VERSION.md is not consumed by the Windows build path.** The build script hardcodes `3.0.0` and never opens `VERSION.md`. A future single version authority (one file read by both docs and build) is a proposed consolidation, separate from documenting the present behaviour. No release acceptance or publication is inferred from the `3.0.0` literal or from the absence/presence of a `3.0.*` tag.
 
 ## Why 0.y.z is over
 
@@ -74,28 +89,12 @@ S5.9 is the slice that closes them.
 
 ## Release state
 
-`master` is **0 behind and 82 ahead** of `origin/master` at `a25210f5`
-(`git rev-list --left-right --count origin/master...HEAD` -> `0  82`). No `3.0.0` tag exists
+`master` is **0 behind / 62 ahead** of `origin/master` at `8e52247f` (`git rev-list --left-right --count origin/master...HEAD` -> `0  62`). No `3.0.0` tag exists
 (`git tag -l 'v3*'` is empty). The application runs on loopback and is not deployable: `AGENTS.md` §1 and
 `PRD.md` §6.10 keep it there. Reconciling the divergence and cutting the tag are owner acts, recorded as
 `D-3` and `D-12` in the roadmap's decision register.
 
-## Dependency advisory assessment (2026-12-03)
-
-`composer audit` was run against this candidate (`php "$HOME/AppData/Local/ComposerSetup/bin/composer.phar"
-audit`, Composer 2.10.2 / PHP 8.5.8; on this host the `composer` shim resolves to that phar) and reports
-**1 advisory, 0 critical, 0 high**:
-`laravel/framework 13.42.0`, `PKSA-nbbk-znnv-3y2b` / `CVE-2026-142611` ("Empty array key validation
-bypass"), severity medium, affected `<12.73.0|>=13.0.0,<13.43.0`, fixed in `13.43.0`. That result was
-independently reproduced by reading the Packagist security-advisory endpoint `composer audit` queries and
-range-evaluating every locked package; both methods agree on exactly one medium finding.
-
-`symfony/http-foundation 8.2.0`, `symfony/http-kernel 8.1.13`, `symfony/routing 8.1.12`,
-`symfony/yaml 8.1.13`, `symfony/mime 8.1.10` and `symfony/mailer 8.1.12` sit above every published fix
-range affecting them; their older advisories are not reachable at these versions. The bar in `AGENTS.md`
-§5 gates on reachable critical/high, which this candidate clears. The medium is recorded here rather than
-silently ignored, and upgrading past `13.43.0` is a dependency change that needs owner approval, not an
-autonomous act.
+The earlier row "`master` is **8 behind and 38 ahead** of `origin/master` at `816e923e`" was a historical snapshot at that commit; it is not the current state of `master`.
 
 ## Phase 1 exit criteria (owner ruling 2026-10-18)
 

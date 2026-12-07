@@ -69,6 +69,24 @@
 
 Per `VERSION.md` release criteria. Runs after tag.
 
+**2026-12-03 E1 qualification checkpoint.** The owner authorized candidate-local Windows packaging
+and evaluator repair before any tag. The current E1 source candidate is the tree
+`e6ba82b798a12008f8361d069c91091a008596b3`, based on the later browser checkpoint
+`d378b0aaa2c0ebf25e47420b84f9d915680d97ed` from trainerdesk-chat #1064. The prior
+`2a2f54d63cb6609905f8a4ba183796bd64ceb1ba` tree and its receipts remain preserved.
+
+- E1-P1 through P12 are tracked individually in `.scratch-uma/e1-implementation-20261203/E1-ledger.md`.
+  Run the packaged evaluator with `npx playwright test --config=playwright.nativephp.config.ts`
+  only after a candidate-bound installer and an independently qualified disposable Windows boundary
+  are available.
+- The historical build run `45871111400` stopped at the environment guard. The paired packaged
+  acceptance job was skipped. Windows child-process controls confirmed the repaired guard rejects
+  an empty, zero-valued or populated variable and allows an absent variable.
+- Retain the D1/D2 and other application receipts on the trees that produced them. The D3 baseline
+  had 135 failures. #1064 reports two source corrections and scoped reruns. A full D3 acceptance
+  receipt and independent release acceptance are outstanding.
+- Hold #234, gate #294, P0, S1, and the genuine-data restrictions still apply. E2 remains held.
+
 ---
 
 ## 5. Dependency Graph (from PROJECT-ROADMAP §3, REMAINING-WORK §3)

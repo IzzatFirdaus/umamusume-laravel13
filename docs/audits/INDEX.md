@@ -24,6 +24,7 @@ Central index for all audit artifacts in this repository. Organized by audit typ
 | | [`trainer-desk-v3-ux-retest/`](trainer-desk-v3-ux-retest/) | Retest screenshots for v3 UX |
 | **Advisor AI** | [`2026-11-22-advisor-ai-audit/`](2026-11-22-advisor-ai-audit/) | Advisor integration audit and [JSON response contract](2026-11-22-advisor-ai-audit/advisor-api-contract.json) |
 | **TrainerDesk M4 Product Audit** | [`2026-11-28-trainerdesk-m4-surface-inventory/`](2026-11-28-trainerdesk-m4-surface-inventory/) | Task 01 — frontend surface inventory and initialized coverage matrix (`AUD-20261128-001`) |
+| **Environment Capability** | [`2026-12-07-environment-capability-audit/`](2026-12-07-environment-capability-audit/README.md) | Agent and host capability audit: editing, terminal, search, MCP reachability, hooks, skills, delegation, gates, advisories (2026-12-07) |
 
 ## Navigation
 

@@ -11,7 +11,7 @@ Pinned from `composer.lock`, `php -v` and `package.json` as installed in this re
 | Layer                | Package                      | Version                         | Notes                                                                                                                                                                          |
 | -------------------- | ---------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Runtime              | PHP                          | 8.5.8                           | `declare(strict_types=1)` everywhere; 8.4+ features allowed (readonly, promoted props, `#[Override]`).                                                                         |
-| Framework            | laravel/framework            | 13.32.0                         | Laravel 13.                                                                                                                                                                    |
+| Framework            | laravel/framework            | 13.42.0                         | Laravel 13.                                                                                                                                                                    |
 | Database             | SQLite                       | bundled with PHP (pdo_sqlite)   | Only supported driver. WAL mode, `busy_timeout` (see §3).                                                                                                                      |
 | Cache/Queue          | `database` stores            | framework built-in              | No Redis. Queue worker runs via `composer run dev`.                                                                                                                            |
 | Testing              | pestphp/pest                 | 4.7.8                           | + pest-plugin-laravel 4.1.0. Feature tests by default.                                                                                                                         |
@@ -585,23 +585,43 @@ says so.
 |---|---|
 | Project | Trainer Desk |
 | Repository | `umamusume-laravel13` |
-| Runtime | PHP 8.5.8, Laravel 13.32.0, SQLite only |
+| Runtime | PHP 8.5.8, Laravel 13.42.0, SQLite only |
 | Browser surface | Inertia v3 (`@inertiajs/vue3 ^3.11.0`) + Vue 3.5, Tailwind v4, Vite 7 |
 | Deployment | **None.** Loopback only, by design (`PRD.md` §6) |
 | Last updated | 2026-10-22 (revision 0.3) |
 
-## 15. Appearance preferences
+## 15. Appearance resolution (OD-CAS)
 
-The server resolves one appearance snapshot for the initial Blade render and subsequent Inertia
-visits. The snapshot carries the selected theme, the requested and effective character accents,
-the valid accent IDs, and the current revision. EVA-01 and Dreamer's Dawn suppress the effective
-accent while retaining the requested accent. An absent theme follows the operating system.
+Appearance is one server-composed snapshot, not per-surface state. `AppServiceProvider` shares
+`app.theme`, `app.characterAccent` (effective), `app.requestedCharacterAccent` (retained) and
+`app.preferencesRevision`; `resources/views/app.blade.php` prints `data-theme` and
+`data-character-accent` on `<html>` for first paint, and `useAppearance()` applies the same four
+props on every Inertia visit.
 
-Full preferences saves replace the submitted ordinary settings and preserve opaque saved keys
-and an omitted accent. A sparse JSON save edits only the accent, and an explicit null clears it.
-The request rejects unknown keys and invalid accents before any write. The save action checks
-and advances the private revision in the same SQLite transaction as persistence. A correlated
-receipt confirms a save to the client, which retains a newer draft if an older save responds.
+**Preference storage.** Appearance lives in the existing key-value `preferences` table: `theme` is
+one row, and the structured blob is one row keyed `settings` whose `character_accent` key holds one
+of `Preference::CHARACTER_ACCENTS`. Absence is the default — no row means follow-the-OS, and
+`resolvedTheme()` returns null rather than pinning a theme.
+
+**Ten-character expansion.** CHARACTER_ACCENTS extended from three pilot identifiers to ten, adding
+silence-suzuka, tokai-teio, mejiro-mcqueen, symboli-rudolf, mayano-top-gun, haru-urara and agnes-tachyon.
+All twenty character-mode combinations (10 × light/dark) use the four approved semantic roles:
+`--color-brand-accent`, `--color-brand-accent-ink`, `--color-primary-action`, `--color-on-primary-action`.
+Pilot palettes (special-week, rice-shower, gold-ship) preserved unchanged.
+
+**Dreamer's Dawn standalone theme.** Theme value `dreamers-dawn`. Page #251832, panel #30203A, primary #EE6DCB,
+lavender #B583E4, soft pink #FFDEF9, gold #D4AF55, main text #FFF4FC. Effective accent suppressed;
+requested accent retained and restored on theme change. Legacy eva01 compatibility maintained through
+resolvedTheme() allowlist and appearanceSnapshot() null-suppression.
+
+**Write ordering.** `__preferences_revision` is a private row carrying an opaque `epoch-counter`
+token advanced by compare-and-advance on the stored value. SQLite's `lockForUpdate` is a no-op in the
+installed grammar, so correctness rests on the write-first compare rather than on a row lock. A
+response whose revision is not strictly newer than the last applied one is ignored; a response with
+no revision (pre-cutover) is always applied.
+
+**EVA-01.** The `eva01` palette suppresses the accent: the resolver removes `data-character-accent`
+while the stored selection is retained server-side, so leaving `eva01` restores it.
 
 ## 16. Glossary
 

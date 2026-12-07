@@ -7,8 +7,7 @@
 
 ## Documentation gates
 
-Two gates, to run before pushing. This repository has no CI: `.github/workflows/` is absent, so nothing
-verifies a change that is not verified locally.
+Two gates, to run before pushing. Three build/packaging workflows exist under `.github/workflows/` (`nativephp-windows.yml`, `nativephp-windows-acceptance.yml`, `release.yml`). `nativephp-windows.yml` and `nativephp-windows-acceptance.yml` run `tools/gates.sh --fast` (pint, phpstan, typecheck, markdown fences, doc citation census; full pest suite only when not `--fast`), covering part of §9 but not lint:ui, lore/lore-code, composer audit, npm audit, or the full test suite. `release.yml` runs no gates — it publishes a tag-driven GitHub Release only.
 
 - `php artisan test --filter=DocCitationParity` — fails when dead markdown citations exceed the recorded
   baseline. The limit is `DOC_CITATION_BASELINE` in `tests/Feature/DocCitationParityTest.php`.

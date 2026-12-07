@@ -27,8 +27,8 @@ open: no staging, no committing; owner review required before any integration
 | D-10 | Preseason rounds table | **ACCEPTED — backend implemented 2026-11-25**: individually recorded round outcomes authorized as authoritative values rather than aggregate count as sole value. Dedicated `preseason_rounds` table permitted if necessary but not mandated. Existing recorded data preserved; unknown historical outcomes preserved. Design delegated to Backend with Fullstack integration acceptance. `is_fixture` migration belongs to synthetic catalogue exclusion (BO-003) unless a specific additional dependency is established. Authoritative frontend payload at `TeamRaceController::index()`. Focused verification: individual round outcomes preserved in `preseason_rounds` table; PHPStan partial pass; persistent-database migration not executed (seeded via fixture process). Ruling accepted — distinct from BO-003 fixture exclusion.'
 | D-11 | Per-ancestor guest flag + identity input | **DONE** | No new items needed |
 | D-12 | ADR-0027 Turn/Decision Logging | **ACCEPTED** (owner delegation); open correction-writer item (no writer for `corrected_from`/`superseded_by`) | No blocking item |
-| D-13 | ADR signatures (general) | **OWNER-GATED** — ADR-0038/0039 on disk but missing index rows in `docs/ADR/README.md` | Index rows must be added before ADR-0039 integration considered complete |
-| ADR-0038 | AI Advisor optional read-only layer | **PROPOSED** — owner acceptance pending; `config/advisor_ai.php` defaults off | Advisor workstream = WAIT_FOR_PEER_COMPLETION / OWNER_DECISION_REQUIRED |
+| D-13 | ADR signatures (general) | **OWNER-GATED** — ADR-0038/0039 on disk but missing index rows in `docs/adr/README.md` | Index rows must be added before ADR-0039 integration considered complete |
+| ADR-0038 | AI Advisor optional read-only layer | **Accepted (2026-11-25)** — owner acceptance recorded; `config/advisor_ai.php` defaults off | Advisor workstream = WAIT_FOR_PEER_COMPLETION / OWNER_DECISION_REQUIRED |
 | ADR-0039 | Unity Cup roster recorded sub-model | **ACCEPTED** | Roster workstream = INCLUDE |
 
 **ND-1..ND-22** (design/norm decisions from audits): owner-gated items ND-1, ND-4, ND-6, ND-8, ND-9, ND-10, ND-11, ND-12, ND-13, ND-14, ND-15, ND-16 remain environment/owner items, not PHP domain defects. N6.5 tier filter (ND-14(b) owner-approved 2026-11-22) is INCLUDE.
@@ -72,22 +72,22 @@ open: no staging, no committing; owner review required before any integration
 | U9 | `database/migrations/2026_11_24_140000_repair_roster_members_foreign_key.php` | database/roster | INCLUDE_AFTER_OWNER_REVIEW | FK repair migration for roster_members. |
 | U10 | `docs/adr/0039-unity-cup-roster-recorded-sub-model.md` | docs/adr | INCLUDE_AFTER_OWNER_REVIEW | ACCEPTED ADR record. Needs index row in README (D-13). |
 
-### 3.3 Untracked — backend (ADR-0038 advisor, PROPOSED — not accepted)
+### 3.3 Untracked — backend (ADR-0038 advisor, accepted (2026-11-25))
 
 | # | Path | Workstream | Disposition | Rationale |
 |---|------|-----------|-------------|-----------|
-| U11 | `app/Console/Commands/UmaAdvisorIndex.php` | backend/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 not accepted; advisor index command. Live-provider verification is a separate session pass. |
-| U12 | `app/Services/Advisor/AdvisorAnalysis.php` | backend/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 proposed. No paid inference in regression suites by design. |
-| U13 | `app/Services/Advisor/AdvisorExplainer.php` | backend/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 proposed. |
-| U14 | `app/Services/Advisor/AdvisorIndex.php` | backend/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 proposed. |
-| U15 | `app/Services/Advisor/AdvisorRetriever.php` | backend/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 proposed. |
-| U16 | `app/Services/Advisor/CandidateActions.php` | backend/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 proposed. |
-| U17 | `app/Services/Advisor/ClefDecision.php` | backend/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 proposed. |
-| U18 | `app/Services/Advisor/ClefDecisionProvider.php` | backend/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 proposed. |
-| U19 | `app/Services/Advisor/EmbeddingProvider.php` | backend/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 proposed. |
-| U20 | `app/Services/Advisor/Evidence.php` | backend/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 proposed. |
-| U21 | `config/advisor_ai.php` | config/advisor | OWNER_DECISION_REQUIRED | ADR-0038 proposed; defaults off. Owner acceptance needed before enabling. |
-| U22 | `docs/adr/0038-ai-advisor-optional-read-only-layer.md` | docs/adr | OWNER_DECISION_REQUIRED | PROPOSED ADR. Not Accepted; binds nothing until owner accepts. Needs index row (D-13). |
+| U11 | `app/Console/Commands/UmaAdvisorIndex.php` | backend/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 accepted (2026-11-25); advisor index command. Live-provider verification is a separate session pass. |
+| U12 | `app/Services/Advisor/AdvisorAnalysis.php` | backend/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 accepted (2026-11-25). No paid inference in regression suites by design. |
+| U13 | `app/Services/Advisor/AdvisorExplainer.php` | backend/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 accepted (2026-11-25). |
+| U14 | `app/Services/Advisor/AdvisorIndex.php` | backend/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 accepted (2026-11-25). |
+| U15 | `app/Services/Advisor/AdvisorRetriever.php` | backend/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 accepted (2026-11-25). |
+| U16 | `app/Services/Advisor/CandidateActions.php` | backend/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 accepted (2026-11-25). |
+| U17 | `app/Services/Advisor/ClefDecision.php` | backend/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 accepted (2026-11-25). |
+| U18 | `app/Services/Advisor/ClefDecisionProvider.php` | backend/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 accepted (2026-11-25). |
+| U19 | `app/Services/Advisor/EmbeddingProvider.php` | backend/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 accepted (2026-11-25). |
+| U20 | `app/Services/Advisor/Evidence.php` | backend/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 accepted (2026-11-25). |
+| U21 | `config/advisor_ai.php` | config/advisor | OWNER_DECISION_REQUIRED | ADR-0038 accepted (2026-11-25); defaults off. Owner acceptance needed before enabling. |
+| U22 | `docs/adr/0038-ai-advisor-optional-read-only-layer.md` | docs/adr | OWNER_DECISION_REQUIRED | Accepted ADR (2026-11-25); binds nothing until owner accepts. Needs index row (D-13). |
 
 ### 3.4 Untracked — telemetry (Langfuse)
 
@@ -109,7 +109,7 @@ open: no staging, no committing; owner review required before any integration
 
 | # | Path | Workstream | Disposition | Rationale |
 |---|------|-----------|-------------|-----------|
-| U29 | `docs/adr/0038-ai-advisor-optional-read-only-layer.md` | docs/adr | OWNER_DECISION_REQUIRED | (See U22.) PROPOSED, not Accepted. |
+| U29 | `docs/adr/0038-ai-advisor-optional-read-only-layer.md` | docs/adr | OWNER_DECISION_REQUIRED | (See U22.) Accepted (2026-11-25). |
 | U30 | `docs/adr/0039-unity-cup-roster-recorded-sub-model.md` | docs/adr | INCLUDE_AFTER_OWNER_REVIEW | (See U10.) ACCEPTED. Add index row (D-13). |
 
 ### 3.7 Untracked — docs: audits
@@ -118,7 +118,7 @@ open: no staging, no committing; owner review required before any integration
 |---|------|-----------|-------------|-----------|
 | U31 | `docs/audits/2026-11-20-ui-ux-application-assessment.md` | docs/audit | INCLUDE_AFTER_OWNER_REVIEW | Current UI/UX assessment record. |
 | U32 | `docs/audits/2026-11-21-frontend-browser-review/` | docs/audit | INCLUDE_AFTER_OWNER_REVIEW | Frontend browser review (ND rulings source). |
-| U33 | `docs/audits/2026-11-22-advisor-ai-audit/` | docs/audit | WAIT_FOR_PEER_COMPLETION | Advisor AI audit; ties to ADR-0038 proposed. |
+| U33 | `docs/audits/2026-11-22-advisor-ai-audit/` | docs/audit | WAIT_FOR_PEER_COMPLETION | Advisor AI audit; ties to ADR-0038 accepted (2026-11-25). |
 | U34 | `docs/audits/2026-11-22-bento-design-language-review/` | docs/audit | INCLUDE_AFTER_OWNER_REVIEW | Bento design language review (ND-13 owner-gated). |
 | U35 | `docs/audits/2026-11-22-frontend-browser-review/` | docs/audit | INCLUDE_AFTER_OWNER_REVIEW | Frontend browser review. |
 | U36 | `docs/audits/research-audit-final-report.md` | docs/audit | INCLUDE_AFTER_OWNER_REVIEW | Research audit final report. |
@@ -198,15 +198,15 @@ open: no staging, no committing; owner review required before any integration
 
 | # | Path | Workstream | Disposition | Rationale |
 |---|------|-----------|-------------|-----------|
-| U83 | `resources/js/components/career/AdvisorAnalysisPanel.vue` | frontend/advisor | WAIT_FOR_PEER_COMPLETION | Ties to ADR-0038 proposed advisor layer. |
+| U83 | `resources/js/components/career/AdvisorAnalysisPanel.vue` | frontend/advisor | WAIT_FOR_PEER_COMPLETION | Ties to ADR-0038 accepted (2026-11-25) advisor layer. |
 | U84 | `resources/js/components/career/CareerReferencePanel.vue` | frontend/career | INCLUDE_AFTER_OWNER_REVIEW | Career reference panel (CareerReference service). |
 | U85 | `resources/js/components/career/TeamOverview.vue` | frontend/career | INCLUDE_AFTER_OWNER_REVIEW | Team overview component. |
 | U86 | `resources/js/components/career/UnityCupRoster.vue` | frontend/roster | INCLUDE_AFTER_OWNER_REVIEW | Unity Cup roster UI (ADR-0039 recorded roster). |
 | U87 | `resources/js/components/career/VeteranPortfolio.vue` | frontend/veterans | INCLUDE_AFTER_OWNER_REVIEW | Veteran portfolio UI. |
 | U88 | `resources/js/components/ui/ErrorSummary.vue` | frontend/ui | INCLUDE_AFTER_OWNER_REVIEW | N3.35 error summary + focusField. |
-| U89 | `resources/js/composables/useAdvisorAnalysis.ts` | frontend/advisor | WAIT_FOR_PEER_COMPLETION | Ties to ADR-0038 proposed. |
+| U89 | `resources/js/composables/useAdvisorAnalysis.ts` | frontend/advisor | WAIT_FOR_PEER_COMPLETION | Ties to ADR-0038 accepted (2026-11-25). |
 | U90 | `resources/js/composables/useDialogLightDismiss.ts` | frontend/ui | INCLUDE_AFTER_OWNER_REVIEW | Dialog light-dismiss primitive. |
-| U91 | `resources/js/services/advisor/` | frontend/advisor/services | WAIT_FOR_PEER_COMPLETION | Advisor services; ADR-0038 proposed. |
+| U91 | `resources/js/services/advisor/` | frontend/advisor/services | WAIT_FOR_PEER_COMPLETION | Advisor services; ADR-0038 accepted (2026-11-25). |
 
 ### 3.16 Untracked — storage logs
 
@@ -218,10 +218,10 @@ open: no staging, no committing; owner review required before any integration
 
 | # | Path | Workstream | Disposition | Rationale |
 |---|------|-----------|-------------|-----------|
-| U95 | `tests/Feature/AdvisorAiPipelineTest.php` | tests/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 proposed advisor pipeline test. |
-| U96 | `tests/Feature/AdvisorAnalysisRouteTest.php` | tests/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 proposed; 503 case pinned. |
-| U97 | `tests/Feature/AdvisorProvenanceTest.php` | tests/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 proposed. |
-| U98 | `tests/Feature/AdvisorRevisionTest.php` | tests/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 proposed. |
+| U95 | `tests/Feature/AdvisorAiPipelineTest.php` | tests/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 accepted (2026-11-25) advisor pipeline test. |
+| U96 | `tests/Feature/AdvisorAnalysisRouteTest.php` | tests/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 accepted (2026-11-25); 503 case pinned. |
+| U97 | `tests/Feature/AdvisorProvenanceTest.php` | tests/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 accepted (2026-11-25). |
+| U98 | `tests/Feature/AdvisorRevisionTest.php` | tests/advisor | WAIT_FOR_PEER_COMPLETION | ADR-0038 accepted (2026-11-25). |
 | U99 | `tests/Feature/CareerReferenceEnrichmentTest.php` | tests/career | INCLUDE_AFTER_OWNER_REVIEW | Career reference enrichment test. |
 | U100 | `tests/Feature/CockpitCorrectionPayloadRemovedTest.php` | tests/cockpit | INCLUDE_AFTER_OWNER_REVIEW | Cockpit correction payload test. |
 | U101 | `tests/Feature/CockpitDeferredPropsRealRescueTest.php` | tests/cockpit | INCLUDE_AFTER_OWNER_REVIEW | Cockpit deferred props test. |
@@ -255,7 +255,7 @@ open: no staging, no committing; owner review required before any integration
 | # | Path | Workstream | Disposition | Rationale |
 |---|------|-----------|-------------|-----------|
 | U121 | `tests/browser/build-snapshot.spec.ts` | tests/browser | INCLUDE_AFTER_OWNER_REVIEW | Build snapshot browser spec. |
-| U122 | `tests/browser/career-cockpit-advisor-ai.spec.ts` | tests/browser/advisor | WAIT_FOR_PEER_COMPLETION | Ties to ADR-0038 proposed advisor. |
+| U122 | `tests/browser/career-cockpit-advisor-ai.spec.ts` | tests/browser/advisor | WAIT_FOR_PEER_COMPLETION | Ties to ADR-0038 accepted (2026-11-25) advisor. |
 | U123 | `tests/browser/career-reference-panel.spec.ts` | tests/browser/career | INCLUDE_AFTER_OWNER_REVIEW | Career reference panel browser spec. |
 | U124 | `tests/browser/career-scheduled-race.spec.ts` | tests/browser/races | OWNER_DECISION_REQUIRED | Tied to D-8 team-race slots (BLOCKED). |
 | U125 | `tests/browser/cockpit-deferred-props.spec.ts` | tests/browser/cockpit | INCLUDE_AFTER_OWNER_REVIEW | Cockpit deferred props browser spec. |
@@ -291,7 +291,7 @@ open: no staging, no committing; owner review required before any integration
 | Disposition | Count | Examples |
 |---|-------|----------|
 | INCLUDE_AFTER_OWNER_REVIEW | ~78 | Roster (ADR-0039), telemetry, career, veterans, cockpit, tests, docs/roadmap, docs/plan |
-| WAIT_FOR_PEER_COMPLETION | ~15 | Advisor services (ADR-0038 proposed), advisor tests, AdvisorAnalysisPanel, useAdvisorAnalysis, UmaAdvisorIndex, career-cockpit-advisor-ai.spec |
+| WAIT_FOR_PEER_COMPLETION | ~15 | Advisor services (ADR-0038 accepted (2026-11-25)), advisor tests, AdvisorAnalysisPanel, useAdvisorAnalysis, UmaAdvisorIndex, career-cockpit-advisor-ai.spec |
 | REQUIRES_ADDITIONAL_VERIFICATION | ~5 | observability-integration, advisor-api-contract.json, database-theme-matrix.spec.ts, ScratchAdvVerifyTest.php |
 | OWNER_DECISION_REQUIRED | ~9 | config/advisor_ai.php, ADR-0038 ADR, add_is_fixture migration, add_team_race_countdown migration, TeamRaceCountdownTest, career-scheduled-race.spec, ADR index rows (D-13) |
 | EXCLUDE_LOCAL_ONLY | ~14 | storage/*.txt, _scan_scratch.php, 2026-11-24.md, SESSION_HANDOFF.md, TELEMETRY_IMPLEMENTATION_REPORT.md, agent.json, ki_entries.json, .actionlint.yml, .headroom/, favicon.png, app-logo.png, bg-*.jfif |
@@ -316,7 +316,7 @@ Integration order (dependencies first):
 9. `app/Services/Career/VeteranPortfolio.php`
 10. `resources/js/components/career/UnityCupRoster.vue`
 11. `resources/js/components/career/VeteranPortfolio.vue`
-12. `docs/adr/0039-unity-cup-roster-recorded-sub-model.md` (+ add index row to `docs/ADR/README.md` — D-13)
+12. `docs/adr/0039-unity-cup-roster-recorded-sub-model.md` (+ add index row to `docs/adr/README.md` — D-13)
 
 Companion dependencies: `TrainingRun::rosterMembers()` (M1), `RosterMember` booted() guard, MAX_MEMBERS=20.
 Verification evidence: `tests/Feature/RosterMemberTest.php`, `RosterMembersForeignKeyRepairTest.php`, `RosterDoesNotTouchTeamRankTest.php`, `CockpitRosterTest.php` (committed), `RosterSeederReRunTest.php`, `tests/browser/unity-cup-roster.spec.ts`.
@@ -378,7 +378,7 @@ Gate: C-1 Pest, md_fence_check (already exit 0), doc_census (already exit 0).
 | `database/migrations/...add_is_fixture_to_umamusume_table.php` | D-10 BLOCKED (preseason rounds ruling needed) | OWNER_DECISION_REQUIRED |
 | `tests/Feature/TeamRaceCountdownTest.php` | D-8 BLOCKED | OWNER_DECISION_REQUIRED |
 | `tests/browser/career-scheduled-race.spec.ts` | D-8 BLOCKED | OWNER_DECISION_REQUIRED |
-| `config/advisor_ai.php` + all advisor services/tests/components | ADR-0038 PROPOSED (not Accepted) | WAIT_FOR_PEER_COMPLETION / OWNER_DECISION_REQUIRED |
+| `config/advisor_ai.php` + all advisor services/tests/components | ADR-0038 Accepted (2026-11-25) | WAIT_FOR_PEER_COMPLETION / OWNER_DECISION_REQUIRED |
 | ADR index rows for 0038/0039 | D-13 OWNER-GATED | OWNER_DECISION_REQUIRED (add index rows to README.md) |
 
 ---
@@ -401,8 +401,8 @@ Gate: C-1 Pest, md_fence_check (already exit 0), doc_census (already exit 0).
 
 1. **D-8**: Trackblazer/Unity Cup team-race slots — citable source or terminal absence. Gates `add_team_race_countdown` migration, `TeamRaceCountdownTest`, `career-scheduled-race.spec.ts`.
 2. **D-10**: Preseason rounds table — `preseason_rounds` + ADR, or ruling count is truth. Gates `add_is_fixture_to_umamusume` migration.
-3. **D-13**: ADR signatures — add index rows for ADR-0038 (PROPOSED) and ADR-0039 (ACCEPTED) to `docs/ADR/README.md`.
-4. **ADR-0038**: Accept or decline AI Advisor optional read-only layer. Until accepted, all advisor workstream = WAIT_FOR_PEER_COMPLETION / OWNER_DECISION_REQUIRED; `config/advisor_ai.php` stays off by default.
+3. **D-13**: ADR signatures — add index rows for ADR-0038 (Accepted (2026-11-25)) and ADR-0039 (ACCEPTED) to `docs/adr/README.md`.
+4. **ADR-0038**: Accepted (2026-11-25). AI Advisor optional read-only layer accepted; advisor workstream dispositions unchanged; `config/advisor_ai.php` stays off by default.
 5. **nativephp plans** (INSUFFICIENT_EVIDENCE): confirm relevance before any integrate decision.
 
 ---
