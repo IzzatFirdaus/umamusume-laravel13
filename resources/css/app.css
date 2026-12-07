@@ -1271,6 +1271,118 @@ html[data-theme='dark'][data-character-accent='gold-ship'] {
 }
 
 /*
+ * SCR-SYS-002 Preferences composition (approved 2026-12-07).
+ *
+ * One flat semantic sequence of seven cards; the composition changes, the DOM order never does.
+ * The container is this form itself, so the query measures the real usable content width after the
+ * shell's cap, padding and the sidebar — not the viewport. Wide and Standard share a two-column
+ * middle band and only Wide widens to the 12-track grid, matching the approved spans 4/8, 8/4, 6/3/3.
+ */
+.prefs-bento-shell {
+    container-type: inline-size;
+    container-name: prefs;
+}
+
+.prefs-bento {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.875rem;
+    align-items: start;
+}
+
+.prefs-bento > * {
+    margin: 0;
+    min-width: 0;
+}
+
+/* Standard and Wide: two columns, with Character accents owning the full row. */
+@container prefs (min-width: 760px) {
+    .prefs-bento:is([data-prefs-layout='standard'], [data-prefs-layout='wide']) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .prefs-bento:is([data-prefs-layout='standard'], [data-prefs-layout='wide']) > [data-prefs-section='accents'] {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Wide: the 12-track bento. Row 1 4/8, row 2 8/4, row 3 6/3/3. */
+@container prefs (min-width: 1280px) {
+    .prefs-bento[data-prefs-layout='wide'] {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .prefs-bento[data-prefs-layout='wide'] > [data-prefs-section='layout'] { grid-column: span 4; }
+    .prefs-bento[data-prefs-layout='wide'] > [data-prefs-section='theme'] { grid-column: span 8; }
+    .prefs-bento[data-prefs-layout='wide'] > [data-prefs-section='accents'] { grid-column: span 8; }
+    .prefs-bento[data-prefs-layout='wide'] > [data-prefs-section='dashboard'] { grid-column: span 4; }
+    .prefs-bento[data-prefs-layout='wide'] > [data-prefs-section='targets'] { grid-column: span 6; }
+    .prefs-bento[data-prefs-layout='wide'] > [data-prefs-section='general'] { grid-column: span 3; }
+    .prefs-bento[data-prefs-layout='wide'] > [data-prefs-section='data'] { grid-column: span 3; }
+}
+
+/*
+ * Theme tiles: one column by default, two when the card itself has room. The card is the query
+ * container so a narrow bento cell does not squeeze four full labels onto one line.
+ */
+.prefs-bento [data-prefs-section='theme'] { container-type: inline-size; }
+
+.prefs-bento [data-prefs-section='theme'] > [role='radiogroup'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+}
+
+/*
+ * 22rem (352px) is the measured floor at which two theme tiles still hold their full labels and
+ * hints side by side. It is set below the 30rem the accent tiles use because a Theme tile carries a
+ * short name and one hint line, while an accent tile carries a character name plus an identity
+ * subtitle. Measured: a Wide half-column at a 1280 viewport is 470px, which pairs; a Compact cell
+ * below 352px stacks.
+ */
+@container (min-width: 22rem) {
+    .prefs-bento [data-prefs-section='theme'] > [role='radiogroup'] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/*
+ * Character accent tiles: the tile floor is 13.75rem (220px) with tracks allowed to shrink, then the
+ * composition-specific maximum column count is enforced by explicit rules. auto-fit alone would let
+ * four columns appear in a cell too narrow for it.
+ */
+.prefs-bento [data-prefs-section='accents'] { container-type: inline-size; }
+
+.prefs-bento [data-prefs-section='accents'] > [role='radiogroup'] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(13.75rem, 100%), 1fr));
+    gap: 0.625rem;
+}
+
+.prefs-bento[data-prefs-layout='compact'] [data-prefs-section='accents'] > [role='radiogroup'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@container (max-width: 30rem) {
+    .prefs-bento [data-prefs-section='accents'] > [role='radiogroup'] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@container prefs (min-width: 760px) {
+    .prefs-bento[data-prefs-layout='standard'] [data-prefs-section='accents'] > [role='radiogroup'] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@container prefs (min-width: 1280px) {
+    .prefs-bento[data-prefs-layout='wide'] [data-prefs-section='accents'] > [role='radiogroup'] {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+
+/*
  * The one overlay elevation (Track 2-B amendment, DESIGN.md §2.3). `drop-shadow`, never
  * `box-shadow`: the shadow follows the element's own outline rather than a rectangle, and the
  * hairline rule keeps its job as the card boundary. Applied only to true overlays — a modal
