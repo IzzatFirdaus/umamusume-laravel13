@@ -46,29 +46,67 @@ interaction model, and the frozen palette findings remain untouched.
 
 ## Cross-screen findings (FE-10)
 
-The 2026-11-22 browser review produced eight technical defects, TD-01 to TD-08. Its own
-**rendered re-validation of 2026-11-24 supersedes** the earlier read-only table and is the
-authority cited here. That re-validation measured the rendered pages with Playwright against
-session-private SQLite databases (6 passed on `review-findings-regression.spec.ts`; 41 passed
-across `dashboard`, `catalog-detail` and `career-snapshot`).
+The 2026-11-22 browser review raised eight technical defects, TD-01 to TD-08. Its own
+**rendered re-validation of 2026-11-24** supersedes the earlier read-only table. That table records
+**six FIXED and two PARTIALLY FIXED** — not seven. An earlier version of this ledger said "seven",
+which was wrong in arithmetic.
 
-| ID | Severity | Rendered verdict | Disposition for this assignment |
+The 2026-12-07 re-run on this delivery (session-private port 5451, own scratch database) then
+**failed TD-02 and TD-04**, so two of the six "FIXED" verdicts do not hold at the current tree. Each
+is classified below from source evidence rather than from either claim.
+
+| ID | 2026-11-24 verdict | Status at this delivery | Classification |
 |---|---|---|---|
-| TD-01 | High | FIXED — Back/Cancel address `{run_url}/cockpit` | Verified upstream; regression spec named |
-| TD-02 | High | FIXED — race imports use race language | Verified upstream |
-| TD-03 | Medium | PARTIALLY FIXED — label correct, destination unresolved | **Owner decision.** `veteran_url` now exists in the Dashboard payload, so the rebind is unblocked on the backend, but changing what a Veteran row opens is a product ruling, not a defect fix. Not implemented here. |
-| TD-04 | Medium | FIXED — completed career keeps the nine-step spine | Verified upstream |
-| TD-05 | Medium | FIXED — `Voice actor` label | Verified upstream |
-| TD-06 | Medium | FIXED — absence sentence de-duplicated | Verified upstream |
-| TD-07 | Medium | FIXED — searchable trainee picker | Verified upstream |
-| TD-08 | Medium | PARTIALLY FIXED — filters shipped, conflict facet unbuilt | **Backend dependency D-2.** `DatabaseController::sources()` sends no dataset identity on conflict rows, so no frontend can filter on it. Not implementable here. |
+| TD-01 | FIXED | Holds — Back/Cancel address `{run_url}/cockpit` | Already integrated and verified |
+| TD-02 | FIXED | **Did not hold.** `Review/Detail.vue:88` hardcoded `Is this the right trainee?` while the queue row correctly said "Race" | **Confirmed product defect, pre-existing at `50c36ae7`, fixed in this delivery** |
+| TD-03 | PARTIAL | Label correct; destination still binds `run_url` | Owner-gated product decision |
+| TD-04 | FIXED | **Did not hold.** The Career nav is mounted only under `v-if="isActiveRun"` | **Test contradicts committed design — escalated, not resolved here** |
+| TD-05 | FIXED | Holds — `Voice actor` label | Already integrated and verified |
+| TD-06 | FIXED | Holds — absence sentence de-duplicated | Already integrated and verified |
+| TD-07 | FIXED | Holds — searchable trainee picker | Already integrated and verified |
+| TD-08 | PARTIAL | Filters ship; conflict facet unbuilt | Blocked on backend dataset identity |
 
-### Why nothing was reimplemented
+### TD-02 — resolved (two defects, not one)
 
-Seven of eight are already fixed with named regression specs. The two remainders are an owner
-ruling and a backend field, neither of which a frontend change can legitimately supply. Rebuilding
-them would have meant inventing a product decision or fabricating a filter over data the server
-does not send.
+The finding was recorded as a single heading problem. It was two:
+
+1. **The heading.** `Review/Detail.vue:88` hardcoded `Is this the right trainee?` regardless of the
+   candidate's entity, so a race-origin candidate was asked the wrong question while the queue row
+   above it correctly said "Race". The heading now derives from `props.candidate.entity`, the same
+   field `Review/Index.vue:73` uses to label the row.
+2. **The id control.** `CandidateForm.vue:167` rendered an "Umamusume id" input unconditionally. A
+   race candidate has no catalog trainee to merge into, so the field asked a question its answer
+   could not satisfy. It is now gated on the component's existing `promotable` computed
+   (`entity === 'umamusume'`) rather than a fourth definition of "is this a race candidate".
+
+Both were present at baseline `50c36ae7` and in files whose history shows no commits from this
+delivery, so the 2026-11-24 "FIXED" verdict was wrong on substance, not merely stale.
+
+Verification: `review-findings-regression.spec.ts -g 'TD-02'`, 1 expected, 0 unexpected, 0 flaky.
+The case failed at line 125 before the heading fix and at line 126 after it, which is how the second
+defect surfaced — the test could not report it until the first was repaired.
+
+### TD-04 — escalated, deliberately not resolved
+
+Commit `68015d36` (R7-38/R7-62) gates the nav on `isActiveRun` and states the invariant:
+
+> the nav is mounted only under `v-if="isActiveRun"`, so `Result` cannot come out live on a career
+> that has not ended
+
+The same file's `HFW-OVERRIDE` comment records that `cockpit-ura-finale.html` — the one completed
+run — draws no stepper. The failing test seeds `uraCompletedRun()` and asserts the nav **is**
+visible, the exact behaviour the gate prevents.
+
+Neither side was edited. Reversing the gate would discard a committed requirement; editing the test
+would discard an assertion that may encode real intent. This needs an owner ruling on whether a
+completed career carries step navigation, and it is recorded here rather than settled by whichever
+file is easier to change.
+
+### Why the remaining findings were not reimplemented
+
+TD-01, TD-05, TD-06 and TD-07 are fixed with named regression specs owned by other sessions;
+rebuilding them would duplicate verified work. TD-03 needs a product ruling on where a Veteran row
+opens. TD-08 needs a dataset identity the server does not send, so no frontend can filter on it.
 
 ### The nine revision areas vs the ND set
 
@@ -76,8 +114,28 @@ does not send.
 revisions" are nine **revision areas**, not the ND-1..ND-16 owner-decision set, and that no
 authoritative mapping equates the two. §4 records all ND packets as awaiting owner ruling.
 
-Consequence for this assignment: auditing other screens against the nine areas is authorised, since
-they are house rules applied continuously. **Reversing a current layout or behaviour is not** — that
-is the ND set and is owner-gated. Any cross-screen finding that would reverse behaviour is therefore
-recorded, never implemented. The Preferences redesign was authorised by an explicit approval naming
-that screen; no equivalent approval exists for other screens.
+Consequence: auditing other screens against the nine areas is authorised, since they are house rules
+applied continuously. **Reversing a current layout or behaviour is not** — that is the ND set and is
+owner-gated. The Preferences redesign was authorised by an approval naming that screen; no
+equivalent approval exists for other screens, so a cross-screen finding that would reverse behaviour
+is recorded, never implemented.
+
+### review.spec.ts wireframe marker mismatch — classified, not a defect
+
+`renders the wireframe regions in the wireframe order at 1280` reports two `tile` markers present
+in `review.html` and absent from the app. Traced to source:
+
+- The wireframe draws **two** stat tiles at `review.html:119-120`: "Pending" and "Resolved today",
+  as `<div class="tile">`.
+- `Review/Index.vue:118-130` renders the same two facts **plus a third** ("Rows shown") inside a
+  `<dl>` with `<dt>`/`<dd>`.
+
+So the content is present and the markup differs by choice. This is not a missing region and not a
+rendering defect. Converting the `<dl>` to presentational `.tile` divs to satisfy a structural
+marker would trade real label-value semantics for a class name, and the app already deviates from
+the wireframe by adding a third stat.
+
+Classification: **HFW-comparison mismatch against an intentional implementation choice.** The
+correct disposition is either the comparison mapping `dl > div` onto the tile concept, or a
+decision to adopt `.tile` — both are calls about the comparison contract, not frontend bugs. Not
+changed here, and not counted as a failure of this delivery.
