@@ -554,6 +554,24 @@ const baselineRevision = ref(props.preferencesRevision);
 const isDirty = computed(() => snapshot() !== pristine.value);
 const saveError = ref('');
 
+/*
+ * What is applied on screen, as opposed to what is drafted (PREF-VIS-05).
+ *
+ * `baselineDraft` is the last server-confirmed state: it is seeded from the page props and advanced
+ * only by a save whose receipt validated. Reading it rather than `form` is the difference between
+ * "you chose this" and "this is what you are looking at".
+ */
+const appliedTheme = computed<string>(() => baselineDraft.value.theme);
+
+const appliedAccentLabel = computed<string | null>(() => {
+    const accent = baselineDraft.value.settings.character_accent;
+    if (!accent) return null;
+    // The same option list the radios render, so the sentence and the tile agree on a name. An
+    // accent the allowlist no longer carries still reports as applied rather than silently
+    // claiming there is none.
+    return CHARACTER_ACCENT_OPTIONS.value.find((option) => option.value === accent)?.label ?? accent;
+});
+
 function focusErrors(fieldError = false): void {
     void nextTick(() => {
         if (fieldError) {
@@ -757,20 +775,24 @@ function runBackup(): void {
                     </p>
 
                     <!--
-                        The tiles show what is STORED; this line states what is currently APPLIED. Without
-                        it a Trainer cannot tell whether the checked tile is live or merely remembered
-                        (PREF-VIS-05). Under a standalone theme the two genuinely differ, and the sentence
-                        below is the only place that distinction reaches the screen.
+                        The tiles show the DRAFT selection; this line states what is APPLIED on screen right
+                        now (PREF-VIS-05). The two differ whenever there are unsaved edits, and they differ
+                        structurally under a standalone appearance, which carries no accent at all.
+
+                        It reads the committed baseline, never `form`: a draft is not applied until the
+                        revision-protected save returns its receipt, so describing draft state here would
+                        tell a Trainer their new choice was already live while the page still rendered the
+                        old one. `baselineDraft` is advanced only on a confirmed save.
                     -->
                     <p class="mt-2 text-xs text-ink-muted" data-accent-state>
-                        <template v-if="form.theme === 'eva01' || form.theme === 'dreamers-dawn'">
-                            Inactive in this standalone appearance — your selection is stored and returns when you save an ordinary theme.
+                        <template v-if="appliedTheme === 'eva01' || appliedTheme === 'dreamers-dawn'">
+                            No accent is applied: this standalone appearance carries none. Your selection below is stored and returns when you save an ordinary theme.
                         </template>
-                        <template v-else-if="form.settings.character_accent">
-                            Applied now: the checked accent. Save changes to keep a different one.
+                        <template v-else-if="appliedAccentLabel">
+                            Applied now: {{ appliedAccentLabel }}. Selecting another below changes it after you save.
                         </template>
                         <template v-else>
-                            No accent applied — the base appearance shows through.
+                            No accent is applied — the base appearance shows through. Selecting one below applies it after you save.
                         </template>
                     </p>
 
@@ -796,10 +818,15 @@ function runBackup(): void {
 
                     <!-- OD-CAS P5: EVA-01 and Dreamer's Dawn are standalone bases that carry no
                          accent. The selection is retained (not cleared) and returns when the theme
-                         leaves the standalone base, so the Trainer does not have to re-pick it. -->
-                    <p v-if="form.theme === 'eva01' || form.theme === 'dreamers-dawn'" class="mt-2.5 text-xs text-ink-muted">
-                        Character accents are inactive in this standalone appearance. Your selection is retained
-                        and returns when you save Azure Daybreak, Midnight Circuit or Follow the system.
+                         leaves the standalone base, so the Trainer does not have to re-pick it.
+
+                         This one reads the DRAFT theme on purpose, and is the only accent copy that
+                         does: it is a statement about what this unsaved choice would do, not about
+                         what is applied, which is the line above. -->
+                    <p v-if="isDirty && (form.theme === 'eva01' || form.theme === 'dreamers-dawn')" class="mt-2.5 text-xs text-ink-muted">
+                        Saving this theme turns character accents off. Your selection is kept, not
+                        cleared, and comes back when you save Azure Daybreak, Midnight Circuit or
+                        Follow the system.
                     </p>
                 </section>
 
