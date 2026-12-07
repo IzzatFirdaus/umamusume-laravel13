@@ -110,15 +110,32 @@ test('the bento composition follows the committed layout mode and the real usabl
         expect(compact.accentCols).toBe(2);
         expect(new Set(compact.widths).size).toBe(1);
         expect(compact.overflow).toBe(false);
-    } finally {
-        // Whatever happened above, the store must not be left in Wide or Compact for the cases
-        // that follow: the scratch database is shared across the spec.
+
+        // The narrowest width the composition must serve, and the exact width where the accent
+        // cap and the narrow-stack rule once collided and Compact silently kept two columns.
+        // Asserted last so the Compact store is already committed and no extra save is needed.
+        await page.setViewportSize({ width: 320, height: 800 });
         await ready(page);
-        const standardRadio = page.getByLabel(/^Standard/);
-        if (!(await standardRadio.isChecked())) {
-            await standardRadio.check();
-            await page.getByRole('button', { name: 'Save changes' }).click();
-            await expect(page.getByText('All changes saved')).toBeVisible();
+        const narrow = await measure();
+        expect(narrow.mode).toBe('compact');
+        expect(narrow.accentCols).toBe(1);
+        expect(narrow.overflow).toBe(false);
+    } finally {
+        // Whatever happened above, neither the store nor the viewport may be left behind: the
+        // scratch database is shared across the spec and the portrait width belongs to one case.
+        // Each step is guarded because a throw inside finally would discard the try's own
+        // exception and report only the restore failure.
+        try {
+            await page.setViewportSize({ width: 1920, height: 1080 });
+            await ready(page);
+            const standardRadio = page.getByLabel(/^Standard/);
+            if (!(await standardRadio.isChecked())) {
+                await standardRadio.check();
+                await page.getByRole('button', { name: 'Save changes' }).click();
+                await expect(page.getByText('All changes saved')).toBeVisible();
+            }
+        } catch {
+            // A failed restore must not replace the assertion failure that caused it.
         }
     }
 });
@@ -436,11 +453,16 @@ test('Reset layout to defaults is a two-click confirm that commits', async ({ pa
         await ready(page);
         await expect(standard).toBeChecked();
     } finally {
-        await ready(page);
-        if (await compact.isChecked()) {
-            await standard.check();
-            await save.click();
-            await expect(saved).toBeVisible();
+        // Guarded: a throw here would discard the assertion failure that triggered the restore.
+        try {
+            await ready(page);
+            if (await compact.isChecked()) {
+                await standard.check();
+                await save.click();
+                await expect(saved).toBeVisible();
+            }
+        } catch {
+            // A failed restore must not replace the assertion failure that caused it.
         }
     }
 });
