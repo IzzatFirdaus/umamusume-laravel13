@@ -68,8 +68,7 @@ watch(
 );
 
 function currentStatus(row: PlanRow & { id: number }): string {
-    const recorded = row.recorded?.status === 'Available' ? 'Suggested' : row.recorded?.status;
-    return status.value[row.id] ?? recorded ?? props.options[0]?.value ?? '';
+    return status.value[row.id] ?? row.recorded?.status ?? props.options[0]?.value ?? '';
 }
 
 function currentTurn(row: PlanRow & { id: number }): string {
@@ -165,7 +164,7 @@ function save(): void {
 
             <button
                 type="button"
-                class="mt-4 inline-flex min-h-11 items-center rounded-md bg-primary-action px-5 font-bold text-on-primary-action disabled:opacity-60"
+                class="mt-4 inline-flex min-h-11 items-center rounded-md primary-action-inset-border bg-primary-action px-5 font-bold text-on-primary-action disabled:opacity-60"
                 :disabled="touched.length === 0 || form.processing"
                 @click="save"
             >

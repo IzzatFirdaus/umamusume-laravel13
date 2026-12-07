@@ -214,7 +214,7 @@ defineExpose({ chooseRecord });
             <button
                 v-if="!promotable && form.status !== 'Rejected'"
                 type="button"
-                class="inline-flex min-h-11 items-center justify-center rounded-full bg-primary-action px-4 font-semibold text-on-primary-action transition-colors duration-150 ease-out hover:bg-primary-action/90"
+                class="inline-flex min-h-11 items-center justify-center rounded-full primary-action-inset-border bg-primary-action px-4 font-semibold text-on-primary-action transition-colors duration-150 ease-out hover:bg-primary-action/90"
                 @click="decide('Rejected')"
             >
                 Reject
@@ -223,7 +223,7 @@ defineExpose({ chooseRecord });
                 v-else-if="form.status === 'Aliased'"
                 type="submit"
                 :disabled="!canSubmit"
-                class="inline-flex min-h-11 items-center justify-center rounded-full bg-primary-action px-4 font-semibold text-on-primary-action transition-colors duration-150 ease-out hover:bg-primary-action/90 disabled:opacity-50 disabled:cursor-not-allowed"
+                class="inline-flex min-h-11 items-center justify-center rounded-full primary-action-inset-border bg-primary-action px-4 font-semibold text-on-primary-action transition-colors duration-150 ease-out hover:bg-primary-action/90 disabled:opacity-50 disabled:cursor-not-allowed"
             >
                 Record alias
             </button>
@@ -232,7 +232,7 @@ defineExpose({ chooseRecord });
                 type="button"
                 :aria-label="`${confirmLabel} for ${candidate.proposed_name}`"
                 :disabled="form.processing"
-                class="inline-flex min-h-11 items-center justify-center rounded-full bg-primary-action px-4 font-semibold text-on-primary-action transition-colors duration-150 ease-out hover:bg-primary-action/90 disabled:opacity-50 disabled:cursor-not-allowed"
+                class="inline-flex min-h-11 items-center justify-center rounded-full primary-action-inset-border bg-primary-action px-4 font-semibold text-on-primary-action transition-colors duration-150 ease-out hover:bg-primary-action/90 disabled:opacity-50 disabled:cursor-not-allowed"
                 @click="decide('Confirmed')"
             >
                 {{ confirmLabel }}
