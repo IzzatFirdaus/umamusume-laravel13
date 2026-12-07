@@ -320,3 +320,97 @@ Facts that were recorded in host-targets.json or chat but belong here, so this l
   profile's narrower toolset (no `code_execution`) is intended, since the guard there has no tool to guard.
 - **Rollback**: revert the commits on `integration/hermes-controls-20261207`; the live Hermes config was not
   modified by this workstream, and the allowlists were not touched.
+
+---
+
+## 2026-12-07 — Hermes hook consent acceptance (verification addendum)
+
+Bounded acceptance of the two reconciled `pre_tool_call` controls. No audit reopened, no config written, no
+consent granted on the owner's behalf, no push, no release gate. Fixtures live in `%TEMP%\hermes-accept-2026-12-07`
+(outside the repo); the only repo write is this section.
+
+### Registered commands (4 = 2 hooks x 2 profiles)
+
+| Profile | Matcher | Command (exact) | sha256 | Approved | Consent |
+|---|---|---|---|---|---|
+| default | `terminal\|process` | `.../node.exe D:/Projects/umamusume-laravel13/.claude/hooks/hermes-pretooluse.mjs` | `8d0bb64a…efe09` | 2026-11-30T02:36:33Z | STALE (mtime) |
+| default | `execute_code` | `.../node.exe D:/Projects/umamusume-laravel13/.tooling/code-exec-guard.mjs` | `61f7a538…10b88` | 2026-11-30T02:36:36Z | STALE (mtime) |
+| trainerdesk | `terminal\|process` | same | `8d0bb64a…efe09` | 2026-11-29T13:39:20Z | STALE (mtime) |
+| trainerdesk | `execute_code` | same | `61f7a538…10b88` | 2026-11-29T13:39:23Z | STALE (mtime) |
+
+All four: `timeout: 15`, `fail_closed: true`. `hooks_auto_accept` is absent in both configs (default false);
+no `HERMES_ACCEPT_HOOKS` in force. Shared policy: `policy.mjs` `1370db8a…1870e`, `policy.json` `b441bc8a…5dd0`.
+
+### Hash and content verification
+
+`git diff 1815cd4f -- .claude/hooks/hermes-pretooluse.mjs .tooling/code-exec-guard.mjs` and the same against
+`c0ffc42b` are both empty: the scripts on disk are byte-identical to the reviewed reconciliation commits.
+The reported drift is mtime-only (`script_mtime_at_approval` 2026-11-29/27 vs mtime 2026-12-07T08:25Z, the
+checkout of those commits). Staleness is a string compare of ISO mtime, not a content hash, so the acceptance
+signal and the bytes disagree — the bytes are right, the record is old.
+
+### Enforcement (synthetic, both profiles, through the production path)
+
+`hermes hooks test pre_tool_call` (also `-p trainerdesk`); the block is a pre-execution abort — Hermes returns
+`{"action":"block"}` to `invoke_hook` before the tool is dispatched, so the denied call never runs.
+
+| Case | Matcher fired | Exit | Directive | Outcome |
+|---|---|---|---|---|
+| terminal `cat .env.example` | terminal\|process | 2 | `action:block` (Read tool) | blocked |
+| terminal `git status --short` | terminal\|process | 0 | none | allowed |
+| execute_code `os.system('cat .env.example')` | execute_code | 2 | `decision:block` -> `action:block` | blocked |
+| execute_code `print(sum(range(10)))` | execute_code | 0 | `decision:allow` | allowed |
+
+Matcher routing proven by `--for-tool`: each payload fired exactly one hook, `fullmatch` on the tool name.
+Both stdout dialects are accepted by `_parse_pre_tool_call` (`action` first, `decision` second), so the two
+adapters are on-contract despite emitting different keys. `{cmd}` is filled with the real token.
+
+### Fail-closed
+
+| Payload | hermes-pretooluse | code-exec-guard |
+|---|---|---|
+| malformed JSON | exit 2, generic block | exit 2, "malformed hook payload" |
+| recognized-but-empty tool_input | exit 2, "unrecognized … payload shape" | exit 2, "unrecognized execute_code payload shape" |
+| non-object JSON (`[]`, `null`) | exit 0 — ALLOW | exit 0 — ALLOW |
+
+**Residual R1**: a top-level non-object JSON payload allows. Unreachable from Hermes itself
+(`_serialize_payload` always emits a dict), so it is not a live gap, but it is a deviation from "unrecognized
+input fails closed". Fix is two lines (`if (p === null || typeof p !== 'object' || Array.isArray(p)) exit 2`)
+in each adapter; applying it changes the consented bytes and needs the re-approval round below.
+
+### Reachability (why two controls cannot be live-tested)
+
+`platform_toolsets.cli` default = `file, web, search, code_execution, tinyfish, memory` -> no `terminal`/`process`,
+so the terminal hook is registered and consented but **not applicable** to CLI dispatch. trainerdesk =
+`file, web, search, memory` -> **neither** control reachable; classified not applicable, not failing. This is the
+open item (4) of the 2026-12-07 entry above. No toolset was widened to manufacture a test.
+
+### Gates
+
+- `node .tooling/hooks.test.mjs` -> all assertions passed.
+- `node .tooling/hooks-preflight.mjs` -> config-health 22/22 PASS; operational-readiness 10/12; **TOTAL 32/34**,
+  BLOCKED on exactly the two consent checks. No other failure.
+- `hermes hooks doctor` (both profiles) -> scripts exist, allowlisted, valid JSON on synthetic payload; the only
+  issue is the mtime warning on both.
+- Playwright MCP 0.0.86 confirmed in `.mcp.json` and in the Hermes config entry.
+- Denial log `.tooling/logs/denials.jsonl` is gitignored; it now carries `runtime:hermes, tool:terminal` rows for
+  these synthetic probes. Historical live rows (`runtime:hermes, tool:terminal`, 2026-11-14 … 2026-12-04) are real
+  dispatch but all predate the wire-contract rewrite, so they do not evidence the current adapters.
+
+### Re-approval procedure (owner, interactive — not executed here)
+
+```bash
+hermes hooks revoke "C:/Users/exatf/AppData/Local/hermes/tools/node-26.12.1-win32-x64/node.exe D:/Projects/umamusume-laravel13/.claude/hooks/hermes-pretooluse.mjs"
+hermes hooks revoke "C:/Users/exatf/AppData/Local/hermes/tools/node-26.12.1-win32-x64/node.exe D:/Projects/umamusume-laravel13/.tooling/code-exec-guard.mjs"
+hermes -p trainerdesk hooks revoke "C:/Users/exatf/AppData/Local/hermes/tools/node-26.12.1-win32-x64/node.exe D:/Projects/umamusume-laravel13/.claude/hooks/hermes-pretooluse.mjs"
+hermes -p trainerdesk hooks revoke "C:/Users/exatf/AppData/Local/hermes/tools/node-26.12.1-win32-x64/node.exe D:/Projects/umamusume-laravel13/.tooling/code-exec-guard.mjs"
+```
+
+Then run `hermes` (plain interactive chat, cwd = repo) and answer the two y/N prompts, then the same for
+`hermes -p trainerdesk`. Order matters: a revoked hook is skipped, not blocked, so the gap between revoke and
+re-approve is a window with **no enforcement**. `--accept-hooks` / `HERMES_ACCEPT_HOOKS=1` /
+`hooks_auto_accept: true` are excluded — they approve every hook silently and defeat per-command consent.
+The trainerdesk allowlist also holds two inert legacy rows (`node .claude/hooks/…`, `script_mtime_at_approval:
+null`) that the absolute-path config never matches; revoke them for hygiene.
+
+**Rollback**: re-add the four approvals by the same interactive prompt; no other state is written.

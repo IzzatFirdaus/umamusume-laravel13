@@ -8,6 +8,7 @@ import { readFileSync, existsSync, mkdirSync, writeFileSync, copyFileSync } from
 import { homedir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '..', '..');
@@ -32,6 +33,12 @@ function expand(p) {
 }
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+// --only=<id>[,<id>...] restricts the run to the named target ids.
+const onlyArg = process.argv.find((a) => a.startsWith('--only='));
+const onlyIds = onlyArg
+  ? new Set(onlyArg.slice('--only='.length).split(',').map((s) => s.trim()).filter(Boolean))
+  : null;
 
 // Objects merge recursively; arrays union by serialized equality (existing
 // entries are never reordered or removed); scalar conflicts take the payload
@@ -155,9 +162,77 @@ function applyAppendYamlRow(path, target) {
   return { changed: true, backup: bak, added: [target.rowId] };
 }
 
+// Reconcile Hermes config keys via the supported `hermes config` CLI.
+// Idempotent: `hermes config get <key> --json` (canonical JSON) is compared to
+// the wanted literal parsed to JSON, and `hermes config set` runs only on a real
+// diff. Backs up config.yaml once per run before the first write. Never prints
+// values (only key names + changed/unchanged), so secrets stay host-local.
+// BOOTSTRAP_HERMES_PROFILE=name targets a named profile via `hermes -p name`.
+const hermesProfile = process.env.BOOTSTRAP_HERMES_PROFILE || '';
+const profileArgs = hermesProfile ? ['-p', hermesProfile] : [];
+let hermesConfigBackedUp = false;
+function applyHermesConfig(target) {
+  // A profile_only target is skipped entirely unless that exact profile is being
+  // bootstrapped, so default-profile runs never inherit TrainerDesk-only policy.
+  if (target.profile_only && target.profile_only !== hermesProfile) return { changed: false, note: 'profile_only=' + target.profile_only };
+  const sets = Array.isArray(target.sets) ? target.sets : [];
+  const overrides = (target.profile_overrides && hermesProfile) ? (target.profile_overrides[hermesProfile] || {}) : {};
+  const changed = [];
+  for (const { key, value } of sets) {
+    // Per-key profile override replaces the literal for this profile only.
+    const wanted = Object.prototype.hasOwnProperty.call(overrides, key) ? overrides[key] : value;
+    let curJson = null;
+    try {
+      const raw = execFileSync('hermes', [...profileArgs, 'config', 'get', key, '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+      curJson = canonicalJson(raw); // pretty-printed -> compact canonical
+    } catch {
+      curJson = null; // key absent
+    }
+    const wantJson = canonicalJson(wanted);
+    if (curJson !== null && curJson === wantJson) continue;
+    if (!hermesConfigBackedUp) {
+      backup(target.__path);
+      hermesConfigBackedUp = true;
+    }
+    execFileSync('hermes', [...profileArgs, 'config', 'set', key, wanted], { stdio: 'pipe' });
+    changed.push(key);
+  }
+  return { changed: changed.length > 0, added: changed };
+}
+
+// Parse a wanted literal (YAML/JSON flow form) to canonical JSON with sorted
+// keys, so key-order differences between the manifest literal and Hermes'
+// stored form (which may reorder keys on write) don't cause false diffs.
+function canonicalJson(literal) {
+  const t = String(literal).trim();
+  try {
+    return JSON.stringify(sortKeys(JSON.parse(t)));
+  } catch {
+    // Plain YAML scalar (e.g. `local`): `hermes config set` stores it as a
+    // string, so compare against its JSON-quoted form to keep idempotency.
+    if (/^[^[\]{},:\s"']+$/.test(t)) return JSON.stringify(t);
+    // YAML flow form (unquoted keys / single quotes): normalize via a tiny
+    // flow-to-JSON pass is overkill; compare the collapsed literal instead.
+    return t.replace(/\s+/g, ' ');
+  }
+}
+function sortKeys(v) {
+  if (Array.isArray(v)) return v.map(sortKeys);
+  if (v !== null && typeof v === 'object') {
+    return Object.keys(v).sort().reduce((o, k) => { o[k] = sortKeys(v[k]); return o; }, {});
+  }
+  return v;
+}
+
 let changedCount = 0;
 for (const target of (manifest.targets || [])) {
+  // --only=id1,id2 limits the run to the listed target ids (comma separated).
+  // Needed when an unrelated target's applier is unresponsive on this host:
+  // the Hermes CLI blocks on `hermes config get`, so a full run cannot reach
+  // the targets after it. Targets outside the filter are not touched.
+  if (onlyIds && !onlyIds.has(target.id)) continue;
   const path = expand(target.path);
+  target.__path = path;
   let result = { changed: false };
   if (target.strategy === 'merge') {
     result = applyMerge(path, target.payload ?? {});
@@ -167,6 +242,8 @@ for (const target of (manifest.targets || [])) {
     result = applyAppendHook(path, { ...target, command: expand(target.command) });
   } else if (target.strategy === 'append-yaml-row') {
     result = applyAppendYamlRow(path, { ...target, row: expand(target.row) });
+  } else if (target.strategy === 'hermes-config') {
+    result = applyHermesConfig(target);
   } else {
     process.stdout.write('skip ' + target.id + ' (strategy ' + target.strategy + ' not exercised in this pass; see host-targets.json note)\n');
     continue;

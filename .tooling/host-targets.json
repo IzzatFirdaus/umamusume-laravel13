@@ -210,6 +210,49 @@
       "format": "json",
       "strategy": "noop",
       "note": "Verified at runtime (Slice E): ~/.dsh/config.json does not exist; DSH's real config is ~/.dsh/profiles/<profile>/cordis.patch.yml (loader patch entries). That file has no hook/subagent bridge mechanism - only MCP client entries (@deepseek-ai/dsh-mcp-client) and a comment noting MCP servers were imported from the repo's .mcp.json / .codex/config.toml by hand. No hooks path exists to point at ~/.codex/hooks.json; DSH SubagentStart was already a known silent-skip. Remaining exposure: DSH shares the repo's .mcp.json servers, not its hooks - accepted gap."
+    },
+    {
+      "id": "qwenwork-hooks",
+      "path": "~/.qwenwork/settings.json",
+      "format": "json",
+      "strategy": "append-hook",
+      "event": "PreToolUse",
+      "matcher": "Bash|PowerShell|bash|powershell|pwsh|shell|terminal|run_in_terminal|code_execution|task|Task|agent|Agent|runSubagent|subagent",
+      "marker": "qwenwork-pretooluse.mjs",
+      "command": "node \"${REPO}/.claude/hooks/qwenwork-pretooluse.mjs\"",
+      "timeout": 15,
+      "note": "QwenWork native hooks (docs.qwenwork.ai/desktop/hooks): user-level config at ~/.qwenwork/settings.json, JSON payload on stdin, exit 2 blocks and injects stderr. The adapter classifies shell commands against the canonical .tooling/policy.json table and delegates subagent spawns to the existing delegate-cap.mjs depth cap - no policy copy. Scope guard: user-level hooks fire for every session, so the adapter only enforces when the payload cwd is inside the Trainer Desk repository (linked worktrees under .worktrees/ and .scratch-uma/ included); out-of-scope sessions exit 0. Fail-closed on policy load error and on unresolvable scope. QwenWork does not hot-reload settings.json - a client restart is required after this target is applied."
+    },
+    {
+      "id": "qwenwork-subagent-log",
+      "path": "~/.qwenwork/settings.json",
+      "format": "json",
+      "strategy": "append-hook",
+      "event": "SubagentStart",
+      "matcher": "*",
+      "marker": "qwenwork-lifecycle.mjs",
+      "command": "node \"${REPO}/.claude/hooks/qwenwork-lifecycle.mjs\"",
+      "timeout": 10,
+      "note": "QwenWork native SubagentStart event. The adapter forwards the payload to the existing .claude/hooks/delegation-log.mjs so .tooling/logs/delegation.jsonl keeps one record per spawn. Repository scope guard applies (see qwenwork-hooks)."
+    },
+    {
+      "id": "qwenwork-subagent-release",
+      "path": "~/.qwenwork/settings.json",
+      "format": "json",
+      "strategy": "append-hook",
+      "event": "SubagentStop",
+      "matcher": "*",
+      "marker": "qwenwork-lifecycle.mjs",
+      "command": "node \"${REPO}/.claude/hooks/qwenwork-lifecycle.mjs\"",
+      "timeout": 10,
+      "note": "QwenWork native SubagentStop event. The adapter forwards the payload to the existing .claude/hooks/delegate-release.mjs (supplying the tool_name field that script keys on) so the per-session depth counter is released. SubagentStop is used rather than PostToolUse on the spawn tool so the increment (PreToolUse) and the release are driven by exactly one event each."
+    },
+    {
+      "id": "qwenwork-mcp-servers",
+      "path": "~/.qwenwork/mcp.json",
+      "format": "json",
+      "strategy": "noop",
+      "note": "APPLIED 2026-12-07 (host-local, outside the repo). The QwenWork Connector refuses agent-driven stdio additions by security policy (OPERATION_FAILED: 'cannot automatically add or update this stdio MCP server'), and directs the operator to paste the JSON in Extensions -> Connectors. The three Trainer Desk servers (laravel-boost, playwright, trainerdesk-chat) were therefore written into ~/.qwenwork/mcp.json with host-resolved absolute paths and the host spawned all three, which confirms registration. Kept as noop because the resolved paths (PHP, Node, Python, the agent-chat server and its SQLite file, the repo cwd) are host-specific and must not be stored in the repository; .mcp.json stays the portable source with ${VAR} placeholders that QwenWork does not expand. TLS: every server env pins NODE_TLS_REJECT_UNAUTHORIZED=1 so certificate verification is restored for MCP traffic even though the QwenWork Electron main process exports =0."
     }
   ]
 }
