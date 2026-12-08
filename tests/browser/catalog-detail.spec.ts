@@ -157,7 +157,9 @@ test('prints the Japanese name in its own language and links the provenance sour
     // a screen reader reads the kana as English. `UMAMUSUME_REFERENCE.md` §3.3 (corrected
     // 2026-10-15) holds that `va_en` is the romanisation of the same single credit, not a second
     // cast, so the two fields are two rows: `Voice actor` carries the kana under `lang="ja"`,
-    // `Romanisation` carries the same performer in Latin script with no language override.
+    // `Voice actor, romanised` carries the same performer in Latin script with no language
+    // override. The second heading names its subject because a bare "Romanisation" beside a
+    // "Voice actor" row read as the trainee's own romanised name (AUD-20261128-002-F10).
     const credit = page.getByText('Voice actor').locator('xpath=following-sibling::td');
     await expect(credit.locator('[lang="ja"]')).toHaveCount(1);
     await expect(credit).toContainText('和氣あず未');

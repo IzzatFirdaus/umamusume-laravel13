@@ -286,7 +286,13 @@ const cardH2 = 'text-base font-bold text-ink-strong';
                                     </td>
                                 </tr>
                                 <tr>
-                                    <th scope="row" :class="rowLabel">Romanisation</th>
+                                    <!-- F10: the heading must say WHOSE romanisation. `va_en` is the
+                                         romanised form of the voice credit above, not the trainee's own
+                                         name, and a bare "Romanisation" beside a "Voice actor" row reads
+                                         as the trainee's romanised name to anyone who has not already
+                                         read `UMAMUSUME_REFERENCE.md` §3.3 ("one performer in up to four
+                                         scripts, not two casts"). -->
+                                    <th scope="row" :class="rowLabel">Voice actor, romanised</th>
                                     <td :class="rowValue">
                                         <span v-if="props.trainee.profile?.va_en">{{ props.trainee.profile.va_en }}</span>
                                         <AbsenceValue
