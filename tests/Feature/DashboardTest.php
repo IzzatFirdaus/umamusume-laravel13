@@ -434,6 +434,35 @@ it('derives the first-run checklist from stored existence, one step at a time (C
  * regression that removes the floor, which is the failure mode that produced F02; it does not certify
  * the rendered height, and it is not offered as if it did.
  */
+/*
+ * KI-25: a scroll container that clips must be focusable.
+ *
+ * `TurnLogScrollRegionTest` recorded this convention and was retired with owner ruling R-2 when its
+ * two instances were deleted. Its own closing note says the convention "is unchanged and still applies
+ * to any region that clips", and that `legacy.spec.ts` and `database.spec.ts` assert it — both browser
+ * specs, both gate-blocked. So a live, 36-site convention has had no running evaluator.
+ *
+ * This card is the case that made me look. Four columns inside a `2.1fr` grid track clip well above
+ * 320px, and the wrapper carried `overflow-x-auto` with no tab stop: a keyboard user could not reach
+ * the columns that scrolled away. Fixed here, and held so it cannot come back.
+ *
+ * The assertion is deliberately narrow — it names this region rather than attempting a repo-wide
+ * census. A census over `overflow-x-auto` produces false positives that are expensive to triage: the
+ * combobox listboxes scroll but are operated through their input, and the layout rail scrolls but is
+ * reached by its own nav. Reporting those as defects would be reporting my grep again.
+ */
+it('keeps the recent-veterans table in a named, focusable scroll region', function (): void {
+    $source = (string) file_get_contents(base_path('resources/js/pages/Dashboard.vue'));
+
+    // The region exists, is named, and is reachable by keyboard.
+    expect($source)->toMatch(
+        '/<div\s+v-if="props\.recentVeterans\.rows\.length"\s+class="min-w-0 overflow-x-auto scroll-p-2"\s+role="region"\s+tabindex="0"\s+aria-label="Recent veterans, scrollable"/s',
+    );
+
+    // And the bare wrapper it replaced must not return.
+    expect($source)->not->toContain('<div v-if="props.recentVeterans.rows.length" class="overflow-x-auto">');
+});
+
 it('gives the four-destinations disclosure summary a target-size floor', function (): void {
     $source = (string) file_get_contents(base_path('resources/js/pages/Dashboard.vue'));
 

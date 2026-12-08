@@ -705,7 +705,20 @@ const veteransShown = computed<number>(() => props.recentVeterans.rows.length);
                     <p v-if="props.recentVeterans.rows.length === 0" class="text-sm text-ink-muted">
                         No veterans banked yet. Finish a run, set it to Completed, and save it from the Legacy Lab.
                     </p>
-                    <div v-if="props.recentVeterans.rows.length" class="overflow-x-auto">
+                    <!-- KI-25 convention (unchanged by the R-2 retirement of its two recorded
+                         instances): a scroll container that clips must be focusable, or a keyboard
+                         user cannot reach the content that scrolled out of view. Four columns in a
+                         2.1fr grid track clip well above 320px, so this region needs the tab stop.
+                         Same shape as DataTable.vue and Veterans/Index.vue: role="region" with a
+                         name, tabindex="0", min-w-0 so the track can shrink, scroll-p-2 so the
+                         focused edge is not flush against the rule. -->
+                    <div
+                        v-if="props.recentVeterans.rows.length"
+                        class="min-w-0 overflow-x-auto scroll-p-2"
+                        role="region"
+                        tabindex="0"
+                        aria-label="Recent veterans, scrollable"
+                    >
                         <table class="w-full border-collapse text-xs">
                             <thead>
                                 <tr>
