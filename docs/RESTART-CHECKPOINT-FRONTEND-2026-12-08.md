@@ -1522,6 +1522,44 @@ measurement and remains under gate #294. What is now closed is the window where 
 rewritten from container to viewport queries, or a row's arithmetic broken, with every source-level
 evaluator still green.
 
+## 2am. C2's reduced-motion requirement had one guarded rail and an unguarded world (`ff24e959`)
+
+C2 of `PLAN-V3-RELEASE-QUALIFICATION` asks for reduced motion among the things to verify. Reading it
+rather than assuming it was covered turned up a two-tier situation.
+
+**What was guarded.** `AppLayout`'s rail width transition carries `motion-reduce:transition-none`,
+and `KeyboardPathTest:115` pins it. That is one element.
+
+**What was not.** The rule that covers *everything else* — every transition and animation any
+component adds, now or later — is a single media block at `app.css:1622`, and it had no evaluator.
+That is the difference between "the rail does not animate" and "the OS setting is honoured across the
+application".
+
+`ff24e959` asserts the block and all four of its declarations, each for a different reason:
+
+- `animation-duration` and `transition-duration` at **0.01ms rather than 0** — a true zero makes
+  `transitionend`/`animationend` behave differently across engines and can strand a listener waiting
+  for an event that never fires.
+- `animation-iteration-count: 1` — a looping animation at 0.01ms still loops forever, and a perpetual
+  repaint is exactly what the setting exists to stop.
+- `scroll-behavior: auto` — smooth scrolling is motion too, and it is the one motion the block would
+  otherwise miss entirely, because it is an inherited property rather than a transition.
+
+The **universal selector** is asserted as well as the declarations, because scoping the block to a list
+of known components would leave every future component uncovered — the failure the stylesheet's own
+comment names ("the guard for any transition a later slice adds"). Falsified both ways: replacing `*`
+with `.card` reds, and dropping `scroll-behavior` reds.
+
+**A false claim found while checking.** `VisitProgressBar.vue:15` says its reduced-motion behaviour is
+covered by "the document's kill-switch, which the browser specs assert". They do not: `accessibility.spec.ts`
+is the only spec mentioning reduced motion and it is gate-blocked. The component is correct — it
+carries no animation of its own — but the comment pointed at coverage that does not run. I have not
+edited that comment; it is a claim about browser specs, which is their owner's to correct, and the
+source guard now exists regardless.
+
+**Not claimed:** that a real OS reduced-motion setting is honoured. That is a browser observation and
+remains under gate #294.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
