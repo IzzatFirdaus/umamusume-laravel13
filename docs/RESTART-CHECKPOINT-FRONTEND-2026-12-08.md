@@ -1203,6 +1203,49 @@ F03's rewording did not produce a limit; F04's producer was right while its cons
 lesson worth carrying is that a finding's own acceptance sentence, not its title, is what has to be
 matched — and a Pest assertion over a payload cannot match one that lives in a template.
 
+## 2af. M4 F01–F11 reconciled against acceptance sentences, not titles (`de82fdef`, `7f441b24`)
+
+The pass that produced §2ac–§2ae found that three of six checked findings had a "corrected in source"
+record true of only part of the prescription. So I went through the register's **acceptance sentence**
+for every finding rather than its title. Final state, with what is guarded and what is not:
+
+| Finding | Code | Guard |
+|---|---|---|
+| F01 team values | `AbsenceValue` (8253ff7b) | `AbsenceChannelTest`, by name and by file pin |
+| F02 disclosure height | `min-h-11` at `Dashboard.vue:794` | **added** `7f441b24` — floor only, not a measurement |
+| F03 shop hint | bound shipped as a prop | **added** `56e46c22` — payload + source |
+| F04 cancel URL | verbatim binding at `ConfirmDelete.vue:65` | **added** `2177c278` — producer **and** consumer |
+| F05 `dl` groups | prose inside the `dd` | `RenderedCopyHygieneTest` (dt/dd outside dl) |
+| F06 countdown verb | producer-owned | Backend's, per message 1250 |
+| F07 Veteran labels | producer `disambiguate()` | `VeteranLibraryTest` |
+| F08 guest checkbox names | `ariaLabel` per slot | `GuestParentAccessibleNameTest` |
+| F09 orphan list items | node body is a `<div>` | none — and none needed for the changed component |
+| F10 romanised credit | heading names its subject | `CatalogProfileRomanisationTest`, strengthened |
+| F11 costume guidance | entity-gated | **added** `de82fdef` — source |
+
+**Five new guards this pass**, each falsified by reintroducing the defect and each restoring the file
+byte-identical afterwards.
+
+**F02 needed a guard for a specific reason.** Its fix shipped long before I looked, but the only
+evaluators that could see it are browser specs — `dashboard.spec.ts` drives the disclosure's
+*behaviour* and never measures it, and every 44px sweep in this repo lives in `tests/browser`. Under
+gate #294 none of them has run against this candidate, so a regression removing `min-h-11` would
+have been invisible until the gate lifted. The source floor closes that window; it does **not**
+certify 44px, and the guard says so in its own comment so a later reader cannot mistake it for the
+measurement.
+
+**F09 is the one finding left unguarded, deliberately.** Its changed component is a `<div>`, and the
+five components my scan flagged are row components whose `<li>` comes from a parent `<ul>` — correct
+by design. A guard over "no `<li>` outside a list" would fire on all five and be deleted within a
+week. The durable protection here is the audit's own instruction to check each host, which I did
+rather than encoding a rule that cannot express it.
+
+**What none of this establishes.** Every finding above is *source*-verified. Not one has a rendered
+observation on this candidate: gate #294, Hold #234, P0, S1 and B1 containment 0/8 are unchanged, and
+`public/build` is stale. F02's 44px, F03's copy at 320px with enlarged text, F04's "same career
+heading after cancel", F10's readability without knowing either name, F11's queue/detail agreement —
+all of those are rendered claims and all remain outstanding.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
