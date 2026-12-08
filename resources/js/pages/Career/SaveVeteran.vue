@@ -28,6 +28,7 @@ import SparkChip from '../../components/legacy/SparkChip.vue';
 import { BaseButton, BaseInput, BaseTextarea } from '../../components/Form';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
+import { useImeSafeSubmit } from '../../composables/useImeSafeSubmit';
 import { useVisitState } from '../../composables/useVisitState';
 
 interface HeldFigure {
@@ -80,6 +81,16 @@ const props = defineProps<{
 }>();
 
 const { visiting, visitFailed } = useVisitState();
+
+/*
+ * F-08's IME half, and the one that WRITES. This form has a free-text tag field and a note textarea
+ * behind a `@submit.prevent`, so a composing Enter in either would save the Veteran before the
+ * Trainer finished naming it. The five keydown handlers elsewhere in the app already guard
+ * `isComposing`, but a native form submit has no handler to guard — hence the shared composable.
+ * `save` is unchanged: the guard only cancels a submit while a composition is open.
+ */
+const saveForm = ref<HTMLFormElement | null>(null);
+useImeSafeSubmit(saveForm);
 
 const form = useForm<{ tags: string[]; notes: string }>({
     tags: props.saved?.tags ?? [],
@@ -332,7 +343,7 @@ function save(): void {
             </section>
 
             <!-- Step 2: tag it. Suggestions first, grouped in the server's order, then the Trainer's own words. -->
-            <form class="mt-4 space-y-4" @submit.prevent="save">
+            <form ref="saveForm" class="mt-4 space-y-4" @submit.prevent="save">
                 <section aria-labelledby="tags-heading" class="rounded-md border border-rule bg-panel p-4">
                     <h2 id="tags-heading" class="text-lg font-semibold text-ink-strong">Tags</h2>
                     <p id="tags-help" class="mt-1 text-sm text-ink-muted">

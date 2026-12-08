@@ -218,3 +218,42 @@ it('accepts a tag at the exact bound of every limit, so the bounds are the teste
     $veteran = Veteran::query()->where('training_run_id', $run->id)->sole();
     expect($veteran->tags)->toHaveCount(20)->and(strlen((string) $veteran->notes))->toBe(2000);
 });
+
+/*
+ * F-08's IME half on the one form that WRITES recorded data.
+ *
+ * Five keydown handlers in this app already guard `event.isComposing || keyCode === 229` before
+ * committing a candidate. A native `<form>` submit has no handler to guard, and this form has a
+ * free-text tag field plus a note textarea behind `@submit.prevent="save"` — so a Trainer typing a
+ * Japanese tag and pressing Enter to accept the IME candidate would save the Veteran before finishing
+ * naming it. Nothing errors; the record is simply written early.
+ *
+ * Asserted at source because a rendered composition event cannot be driven under gate #294, and
+ * because the wiring is decidable from the code exactly. The behavioural half — that a composing
+ * Enter does not submit — belongs to the browser suite.
+ */
+it('guards the save form against a mid-composition Enter submitting it', function (): void {
+    $source = (string) file_get_contents(base_path('resources/js/pages/Career/SaveVeteran.vue'));
+
+    // The composable is imported and attached to a form element ref.
+    expect($source)
+        ->toContain("import { useImeSafeSubmit } from '../../composables/useImeSafeSubmit';")
+        ->toContain('const saveForm = ref<HTMLFormElement | null>(null);')
+        ->toContain('useImeSafeSubmit(saveForm)');
+
+    // And the form carries that ref, so the listeners have something to bind to. Without this the
+    // composable is inert: it attaches in onMounted only if the ref resolves.
+    expect($source)->toContain('<form ref="saveForm" class="mt-4 space-y-4" @submit.prevent="save">');
+
+    // The composable itself must keep both signals: the composition window and the 229 key.
+    $composable = (string) file_get_contents(base_path('resources/js/composables/useImeSafeSubmit.ts'));
+
+    expect($composable)
+        ->toContain("element.addEventListener('compositionstart', markOpen, true)")
+        ->toContain("element.addEventListener('compositionend', markClosed, true)")
+        ->toContain('event.isComposing || event.keyCode === 229')
+        // The close is deferred, or Safari's compositionend-before-keydown ordering re-opens the hole.
+        ->toContain('queueMicrotask(')
+        // And a non-composing submit is never touched.
+        ->toContain('if (! composing) {');
+});
