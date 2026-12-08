@@ -118,7 +118,12 @@ function absenceTitleSites(): array
             }
 
             $sites[] = [
-                'file' => str_replace(base_path().DIRECTORY_SEPARATOR, '', $path),
+                // Normalised to `/` before it is compared. `getPathname()` yields the host separator, so
+                // on Windows this key was `resources\\js\\...` while every entry in `$migrated` below is
+                // written `resources/js/...`: `in_array()` matched nothing and the by-name half of this
+                // gate was inert on this host, leaving only the count ratchet to speak. Found 2026-12-08
+                // by reverting a single migrated site and watching the count assertion fire instead.
+                'file' => str_replace('\\', '/', str_replace(base_path().DIRECTORY_SEPARATOR, '', $path)),
                 'line' => substr_count(substr($source, 0, $tag['offset']), "\n") + 1,
                 'text' => trim(substr($tag['attributes'], 0, 100)),
             ];
@@ -153,6 +158,12 @@ it('never adds a new N/A whose reason is only on a title', function (): void {
         // Already migrated before this pass; listed so the same regression is caught here.
         'resources/js/components/ui/DataTable.vue',
         'resources/js/components/SubCell.vue',
+        // AUD-20261128-002-F01: the Cockpit's team card. Its eight unrecorded tiles printed `N/A` with a
+        // `title` alone, so the reason was pointer-only; the finding's acceptance criterion asks for an
+        // explanation reachable by keyboard, pointer and touch, and `DESIGN.md` §5 (a) calls the
+        // `title`-only shape migration debt. Migrated to `AbsenceValue`; listed so a revert of any of the
+        // eight fails here by name rather than only by count.
+        'resources/js/components/career/TeamOverview.vue',
         'resources/js/components/scenario/ScenarioPanel.vue',
         'resources/js/components/ProvenanceMark.vue',
     ];
@@ -173,8 +184,12 @@ it('never adds a new N/A whose reason is only on a title', function (): void {
      * This is a ratchet, not an endorsement. It exists so the migration that is not done today cannot
      * get quietly larger while it waits, and the failure message is the work list for the next pass.
      * Lowering the number is the point of that pass; raising it needs the migration, not an edit here.
+     *
+     * Lowered from 74 to 32 on 2026-12-08 with the F01/TeamOverview migration: the measured inventory
+     * was 40 before that pass and is 32 after it. The ceiling tracks the measurement, so the eight sites
+     * that pass closed cannot come back through a different file without failing here.
      */
-    $budget = 74;
+    $budget = 32;
 
     $inventory = implode("\n", array_map(
         static fn (array $site): string => sprintf('%s:%d', $site['file'], $site['line']),

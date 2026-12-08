@@ -150,36 +150,64 @@ const hasPreseasonRows = computed(() => (props.team.preseason_rounds?.length ?? 
                 <div v-if="props.team.team_league_placement !== null" class="v">
                     {{ props.team.team_league_placement }}<span class="text-xs font-semibold text-ink-muted"> place</span>
                 </div>
-                <div v-else class="v na" title="The league standing this team placed at has not been recorded. The client shows it on the team panel, and nothing in the stored run can derive it.">N/A</div>
+                <div v-else class="v na">
+                    <AbsenceValue
+                        compact
+                        reason="The league standing this team placed at has not been recorded. The client shows it on the team panel, and nothing in the stored run can derive it."
+                    />
+                </div>
             </div>
             <div class="tile">
                 <div class="k">Ranking bonus</div>
                 <div v-if="props.team.league_bonus !== null" class="v">
                     +{{ props.team.league_bonus }}
                 </div>
-                <div v-else class="v na" title="No band of the scenario's published ladder names this standing, so no bonus is printed.">
-                    N/A
+                <div v-else class="v na">
+                    <AbsenceValue
+                        compact
+                        reason="No band of the scenario's published ladder names this standing, so no bonus is printed."
+                    />
                 </div>
             </div>
             <div class="tile">
                 <div class="k">Preseason wins</div>
                 <div v-if="props.team.team_preseason_wins !== null" class="v">{{ props.team.team_preseason_wins }}</div>
-                <div v-else class="v na" title="No preseason win count has been recorded for this team. It is a figure you read off the client; the run stores no wins of its own.">N/A</div>
+                <div v-else class="v na">
+                    <AbsenceValue
+                        compact
+                        reason="No preseason win count has been recorded for this team. It is a figure you read off the client; the run stores no wins of its own."
+                    />
+                </div>
             </div>
             <div class="tile">
                 <div class="k">Unity Trainings</div>
                 <div v-if="props.team.unity_trainings_count !== null" class="v">{{ props.team.unity_trainings_count }}</div>
-                <div v-else class="v na" title="No Unity Training tally has been recorded for this run. The client counts them on the team panel; no stored column carries one.">N/A</div>
+                <div v-else class="v na">
+                    <AbsenceValue
+                        compact
+                        reason="No Unity Training tally has been recorded for this run. The client counts them on the team panel; no stored column carries one."
+                    />
+                </div>
             </div>
             <div class="tile">
                 <div class="k">Spirit Bursts</div>
                 <div v-if="props.team.spirit_bursts_count !== null" class="v">{{ props.team.spirit_bursts_count }}</div>
-                <div v-else class="v na" title="No Spirit Burst tally has been recorded for this run. It is a figure you read off the client, and an unrecorded one is not a zero.">N/A</div>
+                <div v-else class="v na">
+                    <AbsenceValue
+                        compact
+                        reason="No Spirit Burst tally has been recorded for this run. It is a figure you read off the client, and an unrecorded one is not a zero."
+                    />
+                </div>
             </div>
             <div class="tile">
                 <div class="k">Extreme Bursts</div>
                 <div v-if="props.team.extreme_bursts_count !== null" class="v">{{ props.team.extreme_bursts_count }}</div>
-                <div v-else class="v na" title="No Extreme Burst count has been recorded for this team. It is a figure you read off the client; no source publishes a per-run total.">N/A</div>
+                <div v-else class="v na">
+                    <AbsenceValue
+                        compact
+                        reason="No Extreme Burst count has been recorded for this team. It is a figure you read off the client; no source publishes a per-run total."
+                    />
+                </div>
             </div>
             <div class="tile">
                 <div class="k">Combined bursts</div>
@@ -189,11 +217,12 @@ const hasPreseasonRows = computed(() => (props.team.preseason_rounds?.length ?? 
                         in {{ props.team.burst_band }}
                     </span>
                 </div>
-                <div
-                    v-else
-                    class="v na"
-                    title="Both tallies have to be recorded before they can be added: an unrecorded one is not a zero."
-                >N/A</div>
+                <div v-else class="v na">
+                    <AbsenceValue
+                        compact
+                        reason="Both tallies have to be recorded before they can be added: an unrecorded one is not a zero."
+                    />
+                </div>
             </div>
             <div class="tile">
                 <div class="k">Team race in</div>
@@ -214,7 +243,12 @@ const hasPreseasonRows = computed(() => (props.team.preseason_rounds?.length ?? 
                 <div v-if="props.team.observed_member_count !== null" class="v">
                     {{ props.team.observed_member_count }}
                 </div>
-                <div v-else class="v na" title="The number of identities the client showed training alongside your trainee has not been recorded. This is an observation of the client's own roster display, not a count of the members recorded here.">N/A</div>
+                <div v-else class="v na">
+                    <AbsenceValue
+                        compact
+                        reason="The number of identities the client showed training alongside your trainee has not been recorded. This is an observation of the client's own roster display, not a count of the members recorded here."
+                    />
+                </div>
             </div>
             <!-- KI-133: the Spirit gauge has no per-run per-member column and no published maximum,
                  so the only figure the tool can hold is the aggregate the Trainer transcribes. Its
