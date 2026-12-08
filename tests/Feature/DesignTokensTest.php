@@ -562,6 +562,92 @@ it('keeps one global focus ring, seeded at rest, resolving per theme', function 
     expect(count($distinct))->toBeGreaterThan(1, 'light and dark must not share one ring colour');
 });
 
+/*
+ * The Preferences composition's breakpoints, which are zoom/reflow behaviour expressed as CSS.
+ *
+ * AUD-20261208-UX-001 §"What this audit does NOT establish" lists "zoom/reflow" among the evidence
+ * that does not exist. For this screen that gap is entirely covered by `tests/browser/preferences.spec.ts`,
+ * which gate #294 keeps off this candidate — so nothing at source held the composition at all.
+ *
+ * What is worth holding is not the pixel values but the two invariants a redesign can break silently:
+ *
+ * 1. **The container is the form, not the viewport.** `container-name: prefs` on `.prefs-bento-shell`
+ *    and every query written `@container prefs`. A plain `@media` would measure the window instead of
+ *    the usable content width, so the layout would flip at the wrong place on a wide shell with a
+ *    collapsed rail — the reason the comment says "not the viewport".
+ * 2. **Every 12-track row sums to 12.** The approved spans are 4/8, 8/4 and 6/3/3. A row that sums to
+ *    11 leaves a gap; one that sums to 13 wraps and silently reorders the cards. Neither is visible
+ *    without measuring, and both are arithmetic.
+ *
+ * The spans are read off the source and grouped by the rows the stylesheet's own comment declares, so
+ * a card added to the wide layout has to be accounted for here rather than just appearing.
+ */
+it('keeps the Preferences composition on a container query with 12-track rows that sum to 12', function (): void {
+    $css = (string) file_get_contents(base_path('resources/css/app.css'));
+
+    // 1. The named container, and the wide query written against it.
+    expect($css)->toContain('container-name: prefs');
+    expect($css)->toContain('@container prefs (min-width: 1280px)');
+    expect($css)->toContain('@container prefs (min-width: 760px)');
+
+    /*
+     * No viewport-based query may govern the bento: that is the distinction the comment records.
+     *
+     * This has to be anchored to the GRID block, not to the first occurrence of the query. Two
+     * unrelated rules legitimately share the `@container prefs (min-width: 1280px)` heading — the
+     * 12-track grid at :1324 and the accent tiles' 4-up grid at :1399 — and an assertion that matched
+     * either one stayed green while the grid block was rewritten to `@media`. I found that by
+     * falsifying, not by reading: the mutation changed one declaration and the other kept the case
+     * passing. The comment below the heading is what identifies the grid block.
+     */
+    expect($css)->toMatch('/\/\* Wide: the 12-track bento[^*]*\*\/\s*@container prefs \(min-width: 1280px\) \{/s');
+
+    $gridAt = (int) strpos($css, '@container prefs (min-width: 1280px)');
+    expect($gridAt)->toBeGreaterThan(0);
+    expect(substr($css, $gridAt, 1400))->not->toContain('@media');
+
+    // The accent tiles' own 4-up breakpoint, which is a separate container rule on the same heading.
+    expect($css)->toContain("@container prefs (min-width: 1280px) {\n    .prefs-bento[data-prefs-layout='wide'] [data-prefs-section='accents'] > [role='radiogroup'] {");
+
+    // 2. Seven sections, spans summing to 12 per declared row.
+    preg_match_all(
+        "/\[data-prefs-section='([a-z]+)'\] \{ grid-column: span (\d+); \}/",
+        $css,
+        $matches,
+        PREG_SET_ORDER,
+    );
+
+    $spans = [];
+
+    foreach ($matches as $match) {
+        // Only the wide block's declarations reach here; the array is keyed by section so a duplicate
+        // declaration shows up as an overwrite rather than as a second entry.
+        $spans[$match[1]] = (int) $match[2];
+    }
+
+    expect(array_keys($spans))->toBe(
+        ['layout', 'theme', 'accents', 'dashboard', 'targets', 'general', 'data'],
+        'the wide layout declares seven sections, in the order the composition draws them',
+    );
+
+    // The three rows the stylesheet's own comment names: 4/8, 8/4, 6/3/3.
+    $rows = [
+        ['layout', 'theme'],
+        ['accents', 'dashboard'],
+        ['targets', 'general', 'data'],
+    ];
+
+    foreach ($rows as $index => $row) {
+        $sum = 0;
+
+        foreach ($row as $section) {
+            $sum += $spans[$section];
+        }
+
+        expect($sum)->toBe(12, 'wide row '.($index + 1).' must fill the 12-track grid exactly');
+    }
+});
+
 /**
  * Every `--color-*` token the static theme block declares is read from the stylesheet
  * via themeStaticColorTokens() (tests/Pest.php), shared with DesignDocEnforcementTest.
