@@ -1446,6 +1446,48 @@ a printout, and whether an eva01 card's `h2` underline reads as green, are rende
 Both remain under gate #294. What these commits close is the window in which either could be deleted
 with every source-level evaluator still green.
 
+## 2ak. The global focus ring was unguarded — and two of my own scans were invalid (`aad69cbf`)
+
+Working the audit's "no keyboard, focus, contrast ... evidence exists" line, which is checkable at
+source rather than rendered.
+
+**The finding.** Nothing in the Feature suite mentioned `focus-visible`, `outline-offset` or the ring
+token. The entire application's focus indication is one rule at `app.css:1527`, plus the BO-011 seed
+that stops it animating from `currentColor` on first paint. Delete or weaken either and every control
+on every screen loses or misdraws its focus state, with no evaluator to notice while gate #294 keeps
+the browser specs off this candidate.
+
+`aad69cbf` asserts three separate regressions: the ring's width, token and positive offset; the
+at-rest `outline-color` seed on the focusable set; and `--color-ring` resolving per theme with light
+and dark not sharing a value — a ring equal to its own page fill is invisible on exactly the surfaces
+it exists for. It also asserts **no `!important`**, which is the documented reason the rule lives in
+the base layer: a component's own focus utility must still win, and a later "make the ring stick" edit
+would quietly break that. Falsified both ways — a `1px dotted currentColor` ring reds, and removing
+the seed reds.
+
+**The two scans I discarded, recorded because they looked like findings.**
+
+1. A census counting pages with **no per-component focus utility** returned **54 offenders**. It is
+   meaningless: `BaseButton` appeared in the list while carrying its ring in `buttonStyles.ts`, and
+   the global `:focus-visible` rule makes per-component utilities refinements, not requirements. The
+   count measured my grep, not the product.
+2. An earlier version included shared primitives as "interactive", which inflated it to **96 of 119**
+   files — implausible on its face, which is what prompted the check.
+
+Both are recorded rather than quietly dropped, because a 54-item list would have read as a large
+accessibility finding and I would have been reporting my own instrument.
+
+**The habit worth naming.** This is the third time a guard of mine has been wrong in a way only
+running it revealed — the Windows path separator making the by-name half inert, the residual-word
+proxy being evidence rather than proof, and now a scan that counted primitives it should have
+excluded. The counter-measure each time was the same: ask what the measurement would look like if it
+were broken, and check that answer against something already known to be true. `BaseButton` having
+no focus ring was the contradiction that exposed this one.
+
+**Not claimed:** that the ring is perceivable on any given surface. That is a contrast measurement;
+the G-18 pairs in this file bound the tokens it is drawn from, and the rendered check remains gate
+#294.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
