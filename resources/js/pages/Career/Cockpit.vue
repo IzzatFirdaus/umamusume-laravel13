@@ -238,10 +238,15 @@ const props = defineProps<{
 const { visiting, visitFailed } = useVisitState();
 
 /**
- * KI-174: `<Deferred>`'s rescue slot needs a way to refetch the prop that failed. `router.reload`
- * re-requests the current page and, because a deferred prop is only included in a partial reload
- * that names its group, this refetches `cockpit-secondary` — exactly what the rescue slot needs.
- * Inertia's defaults (`preserveState`, `preserveScroll`) are already what a retry wants.
+ * KI-174: `<Deferred>`'s rescue slot needs a way to refetch the prop that failed.
+ *
+ * `only: ['performance']` names the PROP, not the group. The controller defers it as
+ * `Inertia::defer(fn () => ..., 'cockpit-secondary', true)`, and a partial reload that named the group
+ * would also drag in every other member of `cockpit-secondary` — work the retry does not need. Naming
+ * the prop asks for exactly the one that failed.
+ *
+ * Inertia's defaults (`preserveState`, `preserveScroll`) are already what a retry wants, so a Trainer
+ * who scrolled to the card does not land back at the top of the page.
  */
 const reloadPerformance = (): void => {
     router.reload({ only: ['performance'] });
