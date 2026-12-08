@@ -61,7 +61,9 @@ Same shape as FetchedRow except: no `fetched_at`, `channel`, `tier` may be `null
 
 ## Filter semantics
 
-**Server-side.** Filters execute in `DatabaseController::sources()` before the payload is built. The frontend receives already-filtered `fetched`/`transcribed`/`conflicts`. Do not re-filter client-side. A filter option that matches nothing is dropped server-side (`heldNames` check) rather than printed as a dead option.
+**Client-side, in memory.** Filters execute in `resources/js/pages/Database/Sources.vue` over the full payload, across five facets (`kindFilter`, `tierFilter`, `readFilter`, `conflictFilter`, `historyFilter`, declared at `:180-184` and applied in the `filtered` computed at `:234`). The page states its own narrowing: "`N of M sources match`". `DatabaseController::sources()` (`DatabaseController.php:531`) takes no `Request` and receives no filter input, so it cannot filter server-side.
+
+> **Dated erratum 2026-12-09 (Docs, FE-04).** The previous text read: "**Server-side.** Filters execute in `DatabaseController::sources()` before the payload is built. The frontend receives already-filtered `fetched`/`transcribed`/`conflicts`. Do not re-filter client-side. A filter option that matches nothing is dropped server-side (`heldNames` check) rather than printed as a dead option." It is preserved here unedited rather than deleted. It was wrong on three counts, each measured: the controller signature takes no request; the client filters, covering five facets with a committed evaluator (`tests/browser/database-sources-filters.spec.ts`, six cases plus three N2.11/TD-08 cases); and no `heldNames` check exists anywhere in the repository outside this sentence. Implementing the old sentence would delete covered behaviour and change the "N of M" denominator to the filtered total. The payload shape above is unaffected and remains authoritative.
 
 ## Supplies (N6.2)
 
