@@ -1121,6 +1121,45 @@ verb, per message 1250 — I corrected my own attribution there and it stays Bac
 obviously still live, and neither is worth asserting without reading the rendered copy, which is
 gated.
 
+## 2ad. F10 was logged as corrected while its prescribed fix was still unmet (`03e565c5`)
+
+I had listed F10 under "wording claims that need the rendered copy". Reading it properly instead of
+by that summary changed the answer: the claim is about a **heading**, and a heading is source.
+
+**What the register actually prescribed:** "identify voice actor explicitly, retain original and
+romanised credit when known. Accept when row is clear without knowing either name." Two clauses.
+
+**What shipped:** the structural clause, fully — `va_ja` and `va_en` are two rows with independent
+absences, which is correct per `UMAMUSUME_REFERENCE.md` §3.3 ("one performer in up to four scripts,
+not two casts"). The identification clause, not at all: the second heading was still a bare
+`Romanisation`.
+
+**Why this matters more than one label.** The v3.7 evidence review (`evidence-review-v27-frontend.md`)
+logs F10 as "corrected in source" and cites `Catalog/Show.vue:289` as the fix. It was citing the row
+split. The audit's own page record, `S-035`, still reads "Profile Romanisation row prints
+voice-actor name instead of identifying subject (F10)" — a defect description that survives the
+row split, because splitting two fields does not tell the reader whose name they are looking at.
+
+So a finding was marked corrected against a stricter prescription than the code met, and the
+register is what a later session reads. The heading now reads **"Voice actor, romanised"**: same row,
+same value, same absence reason, subject named.
+
+**Both guards strengthened rather than relaxed.** `CatalogProfileRomanisationTest` now requires the
+new heading, forbids the bare one, and keeps the vacuous-looking `not->toContain('English voice
+actor')` assertion, which was never the weak part. `catalog-detail.spec.ts` keeps its comment in step
+with the label it describes. Falsified: reverting only the heading reds two of three cases at
+`CatalogProfileRomanisationTest.php:47`.
+
+**Lore gate: run, and not clean.** Docs mode **686 hits / 72 exempt**, code mode **437**. The last
+recorded figure is `5ed45d67` (2026-10-20) at 478 docs / 182 code mode, so the delta is **+208 /
++255** across seven weeks of unrelated work. Recording the real numbers rather than the
+"gate passes" phrasing; the obligation is that it ran and that the count is quoted, and a rising
+count is a signal to rule, not a regression this commit caused. No string I added introduces
+forbidden vocabulary — "Voice actor, romanised" is the reference's own wording.
+
+**Still not claimed:** F10's rendered acceptance (that the row is clear in the browser) is a rendered
+observation and stays blocked under gate #294.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
