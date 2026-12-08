@@ -1488,6 +1488,40 @@ no focus ring was the contradiction that exposed this one.
 the G-18 pairs in this file bound the tokens it is drawn from, and the rendered check remains gate
 #294.
 
+## 2al. A guard that passed its own falsification — and the wrong reason why (`3a9acab0`)
+
+The Preferences bento composition had **no source-level evaluator at all**. `tests/browser/preferences.spec.ts`
+covers it, and gate #294 keeps that off this candidate, so the whole responsive layout was held by
+nothing while the audit records "zoom/reflow" as unverified evidence.
+
+`3a9acab0` asserts two invariants a redesign can break silently: the container is the form rather than
+the viewport (every query written `@container prefs`), and every 12-track row sums to 12 — the approved
+spans are 4/8, 8/4, 6/3/3, and a row summing to 11 leaves a gap while 13 wraps and reorders the cards.
+
+**The first version was wrong, and only falsifying showed it.** I mutated the grid block's
+`@container prefs (min-width: 1280px)` to `@media` — the exact regression the assertion exists to
+catch — and **the case passed**. The reason: that heading appears **twice, legitimately**. The 12-track
+grid at `:1324` and the accent tiles' own 4-up grid at `:1399` share it, so an assertion written
+against the heading matched *either* declaration. My mutation broke one and the other kept it green.
+
+That is the fourth guard this session whose defect only appeared when executed, and the first where
+the *falsification itself* was the thing that was invalid. The distinction matters: a mutation test
+that cannot fail is as untrustworthy as an unguarded rule, and it fails in the more dangerous
+direction — it reports success.
+
+**What fixed it.** The assertion is anchored to the grid block by matching the comment that identifies
+it (`/* Wide: the 12-track bento ... */` immediately before the query), and the accent tiles' separate
+4-up breakpoint is now asserted in its own right rather than being allowed to satisfy the grid's
+assertion by coincidence. Replaying the identical mutation fails at `:603`.
+
+Span arithmetic was falsified separately and correctly: the `data` section changed from `span 3` to
+`span 2` fails at `:633`.
+
+**Not claimed:** that the bento reflows correctly at 320px or at 400% zoom. That is a browser
+measurement and remains under gate #294. What is now closed is the window where the layout could be
+rewritten from container to viewport queries, or a row's arithmetic broken, with every source-level
+evaluator still green.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
