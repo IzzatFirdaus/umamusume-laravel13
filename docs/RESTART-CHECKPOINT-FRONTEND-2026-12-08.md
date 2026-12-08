@@ -1711,6 +1711,43 @@ keeps the feature from blocking input. Falsified both ways: removing either gate
 **Not claimed:** that a draft actually restores after a hard navigation. That is a rendered behaviour
 and remains under gate #294.
 
+## 2ar. A mid-composition Enter could save a Veteran (`34971f6e`)
+
+C2 asks for **IME-safe submission**. Reading it against what shipped: five keydown handlers in this app
+already guard `event.isComposing || event.keyCode === 229`, which protects *committing a candidate*.
+A native `<form>` submit has no handler to guard — the browser fires `submit` when Enter is pressed
+inside a text control, and during composition that Enter belongs to the IME.
+
+**`SaveVeteran` is where that writes recorded data.** Its `@submit.prevent="save"` form holds a
+free-text tag field and a note textarea. A Trainer typing a Japanese tag and pressing Enter to accept
+the IME candidate would save the Veteran *before finishing naming it*. Nothing errors; the record is
+simply written early. The Add control is `type="button"`, so Enter in that field reaches the **form**,
+not Add.
+
+**`useImeSafeSubmit(formRef)`** tracks the composition window on the form itself. Two signals are
+needed because the engines disagree on ordering: `compositionstart`/`compositionend` bound the window,
+and `keyCode === 229` marks a composing Enter that survived the boundary — Safari fires
+`compositionend` *before* the keydown that follows it, so a flag cleared synchronously would already be
+false when the submitting keydown arrives. The close is therefore deferred one microtask, for exactly
+that gap. A genuine Enter after the composition settles submits normally, so Latin-script input cannot
+be affected.
+
+Falsified both ways: dropping the form's `ref` leaves the composable inert and reds the case, and
+removing the microtask deferral reds it too.
+
+**Scope, stated rather than implied.** This wires the **one** form where premature submission writes
+recorded data. The scan found seven write forms with free text and no IME protection, but several are
+search/filter forms where Enter submitting is the *intended* behaviour, and I have not read the
+remaining five closely enough to call them defects. They are recorded for the next pass rather than
+mass-edited — the same discipline that kept me from reporting 54 and 96 false focus findings earlier.
+
+**Why the number was not the finding.** A scan counting `BaseInput` regardless of `type` returned 25
+forms; narrowing to free text returned 17; classifying write-versus-search left seven. The defect was
+in one of them, found by reading it.
+
+**Not claimed:** that a composing Enter now provably does not submit. That needs a real IME in a real
+browser and stays under gate #294.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
