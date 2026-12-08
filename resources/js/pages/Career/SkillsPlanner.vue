@@ -741,8 +741,11 @@ const coverageConstants = computed(() =>
                                 The skills still to learn cost
                                 <span class="font-mono tabular-nums" :title="props.coverage.total_title ?? undefined">{{ props.coverage.total }}</span>
                                 SP, and the run holds
+                                <!-- OD-03 / §5(a): the absence reason becomes visible prose. The
+                                     marker stays inline in this sentence, which is the channel the
+                                     rule allows where a disclosure cannot go. -->
                                 <span class="font-mono tabular-nums" :title="props.coverage.sp_title ?? undefined">{{ props.coverage.sp ?? 'N/A' }}</span>
-                                SP<template v-if="props.coverage.remaining !== null">, leaving
+                                SP<template v-if="props.coverage.sp === null">, no SP reading is recorded for this run</template><template v-if="props.coverage.remaining !== null">, leaving
                                     <span class="font-mono tabular-nums">{{ props.coverage.remaining }}</span></template>.
                             </p>
                             <p v-else class="mt-1 text-sm text-ink">{{ props.coverage.absent }}</p>

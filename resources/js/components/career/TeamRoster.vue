@@ -479,7 +479,13 @@ watch(
                 </template>
                 <template v-else>
                     ·
-                    <span class="text-ink-muted" title="The client's own member count has not been recorded for this run. It is a figure you read off the team panel; the roster below lists only the members entered here.">N/A</span>
+                    <!--
+                     * OD-03 / DESIGN.md §5(a): the reason is stated as VISIBLE PROSE beside the
+                     * marker rather than on a `title`. The rule offers two channels and calls them
+                     * equal; prose is the one that fits here, because `<details>` is flow content
+                     * and this sentence runs inline inside a `<p>`.
+                     -->
+                    <span class="text-ink-muted">N/A, the client's own member count was not recorded</span>
                 </template>
                 <span v-if="props.roster.members.length < MAX_MEMBERS" class="text-ink-muted">
                     · {{ MAX_MEMBERS - props.roster.members.length }} not yet recorded
