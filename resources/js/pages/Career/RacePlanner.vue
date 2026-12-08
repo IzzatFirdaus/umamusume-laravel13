@@ -24,6 +24,7 @@ import ProvenanceBadge from '../../components/ProvenanceBadge.vue';
 import RacePlanList from '../../components/career/RacePlanList.vue';
 import AlertRow from '../../components/scenario/AlertRow.vue';
 import AbsenceNote from '../../components/ui/AbsenceNote.vue';
+import AbsenceValue from '../../components/AbsenceValue.vue';
 import Section from '../../components/ui/Section.vue';
 import { Head } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
@@ -156,6 +157,19 @@ function clearSelection(): void {
 /** The selected race's own comparison cell, by key. */
 function comparisonValue(race: Race, key: string): string | null {
     return cell(race, key, 'comparison')?.value ?? null;
+}
+
+/**
+ * The reason a comparison cell states when it holds no value.
+ *
+ * The controller supplies one for every blank comparison cell — `RacePlannerController.php:458`
+ * pairs a null value with a non-empty sentence from the table at `:400-451` — so this is non-null
+ * whenever `comparisonValue` is. The declared `string | null` is the prop type's, not the
+ * producer's; the caller gates on it rather than asserting it away, because a null here would be a
+ * controller regression worth seeing as plain `N/A` rather than an empty disclosure.
+ */
+function comparisonReason(race: Race, key: string): string | null {
+    return cell(race, key, 'comparison')?.title ?? null;
 }
 
 const disciplineLabel = (race: Race): string => {
@@ -364,7 +378,15 @@ const racesUrl = computed(() => props.run.races_url);
                                 <th scope="row" class="py-2 pr-3 text-left font-medium text-ink">{{ row.label }}</th>
                                 <td v-for="race in chosen" :key="row.key + '-' + race.id" class="py-2 pr-3">
                                     <span v-if="comparisonValue(race, row.key) !== null">{{ comparisonValue(race, row.key) }}</span>
-                                    <span v-else class="text-ink-muted" :title="cell(race, row.key, 'comparison')?.title ?? undefined">N/A</span>
+                                    <!-- OD-03: the reason is a disclosure, not a pointer-only `title`. The
+                                         controller guarantees one whenever the value is null, so the
+                                         two-channel fallback below only fires on a controller regression. -->
+                                    <AbsenceValue
+                                        v-else-if="comparisonReason(race, row.key) !== null"
+                                        compact
+                                        :reason="comparisonReason(race, row.key) as string"
+                                    />
+                                    <span v-else class="text-ink-muted">N/A</span>
                                 </td>
                             </tr>
                         </tbody>
@@ -393,8 +415,16 @@ const racesUrl = computed(() => props.run.races_url);
                             <tr v-for="row in props.alignment.rows" :key="row.key" class="border-b border-rule-soft">
                                 <th scope="row" class="py-2 pr-3 text-left font-medium text-ink">{{ row.label }}</th>
                                 <td v-for="race in chosen" :key="'a-' + row.key + '-' + race.id" class="py-2 pr-3">
-                                    <span v-if="cell(race, row.key, 'alignment')?.value">{{ cell(race, row.key, 'alignment')?.value }}</span>
-                                    <span v-else class="text-ink-muted" :title="cell(race, row.key, 'alignment')?.title ?? undefined">N/A</span>
+                                    <!--
+                                      * No absence branch, deliberately. `RacePlannerController::alignmentCells`
+                                      * returns a non-empty `value` for all three rows on every path —
+                                      * 'Not recorded', 'Matches' or 'Does not match' — and every
+                                      * `ALIGNMENT_ROWS` key is present in its `$cells` table, so the
+                                      * former `v-else` could never render. A dead `N/A` branch here read as
+                                      * migration debt to the absence guard and invited a "fix" to markup
+                                      * nothing reaches.
+                                      -->
+                                    <span>{{ cell(race, row.key, 'alignment')?.value }}</span>
                                 </td>
                             </tr>
                         </tbody>

@@ -234,7 +234,25 @@ it('never adds a new N/A whose reason is only on a title', function (): void {
      * full list, which is how this number and every site below were re-derived rather than inherited
      * from the commit message.
      */
-    $budget = 20;
+    /*
+     * Lowered 20 -> 18 on 2026-12-09. Both `RacePlanner.vue` sites are gone, and for two different
+     * reasons that are worth keeping apart:
+     *
+     *  :367 was genuine debt. I had left it claiming a swap would "trade a pointer-only reason for no
+     *       reason" -- wrong, because `RacePlannerController.php:458` pairs a null comparison value
+     *       with a non-empty sentence from the table at :400-451, so the reason is always there. It is
+     *       now `AbsenceValue`, with a two-channel fallback that only fires if the controller
+     *       regresses and stops supplying one.
+     *
+     *  :397 was dead markup, not debt. `alignmentCells` returns a non-empty value for all three rows
+     *       on every path ('Not recorded' / 'Matches' / 'Does not match') and every ALIGNMENT_ROWS key
+     *       is present in its table, so the `v-else` could never render. A dead N/A branch reads as
+     *       debt to this scan and invites someone to "fix" markup nothing reaches, so it is deleted
+     *       with the reasoning recorded at the call site.
+     *
+     * Measured by probing, as before: pass at 18, fail at 17 with the full list.
+     */
+    $budget = 18;
 
     $inventory = implode("\n", array_map(
         static fn (array $site): string => sprintf('%s:%d', $site['file'], $site['line']),
