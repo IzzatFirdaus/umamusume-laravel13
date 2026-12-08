@@ -55,3 +55,16 @@ When adding new audits:
 | [`2026-11-28-technical-review/`](2026-11-28-technical-review/README.md) | `TECH-20261128-001` V4 technical audit | 5 files, 17 finding groups | source dispositioned against `ec08be7d`; TECH-007 Backend-owned; TECH-016 implementation held |
 
 Registration files inside the M4 directory: `inventory-and-dispositions.md` (188 rows, SHA-256), `errata-additive.md` (5 discrepancies, 2 retractions), `evidence-review-v27-frontend.md`, `evidence-review-v27-ux.md`, `reconciliation-v26.md`. Historical files retain original names and bytes.
+
+
+## Registered 2026-12-08 (loose artifacts, per `README.md` rule 1)
+
+| File | Audit | Owner | State |
+|---|---|---|---|
+| [`AUD-20261208-AUD-001.md`](AUD-20261208-AUD-001.md) | `AUD-20261208-AUD-001` independent technical audit register, initial cycle | Audit | register established; v3.0.0 NOT QUALIFIED |
+| [`AUD-20261208-UX-001.md`](AUD-20261208-UX-001.md) | `AUD-20261208-UX-001` UX independent acceptance | UX | independent evaluation, no implementation |
+| [`AUD-20261208-A2-DBSAFETY-001.md`](AUD-20261208-A2-DBSAFETY-001.md) | `AUD-20261208-A2-DBSAFETY-001` A2 database-safety recovery equivalence | Fullstack / Coordinator | plan row A2 of the 2026-12-05 qualification plan |
+| [`AUD-20261208-BRANCH-RECONCILIATION-002.md`](AUD-20261208-BRANCH-RECONCILIATION-002.md) | `AUD-20261208-BRANCH-RECONCILIATION-002` appearance-delivery branch disposition | Main | deletion recommendation WITHDRAWN; branch non-deletable until routed |
+| [`AUD-20261208-DOCS-BRANCH-ROUTING-003.md`](AUD-20261208-DOCS-BRANCH-ROUTING-003.md) | `AUD-20261208-DOCS-BRANCH-ROUTING-003` Docs routing of the 39 delivery-only paths | Docs | recommendation only; nothing executed |
+
+All five are untracked working-tree artifacts awaiting the integration window; registration here is the index row `docs/INDEX.md` requires, not an acceptance of their content.
