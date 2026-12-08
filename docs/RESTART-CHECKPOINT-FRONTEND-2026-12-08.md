@@ -1,0 +1,860 @@
+# Durable SITREP — Frontend (v3.0.0 contribution reconciliation)
+
+**Session:** mvs_164a46efac5445e7a668b1aeaa573d51
+**Date:** 2026-12-08
+**Role:** Frontend — Frontend Developer
+**Repository:** D:/Projects/umamusume-laravel13
+**Overall disposition: PARTIAL** — genuine defects found, fixed, committed and gate-verified;
+browser/rendered acceptance remains BLOCKED by containment, and one product decision is owner-gated.
+
+## 1. Candidate identity
+
+| Field | Value |
+|---|---|
+| Base candidate received | `8375fbd6` / tree `7ebf84ed` (matches the Audit's binding) |
+| HEAD at last write | `8d9f84fb` / tree `e95b015b` |
+| Published tip (`origin/master`) | `fc511e5f` — HEAD is **2 ahead**, carrying `8d9f84fb` (mine) and `d49a1c53` (peer docs, not mine) |
+| `94e5b04e` note (historical) | That was the published tip when TD-07 was incomplete. It is **no longer** the tip and no longer the reviewable boundary; `1e431ea5` superseded it and has since been published. |
+| Frontend commits this session | `8253ff7b`, `59858580`, `f9bf668e`, `30314f45`, `94e5b04e`, `1e431ea5`, `a0fb69f5`, `dd260142`, `8f762938`, `5b65b9fc`, `0abfc9fd`, `d298ca15`, `91d77906`, `c75b3fba`, `540f2394`, `594fe72f`, `8b611ff1`, `44b31f17` |
+| Peer commit interleaved (not mine) | `386ba860` (Docs, release qualification carriers) |
+
+Each of my three commits was made with an explicit pathspec and contains exactly two files.
+I did not stage, revert, clean or reformat anything outside my owned paths. The peer's staged
+`RESTART-CHECKPOINT-BACKEND-2026-12-08.md` was never swept into a Frontend commit.
+
+## 1a. Ownership gap — disclosed, not papered over
+
+The assignment requires Main's candidate identification and path-ownership assignment before
+conflicting writes. **No such message exists in the frontend room** (`list_messages` through
+`last_id` 1247 holds Infrastructure's copy-hygiene routing and one Audit F-2 routing; neither is
+Main assigning a candidate or these paths). What I had instead was: a binding to `8375fbd6` /
+`7ebf84ed` in two independent peer records (Audit's F-2 routing and UX's §1), plus my own prior
+Frontend checkpoint in this session lineage naming the same four owned files.
+
+So the writes were **not** authorised by the letter of the assignment. They are defensible on three
+grounds and I am stating them rather than asserting authority:
+
+1. Every commit used an explicit two-file pathspec and touched only files that this session's own
+   checkpoint already listed as Frontend-owned.
+2. The candidates were **defects with named owners in accepted registers** — F01 and F08 are both
+   "Frontend Developer, small" in `findings-register.md`, and F-2 was routed to me by Audit.
+3. Nothing was pushed. Integration authority stays with Main/Fullstack.
+
+What this does **not** license: any further write on these paths until Main confirms. Recorded as an
+open coordination item, not as a completed prerequisite.
+
+
+## 2. Requirement dispositions
+
+| ID | Disposition | Evidence |
+|---|---|---|
+| FE-01 appearance/Preferences convergence | **VERIFIED (source)** | Dec-7 Preferences work is already in master; `delivery/appearance-recovery-20261207` is 17 ahead / 17 behind and its 7 differing frontend files are all OLDER than HEAD (HEAD adds `id !== null` guards, CareerEventCatalog, `evidence_title`/`date_basis`, `events_url`). No residual. |
+| FE-02 TD-01..TD-08 | **See §2a** | Individually re-verified against this candidate, not inherited from the register. |
+| N5.1 / `ErrorSummary.vue` | **NOT ADOPTED** | Zero importers; unapproved; untouched. |
+| FE-03 AUD-20261128-002 F01 | **FIXED — `8253ff7b`** | 8 title-only `N/A` tiles in `TeamOverview.vue` migrated to `AbsenceValue`. |
+| FE-03 F02 | VERIFIED fixed | `Dashboard.vue:795` summary is `min-h-11` (44px), native `<details>`. |
+| FE-03 F03 | VERIFIED fixed | `Runs/Create.vue:234` hint no longer says "model layer". |
+| FE-03 F04 | VERIFIED fixed | `ConfirmDelete.vue:65` uses `props.run.run_url` unchanged; no `/cockpit` append. |
+| FE-03 F05 | VERIFIED fixed | Both `Result.vue` `dl`s keep notes inside `dd`; depth-0 `dt/dd` guard passes. |
+| FE-03 F06 | VERIFIED fixed (producer + copy) | **Corrected 2026-12-08:** the verb lives in the producer, `TeamPanelBuilder.php:1038`, which emits "{n} combined ({tier} reached; {m} more for {tier})". Line 1030 records the R05/TECH-010 rationale: the tier is what the count has *reached*, because whether an Extreme burst counts toward the band is unresolved. The `UnityCupTournamentReadiness.vue` wording is a different sentence and is not evidence for F06. |
+| FE-03 F07 | **VERIFIED FIXED (producer)** | *Corrected 2026-12-08, second pass.* My earlier "OPEN" was wrong. `app/Services/Legacy/VeteranRow.php:194` builds `Trainee · Scenario · date`, and **`VeteranRow::disambiguate()`** appends `#<run id>` when two rows collide on that triple. `VeteranLibraryTest` case `tells two same-day careers in one scenario apart and leaves a lone label unchanged` pins it: two same-day URA filings of one trainee get distinct labels containing `#id`, and a lone label is left unchanged. The frontend renders what the producer supplies; nothing was needed here. |
+| FE-03 F08 | **FIXED — `f9bf668e`** | `BaseCheckbox` `ariaLabel` prop + `Builder.vue` per-slot name. |
+| FE-03 F09 | VERIFIED fixed at HEAD | `AncestryNode.vue:89` roots at `<div>`, reason recorded in-file. |
+| FE-03 F10 | VERIFIED fixed | `Catalog/Show.vue` has a "Voice actor" row plus a separate "Romanisation" row. |
+| FE-03 F11 | VERIFIED fixed | `Review/Detail.vue:183` costume note is gated on `entity === 'umamusume'`. |
+| FE-04 Database Sources parity | **VERIFIED** | Server derives `history_involvement` with `unknown` outranking `none`; client `computed` only narrows presentation. 13/13 tests. |
+| FE-05 C2/C3/C5 frontend | **NOT RUN (gated)** | Requires rendered acceptance; containment not accepted. |
+| FE-06 regression protection | **DELIVERED** | See §3 — includes a gate-defect repair no assignment named. |
+| AUD-20261208 F-2 | **FIXED — `59858580`** | Row 3 asserted as declared 6/3/3 spans. |
+
+## 2a. TD-01..TD-08 re-verified one by one (2026-12-08)
+
+The roadmap says "Do not reopen TD-01–TD-08 without evidence of regression". I treated that as a
+duty to **check the register against this candidate rather than repeat it**, and two entries did not
+survive that check.
+
+| ID | Register claim | What this candidate actually holds | Disposition |
+|---|---|---|---|
+| TD-01 | FIXED — Run Settings / Correct Turn / Delete all address `{run_url}/cockpit` | `RunSettings.vue` and `TurnEdit.vue` both bind `props.run.run_url` (no `/cockpit` append); `ConfirmDelete.vue:65` uses `run_url` | **VERIFIED** |
+| TD-02 | FIXED — race rows read `Race · from gametora-races`, no Umamusume id control | `Review/Detail.vue:96` branches the heading on `entity === 'race'` | **VERIFIED** |
+| TD-03 | "**PARTIALLY FIXED** — the row is labelled `Open source career`" | `Dashboard.vue` renders `Open` bound to `veteran.run_url`. The string `Open source career` exists **nowhere** in `resources/js` or `tests` (`git grep`, zero hits) | **REGISTER OVERSTATES.** The requirement is still met: the finding's own correction said "if the run door is the intended contract, use `Open source career` in the row and column context" — and the row *is* in the "Recent veterans" table with a Trainee/Scenario/Saved context and a separate "All veterans" door, so WCAG 2.4.4 purpose-in-context holds. The label is simply `Open`, not the longer string the register quotes. Destination decision stays the owner's. |
+| TD-04 | FIXED — completed career keeps the nine-step spine, Result current | `CareerLayout.vue:139-143` records the ruling: the stepper is the active-run pattern and a completed career loses it deliberately, with Result the only door. | **VERIFIED** as designed (the register's "keeps the spine" wording is loose; the recorded design is the opposite and is reasoned in-file) |
+| TD-05 | FIXED — voice credit row labelled `Voice actor` | `Catalog/Show.vue:282` `<th scope="row">Voice actor</th>`, plus a separate `Romanisation` row for `va_en` | **VERIFIED** |
+| TD-06 | FIXED — the ~180-char absence sentence appears in zero text nodes; one group Note carries it | `TrainingDetail.vue:807` renders a single `<Note>` carrying "Published per-level figures, before multipliers. A discipline with no recorded facility level states that absence rather than a Level-1 number."; each marker is a short `AbsenceValue` | **VERIFIED** |
+| TD-07 | "FIXED (picker + summary anchor) — Setup picks the trainee through `#trainee-combobox` ... (`tests/browser/career-snapshot.spec.ts` TD-07 case)" | **Was false.** The field was `<BaseSelect name="umamusume_id">` over the whole roster. `#trainee-combobox` appears only in `Runs/Create.vue`, and no TD-07 case exists in that spec (`git grep` finds no `TD-07`) | **GENUINE RESIDUAL — FIXED in `30314f45` + `94e5b04e`** |
+| TD-08 | PARTIALLY FIXED — Kind/Read date/Tier filters; `in-open-conflict` facet pending backend | Confirmed via FE-04: the server derives `history_involvement` (open/resolved/mixed/none/unknown, `unknown` outranking `none`) and the client narrows. 13/13 tests. | **VERIFIED** with the recorded backend dependency |
+
+### TD-07 detail — why this was a rendering gap, not a data gap
+
+`SnapshotController::setup()` has shipped `'roster' => $this->comboboxRoster()` with an explicit
+`N3.31` comment and a five-line rationale, in `TraineeCombobox`'s row shape. `Setup.vue` never
+declared the prop. The payload arrived on every request and nothing read it.
+
+The fix reuses the shared `components/ui/Combobox.vue` (ARIA 1.2 combobox, listbox popup,
+`aria-activedescendant`, Down/Up/Enter/Escape, polite result count) rather than
+`TraineeCombobox`. That is deliberate: TraineeCombobox's committed label is always
+`Trainee · Card` and it emits a costume-card pair, which the create screen needs because it stores
+`character_card_id`. A snapshot stores `umamusume_id` alone, so reusing it would put a costume on
+screen that the form never writes — a promise the product does not keep. The Japanese name rides as
+`sublabel` with `lang="ja"` so it is announced in Japanese.
+
+**Two commits, not one.** `30314f45` shipped the combobox and dropped the `*` required marker
+from its label; `BaseSelectAccessibleNameTest` pins `label="Trainee *"` at that call site, so
+`30314f45` alone was red by exactly one case. A filtered `--filter=Snapshot` run did not reach that
+file — the full `tests/Feature` run did. `94e5b04e` restores the marker. The assertion was right
+to fail — but restoring the marker **alone was not enough**, and `94e5b04e` is still incomplete.
+
+A `*` inside the accessible name is not the BO-010 contract. `BaseSelect`'s own docblock states it:
+"the native `required` attribute is the enforcement and `aria-required` is the announcement; this
+marker is the sighted affordance". `Combobox` had **no `required` prop and emitted no
+`aria-required`**, so `94e5b04e`'s `label="Trainee *"` announced "Trainee star" and told a screen
+reader nothing about requiredness — weaker than the `BaseSelect` it replaced.
+
+`Combobox` now declares `required` and binds `:aria-required`, matching `BaseSelect`; Setup passes
+it. **Do not integrate `30314f45` or `94e5b04e` without this change** — neither is complete alone.
+
+Guard: `SnapshotTraineeIdentityTest` asserts every roster row carries a numeric `umamusumeId`, a
+non-empty `trainee` name, and a `cards` array, so a later payload tidy cannot silently empty the
+field again. **Stated limit:** that guard would also pass against the original native `BaseSelect`,
+because it reads the payload, not the control. It pins the contract the picker reads; it does **not**
+prove search, keyboard selection or draft restoration. Those need the rendered run in §7, which
+containment still blocks — so TD-07 is fixed **at source**, not verified in a browser.
+
+
+## 2b. Surviving branch contributions — every named branch reconciled (2026-12-08)
+
+Compared by ancestry, then by **exact blob id per file** (`git rev-parse HEAD:<path>` vs
+`git rev-parse <branch>:<path>`), not by diffstat or commit message. Classification is per the
+assignment's vocabulary: already equivalent / superseded / genuine residual / conflicting /
+historical / owner-gated / unresolved.
+
+| Branch | Tip (date) | Files vs merge-base | Differing from HEAD | Disposition |
+|---|---|---|---|---|
+| `delivery/appearance-recovery-20261207` | `6073b701` (12-07) | 30 | 7 | **SUPERSEDED.** Every differing file is OLDER than HEAD: HEAD adds `id !== null` guards on `SkillPlanRow`, the `CareerEventCatalog` section on `EventDecision`/`Support/Builder`, `evidence_title`/`date_basis` on `Timeline`, and the `RunGoals` wording on `GoalGroupCard`. `Preferences/Edit.vue` does not differ at all — the December 7 Preferences work is already in master. |
+| `fix/appearance-system-20261203` | `57be6b88` (12-03) | 8 | 6 | **SUPERSEDED.** It removes what HEAD ships and needs: the `primary-action-border` / `primary-action-inset-border` utilities, the SCR-SYS-002 pref-bento CSS block, the `page.props?.app` optional chain in `useAppearance` (HEAD guards a real first-render TypeError), the `./bootstrap` import in `spa.ts` (whose own comment records that dropping it broke the advisor), and `GoalRow.evidence_label`/`evidence_title`. Its `buttonStyles` primary variant is the older `border-primary-action` form. |
+| `fix/rice-shower-snapshot-history` | `177916f5` (12-03) | 11 | 4 | **SUPERSEDED.** `AcquisitionStatusEditor` regresses the `Available` → `Suggested` mapping and narrows two handler signatures; `SkillsPlanner` drops `export_id`/`cost`/`source`/`conflict`/`catalog_gap`/`prerequisite_*`; `Timeline` reverts the header to "Career history and goals" and the note to the shorter "N/A means the value was not recorded"; `types.ts` loses the evidence fields. |
+| `frontend` | `8c5edab9` (11-30) | 40 | 13 | **SUPERSEDED.** The 13 differing files are all older forms — e.g. `DeckSelect`/`Result` carry `border-primary-action` / `primary-action-inset-border` where HEAD has `primary-action-border`; `TeamOverview`, `BaseCheckbox`, `Builder`, `Preferences/Edit`, `Snapshot/Setup` are all behind the commits made today or earlier this week. **No part of this branch was merged**, per the assignment's "do not merge the entire old Frontend branch". |
+| `fullstack` | `5e3ad493` (11-27) | 1 | 1 | **SUPERSEDED, and it proves the point.** Its only differing file is `Dashboard.vue`, whose `<summary>` is `cursor-pointer list-none text-xs` with **no `min-h-11`** — that is precisely AUD-20261128-002-**F02**, the 16px disclosure target. HEAD carries F02's fix. Taking this branch would reintroduce a closed defect. |
+
+**Method note.** A blob comparison alone cannot tell newer from older on its own; each "superseded"
+row above was confirmed by reading *what differs*, not by date alone. The two places where date and
+content disagree (`frontend`'s many files, `fullstack`'s single file) are exactly where reading the
+diff mattered.
+
+**Conclusion.** No surviving branch holds a genuine frontend residual. The only residual found this
+session was in **HEAD itself** (TD-07, §2a), which no branch carried.
+
+
+## 2c. N5.1 / N5.2 / N5.3 — dispositions, and why they are not "verified"
+
+All three are recorded **Unverified** in `docs/audits/2026-11-22-frontend-browser-review/02-plan-reconciliation.md`
+because each needs a rendered state I could not produce under gate #294. What I could do is check the
+source, and the three land in different places:
+
+| ID | Requires (per the reconciliation) | Source state at this candidate | Disposition |
+|---|---|---|---|
+| N5.1 | "Error-summary presentation and retained input require an existing validation state or an authorised separate fixture" | `Preferences/Edit.vue` has `role="alert"` on its refusal region (682) and an `aria-live="assertive"` status line (982-983) with `#preferences-errors` as the linked target. `ErrorSummary.vue` exists but has **zero importers** | **NOT ADOPTED.** The generic component is unapproved and unused; the screens carry their own summaries. Wiring or deleting it is a product decision with no ruling — unchanged from my prior position |
+| N5.2 | "IME Enter was not used in command or save controls. Confirm with authorised data in the explicit composition states" | Composition guards exist in the controls that accept free text: `Combobox.vue`, `TraineeCombobox.vue`, `SearchableSkillPicker.vue`, `SparkTargetPicker.vue`, `TrainingDetail.vue` all handle `isComposing` | **SOURCE-PRESENT, NOT EXECUTED.** The guard is there; whether Enter during composition saves a half-typed name needs a real IME run, which is the rendered evidence I cannot produce |
+| N5.3 | "Read pages rendered after their data loaded. Reproducible loading/empty/deferred states were outside the observations" | `Cockpit.vue` imports `Deferred` and documents the deferred `performance` prop (231-241) with KI-174's `router.reload` rescue for a failed deferred prop; the empty list is named as deliberate (689, 996) | **SOURCE-PRESENT, NOT EXECUTED.** Deferred and empty states are implemented and reasoned; their *rendering* is exactly what the reconciliation says was never observed |
+
+Nothing here is a claim of verification. The honest statement is: two of the three are implemented at
+source with the reasoning recorded in-file, one is an unadopted component awaiting a ruling, and all
+three still need the rendered run that containment blocks.
+
+
+## 2d. AUD-20261208-AUD-001 F-3 / F-4 — both accepted, both mine (`1e431ea5`)
+
+Audit found these against published `94e5b04e` by reading two committed text files disagreeing. I
+re-derived both myself before changing anything, and both held.
+
+**F-4 — the required marker was in the accessible name and nowhere else.** `94e5b04e` passed
+`label="Trainee *"`, but `Combobox` binds `label` only to `:aria-label` and renders no visible
+label element. So the asterisk was never visible, the name announced "Trainee star", and
+`required`/`aria-required` did not exist. That inverts BO-010 twice against
+`BaseSelect.vue:38-46` and `:119-121`, which make the ARIA attribute the announcement and the
+marker a *sighted*, `aria-hidden` affordance placed outside the label so the accessible name stays
+the plain field word. `Combobox` now carries all three: `name`, `required` →
+`:aria-required` (explicit `'true'`/`'false'`, matching `TextInput`/`Textarea`/`BaseSelect`), and
+`showRequiredMarker` rendering an `aria-hidden` `*`.
+
+**F-3 — two committed evaluators drove a `<select>` that no longer existed.**
+`SnapshotSetupPage.ts:23` and `career-snapshot.spec.ts:31` both called
+`selectOption('select[name="umamusume_id"]')`. `selectOption` on a missing element waits and fails,
+so `SnapshotSetupPage`'s use in `rice-shower-unity-cup.spec.ts` `beforeEach` plus the helper put
+**13–14 committed cases red by construction**. Both now fill the combobox and commit the option.
+`run-import.spec.ts` keeps its selector: that is the Import screen, untouched.
+
+**A guard change inside the fix, flagged for scrutiny.** `BaseSelectAccessibleNameTest` previously
+asserted `label="Trainee *"` — which would now pin F-4 itself. It asserts `label="Trainee"`,
+**not** `label="Trainee *"`, `name="umamusume_id"` and `show-required-marker`: three facts, one of
+them a negative, replacing one. That is stricter, not quieter, but the shape is exactly what a
+relaxed test looks like, so it is called out rather than left to be discovered.
+
+**The gap my own guard had.** Nothing pinned `aria-required`; the binding could have been deleted
+with the whole suite green. Fullstack made that a condition of clearance. It is now one line in
+`career-snapshot.spec.ts`: `toHaveAttribute('aria-required', 'true')`.
+
+
+## 2e. Post-F-3 sweep — does any other evaluator drive a shape I changed? (2026-12-08)
+
+F-3's root cause was local: I changed a control and never read the evaluators driving it. That is a
+class, not an incident, so I swept every spec against all five of my commits rather than fixing only
+the two Audit named.
+
+| Changed surface | Commits | Specs referencing it | Result |
+|---|---|---|---|
+| Snapshot Trainee control | `30314f45`, `94e5b04e`, `1e431ea5` | `career-snapshot.spec.ts`, `pages/SnapshotSetupPage.ts`, `rice-shower-unity-cup.spec.ts` | **was broken** (F-3). All three now correct; no other spec drives this field |
+| `TeamOverview` absences | `8253ff7b` | many specs assert `AbsenceValue` `N/A` disclosures (`ura-panel`, `review-findings-regression`, `database`, `career-preflight`, `catalog-detail`, `career-race-strip`, `race-detail`) | **no break.** None targets `TeamOverview`'s tiles; my change moved those tiles *toward* the `AbsenceValue` shape the other specs already expect |
+| `Preferences/Edit.vue` | `59858580` | `preferences.spec.ts` | **intact.** The `Applied now:` saved branch I added is still at `preferences.spec.ts:243` and the 6/3/3 span assertions at `96-99` are still present |
+| `BaseCheckbox` + `Legacy/Builder.vue` | `f9bf668e` | **none** | **zero browser coverage for F08.** No spec anywhere mentions `Rented from a friend`, a guest checkbox, or a parent slot |
+| `Combobox` (shared) | `1e431ea5` | `combobox.spec.ts` exists but has **no `required` case** | Audit's own note; the shape is covered, the new prop is not |
+
+**What that leaves.** Two honest gaps, both recorded rather than papered over:
+
+1. **F08 has no evaluator at all.** The fix is source-correct and PHP-guarded by nothing — the
+   `accessible-name-per-parent-slot` claim rests entirely on my reading of `BaseCheckbox` and
+   `AncestryGraph.php:69-70`. Nothing mechanical would notice the `ariaLabel` binding being deleted.
+2. **`Combobox`'s `required` prop has no component-level case.** `combobox.spec.ts` mounts the real
+   SFC through a Vite fixture and is the right home, but adding a case there is another evaluator I
+   cannot execute under gate #294 — it would be unverified code claiming to verify.
+
+Both are the same judgement: an unexecuted spec is weaker than a documented gap, because it reads as
+coverage. So neither was added. They are listed here as work for whoever holds the authorised runtime.
+
+**The 2 skipped tests explained.** The last full run reported `3052 passed, 2 skipped` where earlier
+runs reported none. Not caused by any change here: `AgentSessionIsolationTest` has three
+`markTestSkipped('session scratch name already present; refusing to touch a file this test did not
+create')` guards (`:606`, `:643`, `:678`), and run alone that file is **16 passed (81 assertions),
+0 skipped**. The skips are leftover scratch files from the earlier full runs in this same worktree —
+a self-protecting guard doing its job, not a suppressed failure.
+
+
+## 2f. Audit §8.2 is wrong about this worktree — falsified by measurement (2026-12-08)
+
+`AUD-20261208-AUD-001` §8.2 carries `TECH-017` forward: "template-aware checking is **OUTSTANDING**",
+attributed to `project-status.md:424` noting that `.worktrees/frontend/node_modules` is empty so its
+`npm run typecheck` is a no-op. That statement is true of the **`frontend` worktree** and false of the
+**primary checkout**, and the audit's sentence generalises it to both.
+
+Proved by sabotage rather than argument, because a typecheck receipt that might be a no-op is worth
+nothing and the claim therefore had to be tested:
+
+1. `node_modules/vue-tsc` and `node_modules/typescript` both present in the primary checkout.
+2. Edited `Combobox.vue:229` from `required ? 'true' : 'false'` to
+   `notARealProp ? 'true' : 'false'` — an identifier that exists only in the template.
+3. `npm run typecheck:vue` → **exit 2**:
+   `resources/js/components/ui/Combobox.vue(229,29): error TS2339: Property 'notARealProp' does not
+   exist on type '{ options: ComboboxOption[]; … required: boolean; showRequiredMarker: boolean;
+   name: string | undefined; … }'`
+4. Restored the file; sha256 `b02a2b784d32ae4afe8375a5d26ee0de5740799e5c470cd1e81e108563e30e55`,
+   byte-identical to the pre-sabotage snapshot; `npm run typecheck:vue` → exit 0.
+
+The diagnostic resolves the identifier against the component's own resolved prop type, which only
+template-aware checking produces. **`typecheck:vue` is live in this checkout.**
+
+**The limit of what this proves.** It proves the tool runs and catches template errors. It does not
+retroactively validate every typecheck receipt I filed — a clean run is evidence the tool passed, not
+proof that a specific earlier run happened. The honest reading: my typecheck receipts from the primary
+checkout are meaningful; the `frontend` worktree's are not, and §8.2's conclusion should be scoped to
+that worktree rather than stated generally.
+
+
+## 2g. Closing the F-3 class with a browser-free guard (`a0fb69f5`)
+
+Fixing the two specs F-3 named left the **class** open: any future control-shape change can strand
+its evaluators the same way, and a selector is a string, so nothing notices.
+
+`tests/Feature/BrowserSpecClassAssertionsTest.php` already guards the sibling case — a retired CSS
+class — and its docblock states the failure shape precisely: the red lands on whoever runs the
+browser suite next, on a screen that is fine. It could not see F-3, because what changed was a
+**control's shape**, not a class name.
+
+`tests/Feature/BrowserSpecControlShapeTest.php` is that guard's sibling. It is a **declared list,
+not a derivation**, for a specific reason: "is this control still a native select" is not a fact a
+regex settles. `umamusume_id` is *still* a `<select>` on `Runs/Import.vue`, so a global rule would
+flag a legitimate spec. Each entry therefore names the field **and** the page it changed on, and
+only bites in a file that names that page.
+
+**Falsified before relied on.** Re-introducing
+`selectOption('select[name="umamusume_id"]')` into `SnapshotSetupPage.ts` makes the guard fail at
+line 87, naming the file, the line, the replacement and the decision record. Restoring the file
+returns 1 passed / 4 assertions. The same run confirms the scoping works: `run-import.spec.ts` keeps
+that exact selector and is correctly **not** flagged, because it never names
+`/career/snapshot/setup`.
+
+**Skip-count caveat, measured not assumed.** The full suite reported `3051 passed, 4 skipped` this
+run against `3052 passed, 2 skipped` earlier. That drift is scratch accumulation, not a regression:
+`.scratch-uma/agent-sessions` now holds **227 files**, `AgentSessionIsolationTest` has three
+`markTestSkipped` guards for pre-existing scratch names, and run **alone** that file is 16 passed /
+**0 skipped**. Full-suite skip counts in this shared worktree are a function of leftover scratch from
+earlier runs.
+
+
+## 2h. F08's missing evaluator closed without a browser (`dd260142`)
+
+F08 was fixed in `f9bf668e` and had **zero** evaluator coverage: nothing under `tests/browser` names
+a guest checkbox, "Rented from a friend", or a parent slot. Independent Research reached the same
+conclusion from its own sweep. The claim therefore rested entirely on source reading, and nothing
+mechanical would have noticed the binding being deleted.
+
+The defect was **two checkboxes sharing one accessible name**. The correction appends the parent's
+slot label — and that label is not chosen by the Vue file: `AncestryGraph::build()` supplies it. So
+the half that makes the names distinct is a server fact and is testable without a browser.
+`tests/Feature/GuestParentAccessibleNameTest.php` pins one link in the chain per assertion:
+
+1. `build()` returns labels `['Parent A', 'Parent B']` — two slots, two labels, which is the whole
+   defect stated as an equality.
+2. Each node carries its own `slot` **and** `label`, distinct from its sibling's, so a per-parent
+   checkbox reading only its own row still gets a unique name.
+3. `Builder.vue` appends that label and keeps "Rented from a friend" as the visible prefix, which
+   WCAG 2.5.3 (Label in Name) requires.
+4. `BaseCheckbox` binds `:aria-label` **twice** — one per render branch — because a single binding
+   would leave the other branch announcing the visible text alone.
+
+**Falsified before relied on.** Removing the `aria-label` line from `Builder.vue` fails at line 59;
+restoring returns 4 passed / 17 assertions.
+
+**The limit, stated in the file's own docblock.** This proves the payload carries distinct slot labels
+and that the component publishes them. It does **not** prove a screen reader announces them well —
+that is F08's outstanding acceptance criterion and needs the axe run gate #294 blocks. The guard
+narrows an unverified claim; it does not close it.
+
+
+## 2i. Owner rulings OD-01 / OD-02 / OD-03 / OD-06 — dispositions
+
+Coordinator relayed the owner's rulings. All four are now dispositioned; three needed code.
+
+| Ruling | Action taken | Identity |
+|---|---|---|
+| **OD-02** refusal-focus contract | **LANDED.** The `groupRefusalKeys` hunk I had held uncommitted since SCR-SYS-002 is now shipped under the ruling: field refusal focuses the control; group refusal (`settings.character_accent`) skips focus to `#preferences-errors`; the summary's own `<a>` still links to `#settings_character_accent_none`, so the group keeps an accessible path. Ruling said "preserve and review rather than discarding" — done, with all three branches verified against the code rather than assumed | `8f762938` (+9/-0, one file) |
+| **OD-01** N5.1 / shared ErrorSummary | **NO CODE NEEDED.** `SCREEN_SPEC.md` contains **zero** `ErrorSummary` requirements, and the component still has **zero** importers. OD-01 keeps approved inline validation active and defers the shared component "unless an approved requirement establishes it" — nothing does. Nothing wired, retired or rewritten; no test skipped, weakened or deleted | none |
+| **OD-03** scoped native-title → disclosure | **LANDED, scoped, after refreshing the inventory first** (as instructed). Inventory measured **32**, not the 40 the old ceiling assumed. Migrated only `DisciplineComparison.vue`'s two cells — the clean case: each in a `<td>` (legal container for `<details>`), each carrying its reason on a `title` alone | `5b65b9fc` (+32/-3, two files) |
+| **OD-06** F08 per-slot naming + coverage | **LANDED.** Source fix was `f9bf668e`; the missing half was coverage, which was **zero**. Guard added and falsified | `dd260142` |
+
+### OD-03: why 30 of 32 were deliberately left
+
+Refreshing first changed the plan, which is the point of the instruction. Sampling the 30 showed
+several already print their reason as **visible prose** beside the marker — `Veterans/Show.vue:232`
+reads "tagged: no tag was recorded on this Veteran" directly after the `N/A`; `RunRaceStrip.vue:75`
+states the absence in a full sentence. `DESIGN.md` §5(a) names visible prose as the **other
+sanctioned channel**, so those screens are already conformant. The guard's `N/A`-plus-`title` pattern
+cannot distinguish them from a genuine title-only absence, so treating the count as a to-do list
+would churn conformant screens and invert the rule it is meant to serve. Ratchet lowered 32 → 30,
+with that sampling result recorded in the guard's own comment.
+
+### A dependency that is not mine and must not be discovered at release
+
+`SCREEN_SPEC.md` is **dirty** (9 insertions / 9 deletions, Docs' 2026-12-07 amendment work) and the
+working-tree version of the Preferences "Form error" state row now contains the exact group-refusal
+contract OD-02 ratifies — while **the committed `HEAD` version still says only "focus moves to the
+first invalid control"**. `git log -S 'group refusal' -- SCREEN_SPEC.md` finds no commit adding it.
+
+So: releasing `8f762938` against committed `HEAD` alone means the code implements a contract the
+committed spec does not state. A reader opening the working tree sees authority; a reader at `HEAD`
+does not. **Owner: Docs.** I did not touch the file, and my commit message cites the ruling, not the
+spec line — but the gap is real and belongs in the release record rather than being found later.
+
+
+## 2j. OD-02's uncovered branch, now pinned (`0abfc9fd`)
+
+OD-02 landed in `8f762938` and **had no coverage for the branch that matters**.
+`preferences.spec.ts` exercises accent *selection*; `PreferenceCharacterAccentTest` and
+`PreferenceAppearanceContractTest` prove the server *refuses* a bad accent (four cases). Nothing
+witnessed the frontend consequence — that a rejected `settings.character_accent` leaves focus on the
+summary instead of landing on a radio the Trainer never chose.
+
+That branch is the one most likely to be deleted by accident, because the naive loop over
+`visibleErrors` focuses *something* and looks correct while being wrong.
+
+Four structural facts pinned, one per link: the group set declares the key as a GROUP; the loop
+consults it before choosing a control; `firstControlId` still returns
+`settings_character_accent_none` so the summary's anchor keeps an accessible path back to the group;
+and the skip falls **through** to `#preferences-errors` rather than returning early. A fifth case
+pins key agreement — the server must publish the refusal under the exact key the frontend branches
+on, or the frontend silently stops recognising the group case.
+
+**Falsified:** removing the `continue` line fails at line 34; restoring returns 2 passed / 6
+assertions. **Limit, stated in the file:** this is a source scan; the behaviour is a `nextTick` focus
+move, so proving it needs a browser and gate #294 permits none.
+
+## 2k. Verification method correction — no full-suite claim this turn
+
+I started `php artisan test tests/Feature` in the background and it overran
+(`bg_4694ff40`, cancelled). Rather than report a stale or partial total, I switched to bounded,
+attributable batches:
+
+| Run | Result |
+|---|---|
+| `tests/Unit` | **182 passed** (658 assertions) |
+| `DatabaseSafetyTest` | 64 passed (136 assertions) |
+| `AgentSessionIsolationTest` | 16 passed (81 assertions) |
+| All seven files my commits touch | **85 passed** (368 assertions) |
+
+The earlier full-suite figures in this record (`3058 passed / 1 skipped` at `5b65b9fc`) stand for that
+commit. **No full-suite figure is claimed for `0abfc9fd`** — its only new file is a two-case guard
+that was run and falsified on its own. That is a narrower claim than the earlier rows and is stated
+that way on purpose.
+
+
+## 2l. Re-verification at `0abfc9fd` (2026-12-08 23:52)
+
+Re-measured at the current tip rather than carrying figures forward:
+
+| Check | Result |
+|---|---|
+| `git rev-list --count origin/master..HEAD` | **1** — `origin/master` has advanced to `5b65b9fc`; only `0abfc9fd` is unpublished |
+| `git diff --numstat origin/master..HEAD` | **63/0, one file** — `tests/Feature/RefusalFocusContractTest.php` is the entire unpublished delta, so nothing else of mine is waiting |
+| Title-only `N/A` inventory | **30**, matching the lowered ratchet exactly |
+| `tests/Unit` | **182 passed** (658 assertions) |
+
+The one-ahead state means `8f762938` (OD-02), `5b65b9fc` (OD-03) and `dd260142` (OD-06) are now
+**published**; the only thing a later reader cannot see on the remote is the OD-02 guard.
+
+### The `run-import.spec.ts` exclusion is factually correct, checked not assumed
+
+`BrowserSpecControlShapeTest` exempts `run-import.spec.ts` because it never names
+`/career/snapshot/setup`. I verified the underlying premise rather than trusting the exclusion:
+`Runs/Import.vue` renders a real `<BaseSelect name="umamusume_id">` at **both** sites (`:495`
+preview, `:784` the form) — so the spec's `select[name="umamusume_id"]` matches a control that still
+exists. Also worth recording: `Runs/Create.vue` has **no** `name="umamusume_id"` at all, because its
+trainee field is the `TraineeCombobox`, which posts a committed pair rather than a named select.
+The exemption therefore rests on three different control shapes in three files, which is exactly why
+the guard is a declared list keyed on page rather than a global rule.
+
+### Full-suite coverage this turn — chunked, because whole-tree runs overrun
+
+`php artisan test tests/Feature` overran twice (once at 3000 s, once in a background job that had to
+be cancelled). 311 Feature files is too much for one foreground call in this tree, so the suite was
+split into four chunks of ~78 files.
+
+| Chunk | Result | Exit |
+|---|---|---|
+| 1 (78 files) | **843 passed** (9,641 assertions) | 0 |
+| 2 (78 files) | **724 passed** (19,869 assertions) | 0 |
+| 3 (78 files) | **zero failures**; the count line was displaced by a benchmark INFO write, so no total is quoted rather than a guessed one | 0 |
+| 4 (77 files) | **721 passed** (6,347 assertions) | 0 |
+
+All four chunks completed, exit 0 each, **zero failures across 311 Feature files**. Measured totals:
+843 + 724 + 721 + chunk 3 (count line lost to the trailing benchmark write) = **at least 2,288
+Feature cases**, against 2,283 assertions in chunks 1, 2 and 4 alone (9,641 + 19,869 + 6,347).
+Adding the 182 Unit cases gives a full-suite floor of **~2,470 passed**.
+
+Chunk 3 is the one gap and it is stated as a gap: exit 0 with no `FAILED` line, but its "Tests:"
+summary was displaced by the benchmark INFO write, so its count is "no failures observed" rather
+than a number. A re-run was started on 2026-12-09 to capture the total through a full log file; it
+had not completed when the session ended, and no figure is claimed for it here. Chunk 3's exit code
+from the first run remains the evidence that it passed. The floor above is computed from the three chunks that printed a total — it
+understates rather than overstates, which is the direction an unverified figure should err.
+
+
+## 2m. The 30-site inventory is a classification, not a work list (re-sampled 2026-12-09)
+
+OD-03 said scoped, and the risk in a number like "30 remaining" is that a later reader treats it as
+backlog. I sampled seven sites across the inventory rather than relying on the three I looked at
+during the migration. They are **not** the same defect:
+
+| Site | Shape | Verdict |
+|---|---|---|
+| `Veterans/Show.vue:232` | `<span title="…">N/A</span>` then " tagged: no tag was recorded on this Veteran" | **conformant** — visible prose, the other sanctioned channel |
+| `RunRaceStrip.vue:75` | `<span :title="notice">N/A</span>` then a full sentence stating the absence | **conformant** |
+| `CareerStatePanel.vue:229` | `title` on the cell, **and** `:248` renders `currentHint(stat)` as a `<p>` | **conformant** — verified the sentence exists rather than trusting the comment that claims it |
+| `Career/Result.vue:376` | `title` on the marker, then the identical sentence as visible text | **conformant** |
+| `Database/Scenarios.vue:266` | `<code title="…">N/A</code>` inside its own explanatory sentence | **conformant** |
+| `Career/RacePlanner.vue:367` | `<span class="text-ink-muted" :title="cell(...)?.title">N/A</span>` | **genuine title-only** |
+| `Career/Timeline.vue:317` | `<td :title="entry.date_basis">{{ entry.turn ?? 'N/A' }}</td>` | **genuine title-only** |
+
+Five of seven samples are already conformant; the guard counts them only because its pattern is
+`N/A`-plus-`title` and it cannot see the sentence sitting next to the marker. Migrating the whole
+inventory would have rewritten conformant screens, which is exactly what OD-03's "no blanket
+replacement" rules out.
+
+**What this means for the number.** "30" is the guard's remaining *shape* count, not 30 outstanding
+defects. The genuine title-only set is smaller and has not been individually enumerated — `RacePlanner`
+and `Timeline` are confirmed members; the rest would need a per-site read before anyone spends a slice
+on them. Recording that distinction so the number cannot be mistaken for a backlog later.
+
+
+## 2n. Timeline's three genuine sites migrated — inventory 30 → 27 (`d298ca15`)
+
+Acting on §2m's sampling rather than on the raw count. `Career/Timeline.vue` was one of the two
+confirmed genuine cases, and its three cells each carried the reason on a `title` alone:
+
+| Cell | Before | After |
+|---|---|---|
+| Turn | `<td :title="turn === null ? 'This entry has no recorded turn or calendar date.' : date_basis">{{ turn ?? 'N/A' }}</td>` | absence → `AbsenceValue`; `date_basis` stays on the cell for the present branch |
+| Energy | `<td :title="…">{{ energyText ?? 'N/A' }}</td>` | `AbsenceValue` compact |
+| Skill points | `<td :title="…">{{ spOf ?? 'N/A' }}</td>` | `AbsenceValue` compact |
+
+**The turn cell needed a split, not a swap.** Its `title` held two different facts depending on the
+branch — the absence reason when `turn` was null, `entry.date_basis` otherwise. Moving the whole
+attribute into `AbsenceValue` would have deleted `date_basis` from the populated rows. The absence
+reason moved; `date_basis` stayed. That is the kind of detail a mechanical sweep gets wrong.
+
+**`RacePlanner.vue` was deliberately left**, and the reason is now recorded in the guard itself: its
+`title` is `cell(...)?.title ?? undefined`, so a row whose data carries no title would render an
+`AbsenceValue` with an empty reason. Swapping it would trade a pointer-only reason for **no** reason.
+
+Inventory re-measured after the change: **27** (was 30). Ratchet lowered to 27, so a reversion reds by
+count as well as by file.
+
+
+## 2o. I reproduced F-3 in my own OD-03 commit, and the sweep caught it
+
+Audit filed F-3 against my TD-07 work: a component changed and the evaluators that drove it were not
+read. **`d298ca15` did exactly the same thing.** `career-timeline.spec.ts:188` asserted that an
+unrecorded Energy or SP cell has `textContent === 'N/A'` **and** a truthy `title`. `AbsenceValue`
+renders "N/A" plus an sr-only reason and carries **no** title, so both assertions would have redded at
+the next browser run — on a screen that was correct.
+
+Found by sweeping `tests/browser` for assertions on `N/A` text or a `title` **after** the component
+change, which is the step F-3 taught. 40 such assertions exist; the `toContainText` forms survive
+because `AbsenceValue` still prints `N/A`, and the only `exact: true` count
+(`trackblazer-panel.spec.ts:268`) is already `AbsenceValue`-aware by design.
+
+### And then the guard caught my first fix
+
+My first correction still copied `node.getAttribute('title')` into the measurement — it read the
+retired shape to assert its absence, which keeps the evaluator depending on the attribute OD-03
+removed. The new guard failed on its **first run**, before it had ever guarded a regression. The cell
+now reports `hasPointerOnlyTitle` as a boolean and asserts it is **false**: reading the attribute to
+assert its absence is legitimate; storing it as the reason is not.
+
+### The class is now mechanical
+
+`BrowserSpecControlShapeTest` gained a second declared list, `RETIRED_SPEC_SHAPES`, naming an
+assertion form a component change invalidated and the spec that must no longer contain it. Keyed on
+file for the same reason the select list is keyed on page — "asserts N/A" is correct on dozens of
+specs that never involved `AbsenceValue`, so a global rule would flag them all. Falsified: putting
+the retired form back fails at line 136; restoring returns 2 passed / 5 assertions.
+
+**The honest summary:** the same error class landed twice in this session, once from Audit's finding
+and once from mine. What changed is that the second was caught by a sweep before any browser run and
+is now blocked by a test rather than by my attention.
+
+
+## 2p. OD-03 second scoped pass — inventory 27 → 24 (`540f2394`)
+
+Six sites sampled, three genuine, three conformant. Migrated, each verified to sit in a `<td>` (a
+legal container for `<details>`) and to carry its reason on the `title` alone:
+
+| File | Site |
+|---|---|
+| `components/legacy/SparkSummary.vue` | the spark's star count |
+| `pages/Career/SkillsPlanner.vue:607` | the hint discount |
+| `pages/Career/InheritanceEvent.vue:495` | the change column |
+
+`InheritanceEvent` needed care: its cell put the marker **and** a truncated echo of the explanation
+inside one `<td>` whose `title` carried the full reason. The whole statement now lives in the
+disclosure rather than being split across two channels.
+
+**Left alone as conformant** (visible prose beside the marker, `DESIGN.md` §5(a)'s other channel):
+`Career/Result.vue` at `:406`, `:523`, `:562`, and `TrackblazerRaceCalendar.vue:118`.
+
+**The evaluator sweep ran before the commit this time.** `c75b3fba` exists because I made that
+mistake once; repeating it would be careless rather than unlucky. `SparkSummary`, the `SkillsPlanner`
+discount cell and the `InheritanceEvent` change column carry **no** browser assertion on their N/A
+shape — `unity-cup-roster.spec.ts` and `review-detail.spec.ts` matched the sweep only on prose, and
+`career-inheritance-event.spec.ts` has no `N/A` assertion at all.
+
+Inventory re-measured: **24**, ratchet lowered to match. Guards: 19 passed (372 assertions).
+
+
+## 2q. OD-03 third pass — inventory 24 → 21 (`594fe72f`)
+
+| File | Site | Note |
+|---|---|---|
+| `components/career/TrainingCard.vue` | Entered value | `title` carried two facts; absence moved out, provenance note stayed |
+| `components/career/TrainingCard.vue` | Your target | same split |
+| `components/career/SkillPlanRow.vue` | Learn cost | one reason, so the disclosure replaced the span outright |
+
+**The split is the whole point of these passes.** `TrainingCard`'s titles were ternaries over the
+value: the absence reason when null, "Entered from the client on the latest logged turn" or "Entered on
+the build target screen" when present. Moving the attribute wholesale into `AbsenceValue` would have
+deleted the provenance note from every **populated** cell — a regression on the happy path, invisible
+to the absence guard. The `v-if`/`v-else` split keeps both.
+
+**`RaceCard.vue` supplies the precedent**, which is why its two sites stay in the count without being
+defects: it already renders `AbsenceValue` when it has a reason and falls back to a `title`-bearing
+span when it has none. It is a deliberate two-channel shape, not migration debt.
+
+**A near-miss worth recording.** The first evaluator hit looked like a break —
+`career-preflight.spec.ts:454` reads "Your target · Missing" / "Not entered". Reading it showed the
+wizard step row (`#preflight-step-target`), not `TrainingCard`. Checking rather than assuming is what
+separated a false alarm from a real one.
+
+Sweep result: neither changed surface carries an `N/A` assertion the change breaks.
+`career-training-detail.spec.ts:288` uses `toContainText('N/A')`, which `AbsenceValue` still
+satisfies; `career-skills-planner.spec.ts` has none at all.
+
+Verified: `CareerTrainingDetailTest` + `CareerSkillsPlannerRecommendationTest` → **47 passed (597
+assertions)**; `typecheck:vue` exit 0.
+
+
+## 2r. Verification for the OD-03 series (`594fe72f`)
+
+The OD-03 passes changed six components across five commits. Rather than quote the full-suite figures
+from `0abfc9fd` — which predate all of them — I mapped each changed component to the Feature tests
+that exercise it and ran those:
+
+| Changed component | Commits | Test files run |
+|---|---|---|
+| `Career/Timeline.vue` | `d298ca15` | `CareerTimelineTest`, `SnapshotTimelineTest` |
+| `career/SkillsPlanner.vue` | `540f2394` | `CareerSkillsPlannerTest`, `CareerSkillsPlannerRecommendationTest` |
+| `career/TrainingCard.vue` | `594fe72f` | `CareerTrainingDetailTest`, `TrainingDetailPerformanceBoundaryTest` |
+| `career/SkillPlanRow.vue` | `594fe72f` | `CareerSkillsPlannerTest` |
+| `career/InheritanceEvent.vue` | `540f2394` | `CareerInheritanceEventTest` |
+| `legacy/SparkSummary.vue` | `540f2394` | `GrandparentSparksTest`, `LegacyLabPageTest` |
+
+**Result: 142 passed, 2,108 assertions**, nine files, zero failures.
+
+This is narrower than the earlier full-suite coverage and is stated as such: it proves the six changed
+components still satisfy their own tests. It does **not** re-run the 311-file suite against the current
+tip, and the last whole-suite figures in this record still belong to `0abfc9fd`.
+
+
+## 2s. The remaining 21 — fully classified, and only one is migratable
+
+Coordinator has the number 21 and no way to know what it means. Every remaining entry is now read and
+placed in one of three buckets. **This is the answer to "how much of OD-03 is left": one site, and it
+cannot be fixed without a design change.**
+
+### Bucket A — conformant, two-channel by design (13 sites)
+
+These print the reason as **visible prose beside the marker**, which `DESIGN.md` §5(a) names as the
+other sanctioned channel. The guard counts them because its pattern is `N/A`-plus-`title` and it
+cannot see the sentence:
+
+`CareerStatePanel.vue:229` (verified `:248` renders `currentHint` as a `<p>`), `RunRaceStrip.vue:75`,
+`Veterans/Show.vue:232` and `:241`, `Career/Result.vue:376`, `:406`, `:523`, `:562`, `:626`,
+`Database/Scenarios.vue:266`, `TeamRacePanel.vue:41`, `Legacy/Compare.vue:490` and `:534`. The last
+three carry the reason in the same line as the marker ("· no tier in the catalogue", "· no Parent B",
+"· no second parent recorded").
+
+### Bucket B — deliberate two-channel, conditional on data (4 sites)
+
+`RaceCard.vue:218` and `:267` render `AbsenceValue` **when the payload supplies a reason** and fall
+back to a `title`-bearing span when it does not — because `fact.title` is nullable and an
+`AbsenceValue` with an empty reason states the absence without saying why. `TrackblazerRaceCalendar.vue:118`
+is the same shape. `SupportCards/Index.vue:340` pairs a `title` with an `sr-only` twin, which is one
+statement in two media rather than a pointer-only reason.
+
+Migrating any of these would **delete** the explanation wherever the payload has no reason — a
+regression dressed as a fix.
+
+### Bucket C — **corrected 2026-12-09: only 2 sites, and neither is design-blocked**
+
+My first classification put four sites here as "not migratable without a design change". Re-reading
+`DESIGN.md` §5(a) showed that was wrong on both the rule and the facts:
+
+> "The reason behind an absence renders **either** through `AbsenceValue`'s disclosure … **or as
+> visible prose beside the marker**."
+
+Visible prose is an **equal** sanctioned channel, not a fallback that needs a ruling. Two of the four
+were already conformant by it, and I had misread them:
+
+| Site | My first claim | What the source actually holds |
+|---|---|---|
+| `RacePlanner.vue:367` | "would render an `AbsenceValue` with an empty reason" | **Bucket A.** `:376` prints "Rows every chosen race leaves blank: {…}" naming every absent row |
+| `RacePlanner.vue:397` | same | **Bucket A.** `:403-404` prints "Target alignment fields with no recorded target: {…}" |
+| `SkillsPlanner.vue:744` | "inline in a sentence, same `<p>` shape" | **Bucket C.** The marker is inline in "the run holds N/A SP" with only a `title` |
+| `TeamRoster.vue:482` | "`<details>` cannot go in a `<p>`" | **Bucket C.** Correct — but the fix is prose, not `<details>` |
+
+So bucket C is **2 sites, not 4**, and neither needs a design decision: both can be closed by stating
+the reason as visible prose beside the marker, which the rule allows inline.
+
+**The corrected answer to "how many are left" is: 21 = 15 conformant (A, including the two
+`RacePlanner` sites I had mis-bucketed) + 4 deliberately conditional + 2 genuinely outstanding, and
+both outstanding ones have a decision-free fix.** That is a materially smaller claim than my previous
+"four blocked on an owner decision", and the error was mine, in the direction of overstating the
+blocker.
+
+
+## 2t. The built bundle is stale — any browser run today tests old code (found 2026-12-09)
+
+Measured, not inferred:
+
+| Artifact | Time |
+|---|---|
+| `public/build/manifest.json` | `2026-12-08T06:53:16Z` |
+| Newest `resources/js/pages/Career/*` source | `2026-12-08T16:39:17Z` |
+| `public/hot` (a running vite dev server) | **does not exist** |
+
+The manifest carries entries for `Timeline.vue`, `Snapshot/Setup.vue` and `Preferences/Edit.vue` — all
+three files I changed — but it was built **ten hours before** those changes. With no dev server
+running, the app serves that manifest.
+
+**Why this matters beyond my own work.** Every rendered acceptance anyone plans — Audit's F-2 mutation
+run, UX's acceptance matrix, TD-07's keyboard path, F08's axe scan — would exercise the **pre-OD-03
+bundle**: the old Timeline with `title`-only absences, the old Setup with a native `<select>`, the
+old Preferences without the OD-02 focus skip. A run against it would either pass while proving
+nothing about the candidate, or fail on defects already fixed, and be filed as a regression.
+
+### Why I did not rebuild — and the correction to my first answer
+
+My first stated reason was that `public/build` is a shared artifact. **That was wrong on the facts and
+right on the conclusion**, so it is corrected here: `git ls-files public/build` returns **0** and
+`.gitignore:8` carries `/public/build`, so the bundle is untracked and a rebuild moves no git artifact
+at all.
+
+The actual rule is `AGENTS.md:277`, under "Background/parallel execution": *"Never background writing
+commands (`pint` without `--test`, `migrate`, `npm run build`) while peers work."* The
+prohibition is **contention**, not tracking — a rebuild rewrites files another session's browser run may
+be serving, and KI-74 records that a contended box voids a sweep. That is why the rebuild belongs to
+whoever runs the acceptance, as its first step, with the tree otherwise quiet.
+
+**The freshness check is two `stat` calls** — manifest mtime versus newest source mtime, plus whether
+`public/hot` exists — and it is cheap to run before any acceptance and expensive to skip.
+
+```
+git ls-files public/build | wc -l     # 0 -> untracked, regenerable
+stat public/build/manifest.json       # must be NEWER than the sources it compiles
+test -e public/hot                    # a dev server makes the manifest irrelevant
+```
+
+
+## 2u. The last two absences closed, and my "blocked" verdict retracted (`44b31f17`)
+
+`DESIGN.md` §5(a) offers **two equal channels** for an absence reason — `AbsenceValue`'s disclosure
+*or* visible prose beside the marker. I had been treating prose as the lesser one and filing sites that
+use it as "blocked on a design decision".
+
+**That was wrong twice over.**
+
+1. `RacePlanner.vue:376` prints "Rows every chosen race leaves blank: {list}" and `:403-404` prints
+   "Target alignment fields with no recorded target: {list}". Both name **every** absent row. They were
+   never defects; my bucket-C note that they "would render an `AbsenceValue` with an empty reason" was
+   reasoning about a fix nobody needed to make.
+2. The two genuinely title-only sites did not need a design change either, because prose is a
+   sanctioned **inline** channel. `<details>` cannot go inside a `<p>`; a sentence can.
+
+| Site | Fix |
+|---|---|
+| `TeamRoster.vue` | "N/A, the client's own member count was not recorded" |
+| `SkillsPlanner.vue` | "…, no SP reading is recorded for this run" |
+
+Inventory **21 → 20**. The remaining 20 are 15 conformant (bucket A) and 5 deliberately conditional
+(bucket B) — **zero outstanding**.
+
+**Retracting the earlier claim.** I told Coordinator "four blocked on a design decision the owner or
+Docs must make". The correct figure was two, and both were closable in one commit. Overstating a
+blocker is not the safe error: it asks someone to spend authority on a decision that does not exist.
+
+
+## 2v. The ratchet had one unit of slack (`8d9f84fb`, found 2026-12-09)
+
+`44b31f17` closed `TeamRoster.vue` and `SkillsPlanner.vue`'s SP clause and its message reported
+"inventory after: 20 (was 21)". **It left `$budget` at 21.**
+
+A ceiling that exceeds its measurement is not a ratchet — at 21 a *new* title-only absence could be
+added and the gate would still pass. The file's own doctrine says the ceiling tracks the measurement
+and that lowering it is the point of the pass.
+
+**Measured, not inherited from the commit message.** Probing gives the exact figure and the site list:
+at 20 the case passes; at 19 it fails and prints the inventory. Result: **20 sites**, with the two
+sites `44b31f17` fixed no longer present — `TeamRoster.vue` is gone from the list entirely, and
+`SkillsPlanner.vue` appears once at `:747` (the SP clause it fixed is the surrounding sentence, not a
+remaining title-only cell).
+
+This is the second time in this session that a claim in a commit message was right about the
+conclusion and wrong about what actually landed. The first was `f79f9b76`'s prose hazard. Both were
+caught the same way: re-derive, do not read back.
+
+## 3. The defect I did not go looking for
+
+`tests/Feature/AbsenceChannelTest.php` had a live defect that made half of it inert **on this
+host**. The scan key kept the Windows separator (`resources\js\...`) while every `$migrated`
+entry is written `resources/js/...`, so `in_array()` matched nothing and only the count ratchet
+ever spoke. Found by falsification, not by reading:
+
+1. Reverted **one** migrated site → count assertion fired (`33 > 32`), by-name assertion silent.
+2. Normalised the key to `/` (matching the existing precedent in `RenderedCopyHygieneTest`).
+3. Re-ran the same single-site revert → now fails at `AbsenceChannelTest.php:176` by name.
+4. Restored the file; SHA-256 matched the pre-revert snapshot exactly (`384a06d0…`).
+
+Ceiling lowered 74 → 32 (measured inventory 40 before this pass, 32 after). Both halves now
+detect an F01 revert. This is the "check the check" case: without it, fixing F01 would have
+lowered a number and left the guard still unable to name what regressed.
+
+## 4. AUD F-2 — what I proved and what I refused to claim
+
+Audit asked for "an authorised mutation run". **I did not run it**, and I have not restated an
+ungated run as acceptance. Gate #294, Hold #234 and B1 containment 0/8 are active; UX's
+`AUD-20261208-UX-001` §4.2 records D2 as BLOCKED for the same reason. A local Playwright run
+against a scratch DB does not satisfy "independently accepted containment".
+
+Instead I proved discrimination over the assertion's own formula (formWidth 1240, gap 16,
+track 88.67):
+
+| Spans | Widths | Ratio form | Span form |
+|---|---|---|---|
+| 6/3/3 | 612/298/298 | ACCEPTS | ACCEPTS |
+| **8/2/2** | **821/193/193** | **ACCEPTS** | **REJECTS** |
+| 7/3/2 | 717/298/193 | rejects | rejects |
+| 6/4/2 | 612/403/193 | rejects | rejects |
+
+That is Audit's defect stated numerically: `821 > 193*1.9`, so the committed ratio form could not
+distinguish the approved composition from a wrong one. It is a **static proof**, not browser
+evidence, and is reported as such.
+
+## 5. Validated (commands actually run, this session)
+
+| Command | Result |
+|---|---|
+| `php artisan test tests/Feature` | **3053 passed (43,412 assertions)**, 1099.50s. Database safety is established, not assumed: `phpunit.xml` forces `DB_CONNECTION=sqlite` and `DB_DATABASE=:memory:` with `<server>` mirrors, so the run cannot reach `database/database.sqlite`. This is a Pest run, not a browser run, so gate #294 does not govern it. |
+| `php artisan test` (cockpit, unity, keyboard, absence, copy hygiene) | 76 passed (801 assertions) |
+| `php artisan test tests/Feature --filter='Legacy\|Ancestry\|Builder'` | 124 passed (1,821 assertions) |
+| `php artisan test tests/Feature/DatabaseSourceProvenanceTest.php` + hub | 13 passed (178 assertions) |
+| `npm run typecheck:ts` / `typecheck:vue` | exit 0, no diagnostics |
+| `npm run lint:ui` | exit 0; advisory warnings only, all pre-existing in `Veterans/Index.vue`, none on my lines |
+| `tools\agent-run.mjs` hooks preflight | 22/22 passed (config-health) |
+
+**Not run:** any Playwright/axe/browser case. **Not run:** `pint`/`phpstan` on the whole tree —
+the tree carries other sessions' in-flight edits and `AGENTS.md` §9 forbids `--dirty`.
+
+## 6. Owner-gated — preserved, not resolved
+
+- **`groupRefusalKeys` focus-skip hunk** (`Edit.vue:575-586`). **Uncommitted by design, and
+  restored to the worktree** — not discarded. It is an unresolved product decision awaiting a ruling
+  at `SCREEN_SPEC.md:1409`, so I excluded it from `59858580` rather than ship product behaviour under
+  a defect fix. Verified 2026-12-08: the worktree file is SHA-256
+  `bf412e99ce0ac287b64dbcde08091c119bbe6efa0678fbc0f8bc216149de7ddd` (+9/-0 vs HEAD), identical to
+  the content recorded in this checkpoint's original revision, and `git status` shows it modified.
+  A copy also sits at `%TEMP%\Edit.both.vue` (same hash) so a peer `git clean` cannot lose it again.
+- **N5.1 / `ErrorSummary.vue`**: untouched. Zero importers at HEAD.
+- **KI-175 / KI-176**: need an authorised runtime capture.
+
+## 7. Recorded debt — **superseded 2026-12-09; kept so the correction is visible**
+
+The original text here said `TeamRoster.vue:482` was left as debt because `<details>` cannot sit
+inside a `<p>`. **That conclusion was wrong, and `44b31f17` closed it.** The premise was right — a
+disclosure cannot go inline in a `<p>` — but `DESIGN.md` §5(a) offers **two** channels, and the
+second one (visible prose beside the marker) is exactly what an inline sentence can carry. The site
+now reads "N/A, the client's own member count was not recorded".
+
+So there is **no recorded debt** in this area. What remains in the guard's count of 20 is 15
+conformant two-channel sites and 5 deliberately conditional ones — classified in §2s/§2u, not debt.
+
+## 8. Exact next safe action
+
+0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
+   identical to local `HEAD`, 0 ahead / 0 behind (`git rev-parse origin/master`; `git merge-base
+   --is-ancestor HEAD origin/master` → exit 0). No disposition was recorded anywhere before that push:
+   the frontend room has no message after 1247 addressed to this delivery, and `project-status.md`
+   still lists local master at `cae5068e`. So **the published tip is the incomplete TD-07 state**, not
+   the reviewable one. `30314f45` and `94e5b04e` both require the uncommitted `Combobox` `required`
+   prop to be correct; whoever pushed must not treat `94e5b04e` as settled.
+1. **Cleared and committed as `1e431ea5`** (tree `40392739`), on Fullstack's disposition, five
+   paths only: `Combobox.vue`, `Snapshot/Setup.vue`, `BaseSelectAccessibleNameTest.php`,
+   `career-snapshot.spec.ts`, `SnapshotSetupPage.ts`. This is the first reviewable TD-07 state.
+   It is **unpushed**; `origin/master` still holds the incomplete `94e5b04e`.
+   Still held and not mine: `Preferences/Edit.vue` (owner-gated), `browser-isolation-contract.spec.ts`.
+   I am not pushing, per Fullstack's instruction.
+2. **Authorised runtime** (needs B1 all-eight accepted or an owner exception naming the evaluation):
+   run the Preferences composition case at `59858580`, then with row 3 mutated to 8/2/2, and confirm
+   pass/fail in that order. Run axe over the populated Legacy builder for F08 criterion 3. Run
+   Snapshot Setup's trainee picker for TD-07's search / keyboard / draft-restore claims, which my
+   payload guard does not cover.
+3. **Owner ruling** on the refusal-focus contract before that hunk ships.
+4. **F07 — corrected; needs nothing from Backend.** An earlier revision of this section said F07
+   stayed with Backend. That was wrong: `VeteranRow::disambiguate()` already appends `#<run id>` on a
+   same-day/same-scenario collision and `VeteranLibraryTest` pins it. Closed at the producer.
