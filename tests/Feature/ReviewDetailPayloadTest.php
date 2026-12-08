@@ -116,6 +116,31 @@ it('says a name has no registered alias rather than leaving the row out', functi
         ->assertInertia(fn (Assert $page): Assert => $page->where('hasAlias', true));
 });
 
+/*
+ * AUD-20261128-002-F11: guidance must belong to the entity being reviewed.
+ *
+ * The register's finding was that the detail page instructed the reviewer to keep bracketed costume
+ * tags next to a *race* candidate, where no costume exists. The fix gates that note on the entity, and
+ * this holds the gate in place — the payload cases above all use trainee candidates, so none of them
+ * can see a regression here.
+ *
+ * Asserted at source because it is a `v-if` in a template: a Pest case over Inertia props cannot
+ * observe which branch rendered, which is the blind spot F04 documented. `review-findings-regression`
+ * covers the heading for a race candidate in a browser; it does not cover this note, and under gate
+ * #294 it has not run on this candidate either.
+ */
+it('gates the costume-tag guidance on the candidate being a trainee, not a race', function (): void {
+    $source = (string) file_get_contents(base_path('resources/js/pages/Review/Detail.vue'));
+
+    // The note exists, and the only condition on it is the trainee entity.
+    expect($source)->toMatch(
+        '/<p\s+v-if="props\.candidate\.entity === \'umamusume\'"[^>]*>\s*A bracketed costume tag is part of the match/s',
+    );
+
+    // And there is no unguarded second copy of the same advice.
+    expect(substr_count($source, 'A bracketed costume tag is part of the match'))->toBe(1);
+});
+
 it('sends an absent best match as null rather than an empty record', function (): void {
     $candidate = MatchCandidate::factory()->create([
         'proposed_name' => 'Nobody At All',
