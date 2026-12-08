@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\TrainingRun;
 use App\Models\Umamusume;
+use Inertia\Testing\AssertableInertia as Assert;
 
 /*
  * U-03 / R8 (E-04 ruling) — a snapshot records the trainee's rarity and Potential Level, and the review
@@ -93,4 +94,33 @@ it('leaves both absent rather than defaulting them when the client does not show
 
     expect($run->trainee_rarity)->toBeNull()
         ->and($run->potential_level)->toBeNull();
+});
+
+/*
+ * TD-07 / N3.31 — the Trainee field is the shared searchable control, and it reads its options from
+ * this payload.
+ *
+ * The defect was a rendering gap with a backend that had already done its half: `setup()` shipped
+ * `roster` in `TraineeCombobox`'s row shape, the Vue component never declared the prop, and the
+ * Trainee field stayed a native select over the whole roster. A reader could not type to narrow.
+ *
+ * This pins the contract the picker depends on, so a later payload tidy cannot quietly empty the
+ * field again: every row carries a numeric `umamusumeId` (the value the form stores) and a
+ * `trainee` name (the option's label), and `cards` is always an array even when nothing is
+ * confirmed. It says nothing about rendering — the combobox's own keyboard behaviour is the
+ * shared component's, covered where that component is used.
+ */
+it('ships the trainee picker a roster whose rows carry an id and a name', function (): void {
+    Umamusume::factory()->state(['name' => 'Rice Shower'])->create();
+
+    $this->get(route('career.snapshot.setup'))->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('Career/Snapshot/Setup')
+        ->where('roster', fn ($roster): bool => $roster->isNotEmpty()
+            && $roster->every(fn ($row): bool => is_int($row['umamusumeId'])
+                && is_string($row['trainee'])
+                && $row['trainee'] !== ''
+                && is_array($row['cards'])))
+        ->where('roster', fn ($roster): bool => $roster->contains(
+            fn ($row): bool => $row['trainee'] === 'Rice Shower'
+        )));
 });

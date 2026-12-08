@@ -3,6 +3,7 @@ import AppLayout from '../../../layouts/AppLayout.vue';
 import PageHeader from '../../../components/ui/PageHeader.vue';
 import StatBadge from '../../../components/StatBadge.vue';
 import { BaseButton, BaseCheckbox, BaseInput, BaseSelect, BaseTextarea } from '../../../components/Form';
+import Combobox from '../../../components/ui/Combobox.vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { computed, reactive } from 'vue';
 
@@ -23,7 +24,23 @@ import { computed, reactive } from 'vue';
  * before anything is written.
  */
 const props = defineProps<{
-    trainees: { id: number; name: string }[];
+    /*
+     * N3.31 / TD-07: the searchable trainee picker's own roster, which the controller has shipped
+     * since the create screen grew one (`SnapshotController`'s `'roster' => comboboxRoster()`). It was
+     * never declared here, so the payload arrived and nothing rendered it, and the Trainee field
+     * stayed a native select over the whole roster.
+     *
+     * Only the trainee half is read. `TraineeCombobox` is the wrong control for this form: its
+     * committed label is always "Trainee · Card", and the create screen needs that because it stores
+     * `character_card_id`. A snapshot names the trainee the client is mid-career with and stores
+     * `umamusume_id` alone, so showing a costume here would promise a field the form does not write.
+     */
+    roster: {
+        umamusumeId: number;
+        trainee: string;
+        traineeJa: string | null;
+        cards: { selectionId: number; sourceCardId: number; title: string; titleKey: string; releaseDate: string; debut: boolean; cardless?: boolean }[];
+    }[];
     scenarios: Record<string, string>;
     years: { value: number; label: string }[];
     phases: { value: string; label: string }[];
@@ -59,6 +76,22 @@ const seeded = (key: string): string => {
 
     return value === null || value === undefined ? '' : String(value);
 };
+
+/*
+ * TD-07 / N3.31: the roster as the shared combobox's option shape, trainee-level only. The Japanese
+ * name rides as `sublabel` with its own `lang` so a reader announces it in Japanese rather than
+ * reading kana with an English voice — the convention `ComboboxOption` exists to carry.
+ *
+ * The value is the stored `umamusume_id` as a string, which is what the form field already holds and
+ * what the draft's read-back compares against.
+ */
+const traineeOptions = computed(() =>
+    props.roster.map((row) => ({
+        value: String(row.umamusumeId),
+        label: row.trainee,
+        ...(row.traineeJa === null ? {} : { sublabel: row.traineeJa, lang: 'ja' }),
+    })),
+);
 
 const form = useForm({
     umamusume_id: seeded('umamusume_id'),
@@ -199,14 +232,19 @@ const positionErrors = computed<string[]>(() => {
 
             <section aria-labelledby="snapshot-trainee-heading" class="card">
                 <h2 id="snapshot-trainee-heading">Trainee</h2>
-                <BaseSelect
-                  v-model="form.umamusume_id"
-                  name="umamusume_id"
-                  label="Trainee *"
-                  :options="[{ value: '', label: 'Choose a trainee' }, ...props.trainees.map(trainee => ({ value: String(trainee.id), label: trainee.name }))]"
-                  required
-                  :error="form.errors.umamusume_id"
+                <!-- TD-07 / N3.31: the shared searchable control, not a native select over the whole
+                     roster. Its accessible name begins with the same word the visible label prints, so
+                     speech input still lands here (WCAG 2.5.3). -->
+                <Combobox
+                  id="snapshot-umamusume_id"
+                  :model-value="form.umamusume_id"
+                  :options="traineeOptions"
+                  label="Trainee"
+                  placeholder="Trainee name"
+                  :described-by="form.errors.umamusume_id ? 'snapshot-umamusume_id-error' : undefined"
+                  @update:model-value="(value) => (form.umamusume_id = value === null ? '' : String(value))"
                 />
+                <p v-if="form.errors.umamusume_id" id="snapshot-umamusume_id-error" role="alert" class="mt-1 text-xs font-semibold text-risk">{{ form.errors.umamusume_id }}</p>
                 <!-- U-03 / R8 (E-04): the card's rarity and Potential Level, both printed by the client's
                      own trainee panel. They are the run's, not the catalogue card's, because a trained
                      copy can be awakened past what the collection screen shows. Bound to the validator's
