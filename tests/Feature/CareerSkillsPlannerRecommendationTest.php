@@ -398,6 +398,32 @@ final class CareerSkillsPlannerRecommendationTest extends TestCase
     }
 
     /**
+     * R7-84: when two live turns both record SP, the newest turn's figure wins, not the oldest.
+     *
+     * The earlier case pairs a recorded turn with a silent null turn, so it passes even without the
+     * `reorder('turn', 'desc')` line. This case records SP on both turns: without the reorder, the
+     * reader would return the oldest row (100) instead of the newest (200) and silently understate
+     * the run's budget.
+     */
+    public function test_reads_the_run_sp_from_the_newest_turn_that_recorded_one(): void
+    {
+        $run = $this->plannerRun();
+        $skill = $this->skill('Budgeted Skill', 100);
+
+        $run->characterCard()->update(['skills_innate' => [$skill->export_id]]);
+
+        // Turn 1 records 100 SP; turn 2 records 200 SP. The newest recorded figure is the budget.
+        TurnEntry::factory()->create(['training_run_id' => $run->id, 'turn' => 1, 'sp' => 100]);
+        TurnEntry::factory()->create(['training_run_id' => $run->id, 'turn' => 2, 'sp' => 200]);
+
+        $recommended = $this->recommended($run);
+
+        $this->assertSame(200, $recommended['sp'], 'the newest recorded turn wins, not the oldest');
+        $this->assertSame(0, $recommended['shortfall'], 'a 100 SP skill against 200 held is not short');
+        $this->assertNotEmpty($recommended['rows'], 'a priced pool skill must be offered when the run holds SP');
+    }
+
+    /**
      * R7-85: the Purchasable panel listed the whole Global catalogue -- 476 priced skills and a 7140 SP
      * total on a run whose own pool is a handful -- because it queried `availableOnGlobal()` without the
      * pool filter the recommendation has always applied. The shortfall it stated was the catalogue's,
