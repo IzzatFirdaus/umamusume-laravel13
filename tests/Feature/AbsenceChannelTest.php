@@ -198,8 +198,18 @@ it('never adds a new N/A whose reason is only on a title', function (): void {
      * sanctioned channel, and the guard's `N/A`-plus-`title` pattern cannot tell those apart from a
      * genuine title-only absence. Migrating them would churn conformant screens. That is the shape of
      * OD-03's "refresh the inventory first" instruction, and it is why this number is not a to-do list.
+     *
+     * Lowered 30 -> 27 on 2026-12-09 having sampled the inventory rather than assuming it uniform.
+     * Five of seven samples already printed their reason as visible prose (`DESIGN.md` §5 (a)'s other
+     * channel) and were left alone. `Career/Timeline.vue`'s three cells were genuine: each sat in a
+     * `<td>` and carried its reason on a `title` alone, so all three moved to `AbsenceValue`.
+     *
+     * `Career/RacePlanner.vue` was left deliberately, and it is the case that shows why a blanket
+     * sweep is wrong: its `title` comes from `cell(...)?.title ?? undefined`, so a row whose data has
+     * no title would render an `AbsenceValue` with nothing to say. Swapping it would trade a
+     * pointer-only reason for no reason at all.
      */
-    $budget = 30;
+    $budget = 27;
 
     $inventory = implode("\n", array_map(
         static fn (array $site): string => sprintf('%s:%d', $site['file'], $site['line']),

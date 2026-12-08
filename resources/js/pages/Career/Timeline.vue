@@ -19,6 +19,7 @@ import { computed, ref } from 'vue';
 import { useVisitState } from '../../composables/useVisitState';
 import { latestLoggedTurn } from '../../lib/career/turnDisplay';
 import Sparkline from '../../components/ui/Sparkline.vue';
+import AbsenceValue from '../../components/AbsenceValue.vue';
 import CareerReferencePanel, { type CareerReferencePayload } from '../../components/career/CareerReferencePanel.vue';
 
 const props = defineProps<{
@@ -314,7 +315,14 @@ const finaleText = computed(() => {
                         <tbody>
                             <template v-for="entry in visibleEntries" :key="entry.key">
                             <tr :class="entry.corrected ? 'is-current bg-green-tint' : ''" class="border-b border-rule-soft">
-                                <td class="py-2 pr-3 text-right font-mono" :title="entry.turn === null ? 'This entry has no recorded turn or calendar date.' : entry.date_basis">{{ entry.turn ?? 'N/A' }}</td>
+                                <td class="py-2 pr-3 text-right font-mono" :title="entry.date_basis">
+                                    <AbsenceValue
+                                        v-if="entry.turn === null"
+                                        compact
+                                        reason="This entry has no recorded turn or calendar date."
+                                    />
+                                    <template v-else>{{ entry.turn }}</template>
+                                </td>
                                 <td class="py-2 pr-3" :title="entry.date_basis">{{ entry.position }}</td>
                                 <td class="py-2 pr-3">
                                     {{ entry.kind_label }}
@@ -339,14 +347,22 @@ const finaleText = computed(() => {
                                         class="ml-2 inline-flex min-h-11 items-center whitespace-nowrap text-xs text-ink-strong underline"
                                     >Edit turn {{ entry.turn }}</a>
                                 </td>
-                                <td
-                                    class="py-2 pr-3 text-right font-mono"
-                                    :title="energyText(entry) === null ? 'This turn recorded no energy reading.' : undefined"
-                                >{{ energyText(entry) ?? 'N/A' }}</td>
-                                <td
-                                    class="py-2 pr-3 text-right font-mono"
-                                    :title="spOf(entry) === null ? 'This turn recorded no skill-point figure.' : undefined"
-                                >{{ spOf(entry) ?? 'N/A' }}</td>
+                                <td class="py-2 pr-3 text-right font-mono">
+                                    <AbsenceValue
+                                        v-if="energyText(entry) === null"
+                                        compact
+                                        reason="This turn recorded no energy reading."
+                                    />
+                                    <template v-else>{{ energyText(entry) }}</template>
+                                </td>
+                                <td class="py-2 pr-3 text-right font-mono">
+                                    <AbsenceValue
+                                        v-if="spOf(entry) === null"
+                                        compact
+                                        reason="This turn recorded no skill-point figure."
+                                    />
+                                    <template v-else>{{ spOf(entry) }}</template>
+                                </td>
                                 <td class="py-2 pr-3 text-right">
                                     <Sparkline :values="energySeries" :width="64" :height="16" />
                                 </td>
