@@ -168,7 +168,7 @@ was re-measured against the rendered application on a session-private database, 
 | TD-04 | Medium | **FIXED** - a completed career keeps the nine-step spine, with Result live and marked current | `review-findings-regression.spec.ts` |
 | TD-05 | Medium | **FIXED** - the voice credit row is labelled `Voice actor` with `va_ja`/`va_en` intact | `tests/browser/catalog-detail.spec.ts` |
 | TD-06 | Medium | **FIXED** - the ~180-character absence sentence appears in zero text nodes (sr-only included); one group Note carries it, each marker a short label | `review-findings-regression.spec.ts` |
-| TD-07 | Medium | **FIXED** - Snapshot Setup picks the trainee through `#trainee-combobox`, the shared searchable control | `tests/browser/career-snapshot.spec.ts` |
+| TD-07 | Medium | **FIXED** - Snapshot Setup picks the trainee through `#snapshot-umamusume_id`, the shared searchable Combobox (id corrected 2026-12-08; `#trainee-combobox` is Runs `Create.vue`'s) | `tests/browser/career-snapshot.spec.ts` (TD-07 case added at `1e431ea5`; page object `SnapshotSetupPage.ts` switched from a `<select>` to the Combobox in the same commit) - NOT yet run in this session |
 | TD-08 | Low | **FIXED** - Kind / Read date / Tier filters narrow the ledger and announce `N of M sources match.` | `review-findings-regression.spec.ts` |
 
 The same file also pins the three-theme contract: Light, Dark and Evangelion Unit-01 are selectable,
@@ -196,6 +196,31 @@ LOG_CHANNEL=stderr PLAYWRIGHT_PORT=8432 PLAYWRIGHT_SCRATCH_DB=$PWD/.scratch-uma/
 - WCAG 2.2 cases: `accessibility.spec.ts` expanded from 1 → 4 cases (13 passed) ✓
 - Baseline rows: `DESIGN.md` §13 expanded (114 rows, two overstatements corrected by measurement) ✓
 - Gates: `typecheck` clean, `lint:ui` exit 0 (208 vs 209 baseline), `build` OK, `test:a11y` 13 passed, `review-findings-regression.spec.ts` 6 passed ✓
+
+**Dated erratum (2026-12-09, Frontend) — the two claims above are now stale, both in the
+safe direction.**
+
+The Phase 5 slices are **at HEAD**, not "working tree only". Measured at `594fe72f`, read-only:
+
+| Claim above | Measured 2026-12-09 |
+|---|---|
+| `tests/browser/error-summary.spec.ts` uncommitted | **tracked** (`git ls-files` returns it) |
+| `tests/browser/accessibility.spec.ts` WCAG 2.2 cases uncommitted | **tracked** |
+| `CockpitController.php` deferred prop uncommitted | `Inertia::defer(..., 'cockpit-secondary', …)` present at `app/Http/Controllers/Career/CockpitController.php:339` |
+| IME guards uncommitted | `isComposing`/`compositionstart` present in **five** components: `Form/SearchableSkillPicker`, `legacy/SparkTargetPicker`, `TraineeCombobox`, `ui/Combobox`, `pages/Career/TrainingDetail` |
+
+So the "not at HEAD `3600741e`" blocker on the §7 row **no longer applies** and the item can be
+retired from the blocker table. The `3600741e` pin is itself four days of commits behind the current
+tip and should not be quoted as an integration HEAD.
+
+**And the lint figure moved the other way.** `npm run lint:ui` now reports **207** arbitrary-value
+warnings, not 208 — one fewer than the baseline this file records, exit 0. The §7 row's "measured 208
+vs 209 baseline" is therefore stale by one in the direction of less debt. It was not corrected here
+because the baseline ledger itself is the owner of that number; this records the measurement so the
+next pass does not re-derive it.
+
+Neither correction changes a status from pass to fail. Both narrow an overstatement of *remaining*
+work, which is the direction that wastes a slice if left unread.
 
 **Fullstack session verdict (2026-11-23):** **PARTIALLY VERIFIED at HEAD `3600741e`.** The slices exist only in the working tree, not at HEAD. R5 at HEAD (`FRONTEND-AND-UX-ROADMAP.md:72`) reports "All DONE; R4.3 error flow PARTIALLY VERIFIED". The PARTIALLY VERIFIED qualifier applies **only** to R4.3 (419 error path, blocked by Laravel 13 CSRF origin check), not to Phase 5 implementation. Phase 5 slices are **not** at HEAD — they are working-tree changes awaiting commit.
 
