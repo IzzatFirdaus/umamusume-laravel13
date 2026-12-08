@@ -31,7 +31,11 @@ Every figure below was re-derived at `15f7ee1b`. Re-measuring at `fc511e5f`+ sho
 | `--color-*` names | **81** | **102** | +21 |
 | names removed | — | **0** | none |
 
-The drift is **purely additive**, so no historical verdict below is invalidated. Method: extract
+The drift is **purely additive in names**. That is a narrower claim than "nothing else changed",
+and the difference matters: this erratum re-derived the **name set only**. It did **not** re-measure
+the values those names resolve to, the geometry, or any component parity row in §7 — so a name that
+survived the diff may still have a changed value, and this document's §1 values and §7 classifications
+remain **as of `15f7ee1b`** until someone re-derives them. Method: extract
 `--name:` declarations from `resources/css/app.css` at both commits, unique-sort, and diff. The
 baseline run reproduces this document's own 93 / 81 exactly, which is what makes the comparison
 trustworthy rather than an estimate.
