@@ -1160,6 +1160,49 @@ forbidden vocabulary — "Voice actor, romanised" is the reference's own wording
 **Still not claimed:** F10's rendered acceptance (that the row is clear in the browser) is a rendered
 observation and stays blocked under gate #294.
 
+## 2ae. F03's stated fix was still not a fix (`56e46c22`)
+
+I had dispositioned F03 as closed on the strength of the literal being gone. It was not closed.
+
+**What the audit reported:** the hint described software ("The scenario's own upper bound applies at
+the model layer") where it should describe "what the Trainer can enter for the chosen scenario".
+
+**What shipped:** the model-layer sentence is gone, replaced with "Turns until the shop rotation as
+you read it. The scenario caps this at its own upper bound." That is the same defect with softer
+words — still no number — plus a claim I checked and found false.
+
+**Measured, not assumed.** `config/scenarios.php`: only **Trackblazer** carries
+`shop.rotation_turns` (6). URA Finale, Unity Cup and Our Grand Concert compose no Pro Shop at all,
+and `StoreTrainingRunRequest` refuses a countdown on them outright rather than bounding it. So on
+three of four scenarios the hint promised a cap that does not exist, and invited a number the form
+could only reject. That is worse than the original: the pre-fix wording was useless, this one
+misleads.
+
+**The fix ships the bound instead of describing it.** `TrainingRunController::shopRotationTurns()`
+reads the same `shop.rotation_turns` the request reads, with `0` as the no-shop sentinel both already
+use, so the hint and the refusal cannot drift apart. `Create.vue`'s hint becomes a computed over the
+chosen scenario: with a shop it names the number and the range; without one it says to leave the
+field empty.
+
+**Two things that only running caught.** The source guard failed on first execution against my own
+new doc comment, which quoted the old phrasing while explaining that it was gone — the assertion was
+right and the comment was reworded, not the other way round. And the `hint` prop is wired through
+`FormField`'s `aria-describedby`, so the sentence is read with the control rather than only seen;
+I checked that rather than assuming a prop name.
+
+Both guards falsified: reverting only the hint to its previous literal reds the source case at
+`RunCreateSurfaceTest.php:150`. Sweep `RunCreateSurface` + `RunDelete` + `CatalogProfileRomanisation`
++ `AbsenceChannel` + `RenderedCopyHygiene` → **26 passed / 152 assertions**; both typechecks exit 0.
+
+**Not claimed:** whether the new sentence reads well on screen at 320px with enlarged text. That is
+F03's rendered acceptance and stays blocked under gate #294.
+
+**The pattern across F04, F05, F09, F10 and F03 this pass.** Three of the five had a "corrected in
+source" record that was true of *part* of the prescription. F10's row split did not name the subject;
+F03's rewording did not produce a limit; F04's producer was right while its consumer was wrong. The
+lesson worth carrying is that a finding's own acceptance sentence, not its title, is what has to be
+matched — and a Pest assertion over a payload cannot match one that lives in a template.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
