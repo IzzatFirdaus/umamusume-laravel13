@@ -805,6 +805,30 @@ Verified: `CareerRacePlannerTest` → **20 passed (376 assertions)**; `typecheck
 `AbsenceChannelTest` 1 passed at ceiling 18. Evaluator sweep: four specs drive `/races/planner` and
 none asserts these cells' `N/A` or `title` shape.
 
+## 2x. The absence I made worse before I made it better (`9f686db9`)
+
+`fc633623` deleted an unreachable `v-else` and, in doing so, left the **reachable** absence in that
+column with no reason at all. Review caught it; the guard could not.
+
+**Why the guard missed it.** The scan keys on an element rendering `N/A`. This column's absence word
+is `'Not recorded'` — a *value*, not a null — so it took the value branch, which never carried a
+`title`. `alignmentCells` supplies a reason for all three such cells
+(`RacePlannerController.php:481`, `:486`, `:500`) and **nothing rendered it**, before or after my
+change. My commit did not create the gap; it removed the neighbouring dead branch that made the
+column look covered.
+
+**Why prose, not `AbsenceValue`.** `AbsenceValue` hardcodes `N/A`. Using it here would have silently
+changed this cell's copy from "Not recorded" to "N/A" — a wording change with no ruling behind it,
+and one that would collide with the comparison column beside it. `DESIGN.md` §5(a) sanctions visible
+prose and the disclosure equally, so prose keeps the word **and** makes the reason reachable.
+
+**The pattern worth carrying.** Three different defects in one column of one table: a dead branch, a
+genuine title-only debt, and a reachable absence with no reason at all. The scan could see one of the
+three. Reading the producer found the second; review found the third.
+
+Verified: `typecheck:vue` exit 0; `AbsenceChannelTest` 1 passed; `CareerRacePlannerTest` **20 passed
+(376 assertions)**. Rendered behaviour **not** verified — gate #294 / Hold #234.
+
 ## 3. The defect I did not go looking for
 
 `tests/Feature/AbsenceChannelTest.php` had a live defect that made half of it inert **on this
