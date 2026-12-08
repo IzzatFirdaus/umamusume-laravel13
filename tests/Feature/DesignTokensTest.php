@@ -648,6 +648,49 @@ it('keeps the Preferences composition on a container query with 12-track rows th
     }
 });
 
+/*
+ * The global reduced-motion kill-switch (WCAG 2.2 AA, design-2.0 §43).
+ *
+ * C2 of PLAN-V3-RELEASE-QUALIFICATION asks for reduced motion to be verified. The rail's own width
+ * transition carries `motion-reduce:transition-none` and KeyboardPathTest pins that, but the rule that
+ * covers *everything else* — every transition and animation any component adds — is one media block at
+ * app.css:1622 and it had no evaluator at all.
+ *
+ * Four declarations are required together, and each does a different job:
+ *
+ *  - `animation-duration` and `transition-duration` at 0.01ms rather than 0: a true zero makes
+ *    `transitionend`/`animationend` behaviour differ across engines and can strand a listener waiting
+ *    for an event that never fires.
+ *  - `animation-iteration-count: 1` because a looping animation at 0.01ms still loops forever, and a
+ *    perpetual repaint is exactly what the setting exists to stop.
+ *  - `scroll-behavior: auto` because a smooth scroll is motion too, and it is the one motion this rule
+ *    would otherwise miss entirely — `scroll-behavior` is an inherited property, not a transition.
+ *
+ * The `*` selector matters as much as the declarations: scoping this to a list of known components
+ * would leave every future component uncovered, which is the failure mode the stylesheet's own
+ * comment names ("the guard for any transition a later slice adds").
+ */
+it('keeps a global reduced-motion kill-switch covering every element', function (): void {
+    $css = (string) file_get_contents(base_path('resources/css/app.css'));
+
+    $at = (int) strpos($css, '@media (prefers-reduced-motion: reduce)');
+    expect($at)->toBeGreaterThan(0);
+
+    $block = substr($css, $at, 420);
+
+    // Universal coverage: the element, and both pseudo-element families.
+    expect($block)->toContain('*,')
+        ->and($block)->toContain('*::before,')
+        ->and($block)->toContain('*::after');
+
+    // The four declarations, each required for a different reason (see the case comment).
+    expect($block)
+        ->toContain('animation-duration: 0.01ms !important')
+        ->toContain('animation-iteration-count: 1 !important')
+        ->toContain('transition-duration: 0.01ms !important')
+        ->toContain('scroll-behavior: auto !important');
+});
+
 /**
  * Every `--color-*` token the static theme block declares is read from the stylesheet
  * via themeStaticColorTokens() (tests/Pest.php), shared with DesignDocEnforcementTest.
