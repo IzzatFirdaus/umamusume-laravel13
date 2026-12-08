@@ -416,15 +416,33 @@ const racesUrl = computed(() => props.run.races_url);
                                 <th scope="row" class="py-2 pr-3 text-left font-medium text-ink">{{ row.label }}</th>
                                 <td v-for="race in chosen" :key="'a-' + row.key + '-' + race.id" class="py-2 pr-3">
                                     <!--
-                                      * No absence branch, deliberately. `RacePlannerController::alignmentCells`
-                                      * returns a non-empty `value` for all three rows on every path —
-                                      * 'Not recorded', 'Matches' or 'Does not match' — and every
-                                      * `ALIGNMENT_ROWS` key is present in its `$cells` table, so the
-                                      * former `v-else` could never render. A dead `N/A` branch here read as
-                                      * migration debt to the absence guard and invited a "fix" to markup
-                                      * nothing reaches.
+                                      * No `v-else`, deliberately: `alignmentCells` returns a non-empty
+                                      * value on every path, so a fallback branch would be unreachable and
+                                      * only invites a "fix" to markup nothing reaches.
+                                      *
+                                      * But `Not recorded` IS an absence, and it is the value's own word
+                                      * rather than null. Rendering it as bare text left the controller's
+                                      * reason (tuple index 1 at `RacePlannerController.php:481/486/500`)
+                                      * reachable from nowhere at all — worse than the `title` this cell
+                                      * never actually reached. `AbsenceValue` states the same word and
+                                      * carries the reason, so the two branches are "is this the absence
+                                      * word" rather than "is this null".
                                       -->
-                                    <span>{{ cell(race, row.key, 'alignment')?.value }}</span>
+                                    <template v-if="cell(race, row.key, 'alignment')?.value === 'Not recorded'">
+                                        <span class="text-ink-muted">Not recorded</span>
+                                        <!--
+                                          * The reason rides as visible prose beside the word rather than in
+                                          * `AbsenceValue`. DESIGN.md §5(a) sanctions both channels equally,
+                                          * and this cell must keep printing *its own* word: `AbsenceValue`
+                                          * hardcodes `N/A`, so using it here would silently change
+                                          * "Not recorded" to "N/A" — a copy change with no ruling behind it.
+                                          -->
+                                        <span
+                                            v-if="cell(race, row.key, 'alignment')?.title"
+                                            class="mt-0.5 block text-xs text-ink-muted"
+                                        >{{ cell(race, row.key, 'alignment')?.title }}</span>
+                                    </template>
+                                    <span v-else>{{ cell(race, row.key, 'alignment')?.value }}</span>
                                 </td>
                             </tr>
                         </tbody>
