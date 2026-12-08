@@ -110,3 +110,41 @@ it('leaves the existing Cockpit identity card alone', function (): void {
         ->and($header)->not->toContain('Career sections')
         ->and((string) file_get_contents(base_path('resources/js/pages/Career/Cockpit.vue')))->toContain('CockpitIdentityCard');
 });
+
+/*
+ * A completed career's stepper is a state machine, and only its SHAPE was guarded above.
+ *
+ * The cases above assert that an unreachable step is plain text and that exactly one live step carries
+ * `aria-current`. Neither can tell whether the right steps are reachable for a given status, which is
+ * the actual claim in "completed-career stepper behaviour": `Result` does not exist until the career
+ * ends, and `Training` stops being reachable once it has, because a finished career has no turns left
+ * to decide.
+ *
+ * Asserted at source for the same reason the rest of this file is: the component is a Vue props
+ * function, and `career-section-nav.spec.ts` cannot run against this candidate under gate #294. The
+ * statuses are read off `App\Enums\RunStatus` rather than restated from memory, so a fourth case forces
+ * this guard to be revisited.
+ */
+it('keeps Result unreachable until the career ends, and Training unreachable after', function (): void {
+    $source = (string) file_get_contents(base_path('resources/js/components/career/CareerSectionNav.vue'));
+
+    // Both terminal statuses, and only those.
+    expect($source)
+        ->toContain("status === 'Completed'")
+        ->toContain("status === 'Retired'");
+
+    // Result is gated on having ended; Training is gated on NOT having ended.
+    expect($source)->toMatch("/if \(key === 'result'\) \{\s*return ended;/s")
+        ->toMatch("/if \(key === 'training'\) \{\s*return !ended;/s");
+
+    // An unknown or absent status must not hide anything: a stepper that blanks out on a missing prop
+    // reads as broken rather than as finished.
+    expect($source)->toMatch("/props\.status === undefined \|\| props\.status === ''/s");
+
+    // The component's status vocabulary is exactly the enum's, so a new case cannot silently mean
+    // "neither active nor ended".
+    $enum = (string) file_get_contents(base_path('app/Enums/RunStatus.php'));
+    preg_match_all("/case (\w+) = '([^']+)'/", $enum, $matches);
+
+    expect($matches[2])->toBe(['Active', 'Completed', 'Retired']);
+});
