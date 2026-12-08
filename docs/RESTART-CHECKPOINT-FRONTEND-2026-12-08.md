@@ -1321,6 +1321,50 @@ full sentence from `ResultController::rulesetSection()` — "No source defines a
 so this run stores none to print." — not a value beside a permanent `N/A`. Verified rather than
 inherited from the earlier classification.
 
+## 2ai. OD-03 inventory re-read site by site — one genuine defect out of seventeen (`38f8217c`)
+
+Earlier passes classified the remaining inventory in buckets from a sample. This turn I read **every**
+remaining site and checked its producer, and one of the "conditional by design" claims was wrong.
+
+**The defect.** `TrackblazerRaceCalendar.vue:118` rendered `surface N/A` with the reason on a
+`title`. I had previously filed it as conditional, by analogy with `RaceCard`'s two sites. The
+analogy fails: `RaceCard` sets **no** title when it has no reason, so nothing there is pointer-only,
+whereas `TrackblazerPanelBuilder.php:447` **always** supplies `surface_title`, and when the surface
+is null that title *is* the reason — "The catalogue row this race is stored on carries no surface, so
+none is printed." It is now `AbsenceValue` with that sentence as its disclosure. **Inventory 18 → 17**,
+and 17 is exact: probing at 16 fails and prints all seventeen.
+
+**Deliberately not migrated:** the sibling `grade N/A` at `:117`. It carries no title at all — a bare
+marker, not a pointer-only reason — so migrating it would mean inventing a reason the producer never
+sends.
+
+**The other sixteen, verified individually rather than bucketed:**
+
+| Site | Why it stands |
+|---|---|
+| `CareerStatePanel:229` | title + `currentHint()` printed in a visible `<p>` at `:248` |
+| `RaceCard:218`, `:267` | renders `AbsenceValue` when a reason exists; sets no title when none does |
+| `RunRaceStrip:75` | marker followed by "so it says so rather than drawing an empty grid" |
+| `TeamRacePanel:41` | "N/A · no tier in the catalogue" |
+| `Result:376`, `:406`, `:523`, `:562`, `:626` | each title followed by the identical sentence as prose |
+| `SkillsPlanner:747` | marker followed by ", no SP reading is recorded for this run" |
+| `Database/Scenarios:266` | the `N/A` sits inside the sentence that explains it; the title restates it |
+| `Legacy/Compare:490`, `:534` | "· no Parent B" / "· none recorded for Parent B" |
+| `SupportCards/Index:340` | carries an `sr-only` twin of the same sentence — a second channel, not title-only |
+| `Veterans/Show:232`, `:241` | "tagged: no tag was recorded" / "· no note was recorded" |
+
+`SupportCards:340` is worth naming because it is the one that is neither `AbsenceValue` nor ordinary
+prose: the visible marker plus an `sr-only` sentence means the reason reaches a screen reader while
+the visual design stays a bare `N/A`. That satisfies §5 (a)'s requirement that the reason be reachable
+without a pointer, and it is why the count still contains it without it being debt.
+
+**What the pin did on a real change.** For the first time the by-file inventory guard failed on an
+honest migration rather than a deliberate probe: "TrackblazerRaceCalendar.vue (recorded 1, now 0)", with
+the instruction to delete the entry in the same commit. That is the behaviour §2aa was built for, and it
+means the 18 → 17 lowering could not have been forgotten.
+
+**Not claimed:** the disclosure's rendered appearance. Gate #294 unchanged.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
