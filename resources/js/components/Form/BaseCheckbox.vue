@@ -16,6 +16,12 @@ interface Props {
     required?: boolean;
     disabled?: boolean;
     ariaDescribedby?: string;
+    /**
+     * Overrides the accessible name while the visible `label` stays as written, matching
+     * `BaseInput`/`BaseSelect`. Used where the same visible wording repeats once per slot and the
+     * accessible name has to say which slot the control belongs to.
+     */
+    ariaLabel?: string;
     error?: string;
     /** Keeps the label as the control's accessible name while printing the row's own text once. */
     srOnlyLabel?: boolean;
@@ -74,6 +80,7 @@ function onFocus(event: FocusEvent): void {
             :required="required"
             :disabled="disabled"
             :aria-describedby="describedBy"
+            :aria-label="ariaLabel"
             :aria-invalid="error !== undefined"
             @change="onChange"
             @blur="onBlur"
@@ -92,6 +99,7 @@ function onFocus(event: FocusEvent): void {
             :required="required"
             :disabled="disabled"
             :aria-describedby="describedBy"
+            :aria-label="ariaLabel"
             :aria-invalid="error !== undefined"
             @change="onChange"
             @blur="onBlur"

@@ -624,6 +624,7 @@ const hasAnyNode = computed(() =>
                                     v-model="form.legacies[index].is_guest"
                                     class="mt-3"
                                     label="Rented from a friend"
+                                    :aria-label="`Rented from a friend, ${parent.label}`"
                                 />
 
                                 <fieldset class="mt-3">
