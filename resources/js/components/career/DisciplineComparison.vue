@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AbsenceValue from '../AbsenceValue.vue';
 /*
  * C2, the discipline comparison: the recorded facts a Trainer weighs side by side when choosing
  * between Speed and Guts at turn 40 - the deck's attendance, the facility levels this run has
@@ -20,6 +21,16 @@ defineProps<{
     /** The five disciplines in the client's own order, from the config's `stat_order`. */
     order: string[];
 }>();
+
+/*
+ * OD-03: the two unrecorded cells below carried their reason on a `title` alone, which is reachable
+ * with a mouse and by nothing else. They move to `AbsenceValue`, whose summary carries the reason as
+ * its accessible name and opens for a sighted keyboard user with no script (`DESIGN.md` §5 (a)).
+ *
+ * These two are complete on their own: each sits in a `<td>`, and `<details>` is flow content that
+ * belongs in a cell container. The other sites in the inventory that put a `title` inline in a
+ * sentence are NOT interchangeable with this shape and were left alone.
+ */
 </script>
 
 <template>
@@ -40,14 +51,22 @@ defineProps<{
                     <span v-if="(history[stat]?.recorded_facility_levels ?? []).length > 0">
                         {{ (history[stat] as { recorded_facility_levels: number[] }).recorded_facility_levels.join(', ') }}
                     </span>
-                    <span v-else title="No facility level has been recorded for this discipline yet.">N/A</span>
+                    <AbsenceValue
+                        v-else
+                        compact
+                        reason="No facility level has been recorded for this discipline yet."
+                    />
                 </td>
                 <td class="n">
                     <span v-if="history[stat]?.historical_gain !== null && history[stat]?.historical_gain !== undefined">
                         +{{ (history[stat] as { historical_gain: { mean: number; sample_size: number } }).historical_gain.mean }}
                         <span class="text-ink-muted">· {{ (history[stat] as { historical_gain: { mean: number; sample_size: number } }).historical_gain.sample_size }} turn{{ (history[stat] as { historical_gain: { mean: number; sample_size: number } }).historical_gain.sample_size === 1 ? '' : 's' }}</span>
                     </span>
-                    <span v-else title="No pair of recorded turns lets this run state a gain for this discipline yet.">N/A</span>
+                    <AbsenceValue
+                        v-else
+                        compact
+                        reason="No pair of recorded turns lets this run state a gain for this discipline yet."
+                    />
                 </td>
             </tr>
         </tbody>

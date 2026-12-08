@@ -188,8 +188,18 @@ it('never adds a new N/A whose reason is only on a title', function (): void {
      * Lowered from 74 to 32 on 2026-12-08 with the F01/TeamOverview migration: the measured inventory
      * was 40 before that pass and is 32 after it. The ceiling tracks the measurement, so the eight sites
      * that pass closed cannot come back through a different file without failing here.
+     *
+     * Lowered again 32 -> 30 under OD-03, which directs a SCOPED migration rather than a blanket
+     * replacement. The two `DisciplineComparison.vue` cells were the clean case: each sat in a `<td>`
+     * (a legal container for `<details>`) and carried its reason on a `title` alone.
+     *
+     * The rest of the 30 are NOT interchangeable and were deliberately left: several already print the
+     * reason as visible prose beside the marker, which `DESIGN.md` §5 (a) accepts as the other
+     * sanctioned channel, and the guard's `N/A`-plus-`title` pattern cannot tell those apart from a
+     * genuine title-only absence. Migrating them would churn conformant screens. That is the shape of
+     * OD-03's "refresh the inventory first" instruction, and it is why this number is not a to-do list.
      */
-    $budget = 32;
+    $budget = 30;
 
     $inventory = implode("\n", array_map(
         static fn (array $site): string => sprintf('%s:%d', $site['file'], $site['line']),
