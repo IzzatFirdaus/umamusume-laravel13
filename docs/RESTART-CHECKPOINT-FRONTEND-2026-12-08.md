@@ -1681,6 +1681,36 @@ deleting `dreamers-dawn`'s declaration reds.
 **Not claimed:** that a printed page or a native control renders correctly. That is a rendered
 observation and remains under gate #294.
 
+## 2aq. The turn draft's two silent gates had no evaluator (`f56074a4`)
+
+C2 lists **persistence**, and the mission names persistence contracts. Only two files touch browser
+storage, and both are correct and correctly scoped:
+
+- **`AppLayout`** keeps the rail in `localStorage` and says why it is deliberately **not** a Preference
+  row — `Preference::KEYS` is exactly `theme` and `failure_estimate` per US-11, and a third stored key
+  would be a product-scope widening. Its cost is stated rather than hidden: "the rail follows this
+  browser, not this Trainer". That does not contradict the "preferences live in the database" contract;
+  it is display state explicitly excluded from it.
+- **`TrainingDetail`** keeps the turn draft in `sessionStorage`, keyed on the run.
+
+**The draft is the one with safety properties, and both are silent when they fail.** A record whose
+`v` is unknown is discarded rather than migrated; a record whose `fingerprint` no longer matches the
+page is discarded, so a career that has moved on cannot resurrect a form seeded from a different turn.
+Neither discard is announced — correct, because a transient draft is never the only copy of anything —
+and that is precisely why nothing would notice if either gate were removed. The failure mode is a
+stale form silently reappearing with last turn's numbers.
+
+`career-training-draft-persistence.spec.ts` owns the behaviour and is gated. **No Feature case touched
+either gate**, and the one grep hit in `UiHygieneTest` is about *defect-fingerprint locators* — an
+unrelated use of the word, which would have read as coverage in a name search.
+
+`f56074a4` asserts the version gate against its constant, the fingerprint gate against the function
+that composes it, the run-scoped key, the `sessionStorage` choice, and the silent-failure contract that
+keeps the feature from blocking input. Falsified both ways: removing either gate reds.
+
+**Not claimed:** that a draft actually restores after a hard navigation. That is a rendered behaviour
+and remains under gate #294.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
