@@ -1246,6 +1246,41 @@ observation on this candidate: gate #294, Hold #234, P0, S1 and B1 containment 0
 heading after cancel", F10's readability without knowing either name, F11's queue/detail agreement —
 all of those are rendered claims and all remain outstanding.
 
+## 2ag. FE-02's remaining items — one guard added, one comment corrected (`dfd4fd24`, `4f86abbf`)
+
+Working the FE-02 list I had not yet measured. Three items were implemented, not pending; two of them
+had a gap worth closing, and the third needed nothing.
+
+**Completed-career stepper — implemented, logic unguarded.** `CareerSectionNav`'s `hasEnded` covers
+`Completed` and `Retired`, and `RunStatus` has exactly those two terminal cases plus `Active`. The
+existing cases in `CareerSectionNavTest` assert the unreachable step's **shape** (plain text, no
+`href`, no click handler, no `title`) and that exactly one live step carries `aria-current` — neither
+can tell whether the *right* steps are reachable for a status, which is what "completed-career stepper
+behaviour" claims. `dfd4fd24` pins both terminal statuses by name, the `result`/`training` gates, the
+absent-status default that must hide nothing, and — read off `app/Enums/RunStatus.php` rather than
+restated — that the component's vocabulary is exactly the enum's three cases. A fourth status now
+forces the guard to be revisited instead of silently meaning "neither active nor ended". Falsified by
+dropping the `Retired` branch: fails at `CareerSectionNavTest:134`.
+
+**KI-174 Deferred retry — correct code, wrong comment.** The rescue slot is complete:
+`role="alert"`, a Retry button with `:loading`, and the sentence saying the rest of the page is
+unaffected, wired at `Cockpit.vue:1021`. But the docblock above `reloadPerformance()` said the reload
+"names its group" and "refetches `cockpit-secondary`", while the code does
+`router.reload({ only: ['performance'] })` — it names the **prop**. The controller defers it as
+`Inertia::defer(fn () => ..., 'cockpit-secondary', true)`, so a group-named reload would drag in every
+other member of that group. A future editor trusting the comment could have "fixed" correct code into a
+heavier request, so `4f86abbf` makes the comment match the code. No behaviour changed and none is
+claimed.
+
+**Veteran and source-career navigation — implemented, no gap found.** `Veterans/Show.vue` ships the
+`usedAsParent` list (careers that named this Veteran's trainee as an inheritance parent, each with its
+own `run_url`) and a `runUrl` back to the source career. Nothing to change.
+
+**Still unmeasured in FE-02:** the Database Sources filter/conflict-history behaviour is covered by
+`database-sources-filters.spec.ts` which I have read and not run (§2z), and the shared error summary
+exists as `components/ui/ErrorSummary.vue` with `role="alert"` handling in the form primitives — its
+rendered behaviour is a gate #294 item, not a source one.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
