@@ -447,6 +447,67 @@ it('paints the identity backdrop from one body utility and keeps it unmasked', f
     expect((int) $fillAt)->toBeLessThan((int) strpos($utilityFull, '@media print, (forced-colors: active)'));
 });
 
+/*
+ * AUD-20261208-UX-001 F-4: EVA-01's signature colour must reach every card structurally.
+ *
+ * The requirement is not "the accent is green somewhere" -- it is that the theme's own colour shows
+ * up on every card regardless of which component drew it, so it cannot be lost by editing a
+ * component. `--rule-card-head` is that channel: `.card > h2` borders with it (app.css:1782), so the
+ * colour arrives structurally through one custom property rather than through per-component styling.
+ *
+ * Two themes carry it, and both are asserted by NAME rather than by count: `eva01` because that is
+ * what F-4 asked for, and `dreamers-dawn` because it is the second green-based base and would
+ * otherwise silently lose the treatment. The base `:root` block must stay `rule-soft` -- if it
+ * turned green, every light-theme card would inherit a signature colour its palette does not contain.
+ *
+ * Reading the file rather than the computed style is what is available under gate #294; the rendered
+ * question ("is the h2 underline actually green in eva01") remains outstanding.
+ */
+it('routes each theme\'s signature card colour through one custom property', function (): void {
+    $css = (string) file_get_contents(base_path('resources/css/app.css'));
+    $lines = preg_split('/\R/', $css) ?: [];
+
+    // Walk the top-level theme selectors so each declaration is attributed to its own block.
+    $marks = [];
+
+    foreach ($lines as $index => $line) {
+        if (preg_match('/^\s*(:root|html\[data-theme=.[a-z0-9-]+.\])/', $line, $match) === 1) {
+            $marks[] = ['line' => $index + 1, 'selector' => trim($match[1])];
+        }
+    }
+
+    $owners = [];
+
+    foreach ($lines as $index => $line) {
+        if (! str_contains($line, '--rule-card-head:')) {
+            continue;
+        }
+
+        $owner = '(none)';
+
+        foreach ($marks as $mark) {
+            if ($mark['line'] <= $index + 1) {
+                $owner = $mark['selector'];
+            }
+        }
+
+        // Split on the FIRST colon only, then drop the declaration's trailing semicolon. The value
+        // itself contains no colon, but it does end in ';', which would otherwise be compared.
+        $value = explode(':', $line, 2)[1] ?? '';
+        $owners[$owner] = rtrim(trim($value), ';');
+    }
+
+    // Base stays neutral; the two green bases carry green.
+    expect($owners[':root'] ?? null)->toBe('var(--color-rule-soft)');
+    expect($owners["html[data-theme='eva01']"] ?? null)->toBe('var(--color-green)');
+    expect($owners["html[data-theme='dreamers-dawn']"] ?? null)->toBe('var(--color-green)');
+
+    // The channel has exactly one consumer: the card header rule. A second consumer would mean the
+    // property is doing two jobs and the "structural, not per-component" claim would stop being true.
+    expect(substr_count($css, 'var(--rule-card-head)'))->toBe(1)
+        ->and($css)->toContain('border-bottom:1px solid var(--rule-card-head)');
+});
+
 /**
  * Every `--color-*` token the static theme block declares is read from the stylesheet
  * via themeStaticColorTokens() (tests/Pest.php), shared with DesignDocEnforcementTest.
