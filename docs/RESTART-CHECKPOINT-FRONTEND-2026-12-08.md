@@ -1651,6 +1651,36 @@ file handles that correctly by allowing an `<li>` at an SFC root and inside a li
 could not express at the time. Its approach supersedes my disposition once the walk is fixed. Recorded
 that way rather than leaving my §2af note standing as if it were the last word.
 
+## 2ap. `color-scheme` — the property C2's "print" half actually rests on (`80f62e2c`)
+
+C2 lists "print, forced colours" beside overflow. Reading the shipped answer rather than building a
+new one: there is **deliberately no print stylesheet**, and adding one would be an unapproved redesign
+of every screen. The pair is answered by the backdrop's `@media print, (forced-colors: active)` block,
+which §2aj guards. So print *as C2 means it* was already covered.
+
+What was **not** covered is the property that decides how the browser renders its own surfaces —
+native form controls, scrollbars, and the canvas behind the page. `color-scheme` is declared four
+times: `:root` at `:450`, and the three dark bases at `:481`, `:724`, `:941`. Nothing asserted any of
+them.
+
+**Why this is a real risk and not a formality.** Getting `color-scheme` wrong is invisible on screen
+and obvious on paper. Without `color-scheme: dark` on the dark bases, the UA paints light controls
+over a dark page; and a print renderer given no stated scheme has nothing to fall back from when the
+page's own colours are suppressed. That is precisely the shape of defect C2's "print" item is asking
+about, and it had no source evaluator.
+
+**The existing tests were not covering it.** Every assertion matching `color-scheme` in the suite is
+actually matching `prefers-color-scheme` — a media query in the HTML head, a different mechanism
+entirely. The CSS property had zero coverage.
+
+`80f62e2c` asserts the total invariant: the light base declares `light`, all three dark bases declare
+`dark`, and **no theme block may omit it** — an omitted `color-scheme` inherits the UA default
+silently, which is exactly how this goes wrong. Falsified both ways: `eva01` `dark`→`light` reds, and
+deleting `dreamers-dawn`'s declaration reds.
+
+**Not claimed:** that a printed page or a native control renders correctly. That is a rendered
+observation and remains under gate #294.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
