@@ -417,6 +417,34 @@ it('paints the identity backdrop from one body utility and keeps it unmasked', f
     // The fourth plate is the commissioned original, scrimmed, so its name is the png.
     expect(implode(' ', $resolved))->toContain('backdrop-dreamers-dawn.png');
     expect($resolved)->not->toContain('none');
+
+    /*
+     * AUD-20261208-UX-001 F-3: the plate must not survive print or a forced-colours mode.
+     *
+     * This is a FOURTH way to break the backdrop, and the `$utility` slice above cannot see it: that
+     * slice stops at the first `}`, so it ends before the nested `@media` block that carries the
+     * suppression. The rule shipped and nothing tested it, which is why it is asserted here.
+     *
+     * Two facts, both required. The plate drops in BOTH conditions — a printed page has no use for a
+     * decorative duotone, and a forced-colours user has told the OS to replace the author's palette, so
+     * repainting a photograph over their chosen colours is the one thing the mode exists to prevent.
+     * And `background-color: var(--color-page)` is deliberately NOT inside the media query: the page
+     * fill must survive, because a body with the art removed and no fill would fall back to the
+     * user-agent canvas and break the G-18 pairs that were measured against `page`.
+     */
+    $mediaAt = strpos($css, '@media print, (forced-colors: active)');
+    expect($mediaAt)->not->toBeFalse();
+
+    $media = substr($css, (int) $mediaAt, 160);
+    expect($media)
+        ->toContain('background-image: none')
+        ->toContain('background-attachment: scroll');
+
+    // The fill stays outside the query, so it survives both conditions.
+    $utilityFull = substr($css, (int) strpos($css, '@utility app-backdrop'));
+    $fillAt = strpos($utilityFull, 'background-color: var(--color-page)');
+    expect($fillAt)->not->toBeFalse();
+    expect((int) $fillAt)->toBeLessThan((int) strpos($utilityFull, '@media print, (forced-colors: active)'));
 });
 
 /**
