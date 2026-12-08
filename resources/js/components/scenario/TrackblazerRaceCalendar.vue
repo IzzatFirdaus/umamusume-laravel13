@@ -21,6 +21,7 @@
  * scrolls sideways.
  */
 import { computed } from 'vue';
+import AbsenceValue from '../AbsenceValue.vue';
 import ProvenanceBadge from '../ProvenanceBadge.vue';
 import type { ProvenanceState } from '../../types';
 
@@ -115,7 +116,20 @@ const groups = computed((): { label: string; rows: CalendarRow[] }[] => {
                             <span class="font-mono text-xs text-ink-muted">
                                 {{ row.tier ?? 'grade N/A' }}
                                 · {{ row.distance }}
-                                · <span :title="row.surface_title ?? undefined">{{ row.surface ?? 'surface N/A' }}</span>
+                                · <template v-if="row.surface !== null">{{ row.surface }}</template>
+                                <!-- OD-03: the producer always supplies `surface_title`, and when the surface
+                                     is absent that title IS the reason ("The catalogue row this race is
+                                     stored on carries no surface, so none is printed."). It used to ride
+                                     the marker as a `title`, which only a pointer could reach, so the one
+                                     sentence explaining the gap was unavailable to a keyboard user.
+                                     `AbsenceValue` keeps the marker and makes that same sentence its
+                                     disclosure. `surface_title` is not a provenance note when the value is
+                                     missing, so nothing is duplicated beside it. -->
+                                · <AbsenceValue
+                                    v-else
+                                    compact
+                                    :reason="row.surface_title ?? 'The catalogue row this race is stored on carries no surface.'"
+                                />
                                 <template v-if="row.turns_away !== null">
                                     · in {{ row.turns_away }} {{ row.turns_away === '1' ? 'turn' : 'turns' }}
                                 </template>

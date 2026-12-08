@@ -384,7 +384,7 @@ it('never adds a new N/A whose reason is only on a title', function (): void {
      *
      * Measured by probing, as before: pass at 18, fail at 17 with the full list.
      */
-    $budget = 18;
+    $budget = 17;
 
     $inventory = implode("\n", array_map(
         static fn (array $site): string => sprintf('%s:%d', $site['file'], $site['line']),
@@ -422,7 +422,6 @@ it('never adds a new N/A whose reason is only on a title', function (): void {
         'resources/js/components/career/CareerStatePanel.vue' => 1,
         'resources/js/components/career/RaceCard.vue' => 2,
         'resources/js/components/career/RunRaceStrip.vue' => 1,
-        'resources/js/components/scenario/TrackblazerRaceCalendar.vue' => 1,
         'resources/js/pages/Career/Result.vue' => 5,
         'resources/js/pages/Career/SkillsPlanner.vue' => 1,
         'resources/js/pages/Database/Scenarios.vue' => 1,
