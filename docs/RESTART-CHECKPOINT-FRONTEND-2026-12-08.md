@@ -911,11 +911,12 @@ absence was invisible to it. That was not hypothetical: it is why `RacePlanner`'
 cells reached review instead of reaching the gate. This turn closed it, and then corrected the
 claim made while closing it.
 
-**Measured before designing.** A broadened scan over `resources/js` with the worded vocabulary
-returned 21 sites, of which three carried a `title` — `RaceCard.vue:223`,
-`SpecialTrainingCard.vue:26`, `RaceDecision.vue:345`. All three print their explanation as visible
-prose, which `DESIGN.md` §5 (a) accepts as the other sanctioned channel. Broadening the marker list
-alone would therefore have flagged three conformant screens.
+**Measured before designing.** Broadening the marker set over `resources/js` returns **21**
+title-bearing sites: the **18** glyph sites the existing ratchet already counts, plus **3** worded
+ones — `RaceCard.vue:223`, `SpecialTrainingCard.vue:26`, `RaceDecision.vue:345`. All three print
+their explanation as visible prose, which `DESIGN.md` §5 (a) accepts as the other sanctioned channel.
+So a scan that simply added the worded vocabulary to the glyph scan would have reported 21 and
+flagged three conformant screens as new debt.
 
 **So the discriminator is bareness, not vocabulary.** `wordedAbsenceTitleSites()` asks whether any
 word of three or more letters survives once the marker is removed from the string that carries it.
