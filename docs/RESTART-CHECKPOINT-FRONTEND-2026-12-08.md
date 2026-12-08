@@ -1365,7 +1365,7 @@ means the 18 → 17 lowering could not have been forgotten.
 
 **Not claimed:** the disclosure's rendered appearance. Gate #294 unchanged.
 
-## 2ah. The eleven guards together, once (`b4f065b1`, tree `8443c31c`)
+## 2ai-bis. The eleven guards together, once (`b4f065b1`, tree `8443c31c`)
 
 Each guard in §2ac–§2ag was falsified on its own, at its own commit. None had been run **with the
 others** since five of them landed, and several of them read each other's surfaces —
@@ -1397,6 +1397,12 @@ contaminated by peer working-tree edits — but it also says nothing about them.
 **Still not run, and still the reason none of this is acceptance:** any Playwright/axe case, and any
 Pest run of the whole `tests/Feature` suite at this tree. Gate #294, Hold #234, P0, S1 and B1
 containment 0/8 are unchanged. Every finding above remains **source-verified only**.
+
+**How this section reached the tree, disclosed.** It was written uncommitted and swept into a peer's
+commit (`5fc20496`) that staged the whole file, then landed under a heading number a peer section
+already used (`2ah`), producing two. Renumbered here to `2ai-bis` rather than renumbering the peers'
+sections, since their own commit messages reference their numbers. Recorded because a shared checkout
+means an uncommitted edit is not private, and the ordering of this file is not evidence of authorship.
 
 ## 2aj. F-3 and F-4 were implemented and unguarded (`c4678ea7`, `189c6dfd`)
 
