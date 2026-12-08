@@ -508,6 +508,60 @@ it('routes each theme\'s signature card colour through one custom property', fun
         ->and($css)->toContain('border-bottom:1px solid var(--rule-card-head)');
 });
 
+/*
+ * The surfaces nobody drew: the global focus ring, selection fill and caret.
+ *
+ * AUD-20261208-UX-001 records that "no keyboard, focus, contrast ... evidence exists", and nothing in
+ * the Feature suite mentioned `focus-visible`, `outline-offset` or the ring token before this case.
+ * Every keyboard path in the application depends on the block below, and it is a single stylesheet
+ * rule: delete or weaken it and every control on every screen loses its focus indication, with no
+ * evaluator to notice under gate #294.
+ *
+ * Three things are asserted, because three different regressions are possible.
+ *
+ * 1. The ring exists, is 2px, uses `--color-ring`, and carries a positive offset. An outline with no
+ *    offset sits flush against the control's own border and reads as a second border rather than as
+ *    a focus state; the offset is what separates them.
+ * 2. The ring colour is seeded at rest on the focusable set. BO-011 measured this: `transition-colors`
+ *    includes `outline-color`, so without the seed the ring animated from `currentColor` over 150ms
+ *    and the first painted frame showed the wrong colour on six elements of /review/10.
+ * 3. The ring token resolves in every theme, and differs between light and dark. A ring equal to the
+ *    page fill would be invisible on exactly the surfaces it exists for.
+ *
+ * All of it is a source contract. Whether the ring is actually perceivable on a given surface is a
+ * contrast measurement, and the G-18 pairs in this file cover the tokens it is drawn from.
+ */
+it('keeps one global focus ring, seeded at rest, resolving per theme', function (): void {
+    $css = (string) file_get_contents(base_path('resources/css/app.css'));
+
+    // 1. The ring itself.
+    expect($css)->toMatch('/@layer base \{\s*:focus-visible \{\s*outline: 2px solid var\(--color-ring\);\s*outline-offset: 2px;/s');
+
+    // 2. Seeded at rest, on the focusable set, in the base layer so a utility can still win.
+    expect($css)->toMatch('/:where\(a, button, input, select, textarea, summary, \[tabindex\]\) \{\s*outline-color: var\(--color-ring\);/s');
+
+    // No `!important` on the ring: a component's own focus utility must be able to override it.
+    $baseAt = (int) strpos($css, ':focus-visible {');
+    expect($baseAt)->toBeGreaterThan(0);
+    expect(substr($css, $baseAt, 120))->not->toContain('!important');
+
+    // 3. The token resolves per theme, and light and dark do not share a value.
+    preg_match_all('/--color-ring:\s*([^;]+);/', $css, $matches);
+    $values = array_map(static fn (string $v): string => trim($v), $matches[1]);
+
+    expect($values)->not->toBeEmpty();
+
+    foreach ($values as $value) {
+        // A ring defined as an alias must still point at a declared token, never at a bare word.
+        if (str_starts_with($value, 'var(')) {
+            expect($css)->toContain(str_replace(['var(', ')'], '', $value).':');
+        }
+    }
+
+    $distinct = array_values(array_unique($values));
+    expect(count($distinct))->toBeGreaterThan(1, 'light and dark must not share one ring colour');
+});
+
 /**
  * Every `--color-*` token the static theme block declares is read from the stylesheet
  * via themeStaticColorTokens() (tests/Pest.php), shared with DesignDocEnforcementTest.
