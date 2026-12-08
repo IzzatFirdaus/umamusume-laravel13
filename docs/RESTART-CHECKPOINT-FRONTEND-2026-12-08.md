@@ -779,6 +779,32 @@ This is the second time in this session that a claim in a commit message was rig
 conclusion and wrong about what actually landed. The first was `f79f9b76`'s prose hazard. Both were
 caught the same way: re-derive, do not read back.
 
+## 2w. RacePlanner: one site was debt, its neighbour was dead markup (`fc633623`)
+
+I had left two `RacePlanner.vue` sites in the inventory under one explanation: that swapping them
+"would trade a pointer-only reason for no reason at all". Reading the producer showed **that was one
+right answer and one wrong one**, and the guard could not tell them apart because it scans markup.
+
+**`:367` (comparison) was real debt.** `RacePlannerController.php:458` pairs a null comparison value
+with a non-empty sentence from the table at `:400-451` — every one of the ten entries supplies a
+reason. So the reason is always present and `AbsenceValue` is safe. My earlier note was wrong.
+
+**`:397` (alignment) was dead markup.** `alignmentCells` returns a non-empty `value` for all three
+rows on every path — `'Not recorded'`, `'Matches'`, `'Does not match'` — and every `ALIGNMENT_ROWS`
+key exists in its `$cells` table, so the `v-else` could never render. Deleted, with the reasoning at
+the call site.
+
+**Why this matters more than two cells.** The same visual shape — `N/A` plus a `title` — was a real
+defect at one site and unreachable code at its neighbour. A blanket sweep would have "fixed" both and
+looked equally correct. The classification needed the producer, not the template.
+
+Inventory **20 → 18**, measured by probing (pass at 18, fail at 17 with the full list). Ceiling pinned
+to 18.
+
+Verified: `CareerRacePlannerTest` → **20 passed (376 assertions)**; `typecheck:vue` exit 0;
+`AbsenceChannelTest` 1 passed at ceiling 18. Evaluator sweep: four specs drive `/races/planner` and
+none asserts these cells' `N/A` or `title` shape.
+
 ## 3. The defect I did not go looking for
 
 `tests/Feature/AbsenceChannelTest.php` had a live defect that made half of it inert **on this
