@@ -155,6 +155,24 @@ function absenceTitleSites(): array
  * alone. That is the same distinction the `RacePlanner` ruling turned on, encoded so it is enforced
  * rather than remembered.
  *
+ * **Three limits, stated so this is not read as stronger than it is.** The residual-word test is a
+ * proxy: surviving words are *evidence* that the carrier explains itself, not proof, and a carrier
+ * that adds unrelated wording while still withholding the reason would pass. Second, the scan reads
+ * an element's own text and only that, so a marker rendered by a nested child under a `title`-bearing
+ * parent is invisible to it -- `Database/Sources.vue:502` is that shape, and it is conformant for a
+ * reason this gate cannot see (below). Third, a label read out of a map -- `historyLabel[state]` --
+ * is never a literal in the template, so no worded marker exists in the source for a scan to find.
+ *
+ * Both of the last two are deliberate: a reader wide enough to follow children and resolve maps
+ * without a Vue parser would start reporting the page-level prose that `DESIGN.md` §5 (a) accepts,
+ * which is how a ratchet gets raised instead of lowered. `Sources.vue` is the worked example. Its
+ * `Not established` label carries its reason on a `title`, which looks like debt and is not: the
+ * `unknown` state is set by `$evidenceUnavailable` and the `.warn` block at `:675` renders on the
+ * same flag, so the sentence explaining that missing evidence is not a clean bill of health is
+ * always visible on the page whenever the label can appear. A row-level channel would duplicate it.
+ * The guard does not certify that; the review did, and it is recorded here because a green gate over
+ * an invisible site is exactly the shape that reads as coverage it does not have.
+ *
  * @return array<int, array{file: string, line: int, text: string}>
  */
 function wordedAbsenceTitleSites(): array
