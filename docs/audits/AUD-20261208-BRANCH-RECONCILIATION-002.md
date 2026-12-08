@@ -1,4 +1,5 @@
 # Audit — Appearance-delivery & reconcile branch disposition — v3.0.0
+<!-- census: content-not-citations --> Paths in this register are the *subject* measured (the delivery-branch and docs-branch paths under reconciliation), not files a reader opens from this tree. Marker added 2026-12-09 by the root session when the census counted each branch-only or scratch-only row as a dead citation.
 
 **Role:** Main agent reconciliation record (root session)
 **Audit ID:** AUD-20261208-BRANCH-RECONCILIATION-002

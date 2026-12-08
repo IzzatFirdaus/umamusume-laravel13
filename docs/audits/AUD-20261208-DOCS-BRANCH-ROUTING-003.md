@@ -1,4 +1,5 @@
 # AUD-20261208-DOCS-BRANCH-ROUTING-003 - Docs routing of the delivery-only documentation set
+<!-- census: content-not-citations --> Paths in this register are the *subject* measured (the 39 delivery-branch-only paths and their dispositions), not files a reader opens from this tree. Marker added 2026-12-09 by the root session when the census counted each branch-only or scratch-only row as a dead citation.
 
 **Author:** Docs (Technical Documentation Engineer), read-only pass.
 **Date:** 2026-12-08 (MYT). **Measured against:** master `30314f45` (tree `b0b8da57`) and `delivery/appearance-recovery-20261207` `6073b701` (tree `e7c5c161`).

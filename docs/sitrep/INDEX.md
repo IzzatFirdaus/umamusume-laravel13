@@ -97,7 +97,7 @@ This directory holds session reports and handoffs. Consolidated workstream repor
 |---|---|
 | `docs/audits/` | [`docs/audits/INDEX.md`](../audits/INDEX.md) |
 | `docs/roadmap/` | [`docs/roadmap/INDEX.md`](../roadmap/INDEX.md) |
-| `docs/plan/` | [`docs/plan/INDEX.md`](../plan/INDEX.md) |
+| `docs/plan/` | [`docs/plan/PLAN-REGISTRY-2026-11-23.md`](../plan/PLAN-REGISTRY-2026-11-23.md) |
 | `docs/adr/` | [`docs/adr/README.md`](../adr/README.md) |
 | `docs/research-scratch/` | [`docs/research-scratch/GOVERNANCE.md`](../research-scratch/GOVERNANCE.md) |
 

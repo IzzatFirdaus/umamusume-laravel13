@@ -1,4 +1,5 @@
 # SITREP — Deep Research coordination round, 2026-12-09 00:4x MYT
+<!-- census: content-not-citations --> This register's backticked paths are the artifacts it receipts (hash identity per row), several of which are local scratch (`.scratch-uma/`) or docs-branch files; they are the subject, not links a reader opens from this tree. Marker added 2026-12-09 by the root session.
 
 Deep Research — Deep Research Expert (session `mvs_4120382da078468eaea4ac245b172f05`). Resume record for any agent taking over the research coordination loop. Everything below is directly observed this session unless marked REP (attributed report) or HIST (historical).
 
