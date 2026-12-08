@@ -32,6 +32,8 @@ const props = defineProps<{
     roster: TraineeRow[];
     scenarios: Record<string, string>;
     statuses: Record<string, string>;
+    /** Scenario slug => Pro Shop rotation in turns, 0 when the scenario has no shop. */
+    shopRotationTurns: Record<string, number>;
     maxObjectiveIndex: number;
     old: Record<string, unknown>;
 }>();
@@ -66,6 +68,27 @@ const trainees = computed(() =>
 // The shared select takes `options` as an array; the record props read the same here as the raw
 // `v-for (label, key)` did, with the empty-value row that carries this screen's honesty note kept
 // first for scenario and both parents.
+/**
+ * AUD-20261128-002-F03: the hint must state the limit the Trainer is actually held to.
+ *
+ * It used to claim, unconditionally, that the chosen scenario caps the value — which gave no number, and was
+ * false for three of the four scenarios, because only Trackblazer composes a Pro Shop at all and the
+ * request refuses a countdown outright on the rest rather than bounding it. A hint that names a cap
+ * which does not exist is worse than no hint: it invites a Number that can only be rejected.
+ *
+ * So the sentence follows the chosen scenario, and an unset scenario is treated the same way the
+ * request treats it (no shop, so no countdown to record).
+ */
+const shopResetHint = computed((): string => {
+    const rotation = props.shopRotationTurns[form.scenario] ?? 0;
+
+    if (rotation <= 0) {
+        return 'The scenario you chose has no Pro Shop, so there is no rotation to count down. Leave this empty.';
+    }
+
+    return `Turns until the Pro Shop rotation as you read it, from 0 to ${rotation}. The Pro Shop rotates every ${rotation} turns in this scenario.`;
+});
+
 const scenarioOptions = computed(() => [
     { value: '', label: 'Not set (baseline strip)' },
     ...Object.entries(props.scenarios).map(([key, label]) => ({ value: key, label })),
@@ -231,7 +254,7 @@ function submit(): void {
                         label="Shop resets in"
                         :required="false"
                         :error="form.errors.shop_resets_in"
-                        hint="Turns until the shop rotation as you read it. The scenario caps this at its own upper bound."
+                        :hint="shopResetHint"
                         id="create-shop_resets_in"
                     >
                         <template #default="{ id, describedBy, invalid, required }">

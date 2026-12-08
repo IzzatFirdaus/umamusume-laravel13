@@ -220,6 +220,14 @@ class TrainingRunController extends Controller
             'roster' => $roster,
             'scenarios' => $this->scenarioLabels(),
             'statuses' => $this->statusLabels(),
+            // AUD-20261128-002-F03: the shop countdown's hint said "the scenario caps this at its own
+            // upper bound" without ever saying what that bound was, and the sentence was not even true
+            // of every scenario — only Trackblazer composes a Pro Shop with a published rotation, so on
+            // the other three the field is refused outright rather than bounded. A hint can only state
+            // the limit if the screen is given it, and `StoreTrainingRunRequest` reads that same
+            // `shop.rotation_turns` for its own arithmetic, so this is the one number the form and the
+            // guard must agree on. 0 means "no Pro Shop in this scenario", which the hint says in words.
+            'shopRotationTurns' => $this->shopRotationTurns(),
             'maxObjectiveIndex' => RaceEntry::MAX_OBJECTIVE_INDEX,
             // A failed write comes back through a redirect, which reloads the page and takes the
             // component's own state with it, so the flashed input is what keeps a Trainer from
@@ -1512,6 +1520,25 @@ class TrainingRunController extends Controller
     {
         return array_map(
             static fn (array $def): string => $def['label'],
+            config('scenarios.scenarios'),
+        );
+    }
+
+    /**
+     * Scenario slug => the turns its Pro Shop rotates in, or **0** for a scenario with no shop.
+     *
+     * `StoreTrainingRunRequest` refuses a countdown on a scenario whose `shop.rotation_turns` is absent
+     * and bounds it to that number otherwise, reading `config('scenarios...')` directly. The form needs
+     * the same figure to say what a Trainer may enter (AUD-20261128-002-F03), and duplicating the config
+     * read in the component would let the hint and the refusal drift apart. Zero is the "no Pro Shop"
+     * sentinel in both places, so the two cannot disagree about which scenario has one.
+     *
+     * @return array<string, int>
+     */
+    private function shopRotationTurns(): array
+    {
+        return array_map(
+            static fn (array $def): int => (int) ($def['shop']['rotation_turns'] ?? 0),
             config('scenarios.scenarios'),
         );
     }

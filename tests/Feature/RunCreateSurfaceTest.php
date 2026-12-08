@@ -113,3 +113,47 @@ it('clears the stored countdown when the scenario switches to one without a shop
     expect($fresh->scenario)->toBe('ura_finale')
         ->and($fresh->shop_resets_in)->toBeNull();
 });
+
+/*
+ * AUD-20261128-002-F03: the shop hint must state the limit the Trainer is actually held to.
+ *
+ * The shipped hint read "The scenario caps this at its own upper bound". Two things were wrong with
+ * that. It gave no number, which is the audit's complaint — internal wording in place of an
+ * actionable limit. And it was not true of every scenario: only Trackblazer composes a Pro Shop with
+ * a published rotation, and `StoreTrainingRunRequest` refuses a countdown outright on the other
+ * three rather than bounding it. A hint naming a cap that does not exist invites a number that can
+ * only be rejected.
+ *
+ * These cases pin the payload the hint is built from, because that is where the form and the refusal
+ * have to agree. The sentence itself is asserted at source: it is a Vue computed, and a Pest case over
+ * Inertia props cannot see it — the same blind spot F04 documented.
+ */
+it('ships the real shop rotation per scenario, with 0 for a scenario that has no shop', function (): void {
+    $this->get('/training-runs/create')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Runs/Create')
+            ->where('shopRotationTurns.trackblazer', 6)
+            // The three that compose no Pro Shop. Zero is the same sentinel the request reads.
+            ->where('shopRotationTurns.ura_finale', 0)
+            ->where('shopRotationTurns.unity_cup', 0)
+            ->where('shopRotationTurns.our_grand_concert', 0)
+        );
+});
+
+it('states the rotation in the hint, and never claims a cap that does not exist', function (): void {
+    $source = (string) file_get_contents(base_path('resources/js/pages/Runs/Create.vue'));
+
+    // The claim that started F03 is gone, in both forms it shipped in.
+    expect($source)
+        ->not->toContain('at the model layer')
+        ->not->toContain('at its own upper bound');
+
+    // The hint is derived from the shipped bounds rather than being one fixed sentence.
+    expect($source)
+        ->toContain(':hint="shopResetHint"')
+        ->toMatch('/shopResetHint\s*=\s*computed/')
+        ->toContain('props.shopRotationTurns[form.scenario]')
+        // And the no-shop branch says to leave it empty rather than naming a bound.
+        ->toContain('no Pro Shop');
+});
