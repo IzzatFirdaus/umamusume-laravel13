@@ -223,7 +223,18 @@ it('never adds a new N/A whose reason is only on a title', function (): void {
      * `title`-bearing span when it does not, which is why its two sites remain in this count without
      * being defects.
      */
-    $budget = 21;
+    /*
+     * Lowered 21 -> 20 on 2026-12-09, measured not assumed. `44b31f17` closed `TeamRoster.vue` and
+     * `SkillsPlanner.vue`'s SP clause and reported "inventory after: 20 (was 21)", but left this
+     * ceiling at 21 — so the pass that did the work left one unit of slack, and a *new* title-only
+     * site could have been added without reddening this gate. A ratchet whose value exceeds the
+     * measurement is not a ratchet.
+     *
+     * The exact figure was obtained by probing: at 20 the case passes, at 19 it fails and prints the
+     * full list, which is how this number and every site below were re-derived rather than inherited
+     * from the commit message.
+     */
+    $budget = 20;
 
     $inventory = implode("\n", array_map(
         static fn (array $site): string => sprintf('%s:%d', $site['file'], $site['line']),
