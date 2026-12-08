@@ -956,7 +956,7 @@ marker", and a reader who needs the reason for *one* row has to find the warning
 the site as it is because duplicating it is the worse error under §5 (a)'s "one channel per
 component", but this is a judgement, not a measurement, and it is open to an owner ruling.
 
-## 2z. FE-04 — the handoff contradicts the code, and the code is the tested contract
+## 2z. FE-04 — the handoff contradicts the code; the conflict is Docs', not mine to settle
 
 `docs/handoffs/frontend-database-sources-contract.md` states, under "Filter semantics", that filters
 execute server-side in `DatabaseController::sources()` and that the frontend must not re-filter.
