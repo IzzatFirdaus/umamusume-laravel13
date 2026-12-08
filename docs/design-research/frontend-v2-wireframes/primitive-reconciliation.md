@@ -20,6 +20,39 @@ they are **arithmetic, not rendered measurements**.
 separate artefact deferred to pass D2 (`ADR-0028` D4). This file holds only the primitive → token
 relationship that Phase 2 needs.
 
+### Dated erratum — token layer has drifted since this map's baseline (2026-12-09)
+
+Every figure below was re-derived at `15f7ee1b`. Re-measuring at `fc511e5f`+ shows the map is
+**accurate for its stated baseline and stale for HEAD**, by 30 names and nothing else:
+
+| Measure | Baseline `15f7ee1b` (as recorded) | Current HEAD | Drift |
+|---|---|---|---|
+| distinct custom-property names | **93** | **123** | +30 |
+| `--color-*` names | **81** | **102** | +21 |
+| names removed | — | **0** | none |
+
+The drift is **purely additive**, so no historical verdict below is invalidated. Method: extract
+`--name:` declarations from `resources/css/app.css` at both commits, unique-sort, and diff. The
+baseline run reproduces this document's own 93 / 81 exactly, which is what makes the comparison
+trustworthy rather than an estimate.
+
+**The 30 added names** (grouped by the role their names state): sixteen `--color-stat-*` values plus
+`--color-stat-group`/`-ink` for the per-discipline palette; `--color-on-risk` and
+`--color-rule-soft`; card-surface tokens `--radius-card`, `--shadow-card`, `--rule-card-head`,
+`--rule-card-edge`, `--text-card-name`; and the three `--backdrop-image` / `--container-lede` /
+`--text-lede` measures added with SCR-SYS-002's lede and the backdrop contract.
+
+**One verdict in §1 changes because of it.** This section records `--rule-soft` as "the only
+genuinely absent token, referenced 23 times". The set's spellings are still absent — but
+`--color-rule-soft` now exists and is used for exactly the role the map describes (in-card dividers,
+card borders, row rules), in every theme. Measured at `app.css:198`, `:571`, `:873`, `:951`, with
+`--rule-card-head`/`--rule-card-edge` aliasing it at `:462-463`, `:864`, `:993`. So the gap is a
+**naming** difference, not a missing capability: a ported primitive resolving `--rule-soft` needs the
+app's `--color-` prefix, which §1 already establishes as the general rule for every shared name.
+
+Nothing below is edited. The original figures stay as the dated measurement they are; this erratum is
+the current one.
+
 ## 1. Token-layer facts
 
 | unit | app (`app.css`) | set (`shell.css`) |
