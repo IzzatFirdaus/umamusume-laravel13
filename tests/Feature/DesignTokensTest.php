@@ -691,6 +691,68 @@ it('keeps a global reduced-motion kill-switch covering every element', function 
         ->toContain('scroll-behavior: auto !important');
 });
 
+/*
+ * `color-scheme`, which is the declaration C2's "print" half actually depends on.
+ *
+ * C2 lists "print, forced colours" beside overflow, and the shipped answer to that pair is the
+ * backdrop's `@media print, (forced-colors: active)` block, which §2aj guards. There is deliberately no
+ * print stylesheet — building one would be an unapproved redesign — so what is left to hold is the
+ * property that tells the browser how to render its OWN surfaces: native form controls, scrollbars and
+ * the canvas it paints behind the page.
+ *
+ * That matters most when printing a dark theme. Without `color-scheme: dark` on the dark bases the UA
+ * paints light controls over a dark page; with it, the UA knows the page expects a dark scheme and a
+ * print renderer has a stated scheme to fall back from. Getting it wrong is invisible on screen and
+ * obvious on paper, which is exactly the kind of defect no source evaluator was watching for.
+ *
+ * The invariant is simple and total: the light base declares `light`, and every dark base declares
+ * `dark`. Nothing may omit it, because an omitted `color-scheme` inherits the UA default silently.
+ */
+it('declares a color-scheme on every theme base', function (): void {
+    $css = (string) file_get_contents(base_path('resources/css/app.css'));
+    $lines = preg_split('/\R/', $css) ?: [];
+
+    $marks = [];
+
+    foreach ($lines as $index => $line) {
+        if (preg_match('/^\s*(:root|html\[data-theme=.[a-z0-9-]+.\])/', $line, $match) === 1) {
+            $marks[] = ['line' => $index + 1, 'selector' => trim($match[1])];
+        }
+    }
+
+    $schemes = [];
+
+    foreach ($lines as $index => $line) {
+        if (preg_match('/^\s*color-scheme:\s*(\w+)/', $line, $match) !== 1) {
+            continue;
+        }
+
+        $owner = '(none)';
+
+        foreach ($marks as $mark) {
+            if ($mark['line'] <= $index + 1) {
+                $owner = $mark['selector'];
+            }
+        }
+
+        $schemes[$owner] = $match[1];
+    }
+
+    // The light base, then the three dark bases it overrides.
+    expect($schemes[':root'] ?? null)->toBe('light');
+    expect($schemes["html[data-theme='dark']"] ?? null)->toBe('dark');
+    expect($schemes["html[data-theme='eva01']"] ?? null)->toBe('dark');
+    expect($schemes["html[data-theme='dreamers-dawn']"] ?? null)->toBe('dark');
+
+    // No theme block may be missing one: an omitted declaration inherits the UA default silently.
+    $themed = array_filter(
+        array_keys($schemes),
+        static fn (string $selector): bool => str_starts_with($selector, 'html[data-theme='),
+    );
+
+    expect(count($themed))->toBe(3, 'every data-theme block declares its own color-scheme');
+});
+
 /**
  * Every `--color-*` token the static theme block declares is read from the stylesheet
  * via themeStaticColorTokens() (tests/Pest.php), shared with DesignDocEnforcementTest.
