@@ -1064,6 +1064,63 @@ remain in it.
 - **No browser run.** Gate #294, Hold #234, P0, S1 and B1 containment 0/8 are unchanged. `public/build`
   is still stale, so a run today would test pre-OD-03 code regardless.
 
+## 2ac. M4 findings re-checked at source — F04 guarded, F09 and F07 confirmed closed
+
+Picking up the findings the register still lists rather than assuming the V2.7 "ten corrected" line
+covers the present candidate.
+
+**F04 (Cancel on delete confirmation returns 404) — code fixed, and now guarded.** `ConfirmDelete.vue:65`
+binds `props.run.run_url` verbatim; the doubled `/cockpit` is gone. Nothing guarded it: `RunDeleteTest`
+asserted `destroy_url` and never `run_url`.
+
+`2177c278` adds two cases, and the second exists because the first is provably insufficient. I
+reintroduced F04 verbatim — appending `'/cockpit'` in the component — and **all four existing cases
+passed**, including the new prop assertion. The prop was never the broken part. A Pest case over
+Inertia props is blind to what a consumer does with the value, by construction. The second case
+scans `ConfirmDelete.vue` directly: the binding must be `props.run.run_url` with nothing appended,
+no expression may build a longer path from it, and `/cockpit` must not appear in the file. Falsified
+after adding it: with the defect back, it fails at `RunDeleteTest.php:85` on the exact binding.
+
+That generalises beyond F04 and is worth carrying: **a contract test over a payload proves the
+payload, not its use.** Every one of my earlier prop-level guards has the same blind spot.
+
+**F09 (ancestry and spark items lack list context) — closed, and correctly so.** `AncestryNode.vue`
+now emits a `<div>` with the reasoning recorded: an `<li>` inside an `<li>` is not list content, so
+the caller owns the item and the component owns its contents. The audit also asked for a check of
+"each host and nested spark list rather than treating every instance as the same component bug", so
+I scanned `resources/js` for `<li>` outside a list context. Six components matched:
+`ObjectiveRow`, `RaceCard`, `SkillPlanRow`, `AncestryNode`, `SkillRow`, `SupportSlot`. Five are row
+components whose `<li>` is supplied by a parent `<ul>` — `RacePlanList.vue:81`, `SupportCards/Show.vue:246`,
+`Support/Builder.vue:388` and the rest — which is the intended pattern, not a defect. My first scan
+reported them as orphans because a single-file scan cannot see the parent, so the scan was wrong and
+the components are right. `AncestryNode`'s remaining matches are the Spark `<li>`s, which sit inside
+its own `<ul v-if="sparks.length > 0">`.
+
+**F07 (distinct Veterans share selection names) — closed at the producer**, per §8 item 4:
+`VeteranRow::disambiguate()` appends `#<run id>` on a same-day/same-scenario collision and
+`VeteranLibraryTest` pins it.
+
+**F05 (malformed result term/value groups) — closed, and already guarded.** Both `dl` groups the
+audit named now nest their descriptions inside the `dd`: the first `dl` is `Result.vue:282` with
+the ruling recorded at `:287`, and the second is `:339` with its ruling at `:342`. Both carry the
+WCAG 1.3.1 reasoning in place. `RenderedCopyHygieneTest` already
+asserts "ships no dt or dd outside a dl in any view or component", so a `dt`/`dd` escaping its list
+is caught mechanically.
+
+One limit worth stating rather than implying: that guard covers a `dt`/`dd` with **no** `dl`, not a
+stray `<p>` sitting as a sibling of `dt`/`dd` inside a group `<div>`. A `<div>` is a legal `dl`
+child, so axe's `definition-list` rule would not fire on that arrangement either. The fix is
+therefore stronger than the guard — it puts the prose inside the `dd` — but a regression that moved
+it back out to a sibling `<p>` would not red anything. That is recorded, not repaired: tightening it
+needs a decision about which nesting is the contract, and the shipped shape is unambiguous enough
+that the risk is a future refactor, not a present defect.
+
+Not re-verified at source this pass: F03 (shop-rotation hint wording), F06 (producer-owned count
+verb, per message 1250 — I corrected my own attribution there and it stays Backend's), F10
+(voice-actor heading). F03 and F10 are wording claims rather than structural ones; neither is
+obviously still live, and neither is worth asserting without reading the rendered copy, which is
+gated.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
