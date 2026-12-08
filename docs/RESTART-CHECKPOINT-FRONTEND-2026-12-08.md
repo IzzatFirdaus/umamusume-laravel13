@@ -1609,6 +1609,48 @@ undefined"` on a `max-h-128 overflow-y-auto` box, adding the stop only when the 
 **Not claimed:** that the region actually clips at any particular width. That is a browser
 measurement and remains under gate #294. What is closed is the ability to drop the tab stop silently.
 
+## 2ao. F09's guard arrived from another session — and its walk is broken (`1342`)
+
+While verifying state I found `tests/Feature/ListItemParentageTest.php` **untracked** in the shared
+worktree. It is another session's work on AUD-20261128-002 F09, the finding I dispositioned two turns
+ago as deliberately unguarded (§2af). Running it:
+
+```
+php artisan test tests/Feature/ListItemParentageTest.php
+-> 1 failed, 2 passed (11 assertions)
+-> ListItemParentageTest.php:108  expect(count($files))->toBeGreaterThan(150)
+```
+
+**The guard fails on its own instrument, not on F09.** Line 105 is
+`glob(resource_path('js/**/*.vue'), GLOB_BRACE)`. PHP's `glob()` does not expand `**` recursively and
+`GLOB_BRACE` does not change that — it only expands `{a,b}` alternatives. Measured here:
+
+| Call | Files found |
+|---|---|
+| `glob('resources/js/**/*.vue')` | **31** |
+| `glob('resources/js/*.vue')` | 0 |
+| recursive walk, all `.vue` under `js/` | **195** |
+
+So the scan reads 31 of 195 components — about 16% — and its own "control" assertion is what fires.
+That is good design defeated by a bad primitive.
+
+**The same trap is already documented in this repository.** `BrowserSpecControlShapeTest.php` carries
+a comment recording it from an earlier session ("RecursiveDirectoryIterator, not `glob('**')`: PHP's
+glob does not expand `**`, so a glob-based walk would scan one directory and pass without having
+looked"), and `AbsenceChannelTest` uses the recursive shape for the same reason. This is the fourth
+time this session that a source scan's accuracy depended on which walker it used.
+
+**I did not edit it.** The file is untracked, is not a path I own, and another session may still be
+writing it — editing it would be the third time this session I would have committed someone else's
+in-flight work. Reported to the room as message **1342** with the measured glob numbers and the
+replacement shape.
+
+**And a note on my own disposition.** I recorded F09 as deliberately unguarded on the reasoning that a
+naive rule would fire on the five row components whose `<li>` comes from a parent `<ul>`. The incoming
+file handles that correctly by allowing an `<li>` at an SFC root and inside a list — a distinction I
+could not express at the time. Its approach supersedes my disposition once the walk is fixed. Recorded
+that way rather than leaving my §2af note standing as if it were the last word.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
