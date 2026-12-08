@@ -133,6 +133,120 @@ function absenceTitleSites(): array
     return $sites;
 }
 
+/**
+ * The absence vocabulary that is a *word* rather than a glyph.
+ *
+ * The scan above keys on `N/A`, so a site that words its absence -- `Not recorded`, `Unknown` -- is
+ * invisible to it. That gap was disclosed in `f141763c` and it concealed a real gap once already
+ * (`RacePlanner.vue`, whose absent cells read `Not recorded`). This is the second half of the gate.
+ *
+ * **Why a bare-marker test, and not just the marker list.** Broadening the marker set naively reports
+ * every sentence that mentions an absence, and those are not defects: `DESIGN.md` §5 (a) accepts
+ * visible prose beside the marker as the other sanctioned channel. Measured 2026-12-09, three worded
+ * sites exist and all three are prose -- `RaceCard.vue:223` ("Details not recorded for this race."),
+ * `SpecialTrainingCard.vue:26` ("Per-facility levels and per-member training state are not recorded
+ * here.") and `RaceDecision.vue:345` ("Surface not recorded" / "band not recorded"). Flagging those
+ * would churn conformant screens and teach the next reader to raise the ceiling.
+ *
+ * What is a defect is a *bare* worded marker with its reason on a `title` alone: the text says that
+ * something is missing without saying why, and the why is pointer-only. So a site counts only when,
+ * with the marker removed, no word of three or more letters is left in its own text. A carrier that
+ * still has subject words (`Surface`, `Details`) is explaining itself in visible text and is left
+ * alone. That is the same distinction the `RacePlanner` ruling turned on, encoded so it is enforced
+ * rather than remembered.
+ *
+ * @return array<int, array{file: string, line: int, text: string}>
+ */
+function wordedAbsenceTitleSites(): array
+{
+    $root = base_path('resources/js');
+    $sites = [];
+
+    // Worded absence tokens only. `N/A` is the other function's job; dashes and blanks are left out
+    // until something in the tree actually uses them, so this list tracks the tree rather than guesses.
+    $markers = [
+        'Not recorded',
+        'Not set',
+        'Not available',
+        'Not applicable',
+        'Not yet',
+        'Unknown',
+        'Unavailable',
+        'No data',
+    ];
+
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS),
+    );
+
+    foreach ($iterator as $file) {
+        if ($file->isDir() || ! in_array($file->getExtension(), ['vue', 'ts'], true)) {
+            continue;
+        }
+
+        $path = $file->getPathname();
+        $source = (string) file_get_contents($path);
+
+        foreach (vueStartTags($source) as $tag) {
+            $textStart = $tag['end'] + 1;
+            $nextTag = strpos($source, '<', $textStart);
+            $ownText = substr($source, $textStart, ($nextTag === false ? strlen($source) : $nextTag) - $textStart);
+
+            if (preg_match('/(?:^|\s):?title\s*=/', $tag['attributes']) !== 1) {
+                continue;
+            }
+
+            // Isolate the string that carries the marker: a quoted fallback inside `{{ }}` when there is
+            // one, otherwise the element's own literal text. Without this, `{{ a ?? 'N/A' }} text` would
+            // be scored by the trailing prose rather than by the value expression.
+            $carrier = $ownText;
+
+            if (preg_match_all('/\'([^\']*)\'/', $ownText, $quoted) > 0) {
+                foreach ($quoted[1] as $candidate) {
+                    foreach ($markers as $marker) {
+                        if (stripos($candidate, $marker) !== false) {
+                            $carrier = $candidate;
+                            break 2;
+                        }
+                    }
+                }
+            }
+
+            $bare = false;
+
+            foreach ($markers as $marker) {
+                $position = stripos($carrier, $marker);
+
+                if ($position === false) {
+                    continue;
+                }
+
+                // Remove this occurrence and ask what explanatory text survives. Punctuation, operators
+                // and mustache/quote scaffolding do not count; a subject word does.
+                $residual = substr($carrier, 0, $position).substr($carrier, $position + strlen($marker));
+
+                if (preg_match_all('/[A-Za-z]{3,}/', $residual, $words) === 0) {
+                    $bare = true;
+                }
+
+                break;
+            }
+
+            if (! $bare) {
+                continue;
+            }
+
+            $sites[] = [
+                'file' => str_replace('\\', '/', str_replace(base_path().DIRECTORY_SEPARATOR, '', $path)),
+                'line' => substr_count(substr($source, 0, $tag['offset']), "\n") + 1,
+                'text' => trim(preg_replace('/\s+/', ' ', $ownText) ?? ''),
+            ];
+        }
+    }
+
+    return $sites;
+}
+
 it('never adds a new N/A whose reason is only on a title', function (): void {
     $sites = absenceTitleSites();
 
@@ -265,4 +379,33 @@ it('never adds a new N/A whose reason is only on a title', function (): void {
         ."A new site may not be added while the migration is outstanding; fix the new one, or migrate and lower the ceiling.\n"
         ."Current inventory:\n".$inventory,
     );
+});
+
+/*
+ * The worded half of the same rule.
+ *
+ * A ratchet of zero, not a budget: measured 2026-12-09 and there are none. Every worded absence
+ * currently in the tree carries its explanation as visible prose, which `DESIGN.md` §5 (a) accepts
+ * as the other sanctioned channel, and `wordedAbsenceTitleSites()` distinguishes that from the
+ * pointer-only shape by asking whether any subject word survives the marker. So a non-zero result
+ * here is a site whose text says something is missing and explains it only on hover -- the defect
+ * this half exists to catch -- and it should be migrated rather than accommodated by a number.
+ *
+ * Why a separate case and not a bigger `$migrated` list above: the two scans answer different
+ * questions and their counts move independently. Folding them together would make a `Not recorded`
+ * regression and a glyph `N/A` regression indistinguishable in the failure output, and the first is
+ * the shape that already slipped past this gate once.
+ */
+it('never adds a worded absence whose reason is only on a title', function (): void {
+    $sites = wordedAbsenceTitleSites();
+
+    $inventory = implode("\n", array_map(
+        static fn (array $site): string => sprintf('%s:%d  %s', $site['file'], $site['line'], $site['text']),
+        $sites,
+    ));
+
+    expect($sites)->toBe([], "A worded absence has its reason on a `title` alone.\n"
+        ."The marker states that something is missing; the reason must be visible beside it or in an\n"
+        ."`AbsenceValue` disclosure, not reachable by pointer only.\n"
+        ."Sites:\n".$inventory);
 });
