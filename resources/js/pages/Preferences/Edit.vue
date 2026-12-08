@@ -572,10 +572,19 @@ const appliedAccentLabel = computed<string | null>(() => {
     return CHARACTER_ACCENT_OPTIONS.value.find((option) => option.value === accent)?.label ?? accent;
 });
 
+/*
+ * A refusal on a radio group names no single control: the rejected value is not one of the radios,
+ * so focusing the group's first one would announce a choice the Trainer never made. The summary
+ * entry still links to the group; focus stays on the summary. The stat and scenario keys are the
+ * contrast — their refusal is about the control's own value, so focus goes to the control.
+ */
+const groupRefusalKeys: ReadonlySet<string> = new Set(['settings.character_accent']);
+
 function focusErrors(fieldError = false): void {
     void nextTick(() => {
         if (fieldError) {
             for (const errorKey of visibleErrors.value) {
+                if (groupRefusalKeys.has(errorKey)) continue;
                 const id = firstControlId(errorKey);
                 const control = id === null ? null : document.getElementById(id);
                 if (control !== null && !control.matches(':disabled')) {
