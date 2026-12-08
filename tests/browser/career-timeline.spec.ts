@@ -177,16 +177,35 @@ test('prints an unrecorded Energy or SP as a labelled N/A, never a dash and neve
     const cells = page.locator('main table tbody tr td:nth-child(5), main table tbody tr td:nth-child(6)');
     expect(await cells.count(), 'the log renders its Energy and SP columns').toBeGreaterThan(0);
 
+    /*
+     * OD-03 moved these two cells from a `title` to `AbsenceValue`'s disclosure, so the shape this
+     * case reads changed: the reason is now the summary's accessible name rather than a pointer-only
+     * title. The intent is unchanged and the assertion is stricter, not looser — a `title` could be
+     * present and empty, whereas a summary must actually carry words after the marker.
+     *
+     * The fixture records no Energy or SP, so every cell in these two columns is an absence.
+     */
     const shapes = await cells.evaluateAll((nodes) =>
-        nodes.map((node) => ({
-            text: (node.textContent ?? '').trim(),
-            title: node.getAttribute('title'),
-        })),
+        nodes.map((node) => {
+            const summary = node.querySelector('summary');
+
+            return {
+                // The marker is the summary's own first text node; the sr-only reason follows it.
+                marker: (summary?.firstChild?.textContent ?? '').trim(),
+                reason: (summary?.querySelector('.sr-only')?.textContent ?? '').trim(),
+                // A pointer-only reason would leave this set on the cell; the disclosure must not need it.
+                title: node.getAttribute('title'),
+                hasSummary: summary !== null,
+            };
+        }),
     );
 
     for (const cell of shapes) {
-        expect(cell.text, 'the fixture records no Energy or SP').toBe('N/A');
-        expect(cell.title, 'an N/A names why the figure is absent').toBeTruthy();
+        expect(cell.hasSummary, 'an unrecorded reading is a disclosure, not bare text').toBe(true);
+        expect(cell.marker, 'the fixture records no Energy or SP').toBe('N/A');
+        // `, <reason>` — a marker with nothing after it states the absence without saying why.
+        expect(cell.reason.length, 'an N/A names why the figure is absent').toBeGreaterThan(2);
+        expect(cell.reason, 'the reason is a sentence, not punctuation').toMatch(/[a-z]{3}/i);
     }
 
     await expect(page.getByText(/an N\/A is "not recorded", never zero/)).toBeVisible();
