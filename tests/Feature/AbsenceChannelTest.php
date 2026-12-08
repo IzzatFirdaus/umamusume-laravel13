@@ -208,8 +208,14 @@ it('never adds a new N/A whose reason is only on a title', function (): void {
      * sweep is wrong: its `title` comes from `cell(...)?.title ?? undefined`, so a row whose data has
      * no title would render an `AbsenceValue` with nothing to say. Swapping it would trade a
      * pointer-only reason for no reason at all.
+     *
+     * Lowered 27 -> 24 on 2026-12-09, second scoped pass. Three more genuine sites, each verified to
+     * sit in a `<td>` first: `SparkSummary.vue`'s star count, `SkillsPlanner.vue`'s hint discount and
+     * `InheritanceEvent.vue`'s change column. Six further samples in the same pass were conformant --
+     * `Result.vue` (three sites) and `TrackblazerRaceCalendar.vue` all print the reason as visible
+     * prose beside the marker.
      */
-    $budget = 27;
+    $budget = 24;
 
     $inventory = implode("\n", array_map(
         static fn (array $site): string => sprintf('%s:%d', $site['file'], $site['line']),

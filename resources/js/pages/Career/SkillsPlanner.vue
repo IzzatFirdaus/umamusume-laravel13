@@ -16,6 +16,7 @@
  * ladder and a row that carries none stays at its base price (ADR-0035).
  */
 import CareerLayout from '../../layouts/CareerLayout.vue';
+import AbsenceValue from '../../components/AbsenceValue.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import Note from '../../components/ui/Note.vue';
 import SkillPlanRow from '../../components/career/SkillPlanRow.vue';
@@ -604,7 +605,10 @@ const coverageConstants = computed(() =>
                                         {{ getHintDiscount(row.recorded.hint_level) }}%
                                     </template>
                                     <template v-else>
-                                        <span class="text-ink-muted" title="No hint level recorded; full base cost applies.">N/A</span>
+                                        <AbsenceValue
+                                            compact
+                                            reason="No hint level recorded; full base cost applies."
+                                        />
                                     </template>
                                 </td>
                                 <td class="py-2 pr-3 text-right font-mono">

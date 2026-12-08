@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import AbsenceValue from '../AbsenceValue.vue';
 
 /*
  * C4, the inherited-spark tally: one table across the six nodes, so a Spark carried by two
@@ -104,10 +105,11 @@ const unstarred = computed(() => rows.value.filter((row) => row.stars === null).
                         <td>{{ row.family }}</td>
                         <td>
                             <span v-if="row.stars !== null">★{{ row.stars }}</span>
-                            <span
+                            <AbsenceValue
                                 v-else
-                                title="No star count was recorded for this spark."
-                            >N/A</span>
+                                compact
+                                reason="No star count was recorded for this spark."
+                            />
                         </td>
                         <td>{{ row.carriedBy }}</td>
                     </tr>
