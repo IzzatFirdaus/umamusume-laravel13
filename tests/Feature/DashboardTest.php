@@ -419,3 +419,29 @@ it('derives the first-run checklist from stored existence, one step at a time (C
         ->assertInertia(fn (Assert $page) => $page
             ->where('firstRun.turn_recorded', true));
 });
+
+/*
+ * AUD-20261128-002-F02: the "Why four destinations" summary measured 279.48x16 CSS px.
+ *
+ * 16px was the typographic line-height of `text-xs` with nothing added, so the hit area was the
+ * glyph box rather than a target a pointer can land on. `DESIGN.md`'s 44px intent is the house
+ * requirement; the audit recorded it as Nielsen 1 rather than a WCAG failure, precisely because
+ * target size needs spacing analysis the audit did not do.
+ *
+ * Asserted at source as a FLOOR, not a measurement: a Pest case can see that the utility is on the
+ * summary, not what the browser computes from it. The measured acceptance is the 44px sweep in
+ * `tests/browser`, and under gate #294 it has not run against this candidate. So this case catches a
+ * regression that removes the floor, which is the failure mode that produced F02; it does not certify
+ * the rendered height, and it is not offered as if it did.
+ */
+it('gives the four-destinations disclosure summary a target-size floor', function (): void {
+    $source = (string) file_get_contents(base_path('resources/js/pages/Dashboard.vue'));
+
+    // The summary carries a minimum height and keeps the native disclosure element. `min-h-11` is
+    // 2.75rem = 44px at the default root size, which is DESIGN.md's stated intent.
+    expect($source)->toMatch('/<summary[^>]*\bmin-h-11\b[^>]*>\s*Why four destinations/s');
+
+    // Native disclosure, not a click-handled div: the audit accepted only on "preserve native
+    // disclosure and focus", so a rewrite to a div would satisfy a height check and break the finding.
+    expect($source)->toMatch('/<details\b[^>]*>\s*<summary\b/s');
+});
