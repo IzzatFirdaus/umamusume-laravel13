@@ -993,7 +993,56 @@ filtering runs.
 Routed to Docs as message **1323** with both dispositions (dated erratum, or a new slice), not
 edited by me — the handoff is Docs-owned.
 
-## 2aa. What else this turn measured, and what it declined to claim
+## 2aa. The ratchet was a count, and a count is foolable — proven, then fixed (`1c0e208b`)
+
+`AbsenceChannelTest` asserted `count($sites) <= 18` and said nothing about **where** those 18 were.
+That is defeatable in a single honest-looking pass: migrate a site, add a new one elsewhere, and the
+total never moves.
+
+**I proved the hole rather than reasoning about it.** I neutralised `RunRaceStrip.vue`'s `title`
+and added a fresh `{{ value ?? 'N/A' }}` under a `title` in a probe component. Net count: exactly
+18. **The case passed, with a brand-new defect in the tree.** Restored byte-identical afterwards
+(empty `git diff`), probe deleted.
+
+That is the **third** time this gate has let a count speak while the names stayed silent:
+
+1. the Windows path-separator bug that made the by-name half inert altogether (`8253ff7b`);
+2. `44b31f17` reporting "inventory after: 20" while leaving the ceiling at 21, leaving one unit of
+   slack;
+3. this one, where the count is correct and the identity is unconstrained.
+
+So the count is no longer the only assertion. `1c0e208b` pins the measured inventory per file —
+18 sites across 11 files, keyed by file and count, deliberately **not** `file:line` because a line
+number moves on any unrelated edit above it and a guard that reds on those gets deleted rather than
+fixed. Three failure modes are kept separate so the message says which happened: a file not in the
+list (a component gained an absence), a file carrying more than recorded (that component regressed),
+and a file carrying fewer (the list is stale and the migrating commit must strike the entry).
+
+**Verified by replaying the exact probe that previously passed.** It now fails naming
+`__net-probe.vue (1)` under "a component not in the measured inventory now carries a title-only
+absence" — a specific finding, not a count. Baseline green at **8 assertions**, up from 5.
+
+**The 18 sites were re-read in the same pass, not inherited from the classification.** Three
+samples, chosen because each looked like it might be bare: `TeamRacePanel.vue:41` prints
+"N/A · no tier in the catalogue" beside the marker; `CareerStatePanel.vue:229` carries a `title`
+**and** prints `currentHint(stat)` in a visible `<p>` at `:248`, which I checked in the rendered
+markup rather than trusting the comment above it; `RunRaceStrip.vue:75` follows its marker with
+"so it says so rather than drawing an empty grid". All conformant under §5 (a)'s second channel, so
+none is migrated.
+
+**One coupling found that is worth a future reader's attention.** `database-sources-filters.spec.ts:452`
+reads `getAttribute('title')` off the history stamp. That is correct today — `Sources.vue:502`
+genuinely renders its note as `:title` — but it is the same site whose §5 (a) conformancy I left
+open to an owner ruling in §2y. If that ruling migrates the site to visible prose or
+`AbsenceValue`, **this spec reds**. It belongs in `RETIRED_SPEC_SHAPES` at that moment; recording it
+here so the person doing that migration does not have to rediscover it from a failure.
+
+I checked the rest of that class rather than assuming it: of every spec under `tests/browser`, only
+that one line reads a `title` attribute, so no other migrated surface has a stale shape assertion.
+`career-timeline.spec.ts`'s existing `RETIRED_SPEC_SHAPES` entry is satisfied — no title reads
+remain in it.
+
+## 2ab. What else this turn measured, and what it declined to claim
 
 - **Preferences and appearance are strongly covered server-side**, contrary to the assumption that
   FE-01 is mostly open work: `PreferenceRevisionTest`, `PreferenceControlsTest`,
@@ -1009,7 +1058,8 @@ edited by me — the handoff is Docs-owned.
 - **Message 1219's copy-hygiene item is closed**: `RenderedCopyHygieneTest` → 8 passed, 38
   assertions at HEAD.
 - **Guard sweep**: `AbsenceChannelTest` + `BrowserSpecControlShapeTest` + `BaseSelectAccessibleNameTest`
-  + `RefusalFocusContractTest` + `GuestParentAccessibleNameTest` → 13 passed, 54 assertions, exit 0.
+  + `RefusalFocusContractTest` + `GuestParentAccessibleNameTest` → 13 passed, 57 assertions, exit 0
+  (re-measured after §2aa's pin; it was 54 before it).
   `npm run typecheck:vue` and `npm run typecheck:ts` both exit 0.
 - **No browser run.** Gate #294, Hold #234, P0, S1 and B1 containment 0/8 are unchanged. `public/build`
   is still stale, so a run today would test pre-OD-03 code regardless.
