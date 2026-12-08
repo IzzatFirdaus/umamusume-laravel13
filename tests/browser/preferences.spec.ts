@@ -72,6 +72,10 @@ test('the bento composition follows the committed layout mode and the real usabl
                 tracks: getComputedStyle(el).gridTemplateColumns.split(' ').length,
                 widths: secs.map((s) => Math.round(s.getBoundingClientRect().width)),
                 accentCols: accents ? getComputedStyle(accents).gridTemplateColumns.split(' ').length : 0,
+                // The bento's own content box and gap, so a card's width can be predicted from its
+                // declared track span instead of only compared against a sibling's.
+                formWidth: el.getBoundingClientRect().width,
+                gap: parseFloat(getComputedStyle(el).columnGap) || 0,
                 overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
             };
         });
@@ -86,6 +90,13 @@ test('the bento composition follows the committed layout mode and the real usabl
     expect(wide.accentCols).toBe(4);
     // Row 1 is 4/8: Theme is exactly twice Layout width.
     expect(wide.widths[1]).toBeGreaterThan(wide.widths[0] * 1.9);
+    // Row 3 is 6/3/3, asserted as the declared spans rather than as a ratio: a ratio of the three
+    // widths also accepts 8/2/2, so it cannot tell the committed composition from a wrong one.
+    const track = (wide.formWidth - 11 * wide.gap) / 12;
+    const spanWidth = (span: number) => span * track + (span - 1) * wide.gap;
+    expect(Math.abs(wide.widths[4] - spanWidth(6))).toBeLessThanOrEqual(1);
+    expect(Math.abs(wide.widths[5] - spanWidth(3))).toBeLessThanOrEqual(1);
+    expect(Math.abs(wide.widths[6] - spanWidth(3))).toBeLessThanOrEqual(1);
     expect(wide.overflow).toBe(false);
 
     // Standard: two tracks, and Character accents owns the full row.
@@ -192,8 +203,19 @@ test('the accent state line reports what is applied, not what is drafted', async
 
     const state = page.locator('[data-accent-state]');
     await expect(state).toBeVisible();
+    const save = page.getByRole('button', { name: 'Save changes' });
 
-    // With nothing saved and no accent stored, the line says what is on screen: no accent applied.
+    // The scratch database is shared by the whole run, so an earlier spec can have left an accent
+    // applied. Normalise through the screen itself: no stored accent under an ordinary theme is the
+    // state this line's third branch describes. Save only runs when the normalisation dirtied the form.
+    await page.locator('#field-theme_system').check();
+    await page.locator('#settings_character_accent_none').check();
+    if (await save.isEnabled()) {
+        await save.click();
+        await expect(page.getByText('All changes saved').first()).toBeVisible();
+    }
+
+    // With no accent applied, the line says what is on screen: no accent applied.
     await expect(state).toHaveText(/No accent is applied/);
 
     // Choosing an accent changes the DRAFT only. Until a receipt comes back the page still renders
@@ -211,6 +233,19 @@ test('the accent state line reports what is applied, not what is drafted', async
     await expect(state).toHaveText(/No accent is applied/);
     // The draft-scoped note is what speaks about the pending choice, and it appears now.
     await expect(page.getByText(/Saving this theme turns character accents off/)).toBeVisible();
+
+    // The saved branch. Without it, a line that always says "no accent is applied" satisfies every
+    // assertion above for free. An ordinary theme plus a chosen accent makes the receipt name it.
+    await page.locator('#field-theme_system').check();
+    await accentGroup.getByRole('radio').nth(1).check();
+    await save.click();
+    await expect(page.getByText('All changes saved').first()).toBeVisible();
+    await expect(state).toHaveText(/Applied now: /);
+
+    // Leave the shared scratch database as the normalisation above found it.
+    await page.locator('#settings_character_accent_none').check();
+    await save.click();
+    await expect(page.getByText('All changes saved').first()).toBeVisible();
 });
 
 test('the language control is the one language the corpus holds, and says why', async ({ page }) => {

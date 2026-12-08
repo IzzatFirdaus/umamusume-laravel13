@@ -792,7 +792,7 @@ function runBackup(): void {
                             Applied now: {{ appliedAccentLabel }}. Selecting another below changes it after you save.
                         </template>
                         <template v-else>
-                            No accent is applied — the base appearance shows through. Selecting one below applies it after you save.
+                            No accent is applied: the base appearance shows through. Selecting one below applies it after you save.
                         </template>
                     </p>
 
