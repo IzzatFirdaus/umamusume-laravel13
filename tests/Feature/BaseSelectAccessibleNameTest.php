@@ -31,8 +31,19 @@ it('passes the label in as a prop at every fixed site, with no outer label left 
     // Snapshot: Scenario, Trainee and Year lost their wrappers in the 2.5 batch, and this pass takes
     // Month, Half and the Notes textarea. The file now holds NO `<label>` element at all, which is the
     // strongest form of the guard: every control in it owns its name through its component.
-    expect($snapshot)->toContain('label="Scenario *"')
-        ->and($snapshot)->toContain('label="Trainee *"')
+    /*
+     * The Trainee field is no longer a `BaseSelect`: TD-07 / N3.31 moved it to the shared searchable
+     * `Combobox`. The assertion kept its force and got stricter rather than being dropped — the old
+     * `label="Trainee *"` would have pinned AUD-20261208-AUD-001 F-4's defect, where the asterisk sat
+     * inside the accessible name, the name announced "Trainee star", the marker was never visible
+     * (`label` reaches only `:aria-label`), and `aria-required` was absent. All three BO-010 channels
+     * are now asserted at the call site.
+     */
+    expect($snapshot)->toContain('label="Trainee"')
+        ->and($snapshot)->not->toContain('label="Trainee *"')
+        ->and($snapshot)->toContain('name="umamusume_id"')
+        ->and($snapshot)->toContain('show-required-marker')
+        ->and($snapshot)->toContain('label="Scenario *"')
         ->and($snapshot)->toContain('label="Year *"')
         ->and($snapshot)->toContain('label="Month *"')
         ->and($snapshot)->toContain('label="Half *"')

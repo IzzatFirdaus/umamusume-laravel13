@@ -19,8 +19,10 @@ export class SnapshotSetupPage {
 
         await this.page.selectOption('select[name="scenario"]', { value: STARTING_STATE.scenario });
 
-        // The trainee select is a plain <select>; Rice Shower is in the seeded roster.
-        await this.page.selectOption('select[name="umamusume_id"]', { label: RICE_SHOWER.name });
+        // The trainee field is the shared searchable Combobox (N3.31 / TD-07), not a <select>: type
+        // to narrow, then commit the option. Rice Shower is in the seeded roster.
+        await this.page.getByLabel('Trainee').fill(RICE_SHOWER.name);
+        await this.page.getByRole('option', { name: new RegExp(RICE_SHOWER.name) }).first().click();
 
         await this.page.selectOption('select[name="career_year"]', { value: String(STARTING_STATE.careerYear) });
         await this.page.selectOption('select[name="career_month"]', { value: String(STARTING_STATE.careerMonth) });

@@ -28,7 +28,15 @@ async function fillSetupAndReview(page: import('@playwright/test').Page): Promis
     await hydrate(page, '/career/snapshot/setup');
 
     await page.selectOption('select[name="scenario"]', { value: STARTING_STATE.scenario });
-    await page.selectOption('select[name="umamusume_id"]', { label: RICE_SHOWER.name });
+    // TD-07: the trainee field is the shared searchable Combobox; type to narrow, commit the option.
+    await page.getByLabel('Trainee').fill(RICE_SHOWER.name);
+    await page.getByRole('option', { name: new RegExp(RICE_SHOWER.name) }).first().click();
+
+    // BO-010 / AUD-20261208-AUD-001 F-4: the announcement half. Without this assertion the
+    // `:aria-required` binding can be deleted and the whole suite stays green, because the PHP guard
+    // pins the name, the marker and the name attribute but not this. StoreSnapshotRequest makes the
+    // field genuinely required, so it must announce the state.
+    await expect(page.getByLabel('Trainee')).toHaveAttribute('aria-required', 'true');
     await page.selectOption('select[name="career_year"]', { value: String(STARTING_STATE.careerYear) });
     await page.selectOption('select[name="career_month"]', { value: String(STARTING_STATE.careerMonth) });
     await page.selectOption('select[name="career_phase"]', { value: STARTING_STATE.careerPhase });
@@ -126,6 +134,11 @@ test.describe('Snapshot setup', () => {
         // `Speed`, not to `{{ field.label }}`.
         await expect(page.getByLabel('Speed', { exact: true })).toBeVisible();
         await expect(page.getByLabel('Stamina', { exact: true })).toBeVisible();
+
+        // BO-010: the required announcement travels with the control. The marker span is aria-hidden,
+        // so this attribute is the only thing a reader hears as "required" — without it the binding is
+        // deletable with the suite green. Explicit 'false' elsewhere (TextInput, Textarea, BaseSelect).
+        await expect(page.getByLabel('Trainee')).toHaveAttribute('aria-required', 'true');
         await expect(page.getByLabel('Wit', { exact: true })).toBeVisible();
         await expect(page.getByText('{{', { exact: false })).toHaveCount(0);
 

@@ -235,16 +235,22 @@ const positionErrors = computed<string[]>(() => {
                 <!-- TD-07 / N3.31: the shared searchable control, not a native select over the whole
                      roster. Its accessible name begins with the same word the visible label prints, so
                      speech input still lands here (WCAG 2.5.3). -->
-                <!-- The `*` is this repository's required marker, kept from the `BaseSelect` this
-                     replaces: `Combobox` has no `required` prop, so the marker is the only sign the
-                     field is required, and the accessible name still opens with "Trainee" so speech
-                     input lands here (WCAG 2.5.3). -->
+                <!-- BO-010, all three channels as `BaseSelect` carried them: `name` so the field posts
+                     under its own key, `required` for the `aria-required` announcement, and
+                     `showRequiredMarker` for the visible `*`. `label` is the plain field name, so the
+                     accessible name reads "Trainee" and a speech-input user can say the word on screen
+                     (WCAG 2.5.3). Putting the asterisk in `label` instead — as an earlier attempt here
+                     did — left it invisible, because `label` reaches only `:aria-label`, and announced
+                     it as "Trainee star". -->
                 <Combobox
                   id="snapshot-umamusume_id"
+                  name="umamusume_id"
                   :model-value="form.umamusume_id"
                   :options="traineeOptions"
-                  label="Trainee *"
+                  label="Trainee"
                   placeholder="Trainee name"
+                  required
+                  show-required-marker
                   :described-by="form.errors.umamusume_id ? 'snapshot-umamusume_id-error' : undefined"
                   @update:model-value="(value) => (form.umamusume_id = value === null ? '' : String(value))"
                 />

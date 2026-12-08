@@ -33,6 +33,27 @@ const props = withDefaults(
         placeholder?: string;
         /** Passed down from FormField so the hint and error read with the control. */
         describedBy?: string;
+        /**
+         * BO-010, the same three channels `BaseSelect` carries, because a field the request requires
+         * needs all three and this control had none of them:
+         *
+         *  - `required` binds `aria-required`, which is the announcement;
+         *  - `showRequiredMarker` draws the visible `*`, which is the sighted affordance and is
+         *    `aria-hidden` so it never enters the accessible name;
+         *  - `label` stays the plain field name, so the name reads "Trainee" and not "Trainee star".
+         *
+         * `BaseSelect` puts the asterisk outside its `<label>` for exactly that reason. This control
+         * has no visible `<label>` element at all — `label` reaches only `:aria-label` — so the marker
+         * has to be rendered here or it does not exist.
+         */
+        required?: boolean;
+        /** Draw the visible `*` beside the field. `aria-hidden`, opt-in, as `BaseSelect` does it. */
+        showRequiredMarker?: boolean;
+        /**
+         * The form field name. This is a native `<input>`, so without it the field posts nothing under
+         * its own key — `BaseSelect` has always taken `name` and its call sites rely on it.
+         */
+        name?: string;
     }>(),
     { id: undefined, placeholder: undefined, describedBy: undefined },
 );
@@ -189,12 +210,23 @@ function onBlur(): void {
 
 <template>
     <div class="relative">
+        <!-- BO-010: the visible required marker, `aria-hidden` so the control's accessible name stays
+             exactly the label word. `BaseSelect` renders the same span outside its `<label>`; this
+             control has no visible label element, so it is drawn here and the label stays descriptive
+             and does not go silent. -->
+        <span
+            v-if="showRequiredMarker"
+            class="pointer-events-none absolute -top-2 right-0 text-xs text-risk"
+            aria-hidden="true"
+        >*</span>
         <input
             :id="inputId"
             ref="inputEl"
+            :name="name"
             type="text"
             role="combobox"
             :aria-label="label"
+            :aria-required="required ? 'true' : 'false'"
             aria-autocomplete="list"
             :aria-expanded="open ? 'true' : 'false'"
             :aria-controls="listId"
