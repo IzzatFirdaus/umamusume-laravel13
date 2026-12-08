@@ -503,17 +503,32 @@ const deficitText = computed(() => (props.option.deficit === null ? 'N/A' : fmt(
                     <dd class="mt-1 space-y-1">
                         <p class="flex flex-wrap items-baseline justify-between gap-2">
                             <span class="text-ink">Entered value</span>
+                            <!-- OD-03: the title carried two facts -- the absence reason when
+                                 `current` was null, a provenance note otherwise. The absence moved
+                                 into the disclosure; the provenance note stays on the value. -->
+                            <AbsenceValue
+                                v-if="props.option.current === null"
+                                compact
+                                reason="No turn has recorded this stat yet."
+                            />
                             <span
-                                :title="props.option.current === null ? 'No turn has recorded this stat yet.' : 'Entered from the client on the latest logged turn.'"
+                                v-else
+                                title="Entered from the client on the latest logged turn."
                                 class="font-mono tabular-nums text-ink-strong"
-                            >{{ props.option.current === null ? 'N/A' : fmt(props.option.current) }}</span>
+                            >{{ fmt(props.option.current) }}</span>
                         </p>
                         <p class="flex flex-wrap items-baseline justify-between gap-2">
                             <span class="text-ink">Your target</span>
+                            <AbsenceValue
+                                v-if="props.option.target === null"
+                                compact
+                                reason="No build target was entered for this stat."
+                            />
                             <span
-                                :title="props.option.target === null ? 'No build target was entered for this stat.' : 'Entered on the build target screen.'"
+                                v-else
+                                title="Entered on the build target screen."
                                 class="font-mono tabular-nums text-ink-strong"
-                            >{{ props.option.target === null ? 'N/A' : fmt(props.option.target) }}</span>
+                            >{{ fmt(props.option.target) }}</span>
                         </p>
                         <p class="flex flex-wrap items-baseline justify-between gap-2">
                             <span class="text-ink">Scenario cap</span>

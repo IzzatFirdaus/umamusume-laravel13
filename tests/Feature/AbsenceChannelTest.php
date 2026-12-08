@@ -214,8 +214,16 @@ it('never adds a new N/A whose reason is only on a title', function (): void {
      * `InheritanceEvent.vue`'s change column. Six further samples in the same pass were conformant --
      * `Result.vue` (three sites) and `TrackblazerRaceCalendar.vue` all print the reason as visible
      * prose beside the marker.
+     *
+     * Lowered 24 -> 21 on 2026-12-09, third pass. `TrainingCard.vue`'s two target-impact cells and
+     * `SkillPlanRow.vue`'s learn cost were genuine. `TrainingCard`'s titles carried two facts each --
+     * the absence reason when the value was null, a provenance note otherwise -- so the absence moved
+     * into the disclosure and the provenance note stayed on the value. `RaceCard.vue` supplies the
+     * precedent: it already renders `AbsenceValue` when it has a reason and falls back to a
+     * `title`-bearing span when it does not, which is why its two sites remain in this count without
+     * being defects.
      */
-    $budget = 24;
+    $budget = 21;
 
     $inventory = implode("\n", array_map(
         static fn (array $site): string => sprintf('%s:%d', $site['file'], $site['line']),

@@ -13,6 +13,7 @@
  * Offered only for skills in the run's pool (game's rule: form's unique+innate+awakening + acquired event).
  * No-cost pool skills keep the selector with the "no published cost" caption; no "hints do not apply" copy.
  */
+import AbsenceValue from '../AbsenceValue.vue';
 import { computed, nextTick, ref } from 'vue';
 import { langOf } from '../../domain/skillDisplay';
 
@@ -119,7 +120,13 @@ async function move(delta: number): Promise<void> {
         <p v-if="props.row.conflict" class="mt-1 text-xs text-ink-muted">{{ props.row.conflict }}</p>
         <p v-if="props.row.catalog_gap" class="mt-1 text-xs text-ink-muted">This observed variant is not linked in the catalog and is read-only.</p>
         <p v-if="props.row.recorded?.status !== 'Acquired' && props.row.cost !== undefined" class="mt-1 text-xs text-ink-muted">
-            Learn cost: <span :title="props.row.cost === null ? 'No learn cost is recorded.' : undefined">{{ props.row.cost === null ? 'N/A' : props.row.cost + ' SP' }}</span>
+            Learn cost:
+            <AbsenceValue
+                v-if="props.row.cost === null"
+                compact
+                reason="No learn cost is recorded."
+            />
+            <template v-else>{{ props.row.cost }} SP</template>
         </p>
 
 <!-- ADR-0029 D4: the level an acquired skill reached in this run, 1..6. Hint levels are a
