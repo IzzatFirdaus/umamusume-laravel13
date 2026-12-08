@@ -924,10 +924,13 @@ shape. The glyph ratchet stays at its measured **18** and is untouched; the word
 separate case with a ratchet of **zero**, kept apart so a `Not recorded` regression and an `N/A`
 regression stay distinguishable in the failure output.
 
-**Falsified in both directions before being relied on.** A probe rendering
-`{{ label ?? 'Not recorded' }}` with a `:title` failed by file and line
-(`__absence-probe.vue:3`). Two prose carriers passed unremarked while that same probe was present.
-Both probe files deleted; `glob` confirms none remain.
+**Falsified in both directions before being relied on, in two separate runs.** First a probe
+rendering `{{ label ?? 'Not recorded' }}` under a `:title` — the worded case failed by file and line
+(`__absence-probe.vue:3`) while the glyph case passed. Then a second probe file holding three prose
+carriers — the worded case passed, and the glyph ratchet independently failed `19 > 18` because that
+probe legitimately added an `N/A` site. That failure was the ratchet working correctly, not a false
+positive, and it is worth stating plainly that the two directions were proved in different runs
+rather than in one. Both probe files deleted; `glob` confirms none remain.
 
 **Then the honest correction.** The committed doc comment claimed the residual-word test and the
 own-text reader were sufficient. Review said otherwise and was right: surviving words are *evidence*
@@ -937,12 +940,20 @@ that shape — `historyLabel[state]` is a map lookup, so no literal marker exist
 any scan to find. `cc05de09` records all three limits at the function, with `Sources.vue` as the
 worked example.
 
-**And checked that `Sources.vue` is conformant before saying so.** `$evidenceUnavailable` sets the
+**And checked what `Sources.vue` actually relies on before saying it is conformant.** The weaker
+claim is the accurate one: `DESIGN.md` §5 (a) asks for the reason "beside the marker", and this site
+puts the explanation in a page-level block rather than beside the row. What makes it adequate is that
+`$evidenceUnavailable` sets the
 `unknown` state at `DatabaseController.php:761` and ships as `conflict_evidence_unavailable` at
 `:708` — the same flag that renders the `.warn` block at `Sources.vue:675`. Whenever
 `Not established` can appear, the sentence explaining that missing evidence is not a clean bill of
 health is already visible on the page, so a row-level channel would duplicate it. Verified against
 the controller, not inferred from the view.
+
+The residual doubt is recorded rather than settled: page-level proximity is not literal "beside the
+marker", and a reader who needs the reason for *one* row has to find the warning block. I am leaving
+the site as it is because duplicating it is the worse error under §5 (a)'s "one channel per
+component", but this is a judgement, not a measurement, and it is open to an owner ruling.
 
 ## 2z. FE-04 — the handoff contradicts the code, and the code is the tested contract
 
@@ -954,9 +965,25 @@ no filter can run there. `Database/Sources.vue:234` filters in memory across fiv
 handoff entered the tree in `6cc3ede1` (the pre-consolidation snapshot) and has not been touched
 since; every other section of it matches the shipped payload precisely.
 
-**This is not a code defect, and I did not "fix" it.** `tests/browser/database-sources-filters.spec.ts`
-already drives the in-memory behaviour with six cases, including all-facets-combined and a count
-sentence that must agree with the rendered rows. Implementing the handoff sentence would delete
+**What is established, and what is not.** `tests/browser/database-sources-filters.spec.ts` drives the
+in-memory behaviour: all five facet selects are exercised by id (`#sources-kind-filter` at :79,
+`#sources-tier-filter` at :117, `#sources-read-filter` at :139, `#sources-conflict-filter` at :191,
+`#sources-history-filter` at :466), with a count sentence that must agree with the rendered rows.
+
+**I read that spec; I did not run it.** So the claim this supports is narrower than "the code is the
+accepted contract": the in-memory behaviour is *covered by a committed evaluator*, not *observed
+passing on a cleared runtime*. Under gate #294 none of those cases has been executed by me, and the
+stale `public/build` means a run today would exercise pre-OD-03 code anyway.
+
+**I did not "fix" the code, and that decision does not depend on the above.** Two arguments hold
+without any browser result. `sources()` takes no `Request` (`DatabaseController.php:531`), so the
+handoff sentence describes something the current producer cannot do — implementing it is a design
+change, not a repair. And the "`N of M sources match`" sentence is computed from `rows.length`, so a
+server-filtered payload would make the denominator the filtered total and the sentence would lie.
+`SCR-SYS-011` is silent on where filtering runs, so no second authority breaks the tie.
+
+For the same reason I am **not** calling the implementation authoritative. The conflict is open
+pending Docs' ruling, and message 1323 is worded as a request for one. Implementing the handoff sentence would delete
 covered behaviour to satisfy a document. It would also break the count: "`N of M sources match`"
 is computed from `rows.length`, so a server-filtered payload makes the denominator the filtered
 total and the sentence lies. `SCR-SYS-011` documents the screen in detail and is silent on where
