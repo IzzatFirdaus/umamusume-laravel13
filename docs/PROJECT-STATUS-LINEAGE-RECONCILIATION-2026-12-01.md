@@ -32,7 +32,7 @@ Subsequent observation (card `t_2e41fa5d` comment thread, Coordinator #531): suc
 | `852c7007` | Superseded | `394e1d81` | Claimed as accepted per #384 but identity not found in any git object or on-disk copy (verified 2026-12-01); unverifiable as stated |
 | `394e1d81` | Canonical (as of 2026-11-29 checkpoint) | — | Owner decisions OD-A..J applied (Coordinator #497–#513); Docs §4 semantic acceptance; on `integration-successor` at `56b00831`; blob sha256 verified: `394e1d819c97f3fda11c11a73c35ab50e599c609d67ed49a6d00d626348c5783`, 133,446 B, 608 lines |
 | `36b99618` → `d2dafce2` | Superseded / defective | `394e1d81` | Claimed as on-disk working copy but identity not found in any git object or on-disk copy (verified 2026-12-01); unverifiable as stated |
-| `8d186223` | Unclassified | — | Primary checkout working copy (observed 2026-12-01, 154,274 B, 632 lines; uncommitted, value drifts — later `527fd493…`, 156,133 B, 632 lines); not an accepted revision |
+| `8d186223` | Unclassified | — | Primary checkout working copy (2026-12-01, 154,274 B, 632 lines; uncommitted, value drifts — later `527fd493…`, 156,133 B, 632 lines); not an accepted revision |
 
 **Blob→commit mapping VERIFIED (2026-12-01):** `master`, `master-candidate`, `integration-successor`, and commit `56b00831` all carry blob sha256 `394e1d819c97f3fda11c11a73c35ab50e599c609d67ed49a6d00d626348c5783` (133,446 B, 608 lines). This closes the previously recorded mapping gap. A later measured revision may supersede `394e1d81`.
 
