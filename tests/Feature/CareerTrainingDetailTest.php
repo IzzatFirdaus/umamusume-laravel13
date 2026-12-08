@@ -783,3 +783,38 @@ it('offers the scenario-declared training extras on the write and refuses them e
 
     expect(TurnEntry::query()->where('training_run_id', $finale->id)->exists())->toBeFalse();
 });
+
+/*
+ * F-08: the turn draft persists to sessionStorage, and two gates decide whether it is applied.
+ *
+ * `useForm` lives in memory only, so a hard navigation destroys every entered value. The draft is the
+ * recovery path — and both of its safety properties are silent when they fail. A draft with the wrong
+ * `v` is discarded; a draft whose `fingerprint` no longer matches the page is discarded. Neither
+ * discard is announced, which is correct (a transient draft is never the only copy of anything) and is
+ * also why nothing would notice if the gates were removed: the failure mode is a stale form silently
+ * reappearing with last turn's numbers.
+ *
+ * Asserted at source because `career-training-draft-persistence.spec.ts` owns the behaviour and is
+ * gated behind #294, and because the discard decisions are decidable from the code exactly.
+ */
+it('discards a turn draft whose version or fingerprint no longer matches', function (): void {
+    $source = (string) file_get_contents(base_path('resources/js/pages/Career/TrainingDetail.vue'));
+
+    // Version-gated, against the constant the record is written with.
+    expect($source)->toContain('const DRAFT_VERSION = 1;')
+        ->and($source)->toContain('v: 1;')
+        // An unknown or missing version is discarded, never best-effort migrated.
+        ->and($source)->toContain('if (parsed.v !== DRAFT_VERSION) {');
+
+    // Fingerprinted on the server payload the form was seeded from, so a career that has moved on
+    // cannot resurrect a draft written against a different turn.
+    expect($source)->toContain('const draftFingerprint = (): string =>')
+        ->and($source)->toContain('if (parsed.fingerprint !== draftFingerprint()) {');
+
+    // Keyed on the run; sessionStorage gives the per-tab scoping.
+    expect($source)->toContain('td.turn-draft.')
+        ->and($source)->toContain('window.sessionStorage');
+
+    // Storage failures are silent by design, so the feature can never block input or navigation.
+    expect($source)->toContain('// Silent by design');
+});
