@@ -1365,6 +1365,81 @@ means the 18 → 17 lowering could not have been forgotten.
 
 **Not claimed:** the disclosure's rendered appearance. Gate #294 unchanged.
 
+## 2ah. The eleven guards together, once (`b4f065b1`, tree `8443c31c`)
+
+Each guard in §2ac–§2ag was falsified on its own, at its own commit. None had been run **with the
+others** since five of them landed, and several of them read each other's surfaces —
+`AbsenceChannelTest` pins a per-file inventory (§2aa), `RenderedCopyHygieneTest` scans every view and
+component, and the F03/F10 heading and hint guards touch copy those scans also read. A migration that
+satisfied one could have reddened another without either author seeing it.
+
+Ran the eleven together, bracketing the identity so the receipt names one tree:
+
+```
+before b4f065b1 / 8443c31c   after b4f065b1 / 8443c31c   (unchanged across the run)
+AbsenceChannelTest, BrowserSpecControlShapeTest, BaseSelectAccessibleNameTest,
+RefusalFocusContractTest, GuestParentAccessibleNameTest, CareerSectionNavTest,
+RunCreateSurfaceTest, RunDeleteTest, CatalogProfileRomanisationTest,
+SnapshotTraineeIdentityTest, RenderedCopyHygieneTest
+→ 49 passed (288 assertions), exit 0, 9.36 s
+```
+
+**What it proves and what it does not.** It proves the joint set is green at that tree, which is the
+claim none of the individual commits made. It does **not** re-falsify any guard: a green run says the
+assertions pass, not that they would fail if the defect returned. The falsifications stay attached to
+their own commits, and this receipt is not a substitute for them.
+
+**Worktree caveat, measured.** The tested paths are clean at that tree; the only modified test files
+are the A2 DB-safety overlay (`AgentSessionIsolationTest.php`, `IsolatedDatabasePolicyTest.php`,
+`browser-isolation-contract.spec.ts`), none of which is in the swept set. So this receipt is not
+contaminated by peer working-tree edits — but it also says nothing about them.
+
+**Still not run, and still the reason none of this is acceptance:** any Playwright/axe case, and any
+Pest run of the whole `tests/Feature` suite at this tree. Gate #294, Hold #234, P0, S1 and B1
+containment 0/8 are unchanged. Every finding above remains **source-verified only**.
+
+## 2aj. F-3 and F-4 were implemented and unguarded (`c4678ea7`, `189c6dfd`)
+
+The UX-001 audit states plainly (§8, §9.1) that **"no keyboard, focus, contrast, zoom/reflow,
+forced-colors or assistive-technology evidence exists"**. Two of those are source-checkable rather than
+rendered, so I checked them, and both requirements were already implemented — with nothing defending
+either.
+
+**F-3 — backdrop under print and forced-colours.** `app.css`'s `app-backdrop` utility carries
+`@media print, (forced-colors: active) { background-image: none; background-attachment: scroll; }`.
+That is correct and the reasoning is sound: a printed page has no use for a decorative duotone, and a
+forced-colours user has asked the OS to replace the author's palette, so repainting a photograph over
+their chosen colours defeats the mode.
+
+**The existing guard could not see it.** `DesignTokensTest`'s backdrop case slices the utility with
+`substr(..., strpos($utility, '}'))`, which stops at the *first* closing brace — before the nested
+`@media` block. A guard that reads a prefix of a rule cannot see what a nested rule does. `c4678ea7`
+adds the assertion, and pins the second half too: `background-color: var(--color-page)` must stay
+**outside** the query. Without it, the art disappears under forced colours and the body falls back to
+the user-agent canvas, breaking every G-18 pair that was measured against `page`. Both halves falsified
+independently — removing the media query reds at `:436`, removing the fill reds at `:399`.
+
+**F-4 — EVA-01's green on every card.** The mechanism shipped as `--rule-card-head`: `:root` carries
+`rule-soft`, `eva01` and `dreamers-dawn` carry `--color-green`, and `.card > h2` borders with it at
+`app.css:1782`. So the signature colour reaches every card through one custom property and cannot be
+lost by editing a component. Unguarded until `189c6dfd`.
+
+The guard **attributes each declaration to its owning theme block** by walking the top-level selectors
+rather than grepping the file, because a grep would pass if `:root` accidentally turned green too —
+which would hand every light-theme card a signature colour its palette does not contain. It also
+asserts the property has exactly **one** consumer: a second would mean the property does two jobs and
+the "structural, not per-component" claim stops being true. Falsified by reverting eva01's declaration
+to `rule-soft`; fails at `:502`.
+
+**One error caught by running rather than reading.** My first F-4 attempt parsed the value with
+`explode(':', $line, 2)[1]` and failed on the declaration's trailing semicolon. The assertion was
+right; the parser was not, and only executing it showed that.
+
+**What this does not close.** Whether the plate actually vanishes in a real forced-colours mode or on
+a printout, and whether an eva01 card's `h2` underline reads as green, are rendered observations.
+Both remain under gate #294. What these commits close is the window in which either could be deleted
+with every source-level evaluator still green.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
