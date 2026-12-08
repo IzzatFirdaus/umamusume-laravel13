@@ -904,6 +904,88 @@ now reads "N/A, the client's own member count was not recorded".
 So there is **no recorded debt** in this area. What remains in the guard's count of 20 is 15
 conformant two-channel sites and 5 deliberately conditional ones — classified in §2s/§2u, not debt.
 
+## 2y. The guard could not see worded absences, and said so too late (`5a0c7bc5`, `cc05de09`)
+
+`f141763c` disclosed that `AbsenceChannelTest` keys on the literal `N/A`, so a component wording its
+absence was invisible to it. That was not hypothetical: it is why `RacePlanner`'s `Not recorded`
+cells reached review instead of reaching the gate. This turn closed it, and then corrected the
+claim made while closing it.
+
+**Measured before designing.** A broadened scan over `resources/js` with the worded vocabulary
+returned 21 sites, of which three carried a `title` — `RaceCard.vue:223`,
+`SpecialTrainingCard.vue:26`, `RaceDecision.vue:345`. All three print their explanation as visible
+prose, which `DESIGN.md` §5 (a) accepts as the other sanctioned channel. Broadening the marker list
+alone would therefore have flagged three conformant screens.
+
+**So the discriminator is bareness, not vocabulary.** `wordedAbsenceTitleSites()` asks whether any
+word of three or more letters survives once the marker is removed from the string that carries it.
+A carrier keeping `Surface` or `Details` is explaining itself; an empty residual is the pointer-only
+shape. The glyph ratchet stays at its measured **18** and is untouched; the worded scan is a
+separate case with a ratchet of **zero**, kept apart so a `Not recorded` regression and an `N/A`
+regression stay distinguishable in the failure output.
+
+**Falsified in both directions before being relied on.** A probe rendering
+`{{ label ?? 'Not recorded' }}` with a `:title` failed by file and line
+(`__absence-probe.vue:3`). Two prose carriers passed unremarked while that same probe was present.
+Both probe files deleted; `glob` confirms none remain.
+
+**Then the honest correction.** The committed doc comment claimed the residual-word test and the
+own-text reader were sufficient. Review said otherwise and was right: surviving words are *evidence*
+of an explanation, not proof, and the scan reads an element's own text only, so a marker rendered by
+a nested child under a `title`-bearing parent is invisible. `Database/Sources.vue:502` is exactly
+that shape — `historyLabel[state]` is a map lookup, so no literal marker exists in the template for
+any scan to find. `cc05de09` records all three limits at the function, with `Sources.vue` as the
+worked example.
+
+**And checked that `Sources.vue` is conformant before saying so.** `$evidenceUnavailable` sets the
+`unknown` state at `DatabaseController.php:761` and ships as `conflict_evidence_unavailable` at
+`:708` — the same flag that renders the `.warn` block at `Sources.vue:675`. Whenever
+`Not established` can appear, the sentence explaining that missing evidence is not a clean bill of
+health is already visible on the page, so a row-level channel would duplicate it. Verified against
+the controller, not inferred from the view.
+
+## 2z. FE-04 — the handoff contradicts the code, and the code is the tested contract
+
+`docs/handoffs/frontend-database-sources-contract.md` states, under "Filter semantics", that filters
+execute server-side in `DatabaseController::sources()` and that the frontend must not re-filter.
+
+`sources()` takes no `Request` (`DatabaseController.php:531`), so it has no query string to read and
+no filter can run there. `Database/Sources.vue:234` filters in memory across five facets. The
+handoff entered the tree in `6cc3ede1` (the pre-consolidation snapshot) and has not been touched
+since; every other section of it matches the shipped payload precisely.
+
+**This is not a code defect, and I did not "fix" it.** `tests/browser/database-sources-filters.spec.ts`
+already drives the in-memory behaviour with six cases, including all-facets-combined and a count
+sentence that must agree with the rendered rows. Implementing the handoff sentence would delete
+covered behaviour to satisfy a document. It would also break the count: "`N of M sources match`"
+is computed from `rows.length`, so a server-filtered payload makes the denominator the filtered
+total and the sentence lies. `SCR-SYS-011` documents the screen in detail and is silent on where
+filtering runs.
+
+Routed to Docs as message **1323** with both dispositions (dated erratum, or a new slice), not
+edited by me — the handoff is Docs-owned.
+
+## 2aa. What else this turn measured, and what it declined to claim
+
+- **Preferences and appearance are strongly covered server-side**, contrary to the assumption that
+  FE-01 is mostly open work: `PreferenceRevisionTest`, `PreferenceControlsTest`,
+  `PreferenceCharacterAccentTest`, `PreferenceAppearanceSnapshotTest`,
+  `PreferenceAppearanceContractTest` → **121 passed, 628 assertions, exit 0**. That covers theme
+  round-trips, EVA-01 suppressing the effective accent while retaining the requested one, all ten
+  character accents, revision/ABA ordering, first-paint accent rendering, corrupt-blob rollback,
+  export and backup. It does **not** cover what the mission asks for at rendered level — first paint
+  in a real browser, responsive layout, keyboard operation of the controls. Those remain gated.
+- **FE-02's IME-safe Enter handling is complete**, not pending: `isComposing || keyCode === 229`
+  guards exist on all five keydown handlers (`TrainingDetail.vue:479`, `Combobox.vue:168`,
+  `SparkTargetPicker.vue:199`, `SearchableSkillPicker.vue:112`, `TraineeCombobox.vue:405`).
+- **Message 1219's copy-hygiene item is closed**: `RenderedCopyHygieneTest` → 8 passed, 38
+  assertions at HEAD.
+- **Guard sweep**: `AbsenceChannelTest` + `BrowserSpecControlShapeTest` + `BaseSelectAccessibleNameTest`
+  + `RefusalFocusContractTest` + `GuestParentAccessibleNameTest` → 13 passed, 54 assertions, exit 0.
+  `npm run typecheck:vue` and `npm run typecheck:ts` both exit 0.
+- **No browser run.** Gate #294, Hold #234, P0, S1 and B1 containment 0/8 are unchanged. `public/build`
+  is still stale, so a run today would test pre-OD-03 code regardless.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
