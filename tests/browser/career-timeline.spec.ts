@@ -193,8 +193,12 @@ test('prints an unrecorded Energy or SP as a labelled N/A, never a dash and neve
                 // The marker is the summary's own first text node; the sr-only reason follows it.
                 marker: (summary?.firstChild?.textContent ?? '').trim(),
                 reason: (summary?.querySelector('.sr-only')?.textContent ?? '').trim(),
-                // A pointer-only reason would leave this set on the cell; the disclosure must not need it.
-                title: node.getAttribute('title'),
+                /*
+                 * Whether the cell still carries a pointer-only reason. Read as a boolean rather than
+                 * copied out: the point is that the disclosure does not NEED one, and a spec that
+                 * stores the raw attribute reads the very shape OD-03 retired.
+                 */
+                hasPointerOnlyTitle: node.hasAttribute('title'),
                 hasSummary: summary !== null,
             };
         }),
@@ -205,6 +209,8 @@ test('prints an unrecorded Energy or SP as a labelled N/A, never a dash and neve
         expect(cell.marker, 'the fixture records no Energy or SP').toBe('N/A');
         // `, <reason>` — a marker with nothing after it states the absence without saying why.
         expect(cell.reason.length, 'an N/A names why the figure is absent').toBeGreaterThan(2);
+        // The disclosure carries the reason, so the cell must not also lean on a pointer-only title.
+        expect(cell.hasPointerOnlyTitle, 'the reason is no longer pointer-only').toBe(false);
         expect(cell.reason, 'the reason is a sentence, not punctuation').toMatch(/[a-z]{3}/i);
     }
 

@@ -94,3 +94,51 @@ it('drives no retired <select> in a spec that names the page where it changed', 
         ))."\n"
         .implode("\n", $offenders));
 });
+
+/*
+ * A second retired shape, found the hard way.
+ *
+ * `d298ca15` moved `Career/Timeline.vue`'s unrecorded Energy and SP cells from a `title` to
+ * `AbsenceValue`'s disclosure. `career-timeline.spec.ts` still asserted the old shape — exact
+ * `textContent === 'N/A'` plus a truthy `title` — so it would have redded at the next browser run on
+ * a screen that was correct. That is the F-3 class again, this time introduced by the commit that
+ * fixed the absence.
+ *
+ * `RETIRED_SPEC_SHAPES` names a spec assertion form that a component change invalidated, keyed on the
+ * file that must no longer contain it. Same reasoning as the select list: this is a decision about
+ * one surface, not a rule a regex can derive — "asserts N/A" is legitimate on dozens of specs that
+ * never involved `AbsenceValue`.
+ *
+ * @var array<string, array{forbidden: string, replaced_by: string, record: string}>
+ */
+const RETIRED_SPEC_SHAPES = [
+    'tests/browser/career-timeline.spec.ts' => [
+        // The pre-OD-03 form: the reason lived on the cell's own `title`.
+        'forbidden' => "title: node.getAttribute('title'),",
+        'replaced_by' => 'reading the summary marker and its sr-only reason',
+        'record' => 'OD-03; corrected in 91d77906',
+    ],
+];
+
+it('asserts no retired shape in the spec whose surface was migrated', function (): void {
+    $offenders = [];
+
+    foreach (RETIRED_SPEC_SHAPES as $path => $entry) {
+        $source = (string) file_get_contents(base_path($path));
+
+        foreach (preg_split('/\R/', $source) ?: [] as $index => $line) {
+            if (str_contains($line, $entry['forbidden'])) {
+                $offenders[] = $path.':'.($index + 1).': '.trim($line);
+            }
+        }
+    }
+
+    expect($offenders)->toBe([], "A spec still reads a shape this surface no longer renders.\n"
+        .implode("\n", array_map(
+            static fn (string $path, array $entry): string => $path.' -> '.$entry['replaced_by']
+                .' ('.$entry['record'].')',
+            array_keys(RETIRED_SPEC_SHAPES),
+            RETIRED_SPEC_SHAPES,
+        ))."\n"
+        .implode("\n", $offenders));
+});
