@@ -397,6 +397,82 @@ it('never adds a new N/A whose reason is only on a title', function (): void {
         ."A new site may not be added while the migration is outstanding; fix the new one, or migrate and lower the ceiling.\n"
         ."Current inventory:\n".$inventory,
     );
+
+    /*
+     * The ceiling above is a COUNT, and a count alone can be fooled: migrate one site and add another
+     * in the same pass, and the total does not move. I proved that on 2026-12-09 rather than assuming
+     * it -- neutralising `RunRaceStrip.vue`'s `title` while adding a fresh
+     * `{{ value ?? 'N/A' }}` under a `title` in a probe component left the count at 18 and this case
+     * PASSED with a brand-new defect in the tree. That is the third time in this gate's history that a
+     * count spoke while the names stayed silent, so the count is no longer the only assertion.
+     *
+     * This pins WHERE the 18 are. Adding a site anywhere new fails here even when the total is
+     * unchanged; migrating a site also fails here, which is correct -- it means the list below is stale
+     * and the pass that removed it must come and delete the entry. Removing a line without changing the
+     * tree fails too, so the pin cannot drift away from the code.
+     *
+     * Keyed by file, deliberately, not file:line. A line number moves whenever anything above it in the
+     * file changes, which is most commits, and a guard that reds on unrelated edits gets deleted rather
+     * than fixed. What this asserts is "these files carry the remaining debt", not "at these offsets".
+     *
+     * @var array<string, int> file => how many title-only absences it still carries
+     */
+    $measured = [
+        'resources/js/components/TeamRacePanel.vue' => 1,
+        'resources/js/components/career/CareerStatePanel.vue' => 1,
+        'resources/js/components/career/RaceCard.vue' => 2,
+        'resources/js/components/career/RunRaceStrip.vue' => 1,
+        'resources/js/components/scenario/TrackblazerRaceCalendar.vue' => 1,
+        'resources/js/pages/Career/Result.vue' => 5,
+        'resources/js/pages/Career/SkillsPlanner.vue' => 1,
+        'resources/js/pages/Database/Scenarios.vue' => 1,
+        'resources/js/pages/Legacy/Compare.vue' => 2,
+        'resources/js/pages/SupportCards/Index.vue' => 1,
+        'resources/js/pages/Veterans/Show.vue' => 2,
+    ];
+
+    $actual = [];
+
+    foreach ($sites as $site) {
+        $actual[$site['file']] = ($actual[$site['file']] ?? 0) + 1;
+    }
+
+    ksort($actual);
+    ksort($measured);
+
+    // Separated so the failure says WHICH of the two things went wrong: a new file appearing, a file
+    // carrying more than it did, or a file that has been migrated but not struck from the list.
+    $appeared = array_diff_key($actual, $measured);
+    $vanished = array_diff_key($measured, $actual);
+    $grew = [];
+
+    foreach (array_intersect_key($actual, $measured) as $file => $count) {
+        if ($count > $measured[$file]) {
+            $grew[$file] = $measured[$file].' -> '.$count;
+        }
+    }
+
+    expect($appeared)->toBe([], "A component not in the measured inventory now carries a title-only absence:\n"
+        .implode("\n", array_map(
+            static fn (string $file, int $count): string => $file.' ('.$count.')',
+            array_keys($appeared),
+            $appeared,
+        )));
+
+    expect($grew)->toBe([], "A file carries more title-only absences than it did at the last measurement:\n"
+        .implode("\n", array_map(
+            static fn (string $file, string $delta): string => $file.' '.$delta,
+            array_keys($grew),
+            $grew,
+        )));
+
+    expect($vanished)->toBe([], "A file no longer carries the absences this list records, so the list is stale.\n"
+        ."Delete its entry here in the same commit that migrated it -- that is what lowers the ceiling.\n"
+        .implode("\n", array_map(
+            static fn (string $file, int $count): string => $file.' (recorded '.$count.', now 0)',
+            array_keys($vanished),
+            $vanished,
+        )));
 });
 
 /*
