@@ -566,3 +566,27 @@ it('falls back to standard when no layout width is stored', function (): void {
         ->assertInertia(fn (Assert $page) => $page
             ->where('preferences.settings', []));
 });
+
+/*
+ * DESIGN.md's 44px target intent: every BaseRadio mode must carry the same height floor.
+ *
+ * Found while checking the research ledger's R-10 claim that all eleven accent tiles measure 61px.
+ * They do — but they measure that because each option supplies a `hint`, which adds a second text
+ * line to a tile that carried no minimum height. The two non-card modes already had `min-h-11`; card
+ * mode, the one this screen uses for every layout, theme and accent tile, did not. So the target size
+ * of the whole control depended on the copy above it rather than on the component, and an option that
+ * lost its hint would have shrunk below the floor with nothing to notice it.
+ *
+ * The fix adds the floor rather than removing the hints, and this holds all three modes together so
+ * they cannot drift apart again. Asserted at source: a Pest case can see the utility, not the computed
+ * height, and the rendered 44px measurement remains a gate #294 item.
+ */
+it('gives every BaseRadio render mode the same 44px height floor', function (): void {
+    $source = (string) file_get_contents(base_path('resources/js/components/Form/BaseRadio.vue'));
+
+    // Three label branches: card, inline-with-label, inline-without.
+    expect(substr_count($source, 'min-h-11'))->toBeGreaterThanOrEqual(3);
+
+    // The card branch specifically -- the one these tiles use.
+    expect($source)->toMatch('/<label\s+v-if="card"[^>]*class="[^"]*\bmin-h-11\b/s');
+});

@@ -72,7 +72,7 @@ function onFocus(event: FocusEvent): void {
     <label
         v-if="card"
         :for="radioId"
-        class="flex cursor-pointer items-start gap-2.5 rounded-md border px-3 py-2.5"
+        class="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-md border px-3 py-2.5"
         :class="[
             isChecked ? 'border-pick-line bg-raised' : 'border-rule-soft',
             disabled ? 'cursor-not-allowed opacity-60' : '',
