@@ -1281,6 +1281,46 @@ own `run_url`) and a `runUrl` back to the source career. Nothing to change.
 exists as `components/ui/ErrorSummary.vue` with `role="alert"` handling in the form primitives — its
 rendered behaviour is a gate #294 item, not a source one.
 
+## 2ah. The Preferences ledger's R-10 was true and its component was still fragile (`2cd2b75d`)
+
+Checking the most concretely checkable claim in `SCR-SYS-002-PREFERENCES-RESEARCH-LEDGER.md` — R-10,
+"All 11 accent tiles 61px" — against the component rather than the measurement.
+
+**The claim holds.** Every accent option supplies a `hint`, and `Edit.vue:299` gives the "No accent"
+option one too, so every tile carries a second text line. `BaseRadio` card mode renders that line and
+the resulting height is 61px, comfortably over DESIGN.md's 44px intent.
+
+**But nothing guaranteed it.** The two inline label branches already carried `min-h-11`
+(`BaseRadio.vue:144` and `:164`); **card mode did not** (`:73`, floor now at `:75`). So the target size of the whole
+layout/theme/accent control rested on the copy above it: an option that lost its `hint`, or an option
+list built without hints, would have dropped below the floor and no evaluator would have noticed —
+the only 44px sweeps in this repo are browser specs, which gate #294 keeps off this candidate.
+
+**This is a latent defect, not an observed one.** I found it reading the component, not measuring a
+page, and I am not claiming a rendered failure. The fix adds the floor rather than stripping the
+hints, so the 61px stays and stops depending on prose. `2cd2b75d` adds the guard: all three label
+branches must carry `min-h-11` and the card branch must match by name. Falsified by removing the
+card-mode floor — fails at `PreferenceControlsTest.php:588`.
+
+**The correction to the ledger is about what its evidence establishes.** R-10's evidence is "All 11
+accent tiles 61px", which is a rendered result. A rendered result can be true of a component that is
+still one copy edit away from breaking the rule it was measured against. That is the same
+payload-versus-consumer distinction as F04, in a different form: the measurement verified the outcome,
+not the invariant.
+
+**Separately, and not a defect:** ten of the ledger's sixteen rows record VERIFIED on "measured in
+DOM" or "measured focus sequence" evidence without naming a runtime or candidate. That is consistent
+with the ledger describing an earlier authorised screen pass — the file is peer-dirty in this tree and
+I have not edited it — but it means the ledger cannot be read as acceptance *of this candidate*. Under
+gate #294 none of those measurements has been reproduced here.
+
+**Result.vue re-read, all five sites conformant.** The five absence markers the inventory pins there
+each carry a `title` **and** print the identical sentence as visible prose beneath
+(`:376`, `:406`, `:523`, `:562`, `:626`). `:626`'s visible text is `ruleset.title`, which is a
+full sentence from `ResultController::rulesetSection()` — "No source defines a Global ruleset version,
+so this run stores none to print." — not a value beside a permanent `N/A`. Verified rather than
+inherited from the earlier classification.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
