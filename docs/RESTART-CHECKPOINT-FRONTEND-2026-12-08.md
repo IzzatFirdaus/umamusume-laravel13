@@ -1560,6 +1560,55 @@ source guard now exists regardless.
 **Not claimed:** that a real OS reduced-motion setting is honoured. That is a browser observation and
 remains under gate #294.
 
+## 2an. A real keyboard defect: the Dashboard's veterans table could not be scrolled (`6d84ab98`)
+
+C2 names **overflow** among the things to verify. Cross-checking every `overflow-x-auto` region in
+`resources/js` against `tabindex="0"` found 28 of 36 carrying both, and **eight carrying only the
+overflow**. Triaging those eight rather than reporting the number turned up one real defect.
+
+**The defect.** `Dashboard.vue:708` wrapped the "Recent veterans" table — four columns inside a
+`2.1fr` grid track — in `overflow-x-auto` with **no tab stop**. Below roughly 640px those columns clip,
+and a keyboard user has no way to reach what scrolled out of view. That is precisely the KI-25
+convention: a scroll container that clips must be focusable.
+
+**Why nothing caught it.** `TurnLogScrollRegionTest` recorded the convention and was **retired** with
+owner ruling R-2 when its two instances were deleted. Its own closing note says the convention "is
+unchanged and still applies to any region that clips" and that `legacy.spec.ts` and `database.spec.ts`
+assert it — both browser specs, both gate-blocked. So the rule has been live, with 36 candidate sites,
+and no running evaluator.
+
+**Fixed to the house pattern, not an invented one**: `role="region"` with a name, `tabindex="0"`,
+`min-w-0` so the grid track can shrink, and `scroll-p-2` so the focused edge is not flush against the
+rule — the same shape as `DataTable.vue:97-100` and `Veterans/Index.vue:387`.
+
+**The guard names this region rather than attempting a repo-wide census**, and says why in the case
+itself. A census over `overflow-x-auto` produces false positives that are expensive to triage: the
+combobox listboxes scroll but are operated through their input, and the layout rail scrolls but is
+reached by its own nav. Reporting those as defects would be reporting my grep — the mistake I made
+twice already this session with the focus scans. The other seven candidates were read and are among
+those benign shapes.
+
+Falsified by restoring the bare wrapper; fails at `DashboardTest.php:458`.
+
+**The other seven candidates, checked individually rather than waved away.** I had written that they
+"were read and are among those benign shapes" before actually reading three of them, so I went back
+and verified each:
+
+| Site | Why no tab stop is needed |
+|---|---|
+| `SearchableSkillPicker:258`, `SparkTargetPicker:326`, `Combobox:250` | `role="listbox"` popups operated through their input's own keydown handler; the arrows move the active option and the list follows it. A tab stop would add a stop that does nothing. |
+| `TraineeCombobox:488` | Same, `role="listbox"` with `v-show`. |
+| `AppLayout:422` (nav rail) | Scrolls vertically. Focus moves through its links, and vertical scrolling follows focus — the platform scrolls the container. A tab stop is required for horizontal clipping, because arrow keys do not move focus sideways through a table. |
+| `AppLayout:703` (mobile More panel) | A `<ul>` of links inside an open `<details>`; the links themselves are the tab stops. |
+
+That distinction is the one worth keeping: **horizontal clipping needs a tab stop, vertical scrolling
+does not**, because the only way to reach content past a horizontal edge is to scroll the container
+itself. `CareerEventCatalog:55` already states this correctly — it sets `:tabindex="filterable ? 0 :
+undefined"` on a `max-h-128 overflow-y-auto` box, adding the stop only when the box actually clips.
+
+**Not claimed:** that the region actually clips at any particular width. That is a browser
+measurement and remains under gate #294. What is closed is the ability to drop the tab stop silently.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
