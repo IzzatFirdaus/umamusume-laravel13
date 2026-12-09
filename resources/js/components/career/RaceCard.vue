@@ -23,6 +23,7 @@ import AbsenceValue from '../AbsenceValue.vue';
 import GoalMark from './GoalMark.vue';
 import { useForm } from '@inertiajs/vue3';
 import { computed, nextTick, ref, watch } from 'vue';
+import { useDialogLightDismiss } from '../../composables/useDialogLightDismiss';
 import { BaseSelect } from '../Form';
 
 interface Fact {
@@ -77,6 +78,9 @@ const props = defineProps<{
 }>();
 
 const dialog = ref<HTMLDialogElement | null>(null);
+
+// MWG F9: the backdrop-click fallback for engines without `closedby`.
+useDialogLightDismiss(dialog);
 const opener = ref<HTMLButtonElement | null>(null);
 
 function open(): void {

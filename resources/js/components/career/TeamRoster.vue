@@ -31,6 +31,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
 import { useImeSafeSubmit } from '../../composables/useImeSafeSubmit';
+import { useDialogLightDismiss } from '../../composables/useDialogLightDismiss';
 import AbsenceValue from '../AbsenceValue.vue';
 import { BaseButton, BaseCheckbox, BaseInput, BaseSelect } from '../Form';
 import type { RosterMemberRow, RosterPayload } from './RosterTableRows';
@@ -265,6 +266,9 @@ const submitAdd = (): void => {
 
 const editing = ref<RosterMemberRow | null>(null);
 const dialog = ref<HTMLDialogElement | null>(null);
+
+// MWG F9: the backdrop-click fallback for engines without `closedby`.
+useDialogLightDismiss(dialog);
 const draft = ref({
     name: '',
     grade: '',

@@ -9,9 +9,13 @@ import { expect, test } from './support/base-test';
  * feature-detects `'closedBy' in HTMLDialogElement.prototype` and, only when that is false, closes
  * on a click whose point falls outside the dialog's own box.
  *
- * The three owners are `CardPicker.vue`, `SupportSlot.vue` and `RaceCard.vue`. They share the one
- * composable, so this file drives the behaviour on the cheapest surface to reach — the deck step's
- * card picker — and asserts the wiring on all three where the wiring is what can silently rot.
+ * The owners are `CardPicker.vue`, `RaceCard.vue` and `TeamRoster.vue` — not `SupportSlot.vue`,
+ * which has no `<dialog>` and never had one. This file drives the behaviour on the cheapest surface
+ * to reach, the deck step's card picker; it does NOT assert the wiring, and an earlier revision of
+ * this header wrongly said it did. Wiring is a source fact — "no consumer imports the composable" —
+ * that a rendered check cannot observe, and `DialogLightDismissWiringTest` is the case that covers
+ * it. That gap was real: the composable had no consumer anywhere in `resources/js` while three
+ * dialogs relied on native `closedby` alone.
  *
  * The native half runs under the suite's Chromium, which does support `closedby`. The fallback half
  * deletes the prototype member before any page script runs, which is exactly the condition the

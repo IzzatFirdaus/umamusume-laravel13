@@ -23,6 +23,7 @@ import ArtworkSlot from '../ArtworkSlot.vue';
 import SupportTypeMark from './SupportTypeMark.vue';
 import Pagination from '../ui/Pagination.vue';
 import { nextTick, ref, computed } from 'vue';
+import { useDialogLightDismiss } from '../../composables/useDialogLightDismiss';
 
 interface Option {
     id: number;
@@ -74,6 +75,11 @@ const emit = defineEmits<{
 }>();
 
 const dialog = ref<HTMLDialogElement | null>(null);
+
+// MWG F9: `closedby="any"` is not implemented in Safari, where it degrades to `closerequest` and a
+// backdrop click does nothing. The composable is the mandatory pointer-position fallback and no-ops
+// where the attribute is native.
+useDialogLightDismiss(dialog);
 const opener = ref<HTMLElement | null>(null);
 const type = ref('');
 const query = ref('');

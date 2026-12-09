@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, type Ref } from 'vue';
+import { onBeforeUnmount, watch, type Ref } from 'vue';
 
 /**
  * MWG F9 fallback for `closedby="any"`.
@@ -37,6 +37,35 @@ export function useDialogLightDismiss(dialog: Ref<HTMLDialogElement | null>): vo
         }
     }
 
-    onMounted(() => dialog.value?.addEventListener('click', onBackdropClick));
-    onBeforeUnmount(() => dialog.value?.removeEventListener('click', onBackdropClick));
+    /*
+     * Watched rather than read once at mount, for the same reason the IME guard is: a `<dialog>` that
+     * is mounted lazily, or swapped on re-render, has a null ref when `onMounted` runs, and the
+     * fallback then never binds. The element that was actually bound is remembered so teardown
+     * removes the listener from that node even after the ref has moved on or gone null — the earlier
+     * version read `dialog.value` at unmount, which is the wrong node whenever the ref changed.
+     */
+    let bound: HTMLDialogElement | null = null;
+
+    watch(
+        dialog,
+        (element) => {
+            if (bound !== null) {
+                bound.removeEventListener('click', onBackdropClick);
+                bound = null;
+            }
+
+            if (element !== null) {
+                element.addEventListener('click', onBackdropClick);
+                bound = element;
+            }
+        },
+        { flush: 'post', immediate: true },
+    );
+
+    onBeforeUnmount(() => {
+        if (bound !== null) {
+            bound.removeEventListener('click', onBackdropClick);
+            bound = null;
+        }
+    });
 }
