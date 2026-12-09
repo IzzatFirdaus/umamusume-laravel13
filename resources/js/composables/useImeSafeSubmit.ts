@@ -38,29 +38,57 @@ export function useImeSafeSubmit(form: Ref<HTMLFormElement | null>): void {
     let composing = false;
 
     /*
-     * Safari's ordering inversion puts `compositionend` before the keydown, and the submit follows
-     * that keydown. Deferring the close by one microtask keeps the window open across exactly that
-     * gap. A later, genuine submit is unaffected because the microtask has long since run.
+     * Two guards, and they answer different questions — conflating them was a defect in the first
+     * version of this file.
+     *
+     * `open` tracks whether a composition is currently running. `compositionstart` sets it and
+     * `compositionend` clears it, deferred one microtask so that Safari's ordering inversion —
+     * `compositionend`, then the keydown, then the submit — cannot clear the flag before the submit
+     * that the flag exists to stop.
+     *
+     * `suppressNextSubmit` is the second guard, and without it the composition window alone is wrong.
+     * A composing Enter that arrives AFTER `compositionend` (keyCode 229) would otherwise leave
+     * nothing set once the microtask has run, so that one Enter would submit. It is a ONE-SHOT latch:
+     * set by the 229 keydown, consumed and cleared by the next submit. That is the whole difference
+     * from the first version, which set the same flag the composition window used and then relied on
+     * a `compositionend` that had already fired — leaving the flag stuck true and the form permanently
+     * unsubmittable after the Trainer's first IME use.
      */
+    let open = false;
+    let suppressNextSubmit = false;
+
+    const markOpen = (): void => {
+        open = true;
+    };
+
     const markClosed = (): void => {
         queueMicrotask(() => {
-            composing = false;
+            open = false;
         });
     };
 
-    const markOpen = (): void => {
-        composing = true;
-    };
-
     const onKeydown = (event: KeyboardEvent): void => {
-        // The composing Enter itself, for engines that fire it after `compositionend`.
-        if (event.isComposing || event.keyCode === 229) {
-            composing = true;
+        if (event.isComposing) {
+            open = true;
+
+            return;
+        }
+
+        // The composing Enter that survived `compositionend`. One-shot, because it is evidence about
+        // THIS Enter, not a state the form is in.
+        if (event.keyCode === 229) {
+            suppressNextSubmit = true;
         }
     };
 
     const onSubmit = (event: Event): void => {
-        if (! composing) {
+        const suppressed = open || suppressNextSubmit;
+
+        // Cleared either way: the latch describes one Enter, and a submit that was not suppressed
+        // must not leave it armed for the next one.
+        suppressNextSubmit = false;
+
+        if (! suppressed) {
             return;
         }
 

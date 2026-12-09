@@ -251,11 +251,27 @@ it('guards the save form against a mid-composition Enter submitting it', functio
     expect($composable)
         ->toContain("element.addEventListener('compositionstart', markOpen, true)")
         ->toContain("element.addEventListener('compositionend', markClosed, true)")
-        ->toContain('event.isComposing || event.keyCode === 229')
+        ->toContain('event.isComposing')
+        ->toContain('event.keyCode === 229')
         // The close is deferred, or Safari's compositionend-before-keydown ordering re-opens the hole.
         ->toContain('queueMicrotask(')
-        // And a non-composing submit is never touched.
-        ->toContain('if (! composing) {');
+        // And a non-suppressed submit is never touched.
+        ->toContain('if (! suppressed) {');
+
+    /*
+     * The two flags must stay separate. The first version of this composable set ONE flag from both
+     * \`compositionstart\` and the 229 keydown, and cleared it only on \`compositionend\`. Safari fires
+     * \`compositionend\` before that keydown, so the flag latched true with nothing left to clear it and
+     * every later submit was cancelled — the form became permanently unsubmittable after one IME use.
+     *
+     * So: a composition-window flag, and a ONE-SHOT latch for the Enter that outlived the window. The
+     * latch must be cleared on every submit, or it suppresses the next genuine press instead.
+     */
+    expect($composable)
+        ->toContain('let open = false;')
+        ->toContain('let suppressNextSubmit = false;')
+        // The latch is consumed unconditionally, before the early return.
+        ->toContain('suppressNextSubmit = false;');
 });
 
 /*
