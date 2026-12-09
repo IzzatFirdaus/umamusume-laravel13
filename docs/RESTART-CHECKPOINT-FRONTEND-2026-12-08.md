@@ -1861,6 +1861,37 @@ other and with the tree as it stands. It says nothing about rendered behaviour: 
 source, and gate #294 still keeps the browser suite off this candidate. Nor does it cover the parts of
 the Feature suite I have not run this session — that run is in progress separately.
 
+## 2av. The theme matrix at source — four themes, no missing surface (no commit)
+
+C2 asks for "every theme shipped on the selected candidate". `Preference::THEMES` declares four —
+`light`, `dark`, `eva01`, `dreamers-dawn` — and the stylesheet carries exactly three `html[data-theme=…]`
+blocks plus the `:root` base that *is* the light theme. The counts agree; nothing is advertised that
+does not exist.
+
+The property that matters is not the count but whether each theme resolves every surface it needs. A
+theme missing `--color-page` or `--color-rule` would inherit the light value and render half-lit —
+visible on screen, invisible to a count.
+
+| Block | Tokens declared | Missing core |
+|---|---|---|
+| `:root` (light) | 102 | none |
+| `dark` | 81 | none |
+| `eva01` | 76 | none |
+| `dreamers-dawn` | 102 | none |
+
+Checked against the six tokens no surface can do without: `--color-page`, `--color-panel`,
+`--color-raised`, `--color-ink`, `--color-ink-strong`, `--color-rule`. The three override blocks declare
+fewer than the base because they deliberately inherit what they do not restate — which is the
+mechanism working as designed, not a gap.
+
+One incidental confirmation: `:root` and `dreamers-dawn` both declare exactly **102** tokens, the
+figure `DesignTokensTest`'s census pins. Two independent readings of the same number.
+
+**What this does not establish:** that any theme *looks* right. Contrast, plate rendering and accent
+behaviour under each base are rendered properties — the G-18 pairs bound the tokens, and the rendered
+matrix stays under gate #294. This pass establishes only that every theme defines every surface, so a
+missing declaration cannot be the cause of a future visual defect.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
