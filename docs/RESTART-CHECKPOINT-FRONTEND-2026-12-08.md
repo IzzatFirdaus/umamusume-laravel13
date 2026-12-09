@@ -1828,6 +1828,39 @@ owner decision on whether linked summary entries are wanted.
 The smaller honest note: `ErrorSummary` shipping unused is a real cost — a future editor will read it,
 assume it is wired, and be wrong. That is worth a decision, not a unilateral fix.
 
+## 2au. Every guard holds together — the check I had not run (no commit)
+
+I have written sixteen guard files this session and falsified each one individually. That proves each
+guard catches its own defect; it does not prove they pass **together**. A guard that works alone and
+collides in the suite is worthless, and the failure would look like a regression in someone else's
+work.
+
+All sixteen together:
+
+```
+SaveVeteranTest, CareerTrainingDetailTest, DesignTokensTest, DashboardTest,
+AbsenceChannelTest, PreferenceControlsTest, CareerSectionNavTest, ReviewDetailPayloadTest,
+RunCreateSurfaceTest, CatalogProfileRomanisationTest, RunDeleteTest,
+BrowserSpecControlShapeTest, RefusalFocusContractTest, GuestParentAccessibleNameTest,
+BaseSelectAccessibleNameTest, RenderedCopyHygieneTest
+-> 183 passed (3162 assertions), exit 0
+```
+
+**Thirteen of those sixteen predate this session**, measured from each file's first commit rather than
+recalled: `DesignTokensTest` and `RenderedCopyHygieneTest` go back to 2026-09-28, `CareerTrainingDetailTest`
+and `SaveVeteranTest` to 2026-10-07 (8 and 4 commits), `AbsenceChannelTest` to 2026-10-22 with 14. Only
+`GuestParentAccessibleNameTest`, `RefusalFocusContractTest` and `BrowserSpecControlShapeTest` were created
+on 2026-12-08, and those are mine.
+
+That is the useful signal, and it is stronger than "my guards pass": my additions sit **inside** files
+that other work has been committing to for two months, so a shared helper, an ordering assumption or a
+filename collision would have surfaced here rather than in a later suite run.
+
+**What this does not establish.** Individual and joint green means the guards are consistent with each
+other and with the tree as it stands. It says nothing about rendered behaviour: every one of them reads
+source, and gate #294 still keeps the browser suite off this candidate. Nor does it cover the parts of
+the Feature suite I have not run this session — that run is in progress separately.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
