@@ -1892,6 +1892,31 @@ behaviour under each base are rendered properties — the G-18 pairs bound the t
 matrix stays under gate #294. This pass establishes only that every theme defines every surface, so a
 missing declaration cannot be the cause of a future visual defect.
 
+## 2aw. The accent set is in exact parity (no commit)
+
+C2 asks to "check the approved accent set". `Preference::CHARACTER_ACCENTS` allows ten ids and the
+stylesheet defines overrides for ten. Measured in both directions rather than by count:
+
+```
+allowlist: 10 (special-week, rice-shower, gold-ship, silence-suzuka, tokai-teio,
+              mejiro-mcqueen, symboli-rudolf, mayano-top-gun, haru-urara, agnes-tachyon)
+css:       10
+in allowlist not in css: none
+in css not in allowlist: none
+```
+
+Zero drift both ways. That matters because the two failures are different and only one is visible:
+an allowlisted accent with no CSS rule would be selectable and paint nothing, and a CSS accent outside
+the allowlist would be unpickable rather than wrong. A count comparison would pass on a swapped pair.
+
+`DesignTokensTest` already asserts the registry keys on a `data-theme` value the resolver writes (the
+OD-CAS P4 case, 20 blocks for 10 accents across light and dark). This adds the identity check that case
+does not make: that the ids are the *same* set as the model's allowlist, not merely the same size.
+
+**What this does not establish:** that any accent is legible as text or as an action fill. That is the
+G-18 contrast work `DesignTokensTest` already covers per pair, and the rendered appearance of each
+accent on each base remains gate #294.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
