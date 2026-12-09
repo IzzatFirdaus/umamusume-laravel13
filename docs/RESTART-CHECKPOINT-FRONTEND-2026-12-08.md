@@ -1794,6 +1794,40 @@ than the earlier line quietly disappearing.
 **Not claimed:** that a composing Enter now provably does not submit. That needs a real IME in a real
 browser and stays under gate #294.
 
+## 2at. `ErrorSummary` is an orphan — and that is not a defect (no commit)
+
+C2's first named item is the **error summary**. Checking it end to end: `components/ui/ErrorSummary.vue`
+is complete, well documented, and **imported by nothing**. Thirty-one pages under `resources/js/pages`
+hand-roll their own `role="alert"` block instead.
+
+That is precisely the failure mode the roadmap itself warns about — "preserve already-written modules
+without mistaking them for connected functionality". So I looked at whether the hand-rolled blocks
+actually fall short.
+
+**Three passes, each narrower than the last, because the first two were measuring my grep again.**
+
+1. Counting pages without `tabindex="-1"` on an alert block gave **22 of 31**. Meaningless: most of
+   those are *visit-failure* status blocks (`visiting` / `visitFailed`) which announce and must **not**
+   take focus, because the page continues underneath.
+2. Restricting to blocks gated on `hasErrors` — actual validation summaries — gave **seven, all of which
+   move focus correctly** (`tabindex="-1"` plus `.focus()` in a watcher).
+3. Checking every write form for an error surface: all twelve have one. `Runs/Create` binds `:error`
+   per field; `RunSettings` joins its errors into a `role="alert"` beside each control.
+
+**What differs is not compliance but behaviour.** `ErrorSummary`'s own contract says "every entry is a
+link that moves focus to the control it names"; the hand-rolled versions list messages as plain text.
+That is a genuine improvement — a keyboard user can jump straight to the refused field — but
+`SCREEN_SPEC.md` does not mandate it, and WCAG 3.3.1 ("identify the error in text") is satisfied by
+what ships.
+
+**So I am not migrating 31 pages.** Swapping them to the shared component would be an unapproved
+redesign of every form screen in the application, which this assignment forbids, and it would need
+its own acceptance pass. The correct disposition is: recorded, with the improvement stated, for an
+owner decision on whether linked summary entries are wanted.
+
+The smaller honest note: `ErrorSummary` shipping unused is a real cost — a future editor will read it,
+assume it is wired, and be wrong. That is worth a decision, not a unilateral fix.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
