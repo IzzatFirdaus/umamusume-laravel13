@@ -2110,6 +2110,38 @@ Falsified by collapsing the two flags back into one: fails at `SaveVeteranTest.p
 its first IME use is exactly what a browser run with a real IME catches in seconds, and exactly what
 source assertions are worst at. Gate #294 is why it shipped at all, and why it survived two commits.
 
+## 2bc. Auditing the class my IME bug belonged to — clean, and the scan is falsified (no commit)
+
+§2bb's defect was a **state-lifetime** bug: a flag set by one event and cleared by another that had
+already fired. One instance of a class is a reason to check the others, so I did.
+
+**Nine composables, two failure shapes, both clean.**
+
+*Module-level mutable state* — the dangerous form, because it leaks between component instances rather
+than staying per-instance. Checked two ways: top-level `let`/`var`, and `ref()`/`reactive()` declared at
+module scope (the common Vue leak, where two components silently share one source of truth). **Neither
+appears in any of the nine.** My own bug was per-instance, which is why it could break a form without
+breaking the ones beside it.
+
+*Listener symmetry* — `addEventListener` without a matching `removeEventListener` is the same lifetime
+defect wearing different clothes. Scanned every `.vue` and `.ts` under `resources/js`: **zero unbalanced**.
+
+**The zero is falsified, not assumed.** A scan that reports "none" without ever having found one is the
+exact failure this session has hit four times. So I wrote a probe — a composable adding two listeners
+inside `onMounted` with no cleanup — and the scanner reported it correctly:
+
+```
+unbalanced listeners: 1
+  resources/js/composables/__probe-broken.ts   add=2 remove=0 cleanupHook=NO
+```
+
+Probe deleted; the tree is unchanged. The scanner distinguishes "found nothing" from "looked for nothing".
+
+**What this does not establish.** It is a static check for a shape, not a behavioural one. A listener
+pair that is present but bound to a stale closure, a `ref` cleared in the wrong `onUnmounted`, or an
+ordering inversion like §2bb's would all pass — that last one did, twice. Rendered and interactive
+behaviour remains gate #294.
+
 ## 8. Exact next safe action
 
 0. **Branch state, measured 2026-12-09 (this entry was stale and is replaced).**
