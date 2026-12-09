@@ -2393,12 +2393,14 @@ record older than the tree as a hypothesis rather than a fact.
    stayed with Backend. That was wrong: `VeteranRow::disambiguate()` already appends `#<run id>` on a
    same-day/same-scenario collision and `VeteranLibraryTest` pins it. Closed at the producer.
 
-5. **Every non-gated gate is green on this tree, measured 2026-12-09** — see §2ba for the table. In
-   short: Pest Feature 3082 passed (43609 assertions) with **one red that is not mine**
-   (`ListItemParentageTest`, untracked, another session's broken `glob('**')`, reported as message
-   1342); Pest Unit 182 passed (658 assertions); `npm run typecheck` exit 0; `npm run lint:ui` exit 0;
-   `pint --test` passed across all 13 changed PHP files. **3264 tests passing.** Do not re-run these to
-   confirm the statement; re-run them if the tree moved.
+5. **Every non-gated gate is green on this tree, measured 2026-12-09** — see §2ba and §2bj. In short:
+   Pest Feature 3082 passed (43609 assertions) with a single red that was NOT mine; that red is now
+   fixed — the peer replaced `ListItemParentageTest`'s `glob('**')` with `RecursiveDirectoryIterator` and
+   the file passes 3/12 (§2bj). Pest Unit 182 passed (658 assertions); `npm run typecheck` exit 0;
+   `npm run lint:ui` exit 0; `pint --test` passed across all 13 changed PHP files;
+   `phpstan analyse` `[OK] No errors` (§2bd). **3264 tests passing, zero reds as of the correction.**
+   A full `tools/gates.sh` run also completed: 3260 passed, 4 skipped, and at the time one red that
+   `§2bj` explains was mid-edit. Re-run rather than trusting these numbers if the tree has moved.
 6. **Two documentation defects measured and left for their owners.** `SCREEN_SPEC.md:1738` still states
    the pre-OD-02 "focus moves to the first invalid control" rule where the worktree carries the
    group-refusal contract (§2z). `DESIGN.md:1700` still claims four `outline-green` violations that
