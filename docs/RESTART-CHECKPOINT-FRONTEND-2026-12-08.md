@@ -2001,6 +2001,40 @@ even a red caused by a scanner bug rather than a product defect — is not a gre
 `public/build` manifest remains stale at `2026-12-08T06:53:16Z`. Whoever integrates should either take
 the peer's fix or leave the file out; I am not doing either on their behalf.
 
+## 2az. Unit suite and `lint:ui` — both clean, and 54 sites of real but not-a-defect debt
+
+Two gates the session had never run.
+
+**Unit: 182 passed (658 assertions), exit 0.** Nineteen files, none of which I had touched or run.
+With the Feature run at 3082 passed, every Pest test in the repository is now accounted for on this
+tree: **3264 passing**, plus the one peer-owned red in §2ay.
+
+**`lint:ui` exits 0** — advisory, matching the earlier record that it reports rather than fails. It
+lists `[arbitrary-value]` items, and one kind is worth naming because it is a real token-layer bypass
+dressed as a token:
+
+```
+text-[var(--color-ink-strong)]
+```
+
+That is not a literal — it points at a declared token — but it routes around the utility that token
+already generates. `text-ink-strong` exists, all ten such tokens are declared (`--color-ink-muted`,
+`-ink-strong`, `-ink`, `-rule`, `-risk`, `-pick-line`, `-panel`, `-raised`, `-sunken`, `-down`), and the
+short form is the house convention — used hundreds of times across the tree. The bracketed form is the
+exception.
+
+**Measured across the tree: 54 usages** — `text-ink-muted` 24, `text-ink-strong` 14, `text-ink` 5,
+`border-rule` 4, and six singletons.
+
+**I am not migrating them.** Every one is functionally correct: `text-[var(--color-ink-muted)]`
+resolves to exactly the same colour as `text-ink-muted`. This is consistency debt, not a defect, and
+rewriting 54 sites across roughly twenty files is the blanket churn this session has consistently
+refused — the same call as `ErrorSummary` in §2at. It belongs with whoever owns the token-layer lint
+rule, and that rule currently reports rather than enforces, which is itself the real question.
+
+**What this does not establish:** that any of those 54 renders differently. Correctness is identical;
+only the route to the value differs. Rendered appearance remains gate #294.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
