@@ -2331,6 +2331,35 @@ present.
 the loading state is announced, or that the retry I corrected in §2ag actually refetches. Those are
 rendered observations and remain under gate #294.
 
+## 2bj. My claim about the peer's guard is now stale — they fixed it (§2ay corrected)
+
+§2ay recorded that `ListItemParentageTest` failed on its own instrument: `glob('**')` finding 31 of the
+tree's 195 Vue files, caught by the file's own control assertion. That was accurate when written and is
+**no longer true**.
+
+The full `tools/gates.sh` run finished with `GATES: 1 failed: php suite:1` and
+`1 failed, 4 skipped, 3260 passed (44222 assertions)` — the failure still `ListItemParentageTest`, but
+running that file directly now gives **3 passed (12 assertions)**. The peer replaced the glob with
+`RecursiveDirectoryIterator` and the comment I suggested in message 1342, and rewrote the rest of the
+scanner.
+
+**The file's mtime is `01:07:26Z`, which falls inside my gates run** — so the gate captured a genuine
+mid-edit state rather than a settled one. Both facts are true: the gate really did fail, and the file now
+really does pass.
+
+**Why this is worth its own entry rather than a quiet edit.** §8's handoff points a successor at the
+peer's broken walk. Leaving §2ay standing would send them hunting a defect that no longer exists — the
+same failure as the `DESIGN.md` claim in §2ax and the `ErrorSummary` orphan in §2at: a record that cannot
+be true still reads as authoritative if nobody re-checks it.
+
+**The pattern this makes five times in one session.** The path separator that made a by-name check inert,
+the residual-word proxy that was evidence not proof, the 54-item focus census, the 22 alert blocks that
+were visit-status messages, and now this: **a finding correct at the moment of measurement and wrong
+later**. The counter-measure is the same each time — state when a measurement was taken, and treat any
+record older than the tree as a hypothesis rather than a fact.
+
+**Re-running the full Feature suite now** for a clean verdict. It is not claimed here.
+
 ## 8. Exact next safe action
 
 0. **Branch state, measured 2026-12-09 (this entry was stale and is replaced).**
