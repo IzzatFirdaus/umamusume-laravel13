@@ -2078,25 +2078,48 @@ invalid control in DOM order" — where the working tree carries the group-refus
 
 ## 8. Exact next safe action
 
-0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
-   identical to local `HEAD`, 0 ahead / 0 behind (`git rev-parse origin/master`; `git merge-base
-   --is-ancestor HEAD origin/master` → exit 0). No disposition was recorded anywhere before that push:
-   the frontend room has no message after 1247 addressed to this delivery, and `project-status.md`
-   still lists local master at `cae5068e`. So **the published tip is the incomplete TD-07 state**, not
-   the reviewable one. `30314f45` and `94e5b04e` both require the uncommitted `Combobox` `required`
-   prop to be correct; whoever pushed must not treat `94e5b04e` as settled.
+0. **Branch state, measured 2026-12-09 (this entry was stale and is replaced).**
+   `origin/master` is `fc511e5f`; local `HEAD` is **70 ahead / 0 behind**, and
+   `git merge-base --is-ancestor origin/master HEAD` exits 0 — so the local branch contains everything
+   published and nothing is behind. The previous text here claimed `origin/master` was `94e5b04e` and
+   identical to HEAD, which was true when written and false now; someone pushed in between and I did
+   not, so do not read this branch as "unpushed work that must be reconciled".
+   **What is still true:** these 70 commits are local. Nothing of mine has been pushed, and the
+   incomplete-TD-07 warning about `94e5b04e` applies only to that older published state.
 1. **Cleared and committed as `1e431ea5`** (tree `40392739`), on Fullstack's disposition, five
    paths only: `Combobox.vue`, `Snapshot/Setup.vue`, `BaseSelectAccessibleNameTest.php`,
    `career-snapshot.spec.ts`, `SnapshotSetupPage.ts`. This is the first reviewable TD-07 state.
-   It is **unpushed**; `origin/master` still holds the incomplete `94e5b04e`.
+   It is **unpushed** in the sense that no push of mine published it — but see item 0: `origin/master`
+   has since moved to `fc511e5f` and is an ancestor of HEAD, so whether `1e431ea5` is reachable from the
+   published tip is a question for whoever pushed, not something this entry can assert.
    Still held and not mine: `Preferences/Edit.vue` (owner-gated), `browser-isolation-contract.spec.ts`.
    I am not pushing, per Fullstack's instruction.
-2. **Authorised runtime** (needs B1 all-eight accepted or an owner exception naming the evaluation):
-   run the Preferences composition case at `59858580`, then with row 3 mutated to 8/2/2, and confirm
-   pass/fail in that order. Run axe over the populated Legacy builder for F08 criterion 3. Run
-   Snapshot Setup's trainee picker for TD-07's search / keyboard / draft-restore claims, which my
-   payload guard does not cover.
+2. **Authorised runtime** (needs B1 all-eight accepted or an owner exception naming the evaluation).
+   This is the whole of what remains, and it is unchanged: gate #294, Hold #234, P0, S1 and B1
+   containment 0/8 are all still active, and `public/build/manifest.json` is stale at
+   `2026-12-08T06:53:16Z` with no `public/hot`, so **a browser run today would exercise pre-OD-03 code
+   regardless of who ran it**. Rebuild is step one for whoever takes the acceptance, and
+   `AGENTS.md:277` forbids doing it while peers are working.
+   What to run, in the order that wastes least: the Preferences composition case at `59858580` then
+   with row 3 mutated to 8/2/2; axe over the populated Legacy builder for F08 criterion 3; Snapshot
+   Setup's picker for TD-07's search / keyboard / draft-restore claims; the Dashboard veterans table's
+   scroll region (§2an); and a composed-IME Enter on the ten forms in §2as.
 3. **Owner ruling** on the refusal-focus contract before that hunk ships.
 4. **F07 — corrected; needs nothing from Backend.** An earlier revision of this section said F07
    stayed with Backend. That was wrong: `VeteranRow::disambiguate()` already appends `#<run id>` on a
    same-day/same-scenario collision and `VeteranLibraryTest` pins it. Closed at the producer.
+
+5. **Every non-gated gate is green on this tree, measured 2026-12-09** — see §2ba for the table. In
+   short: Pest Feature 3082 passed (43609 assertions) with **one red that is not mine**
+   (`ListItemParentageTest`, untracked, another session's broken `glob('**')`, reported as message
+   1342); Pest Unit 182 passed (658 assertions); `npm run typecheck` exit 0; `npm run lint:ui` exit 0;
+   `pint --test` passed across all 13 changed PHP files. **3264 tests passing.** Do not re-run these to
+   confirm the statement; re-run them if the tree moved.
+6. **Two documentation defects measured and left for their owners.** `SCREEN_SPEC.md:1738` still states
+   the pre-OD-02 "focus moves to the first invalid control" rule where the worktree carries the
+   group-refusal contract (§2z). `DESIGN.md:1700` still claims four `outline-green` violations that
+   `4f1aae8` deleted — there are zero, and `DESIGN.md:1688` already says so (§2ax). Both are Docs'/owner
+   calls; editing them here would be a unilateral change to acceptance criteria.
+7. **The one thing that would unblock the most:** an owner ruling or a B1 acceptance, either of which
+   turns item 2 from blocked into runnable. Nothing else on this branch is waiting on a decision —
+   items 5 and 6 are facts, and item 1's held paths are other sessions'.
