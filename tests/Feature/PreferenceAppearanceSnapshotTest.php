@@ -71,7 +71,7 @@ it('ships a null effective accent and the retained selection under EVA-01', func
 
     test()->get('/umamusume')->assertOk()->assertInertia(fn (Assert $page) => $page
         ->where('app.theme', 'eva01')
-        ->whereNull('app.characterAccent')
+        ->where('app.characterAccent', null)
         ->where('app.requestedCharacterAccent', 'gold-ship'));
 });
 

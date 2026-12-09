@@ -50,3 +50,15 @@ it('treats a missing revision row as an unavailable editor', function (): void {
     expect(Preference::revision())->toBeNull();
     expect(Preference::advanceRevision('anything'))->toBeFalse();
 });
+
+it('increments large decimal counters without machine integer overflow', function (): void {
+    expect(Preference::successor('epoch-9007199254740993'))->toBe('epoch-9007199254740994')
+        ->and(Preference::successor('epoch-9999999999999999999999999999999'))->toBe('epoch-10000000000000000000000000000000')
+        ->and(Preference::successor('epoch-99999999999999999999999999999999'))->toBeNull();
+});
+
+it('keeps corrupt revision state intact when initialization is requested again', function (): void {
+    Preference::put(Preference::REVISION_KEY, 'corrupt');
+    Preference::initializeRevision('fresh-0');
+    expect(Preference::revision())->toBe('corrupt');
+});

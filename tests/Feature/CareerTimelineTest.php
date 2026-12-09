@@ -222,7 +222,6 @@ it('opens the rail at the first live turn, not at a superseded row', function ()
         );
 });
 
-
 it('interleaves race, event and purchase rows under their own turns', function (): void {
     $run = timelineRun(['scenario' => 'trackblazer'], turns: 2);
 

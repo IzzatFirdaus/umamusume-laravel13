@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Preference;
+use Inertia\Testing\AssertableInertia as Assert;
 
 /**
  * OD-CAS P1/P2 regression coverage: character_accent persistence + revision transport.
@@ -10,9 +11,9 @@ use App\Models\Preference;
  * Contract (accepted #939/#959/#963/#966):
  * - Omitted character_accent preserves existing selection.
  * - Explicit null removes only character_accent.
- * - Valid identifier (special-week/rice-shower/gold-ship) persists.
+ * - Each of the ten allowed identifiers persists through the HTTP boundary.
  * - Invalid value rejected without mutation.
- * - Ordinary settings keys keep legacy whole-blob replacement.
+ * - The six ordinary owned keys keep replacement semantics; opaque keys are retained.
  * - Every mutation requires the current X-TrainerDesk-Preferences-Baseline header; a stale,
  *   missing, or foreign baseline is unconfirmed and mutates nothing.
  * - A committed save reports preferencesOutcome=committed with a full request identity.
@@ -25,11 +26,11 @@ it('preserves character_accent when omitted from settings submission', function 
     Preference::putSettings(['character_accent' => 'special-week', 'language' => 'en']);
 
     $this->withHeader('X-TrainerDesk-Preferences-Baseline', 'epoch-0')
-        ->put('/preferences', [
+        ->putJson('/preferences', [
             'theme' => 'light',
             'failure_estimate' => 'off',
             'settings' => ['language' => 'en'],
-        ])->assertRedirect();
+        ], ['Accept' => 'text/html'])->assertRedirect();
 
     $settings = Preference::settings();
     expect($settings['character_accent'])->toBe('special-week');
@@ -39,11 +40,11 @@ it('removes only character_accent when explicitly null', function (): void {
     Preference::putSettings(['character_accent' => 'rice-shower', 'language' => 'en']);
 
     $this->withHeader('X-TrainerDesk-Preferences-Baseline', 'epoch-0')
-        ->put('/preferences', [
+        ->putJson('/preferences', [
             'theme' => 'dark',
             'failure_estimate' => 'off',
             'settings' => ['character_accent' => null, 'language' => 'en'],
-        ])->assertRedirect();
+        ], ['Accept' => 'text/html'])->assertRedirect();
 
     $settings = Preference::settings();
     expect($settings)->not->toHaveKey('character_accent');
@@ -52,11 +53,11 @@ it('removes only character_accent when explicitly null', function (): void {
 
 it('persists a valid character_accent identifier', function (): void {
     $this->withHeader('X-TrainerDesk-Preferences-Baseline', 'epoch-0')
-        ->put('/preferences', [
+        ->putJson('/preferences', [
             'theme' => 'light',
             'failure_estimate' => 'off',
             'settings' => ['character_accent' => 'gold-ship'],
-        ])->assertRedirect();
+        ], ['Accept' => 'text/html'])->assertRedirect();
 
     $settings = Preference::settings();
     expect($settings['character_accent'])->toBe('gold-ship');
@@ -66,11 +67,11 @@ it('rejects an invalid character_accent without mutation', function (): void {
     Preference::putSettings(['character_accent' => 'special-week']);
 
     $this->withHeader('X-TrainerDesk-Preferences-Baseline', 'epoch-0')
-        ->put('/preferences', [
+        ->putJson('/preferences', [
             'theme' => 'light',
             'failure_estimate' => 'off',
             'settings' => ['character_accent' => 'invalid-character'],
-        ])->assertSessionHasErrors('settings.character_accent');
+        ], ['Accept' => 'text/html'])->assertSessionHasErrors('settings.character_accent');
 
     $settings = Preference::settings();
     expect($settings['character_accent'])->toBe('special-week');
@@ -80,29 +81,26 @@ it('replaces ordinary settings keys with legacy whole-blob semantics', function 
     Preference::putSettings(['language' => 'en', 'default_scenario' => 'ura-finale']);
 
     $this->withHeader('X-TrainerDesk-Preferences-Baseline', 'epoch-0')
-        ->put('/preferences', [
+        ->putJson('/preferences', [
             'theme' => 'light',
             'failure_estimate' => 'off',
             'settings' => ['language' => 'en'],
-        ])->assertRedirect();
+        ], ['Accept' => 'text/html'])->assertRedirect();
 
     $settings = Preference::settings();
     expect($settings)->not->toHaveKey('default_scenario');
     expect($settings['language'])->toBe('en');
 });
 
-it('persists each of the ten character identifiers', function (): void {
-    $identifiers = [
-        'special-week', 'rice-shower', 'gold-ship',
-        'silence-suzuka', 'tokai-teio', 'mejiro-mcqueen',
-        'symboli-rudolf', 'mayano-top-gun', 'haru-urara', 'agnes-tachyon',
-    ];
-    foreach ($identifiers as $id) {
-        Preference::putSettings(['character_accent' => $id]);
-        $settings = Preference::settings();
-        expect($settings['character_accent'])->toBe($id);
-    }
-});
+it('persists each of the ten character identifiers', function (string $id): void {
+    $this->putJson('/preferences', ['settings' => ['character_accent' => $id]], [
+        'Accept' => 'text/html',
+        'X-TrainerDesk-Preferences-Baseline' => 'epoch-0',
+    ])->assertSessionHasNoErrors()->assertSessionHas('preferencesOutcome', 'committed');
+
+    expect(Preference::settings()['character_accent'])->toBe($id)
+        ->and(Preference::revision())->toBe('epoch-1');
+})->with(Preference::CHARACTER_ACCENTS);
 
 it('rejects character identifiers outside the allowlist without mutation', function (): void {
     Preference::putSettings(['character_accent' => 'special-week']);
@@ -112,11 +110,11 @@ it('rejects character identifiers outside the allowlist without mutation', funct
     ];
     foreach ($invalidIds as $id) {
         $this->withHeader('X-TrainerDesk-Preferences-Baseline', 'epoch-0')
-            ->put('/preferences', [
+            ->putJson('/preferences', [
                 'theme' => 'light',
                 'failure_estimate' => 'off',
                 'settings' => ['character_accent' => $id],
-            ]);
+            ], ['Accept' => 'text/html'])->assertSessionHasErrors('settings.character_accent');
         $settings = Preference::settings();
         // Invalid character_accent values are rejected by validation;
         // the settings blob must retain the originally permitted key.
@@ -125,24 +123,29 @@ it('rejects character identifiers outside the allowlist without mutation', funct
 });
 
 it('sparse accent-only update preserves theme and other settings', function (): void {
-    Preference::putSettings(['character_accent' => 'gold-ship', 'language' => 'en', 'theme' => 'dark']);
-    $this->withHeader('X-TrainerDesk-Preferences-Baseline', 'epoch-0')
-        ->put('/preferences', [
-            'theme' => 'light', // only theme change, no settings sent
-        ])->assertRedirect();
-    $settings = Preference::settings();
-    expect($settings['character_accent'])->toBe('gold-ship');
-    expect($settings['language'])->toBe('en');
+    Preference::put('theme', 'dark');
+    Preference::put('failure_estimate', 'on');
+    Preference::putSettings(['character_accent' => 'gold-ship', 'language' => 'en', 'opaque' => ['keep' => 0]]);
+
+    $this->putJson('/preferences', ['settings' => ['character_accent' => 'rice-shower']], [
+        'Accept' => 'text/html',
+        'X-TrainerDesk-Preferences-Baseline' => 'epoch-0',
+    ])->assertSessionHasNoErrors()->assertSessionHas('preferencesOutcome', 'committed');
+
+    expect(Preference::get('theme'))->toBe('dark')
+        ->and(Preference::get('failure_estimate'))->toBe('on')
+        ->and(Preference::settings())->toBe(['character_accent' => 'rice-shower', 'language' => 'en', 'opaque' => ['keep' => 0]]);
 });
 
 it('independent null reset removes character_accent while preserving theme', function (): void {
-    Preference::putSettings(['character_accent' => 'silence-suzuka', 'theme' => 'dark']);
+    Preference::put('theme', 'dark');
+    Preference::putSettings(['character_accent' => 'silence-suzuka']);
     $this->withHeader('X-TrainerDesk-Preferences-Baseline', 'epoch-0')
-        ->put('/preferences', [
+        ->putJson('/preferences', [
             'theme' => 'dark',
             'failure_estimate' => 'off',
             'settings' => ['character_accent' => null],
-        ])->assertRedirect();
+        ], ['Accept' => 'text/html'])->assertRedirect();
     $settings = Preference::settings();
     expect($settings)->not->toHaveKey('character_accent');
     expect(Preference::get('theme'))->toBe('dark');
@@ -152,30 +155,30 @@ it('refuses a stale baseline without mutation and reports unconfirmed', function
     Preference::putSettings(['character_accent' => 'special-week']);
 
     $this->withHeader('X-TrainerDesk-Preferences-Baseline', 'epoch-0')
-        ->put('/preferences', [
+        ->putJson('/preferences', [
             'theme' => 'light',
             'failure_estimate' => 'off',
             'settings' => ['character_accent' => 'gold-ship'],
-        ])->assertRedirect();
+        ], ['Accept' => 'text/html'])->assertRedirect();
 
     // A second save with the now-stale epoch-0 baseline must not mutate.
     $this->withHeader('X-TrainerDesk-Preferences-Baseline', 'epoch-0')
-        ->put('/preferences', [
+        ->putJson('/preferences', [
             'theme' => 'dark',
             'failure_estimate' => 'off',
             'settings' => ['character_accent' => 'rice-shower'],
-        ])->assertSessionHas('preferencesOutcome', 'unconfirmed');
+        ], ['Accept' => 'text/html'])->assertSessionHas('preferencesOutcome', 'unconfirmed');
 
     $settings = Preference::settings();
     expect($settings['character_accent'])->toBe('gold-ship');
 });
 
 it('refuses a missing baseline header without mutation', function (): void {
-    $this->put('/preferences', [
+    $this->putJson('/preferences', [
         'theme' => 'dark',
         'failure_estimate' => 'off',
         'settings' => ['character_accent' => 'gold-ship'],
-    ])->assertSessionHas('preferencesOutcome', 'unconfirmed');
+    ], ['Accept' => 'text/html'])->assertSessionHas('preferencesOutcome', 'unconfirmed');
 
     expect(Preference::settings())->not->toHaveKey('character_accent');
 });
@@ -183,22 +186,22 @@ it('refuses a missing baseline header without mutation', function (): void {
 it('treats a missing revision row as pre-cutover legacy mode (tokenless write allowed)', function (): void {
     Preference::query()->whereKey(Preference::REVISION_KEY)->delete();
 
-    $this->put('/preferences', [
+    $this->putJson('/preferences', [
         'theme' => 'dark',
         'failure_estimate' => 'off',
         'settings' => ['character_accent' => 'gold-ship'],
-    ])->assertRedirect();
+    ], ['Accept' => 'text/html'])->assertRedirect();
 
     expect(Preference::settings()['character_accent'])->toBe('gold-ship');
 });
 
 it('reports committed with a full request identity on success', function (): void {
     $response = $this->withHeader('X-TrainerDesk-Preferences-Baseline', 'epoch-0')
-        ->put('/preferences', [
+        ->putJson('/preferences', [
             'theme' => 'light',
             'failure_estimate' => 'off',
             'settings' => ['character_accent' => 'special-week'],
-        ]);
+        ], ['Accept' => 'text/html']);
 
     $response->assertRedirect();
     $response->assertSessionHas('preferencesOutcome', 'committed');
@@ -216,7 +219,7 @@ it('renders Dreamer\'s Dawn first paint with retained accent', function (): void
         ->and($html)->not->toMatch('/effective.*silence-suzuka/');
 });
 
-it('suppresses requested accent returning to light theme', function (): void {
+it('restores requested accent returning to light theme', function (): void {
     Preference::put('theme', 'dreamers-dawn');
     Preference::put('settings', (string) json_encode(['character_accent' => 'haru-urara']));
     Preference::put('theme', 'light');
@@ -243,7 +246,7 @@ it('legacy eva01 compatibility: accent suppressed, requested retained', function
 });
 
 it('eva01 theme round-trip preserves identifier', function (): void {
-    $this->withHeader('X-TrainerDesk-Preferences-Baseline', 'epoch-0')->put('/preferences', ['theme' => 'eva01', 'failure_estimate' => 'off', 'settings' => []])
+    $this->withHeader('X-TrainerDesk-Preferences-Baseline', 'epoch-0')->putJson('/preferences', ['theme' => 'eva01', 'failure_estimate' => 'off', 'settings' => []], ['Accept' => 'text/html'])
         ->assertRedirect();
 
     expect(Preference::get('theme'))->toBe('eva01');
@@ -267,8 +270,8 @@ it('authoritative Inertia synchronization retains characterAccent prop', functio
     Preference::put('theme', 'dreamers-dawn');
     Preference::put('settings', (string) json_encode(['character_accent' => 'silence-suzuka']));
 
-    test()->get('/umamusume')->assertOk()->assertInertia(fn ($page) => $page
-        ->where('app.characterAccent', 'silence-suzuka')
+    test()->get('/umamusume')->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('app.characterAccent', null)
         ->where('app.requestedCharacterAccent', 'silence-suzuka')
     );
 });
@@ -277,8 +280,8 @@ it('Inertia synchronization suppresses effective accent under EVA-01', function 
     Preference::put('theme', 'eva01');
     Preference::put('settings', (string) json_encode(['character_accent' => 'gold-ship']));
 
-    test()->get('/umamusume')->assertOk()->assertInertia(fn ($page) => $page
-        ->whereNull('app.characterAccent')
+    test()->get('/umamusume')->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('app.characterAccent', null)
         ->where('app.requestedCharacterAccent', 'gold-ship')
     );
 });
@@ -293,16 +296,14 @@ it('error-page appearance respects stored theme', function (): void {
 });
 
 it('protected semantic roles preserved in theme switching', function (): void {
-    // brand-accent-ink, primary-action, on-primary-action roles should not be overridden
-    // when switching between light, dark, and dreamers-dawn themes
-    $themes = ['light', 'dark', 'dreamers-dawn'];
-    foreach ($themes as $theme) {
-        Preference::put('theme', $theme);
-        $this->withHeader('X-TrainerDesk-Preferences-Baseline', 'epoch-0')
-            ->put('/preferences', [
-                'theme' => $theme,
-                'failure_estimate' => 'off',
-                'settings' => [],
-            ])->assertRedirect();
+    $css = (string) file_get_contents(resource_path('css/app.css'));
+    $css = (string) preg_replace('#/\*.*?\*/#s', '', $css);
+    preg_match_all("/html[^{}]*\[data-character-accent='[^']+'\]\s*\{([^}]+)\}/", $css, $blocks);
+    expect($blocks[1])->toHaveCount(20);
+    $permitted = ['brand-accent', 'brand-accent-ink', 'on-primary-action', 'primary-action'];
+    foreach ($blocks[1] as $block) {
+        preg_match_all('/--color-([a-z-]+)\s*:/', $block, $roles);
+        sort($roles[1]);
+        expect($roles[1])->toBe($permitted);
     }
 });

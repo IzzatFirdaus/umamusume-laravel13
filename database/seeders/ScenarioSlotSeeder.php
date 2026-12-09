@@ -47,6 +47,7 @@ class ScenarioSlotSeeder extends Seeder
     private const string SNAPSHOT_PATH = 'database/seeders/data';
 
     private const string SOURCE_TIMEZONE = 'Asia/Tokyo';
+
     private const string UNITY_CUP_FILE = 'unity-cup-team-races.json';
 
     public function run(): void
@@ -198,6 +199,7 @@ class ScenarioSlotSeeder extends Seeder
         $doc = $this->loadJson(self::UNITY_CUP_FILE);
         if ($doc === []) {
             Log::warning('Unity Cup extract '.self::UNITY_CUP_FILE.' is missing or unreadable; no team-race slots seeded.');
+
             return;
         }
 

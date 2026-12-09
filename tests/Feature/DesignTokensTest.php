@@ -336,10 +336,10 @@ it('keys the character-accent registry on a theme value the resolver writes', fu
     $named = array_values(array_unique($named));
 
     // The resolver's closed set: `Preference::resolvedTheme()` allows these, and null means the
-    // attribute is absent — which is the light ramp, and what a `:not([data-theme='dark'])` covers.
-    $unknown = array_values(array_diff($named, ['light', 'dark', 'eva01']));
+    // attribute is absent, which is the light ramp. Neither standalone base may match an overlay.
+    $unknown = array_values(array_diff($named, ['light', 'dark']));
 
-    expect($prefixes[1])->not->toBeEmpty('no accent registry blocks found — the P4 registry is gone')
+    expect($prefixes[1])->toHaveCount(20, 'each of the ten accents must have one light and one dark selector')
         ->and($unknown)->toBe([], 'the accent registry keys on a theme value the resolver never writes: '.implode(', ', $unknown));
 });
 
@@ -404,15 +404,18 @@ it('paints the identity backdrop from one body utility and keeps it unmasked', f
     // The shell root: `text-ink` stays, an opaque `bg-page` would hide the art again.
     expect($layout)->toContain('flex min-h-screen text-ink');
 
-    // Per-theme resolution: three plates, one per theme. eva01 used to opt out (`none`); the
-    // 2026-11-19 Unit-01 commission gave it its own plate, so the opt-out is gone.
+    // Per-theme resolution: four plates, one per theme. eva01 used to opt out (`none`); the
+    // 2026-11-19 Unit-01 commission gave it its own plate, so the opt-out is gone. The fourth is
+    // `dreamers-dawn`, which paints the supplied original under a plum scrim rather than a webp.
     preg_match_all('/--backdrop-image:\s*([^;]+);/', $css, $matches);
     $resolved = array_map(static fn (string $value): string => trim($value), $matches[1]);
 
-    expect($resolved)->toHaveCount(3);
+    expect($resolved)->toHaveCount(4);
     expect(implode(' ', $resolved))->toContain('backdrop-daybreak-1920.webp');
     expect(implode(' ', $resolved))->toContain('backdrop-midnight-1920.webp');
     expect(implode(' ', $resolved))->toContain('backdrop-eva01-1920.webp');
+    // The fourth plate is the commissioned original, scrimmed, so its name is the png.
+    expect(implode(' ', $resolved))->toContain('backdrop-dreamers-dawn.png');
     expect($resolved)->not->toContain('none');
 });
 
@@ -686,7 +689,7 @@ function contrastRatio(array $foreground, array $background): float
  */
 function contrastThemes(): array
 {
-    return ['light', 'dark', 'eva01'];
+    return ['light', 'dark', 'eva01', 'dreamers-dawn'];
 }
 
 describe('browser contrast and token resolution (D-288, G-18)', function (): void {
@@ -922,7 +925,7 @@ describe('browser contrast and token resolution (D-288, G-18)', function (): voi
      * OD-CAS P4 (2026-12-02): the character-accent registry changes four roles per (base, character)
      * and nothing measured them. G-18 covers the *base* `brand-accent-ink` on its surfaces, but an
      * accent block re-points `brand-accent-ink`, `brand-accent`, `primary-action` and
-     * `on-primary-action`, so the six accepted combinations are six new ink/fill pairs that no
+     * `on-primary-action`, so all twenty combinations require their own ink/fill measurements that no
      * contract row ever saw. The values are literal hex in app.css, so the ratio is a property of two
      * declared strings — but the *binding* one (which block wins for a given attribute pair) is only
      * answerable by the cascade, so this case drives the attributes on the live root and reads the
@@ -935,11 +938,11 @@ describe('browser contrast and token resolution (D-288, G-18)', function (): voi
         $page = visit('/umamusume');
 
         $combos = [
-            'light' => ['special-week', 'rice-shower', 'gold-ship'],
-            'dark' => ['special-week', 'rice-shower', 'gold-ship'],
+            'light' => Preference::CHARACTER_ACCENTS,
+            'dark' => Preference::CHARACTER_ACCENTS,
         ];
 
-        $surfaces = ['page', 'panel', 'raised', 'sunken'];
+        $surfaces = ['page', 'panel', 'raised', 'sunken', 'brand-accent-soft'];
 
         /*
          * Non-vacuity control. Every accent block falls back to the base theme value when the
@@ -1016,6 +1019,16 @@ describe('browser contrast and token resolution (D-288, G-18)', function (): voi
                     $surface = parseComputedColor($resolved['--color-'.$role]['resolved'] ?? '');
 
                     expect($surface)->not->toBeNull(sprintf('%s/%s: --color-%s did not resolve.', $theme, $character, $role));
+
+                    $hover = array_map(
+                        static fn (int $channel, int $background): int => (int) round($channel * 0.9 + $background * 0.1),
+                        $action,
+                        $surface,
+                    );
+                    expect(contrastRatio($onAction, $hover))->toBeGreaterThanOrEqual(4.5,
+                        sprintf('%s/%s: action hover label on %s must remain legible.', $theme, $character, $role));
+                    expect(contrastRatio($hover, $surface))->toBeGreaterThanOrEqual(3.0,
+                        sprintf('%s/%s: action hover boundary on %s must remain distinguishable.', $theme, $character, $role));
 
                     $ratio = contrastRatio($accentInk, $surface);
 

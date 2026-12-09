@@ -42,7 +42,6 @@ function identityPath(string $which): string
  * Run $check with the sqlite connection pointed at $path, then restore the test handle.
  *
  * @param  callable(): mixed  $check
- * @return mixed
  */
 function withDatabase(string $path, callable $check): mixed
 {

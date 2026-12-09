@@ -283,9 +283,10 @@ it('appends the Turn 67 endpoint limit to the Rosy Dreams note', function (): vo
         ->and($run->raceEntries()->count())->toBe(5)
         ->and($run->skills()->count())->toBe(11)
         ->and($run->turnEntries()->count())->toBe(1)
-        ->and($run->turnEvents()->count())->toBe(2);
-
-    $freshNote = $run->notes;
+        // Zero, not two: the two turn-67 event choices this seeder used to write were
+        // withdrawn as unsubstantiated by the cited report section (see the seeder's
+        // class docblock). The assertion followed the seeder, so it asserts absence.
+        ->and($run->turnEvents()->count())->toBe(0);
 
     $this->get(route('runs.timeline', $run))
         ->assertOk()
@@ -302,14 +303,20 @@ it('appends the Turn 67 endpoint limit to the Rosy Dreams note', function (): vo
 
     $reseeded = TrainingRun::where('import_source', $source)->sole();
 
-    expect($reseeded->notes)->toBe($freshNote)
+    // Retention, not refresh: since 2026-12-03 an existing import is kept whole, including this
+    // table's primary key and any Trainer edit, so a re-seed must not restore the limit sentence
+    // over what the Trainer saved. The seeder's docblock records that contract.
+    expect($reseeded->notes)->toBe($observed)
+        ->and($reseeded->id)->toBe($run->id)
         ->and($reseeded->turnEntries()->sole()->energyReading()['text'])->toBeNull()
         ->and($reseeded->turnEntries()->sole()->energy)->toBeNull()
         ->and($reseeded->deckSlots()->count())->toBe(6)
         ->and($reseeded->raceEntries()->count())->toBe(5)
         ->and($reseeded->skills()->count())->toBe(11)
         ->and($reseeded->turnEntries()->count())->toBe(1)
-        ->and($reseeded->turnEvents()->count())->toBe(2);
+        // Still zero after the re-seed: a second seed run returns early, so it neither
+        // adds the withdrawn events back nor removes a Trainer's logged ones.
+        ->and($reseeded->turnEvents()->count())->toBe(0);
 });
 
 it('adds no rows when the three seeders run twice', function (): void {

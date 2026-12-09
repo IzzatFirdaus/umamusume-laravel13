@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Enums\RosterDistance;
 use App\Enums\RunStatus;
 use App\Models\RosterMember;
-use App\Models\SupportCard;
 use App\Models\TrainingRun;
 use App\Models\Umamusume;
 use Illuminate\Foundation\Testing\RefreshDatabase;

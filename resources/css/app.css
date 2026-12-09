@@ -932,14 +932,10 @@ html[data-theme='eva01'] {
 }
 
 /*
- * Dreamer's Dawn (OD-CAS Option C, owner-approved fourth theme, 2026-12-03).
- * Standalone Special Week base. Page #251832, panel #30203A, primary #EE6DCB,
- * lavender #B583E4, soft pink #FFDEF9, gold #D4AF55, main text #FFF4FC.
- * Character accent is suppressed under this theme (requested value retained and
- * restored on leaving), matching EVA-01 semantics. Contrast measured WCAG 2.1:
- * ink on page 15.61, ink on panel 14.07, primary on page 6.12, primary on panel 5.52,
- * lavender on page 5.84, lavender on panel 5.26, pink on page 13.60, gold on page 8.02,
- * gold on panel 7.22, page on primary 6.12. All >= 4.5:1 for normal text.
+ * Dreamer's Dawn standalone source candidate. Complete existing semantic role inventory.
+ * Accent selection is retained but suppressed under this theme. Static measurements and
+ * supplied-artwork provenance are recorded in the 2026-12-03 appearance repair handoff.
+ * Rendered acceptance and production artwork adoption remain separately gated.
  */
 html[data-theme='dreamers-dawn'] {
     color-scheme: dark;
@@ -959,8 +955,8 @@ html[data-theme='dreamers-dawn'] {
     --color-ink-muted: #B583E4;
     --color-ink-faint: #B583E4;
 
-    --color-brand-chrome: #EE6DCB;
-    --color-on-brand-chrome: #251832;
+    --color-brand-chrome: #4F315D;
+    --color-on-brand-chrome: #FFF4FC;
     --color-brand-accent: #EE6DCB;
     --color-brand-accent-ink: #EE6DCB;
     --color-primary-action: #EE6DCB;
@@ -1020,6 +1016,50 @@ html[data-theme='dreamers-dawn'] {
     --color-line-wit: #19191B;
 
     --shadow-card: none;
+
+    /* Complete the existing role inventory; retain dark gameplay hue meanings. */
+    --color-green: #B9F0DE;
+    --color-chrome: #B583E4;
+    --color-on-chrome: #251832;
+    --color-sp: #009FE1;
+    --color-stat-speed-bg: #1A2636;
+    --color-stat-stamina-bg: #331A26;
+    --color-stat-power-bg: #33261A;
+    --color-stat-guts-bg: #261A33;
+    --color-stat-wit-bg: #1A3322;
+    --color-mood-great: #FB5590;
+    --color-mood-good: #ED8036;
+    --color-mood-normal: #A0978E;
+    --color-mood-bad: #D48556;
+    --color-mood-awful: #D47E9E;
+    --color-on-mood: #1F1508;
+    --color-line-sp: #171719;
+    --color-type-speed: #3FA3F2;
+    --color-type-stamina: #F76E61;
+    --color-type-power: #FB951F;
+    --color-type-guts: #FA72A4;
+    --color-type-wit: #25BC85;
+    --color-type-friend: #FCAE35;
+    --color-type-group: #3BC977;
+    --color-mark-ink: #FFFFFF;
+    --color-mark-pal: #FBAE2A;
+    --color-mark-group-soft: #B8F2CF;
+    --color-mark-group-line: #2EC06C;
+    --color-grade-g: #1E1E20;
+    --color-grade-f: #232325;
+    --color-grade-e: #2A2826;
+    --color-grade-d: #1C1C1E;
+    --color-grade-c: #19191B;
+    --color-grade-b: #2E2E30;
+    --color-grade-a: #303032;
+    --color-grade-s: #343435;
+    --color-grade-ss: #343436;
+    --color-scrim: rgba(0, 0, 0, 0.62);
+    --color-lattice: #B583E4;
+    --color-brand-accent-soft: #422740;
+
+    /* The supplied original remains unmodified. This plum scrim bounds every image pixel. */
+    --backdrop-image: linear-gradient(rgb(37 24 50 / 92%), rgb(37 24 50 / 92%)), url('../img/backdrop-dreamers-dawn.png');
 }
 
 /*
@@ -1028,12 +1068,12 @@ html[data-theme='dreamers-dawn'] {
  * registry is CSS data keyed by `data-theme` + `data-character-accent`, ordered AFTER the theme
  * blocks above so the accent wins on the roles it sets while every other role keeps the theme value.
  * The theme half keys on what the resolver actually writes: `html[data-theme='dark']` for the dark
- * ramp, and `html:not([data-theme='dark'])` for the light ramp, which is the `@theme static` default
+ * ramp, and an explicit light-or-absent selector for the light ramp, which is the `@theme static` default
  * whether the attribute is absent (follow-the-OS, light) or reads `light`. Naming the palettes
- * (`daybreak`, `midnight`) here instead would match no document the app ever renders. `eva01` never
- * coexists with the accent attribute, because the resolver removes it under that theme.
+ * (`daybreak`, `midnight`) here instead would match no document the app ever renders. Neither standalone theme
+ * matches an overlay selector, even if a stale accent attribute is present.
  *
- * Values are the ACCEPTED synthetic successor's functional values (MCP #929; frozen harness
+ * The first three characters preserve the ACCEPTED synthetic successor's functional values (MCP #929; frozen harness
  * `character-accent-pilot-harness-20261201.html` 15,698 B, SHA-256
  * 0457f9e8…61c0; acceptance.json b5bb1362…), NOT derived through color-mix and NOT reused across
  * bases. Exactly four roles are overridden per (base, character) — `brand-accent`, `brand-accent-ink`,
@@ -1042,21 +1082,21 @@ html[data-theme='dreamers-dawn'] {
  * EVA-01 and the unrequested default carry no accent (resolver removes the attribute), so the base
  * accent/action roles stand.
  */
-html:not([data-theme='dark'])[data-character-accent='special-week'] {
+html:is(:not([data-theme]), [data-theme='light'])[data-character-accent='special-week'] {
     --color-brand-accent: #9C287E;
     --color-brand-accent-ink: #8C2471;
     --color-primary-action: #9C287E;
     --color-on-primary-action: #FFFFFF;
 }
 
-html:not([data-theme='dark'])[data-character-accent='rice-shower'] {
+html:is(:not([data-theme]), [data-theme='light'])[data-character-accent='rice-shower'] {
     --color-brand-accent: #384A86;
     --color-brand-accent-ink: #384A86;
     --color-primary-action: #384A86;
     --color-on-primary-action: #FFFFFF;
 }
 
-html:not([data-theme='dark'])[data-character-accent='gold-ship'] {
+html:is(:not([data-theme]), [data-theme='light'])[data-character-accent='gold-ship'] {
     --color-brand-accent: #AB2340;
     --color-brand-accent-ink: #9A203A;
     --color-primary-action: #AB2340;
@@ -1067,52 +1107,52 @@ html:not([data-theme='dark'])[data-character-accent='gold-ship'] {
    extending the four-role registry beyond the three pilot palettes. Each rule overrides
    exactly four semantic roles: brand-accent, brand-accent-ink, primary-action,
    on-primary-action. The 102-token census and 19 useRole mappings are untouched. */
-html:not([data-theme='dark'])[data-character-accent='silence-suzuka'] {
+html:is(:not([data-theme]), [data-theme='light'])[data-character-accent='silence-suzuka'] {
     --color-brand-accent: #087A46;
-    --color-brand-accent-ink: #087A46;
-    --color-primary-action: #087A46;
+    --color-brand-accent-ink: #065F37;
+    --color-primary-action: #087342;
     --color-on-primary-action: #FFFFFF;
 }
 
-html:not([data-theme='dark'])[data-character-accent='tokai-teio'] {
-    --color-brand-accent: #245EAA;
-    --color-brand-accent-ink: #245EAA;
+html:is(:not([data-theme]), [data-theme='light'])[data-character-accent='tokai-teio'] {
+    --color-brand-accent: #366CB1;
+    --color-brand-accent-ink: #1F5294;
     --color-primary-action: #245EAA;
     --color-on-primary-action: #FFFFFF;
 }
 
-html:not([data-theme='dark'])[data-character-accent='mejiro-mcqueen'] {
+html:is(:not([data-theme]), [data-theme='light'])[data-character-accent='mejiro-mcqueen'] {
     --color-brand-accent: #00787F;
-    --color-brand-accent-ink: #00787F;
-    --color-primary-action: #00787F;
+    --color-brand-accent-ink: #005C62;
+    --color-primary-action: #006F75;
     --color-on-primary-action: #FFFFFF;
 }
 
-html:not([data-theme='dark'])[data-character-accent='symboli-rudolf'] {
+html:is(:not([data-theme]), [data-theme='light'])[data-character-accent='symboli-rudolf'] {
     --color-brand-accent: #1C7763;
-    --color-brand-accent-ink: #1C7763;
-    --color-primary-action: #1C7763;
+    --color-brand-accent-ink: #165D4D;
+    --color-primary-action: #1A6F5D;
     --color-on-primary-action: #FFFFFF;
 }
 
-html:not([data-theme='dark'])[data-character-accent='mayano-top-gun'] {
-    --color-brand-accent: #A64612;
-    --color-brand-accent-ink: #A64612;
+html:is(:not([data-theme]), [data-theme='light'])[data-character-accent='mayano-top-gun'] {
+    --color-brand-accent: #AB5120;
+    --color-brand-accent-ink: #8A3A0F;
     --color-primary-action: #A64612;
     --color-on-primary-action: #FFFFFF;
 }
 
-html:not([data-theme='dark'])[data-character-accent='haru-urara'] {
-    --color-brand-accent: #AE345A;
-    --color-brand-accent-ink: #AE345A;
+html:is(:not([data-theme]), [data-theme='light'])[data-character-accent='haru-urara'] {
+    --color-brand-accent: #B44366;
+    --color-brand-accent-ink: #922C4C;
     --color-primary-action: #AE345A;
     --color-on-primary-action: #FFFFFF;
 }
 
-html:not([data-theme='dark'])[data-character-accent='agnes-tachyon'] {
-    --color-brand-accent: #167479;
-    --color-brand-accent-ink: #167479;
-    --color-primary-action: #167479;
+html:is(:not([data-theme]), [data-theme='light'])[data-character-accent='agnes-tachyon'] {
+    --color-brand-accent: #1A777B;
+    --color-brand-accent-ink: #115A5E;
+    --color-primary-action: #156E73;
     --color-on-primary-action: #FFFFFF;
 }
 
@@ -1122,49 +1162,49 @@ html[data-theme='dark'][data-character-accent='silence-suzuka'] {
     --color-brand-accent: #29BD70;
     --color-brand-accent-ink: #29BD70;
     --color-primary-action: #29BD70;
-    --color-on-primary-action: #FFFFFF;
+    --color-on-primary-action: #050A1B;
 }
 
 html[data-theme='dark'][data-character-accent='tokai-teio'] {
     --color-brand-accent: #79AFFF;
     --color-brand-accent-ink: #79AFFF;
     --color-primary-action: #79AFFF;
-    --color-on-primary-action: #FFFFFF;
+    --color-on-primary-action: #050A1B;
 }
 
 html[data-theme='dark'][data-character-accent='mejiro-mcqueen'] {
     --color-brand-accent: #44D7DE;
     --color-brand-accent-ink: #44D7DE;
     --color-primary-action: #44D7DE;
-    --color-on-primary-action: #FFFFFF;
+    --color-on-primary-action: #050A1B;
 }
 
 html[data-theme='dark'][data-character-accent='symboli-rudolf'] {
     --color-brand-accent: #66D5B7;
     --color-brand-accent-ink: #66D5B7;
     --color-primary-action: #66D5B7;
-    --color-on-primary-action: #FFFFFF;
+    --color-on-primary-action: #050A1B;
 }
 
 html[data-theme='dark'][data-character-accent='mayano-top-gun'] {
     --color-brand-accent: #FFAC72;
     --color-brand-accent-ink: #FFAC72;
     --color-primary-action: #FFAC72;
-    --color-on-primary-action: #FFFFFF;
+    --color-on-primary-action: #050A1B;
 }
 
 html[data-theme='dark'][data-character-accent='haru-urara'] {
     --color-brand-accent: #FA7395;
     --color-brand-accent-ink: #FA7395;
     --color-primary-action: #FA7395;
-    --color-on-primary-action: #FFFFFF;
+    --color-on-primary-action: #050A1B;
 }
 
 html[data-theme='dark'][data-character-accent='agnes-tachyon'] {
     --color-brand-accent: #61D8DC;
     --color-brand-accent-ink: #61D8DC;
     --color-primary-action: #61D8DC;
-    --color-on-primary-action: #FFFFFF;
+    --color-on-primary-action: #050A1B;
 }
 
 
@@ -1223,9 +1263,9 @@ html[data-theme='dark'][data-character-accent='gold-ship'] {
  */
 /*
  * The decorative identity backdrop (owner-supplied art, 2026-11-19). One utility, applied to
- * `body` in the Blade shell, so the four entry documents that carry a `bg-page` body (the Inertia
- * shell plus the three error blades) inherit it from one place: no per-page class, no arbitrary
- * Tailwind value, so the 209 budget in tools/ui-lint-baseline.json is untouched.
+ * `body` in the Inertia Blade shell. The existing error documents retain a base-only background.
+ * No per-page artwork class or arbitrary Tailwind value is introduced. The three original
+ * plate families below use duotone assets; Dawn uses the separately measured CSS scrim above.
  *
  * The plate is a duotone between two in-band anchors, so it is the page fill rather than a
  * translucent wash over it. Measurement decided that. The binding pairs are the two G-18 contracts
@@ -1261,6 +1301,11 @@ html[data-theme='dark'][data-character-accent='gold-ship'] {
     background-position: center top;
     background-repeat: no-repeat;
     background-attachment: fixed;
+
+    @media print, (forced-colors: active) {
+        background-image: none;
+        background-attachment: scroll;
+    }
 }
 
 @utility overlay-shadow {

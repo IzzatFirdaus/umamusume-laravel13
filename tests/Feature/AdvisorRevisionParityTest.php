@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Http;
  * Append a correction for $original at the same turn and supersede the original, the way
  * TrainingRun::updateTurn writes it (ADR-0027): a new row, the old one pointed at it.
  *
- * @param array<string, mixed> $attributes
+ * @param  array<string, mixed>  $attributes
  */
 function correctTurn(TrainingRun $run, TurnEntry $original, array $attributes = []): TurnEntry
 {

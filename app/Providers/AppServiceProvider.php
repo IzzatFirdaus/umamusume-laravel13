@@ -91,8 +91,8 @@ class AppServiceProvider extends ServiceProvider
         View::composer(['app', 'errors.404', 'errors.419', 'errors::404', 'errors::419'], function ($view): void {
             // OD-CAS P2: the character accent is composed server-side too, so the document root
             // (`data-character-accent`) and the Inertia payload carry one authoritative value.
-            // `requestedCharacterAccent` is the Trainer's selection (retained under EVA-01);
-            // `characterAccent` is null under the standalone EVA-01 base. One snapshot read covers
+            // `requestedCharacterAccent` is the Trainer's selection (retained under both standalone themes);
+            // `characterAccent` is null under either standalone base. One snapshot read covers
             // all three views, which used to cost a query each on every full page load.
             $appearance = Preference::appearanceSnapshot();
             $view->with('theme', $appearance['theme']);

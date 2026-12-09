@@ -292,112 +292,73 @@ it('preserves original and superseded rows and resolves live SP across correctio
     expect($props['purchasable']['sp'])->toBe(0);
 });
 
-// --- Acquisition-write regressions (PR28-02, source preparation only; execution gated) ---
-
-it('rejects acquisition that was affordable before a same-turn correction made it unaffordable (PR28-02)', function (): void {
-    ['run' => $run] = importedSkillsFixture();
-
-    $original = $run->turnEntries()->where('turn', 67)->firstOrFail();
-    $original->update(['sp' => 173, 'superseded_by' => null, 'corrected_from' => null]);
-
-    // Correction drops SP below the acquisition cost.
-    $correction = $run->turnEntries()->create([
-        'turn' => 67,
-        'speed' => $original->speed,
-        'stamina' => $original->stamina,
-        'power' => $original->power,
-        'guts' => $original->guts,
-        'wit' => $original->wit,
-        'sp' => 0,
-        'corrected_from' => $original->id,
-        'superseded_by' => null,
-    ]);
+function correctedImportedSkillTurn(TurnEntry $original, int $sp): TurnEntry
+{
+    $correction = $original->replicate();
+    $correction->sp = $sp;
+    $correction->corrected_from = $original->id;
+    $correction->save();
     $original->update(['superseded_by' => $correction->id]);
 
+    return $correction;
+}
+
+it('rejects a 91 SP acquisition when a same-turn correction leaves 90 SP', function (): void {
+    ['run' => $run, 'skills' => $skills] = importedSkillsFixture();
+    $original = $run->turnEntries()->sole();
+    correctedImportedSkillTurn($original, 90);
+    $skill = $skills[201311];
     $before = $run->skills()->count();
 
-    $response = test()->postJson(route('runs.skills.store', $run), [
-        'skills' => [['skill_id' => 1, 'turn' => 67]],
-    ]);
+    $this->post(route('runs.skills.sync', $run), ['skills' => [
+        ['skill_id' => $skill->id, 'status' => 'Acquired', 'hint_level' => 4, 'turn_acquired' => 67],
+    ]])->assertRedirect(route('runs.skills.planner', $run))->assertSessionHasErrors('skills');
 
-    $response->assertStatus(422);
-    expect($run->skills()->count())->toBe($before); // no partial persistence
+    expect(session('errors')->first('skills'))->toContain('91 planned against 90 recorded')
+        ->and($run->skills()->count())->toBe($before)
+        ->and($run->skills()->whereKey($skill->id)->exists())->toBeFalse();
 });
 
-it('validates acquisition against the corrected balance, not the superseded original (PR28-02)', function (): void {
-    ['run' => $run] = importedSkillsFixture();
+it('saves a 91 SP acquisition when a same-turn correction raises 90 SP to exactly 91', function (): void {
+    ['run' => $run, 'skills' => $skills] = importedSkillsFixture();
+    $original = $run->turnEntries()->sole();
+    $original->update(['sp' => 90]);
+    correctedImportedSkillTurn($original, 91);
+    $skill = $skills[201311];
 
-    $original = $run->turnEntries()->where('turn', 67)->firstOrFail();
-    $original->update(['sp' => 173, 'superseded_by' => null, 'corrected_from' => null]);
+    $this->post(route('runs.skills.sync', $run), ['skills' => [
+        ['skill_id' => $skill->id, 'status' => 'Acquired', 'hint_level' => 4, 'turn_acquired' => 67],
+    ]])->assertRedirect(route('runs.skills.planner', $run))->assertSessionHasNoErrors();
 
-    $correction = $run->turnEntries()->create([
-        'turn' => 67,
-        'speed' => $original->speed,
-        'stamina' => $original->stamina,
-        'power' => $original->power,
-        'guts' => $original->guts,
-        'wit' => $original->wit,
-        'sp' => 50,
-        'corrected_from' => $original->id,
-        'superseded_by' => null,
-    ]);
-    $original->update(['superseded_by' => $correction->id]);
-
-    // Cost 60 > corrected 50: must be rejected even though original 173 would have allowed it.
-    $response = test()->postJson(route('runs.skills.store', $run), [
-        'skills' => [['skill_id' => 1, 'turn' => 67]],
-    ]);
-
-    $response->assertStatus(422);
+    expect($run->skills()->whereKey($skill->id)->wherePivot('status', 'Acquired')
+        ->wherePivot('turn_acquired', 67)->wherePivot('hint_level', 4)->exists())->toBeTrue();
 });
 
-it('keeps post-acquisition affordability correct after a correction (PR28-02)', function (): void {
+it('shows the corrected balance and affordability on the planner', function (): void {
     ['run' => $run] = importedSkillsFixture();
+    correctedImportedSkillTurn($run->turnEntries()->sole(), 91);
 
-    $original = $run->turnEntries()->where('turn', 67)->firstOrFail();
-    $original->update(['sp' => 173, 'superseded_by' => null, 'corrected_from' => null]);
+    $props = $this->get(route('runs.skills.planner', $run))->assertOk()->viewData('page')['props'];
+    $row = collect($props['purchasable']['rows'])->firstWhere('export_id', 201311);
 
-    $correction = $run->turnEntries()->create([
-        'turn' => 67,
-        'speed' => $original->speed,
-        'stamina' => $original->stamina,
-        'power' => $original->power,
-        'guts' => $original->guts,
-        'wit' => $original->wit,
-        'sp' => 100,
-        'corrected_from' => $original->id,
-        'superseded_by' => null,
-    ]);
-    $original->update(['superseded_by' => $correction->id]);
-
-    $props = test()->get(route('runs.skills.planner', $run))->assertOk()->viewData('page')['props'];
-    expect($props['purchasable']['sp'])->toBe(100);
+    expect($props['purchasable']['sp'])->toBe(91)
+        ->and($row['affordable'])->toBeTrue();
 });
 
-it('preserves original and superseded turn rows across acquisition rejection (PR28-02)', function (): void {
-    ['run' => $run] = importedSkillsFixture();
+it('preserves both turn records and their correction links after rejecting an acquisition', function (): void {
+    ['run' => $run, 'skills' => $skills] = importedSkillsFixture();
+    $original = $run->turnEntries()->sole();
+    $correction = correctedImportedSkillTurn($original, 0);
 
-    $original = $run->turnEntries()->where('turn', 67)->firstOrFail();
-    $original->update(['sp' => 173, 'superseded_by' => null, 'corrected_from' => null]);
+    $this->post(route('runs.skills.sync', $run), ['skills' => [
+        ['skill_id' => $skills[201311]->id, 'status' => 'Acquired', 'hint_level' => 4, 'turn_acquired' => 67],
+    ]])->assertRedirect(route('runs.skills.planner', $run))->assertSessionHasErrors('skills');
 
-    $correction = $run->turnEntries()->create([
-        'turn' => 67,
-        'speed' => $original->speed,
-        'stamina' => $original->stamina,
-        'power' => $original->power,
-        'guts' => $original->guts,
-        'wit' => $original->wit,
-        'sp' => 0,
-        'corrected_from' => $original->id,
-        'superseded_by' => null,
-    ]);
-    $original->update(['superseded_by' => $correction->id]);
-
-    test()->postJson(route('runs.skills.store', $run), [
-        'skills' => [['skill_id' => 1, 'turn' => 67]],
-    ])->assertStatus(422);
-
-    expect($original->fresh()->superseded_by)->toBe($correction->id)
-        ->and($correction->fresh()->corrected_from)->toBe($original->id)
-        ->and($run->turnEntries()->count())->toBe(2);
+    expect(session('errors')->first('skills'))->toContain('91 planned against 0 recorded')
+        ->and($run->turnEntries()->count())->toBe(2)
+        ->and($original->refresh()->sp)->toBe(173)
+        ->and($original->superseded_by)->toBe($correction->id)
+        ->and($correction->refresh()->sp)->toBe(0)
+        ->and($correction->corrected_from)->toBe($original->id)
+        ->and($correction->superseded_by)->toBeNull();
 });

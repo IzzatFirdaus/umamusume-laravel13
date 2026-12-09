@@ -2,9 +2,10 @@
 
 Current version: `3.0.0`, pre-release. Tagged: `0.1.0`, `2.0.1`, `2.0.2`, `2.1.0`, `2.1.1`.
 
-Every figure in this file was re-measured on 2026-11-20 at `HEAD 478e947b`, and each names the command
-that produces it. Nothing here is aspirational: a row that cannot be re-derived from a command printed
-beside it does not belong in this file.
+Every figure in this file was re-measured on 2026-12-03 at candidate HEAD `a25210f5` (composed tree
+`62cbf4f764369544beeb5632cb60dd1c45aaf22a`), and each names the command that produces it. Nothing here
+is aspirational: a row that cannot be re-derived from a command printed beside it does not belong in
+this file.
 
 | Field | Value | Measured |
 | --- | --- | --- |
@@ -16,17 +17,20 @@ beside it does not belong in this file.
 | Inertia (server) | `inertiajs/inertia-laravel` **3.5.1** | `composer.lock` |
 | Pest | `pestphp/pest` **4.7.8** | `composer.lock`; the PHP floor was raised to `^8.4.1` on 2026-11-20 (`37320f35`) and the tree is built/tested on 8.5.8 |
 | PHP | **8.5.8** | `php -v` -> `PHP 8.5.8 (cli)`, against `require.php: ^8.4.1` |
-| Divergence from `origin/master` | **0 behind / 0 ahead** | `git rev-list --left-right --count origin/master...HEAD` -> `0	0` (pushed 2026-11-20) |
+| Divergence from `origin/master` | **0 behind / 82 ahead** | `git rev-list --left-right --count origin/master...HEAD` -> `0	82` at `a25210f5` (2026-12-03). Not pushed; the candidate is local-only by standing order |
 
-## Suite baselines at this HEAD
+## Suite baselines
 
-Both baselines were produced on 2026-11-18 on a quiet box, one process at a time.
+The PHP and browser baselines below are the 2026-11-18/20 measurements at `HEAD fc05ba39` and are kept as
+that pass's record. The two tool rows were re-measured at the 2026-12-03 candidate and are the current
+values. A baseline that has not been re-run at the candidate is labelled with the HEAD it belongs to
+rather than presented as current.
 
 | Gate | Result | Command |
 | --- | --- | --- |
 | PHP suite | **1 failed, 2533 passed** (38,214 assertions, 867s) at `HEAD fc05ba39` (2026-11-20) | `php artisan test --compact < /dev/null`; see N1.1 in the plan's execution log |
 | Browser suite | full run in progress at `HEAD fc05ba39` on a session-private port/scratch DB; result recorded when it closes | `PLAYWRIGHT_PORT=8131 PLAYWRIGHT_SCRATCH_DB=.scratch-uma/n12/browser-8131.sqlite npm run test:browser` |
-| Citation census | **546 dead links against a 708 baseline** (the ratchet is closed, not raised) | `python tools/doc_census.py` -> `ratchet: 546 <= 708` |
+| Citation census | **690 dead links against a 708 baseline** (the ratchet is closed, not raised) | `python tools/doc_census.py` -> `ratchet: 690 <= 708`, re-measured at the 2026-12-03 candidate |
 | ADR checker | 0 findings | `python tools/adr-check.py docs/adr` -> `0 finding(s)` |
 
 The one PHP failure is `LineEndingGuardTest` (three CRLF working-tree files whose committed blobs were
@@ -65,11 +69,28 @@ S5.9 is the slice that closes them.
 
 ## Release state
 
-`master` is **8 behind and 38 ahead** of `origin/master` at `816e923e`
-(`git rev-list --left-right --count origin/master...HEAD` -> `8  38`). No `3.0.0` tag exists
+`master` is **0 behind and 82 ahead** of `origin/master` at `a25210f5`
+(`git rev-list --left-right --count origin/master...HEAD` -> `0  82`). No `3.0.0` tag exists
 (`git tag -l 'v3*'` is empty). The application runs on loopback and is not deployable: `AGENTS.md` §1 and
 `PRD.md` §6.10 keep it there. Reconciling the divergence and cutting the tag are owner acts, recorded as
 `D-3` and `D-12` in the roadmap's decision register.
+
+## Dependency advisory assessment (2026-12-03)
+
+`composer audit` was run against this candidate (`php "$HOME/AppData/Local/ComposerSetup/bin/composer.phar"
+audit`, Composer 2.10.2 / PHP 8.5.8; on this host the `composer` shim resolves to that phar) and reports
+**1 advisory, 0 critical, 0 high**:
+`laravel/framework 13.42.0`, `PKSA-nbbk-znnv-3y2b` / `CVE-2026-142611` ("Empty array key validation
+bypass"), severity medium, affected `<12.73.0|>=13.0.0,<13.43.0`, fixed in `13.43.0`. That result was
+independently reproduced by reading the Packagist security-advisory endpoint `composer audit` queries and
+range-evaluating every locked package; both methods agree on exactly one medium finding.
+
+`symfony/http-foundation 8.2.0`, `symfony/http-kernel 8.1.13`, `symfony/routing 8.1.12`,
+`symfony/yaml 8.1.13`, `symfony/mime 8.1.10` and `symfony/mailer 8.1.12` sit above every published fix
+range affecting them; their older advisories are not reachable at these versions. The bar in `AGENTS.md`
+§5 gates on reachable critical/high, which this candidate clears. The medium is recorded here rather than
+silently ignored, and upgrading past `13.43.0` is a dependency change that needs owner approval, not an
+autonomous act.
 
 ## Phase 1 exit criteria (owner ruling 2026-10-18)
 

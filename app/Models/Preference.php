@@ -8,6 +8,8 @@ use Database\Factories\PreferenceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 use JsonException;
 
 /**
@@ -51,11 +53,15 @@ class Preference extends Model
      * the client does, no source publishes an imperial rendering, and a key with no reader is
      * the drift `KEYS` exists to refuse. `race_risk_thresholds` is held on `ADR-0016`.
      *
-     * `character_accent` is the OD-CAS character appearance preference (P1): one of the three
-     * pilot-qualified identifiers, or null/absent for no character. Stored as a leaf in the
+     * `character_accent` is separate from these six ordinary reset keys: one of the ten
+     * allowed identifiers, or null/absent for no character. Stored as a leaf in the
      * settings blob; omission preserves the existing selection, explicit null removes only it.
      */
-    public const SETTINGS_KEYS = ['default_scenario', 'recommendation_aggressiveness', 'stat_target_defaults', 'language', 'dashboard_layout', 'dashboard_hidden_cards', 'character_accent'];
+    public const SETTINGS_KEYS = ['default_scenario', 'recommendation_aggressiveness', 'stat_target_defaults', 'language', 'dashboard_layout', 'dashboard_hidden_cards'];
+
+    public const REQUEST_SETTINGS_KEYS = [...self::SETTINGS_KEYS, 'character_accent'];
+
+    public const THEMES = ['light', 'dark', 'eva01', 'dreamers-dawn'];
 
     /**
      * The recommendation-aggressiveness values the screen offers. Stored now; `TrainerAdvisor`
@@ -64,11 +70,23 @@ class Preference extends Model
     public const AGGRESSIVENESS = ['conservative', 'balanced', 'aggressive'];
 
     /**
-     * The character accent identifiers the OD-CAS pilot authorizes (P1): the three
-     * synthetically qualified palettes. A stored value outside this list is not a character
-     * the pilot holds, so it must not resolve as one; the reader returns null for it.
+     * The ten character accent identifiers in the current appearance contract. A stored
+     * value outside this list is not an allowed character selection; the reader returns null for it.
      */
     public const CHARACTER_ACCENTS = ['special-week', 'rice-shower', 'gold-ship', 'silence-suzuka', 'tokai-teio', 'mejiro-mcqueen', 'symboli-rudolf', 'mayano-top-gun', 'haru-urara', 'agnes-tachyon'];
+
+    /** @return list<array{value: string, label: string, hint: string}> */
+    public static function characterAccentOptions(): array
+    {
+        $names = ['Special Week', 'Rice Shower', 'Gold Ship', 'Silence Suzuka', 'Tokai Teio', 'Mejiro McQueen', 'Symboli Rudolf', 'Mayano Top Gun', 'Haru Urara', 'Agnes Tachyon'];
+        $identities = ["Dreamer's Dawn", 'Midnight Rose', 'Crimson Voyage', 'Emerald Horizon', 'Imperial Blue', 'Noble Elegance', 'Imperial Authority', 'Sunset Squadron', 'Spring Blossom', 'Quantum Circuit'];
+
+        return array_map(static fn (string $id, string $name, string $identity): array => [
+            'value' => $id,
+            'label' => $name,
+            'hint' => $identity,
+        ], self::CHARACTER_ACCENTS, $names, $identities);
+    }
 
     /**
      * The languages this build can render. The corpus is Global-labelled, so there is one.
@@ -105,9 +123,21 @@ class Preference extends Model
      */
     public static function initializeRevision(string $token): void
     {
-        if (static::revision() === null) {
-            static::put(self::REVISION_KEY, $token);
+        if (static::revision() !== null) {
+            return;
         }
+
+        if (self::successor($token) === null) {
+            throw new InvalidArgumentException('A preference revision must contain an epoch and a bounded decimal counter.');
+        }
+
+        static::query()->insertOrIgnore([
+            'key' => self::REVISION_KEY,
+            'value' => $token,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        self::clearAppearanceMemo();
     }
 
     /**
@@ -122,13 +152,18 @@ class Preference extends Model
      */
     public static function advanceRevision(string $expected): bool
     {
+        $next = self::successor($expected);
+
+        if ($next === null) {
+            return false;
+        }
+
         $advanced = static::query()
             ->whereKey(self::REVISION_KEY)
             ->where('value', $expected)
-            ->update(['value' => self::successor($expected)]) === 1;
+            ->update(['value' => $next]) === 1;
 
-        self::$appearanceMemo = null;
-        self::$appearanceMemoOwner = null;
+        self::clearAppearanceMemo();
 
         return $advanced;
     }
@@ -138,21 +173,28 @@ class Preference extends Model
      * Grammar/bounds are server-controlled; no wrap/reuse within an epoch. The value is opaque to
      * the client (ABA-admitted at value level, blocked by monotonic advance — clause 8).
      *
-     * ponytail: counter is the trailing integer segment of the current token, incremented by one;
+     * The counter is the trailing decimal segment, incremented without machine-integer overflow;
      * the epoch prefix is preserved. Upgrade path: a dedicated epoch table if an epoch ever needs
      * to rotate independently of the counter.
      */
-    private static function successor(string $current): string
+    public static function successor(string $current): ?string
     {
-        $epoch = $current;
-        $counter = 0;
-
-        if (preg_match('/^(?<epoch>.+)-(?<counter>\d+)$/', $current, $matches) === 1) {
-            $epoch = $matches['epoch'];
-            $counter = (int) $matches['counter'];
+        if (preg_match('/\A(?<epoch>[A-Za-z0-9](?:[A-Za-z0-9._:-]{0,126}[A-Za-z0-9])?)-(?<counter>0|[1-9][0-9]{0,31})\z/', $current, $matches) !== 1) {
+            return null;
         }
 
-        return $epoch.'-'.(string) ($counter + 1);
+        $counter = $matches['counter'];
+        for ($index = strlen($counter) - 1; $index >= 0; $index--) {
+            if ($counter[$index] !== '9') {
+                $counter[$index] = (string) ((int) $counter[$index] + 1);
+
+                return $matches['epoch'].'-'.$counter;
+            }
+
+            $counter[$index] = '0';
+        }
+
+        return strlen($counter) < 32 ? $matches['epoch'].'-1'.$counter : null;
     }
 
     /**
@@ -178,13 +220,13 @@ class Preference extends Model
     {
         $theme = static::get('theme');
 
-        return in_array($theme, ['light', 'dark', 'eva01', 'dreamers-dawn'], true) ? $theme : null;
+        return in_array($theme, self::THEMES, true) ? $theme : null;
     }
 
     /**
      * The requested character accent: the stored `settings.character_accent`, or null when the
      * key is absent or holds a value outside the allowlist. This is the Trainer's selection,
-     * retained even while EVA-01 suppresses it (so leaving EVA-01 restores it).
+     * retained while either standalone theme suppresses it and restored on returning to an ordinary base.
      */
     public static function requestedCharacterAccent(): ?string
     {
@@ -195,7 +237,7 @@ class Preference extends Model
 
     /**
      * The effective character accent for first paint: the requested accent, or null under the
-     * standalone EVA-01 base (which carries no accent). The server composes this so the document
+     * standalone themes (which carry no accent). The server composes this so the document
      * root and the Inertia payload agree on one authoritative value — no independent client read
      * that could produce an inconsistent snapshot.
      */
@@ -260,8 +302,13 @@ class Preference extends Model
 
         self::$appearanceMemoOwner = $owner;
 
-        $theme = static::resolvedTheme();
-        $settings = static::settings();
+        // A read transaction gives all three reads the same SQLite snapshot. Memoisation alone
+        // cannot prevent a concurrent commit between separately executed SELECT statements.
+        [$theme, $settings, $revision] = DB::transaction(static fn (): array => [
+            static::resolvedTheme(),
+            static::settings(),
+            static::revision(),
+        ]);
         $stored = $settings['character_accent'] ?? null;
 
         $requested = is_string($stored) && in_array($stored, static::CHARACTER_ACCENTS, true)
@@ -271,19 +318,30 @@ class Preference extends Model
         return self::$appearanceMemo = [
             'theme' => $theme,
             'settings' => $settings,
-            // The standalone EVA-01 base carries no accent; the selection is retained regardless.
+            // Standalone bases suppress the effective accent while retaining the requested selection.
             'characterAccent' => in_array($theme, ['eva01', 'dreamers-dawn'], true) ? null : $requested,
             'requestedCharacterAccent' => $requested,
-            'preferencesRevision' => static::revision(),
+            'preferencesRevision' => $revision,
         ];
     }
 
     public static function put(string $key, string $value): void
     {
-        self::$appearanceMemo = null;
-        self::$appearanceMemoOwner = null;
+        self::clearAppearanceMemo();
 
         static::query()->updateOrCreate(['key' => $key], ['value' => $value]);
+    }
+
+    public static function forget(string $key): void
+    {
+        self::clearAppearanceMemo();
+        static::query()->whereKey($key)->delete();
+    }
+
+    public static function clearAppearanceMemo(): void
+    {
+        self::$appearanceMemo = null;
+        self::$appearanceMemoOwner = null;
     }
 
     /**
@@ -310,7 +368,7 @@ class Preference extends Model
         } catch (JsonException) {
             // A blob that does not decode is not a preference the app can read, and inventing
             // defaults for it would be a second claim about what the Trainer chose. Absence is
-            // the honest answer; the row stays so the Trainer can see and overwrite it.
+            // the honest answer; the row stays; the writer refuses corrupt stored bytes instead of silently overwriting them.
             return [];
         }
 

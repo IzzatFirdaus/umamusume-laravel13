@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\BackupDatabase;
+use App\Actions\UpdatePreferences;
 use App\Http\Requests\UpdatePreferenceRequest;
 use App\Models\Preference;
 use App\Services\ScenarioCaps;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -34,11 +36,11 @@ class PreferenceController extends Controller
         // The same rule the layout composer applies: a stored value outside the resolved
         // themes is not a theme, so it must not come back preselected as if it were.
         // `eva01` is a resolved theme (owner request 2026-10-24).
-        $theme = Preference::get('theme');
-        $settings = Preference::settings();
+        $appearance = Preference::appearanceSnapshot();
+        $settings = $appearance['settings'];
 
         return Inertia::render('Preferences/Edit', [
-            'theme' => in_array($theme, ['light', 'dark', 'eva01', 'dreamers-dawn'], true) ? $theme : null,
+            'theme' => $appearance['theme'],
             'failureEstimate' => Preference::get('failure_estimate') ?? 'off',
             // D18b (SCREEN-024): the stored structured preferences, normalised so the page never
             // tests for a missing offset. `stat_target_defaults` carries the matrix's own stat
@@ -93,7 +95,9 @@ class PreferenceController extends Controller
             'wideBentoEnabled' => (bool) config('dashboard.wide_bento_enabled'),
             // OD-CAS P2: the current private revision token (null = pre-cutover legacy mode). The
             // form echoes it as the X-TrainerDesk-Preferences-Baseline header on save post-cutover.
-            'preferencesRevision' => Preference::revision(),
+            'preferencesRevision' => $appearance['preferencesRevision'],
+            'characterAccentOptions' => Preference::characterAccentOptions(),
+            'updateUrl' => route('preferences.update'),
         ]);
     }
 
@@ -121,162 +125,38 @@ class PreferenceController extends Controller
         return $defaults;
     }
 
-    public function update(UpdatePreferenceRequest $request): RedirectResponse
+    public function update(UpdatePreferenceRequest $request, UpdatePreferences $update): RedirectResponse
     {
-        $preferences = $request->validated();
-
-        // OD-CAS P2 transport (#959/#962/#963): a fresh ≥128-bit CSPRNG request identity per
-        // dispatch, never the Inertia visit ID/uid() (which can degrade to Math.random). Echoed
-        // in full in `appearanceReadId` and `preferencesOutcome` so a foreign/missing receipt
-        // stays unconfirmed rather than falsely confirming or denying an attempt.
-        $requestId = bin2hex(random_bytes(16));
-
-        // The private revision row is the cutover marker (O1: tokenless legacy write refusal only
-        // *after* the approved cutover). Absent row = pre-cutover legacy mode: the ordinary settings
-        // behaviour is preserved exactly (no header, no advance), so existing consumers keep working.
-        $baseline = Preference::revision();
-
-        if ($baseline === null) {
-            $previousTheme = Preference::get('theme');
-            $this->applyPreferences($preferences);
-
-            $themeChanged = $previousTheme !== ($preferences['theme'] ?? null);
-
-            return redirect()->back()->with('status', $themeChanged
-                ? 'Preferences saved. The theme change shows on your next reload.'
-                : 'Preferences saved.');
+        $requestId = $request->header('X-TrainerDesk-Preferences-Request');
+        if ($requestId !== null && preg_match('/\A[a-f0-9]{32}\z/', $requestId) !== 1) {
+            throw ValidationException::withMessages(['preferences' => 'The save request could not be identified. Try saving again.']);
         }
 
-        // Post-cutover: mandatory expected-revision precondition on every mutation (#959 clause 4).
-        // Missing/duplicate/malformed/stale never chooses the current token or a legacy bypass.
-        $expected = $request->header('X-TrainerDesk-Preferences-Baseline');
-        if ($expected === null || $expected === '' || $expected !== $baseline) {
-            return redirect()->back()->with([
-                'error' => 'This form is out of date. Reload the page and try again.',
+        // Current forms supply a CSPRNG identity and require its exact echo. Older ordinary
+        // clients receive a server-generated identity without gaining a revision bypass.
+        $requestId ??= bin2hex(random_bytes(16));
+
+        try {
+            $result = $update->execute(
+                $request->validated(),
+                $request->isAccentOnly(),
+                $request->header('X-TrainerDesk-Preferences-Baseline'),
+            );
+        } catch (ValidationException $exception) {
+            return redirect()->back()->withErrors($exception->errors())->with([
+                'error' => $exception->errors()['preferences'][0] ?? 'Preferences were not saved.',
                 'preferencesOutcome' => 'unconfirmed',
                 'appearanceReadId' => $requestId,
+                'preferencesSavedRevision' => null,
             ]);
         }
-
-        // Read before the write: the flash can then say whether the theme actually changed. First paint
-        // is composed by the server, so a partial visit repaints nothing, and a Trainer who chose Dark
-        // and read a bare "Preferences saved." on a still-light screen read two contradictory sentences.
-        $previousTheme = Preference::get('theme');
-
-        // Atomic write-first compare-and-advance in one transaction (#959 clause 3): the first
-        // statement conditionally advances the reserved row; exactly one affected row is required.
-        // Zero rows = conflict, and no preference mutation is applied. Determinate failure rolls the
-        // whole attempt back; an unverified commit is unknown, never a terminal refusal or blind retry.
-        $advanced = DB::transaction(function () use ($expected, $preferences): bool {
-            if (! Preference::advanceRevision($expected)) {
-                return false;
-            }
-
-            $this->applyPreferences($preferences);
-
-            return true;
-        });
-
-        if (! $advanced) {
-            return redirect()->back()->with([
-                'error' => 'Another change was saved first. Reload the page and try again.',
-                'preferencesOutcome' => 'unconfirmed',
-                'appearanceReadId' => $requestId,
-            ]);
-        }
-
-        // Back to wherever the Trainer was: the control sits in the shared nav, so a save that
-        // landed them on a preferences screen would move them off the page they were working on.
-        $themeChanged = $previousTheme !== ($preferences['theme'] ?? null);
 
         return redirect()->back()->with([
-            'status' => $themeChanged
-                ? 'Preferences saved. The theme change shows on your next reload.'
-                : 'Preferences saved.',
+            'status' => 'Preferences saved.',
             'preferencesOutcome' => 'committed',
             'appearanceReadId' => $requestId,
+            'preferencesSavedRevision' => $result['revision'],
         ]);
-    }
-
-    /**
-     * Applies the validated preference mutations (theme, failure estimate, settings blob).
-     *
-     * The settings merge is the OD-CAS P1 leaf contract: ordinary keys keep legacy whole-blob
-     * replacement (omitted or null → dropped); `character_accent` omission preserves the existing
-     * selection, explicit null removes only that leaf, and a non-null value sets it.
-     *
-     * @param  array<string, mixed>  $preferences
-     */
-    private function applyPreferences(array $preferences): void
-    {
-        if ($preferences['theme'] === null) {
-            Preference::query()->whereKey('theme')->delete();
-        } else {
-            Preference::put('theme', (string) $preferences['theme']);
-        }
-
-        Preference::put('failure_estimate', (string) $preferences['failure_estimate']);
-
-        // The blob is stored whole and sparse: a key the form sent as null is an unset preference,
-        // not a null to store — the model's own rule for absence, and the reason a saved-empty
-        // blob drops the row the way the theme's follow-the-OS does.
-        // OD-CAS P1: explicit null for character_accent removes only that leaf;
-        // omission preserves the existing selection.
-        $rawSettings = (array) ($preferences['settings'] ?? []);
-        $currentSettings = Preference::settings();
-        $newSettings = [];
-        foreach (Preference::SETTINGS_KEYS as $key) {
-            if ($key === 'character_accent') {
-                if (array_key_exists('character_accent', $rawSettings)) {
-                    // 8e52247f parity: an invalid non-null value preserves the existing
-                    // selection rather than being stored; explicit null clears the leaf.
-                    if (! is_null($rawSettings['character_accent'])
-                        && in_array($rawSettings['character_accent'], Preference::CHARACTER_ACCENTS, true)) {
-                        $newSettings['character_accent'] = $rawSettings['character_accent'];
-                    } elseif (! is_null($rawSettings['character_accent'])) {
-                        if (isset($currentSettings['character_accent'])) {
-                            $newSettings['character_accent'] = $currentSettings['character_accent'];
-                        }
-                    }
-                    // If null (explicit removal), do not add to newSettings — the leaf is cleared.
-                    // Do not fall through to preserve existing value.
-                } elseif (isset($currentSettings['character_accent'])) {
-                    $newSettings['character_accent'] = $currentSettings['character_accent'];
-                }
-                // If key absent from rawSettings and absent from currentSettings: key omitted,
-                // nothing stored (accent carried forward from prior save if one existed).
-            } elseif (isset($rawSettings[$key])) {
-                $newSettings[$key] = $rawSettings[$key];
-            }
-        }
-
-        if (isset($newSettings['stat_target_defaults']) && is_array($newSettings['stat_target_defaults'])) {
-            $newSettings['stat_target_defaults'] = array_filter(
-                $newSettings['stat_target_defaults'],
-                static fn (mixed $value): bool => $value !== null,
-            );
-        }
-
-        // The vocabulary rename (2026-10-15) and the DL.12/DL.14 guard, both in the new names: a
-        // legacy or hand-written value is stored canonical, and a `wide` that reaches the writer
-        // while the flag is off is stored as `standard`, never as a layout the Trainer cannot pick.
-        if (isset($newSettings['dashboard_layout']) && is_string($newSettings['dashboard_layout'])) {
-            $newSettings['dashboard_layout'] = match ($newSettings['dashboard_layout']) {
-                'compact', 'focused' => 'compact',
-                'wide', 'wide_bento' => 'wide',
-                default => 'standard',
-            };
-
-            if ($newSettings['dashboard_layout'] === 'wide' && ! config('dashboard.wide_bento_enabled')) {
-                $newSettings['dashboard_layout'] = 'standard';
-            }
-        }
-
-        if ($newSettings === []) {
-            Preference::query()->whereKey('settings')->delete();
-        } else {
-            Preference::putSettings($newSettings);
-        }
     }
 
     /**
