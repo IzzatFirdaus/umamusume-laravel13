@@ -13,6 +13,31 @@ Entries below are written at the time of the change, not back-filled.
 
 ## [Unreleased]
 
+
+### Appearance source repair, 2026-12-03 (not integrated)
+
+- Repaired the uploaded `integration-od09.7z` source snapshot: separate six-key ordinary replacement
+  semantics from accent updates, validate the original JSON value, preserve opaque settings, refuse
+  corrupt stored JSON, and commit preference changes with the revision compare-and-advance.
+- Added the exact sparse accent-only path on the existing endpoint, current-dispatch save receipts,
+  a complete partial-response-safe appearance snapshot, lifecycle cleanup and OS changes independent
+  of revision acceptance. The form now uses Inertia's processing/error lifecycle and exposes errors
+  near the top without losing rejected or mid-flight draft edits.
+- Reconciled the four normal theme labels and retained legacy EVA-01 display. Completed all ten
+  character palettes and all 102 Dreamer's Dawn colour roles, preserving frozen pilot values and
+  protected ordinary base roles. Numerical evidence records the remaining protected stripe/base
+  diagnostics rather than reporting a universal contrast pass.
+- Registered the supplied unmodified Dawn PNG behind a measured scrim as a source candidate. Added
+  print/forced-colour backdrop suppression and a non-colour forced-colour primary-button distinction.
+  Production artwork adoption and rendered acceptance remain separately pending.
+- Strengthened HTTP/browser regressions and added 11 passing isolated frontend checks. PHP syntax,
+  scoped Pint, TypeScript-only and Vite checks are recorded with actual dependency limitations.
+  Application tests and Larastan remain unexecuted under O3; the broader Preferences bento proposal
+  is specified in SCREEN_SPEC.md but not implemented. No master/history mutation or integration.
+
+See [the dated handoff](docs/sitrep/2026-12-03-appearance-source-repair.md). Later historical entries
+remain evidence of what was reported at their dates, not current candidate qualification.
+
 The game-mechanics sync. Four Round-5 defects corrected against `UMAMUSUME_REFERENCE.md`, the maiden
 lock schema cleanup, and Independent Training (§1.1.7) built end to end. The reference is the ground
 truth for mechanics; the two ADRs that contradicted it were amended rather than obeyed.

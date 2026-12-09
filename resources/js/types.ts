@@ -1,3 +1,8 @@
+export type ThemePreference = 'light' | 'dark' | 'eva01' | 'dreamers-dawn' | null;
+export type CharacterAccent =
+    | 'special-week' | 'rice-shower' | 'gold-ship' | 'silence-suzuka' | 'tokai-teio'
+    | 'mejiro-mcqueen' | 'symboli-rudolf' | 'mayano-top-gun' | 'haru-urara' | 'agnes-tachyon';
+
 // Inertia shared props, declared once so pages and the layout read them typed
 // (ADR-0020 §1). Shape mirrors HandleInertiaRequests::share().
 declare module '@inertiajs/core' {
@@ -7,10 +12,20 @@ declare module '@inertiajs/core' {
             version: string | null;
             ruleset: string | null;
             /** The stored theme, or null for follow-the-OS. Mirrors `Preference::resolvedTheme()`. */
-            theme: 'light' | 'dark' | 'eva01' | null;
+            theme: ThemePreference;
+            /** Effective overlay, suppressed in either standalone appearance. */
+            characterAccent: CharacterAccent | null;
+            requestedCharacterAccent: CharacterAccent | null;
+            characterAccents: CharacterAccent[];
+            /** OD-CAS P3: opaque revision token the client orders responses by; null pre-cutover. */
+            preferencesRevision: string | null;
         };
         flash: {
             status: string | null;
+            error: string | null;
+            preferencesOutcome: 'committed' | 'unconfirmed' | null;
+            appearanceReadId: string | null;
+            preferencesSavedRevision: string | null;
         };
         preferences: {
             settings: Record<string, unknown> | null;

@@ -932,6 +932,305 @@ html[data-theme='eva01'] {
 }
 
 /*
+ * Dreamer's Dawn standalone source candidate. Complete existing semantic role inventory.
+ * Accent selection is retained but suppressed under this theme. Static measurements and
+ * supplied-artwork provenance are recorded in the 2026-12-03 appearance repair handoff.
+ * Rendered acceptance and production artwork adoption remain separately gated.
+ */
+html[data-theme='dreamers-dawn'] {
+    color-scheme: dark;
+
+    --color-page: #251832;
+    --color-panel: #30203A;
+    --color-raised: #3B2A4A;
+    --color-sunken: #1A1025;
+    --color-idle: #4A3A5A;
+    --color-disabled: #3B2A4A;
+
+    --color-rule: #B583E4;
+    --color-rule-soft: #655387;
+
+    --color-ink: #FFF4FC;
+    --color-ink-strong: #FFFFFF;
+    --color-ink-muted: #B583E4;
+    --color-ink-faint: #B583E4;
+
+    --color-brand-chrome: #4F315D;
+    --color-on-brand-chrome: #FFF4FC;
+    --color-brand-accent: #EE6DCB;
+    --color-brand-accent-ink: #EE6DCB;
+    --color-primary-action: #EE6DCB;
+    --color-on-primary-action: #251832;
+
+    --color-ring: #D4AF55;
+
+    --color-status-positive: #72C068;
+    --color-status-positive-ink: #251832;
+    --color-status-caution: #EE9B2E;
+    --color-status-caution-ink: #251832;
+    --color-green-tint: #254A29;
+    --color-green-line: #61B856;
+    --color-green-deep: #72C068;
+    --color-pick: #72C068;
+    --color-on-pick: #251832;
+    --color-risk: #FC8D93;
+    --color-on-risk: #251832;
+    --color-goal: #F2555A;
+    --color-goal-line: #EE9B2E;
+    --color-pick-line: #EE9B2E;
+    --color-sp-ink: #4FC3F7;
+    --color-rank: #B6B4C2;
+    --color-anchor: #8FC4EE;
+    --color-stat-speed: #7FA8E8;
+    --color-stat-stamina: #F08A96;
+    --color-stat-power: #C99A6B;
+    --color-stat-guts: #F08BB4;
+    --color-stat-wit: #8CC78A;
+    --color-stat-pal: #AEBB84;
+    --color-stat-group: #86C996;
+
+    --rule-card-head: var(--color-green);
+    --rule-card-edge: var(--color-rule-soft);
+
+    --color-stat-speed-ink: #7FA8E8;
+    --color-stat-stamina-ink: #F08A96;
+    --color-stat-power-ink: #C99A6B;
+    --color-stat-guts-ink: #F08BB4;
+    --color-stat-wit-ink: #8CC78A;
+    --color-stat-pal-ink: #AEBB84;
+    --color-stat-group-ink: #86C996;
+
+    --color-up: #B89825;
+    --color-down: #97D1F9;
+
+    --color-tint-speed: #1C1C1E;
+    --color-tint-stamina: #232325;
+    --color-tint-power: #2A2826;
+    --color-tint-guts: #1E1E20;
+    --color-tint-wit: #19191B;
+    --color-tint-sp: #171719;
+    --color-line-speed: #1C1C1E;
+    --color-line-stamina: #232325;
+    --color-line-power: #2A2826;
+    --color-line-guts: #1E1E20;
+    --color-line-wit: #19191B;
+
+    --shadow-card: none;
+
+    /* Complete the existing role inventory; retain dark gameplay hue meanings. */
+    --color-green: #B9F0DE;
+    --color-chrome: #B583E4;
+    --color-on-chrome: #251832;
+    --color-sp: #009FE1;
+    --color-stat-speed-bg: #1A2636;
+    --color-stat-stamina-bg: #331A26;
+    --color-stat-power-bg: #33261A;
+    --color-stat-guts-bg: #261A33;
+    --color-stat-wit-bg: #1A3322;
+    --color-mood-great: #FB5590;
+    --color-mood-good: #ED8036;
+    --color-mood-normal: #A0978E;
+    --color-mood-bad: #D48556;
+    --color-mood-awful: #D47E9E;
+    --color-on-mood: #1F1508;
+    --color-line-sp: #171719;
+    --color-type-speed: #3FA3F2;
+    --color-type-stamina: #F76E61;
+    --color-type-power: #FB951F;
+    --color-type-guts: #FA72A4;
+    --color-type-wit: #25BC85;
+    --color-type-friend: #FCAE35;
+    --color-type-group: #3BC977;
+    --color-mark-ink: #FFFFFF;
+    --color-mark-pal: #FBAE2A;
+    --color-mark-group-soft: #B8F2CF;
+    --color-mark-group-line: #2EC06C;
+    --color-grade-g: #1E1E20;
+    --color-grade-f: #232325;
+    --color-grade-e: #2A2826;
+    --color-grade-d: #1C1C1E;
+    --color-grade-c: #19191B;
+    --color-grade-b: #2E2E30;
+    --color-grade-a: #303032;
+    --color-grade-s: #343435;
+    --color-grade-ss: #343436;
+    --color-scrim: rgba(0, 0, 0, 0.62);
+    --color-lattice: #B583E4;
+    --color-brand-accent-soft: #422740;
+
+    /* The supplied original remains unmodified. This plum scrim bounds every image pixel. */
+    --backdrop-image: linear-gradient(rgb(37 24 50 / 92%), rgb(37 24 50 / 92%)), url('../img/backdrop-dreamers-dawn.png');
+}
+
+/*
+ * OD-CAS P4 character-accent registry. One globally selected accent, a finite allowlist, and zero
+ * new `--color-*` names: the 102-token census and the 19 `useRole` mappings are untouched. The
+ * registry is CSS data keyed by `data-theme` + `data-character-accent`, ordered AFTER the theme
+ * blocks above so the accent wins on the roles it sets while every other role keeps the theme value.
+ * The theme half keys on what the resolver actually writes: `html[data-theme='dark']` for the dark
+ * ramp, and an explicit light-or-absent selector for the light ramp, which is the `@theme static` default
+ * whether the attribute is absent (follow-the-OS, light) or reads `light`. Naming the palettes
+ * (`daybreak`, `midnight`) here instead would match no document the app ever renders. Neither standalone theme
+ * matches an overlay selector, even if a stale accent attribute is present.
+ *
+ * The first three characters preserve the ACCEPTED synthetic successor's functional values (MCP #929; frozen harness
+ * `character-accent-pilot-harness-20261201.html` 15,698 B, SHA-256
+ * 0457f9e8…61c0; acceptance.json b5bb1362…), NOT derived through color-mix and NOT reused across
+ * bases. Exactly four roles are overridden per (base, character) — `brand-accent`, `brand-accent-ink`,
+ * `primary-action`, `on-primary-action` — per the harness applyAccentPatch. `--color-brand-accent-soft`,
+ * `--color-ring`, and every gameplay / focus / selection / status / provenance role are PRESERVED.
+ * EVA-01 and the unrequested default carry no accent (resolver removes the attribute), so the base
+ * accent/action roles stand.
+ */
+html:is(:not([data-theme]), [data-theme='light'])[data-character-accent='special-week'] {
+    --color-brand-accent: #9C287E;
+    --color-brand-accent-ink: #8C2471;
+    --color-primary-action: #9C287E;
+    --color-on-primary-action: #FFFFFF;
+}
+
+html:is(:not([data-theme]), [data-theme='light'])[data-character-accent='rice-shower'] {
+    --color-brand-accent: #384A86;
+    --color-brand-accent-ink: #384A86;
+    --color-primary-action: #384A86;
+    --color-on-primary-action: #FFFFFF;
+}
+
+html:is(:not([data-theme]), [data-theme='light'])[data-character-accent='gold-ship'] {
+    --color-brand-accent: #AB2340;
+    --color-brand-accent-ink: #9A203A;
+    --color-primary-action: #AB2340;
+    --color-on-primary-action: #FFFFFF;
+}
+
+/* Light rules for the seven additional characters (silence-suzuka through agnes-tachyon),
+   extending the four-role registry beyond the three pilot palettes. Each rule overrides
+   exactly four semantic roles: brand-accent, brand-accent-ink, primary-action,
+   on-primary-action. The 102-token census and 19 useRole mappings are untouched. */
+html:is(:not([data-theme]), [data-theme='light'])[data-character-accent='silence-suzuka'] {
+    --color-brand-accent: #087A46;
+    --color-brand-accent-ink: #065F37;
+    --color-primary-action: #087342;
+    --color-on-primary-action: #FFFFFF;
+}
+
+html:is(:not([data-theme]), [data-theme='light'])[data-character-accent='tokai-teio'] {
+    --color-brand-accent: #366CB1;
+    --color-brand-accent-ink: #1F5294;
+    --color-primary-action: #245EAA;
+    --color-on-primary-action: #FFFFFF;
+}
+
+html:is(:not([data-theme]), [data-theme='light'])[data-character-accent='mejiro-mcqueen'] {
+    --color-brand-accent: #00787F;
+    --color-brand-accent-ink: #005C62;
+    --color-primary-action: #006F75;
+    --color-on-primary-action: #FFFFFF;
+}
+
+html:is(:not([data-theme]), [data-theme='light'])[data-character-accent='symboli-rudolf'] {
+    --color-brand-accent: #1C7763;
+    --color-brand-accent-ink: #165D4D;
+    --color-primary-action: #1A6F5D;
+    --color-on-primary-action: #FFFFFF;
+}
+
+html:is(:not([data-theme]), [data-theme='light'])[data-character-accent='mayano-top-gun'] {
+    --color-brand-accent: #AB5120;
+    --color-brand-accent-ink: #8A3A0F;
+    --color-primary-action: #A64612;
+    --color-on-primary-action: #FFFFFF;
+}
+
+html:is(:not([data-theme]), [data-theme='light'])[data-character-accent='haru-urara'] {
+    --color-brand-accent: #B44366;
+    --color-brand-accent-ink: #922C4C;
+    --color-primary-action: #AE345A;
+    --color-on-primary-action: #FFFFFF;
+}
+
+html:is(:not([data-theme]), [data-theme='light'])[data-character-accent='agnes-tachyon'] {
+    --color-brand-accent: #1A777B;
+    --color-brand-accent-ink: #115A5E;
+    --color-primary-action: #156E73;
+    --color-on-primary-action: #FFFFFF;
+}
+
+/* Dark rules for the seven additional characters, ordered after the light rules so the
+   accent wins on the roles it sets while every other role keeps the theme value. */
+html[data-theme='dark'][data-character-accent='silence-suzuka'] {
+    --color-brand-accent: #29BD70;
+    --color-brand-accent-ink: #29BD70;
+    --color-primary-action: #29BD70;
+    --color-on-primary-action: #050A1B;
+}
+
+html[data-theme='dark'][data-character-accent='tokai-teio'] {
+    --color-brand-accent: #79AFFF;
+    --color-brand-accent-ink: #79AFFF;
+    --color-primary-action: #79AFFF;
+    --color-on-primary-action: #050A1B;
+}
+
+html[data-theme='dark'][data-character-accent='mejiro-mcqueen'] {
+    --color-brand-accent: #44D7DE;
+    --color-brand-accent-ink: #44D7DE;
+    --color-primary-action: #44D7DE;
+    --color-on-primary-action: #050A1B;
+}
+
+html[data-theme='dark'][data-character-accent='symboli-rudolf'] {
+    --color-brand-accent: #66D5B7;
+    --color-brand-accent-ink: #66D5B7;
+    --color-primary-action: #66D5B7;
+    --color-on-primary-action: #050A1B;
+}
+
+html[data-theme='dark'][data-character-accent='mayano-top-gun'] {
+    --color-brand-accent: #FFAC72;
+    --color-brand-accent-ink: #FFAC72;
+    --color-primary-action: #FFAC72;
+    --color-on-primary-action: #050A1B;
+}
+
+html[data-theme='dark'][data-character-accent='haru-urara'] {
+    --color-brand-accent: #FA7395;
+    --color-brand-accent-ink: #FA7395;
+    --color-primary-action: #FA7395;
+    --color-on-primary-action: #050A1B;
+}
+
+html[data-theme='dark'][data-character-accent='agnes-tachyon'] {
+    --color-brand-accent: #61D8DC;
+    --color-brand-accent-ink: #61D8DC;
+    --color-primary-action: #61D8DC;
+    --color-on-primary-action: #050A1B;
+}
+
+
+
+html[data-theme='dark'][data-character-accent='special-week'] {
+    --color-brand-accent: #EE6DCB;
+    --color-brand-accent-ink: #EE6DCB;
+    --color-primary-action: #EE6DCB;
+    --color-on-primary-action: #050A1B;
+}
+
+html[data-theme='dark'][data-character-accent='rice-shower'] {
+    --color-brand-accent: #A6B6F5;
+    --color-brand-accent-ink: #A6B6F5;
+    --color-primary-action: #A6B6F5;
+    --color-on-primary-action: #050A1B;
+}
+
+html[data-theme='dark'][data-character-accent='gold-ship'] {
+    --color-brand-accent: #FF8098;
+    --color-brand-accent-ink: #FF8098;
+    --color-primary-action: #FF8098;
+    --color-on-primary-action: #050A1B;
+}
+
+/*
  * Franchise motifs as named utilities, so a component references a meaning instead of
  * a pile of arbitrary values. DESIGN.md §2.3 amendment; research §6.1 and §6.3.
  */
@@ -964,9 +1263,9 @@ html[data-theme='eva01'] {
  */
 /*
  * The decorative identity backdrop (owner-supplied art, 2026-11-19). One utility, applied to
- * `body` in the Blade shell, so the four entry documents that carry a `bg-page` body (the Inertia
- * shell plus the three error blades) inherit it from one place: no per-page class, no arbitrary
- * Tailwind value, so the 209 budget in tools/ui-lint-baseline.json is untouched.
+ * `body` in the Inertia Blade shell. The existing error documents retain a base-only background.
+ * No per-page artwork class or arbitrary Tailwind value is introduced. The three original
+ * plate families below use duotone assets; Dawn uses the separately measured CSS scrim above.
  *
  * The plate is a duotone between two in-band anchors, so it is the page fill rather than a
  * translucent wash over it. Measurement decided that. The binding pairs are the two G-18 contracts
@@ -1002,6 +1301,11 @@ html[data-theme='eva01'] {
     background-position: center top;
     background-repeat: no-repeat;
     background-attachment: fixed;
+
+    @media print, (forced-colors: active) {
+        background-image: none;
+        background-attachment: scroll;
+    }
 }
 
 @utility overlay-shadow {

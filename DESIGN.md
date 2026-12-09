@@ -817,6 +817,91 @@ external fonts (offline constraint + C-8 dependency gate).
   tokens and `CapsuleHeader.vue` are unchanged, and no other page moves. A scenario panel that
   draws on another host keeps whatever chrome that host's page uses.
 
+### 2.4 Character accents (OD-CAS)
+
+**2026-12-03 source amendment.** Ten backend-owned identifiers compose with Azure Daybreak (`light`)
+and Midnight Circuit (`dark`). Dreamer's Dawn and retained EVA-01 are standalone: they do not apply
+an overlay, and the requested accent remains stored. The normal theme picker has four choices;
+EVA-01 is shown only for an existing legacy selection.
+
+Each CSS overlay changes exactly `--color-brand-accent`, `--color-brand-accent-ink`,
+`--color-primary-action` and `--color-on-primary-action`. The 102 existing colour names and 19 `useRole`
+mappings are unchanged. All other ordinary base roles retain their values. Light selectors explicitly
+match an absent or `light` theme attribute; neither standalone base can match them accidentally.
+
+The first three characters retain their exact frozen pilot values. For the seven additions, the
+original design fills alone were insufficient functional evidence: all seven dark white labels and
+all seven light accent text values failed the applicable text pairs. Functional ink/action values are
+qualified below. Small fill adjustments to Tokai Teio, Mayano Top Gun, Haru Urara and Agnes Tachyon
+also make the decorative brand stripe exceed 1.2:1 without changing brand chrome. Silence Suzuka,
+Mejiro McQueen, Symboli Rudolf and Agnes Tachyon have darker primary fills to retain hover contrast.
+
+Ratios below are **source calculations**, using WCAG relative luminance and sRGB alpha compositing.
+Hover is the 90% primary fill over each of `page`, `panel`, `raised`, `sunken` and `brand-accent-soft`.
+Ink is the minimum accent-text ratio over those same surfaces; boundary is the conservative minimum
+solid/hover fill distinction. Bordered BaseButton controls retain an opaque primary border during
+hover; unbordered primary consumers also exist. Runtime applicability and visual acceptance remain
+owed. All twenty rows pass the recorded 4.5:1 normal/hover/text and 3:1 boundary checks.
+
+| Base | Character | Accent fill | Accent ink | Action fill | Action ink | Normal | Min hover | Min text | Min boundary | Disposition |
+|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| light | `special-week` | `#9C287E` | `#8C2471` | `#9C287E` | `#FFFFFF` | 6.96 | 5.72 | 4.80 | 3.70 | Frozen stripe exception |
+| light | `rice-shower` | `#384A86` | `#384A86` | `#384A86` | `#FFFFFF` | 8.43 | 6.45 | 5.02 | 4.16 | Static pairs pass |
+| light | `gold-ship` | `#AB2340` | `#9A203A` | `#AB2340` | `#FFFFFF` | 6.89 | 5.77 | 4.74 | 3.74 | Frozen stripe exception |
+| light | `silence-suzuka` | `#087A46` | `#065F37` | `#087342` | `#FFFFFF` | 5.93 | 4.84 | 4.64 | 3.10 | Static pairs pass |
+| light | `tokai-teio` | `#366CB1` | `#1F5294` | `#245EAA` | `#FFFFFF` | 6.45 | 5.17 | 4.65 | 3.31 | Static pairs pass |
+| light | `mejiro-mcqueen` | `#00787F` | `#005C62` | `#006F75` | `#FFFFFF` | 5.95 | 4.86 | 4.62 | 3.10 | Static pairs pass |
+| light | `symboli-rudolf` | `#1C7763` | `#165D4D` | `#1A6F5D` | `#FFFFFF` | 6.04 | 4.88 | 4.62 | 3.13 | Static pairs pass |
+| light | `mayano-top-gun` | `#AB5120` | `#8A3A0F` | `#A64612` | `#FFFFFF` | 5.99 | 4.92 | 4.65 | 3.20 | Static pairs pass |
+| light | `haru-urara` | `#B44366` | `#922C4C` | `#AE345A` | `#FFFFFF` | 6.11 | 5.08 | 4.66 | 3.29 | Static pairs pass |
+| light | `agnes-tachyon` | `#1A777B` | `#115A5E` | `#156E73` | `#FFFFFF` | 5.98 | 4.84 | 4.73 | 3.10 | Static pairs pass |
+| dark | `special-week` | `#EE6DCB` | `#EE6DCB` | `#EE6DCB` | `#050A1B` | 7.21 | 5.95 | 4.68 | 4.05 | Static pairs pass |
+| dark | `rice-shower` | `#A6B6F5` | `#A6B6F5` | `#A6B6F5` | `#050A1B` | 9.98 | 8.15 | 6.47 | 5.55 | Static pairs pass |
+| dark | `gold-ship` | `#FF8098` | `#FF8098` | `#FF8098` | `#050A1B` | 8.25 | 6.77 | 5.35 | 4.59 | Static pairs pass |
+| dark | `silence-suzuka` | `#29BD70` | `#29BD70` | `#29BD70` | `#050A1B` | 8.08 | 6.64 | 5.24 | 4.53 | Static pairs pass |
+| dark | `tokai-teio` | `#79AFFF` | `#79AFFF` | `#79AFFF` | `#050A1B` | 8.81 | 7.23 | 5.72 | 4.94 | Static pairs pass |
+| dark | `mejiro-mcqueen` | `#44D7DE` | `#44D7DE` | `#44D7DE` | `#050A1B` | 11.28 | 9.17 | 7.32 | 6.24 | Static pairs pass |
+| dark | `symboli-rudolf` | `#66D5B7` | `#66D5B7` | `#66D5B7` | `#050A1B` | 11.04 | 8.98 | 7.16 | 6.11 | Static pairs pass |
+| dark | `mayano-top-gun` | `#FFAC72` | `#FFAC72` | `#FFAC72` | `#050A1B` | 10.69 | 8.70 | 6.94 | 5.88 | Static pairs pass |
+| dark | `haru-urara` | `#FA7395` | `#FA7395` | `#FA7395` | `#050A1B` | 7.46 | 6.14 | 4.84 | 4.17 | Static pairs pass |
+| dark | `agnes-tachyon` | `#61D8DC` | `#61D8DC` | `#61D8DC` | `#050A1B` | 11.60 | 9.43 | 7.53 | 6.41 | Static pairs pass |
+
+The project decorative stripe target is 1.2:1. Frozen light Special Week and Gold Ship measure
+1.066:1 and 1.056:1 against the unchanged brand chrome. Those values are preserved because the brief
+explicitly freezes the pilot; this is a documented contract conflict, not a passing result. All seven
+new characters pass this additional stripe check. No accent retains both original palettes: text and
+hover-label pairs pass; the unchanged dark default has eight conservative fill/boundary diagnostics
+below 3:1 across the tested surfaces (minimum 1.962:1). Rendered consumer applicability and any change
+to the protected base/pilot require a separate disposition. The verifier exits nonzero while these ten
+diagnostics remain; no threshold or test is weakened.
+
+#### Dreamer's Dawn source candidate
+
+`html[data-theme='dreamers-dawn']` explicitly defines all 102 existing colour roles. Its plum page
+`#251832`, panel `#30203A`, raised surface `#3B2A4A`, rose primary `#EE6DCB`, lavender `#B583E4`,
+gold focus `#D4AF55` and main ink `#FFF4FC` retain the supplied direction. Brand chrome `#4F315D`
+separates the header from its accent stripe; on-chrome and gameplay roles are complete rather than
+silently inherited from the light palette.
+
+The supplied `docs/design-research/bg-dawn_uma_specialweek.png` is copied byte-for-byte to
+`resources/img/backdrop-dreamers-dawn.png`. Verified PNG/RGBA: 1672 × 941, 2,832,040 bytes,
+SHA-256 `021f2ebbd9bc85f5f9fbd2e69d9d93261752b03b0e240c959dff355a928ae56a`. Its external generator
+provenance remains owner-reported; no generation receipt is present. A uniform 92% `#251832` CSS
+scrim bounds the candidate backdrop. All 1,573,352 decoded pixels were evaluated: minimum body text
+12.445:1, muted text 4.656:1, accent text 4.880:1, rule 4.656:1 and focus ring 6.390:1. The image is
+registered in this source candidate only; production adoption and rendered review are pending.
+
+Static Dawn coverage: the existing 49 G-18 pairs plus 30 control, 9 grade, 5 mood, 5 stat-ink and
+7 backdrop checks all pass. Existing day/night/EVA artwork and its verification script are preserved.
+The backdrop keeps cover sizing, top-centre positioning, no tiling and viewport attachment. Print
+and forced colours remove decorative backgrounds; forced colours give primary shared buttons a
+double border so they remain distinguishable from secondary buttons at rest. Existing reduced-motion
+rules remain active. Error documents keep their existing base-only scope; 500 remains database-free.
+
+Reproduce numerical evidence with `python tools/verify-appearance.py --output <private-report.json>`.
+This does not launch the application. See [2026-12-03 source repair handoff](docs/sitrep/2026-12-03-appearance-source-repair.md) for the exact scope, dependency limitations and
+remaining runtime/independent-acceptance gates. Historical dated rulings elsewhere in this document are preserved.
+
 ## 3. Component inventory (Vue, and the surviving Blade)
 
 The shell is `resources/js/layouts/AppLayout.vue` (sidebar + mobile bottom nav + skip link,

@@ -514,3 +514,44 @@ each here:
 - Migrations, factories, and seeders run clean on a fresh SQLite file.
 - Zero banned-pattern hits (lore grep, see `tools/lore.php`) across repo text.
 - PHPStan level 6 clean; Pint clean.
+
+## 9. Appearance preferences (OD-CAS)
+
+**Current source contract, 2026-12-03.** This supersedes the three-character-only scope recorded in the
+uploaded archive. The uploaded worktree is a source candidate; runtime acceptance and integration remain
+separate gates. Historical commit and passing-test claims are not verification of this candidate.
+
+The normal theme choices are Follow the system (`null` / no stored theme row), Azure Daybreak
+(`light`), Midnight Circuit (`dark`) and Dreamer's Dawn (`dreamers-dawn`). Existing `eva01` values
+continue to render, with a truthful legacy choice only while already selected. Retirement or migration
+of legacy selections is not part of this repair.
+
+Character accent is independent of the base. The ten identifiers are `special-week`, `rice-shower`,
+`gold-ship`, `silence-suzuka`, `tokai-teio`, `mejiro-mcqueen`, `symboli-rudolf`, `mayano-top-gun`,
+`haru-urara` and `agnes-tachyon`. No accent is the absence of the stored leaf. Both standalone bases
+suppress the effective accent while retaining the requested selection for return to an ordinary base.
+
+Requirements:
+
+- First paint and Inertia navigation use one coherent server snapshot. Follow the system also reacts
+  to live OS colour changes without a preference write; explicit themes do not.
+- Each of the twenty ordinary combinations changes exactly the four existing accent/action roles.
+  The three frozen pilot palettes, 102 colour-token names, 19 role mappings and protected gameplay,
+  status, selection, focus and provenance meanings remain intact.
+- One form and one named `preferences.update` PUT endpoint support the legacy full form and the exact
+  sparse accent-only JSON body. Invalid raw values reject the whole request. Literal null removes
+  only the accent; omission retains it. Ordinary settings resets preserve omitted accent and opaque
+  stored values. Corrupt stored JSON refuses mutation without repairing or replacing its bytes.
+- Revision comparison and every preference mutation share one transaction. Confirming a save requires
+  the matching dispatch receipt and committed revision. A conflict or unconfirmed response retains
+  the draft and cannot falsely make the form pristine. Newer confirmed appearance cannot be replaced
+  by stale history, prefetch, equal revisions, or partial omission.
+- Dreamer's Dawn supplies all existing semantic colours and a dedicated supplied-artwork candidate
+  with measured scrim. The original image remains unchanged; production artwork adoption is pending.
+- Error discovery, 44px targets, keyboard access, forced colours, reduced motion and print behaviour
+  remain part of acceptance. Numerical source calculations do not establish rendered WCAG acceptance.
+
+The broader seven-card Preferences bento composition is specified as a proposal in SCREEN_SPEC.md,
+not implemented under the existing HFW layout authority. Export, Backup and the six ordinary settings
+retain their contracts. Source/static results, protected contrast exceptions and remaining O3/O4
+boundaries are recorded in [2026-12-03 source repair handoff](docs/sitrep/2026-12-03-appearance-source-repair.md).
