@@ -2269,6 +2269,37 @@ anything consumes it.
 **What this does not establish.** That the note renders legibly, in the right place, at the right size,
 on Grand Concert's cockpit specifically. That is a rendered observation and stays under gate #294.
 
+## 2bh. The flash banner's timer outlived its component (`1c789300`)
+
+Looking at C2's error-summary item led me to `components/ui/Flash.vue`, the one live region every page's
+status message goes through. It is unusually careful — and had one real defect.
+
+**The defect.** It owns a five-second dismiss timer, cleared on re-schedule and on dismiss, but **never
+on unmount**. Inertia remounts the shell on every navigation, so navigating away with a banner on screen
+left a callback holding an unmounted component. That is the common path, not an edge case.
+
+It is the **same lifetime class as my IME bug two commits ago** (§2bb): a timer armed on one event and
+released on every event *except* the one that ends the component. Fixed with `onBeforeUnmount` that also
+drops the handle, so a later `schedule()` cannot clear a dead timer id.
+
+**The component's other guarantees are carefully built and were untested.** No Feature test touched
+`Flash.vue` at all; it was only exercised indirectly, and one browser spec mentions its timer in a
+comment. `FlashLiveRegionTest` now pins six:
+
+- the region is **always mounted**, with only its text and paint classes conditional, so it exists
+  before its message arrives — WCAG 4.1.3, and the reason a page-level `v-if` would be wrong here;
+- `role="status"` carries an **explicit `aria-label`**, because that role takes no name from content;
+- the dismiss control is a **sibling** of the region, never inside it, so it does not join the
+  announcement;
+- the timer is cleared on **all three** paths that end it.
+
+Falsified by deleting the cleanup: fails at `FlashLiveRegionTest.php:39`.
+
+**What this does not establish.** That the announcement is heard once, or that the five-second dismissal
+feels right. `flash-name-mechanism.spec.ts` owns that and is gate-blocked, and the timer is five seconds
+so any browser case reading it would race the walk — which is exactly why the structural half is worth
+holding separately.
+
 ## 8. Exact next safe action
 
 0. **Branch state, measured 2026-12-09 (this entry was stale and is replaced).**
