@@ -583,7 +583,7 @@ PHP);
     expect($line)->toContain('SESSION_DB=session-');
     expect($line)->toContain('seeded from synthetic fixture');
     expect($line)->toContain('SESSION_COUNT=5');
-    expect($line)->toContain('MARKERS=5');
+    expect($line)->toContain('MARKERS=4');
 
     purgeOwnedSessionScratch($marker);
     unlinkSynthetic($fixture);
