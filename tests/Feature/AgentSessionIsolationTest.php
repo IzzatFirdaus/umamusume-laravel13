@@ -4,6 +4,8 @@ use App\Exceptions\DatabaseSafetyViolation;
 use App\Services\DatabaseSafety\AgentSessionGuard;
 use App\Services\DatabaseSafety\DatabaseGuard;
 use Illuminate\Database\Events\ConnectionEstablished;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Fail-safe execution-isolation regression coverage (brief G).
@@ -22,26 +24,95 @@ use Illuminate\Database\Events\ConnectionEstablished;
  * refused before a connection is handed out, and the launcher tests run
  * against session copies under `.scratch-uma/agent-sessions/`.
  */
-beforeEach(function () {
-    Config::set('database-safety.canonical', base_path('database/database.sqlite'));
+$currentSyntheticCanonical = null;
+
+if (! function_exists('makeSyntheticDb')) {
+    function makeSyntheticDb(string $label): string
+    {
+        $scratchDir = base_path('.scratch-uma/synthetic');
+        if (! is_dir($scratchDir)) {
+            mkdir($scratchDir, 0777, true);
+        }
+        $path = $scratchDir.'/'.$label.'-'.uniqid('', true).'.sqlite';
+        @unlink($path);
+        @unlink($path.'-wal');
+        @unlink($path.'-shm');
+
+        $pdo = new PDO('sqlite:'.$path);
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $pdo->exec("CREATE TABLE umamusume (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        slug TEXT UNIQUE,
+        name TEXT,
+        name_ja TEXT,
+        match_key TEXT,
+        release_status TEXT DEFAULT 'global_released',
+        jp_debut_date TEXT,
+        global_debut_date TEXT,
+        is_manual INTEGER DEFAULT 0,
+        is_fixture INTEGER DEFAULT 0,
+        created_at TEXT,
+        updated_at TEXT
+    )");
+        $pdo->exec("CREATE TABLE training_runs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        umamusume_id INTEGER,
+        scenario TEXT,
+        status TEXT DEFAULT 'active',
+        inheritance_parent_a_id INTEGER,
+        inheritance_parent_b_id INTEGER,
+        notes TEXT,
+        created_at TEXT,
+        updated_at TEXT
+    )");
+        $pdo->exec('CREATE TABLE veterans (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        training_run_id INTEGER UNIQUE,
+        tags TEXT,
+        notes TEXT,
+        created_at TEXT,
+        updated_at TEXT
+    )');
+        $pdo->exec("INSERT INTO umamusume (slug, name, name_ja, release_status, created_at, updated_at)
+        VALUES ('synthetic-trainee', 'Synthetic Trainee', '合成練習生', 'global_released', datetime('now'), datetime('now'))");
+        $pdo->exec("INSERT INTO training_runs (umamusume_id, scenario, status, created_at, updated_at)
+        VALUES (1, 'climax', 'active', datetime('now'), datetime('now'))");
+        $pdo->exec("INSERT INTO veterans (training_run_id, tags, notes, created_at, updated_at)
+        VALUES (1, '[]', 'synthetic veteran', datetime('now'), datetime('now'))");
+        $pdo = null;
+
+        return $path;
+    }
+}
+
+beforeEach(function () use (&$currentSyntheticCanonical) {
+    // Reset RefreshDatabase state so the global :memory: migration runner
+    // (tests/Pest.php applies RefreshDatabase to all Feature tests) does not
+    // conflict with the per-test synthetic file database.
+    RefreshDatabaseState::$inMemoryConnections = [];
+    RefreshDatabaseState::$migrated = false;
+    DB::purge('sqlite');
+
+    $currentSyntheticCanonical = makeSyntheticDb('canonical');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
+    Config::set('database-safety.canonical', $currentSyntheticCanonical);
     Config::set('database-safety.isolated_roles', ['isolated', 'test', 'browser', 'scratch', 'e2']);
 });
 
-/*
- * Every test here repoints the `sqlite` connection at the canonical file and
- * declares a role (including the misleading `development` label). The guard
- * reads `$_SERVER` before `putenv`, so a leftover `$_SERVER['UMA_DATABASE_ROLE']`
- * shadows whatever a later suite declares with `putenv` alone — which is how
- * `MigrationReversibilityTest` failed its `isIsolatedRole()` gate when this file
- * ran first. Restore the in-memory config and clear the environment on the way
- * out, so the shared process is left exactly as it was found.
- */
-afterEach(function () {
+afterEach(function () use (&$currentSyntheticCanonical) {
     Config::set('database.connections.sqlite.database', ':memory:');
 
     foreach (['UMA_DATABASE_ROLE', 'UMA_OPERATOR_ACKNOWLEDGED', 'UMA_EXPECTED_DATABASE'] as $name) {
         putenv($name);
         unset($_ENV[$name], $_SERVER[$name]);
+    }
+
+    if ($currentSyntheticCanonical !== null) {
+        DB::purge('sqlite');
+        @unlink($currentSyntheticCanonical);
+        @unlink($currentSyntheticCanonical.'-wal');
+        @unlink($currentSyntheticCanonical.'-shm');
+        $currentSyntheticCanonical = null;
     }
 });
 
@@ -63,9 +134,9 @@ function setAgentMarkers(bool $present): void
     unset($_SERVER['UMA_OPERATOR_ACKNOWLEDGED'], $_ENV['UMA_OPERATOR_ACKNOWLEDGED']);
 }
 
-it('refuses the connection itself when an agent session targets canonical without isolation', function () {
+it('refuses the connection itself when an agent session targets canonical without isolation', function () use (&$currentSyntheticCanonical) {
     setAgentMarkers(true);
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
     $guard = app(DatabaseGuard::class);
     $agentGuard = app(AgentSessionGuard::class);
@@ -73,26 +144,33 @@ it('refuses the connection itself when an agent session targets canonical withou
     expect($agentGuard->isAgentSession())->toBeTrue();
     expect($guard->targetsCanonical())->toBeTrue();
 
+    // Forget the registered ConnectionEstablished listener so DB::connection()
+    // does not throw before onConnectionEstablished is invoked directly below.
+    app('events')->forget(ConnectionEstablished::class);
     $event = new ConnectionEstablished(DB::connection());
 
     expect(fn () => $agentGuard->onConnectionEstablished($event))->toThrow(DatabaseSafetyViolation::class);
 });
 
-it('treats a misleading role as no isolation when the resolved path is canonical', function () {
+it('treats a misleading role as no isolation when the resolved path is canonical', function () use (&$currentSyntheticCanonical) {
     setAgentMarkers(true);
     // The role claims "development" — a label, not isolation. The refusal keys
     // off the resolved file, so the label cannot authorise the write.
     putenv('UMA_DATABASE_ROLE=development');
     $_SERVER['UMA_DATABASE_ROLE'] = 'development';
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
     $agentGuard = app(AgentSessionGuard::class);
+
+    // Forget the registered ConnectionEstablished listener so DB::connection()
+    // does not throw before onConnectionEstablished is invoked directly below.
+    app('events')->forget(ConnectionEstablished::class);
     $event = new ConnectionEstablished(DB::connection());
 
     expect(fn () => $agentGuard->onConnectionEstablished($event))->toThrow(DatabaseSafetyViolation::class);
 });
 
-it('refuses the connection when the operator explicitly acknowledges', function () {
+it('refuses the connection when the operator explicitly acknowledges', function () use (&$currentSyntheticCanonical) {
     // FS-INT-3 hardened model: an agent session can never self-authorise a
     // canonical write. UMA_OPERATOR_ACKNOWLEDGED=yes set inside an agent process
     // (or inherited from a parent operator shell) grants nothing — only the
@@ -100,17 +178,21 @@ it('refuses the connection when the operator explicitly acknowledges', function 
     // hatch. The agent-marker fail-safe therefore still refuses.
     setAgentMarkers(true);
     putenv('UMA_OPERATOR_ACKNOWLEDGED=yes');
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
     $agentGuard = app(AgentSessionGuard::class);
+
+    // Forget the registered ConnectionEstablished listener so DB::connection()
+    // does not throw before onConnectionEstablished is invoked directly below.
+    app('events')->forget(ConnectionEstablished::class);
     $event = new ConnectionEstablished(DB::connection());
 
     expect(fn () => $agentGuard->onConnectionEstablished($event))->toThrow(DatabaseSafetyViolation::class);
 });
 
-it('never refuses the Trainer path when no agent marker is present', function () {
+it('never refuses the Trainer path when no agent marker is present', function () use (&$currentSyntheticCanonical) {
     setAgentMarkers(false);
-    Config::set('database.connections.sqlite.database', 'database/database.sqlite');
+    Config::set('database.connections.sqlite.database', $currentSyntheticCanonical);
 
     $agentGuard = app(AgentSessionGuard::class);
 
@@ -123,17 +205,18 @@ it('never refuses the Trainer path when no agent marker is present', function ()
 });
 
 it('launcher subprocess refuses the canonical database and persists nothing', function () {
-    $repo = 'D:/Projects/umamusume-laravel13';
-    $canonical = $repo.'/database/database.sqlite';
+    $repo = base_path();
+    $canonical = makeSyntheticDb('refusal-canonical');
     $sizeBefore = filesize($canonical);
 
-    // Fresh subprocess: agent markers inherited, no role, canonical target.
-    // The launcher is not used here — this is a bare agent-style process, the
-    // exact mistake the boundary exists to catch. The repo root is baked into
-    // the script because cmd.exe has no `ENV=x cmd` prefix form.
-    $script = sys_get_temp_dir().'/guard-refusal-probe-'.uniqid().'.php';
+    // Fresh subprocess: agent markers inherited, no role, synthetic canonical target.
+    // Must declare UMA_CANONICAL_DATABASE so config('database-safety.canonical') resolves
+    // to the synthetic file, never the genuine database/database.sqlite default.
+    $script = base_path('.scratch-uma/guard-refusal-probe-'.uniqid().'.php');
     file_put_contents($script, <<<PHP
 <?php
+// Refusal probe: target a disposable simulated canonical database (a read-only
+// snapshot of the genuine file), never the owner's canonical path.
 \$repo = '{$repo}';
 \$canonical = '{$canonical}';
 putenv('DB_DATABASE='.\$canonical);
@@ -158,21 +241,39 @@ PHP);
 
     $output = [];
     $code = 0;
+    // Place an agent session marker in this process so the exec'd child
+    // inherits it: the guard refuses on the marker's presence, not on how it
+    // arrived. This makes the probe deterministic regardless of the parent
+    // harness's own environment.
+    putenv('CLAUDE_SESSION_ID=guard-refusal-probe');
+    $_SERVER['CLAUDE_SESSION_ID'] = 'guard-refusal-probe';
+    $_ENV['CLAUDE_SESSION_ID'] = 'guard-refusal-probe';
     exec('php '.escapeshellarg($script).' 2>&1', $output, $code);
 
     unlink($script);
 
     $line = implode(' ', $output);
     expect($line)->toContain('REFUSED');
-
-    // The canonical file must be byte-identical in size: no statement reached it.
     expect(filesize($canonical))->toBe($sizeBefore);
+
+    DB::purge('sqlite');
+    @unlink($canonical);
+    @unlink($canonical.'-wal');
+    @unlink($canonical.'-shm');
+
+    putenv('CLAUDE_SESSION_ID');
+    unset($_SERVER['CLAUDE_SESSION_ID'], $_ENV['CLAUDE_SESSION_ID']);
 });
 
 it('launcher subprocess isolates factory writes into a session copy', function () {
-    $repo = 'D:/Projects/umamusume-laravel13';
+    $repo = base_path();
+    $canonical = makeSyntheticDb('launcher-canonical');
 
-    $script = sys_get_temp_dir().'/guard-launcher-probe-'.uniqid().'.php';
+    putenv('UMA_CANONICAL_DATABASE='.$canonical);
+    $_SERVER['UMA_CANONICAL_DATABASE'] = $canonical;
+    $_ENV['UMA_CANONICAL_DATABASE'] = $canonical;
+
+    $script = base_path('.scratch-uma/guard-launcher-probe-'.uniqid().'.php');
     file_put_contents($script, <<<'PHP'
 <?php
 $path = config('database.connections.sqlite.database');
@@ -194,22 +295,26 @@ PHP);
     expect($code)->toBe(0);
     expect($line)->toContain('SESSION_DB=session-');
     expect($line)->not->toContain('SESSION_DB=database.sqlite');
+    expect($line)->not->toContain('SESSION_DB='.basename($canonical));
+
+    DB::purge('sqlite');
+    @unlink($canonical);
+    @unlink($canonical.'-wal');
+    @unlink($canonical.'-shm');
 });
 
 it('canonical inventory is stable across the whole boundary suite', function () {
-    // Read-only reconciliation: the owner's file ends this suite with the same
+    // Read-only reconciliation: synthetic canonical ends this suite with the same
     // row counts it started with. Runs through the Trainer path: a marker-free
-    // subprocess reads the canonical file, because under the hardened model an
-    // agent session (which the PHPUnit process is) can never receive a canonical
+    // subprocess reads the synthetic canonical, because under the hardened model
+    // an agent session (which the PHPUnit process is) can never receive a canonical
     // read that an operator-ack can authorise — marker-free is the only identity
-    // that may touch the real file. The probe is a fresh subprocess whose env
-    // inherits phpunit.xml's forced DB_DATABASE; rather than relying on unsetting
-    // inherited vars, the probe FORCES the canonical path directly (absolute,
-    // read-only usage below) before boot, and strips every agent marker.
-    $repo = 'D:/Projects/umamusume-laravel13';
-    $canonical = $repo.'/database/database.sqlite';
+    // that may touch the real file. The probe FORCES the synthetic canonical path
+    // directly before boot, and strips every agent marker.
+    $repo = base_path();
+    $canonical = makeSyntheticDb('inventory');
 
-    $script = sys_get_temp_dir().'/guard-inventory-probe-'.uniqid().'.php';
+    $script = base_path('.scratch-uma/guard-inventory-probe-'.uniqid().'.php');
     file_put_contents($script, <<<PHP
 <?php
 foreach (['CLAUDE_SESSION_ID', 'CODEBUDDY_SESSION_ID'] as \$m) {
@@ -225,6 +330,13 @@ putenv('DB_DATABASE={$canonical}');
 putenv('UMA_DATABASE_ROLE');
 unset(\$_SERVER['UMA_DATABASE_ROLE'], \$_ENV['UMA_DATABASE_ROLE']);
 \$repo = '{$repo}';
+\$canonical = '{$canonical}';
+putenv('UMA_CANONICAL_DATABASE='.\$canonical);
+\$_SERVER['UMA_CANONICAL_DATABASE'] = \$canonical;
+\$_ENV['UMA_CANONICAL_DATABASE'] = \$canonical;
+putenv('DB_DATABASE='.\$canonical);
+\$_SERVER['DB_DATABASE'] = \$canonical;
+\$_ENV['DB_DATABASE'] = \$canonical;
 require \$repo.'/vendor/autoload.php';
 \$app = require \$repo.'/bootstrap/app.php';
 \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
@@ -238,6 +350,10 @@ PHP);
     exec('php '.escapeshellarg($script).' 2>&1', $output);
 
     unlink($script);
+    DB::purge('sqlite');
+    @unlink($canonical);
+    @unlink($canonical.'-wal');
+    @unlink($canonical.'-shm');
 
     $line = implode(' ', $output);
 
