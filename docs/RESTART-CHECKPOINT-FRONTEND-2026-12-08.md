@@ -2177,6 +2177,35 @@ ADR set, the status register — I had already run individually and recorded in 
 push, nothing of mine is pushed, and the acceptance workflow is gated behind the same holds. Every
 result above is a local run, and should be described that way.
 
+## 2be. `gitignore` does not blind my guards — checked, not assumed (no commit)
+
+§2bd found that `.gitignore:133` hides `/.github/`, which made a working-tree `glob` report no CI at all.
+A blind spot in one scan is a reason to ask whether the others have it.
+
+**Every guard that walks the tree uses `RecursiveDirectoryIterator`, and every one of them walks an
+unignored root:**
+
+| Guard | Root | Ignored? |
+|---|---|---|
+| `AbsenceChannelTest` (both scans) | `base_path('resources/js')` | no |
+| `BrowserSpecControlShapeTest` | `base_path('tests/browser')` | no |
+| `BrowserSpecClassAssertionsTest` | `base_path('tests/browser')` | no |
+| `CareerBuildTargetTest` | `base_path('resources/js')` | no |
+
+The ignore rules that could matter — `/vendor`, `/node_modules`, `/public/build`, `/public/hot` — are all
+outside `resources/js` and `tests/`, so none of them can hide a source file a guard is meant to see. And
+none of the guards use `glob('**')`: three of them carry the comment recording why, from the session that
+hit it first.
+
+**So the `.github` blind spot was mine alone**, in an ad-hoc scan I ran with `glob` from the working tree,
+not in any evaluator that ships. The distinction is worth stating plainly because the opposite would have
+been serious: a guard that cannot see part of the tree reports a green that means less than it appears
+to, which is the failure mode §2aa and §2al both caught.
+
+**What this does not establish.** That the guards pass when the gates run them, rather than when I run
+them directly. `bash tools/gates.sh` without `--fast` is how the tag-time checkpoint invokes the PHP
+suite, and that is now running; its result belongs in the next entry rather than this one.
+
 ## 8. Exact next safe action
 
 0. **Branch state, measured 2026-12-09 (this entry was stale and is replaced).**
