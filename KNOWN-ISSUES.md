@@ -78,7 +78,7 @@ KI-126 CLOSED-WONTFIX — R8 declined; roster reopens only if R8 reopens
 KI-127 CLOSED (2026-11-18) — the fix landed at `1119e437` and this index row was never flipped: `TeamRaceFacilityPanel.vue` root is `class="card p-3"` with an `h2` capsule header, and `tests/browser/team-race-facility-panel.spec.ts` passes 2/2 at this HEAD including the axe scan. The panel is a dead registration (no scenario enables `team_race_facility`), so the composed-surface pin stays deferred as the body note records
 KI-128 CLOSED — Delete moved to its own footer door /training-runs/{run}/delete (C6b.3 lineage, peer landing); delete flow green in this session's cockpit-forms walk
 KI-129 CLOSED — affirmed 2026-11-10 per owner dispatch: the capsule is intentional on the scenario section, DESIGN.md:497 sanction stands; extension and removal rejected. No code change
-KI-169 OPEN — `TrainingRun::canChangeScenario()` undefined; 12 ScenarioImmutabilityTest failures (BAD METHOD CALL cluster) at master `6e17dca0` and `b9a714f2`. Pre-existing gap, NOT introduced by docs-merge code restore. Not release-qualifying until Backend/Fullstack implements `canChangeScenario()` on TrainingRun (or corrects the test contract). Reopen when method exists and cluster is green. See body below; docs/sitrep/CHECK7-FAILURE-TRIAGE-2026-11-26.md.
+KI-169 IMPLEMENTED-PENDING-VERIFICATION — `TrainingRun::canChangeScenario()` was undefined (12 ScenarioImmutabilityTest failures, BAD METHOD CALL cluster, at master `6e17dca0`/`b9a714f2`; pre-existing gap, NOT from docs-merge restore). IMPLEMENTED on master `75ddfe8d` via `94310152` (`app/Models/TrainingRun.php:571 canChangeScenario()`; callers `CockpitController.php:401`, `StoreTrainingRunRequest.php:69`). Index row added `b88cc533` (was missing — status-register:1 CI failure, now clean). NOT closed on index fix alone: focused ScenarioImmutabilityTest green not yet independently verified; full-suite 0 FAIL/2925 PASS reported only under an uncommitted env-block shim (infra msg#91), not release-qualified. Reopen/close only after Backend/Fullstack focused verification of the 12-test cluster on committed HEAD. See body below; docs/sitrep/CHECK7-FAILURE-TRIAGE-2026-11-26.md.
 KI-130 TERMINAL — not dispatched; index corrected 2026-11-17 (S2 P2): body: TERMINAL - owner ruling A (2026-10-25)
 KI-131 CLOSED — 9674180d + 20df32a6: run-scoped aria-labels on the two colliding steps; consumers re-pinned (support-deck, section-nav); cockpit-forms pin edited in a peer-dirty file and rides that file's landing
 KI-132 TERMINAL — two-key split ruled by owner; slice not dispatched here, scheduled separately; index corrected 2026-11-17 (S2 P2): body: TERMINAL - deferred to R1 payload-contract pass
@@ -5520,6 +5520,16 @@ Call to undefined method App\Models\TrainingRun::canChangeScenario()`. 12 of the
 **Evidence.** `grep -rn canChangeScenario app/` returns nothing; the method is absent at master `6e17dca0`
 and current `b9a714f2` — pre-existing gap, NOT introduced by the 2026-11-26 docs-merge code restore.
 Tests call `$run->canChangeScenario()` / expect cockpit prop `can_change_scenario`.
+
+**Update 2026-11-27 (master `75ddfe8d`).** IMPLEMENTED via `94310152`: `canChangeScenario()` now exists
+at `app/Models/TrainingRun.php:571`; callers `app/Http/Controllers/Career/CockpitController.php:401`
+(`can_change_scenario` prop) and `app/Http/Requests/StoreTrainingRunRequest.php:69` (saving guard).
+The missing index row was added at `b88cc533` (cleared status-register:1). Status is
+**IMPLEMENTED-PENDING-VERIFICATION**, not CLOSED: the 12-test ScenarioImmutabilityTest cluster has not
+been independently re-run green on a committed HEAD. Full-suite 0 FAIL/2925 PASS (infra msg#91) was
+measured only under an uncommitted env-block shim (`tests/bootstrap.php`), so it is not release-qualified
+and does not by itself verify this cluster. Close only after focused verification of the 12 tests on
+committed HEAD by Backend/Fullstack.
 
 **Impact.** Scenario-immutability guard (ADR scenario lock after first turn) is unverified; 12 tests red.
 Not release-qualifying until resolved.
