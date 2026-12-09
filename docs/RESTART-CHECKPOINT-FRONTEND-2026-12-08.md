@@ -2449,6 +2449,31 @@ a harness reason and gets deleted by the next person — taking the real coverag
 `loadDeferredProps('cockpit-secondary', …)`, which is exactly the API the contract needs. There was no
 gap to close. §2bi's conclusion stands and this entry corrects only the claim I nearly added to it.
 
+## 2bn. TD-03's destination is settled — the row opens the Veteran, as recorded (no commit)
+
+The Preferences ledger's TD table lists TD-03 as **PARTIALLY FIXED** with the remainder marked "owner
+decision … changing what a Veteran row opens is a product ruling, not a defect fix. Not implemented
+here." Worth checking what actually shipped, since a "not implemented" entry can hide either an
+unfinished state or a decision already taken elsewhere.
+
+**The row opens the Veteran.** `VeteranRow.vue:73` binds `:href="props.veteran.veteran_url"`, and the
+prop is declared at `:22` as a non-null string. The source career stays reachable through
+`Veterans/Show.vue:122`'s "Open the Cockpit", which I verified in §2ag — so both destinations exist and
+neither is lost.
+
+**That matches the ledger's own description of the shipped state**, not a gap in it: the label was
+already correct and the destination was the open question. Choosing the Veteran is a coherent answer —
+the library's job is to show what was filed, and the career is one link on from there.
+
+**Why this is worth one line of record.** TD-03 appears in the same table as TD-04 (stepper) and TD-07
+(picker), both of which I verified as fixed. A reader scanning that column sees "PARTIALLY FIXED" and
+cannot tell whether the remainder is work outstanding or a decision the owner has since made. It is the
+latter, and the code agrees — so the entry should not be read as unfinished work.
+
+**What this does not establish.** That opening a Veteran is the *right* product decision. That is the
+owner's, and I am not ruling on it; I am recording that the shipped behaviour is a definite answer
+rather than an omission, so nobody re-litigates it as a defect.
+
 ## 8. Exact next safe action
 
 0. **Branch state, measured 2026-12-09 (this entry was stale and is replaced).**
