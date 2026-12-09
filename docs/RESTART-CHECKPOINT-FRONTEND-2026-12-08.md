@@ -2206,6 +2206,38 @@ to, which is the failure mode §2aa and §2al both caught.
 them directly. `bash tools/gates.sh` without `--fast` is how the tag-time checkpoint invokes the PHP
 suite, and that is now running; its result belongs in the next entry rather than this one.
 
+## 2bf. FE-05's four scenarios all resolve from config (no commit)
+
+The mission names Unity Cup, Trackblazer, Grand Concert and URA as FE-05's acceptance subjects. I had
+only touched them through M4 findings, so I checked the structural half: does every scenario reach the
+cockpit with the panels its config declares?
+
+Measured from `config/scenarios.php` rather than from the components:
+
+| Scenario | Panels on | Label |
+|---|---|---|
+| `ura_finale` | 2 | URA Finale |
+| `unity_cup` | 4 | Unity Cup |
+| `trackblazer` | 3 | Trackblazer |
+| `our_grand_concert` | 1 | Our Grand Concert |
+
+All four resolve, and none is zero — a scenario with no panels would render a cockpit with nothing
+scenario-specific, which is the failure this check exists to catch.
+
+**Grand Concert has no component of its own, and that is by design.** There is no
+`GrandConcertPanel.vue`; it renders through `ScenarioPanel` with one composed panel. The config records
+why that matters historically: a previous build tested `'grand_concert'` while the config key is
+`'our_grand_concert'`, so the concert cockpit **never printed its own caveat** — dead code behind a
+literal-name switch. The note now lives in `support_data_note` in config, so no page knows a scenario
+name. That is the `AGENTS.md` §7 rule working as intended, and it is why a per-scenario component count
+is the wrong measure here.
+
+**What this establishes and what it does not.** The scenario surface is config-driven and complete at the
+structural level: every scenario the app offers declares its panels and reaches the cockpit. It does
+**not** establish that any of those panels renders correctly, that Trackblazer's W-1/W-2 walkthrough
+passes, or that Grand Concert's single panel shows the right readings — those are the rendered
+acceptances C5 lists, and they remain gate #294.
+
 ## 8. Exact next safe action
 
 0. **Branch state, measured 2026-12-09 (this entry was stale and is replaced).**
