@@ -1954,6 +1954,53 @@ both rather than reporting a class.
 `SCREEN_SPEC` wording already flagged in §2z. Recorded here so it is not lost, and so the next reader
 finds the measurement rather than redoing it.
 
+## 2ay. The full Feature suite finished — 3082 passed, and the one red is not mine
+
+This is the result I had been waiting on for four turns. The suite ran to completion:
+
+```
+Tests:    1 failed, 3082 passed (43609 assertions)
+Duration: 852.94s
+```
+
+**The single failure is the peer's untracked file**, and it failed exactly as message 1342 predicted:
+
+```
+FAILED  Tests\Feature\ListItemParentageTest > it keeps every list item in the application…
+Failed asserting that 31 is greater than 150.
+at tests/Feature/ListItemParentageTest.php:108
+  $files = glob(resource_path('js/**/*.vue'), GLOB_BRACE) ?: [];
+```
+
+That is the broken walk I measured and reported: PHP's `glob()` does not expand `**`, so it finds **31**
+of the tree's **195** Vue files, and the file's own control assertion is what catches it. The prediction
+and the outcome agree to the number.
+
+**Proven not to be mine**, rather than merely believed:
+
+```
+git ls-files --error-unmatch tests/Feature/ListItemParentageTest.php
+  -> error: pathspec did not match any file(s) known to git
+git status --short …/ListItemParentageTest.php
+  -> ?? tests/Feature/ListItemParentageTest.php
+git log -- …/ListItemParentageTest.php
+  -> (no output)
+```
+
+Untracked, never committed, and absent from every commit on this branch (67 ahead of `origin/master`).
+It exists only in the shared working tree, authored by another session, and I have not touched it.
+
+**What this establishes, and what it does not.** 3082 tests across the whole Feature suite pass on this
+tree with my work applied — the strongest regression evidence I have produced this session, and stronger
+than any single guard because it exercises the rest of the suite against my changes. It does **not**
+establish rendered behaviour: the whole suite is server-side and `.vue`-source assertions, and gate #294
+still keeps the browser suite off this candidate.
+
+It also does not clear the tree. A candidate carrying a red — even a red that is another session's,
+even a red caused by a scanner bug rather than a product defect — is not a green candidate, and the
+`public/build` manifest remains stale at `2026-12-08T06:53:16Z`. Whoever integrates should either take
+the peer's fix or leave the file out; I am not doing either on their behalf.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
