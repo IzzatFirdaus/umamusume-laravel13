@@ -2238,6 +2238,37 @@ structural level: every scenario the app offers declares its panels and reaches 
 passes, or that Grand Concert's single panel shows the right readings — those are the rendered
 acceptances C5 lists, and they remain gate #294.
 
+## 2bg. The Grand Concert caveat reaches the screen — traced end to end (no commit)
+
+§2bf noted that Grand Concert's caveat moved into config after a literal-name bug made it dead code.
+That note is the kind of thing that gets written, wired to the controller, and then dropped by the
+view — so I traced it rather than trusting the first leg.
+
+**Four links, all present:**
+
+| Link | Where |
+|---|---|
+| Declared | `config/scenarios.php:753` (Trackblazer) and `:1262` (Our Grand Concert) |
+| Read without a scenario name | `CockpitController:419` — `config('scenarios.scenarios.'.$run->scenarioKey().'.support_data_note')` |
+| Typed | `Cockpit.vue:124` as `{ lead: string; body: string } \| null` |
+| Rendered | `Cockpit.vue:1159` — `v-if="props.run.support_data_note !== null"` |
+
+The controller reads the **run's own scenario key**, so a fifth scenario declaring a note needs no
+controller edit and the file learns no scenario name. That is the `AGENTS.md` §7 rule holding under
+load, and it is the fix for the exact bug the config documents: the previous build tested
+`'grand_concert'` against a key that is `'our_grand_concert'`, so the concert cockpit printed no
+caveat at all.
+
+**Why I bothered tracing a note.** Three of the defects this session were shipped-but-unwired — the
+`ErrorSummary` component with zero imports (§2at), the `outline-green` violations that were already
+deleted (§2ax), and the dead `N/A` branch removed from `RacePlanner` (§2w). A config entry that reaches the controller and
+stops is the same class, and it is invisible to any test that only asserts the payload exists. The
+`CockpitDeferredPropsTest`-style coverage checks the prop; only reading the template shows whether
+anything consumes it.
+
+**What this does not establish.** That the note renders legibly, in the right place, at the right size,
+on Grand Concert's cockpit specifically. That is a rendered observation and stays under gate #294.
+
 ## 8. Exact next safe action
 
 0. **Branch state, measured 2026-12-09 (this entry was stale and is replaced).**
