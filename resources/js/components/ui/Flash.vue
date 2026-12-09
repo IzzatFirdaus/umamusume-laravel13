@@ -16,7 +16,7 @@
  * because two saves in a row flash the same sentence, and a watch on the text alone would miss the
  * second one after a dismiss.
  */
-import { ref, watch } from 'vue';
+import { onBeforeUnmount, ref, watch } from 'vue';
 
 const props = defineProps<{ status: string | null; token?: unknown }>();
 
@@ -59,6 +59,20 @@ watch(
         schedule();
     },
 );
+
+/*
+ * The timer must not outlive the component. Inertia remounts the shell on navigation, so a banner on
+ * screen when the Trainer moves on would otherwise leave a five-second callback holding a reference to
+ * an unmounted component — the same lifetime defect as reading a flag after the event that clears it
+ * has already fired. `schedule()` already clears a previous timer before arming a new one; this is the
+ * same discipline applied to teardown, which was the one path it did not cover.
+ */
+onBeforeUnmount(() => {
+    if (timer !== undefined) {
+        clearTimeout(timer);
+        timer = undefined;
+    }
+});
 
 defineExpose({ dismiss });
 </script>
