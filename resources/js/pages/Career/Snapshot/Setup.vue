@@ -5,7 +5,8 @@ import StatBadge from '../../../components/StatBadge.vue';
 import { BaseButton, BaseCheckbox, BaseInput, BaseSelect, BaseTextarea } from '../../../components/Form';
 import Combobox from '../../../components/ui/Combobox.vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
-import { computed, reactive } from 'vue';
+import { useImeSafeSubmit } from '../../../composables/useImeSafeSubmit';
+import { computed, reactive, ref } from 'vue';
 
 /*
  * The snapshot form. One pass, not a wizard: a Trainer holding a client partway through a career
@@ -92,6 +93,15 @@ const traineeOptions = computed(() =>
         ...(row.traineeJa === null ? {} : { sublabel: row.traineeJa, lang: 'ja' }),
     })),
 );
+
+/*
+ * IME-safe submission. This form writes a career snapshot and carries a free-text notes field, so a
+ * composing Enter — accepting an IME candidate — would submit the snapshot before the Trainer finished
+ * writing it. `useImeSafeSubmit` only cancels a submit while a composition is open; a genuine Enter
+ * afterwards is unaffected.
+ */
+const setupForm = ref<HTMLFormElement | null>(null);
+useImeSafeSubmit(setupForm);
 
 const form = useForm({
     umamusume_id: seeded('umamusume_id'),
@@ -217,7 +227,7 @@ const positionErrors = computed<string[]>(() => {
             <span class="step is-empty" role="listitem"><span class="n" aria-hidden="true">3</span>Review</span>
         </nav>
 
-        <form id="snapshot-form" class="max-w-3xl space-y-6" @submit.prevent="submit">
+        <form id="snapshot-form" ref="setupForm" class="max-w-3xl space-y-6" @submit.prevent="submit">
             <section aria-labelledby="snapshot-scenario-heading" class="card">
                 <h2 id="snapshot-scenario-heading">Scenario</h2>
                 <BaseSelect

@@ -30,6 +30,7 @@
  */
 import { computed, nextTick, ref, watch } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
+import { useImeSafeSubmit } from '../../composables/useImeSafeSubmit';
 import AbsenceValue from '../AbsenceValue.vue';
 import { BaseButton, BaseCheckbox, BaseInput, BaseSelect } from '../Form';
 import type { RosterMemberRow, RosterPayload } from './RosterTableRows';
@@ -40,6 +41,16 @@ const props = defineProps<{
     /** Number of identities the client showed training alongside the trainee (UC3.3). Null when the run has not recorded an observation. */
     observed_member_count: number | null;
 }>();
+
+/*
+ * IME-safe submission. Both roster forms take a free-text member name, and this is a game about
+ * Japanese horse girls — a composing Enter while typing カタカナ would add or save the member before
+ * the name was finished. The guard cancels a submit only while a composition is open.
+ */
+const addForm = ref<HTMLFormElement | null>(null);
+const editForm = ref<HTMLFormElement | null>(null);
+useImeSafeSubmit(addForm);
+useImeSafeSubmit(editForm);
 
 const GRADE_OPTIONS = [
     { value: '', label: 'Not recorded' },
@@ -506,6 +517,7 @@ watch(
             <!-- Add form -->
             <form
                 v-if="adding"
+                ref="addForm"
                 class="mt-3 grid grid-cols-1 gap-3 rounded-md border border-rule bg-raised p-3 @2xl:grid-cols-2"
                 @submit.prevent="submitAdd"
             >
@@ -801,7 +813,7 @@ watch(
             :aria-label="editing !== null ? `Edit ${editing.name}` : 'Edit team member'"
             @close="editorClosed"
         >
-            <form v-if="editing !== null" class="flex flex-col gap-4" @submit.prevent="saveEditor">
+            <form v-if="editing !== null" ref="editForm" class="flex flex-col gap-4" @submit.prevent="saveEditor">
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
                         <h3 class="text-lg font-semibold text-ink-strong">{{ editing.name }}</h3>

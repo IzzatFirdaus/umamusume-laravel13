@@ -257,3 +257,53 @@ it('guards the save form against a mid-composition Enter submitting it', functio
         // And a non-composing submit is never touched.
         ->toContain('if (! composing) {');
 });
+
+/*
+ * The same class, enumerated: every write form with a free-text control must attach the guard.
+ *
+ * IME protection is not a per-screen decision — it is a property of "this form can be submitted by
+ * Enter while a composition is open". The scan that found SaveVeteran also found nine more, and the
+ * difference between an ad-hoc fix and a contract is this list: a form added later with a free-text
+ * field is invisible to a one-off patch, and its author has no reason to know the convention exists.
+ *
+ * The list is declared rather than derived because "does this form take free text" is not a fact a
+ * regex settles — `type="number"` forms legitimately need nothing, and a search form wants Enter to
+ * submit. These ten were each read.
+ *
+ * @var list<string> path => the element ref bound to the guard
+ */
+it('attaches the IME guard to every write form with free-text entry', function (): void {
+    $guarded = [
+        'resources/js/pages/Career/SaveVeteran.vue' => 'saveForm',
+        'resources/js/pages/Career/Snapshot/Setup.vue' => 'setupForm',
+        'resources/js/pages/Runs/Import.vue' => 'confirmForm',
+        'resources/js/pages/Career/RaceDecision.vue' => 'resultFormElement',
+        'resources/js/components/career/TeamRoster.vue' => 'addForm',
+        'resources/js/components/career/UnityCupEditor.vue' => 'teamForm',
+        'resources/js/components/career/UnityCupRoster.vue' => 'addForm',
+        'resources/js/components/scenario/TrackblazerPanel.vue' => 'purchaseFormElement',
+        'resources/js/pages/Legacy/Builder.vue' => 'builderForm',
+        'resources/js/pages/Career/TrainingDetail.vue' => null,
+    ];
+
+    foreach ($guarded as $path => $ref) {
+        $source = (string) file_get_contents(base_path($path));
+
+        // TrainingDetail's submission is a keydown handler, already guarded by isComposing; it has no
+        // form element to bind. Every other entry must import the composable, hold the ref, and bind it.
+        if ($ref === null) {
+            expect($source)->toContain('event.isComposing || event.keyCode === 229');
+
+            continue;
+        }
+
+        expect($source)->toContain('composables/useImeSafeSubmit');
+        expect($source)->toContain('useImeSafeSubmit('.$ref.');');
+        expect($source)->toContain('ref="'.$ref.'"');
+    }
+
+    // Import.vue carries two writing forms; both must be bound.
+    expect(substr_count((string) file_get_contents(base_path('resources/js/pages/Runs/Import.vue')), 'useImeSafeSubmit('))->toBe(2);
+    expect(substr_count((string) file_get_contents(base_path('resources/js/components/career/TeamRoster.vue')), 'useImeSafeSubmit('))->toBe(2);
+    expect(substr_count((string) file_get_contents(base_path('resources/js/components/career/UnityCupRoster.vue')), 'useImeSafeSubmit('))->toBe(2);
+});

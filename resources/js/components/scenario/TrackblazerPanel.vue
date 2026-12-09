@@ -49,6 +49,7 @@ import TrackblazerRoutePlanner from './TrackblazerRoutePlanner.vue';
 import AlertRow from './AlertRow.vue';
 import { useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import { useImeSafeSubmit } from '../../composables/useImeSafeSubmit';
 import type { ProvenanceState } from '../../types';
 import { BaseInput } from '../Form';
 
@@ -370,6 +371,13 @@ const over = computed((): number => {
 
     return Math.max(0, value - period.required);
 });
+
+/*
+ * IME-safe submission on the shop fill form. The item field is free text with a datalist, so a
+ * composing Enter would purchase before the item name was finished.
+ */
+const purchaseFormElement = ref<HTMLFormElement | null>(null);
+useImeSafeSubmit(purchaseFormElement);
 
 const purchaseForm = useForm({
     turn: 1,
@@ -745,6 +753,7 @@ const epithetToneClasses: Record<EpithetRow['state'], string> = {
                     so a screen reader announces them with the field, not after.
                 -->
                 <form
+                    ref="purchaseFormElement"
                     method="POST"
                     :action="props.scenario.shop.fill"
                     class="mt-3 flex max-w-3xl flex-wrap items-end gap-3 card p-3 text-sm"

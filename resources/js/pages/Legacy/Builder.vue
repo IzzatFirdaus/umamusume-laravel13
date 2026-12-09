@@ -47,6 +47,7 @@ import AncestryNode from '../../components/legacy/AncestryNode.vue';
 import SparkChip from '../../components/legacy/SparkChip.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import { useImeSafeSubmit } from '../../composables/useImeSafeSubmit';
 import BaseInput from '@/components/Form/BaseInput.vue';
 import BaseSelect from '@/components/Form/BaseSelect.vue';
 import BaseCheckbox from '@/components/Form/BaseCheckbox.vue';
@@ -206,6 +207,13 @@ function postedPick(sparks: SparkDraft[], pick: number | null): number | null {
 
     return sparks.filter((spark) => !isBlankSpark(spark)).indexOf(picked);
 }
+
+/*
+ * IME-safe submission. The legacy graph's rank letters and parent fields are free text, so a composing
+ * Enter would save the selection before it was finished.
+ */
+const builderForm = ref<HTMLFormElement | null>(null);
+useImeSafeSubmit(builderForm);
 
 const form = useForm({
     affinity: props.affinity ?? '',
@@ -494,7 +502,7 @@ const hasAnyNode = computed(() =>
             </template>
         </p>
 
-        <form class="mt-4" :aria-busy="form.processing" @submit.prevent="submit">
+        <form ref="builderForm" class="mt-4" :aria-busy="form.processing" @submit.prevent="submit">
             <!--
                 The six-node graph, as a nested list. The nesting is the ancestry: the Trainee is the
                 outermost item, each parent is a child of hers, and each parent's two ancestors are

@@ -23,6 +23,7 @@
  * not become a 500.
  */
 import { reactive, ref } from 'vue';
+import { useImeSafeSubmit } from '../../composables/useImeSafeSubmit';
 import { router, useForm } from '@inertiajs/vue3';
 import { BaseButton, BaseCheckbox, BaseInput, BaseSelect } from '../Form';
 
@@ -58,6 +59,15 @@ const props = defineProps<{
     /** `rosterSection()` + write URLs, or null when the page has not wired the roster in yet. */
     roster: RosterPayload | null;
 }>();
+
+/*
+ * IME-safe submission on both roster forms. Each takes a free-text member name, so a composing Enter
+ * while typing in Japanese would add or save the member before the name was finished.
+ */
+const addForm = ref<HTMLFormElement | null>(null);
+const editForm = ref<HTMLFormElement | null>(null);
+useImeSafeSubmit(addForm);
+useImeSafeSubmit(editForm);
 
 const GRADE_OPTIONS = [
     { value: '', label: 'Not recorded' },
@@ -285,6 +295,7 @@ function flags(member: RosterMemberRow): string[] {
         <!-- Add form -->
         <form
             v-if="adding"
+            ref="addForm"
             class="grid grid-cols-1 gap-3 rounded-md border border-rule bg-raised p-3 @2xl:grid-cols-2"
             @submit.prevent="submitAdd"
         >
@@ -381,7 +392,7 @@ function flags(member: RosterMemberRow): string[] {
                 </div>
 
                 <!-- Edit mode -->
-                <form v-else class="grid grid-cols-1 gap-3 @2xl:grid-cols-2" @submit.prevent="saveEdit(member)">
+                <form v-else ref="editForm" class="grid grid-cols-1 gap-3 @2xl:grid-cols-2" @submit.prevent="saveEdit(member)">
                     <label class="flex flex-col gap-1">
                         <span class="text-ink-muted">Name</span>
                         <BaseInput id="roster_edit_name" v-model="draft.name as string" name="name" type="text" maxlength="100" required />

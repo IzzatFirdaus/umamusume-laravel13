@@ -5,6 +5,7 @@ import Card from '../../components/ui/Card.vue';
 import { BaseInput, BaseSelect, BaseTextarea, BaseButton, LinkButton } from '../../components/Form';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
+import { useImeSafeSubmit } from '../../composables/useImeSafeSubmit';
 
 interface Trainee {
     id: number;
@@ -42,6 +43,16 @@ const props = defineProps<{
     preview: Preview | null;
     old: Record<string, unknown>;
 }>();
+
+/*
+ * IME-safe submission, on both forms. The confirm form holds three free-text areas and the preview
+ * form takes a pasted CSV body, so a composing Enter — accepting an IME candidate mid-paste or mid-note
+ * — would submit the import before it was ready. The guard only cancels while a composition is open.
+ */
+const confirmForm = ref<HTMLFormElement | null>(null);
+const previewForm = ref<HTMLFormElement | null>(null);
+useImeSafeSubmit(confirmForm);
+useImeSafeSubmit(previewForm);
 
 const form = useForm({
     umamusume_id: String(props.old.umamusume_id ?? ''),
@@ -456,6 +467,7 @@ const breadcrumb = computed(() =>
             </div>
 
             <form
+                ref="confirmForm"
                 class="mt-4 grid items-start gap-4 xl:grid-cols-3"
                 :aria-busy="submitting"
                 @submit.prevent="confirmImport"
@@ -683,6 +695,7 @@ const breadcrumb = computed(() =>
                  ImportHistoricalRunRequest::HEADERS; `file` accepts mimes csv,txt), so the card states the
                  CSV contract rather than promising a heuristic read it cannot do. -->
             <form
+                ref="previewForm"
                 enctype="multipart/form-data"
                 class="grid items-start gap-4 xl:grid-cols-3"
                 :aria-busy="form.processing"

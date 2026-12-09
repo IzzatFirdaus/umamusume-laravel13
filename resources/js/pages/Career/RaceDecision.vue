@@ -23,6 +23,7 @@ import Note from '../../components/ui/Note.vue';
 import AbsenceValue from '../../components/AbsenceValue.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, nextTick, ref, watch } from 'vue';
+import { useImeSafeSubmit } from '../../composables/useImeSafeSubmit';
 import { useVisitState } from '../../composables/useVisitState';
 import { latestLoggedTurn } from '../../lib/career/turnDisplay';
 import { isPoorFit } from '../../lib/raceSuitability';
@@ -218,6 +219,13 @@ const enterFormFor = (race: Race): void => {
         }))
         .post(props.entry.action, { preserveScroll: true });
 };
+
+/*
+ * IME-safe submission on the free-race result form. Its race title is free text, so a composing Enter
+ * would record the result before the title was finished.
+ */
+const resultFormElement = ref<HTMLFormElement | null>(null);
+useImeSafeSubmit(resultFormElement);
 
 const resultForm = useForm({ placement: '' });
 
@@ -461,7 +469,7 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
 
                     <details class="mt-3">
                         <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-ink-strong">Record the result of this race</summary>
-                        <form class="mt-2 flex flex-wrap items-end gap-3" @submit.prevent="recordResult">
+                        <form ref="resultFormElement" class="mt-2 flex flex-wrap items-end gap-3" @submit.prevent="recordResult">
                             <label class="flex flex-col gap-1">
                                 <span class="text-xs text-ink-muted">Placement</span>
                                 <BaseInput v-model="resultForm.placement" type="number" name="placement" min="1" max="99" />

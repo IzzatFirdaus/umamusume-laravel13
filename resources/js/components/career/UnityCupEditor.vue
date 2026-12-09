@@ -14,7 +14,16 @@
  * once.
  */
 import { useForm } from '@inertiajs/vue3';
+import { ref } from 'vue';
 import { BaseInput, BaseSelect } from '../Form';
+import { useImeSafeSubmit } from '../../composables/useImeSafeSubmit';
+
+/*
+ * IME-safe submission. The team name and motto are free text on a game about Japanese horse girls, so
+ * a composing Enter would save the team before either was finished.
+ */
+const teamForm = ref<HTMLFormElement | null>(null);
+useImeSafeSubmit(teamForm);
 
 const GRADE_OPTIONS = [
     { value: '', label: 'Not recorded' },
@@ -169,7 +178,7 @@ const save = (): void => {
          region marker. This component used to carry its own identical `<details>` as well, which
          rendered a disclosure inside a disclosure under one label — the strict-mode collision the
          team-editor browser cases caught (fixed 2026-10-16). The form is the component's root. -->
-    <form class="grid grid-cols-1 gap-3 text-sm @3xl:grid-cols-2" @submit.prevent="save">
+    <form ref="teamForm" class="grid grid-cols-1 gap-3 text-sm @3xl:grid-cols-2" @submit.prevent="save">
             <label for="team_name" class="flex flex-col gap-1">
                 <span class="text-ink-muted">Team name</span>
                 <BaseInput
