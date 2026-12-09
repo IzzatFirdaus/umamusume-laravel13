@@ -2474,6 +2474,59 @@ latter, and the code agrees — so the entry should not be read as unfinished wo
 owner's, and I am not ruling on it; I am recording that the shipped behaviour is a definite answer
 rather than an omission, so nobody re-litigates it as a defect.
 
+## 2bo. My own IME fix was inert on 7 of 12 forms, and every guard I wrote said it was fine (2026-12-09)
+
+The IME class was closed in §2as as "ten forms, each read". That was an *enumeration*, and it was
+wrong in a way no source assertion could see.
+
+**What was wrong.** `useImeSafeSubmit` attached its listeners inside `onMounted`, reading
+`form.value` exactly once. For a form that always renders that is correct. For a form behind a
+`v-if` that is false at mount it is silently inert: the ref is `null`, the guard returns early, and
+**no listener is ever attached** — the form is unguarded for its entire life. Seven of the twelve
+wired instances are in that state, each read and confirmed on 2026-12-09:
+
+| Component | Gating | Initial value |
+|---|---|---|
+| `Runs/Import` confirm form | `<template v-if="preview !== null">` | `preview` null on first paint |
+| `RaceDecision` result form | `<section v-if="selected !== null">` | `selectedId` = `null` |
+| `TeamRoster` add form | `v-if="adding"` | `adding = ref(false)` |
+| `TeamRoster` edit form | `v-if="editing !== null"` | `editing = ref(null)` |
+| `UnityCupRoster` add form | `v-if="adding"` | `adding = ref(false)` |
+| `UnityCupRoster` edit form | `v-else` on `editingId !== member.id` | `editingId = ref(null)` |
+| `TrackblazerPanel` purchase form | `v-else-if="props.name === 'shop'"` arm | one panel mounted at a time |
+
+The remaining five (`Runs/Import` preview form, `SaveVeteran`, `Legacy/Builder`,
+`Snapshot/Setup`, `UnityCupEditor`) render at mount and were genuinely covered.
+
+**Why three separate guards all passed.** They assert that a component *imports* the composable,
+*holds* a ref, and *calls* it. Every one of those is true and stays true — the wiring looks complete
+because it is complete. The missing fact is not in the source at all: it is whether the ref has an
+element when the call runs. A source scan cannot answer that, and I had written three of them.
+
+**The correction.** The ref is now `watch`ed with `{ flush: 'post', immediate: true }`: post-flush
+so the element exists when the callback runs, immediate so a form present at mount still binds
+without waiting for a change, and the previously bound element is detached before the next is
+attached so a re-render cannot stack duplicate listeners.
+
+**Proven by running it, not by reading it.** `tools/ime-attach-harness.mjs` (`npm run test:ime`)
+drives the real Vue runtime through a custom renderer — no DOM, no browser, no new dependency, so it
+does not touch gate #294. Against the `onMounted` version it fails **3 of 9** cases
+(`listeners=0` on the late form, the composing Enter not suppressed, no re-attach). Against the fix
+it passes **9 of 9**. Both directions were run and are quoted above.
+
+**One more form was missing entirely.** `RaceDecision`'s manual "race not on the calendar" form has
+a free-text title and tier, is a full write path, and was never wired. It sits inside a collapsed
+`<details>`, which is why the original sweep skipped it — but a disclosure is one keystroke from a
+free-text field. Now wired, with the count assertion raised to 2 for that file.
+
+**What this does not establish.** That a composing Enter behaves correctly in a real browser with a
+real IME, which stays under gate #294. The harness proves the listener-attach mechanism on a
+virtual node tree; it does not prove engine event ordering.
+
+**The pattern, now seven times.** A measurement that was true when taken and false later (or, here,
+false from the start because it measured the wrong thing). The counter-measure is the same: when a
+guard can only see presence, run the code instead of scanning it.
+
 ## 8. Exact next safe action
 
 0. **Branch state, measured 2026-12-09 (this entry was stale and is replaced).**
@@ -2512,9 +2565,11 @@ rather than an omission, so nobody re-litigates it as a defect.
    fixed — the peer replaced `ListItemParentageTest`'s `glob('**')` with `RecursiveDirectoryIterator` and
    the file passes 3/12 (§2bj). Pest Unit 182 passed (658 assertions); `npm run typecheck` exit 0;
    `npm run lint:ui` exit 0; `pint --test` passed across all 13 changed PHP files;
-   `phpstan analyse` `[OK] No errors` (§2bd). **3264 tests passing, zero reds as of the correction.**
-   A full `tools/gates.sh` run also completed: 3260 passed, 4 skipped, and at the time one red that
-   `§2bj` explains was mid-edit. Re-run rather than trusting these numbers if the tree has moved.
+   `phpstan analyse` `[OK] No errors` (§2bd). A clean full-suite run over
+   `tests/Feature` finished 2026-12-09: **3075 passed, 9 skipped, 0 failed (43 509 assertions),
+   exit 0, 1760.72s** — the first uninterrupted whole-Feature verdict this session, and the one to
+   quote. `npm run test:ime` also passes 9/9 (§2bo). Re-run rather than trusting these numbers if
+   the tree has moved.
 6. **Two documentation defects measured and left for their owners.** `SCREEN_SPEC.md:1738` still states
    the pre-OD-02 "focus moves to the first invalid control" rule where the worktree carries the
    group-refusal contract (§2z). `DESIGN.md:1700` still claims four `outline-green` violations that

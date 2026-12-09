@@ -322,4 +322,42 @@ it('attaches the IME guard to every write form with free-text entry', function (
     expect(substr_count((string) file_get_contents(base_path('resources/js/pages/Runs/Import.vue')), 'useImeSafeSubmit('))->toBe(2);
     expect(substr_count((string) file_get_contents(base_path('resources/js/components/career/TeamRoster.vue')), 'useImeSafeSubmit('))->toBe(2);
     expect(substr_count((string) file_get_contents(base_path('resources/js/components/career/UnityCupRoster.vue')), 'useImeSafeSubmit('))->toBe(2);
+    expect(substr_count((string) file_get_contents(base_path('resources/js/pages/Career/RaceDecision.vue')), 'useImeSafeSubmit('))->toBe(2);
+});
+
+/*
+ * The census above proves the call is present. It cannot prove the call has an element to bind.
+ *
+ * The first version of `useImeSafeSubmit` attached only in `onMounted`, and this list contained
+ * seven entries whose form is behind a `v-if` that is false at mount — `Runs/Import`'s confirm form
+ * inside `<template v-if="preview !== null">`, `TeamRoster`'s edit form behind
+ * `v-if="editing !== null"`, `TeamRoster`/`UnityCupRoster`'s add forms behind `v-if="adding"` with
+ * `adding` starting `false`, `SaveVeteran` behind `<template v-else>` on `props.blocked`, and
+ * `TrackblazerPanel`'s purchase form inside a `v-else-if` panel arm. Every one of those passed the
+ * census above while never attaching a single listener: the ref was `null` at mount, the guard
+ * returned early, and the form stayed unguarded for its whole life.
+ *
+ * So the composable is pinned to attach REACTIVELY. This is a source assertion because the real
+ * behaviour needs a Vue runtime, and the runnable proof lives in
+ * `tools/ime-attach-harness.mjs` — which fails 3 cases against the `onMounted` version and passes 9
+ * against this one. Both are needed: the harness proves the mechanism works, this pins that the
+ * mechanism is still the one shipped.
+ */
+it('attaches the IME guard reactively, so a v-if form is still guarded', function (): void {
+    $composable = (string) file_get_contents(base_path('resources/js/composables/useImeSafeSubmit.ts'));
+
+    expect($composable)
+        // The ref is watched rather than read once.
+        ->toContain('watch(')
+        // Post-flush, or the element does not yet exist when the callback runs.
+        ->toContain("flush: 'post'")
+        // Immediate, so a form present at mount is still bound without waiting for a change.
+        ->toContain('immediate: true');
+
+    // And the one-shot mount hook must not come back alongside it: two attach paths would bind a
+    // form twice. Matched as the imported hook rather than the word, because the file documents the
+    // defect it replaced by name — a bare substring match fails on its own explanation.
+    expect($composable)->not->toContain('onMounted(');
+    expect($composable)->not->toContain('onMounted,');
+    expect($composable)->not->toContain('{ onMounted');
 });

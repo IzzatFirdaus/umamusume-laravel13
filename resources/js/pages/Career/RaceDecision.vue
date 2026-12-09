@@ -221,11 +221,16 @@ const enterFormFor = (race: Race): void => {
 };
 
 /*
- * IME-safe submission on the free-race result form. Its race title is free text, so a composing Enter
- * would record the result before the title was finished.
+ * IME-safe submission on both race write forms. The result form's title is free text and the manual
+ * "race not on the calendar" form takes a free-text title and tier, so a composing Enter would record
+ * the race before the value was finished. The manual form was missed when this guard was first wired:
+ * it sits inside a collapsed `<details>`, which made it read as out of scope, but a disclosure is one
+ * keystroke from a free-text field and the submit path is identical.
  */
 const resultFormElement = ref<HTMLFormElement | null>(null);
+const manualFormElement = ref<HTMLFormElement | null>(null);
 useImeSafeSubmit(resultFormElement);
+useImeSafeSubmit(manualFormElement);
 
 const resultForm = useForm({ placement: '' });
 
@@ -527,7 +532,7 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
              free race that no calendar row holds. It stays available, collapsed. -->
         <details class="card mt-4">
             <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-ink-strong">Race not on the calendar</summary>
-            <form class="mt-3 grid max-w-3xl grid-cols-2 gap-3 text-sm @4xl:grid-cols-3" :aria-busy="manualForm.processing" @submit.prevent="submitManual">
+            <form ref="manualFormElement" class="mt-3 grid max-w-3xl grid-cols-2 gap-3 text-sm @4xl:grid-cols-3" :aria-busy="manualForm.processing" @submit.prevent="submitManual">
                 <label class="flex flex-col gap-1">
                     <span class="text-ink-muted">Race title *</span>
                     <BaseInput v-model="manualForm.title" type="text" name="title" required maxlength="255" placeholder="e.g. Practice Race" />

@@ -9,6 +9,7 @@
         "typecheck:vue": "vue-tsc -p tsconfig.vue.json --noEmit",
         "typecheck:ts": "tsc --noEmit",
         "lint:ui": "node tools/ui-framework-check.mjs",
+        "test:ime": "node tools/ime-attach-harness.mjs",
         "test:a11y": "playwright test accessibility.spec.ts",
         "test:browser": "playwright test"
     },

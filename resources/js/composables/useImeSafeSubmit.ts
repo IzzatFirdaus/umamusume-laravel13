@@ -32,7 +32,7 @@
  * The guard only ever cancels a submit while a composition is open, so Latin-script input cannot be
  * affected.
  */
-import { onBeforeUnmount, onMounted, type Ref } from 'vue';
+import { onBeforeUnmount, watch, type Ref } from 'vue';
 
 export function useImeSafeSubmit(form: Ref<HTMLFormElement | null>): void {
     let composing = false;
@@ -110,19 +110,55 @@ export function useImeSafeSubmit(form: Ref<HTMLFormElement | null>): void {
         element.removeEventListener('submit', onSubmit, true);
     };
 
-    onMounted(() => {
-        const element = form.value;
+    /*
+     * The ref is watched, not read once at mount.
+     *
+     * The first version attached in `onMounted` only, which is correct for a form that always
+     * renders and wrong for the seven of the twelve wired instances that can be absent at mount,
+     * enumerated and each read on 2026-12-09:
+     *
+     *   - `Runs/Import`'s confirm form, inside `<template v-if="preview !== null">`
+     *   - `RaceDecision`'s result form, inside `<section v-if="selected !== null">` with
+     *     `selectedId` starting `null`
+     *   - `TeamRoster`'s add form and edit form, behind `v-if="adding"` (`false`) and
+     *     `v-if="editing !== null"` (`null`)
+     *   - `UnityCupRoster`'s add form and edit form, same two conditions
+     *   - `TrackblazerPanel`'s purchase form, inside the `v-else-if="props.name === 'shop'"` arm —
+     *     the shell mounts one panel at a time, so the shop form is absent whenever another panel is
+     *     the active one
+     *
+     * At mount every one of those refs resolved to `null`, the guard returned early, and the
+     * listeners were never attached. The defect was invisible in the source because the wiring looks
+     * complete: the import, the ref, and the call are all present and correct. It only shows when the
+     * form is conditionally rendered, which a source-scan guard cannot see — it asserts the call
+     * exists, not that the call had a live element to bind.
+     *
+     * `flush: 'post'` so the element exists in the DOM when this runs (template refs are assigned
+     * before post-flush callbacks), and the old element is detached before the new one is attached so
+     * a re-render does not stack duplicate listeners.
+     */
+    let bound: HTMLFormElement | null = null;
 
-        if (element !== null) {
-            attach(element);
-        }
-    });
+    watch(
+        form,
+        (element) => {
+            if (bound !== null) {
+                detach(bound);
+                bound = null;
+            }
+
+            if (element !== null) {
+                attach(element);
+                bound = element;
+            }
+        },
+        { flush: 'post', immediate: true },
+    );
 
     onBeforeUnmount(() => {
-        const element = form.value;
-
-        if (element !== null) {
-            detach(element);
+        if (bound !== null) {
+            detach(bound);
+            bound = null;
         }
     });
 }
