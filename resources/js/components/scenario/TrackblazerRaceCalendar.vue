@@ -116,20 +116,30 @@ const groups = computed((): { label: string; rows: CalendarRow[] }[] => {
                             <span class="font-mono text-xs text-ink-muted">
                                 {{ row.tier ?? 'grade N/A' }}
                                 · {{ row.distance }}
-                                · <template v-if="row.surface !== null">{{ row.surface }}</template>
-                                <!-- OD-03: the producer always supplies `surface_title`, and when the surface
+                                <!--
+                                     OD-03: the producer always supplies `surface_title`, and when the surface
                                      is absent that title IS the reason ("The catalogue row this race is
                                      stored on carries no surface, so none is printed."). It used to ride
                                      the marker as a `title`, which only a pointer could reach, so the one
                                      sentence explaining the gap was unavailable to a keyboard user.
                                      `AbsenceValue` keeps the marker and makes that same sentence its
                                      disclosure. `surface_title` is not a provenance note when the value is
-                                     missing, so nothing is duplicated beside it. -->
-                                · <AbsenceValue
-                                    v-else
-                                    compact
-                                    :reason="row.surface_title ?? 'The catalogue row this race is stored on carries no surface.'"
-                                />
+                                     missing, so nothing is duplicated beside it.
+
+                                     The separator lives INSIDE each branch rather than before the pair.
+                                     A bare `· ` text node between a `v-if` and its `v-else` is not
+                                     whitespace, so the compiler refuses the `v-else` as non-adjacent —
+                                     which broke `vite build` from `38f8217c` until this fix. Both
+                                     branches are `<template>` so the pair stays adjacent.
+                                -->
+                                <template v-if="row.surface !== null">· {{ row.surface }}</template>
+                                <template v-else>
+                                    ·
+                                    <AbsenceValue
+                                        compact
+                                        :reason="row.surface_title ?? 'The catalogue row this race is stored on carries no surface.'"
+                                    />
+                                </template>
                                 <template v-if="row.turns_away !== null">
                                     · in {{ row.turns_away }} {{ row.turns_away === '1' ? 'turn' : 'turns' }}
                                 </template>
