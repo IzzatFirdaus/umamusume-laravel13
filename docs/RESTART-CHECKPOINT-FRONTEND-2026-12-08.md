@@ -1917,6 +1917,43 @@ does not make: that the ids are the *same* set as the model's allowlist, not mer
 G-18 contrast work `DesignTokensTest` already covers per pair, and the rendered appearance of each
 accent on each base remains gate #294.
 
+## 2ax. `DESIGN.md` records a violation that no longer exists (no commit)
+
+`DESIGN.md:1699-1701` states, as a live defect:
+
+> **Focus.** One base-layer `:focus-visible` rule (2px `--color-ring`, 2px offset) covers every
+> focusable element, so a component cannot ship without a ring. The four inline `outline-green`
+> overrides named in §8 remain the one violation; deleting them is the fix.
+
+**There are none.** `outline-green` appears zero times in `resources/js`, `resources/views` or
+`resources/css`. The fix was applied; the sentence was not retired with it.
+
+**The document already says so elsewhere, which makes this a contradiction rather than a stale note.**
+`DESIGN.md:1688` records that `4f1aae8` deleted the 22 inline `outline-green` overrides that §8 had
+described, and `:1645` lists "the four inline `outline-green` overrides" as a correctness fix still
+outstanding. So §12 says four remain, the §8 ledger says all twenty-two were deleted, and the tree agrees
+with the ledger. My first phrasing — "the four … remain" — repeated the wrong half; the count was
+twenty-two, and only four were ever tracked separately.
+
+The first half of the claim is true and I verified it separately (§2ak): the base-layer rule exists at
+`app.css:1527-1528` (selector and declaration) with a 2px `--color-ring` and 2px offset, seeded at rest
+on the focusable set, and the guard covers it.
+
+**What a stale defect record costs.** A reader auditing accessibility would go looking for four
+overrides, find none, and have to decide whether the document is wrong or their search is. That is the
+same failure as a guard that cannot fail: a record that cannot be true still looks authoritative.
+
+**Two things the search did turn up, neither a defect.** `SetupLayout.vue:225` and `AppLayout.vue:610`
+both carry `focus:outline-none` on an `<h1>`. `SetupLayout`'s carries `tabindex="-1"` — a programmatic
+focus target, where suppressing the ring is correct, because a skip destination should not paint a focus
+state the user did not navigate to. `AppLayout`'s has no `tabindex`, so the utility is inert. I checked
+both rather than reporting a class.
+
+**I am not editing `DESIGN.md` for this.** It is a design-authority document and the sentence lives in
+§12's conformance record; retiring a violation claim is the owner's or Docs' to do, alongside the
+`SCREEN_SPEC` wording already flagged in §2z. Recorded here so it is not lost, and so the next reader
+finds the measurement rather than redoing it.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
