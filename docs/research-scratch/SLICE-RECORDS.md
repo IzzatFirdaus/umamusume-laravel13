@@ -8666,6 +8666,50 @@ The `ProvenanceBadge`/`ProvenanceMark` pair is a live hazard: 16 files still imp
 which is now an alias, and any test or reader that inspects it will find no glyphs and conclude the
 trust vocabulary is missing. Worth a follow-up to finish the rename.
 
+### 11. Backend BE-R09 — effective-turn Skill Points regression protection (2026-12-08)
+
+BE-R09 — Known issues, historical failures and meaningful regression protection reconciled
+Owner: Backend Architect (this session)
+Status: VERIFIED (coverage); INTEGRATION PENDING
+Source: V5 Prompt 27; R7-84 effective-turn SP
+
+Historical defect (R7-84):
+SkillsPlannerController::recommendedSection() read run SP from
+`$run->turnEntries->sortByDesc('turn')->first()?->sp`. A run whose LATEST turn recorded no SP
+returned no budget at all, even when an earlier turn had recorded one.
+
+Current corrected implementation:
+- app/Http/Controllers/Career/SkillsPlannerController.php runSkillPoints:
+  `$run->liveTurnEntries()->whereNotNull('sp')->reorder('turn', 'desc')->first()`
+- app/Models/TrainingRun.php liveTurnEntries():
+  `whereNull('superseded_by')->orderBy('turn')`; effectiveLatestTurn() handles loaded
+  relations with correction chains
+
+Regression coverage added (owned change only):
+tests/Feature/CareerSkillsPlannerRecommendationTest.php — one hunk, +26 lines
+- test_reads_the_run_sp_from_the_newest_turn_that_recorded_one: turn1=100, turn2=200 → sp=200
+- Pre-existing test_reads_the_run_sp_from_the_latest_turn_that_recorded_one: turn1=173, turn2=null → sp=173
+Superseded-correction branch covered by tests/Feature/ImportedRunSkillEvidenceTest.php — not a duplicate.
+
+Verification:
+- vendor/bin/pest tests/Feature/CareerSkillsPlannerRecommendationTest.php --no-coverage → 11 passed / 64 assertions
+- vendor/bin/pint --test --format agent tests/Feature/CareerSkillsPlannerRecommendationTest.php → passed
+- Patch-id (stable): 1b8b554d5551e443b4bdd31ebf60de16aad87ed1
+- Whole-file hash: 5bce44b36e7b833afd3e1dd63a406784148f9609
+
+Independent acceptance:
+- Adversarial self-review performed (this ledger entry); Hermes gate retained, outstanding.
+
+Integration correspondence:
+- Delivery evidence posted to trainerdesk-chat room 177 as message id 1239 (flat schema room/author/message).
+- Do not write master (no scoped integration window delegated).
+
+Blocker:
+- D2 full Backend qualification requires main agent freeze + Infrastructure confirmation.
+
+Next safe action:
+- Await main agent for D2 integration window; Hermes independent acceptance retained outstanding.
+
 ## 28. Dispatch — Step 0 audits, Phase 3 slices 3.5/3.6, ratchet outcome, 2026-10-19
 
 ### Step 0 — Evidence close-out (paste, not assert)

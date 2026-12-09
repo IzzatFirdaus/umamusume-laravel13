@@ -169,7 +169,6 @@ it('keeps a normal cached scratch read bound to its generated file', function ()
     }
 });
 
-
 it('resolves an authorized in-memory connectUsing target through the factory', function (): void {
     // An in-memory target has no file identity, so the identity check is
     // skipped by design; the next case covers a declared, file-backed identity.

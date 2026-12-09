@@ -24,7 +24,7 @@ One PUT covers every key because writing a preference is one action on the store
 
 | Key | Storage |
 | --- | --- |
-| `theme` | `light`, `dark`, `eva01`, or absent (follow the OS) |
+| `theme` | `light`, `dark`, `eva01`, `dreamers-dawn`, or absent (follow the OS) — `Preference::THEMES` is the authority |
 | `failure_estimate` | `off` / `on` |
 | `settings` | one JSON blob, sparse |
 
@@ -49,7 +49,7 @@ Props: `theme` (null when absent or unrecognised), `settings` with each known ke
 
 A hand-edited blob cannot reach the page as a half-number the form would then render as zero — the invented value these guards refuse.
 
-Screen sections (`Edit.vue`): Layout width, Target defaults, Data, Theme, Language, Dashboard — each a `section.card` with `aria-labelledby` and the radiogroups carrying `role="radiogroup"`.
+Screen sections (`Edit.vue`): seven cards in one flat sequence — Layout width, Theme, Character accents, Dashboard, Target defaults, General preferences, Data (2026-12-07; this paragraph previously described the older six-section order) — each a `section.card` with `aria-labelledby` and the radiogroups carrying `role="radiogroup"`.
 
 ---
 
@@ -57,7 +57,7 @@ Screen sections (`Edit.vue`): Layout width, Target defaults, Data, Theme, Langua
 
 `UpdatePreferenceRequest` requires `theme` and `failure_estimate` to be **present** (nullable), so a partial submit cannot silently drop a key:
 
-- `theme` in `light|dark|eva01` or null.
+- `theme` in `Preference::THEMES` (`light|dark|eva01|dreamers-dawn`) or null.
 - `failure_estimate` in `off|on`.
 - `settings` present, nullable, array.
 - `settings.default_scenario` must exist in config; `settings.recommendation_aggressiveness` in `AGGRESSIVENESS`; `settings.stat_target_defaults.*` integers `0..ScenarioCaps::hardCap()`; `settings.language` in `LANGUAGES`; `settings.dashboard_layout` in the six accepted words; `settings.dashboard_hidden_cards.*` in the five card keys.

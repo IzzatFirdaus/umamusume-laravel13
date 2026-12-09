@@ -176,8 +176,12 @@ function purgeOwnedSessionScratch(string $marker): void
     clearstatcache();
     $target = is_file($scratch) && ! is_link($scratch) ? stat($scratch) : false;
     $owner = is_file($anchor) && ! is_link($anchor) ? stat($anchor) : false;
+    // Windows path strings mix \\ and / (see sessionOwnsScratch in agent-run.php),
+    // so compare separators-normalised or an owned scratch is never purged.
+    $normalize = static fn (string $path): string => str_replace('\\', '/', $path);
     if (! is_array($data) || ($data['sessionKey'] ?? null) !== sessionKeyFor($marker)
-        || ($data['scratchPath'] ?? null) !== $scratch || $target === false || $owner === false
+        || ! is_string($data['scratchPath'] ?? null) || $normalize($data['scratchPath']) !== $normalize($scratch)
+        || $target === false || $owner === false
         || $target['ino'] === 0 || $target['ino'] !== $owner['ino'] || $target['dev'] !== $owner['dev']
         || ($data['identity'] ?? null) !== ['device' => $target['dev'], 'inode' => $target['ino']]) {
         return;
@@ -729,6 +733,13 @@ it('gives distinct session files to markers that share an eight-character prefix
     expect(sessionKeyFor($markerA))->not->toBe(sessionKeyFor($markerB));
 
     setFixtureSource($fixture);
+    // A previous failed run can leave an owned scratch whose recorded fixture
+    // source no longer exists. The launcher then refuses to reuse it
+    // (fail-closed) and this test aborts before its own purge, poisoning every
+    // later run. Purge by marker first: the helper proves ownership from the
+    // sidecar and file identity, not from the source path.
+    purgeOwnedSessionScratch($markerA);
+    purgeOwnedSessionScratch($markerB);
 
     setSessionMarker($markerA);
     [$codeA, $lineA] = runLauncherProbe("echo 'SESSION_DB='.basename(config('database.connections.sqlite.database'));\n");

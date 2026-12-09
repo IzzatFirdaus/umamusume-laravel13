@@ -62,6 +62,10 @@ async function stop(child: ChildProcess): Promise<void> {
 interface DisposableApp {
     baseURL: string;
     port: number;
+    // The disposable server's own PID. Negative cases must expect it, or they
+    // inherit the harness server's PID and the PID check fires before the
+    // database-identity refusal they exist to prove.
+    pid: number;
     stop: () => Promise<void>;
 }
 
@@ -107,20 +111,35 @@ async function startDisposableAppOnPort(port: number, options: {
     const baseURL = `http://127.0.0.1:${port}`;
 
     try {
+        // Wait on the identity endpoint, not /up: /up boots the whole application,
+        // and a disposable app started with a deliberately inconsistent identity
+        // crashes during that boot, wedging the single-threaded server so the real
+        // probe never answers. The identity endpoint answers without a full app
+        // boot and is exactly what these cases measure.
+        let ready = false;
         for (let attempt = 0; attempt < 50; attempt += 1) {
             if (child.exitCode !== null) {
                 throw new Error(`disposable server exited during startup (code ${child.exitCode})`);
             }
 
             try {
-                await fetch(`${baseURL}/up`, { signal: AbortSignal.timeout(1000) });
+                await fetch(`${baseURL}/__trainerdesk_browser_identity`, { signal: AbortSignal.timeout(1000) });
+                ready = true;
                 break;
             } catch {
                 await new Promise((done) => setTimeout(done, 100));
             }
         }
 
-        return { baseURL, port, stop: () => stop(child) };
+        if (!ready) {
+            throw new Error('disposable server did not answer the identity endpoint during startup');
+        }
+
+        if (child.pid === undefined) {
+            throw new Error('disposable server did not report a PID');
+        }
+
+        return { baseURL, port, pid: child.pid, stop: () => stop(child) };
     } catch (error) {
         await stop(child);
         throw error;
@@ -196,7 +215,7 @@ test('refuses a receiving application that uses a different scratch database', a
     });
 
     try {
-        await expect(verifyServerIdentity(app.baseURL, { ...expected, port: app.port, baseURL: app.baseURL }))
+        await expect(verifyServerIdentity(app.baseURL, { ...expected, port: app.port, baseURL: app.baseURL, serverPid: app.pid }))
             .rejects.toThrow(/database other than/);
     } finally {
         await app.stop();
@@ -210,7 +229,7 @@ test('refuses missing or inconsistent expected database identity', async () => {
     const missing = await startDisposableApp({ database: expected.scratchDatabase, token: expected.runToken });
 
     try {
-        await expect(verifyServerIdentity(missing.baseURL, { ...expected, port: missing.port, baseURL: missing.baseURL }))
+        await expect(verifyServerIdentity(missing.baseURL, { ...expected, port: missing.port, baseURL: missing.baseURL, serverPid: missing.pid }))
             .rejects.toThrow(/UMA_EXPECTED_DATABASE/);
     } finally {
         await missing.stop();
@@ -226,7 +245,7 @@ test('refuses missing or inconsistent expected database identity', async () => {
         // With a mismatched expected identity the application's own boot guard refuses
         // before the probe can answer (HTTP 500); with a missing one the probe reports
         // expectedMatches=false. Both are safe refusals, and neither reaches app data.
-        await expect(verifyServerIdentity(inconsistent.baseURL, { ...expected, port: inconsistent.port, baseURL: inconsistent.baseURL }))
+        await expect(verifyServerIdentity(inconsistent.baseURL, { ...expected, port: inconsistent.port, baseURL: inconsistent.baseURL, serverPid: inconsistent.pid }))
             .rejects.toThrow(/UMA_EXPECTED_DATABASE|probe answered HTTP 500/);
     } finally {
         await inconsistent.stop();

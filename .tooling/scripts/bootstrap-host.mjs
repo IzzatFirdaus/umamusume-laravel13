@@ -33,6 +33,15 @@ function expand(p) {
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
+// --only=<id>[,<id>...] restricts the run to the named target ids. Needed when
+// an unrelated target's applier is unresponsive or out of scope for the task:
+// a full run applies every host integration in this manifest, which is wider
+// than a single-host change should touch.
+const onlyArg = process.argv.find((a) => a.startsWith('--only='));
+const onlyIds = onlyArg
+  ? new Set(onlyArg.slice('--only='.length).split(',').map((s) => s.trim()).filter(Boolean))
+  : null;
+
 // Objects merge recursively; arrays union by serialized equality (existing
 // entries are never reordered or removed); scalar conflicts take the payload
 // value. Key order of the base object is preserved so idempotency holds.
@@ -157,6 +166,7 @@ function applyAppendYamlRow(path, target) {
 
 let changedCount = 0;
 for (const target of (manifest.targets || [])) {
+  if (onlyIds && !onlyIds.has(target.id)) continue;
   const path = expand(target.path);
   let result = { changed: false };
   if (target.strategy === 'merge') {

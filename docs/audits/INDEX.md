@@ -24,6 +24,7 @@ Central index for all audit artifacts in this repository. Organized by audit typ
 | | [`trainer-desk-v3-ux-retest/`](trainer-desk-v3-ux-retest/) | Retest screenshots for v3 UX |
 | **Advisor AI** | [`2026-11-22-advisor-ai-audit/`](2026-11-22-advisor-ai-audit/) | Advisor integration audit and [JSON response contract](2026-11-22-advisor-ai-audit/advisor-api-contract.json) |
 | **TrainerDesk M4 Product Audit** | [`2026-11-28-trainerdesk-m4-surface-inventory/`](2026-11-28-trainerdesk-m4-surface-inventory/) | Task 01 — frontend surface inventory and initialized coverage matrix (`AUD-20261128-001`) |
+| **Agent Environment Audit** | [`2026-12-09-agent-environment-audit/`](2026-12-09-agent-environment-audit/) | Qoder Desktop session capability audit vs AGENTS.md §9/§10a/§10b (`AUDIT.md`, evidence-backed, lettered recommendations) |
 
 ## Navigation
 
