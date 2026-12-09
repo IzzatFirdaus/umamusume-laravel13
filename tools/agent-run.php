@@ -80,7 +80,12 @@ foreach (['CLAUDE_SESSION_ID', 'CODEBUDDY_SESSION_ID'] as $marker) {
         break;
     }
 }
-$sessionKey = $sessionId !== null ? substr((string) $sessionId, 0, 8) : 'pid-'.getmypid().'-'.uniqid('', true);
+// The whole marker is hashed, never truncated: two distinct markers sharing an
+// 8-character prefix must not select the same session file, because sharing the
+// path also shares the database (one session reads and writes another's state).
+$sessionKey = $sessionId !== null
+    ? substr(hash('sha256', (string) $sessionId), 0, 16)
+    : 'pid-'.getmypid().'-'.uniqid('', true);
 
 $scratchDir = $repo.'/.scratch-uma/agent-sessions';
 if (! is_dir($scratchDir)) {
@@ -193,9 +198,23 @@ if (file_exists($scratch)) {
         exit(1);
     }
 
-    $source = new PDO('sqlite:'.$sourcePath, null, null, [PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READONLY]);
-    $source->exec("VACUUM INTO '".str_replace("'", "''", $scratch)."'");
-    $source = null;
+    // A failed seed must not leave a partial destination behind: an unowned
+    // half-written session file is litter that every later run refuses, and
+    // deleting it later would destroy recovery evidence. Purge it here, where
+    // this run is the only possible owner.
+    try {
+        $source = new PDO('sqlite:'.$sourcePath, null, null, [PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READONLY]);
+        $source->exec("VACUUM INTO '".str_replace("'", "''", $scratch)."'");
+        $source = null;
+    } catch (Throwable $e) {
+        foreach ([$scratch, $scratch.'-wal', $scratch.'-shm', $scratch.'.provenance.json'] as $partial) {
+            if (is_file($partial) && ! is_link($partial)) {
+                @unlink($partial);
+            }
+        }
+        fwrite(STDERR, '[agent-run] seeding from the synthetic fixture failed: '.$e->getMessage()."\n");
+        exit(1);
+    }
     writeProvenance($scratch, $sessionKey, $sourcePath);
     echo "[agent-run] session copy seeded from synthetic fixture\n";
 }

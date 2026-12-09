@@ -34,9 +34,7 @@ if (! function_exists('makeSyntheticDb')) {
             mkdir($scratchDir, 0777, true);
         }
         $path = $scratchDir.'/'.$label.'-'.uniqid('', true).'.sqlite';
-        @unlink($path);
-        @unlink($path.'-wal');
-        @unlink($path.'-shm');
+        unlinkSynthetic($path);
 
         $pdo = new PDO('sqlite:'.$path);
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -85,6 +83,118 @@ if (! function_exists('makeSyntheticDb')) {
     }
 }
 
+/**
+ * Every fixture delete goes through here. Scope is the only test: these tests
+ * point `database-safety.canonical` at a synthetic stand-in on purpose, so
+ * comparing against that key cannot work. The genuine file is never under the
+ * synthetic scope, so it is unreachable from this helper — and a path outside
+ * the scope throws instead of deleting, because a silent `@unlink()` on a
+ * function return is one refactor away from deleting the Trainer's database.
+ */
+function unlinkSynthetic(string $path): void
+{
+    $scope = realpath(base_path('.scratch-uma/synthetic'));
+    $target = realpath($path);
+    $resolved = $target === false ? $path : $target;
+
+    if ($scope === false || ! str_starts_with(str_replace('\\', '/', $resolved), str_replace('\\', '/', $scope).'/')) {
+        throw new RuntimeException("refusing to unlink outside synthetic fixture scope: {$path}");
+    }
+
+    foreach ([$path, $path.'-wal', $path.'-shm'] as $candidate) {
+        if (is_file($candidate) && ! is_link($candidate)) {
+            @unlink($candidate);
+        }
+    }
+}
+
+/**
+ * A fixture with an exact umamusume row count and unique markers, so a test can
+ * prove the session copy came from *this* source rather than a cached one.
+ */
+function makeSyntheticDbRows(string $label, int $rows): string
+{
+    $path = makeSyntheticDb($label);
+    $pdo = new PDO('sqlite:'.$path);
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo->beginTransaction();
+    for ($i = 2; $i <= $rows; $i++) {
+        $stmt = $pdo->prepare("INSERT INTO umamusume (slug, name, name_ja, release_status, created_at, updated_at)
+            VALUES (?, ?, ?, 'global_released', datetime('now'), datetime('now'))");
+        $stmt->execute([$label.'-'.$i, 'Row '.$i, '行'.$i]);
+    }
+    $pdo->commit();
+    $pdo = null;
+
+    return $path;
+}
+
+/**
+ * The session key the launcher derives for a marker. Mirrors agent-run.php: the
+ * whole marker is hashed, never truncated, so two markers sharing an 8-character
+ * prefix cannot select the same file.
+ */
+function sessionKeyFor(string $marker): string
+{
+    return substr(hash('sha256', $marker), 0, 16);
+}
+
+/**
+ * Remove a session scratch only when this session provably seeded it. A file
+ * without a matching provenance sidecar is left alone: it may be another
+ * session's work, or (pre-fix) a copy of operational data whose custody is an
+ * incident decision, not a test cleanup.
+ */
+function purgeOwnedSessionScratch(string $marker): void
+{
+    $scratch = base_path('.scratch-uma/agent-sessions/session-'.sessionKeyFor($marker).'.sqlite');
+    $sidecar = $scratch.'.provenance.json';
+
+    if (! is_file($sidecar) || is_link($sidecar)) {
+        return;
+    }
+
+    $data = json_decode((string) file_get_contents($sidecar), true);
+
+    if (! is_array($data) || ($data['sessionKey'] ?? null) !== sessionKeyFor($marker)) {
+        return;
+    }
+
+    foreach ([$scratch, $scratch.'-wal', $scratch.'-shm', $sidecar] as $owned) {
+        if (is_file($owned) && ! is_link($owned)) {
+            @unlink($owned);
+        }
+    }
+}
+
+function setFixtureSource(?string $path): void
+{
+    foreach (['UMA_SYNTHETIC_FIXTURE_SOURCE', 'UMA_CANONICAL_DATABASE'] as $name) {
+        putenv($name);
+        unset($_SERVER[$name], $_ENV[$name]);
+    }
+
+    if ($path !== null) {
+        putenv('UMA_SYNTHETIC_FIXTURE_SOURCE='.$path);
+        $_SERVER['UMA_SYNTHETIC_FIXTURE_SOURCE'] = $path;
+        $_ENV['UMA_SYNTHETIC_FIXTURE_SOURCE'] = $path;
+    }
+}
+
+function setSessionMarker(?string $marker): void
+{
+    foreach (['CLAUDE_SESSION_ID', 'CODEBUDDY_SESSION_ID'] as $name) {
+        putenv($name);
+        unset($_SERVER[$name], $_ENV[$name]);
+    }
+
+    if ($marker !== null) {
+        putenv('CLAUDE_SESSION_ID='.$marker);
+        $_SERVER['CLAUDE_SESSION_ID'] = $marker;
+        $_ENV['CLAUDE_SESSION_ID'] = $marker;
+    }
+}
+
 beforeEach(function () use (&$currentSyntheticCanonical) {
     // Reset RefreshDatabase state so the global :memory: migration runner
     // (tests/Pest.php applies RefreshDatabase to all Feature tests) does not
@@ -109,9 +219,7 @@ afterEach(function () use (&$currentSyntheticCanonical) {
 
     if ($currentSyntheticCanonical !== null) {
         DB::purge('sqlite');
-        @unlink($currentSyntheticCanonical);
-        @unlink($currentSyntheticCanonical.'-wal');
-        @unlink($currentSyntheticCanonical.'-shm');
+        unlinkSynthetic($currentSyntheticCanonical);
         $currentSyntheticCanonical = null;
     }
 });
@@ -257,9 +365,7 @@ PHP);
     expect(filesize($canonical))->toBe($sizeBefore);
 
     DB::purge('sqlite');
-    @unlink($canonical);
-    @unlink($canonical.'-wal');
-    @unlink($canonical.'-shm');
+    unlinkSynthetic($canonical);
 
     putenv('CLAUDE_SESSION_ID');
     unset($_SERVER['CLAUDE_SESSION_ID'], $_ENV['CLAUDE_SESSION_ID']);
@@ -271,6 +377,12 @@ it('launcher subprocess seeds from a validated synthetic fixture and isolates wr
     $fixture = makeSyntheticDb('launcher-fixture');
     $fixtureCount = (int) (new PDO('sqlite:'.$fixture))
         ->query('SELECT COUNT(*) FROM umamusume')->fetchColumn();
+
+    // A unique marker keeps this test's session scratch private and re-runnable:
+    // reusing the harness marker would collide with a previous run's owned file,
+    // whose provenance names a different fixture and is therefore refused.
+    $marker = 'fixture-seed-'.uniqid('', true);
+    setSessionMarker($marker);
 
     putenv('UMA_SYNTHETIC_FIXTURE_SOURCE='.$fixture);
     $_SERVER['UMA_SYNTHETIC_FIXTURE_SOURCE'] = $fixture;
@@ -318,9 +430,9 @@ PHP);
         unset($_SERVER[$name], $_ENV[$name]);
     }
     DB::purge('sqlite');
-    @unlink($fixture);
-    @unlink($fixture.'-wal');
-    @unlink($fixture.'-shm');
+    purgeOwnedSessionScratch($marker);
+    setSessionMarker(null);
+    unlinkSynthetic($fixture);
 });
 
 it('launcher refuses to seed when no synthetic fixture source is configured', function () {
@@ -418,9 +530,7 @@ PHP);
 
     unlink($script);
     DB::purge('sqlite');
-    @unlink($canonical);
-    @unlink($canonical.'-wal');
-    @unlink($canonical.'-shm');
+    unlinkSynthetic($canonical);
 
     $line = implode(' ', $output);
 
@@ -435,4 +545,248 @@ PHP);
     expect((int) ($runs[1] ?? 0))->toBeGreaterThan(0);
     expect((int) ($vets[1] ?? 0))->toBeGreaterThan(0);
     expect($line)->toContain('synthetic=0');
+});
+
+/**
+ * Run the launcher against a probe payload and return [exitCode, output].
+ */
+function runLauncherProbe(string $probeBody): array
+{
+    $script = base_path('.scratch-uma/guard-probe-'.uniqid('', true).'.php');
+    file_put_contents($script, "<?php\n".$probeBody);
+
+    $output = [];
+    $code = 0;
+    exec(PHP_BINARY.' '.escapeshellarg(base_path('tools/agent-run.php')).' '.escapeshellarg($script).' 2>&1', $output, $code);
+
+    unlink($script);
+
+    return [$code, implode(' ', $output)];
+}
+
+it('seeds an independent five-row fixture to exactly five rows', function () {
+    // Distinct row count and markers from every other fixture: a cached three-row
+    // session copy cannot satisfy this, so it proves the named source was used.
+    $fixture = makeSyntheticDbRows('five', 5);
+    $marker = 'five-row-'.uniqid('', true);
+    setFixtureSource($fixture);
+    setSessionMarker($marker);
+
+    [$code, $line] = runLauncherProbe(<<<'PHP'
+$path = config('database.connections.sqlite.database');
+echo 'SESSION_DB='.basename($path)."\n";
+echo 'SESSION_COUNT='.Illuminate\Support\Facades\DB::table('umamusume')->count()."\n";
+echo 'MARKERS='.Illuminate\Support\Facades\DB::table('umamusume')->where('slug', 'like', 'five-%')->count()."\n";
+PHP);
+
+    expect($code)->toBe(0);
+    expect($line)->toContain('SESSION_DB=session-');
+    expect($line)->toContain('seeded from synthetic fixture');
+    expect($line)->toContain('SESSION_COUNT=5');
+    expect($line)->toContain('MARKERS=5');
+
+    purgeOwnedSessionScratch($marker);
+    unlinkSynthetic($fixture);
+    setFixtureSource(null);
+    setSessionMarker(null);
+});
+
+it('refuses to reuse a stale session database and leaves it untouched', function () {
+    // A session file this launcher did not seed (no provenance sidecar) is neither
+    // reused nor deleted: reusing it could hand operational data to the payload,
+    // deleting it would destroy the only recovery evidence for that copy.
+    $fixture = makeSyntheticDbRows('stale-source', 3);
+    $marker = 'stale-session-'.uniqid('', true);
+    $sessionKey = sessionKeyFor($marker);
+    $scratch = base_path('.scratch-uma/agent-sessions/session-'.$sessionKey.'.sqlite');
+
+    if (file_exists($scratch) || file_exists($scratch.'.provenance.json')) {
+        unlinkSynthetic($fixture);
+        $this->markTestSkipped('session scratch name already present; refusing to touch a file this test did not create');
+    }
+
+    $pdo = new PDO('sqlite:'.$scratch);
+    $pdo->exec('CREATE TABLE umamusume (id INTEGER PRIMARY KEY, slug TEXT)');
+    for ($i = 1; $i <= 99; $i++) {
+        $pdo->exec("INSERT INTO umamusume (slug) VALUES ('stale-{$i}')");
+    }
+    $pdo = null;
+    $sizeBefore = filesize($scratch);
+
+    setFixtureSource($fixture);
+    setSessionMarker($marker);
+
+    [$code, $line] = runLauncherProbe("echo 'PAYLOAD_RAN';\n");
+
+    expect($code)->toBe(1);
+    expect($line)->toContain('untrusted or ambiguous');
+    expect($line)->not->toContain('PAYLOAD_RAN');
+    expect(file_exists($scratch))->toBeTrue();
+    expect(filesize($scratch))->toBe($sizeBefore);
+
+    @unlink($scratch);
+    unlinkSynthetic($fixture);
+    setFixtureSource(null);
+    setSessionMarker(null);
+});
+
+it('refuses a corrupt existing session database without deleting it', function () {
+    // OD-I: an existing isolated target that is not a readable SQLite database is
+    // refused before any write, and preserved (it is evidence, not litter).
+    $fixture = makeSyntheticDbRows('corrupt-source', 3);
+    $marker = 'corrupt-session-'.uniqid('', true);
+    $scratch = base_path('.scratch-uma/agent-sessions/session-'.sessionKeyFor($marker).'.sqlite');
+
+    if (file_exists($scratch) || file_exists($scratch.'.provenance.json')) {
+        unlinkSynthetic($fixture);
+        $this->markTestSkipped('session scratch name already present; refusing to touch a file this test did not create');
+    }
+
+    // Not a SQLite file at all: the header gate refuses it before any write.
+    file_put_contents($scratch, 'NOT-A-SQLITE-DATABASE'.str_repeat('x', 96));
+    $sizeBefore = filesize($scratch);
+
+    setFixtureSource($fixture);
+    setSessionMarker($marker);
+
+    [$code, $line] = runLauncherProbe("echo 'PAYLOAD_RAN';\n");
+
+    expect($code)->toBe(1);
+    expect($line)->toContain('corrupt or not a SQLite database');
+    expect($line)->not->toContain('PAYLOAD_RAN');
+    expect(file_exists($scratch))->toBeTrue();
+    expect(filesize($scratch))->toBe($sizeBefore);
+
+    @unlink($scratch);
+    unlinkSynthetic($fixture);
+    setFixtureSource(null);
+    setSessionMarker(null);
+});
+
+it('removes a partially written session copy when seeding fails', function () {
+    // Magic-valid but structurally invalid source: validation passes the header
+    // gate, the VACUUM fails, and the half-written destination must not survive.
+    $fixture = base_path('.scratch-uma/synthetic/broken-'.uniqid('', true).'.sqlite');
+    file_put_contents($fixture, "SQLite format 3\0".str_repeat("\0", 96).'not-a-real-database');
+
+    $marker = 'seed-failure-'.uniqid('', true);
+    $scratch = base_path('.scratch-uma/agent-sessions/session-'.sessionKeyFor($marker).'.sqlite');
+
+    if (file_exists($scratch) || file_exists($scratch.'.provenance.json')) {
+        unlinkSynthetic($fixture);
+        $this->markTestSkipped('session scratch name already present; refusing to touch a file this test did not create');
+    }
+
+    setFixtureSource($fixture);
+    setSessionMarker($marker);
+
+    [$code, $line] = runLauncherProbe("echo 'PAYLOAD_RAN';\n");
+
+    expect($code)->toBe(1);
+    expect($line)->toContain('seeding from the synthetic fixture failed');
+    expect($line)->not->toContain('PAYLOAD_RAN');
+    expect(file_exists($scratch))->toBeFalse();
+    expect(file_exists($scratch.'-wal'))->toBeFalse();
+    expect(file_exists($scratch.'-shm'))->toBeFalse();
+    expect(file_exists($scratch.'.provenance.json'))->toBeFalse();
+
+    unlinkSynthetic($fixture);
+    setFixtureSource(null);
+    setSessionMarker(null);
+});
+
+it('refuses a file URI, a relative path and a traversal alias as fixture source', function () {
+    $fixture = makeSyntheticDbRows('alias-source', 3);
+    $canonical = base_path('database/database.sqlite');
+
+    $attempts = [
+        'file:///'.$fixture,
+        '.scratch-uma/synthetic/fixture.sqlite',
+        base_path('.scratch-uma/synthetic/../../database/database.sqlite'),
+        $canonical,
+    ];
+
+    foreach ($attempts as $attempt) {
+        setFixtureSource($attempt);
+        setSessionMarker('alias-'.uniqid('', true));
+
+        [$code, $line] = runLauncherProbe("echo 'PAYLOAD_RAN';\n");
+
+        expect($code)->toBe(1);
+        expect($line)->toContain('synthetic fixture source refused');
+        expect($line)->not->toContain('PAYLOAD_RAN');
+    }
+
+    setFixtureSource(null);
+    setSessionMarker(null);
+    unlinkSynthetic($fixture);
+});
+
+it('gives distinct session files to markers that share an eight-character prefix', function () {
+    // Truncating the marker to 8 characters made two distinct sessions share one
+    // database. The key is now the whole marker, hashed.
+    $fixture = makeSyntheticDbRows('prefix-source', 3);
+    $markerA = 'prefix-collision-AAA';
+    $markerB = 'prefix-collision-BBB';
+
+    expect(substr($markerA, 0, 8))->toBe(substr($markerB, 0, 8));
+    expect(sessionKeyFor($markerA))->not->toBe(sessionKeyFor($markerB));
+
+    setFixtureSource($fixture);
+
+    setSessionMarker($markerA);
+    [$codeA, $lineA] = runLauncherProbe("echo 'SESSION_DB='.basename(config('database.connections.sqlite.database'));\n");
+
+    setSessionMarker($markerB);
+    [$codeB, $lineB] = runLauncherProbe("echo 'SESSION_DB='.basename(config('database.connections.sqlite.database'));\n");
+
+    expect($codeA)->toBe(0);
+    expect($codeB)->toBe(0);
+    preg_match('/SESSION_DB=(\S+)/', $lineA, $a);
+    preg_match('/SESSION_DB=(\S+)/', $lineB, $b);
+    expect($a[1] ?? '')->not->toBe('');
+    expect($b[1] ?? '')->not->toBe('');
+    expect($a[1])->not->toBe($b[1]);
+
+    purgeOwnedSessionScratch($markerA);
+    purgeOwnedSessionScratch($markerB);
+    setFixtureSource(null);
+    setSessionMarker(null);
+    unlinkSynthetic($fixture);
+});
+
+it('strips inherited operator authorisation from the payload environment', function () {
+    // An agent child must not gain canonical write or destructive access merely by
+    // inheriting the parent shell's operator acknowledgement.
+    $fixture = makeSyntheticDbRows('inherited-source', 3);
+    $marker = 'inherited-'.uniqid('', true);
+
+    putenv('UMA_OPERATOR_ACKNOWLEDGED=yes');
+    $_SERVER['UMA_OPERATOR_ACKNOWLEDGED'] = 'yes';
+    $_ENV['UMA_OPERATOR_ACKNOWLEDGED'] = 'yes';
+    putenv('UMA_ALLOW_CANONICAL_DESTRUCTIVE=true');
+    $_SERVER['UMA_ALLOW_CANONICAL_DESTRUCTIVE'] = 'true';
+    $_ENV['UMA_ALLOW_CANONICAL_DESTRUCTIVE'] = 'true';
+
+    setFixtureSource($fixture);
+    setSessionMarker($marker);
+
+    [$code, $line] = runLauncherProbe(<<<'PHP'
+echo 'ACK=['.((string) (getenv('UMA_OPERATOR_ACKNOWLEDGED') ?: ($_SERVER['UMA_OPERATOR_ACKNOWLEDGED'] ?? '')))."]\n";
+echo 'DESTRUCTIVE=['.((string) (getenv('UMA_ALLOW_CANONICAL_DESTRUCTIVE') ?: ($_SERVER['UMA_ALLOW_CANONICAL_DESTRUCTIVE'] ?? '')))."]\n";
+PHP);
+
+    expect($code)->toBe(0);
+    expect($line)->toContain('ACK=[]');
+    expect($line)->toContain('DESTRUCTIVE=[]');
+
+    purgeOwnedSessionScratch($marker);
+    unlinkSynthetic($fixture);
+    setFixtureSource(null);
+    setSessionMarker(null);
+
+    foreach (['UMA_OPERATOR_ACKNOWLEDGED', 'UMA_ALLOW_CANONICAL_DESTRUCTIVE'] as $name) {
+        putenv($name);
+        unset($_SERVER[$name], $_ENV[$name]);
+    }
 });
