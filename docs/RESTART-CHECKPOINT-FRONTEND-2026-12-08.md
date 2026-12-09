@@ -2300,6 +2300,37 @@ feels right. `flash-name-mechanism.spec.ts` owns that and is gate-blocked, and t
 so any browser case reading it would race the walk — which is exactly why the structural half is worth
 holding separately.
 
+## 2bi. Deferred Cockpit props — one defer, and it is properly covered (no commit)
+
+C2 lists "deferred Cockpit" among its verify items. Checked at both ends rather than assuming.
+
+**Server: exactly one deferred prop in the whole application.**
+
+```
+CockpitController:339
+  'performance' => Inertia::defer(fn (): array => $this->performanceSection($run), 'cockpit-secondary', true),
+```
+
+That matches the `<Deferred data="performance">` I verified in §2ag — same prop, same name, one
+occurrence each side. A second defer would have meant a prop the frontend never asks for; a missing one
+would have meant a `<Deferred>` waiting on nothing.
+
+**The design detail that makes it correct:** `performance_input` at `:338` is **deliberately
+un-deferred**. It is the cheap matrix flag saying whether this scenario draws a Performance region at
+all, and the page needs it to decide whether to render a placeholder. Deferring it would mean showing a
+loading box for a region Grand Concert's siblings never draw — the "placeholder for a region the
+scenario never draws would be a lie" the comment records.
+
+**Behaviour: covered on both sides.** `CockpitDeferredPropsTest` asserts
+`->missing('performance')` with `performance_input` present on first paint, then
+`->loadDeferredProps('cockpit-secondary', …)` returning the reading on the group reload. That is the
+whole contract: absent from the first payload, resolved by the partial reload, capability flag always
+present.
+
+**What this does not establish.** That the fallback and rescue slots render correctly in a browser, that
+the loading state is announced, or that the retry I corrected in §2ag actually refetches. Those are
+rendered observations and remain under gate #294.
+
 ## 8. Exact next safe action
 
 0. **Branch state, measured 2026-12-09 (this entry was stale and is replaced).**
