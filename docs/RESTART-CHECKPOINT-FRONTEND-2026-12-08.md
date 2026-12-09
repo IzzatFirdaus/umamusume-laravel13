@@ -890,6 +890,12 @@ the tree carries other sessions' in-flight edits and `AGENTS.md` §9 forbids `--
   `bf412e99ce0ac287b64dbcde08091c119bbe6efa0678fbc0f8bc216149de7ddd` (+9/-0 vs HEAD), identical to
   the content recorded in this checkpoint's original revision, and `git status` shows it modified.
   A copy also sits at `%TEMP%\Edit.both.vue` (same hash) so a peer `git clean` cannot lose it again.
+
+  *Citation correction (2026-12-09):* the ruling point for this contract is `SCREEN_SPEC.md:1738`
+  ("Error → … focus moves to the first invalid control in DOM order"), not `:1409`, which is the
+  "Form dirty" row. The connexion is unchanged — the sentence naming the pre-OD-02 rule is the one at
+  `:1738` — but the reference above predates this check and is recorded here rather than rewritten,
+  because the entry's substance and its hash were verified under the old numbering.
 - **N5.1 / `ErrorSummary.vue`**: untouched. Zero importers at HEAD.
 - **KI-175 / KI-176**: need an authorised runtime capture.
 
@@ -2034,6 +2040,41 @@ rule, and that rule currently reports rather than enforces, which is itself the 
 
 **What this does not establish:** that any of those 54 renders differently. Correctness is identical;
 only the route to the value differs. Rendered appearance remains gate #294.
+
+## 2ba. Every non-gated gate is green — the consolidated state (no commit)
+
+Two checks this session had never done across its own diff, rather than one file at a time.
+
+**`pint` across all thirteen PHP files any of my commits touch** — the controller and twelve test
+files — passes in one invocation. Individual per-file runs had all passed, but a whole-diff run is what
+proves no file was missed from the list.
+
+**The combined `typecheck` script** (both `vue-tsc` and `tsc` in one command) exits 0. The halves had
+been run separately; the composite is what CI would call.
+
+The full picture, all measured on this tree:
+
+| Gate | Result |
+|---|---|
+| Pest Feature | **3082 passed**, 43609 assertions, 1 red owned by another session (§2ay) |
+| Pest Unit | **182 passed**, 658 assertions |
+| `npm run typecheck` | exit 0 |
+| `npm run lint:ui` | exit 0, advisory items recorded (§2az) |
+| `pint --test` on the whole diff | passed, 13 files |
+| `tests/browser`, `test:a11y` | **not run** — gate #294 |
+
+**3264 Pest tests passing.** Sixteen guard files, each falsified individually and confirmed green
+together. Nothing above is inferred from a partial run or a commit message.
+
+**The one blocked row is the whole of what remains.** Rendered verification needs an authorised runtime
+bound to a Main-designated candidate; gate #294, Hold #234, P0, S1 and B1 containment 0/8 are all
+unchanged, and `public/build` is stale at `2026-12-08T06:53:16.431Z`, so a browser run today would
+exercise pre-OD-03 code regardless of who ran it.
+
+Two documentation defects I measured and did not edit, because both are another owner's:
+`SCREEN_SPEC.md:1738` still states the pre-OD-02 refusal-focus contract — "focus moves to the first
+invalid control in DOM order" — where the working tree carries the group-refusal rule (§2z), and
+`DESIGN.md:1700` still claims four `outline-green` violations that `4f1aae8` deleted (§2ax).
 
 ## 8. Exact next safe action
 
