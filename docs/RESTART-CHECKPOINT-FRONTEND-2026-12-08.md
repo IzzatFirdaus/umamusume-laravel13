@@ -2360,6 +2360,38 @@ record older than the tree as a hypothesis rather than a fact.
 
 **Re-running the full Feature suite now** for a clean verdict. It is not claimed here.
 
+## 2bk. C2's sparse saves and same-turn revision — both covered (no commit)
+
+The last two C2 items I had named but not checked. Both are the kind of thing that looks covered
+because the feature exists, so I read the cases rather than the feature.
+
+**Sparse preference saves.** `PreferenceControlsTest:211` — *"stores a sparse blob and drops the row
+when every structured key is cleared"*. A payload carrying two of the four keys stores two: an unset
+preference is **absent, not a null to store**, which is the model's own absence rule. And clearing every
+structured key **drops the row** rather than leaving an empty one. Both halves of "sparse" are asserted,
+not just the write.
+
+**Same-turn revision behaviour.** `PreferenceRevisionTest` covers the atomic compare-and-advance
+contract in seven cases:
+
+| Case | What it pins |
+|---|---|
+| advances exactly once on a matching baseline | `epoch-0` → `epoch-1` |
+| refuses a stale baseline without mutation | revision unchanged on the refusal |
+| defeats ABA | a delayed write with an old baseline matches zero rows |
+| initializes idempotently | a second call does not rotate |
+| missing revision row | treated as an unavailable editor, not as a fresh start |
+| large decimal counters | no machine-integer overflow |
+| corrupt state preserved | re-initialising does not "repair" it |
+
+The ABA case is the one worth naming: two writes arriving out of order with the same starting baseline
+is exactly the failure a naive increment allows, and the case proves the second matches zero rows rather
+than silently overwriting.
+
+**What this does not establish.** That the *form* behaves correctly — dirty state, re-baselining after a
+confirmed save, the savebar's "All changes saved" line, focus on refusal. Those are `Edit.vue`'s and are
+rendered behaviour under gate #294; §2aa records what the five preference tests do and do not cover.
+
 ## 8. Exact next safe action
 
 0. **Branch state, measured 2026-12-09 (this entry was stale and is replaced).**
