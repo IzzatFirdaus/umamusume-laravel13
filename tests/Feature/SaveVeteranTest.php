@@ -299,6 +299,10 @@ it('attaches the IME guard to every write form with free-text entry', function (
         'resources/js/components/career/UnityCupRoster.vue' => 'addForm',
         'resources/js/components/scenario/TrackblazerPanel.vue' => 'purchaseFormElement',
         'resources/js/pages/Legacy/Builder.vue' => 'builderForm',
+        // Found on 2026-12-09 by enumerating write forms for free-text controls, not by trusting
+        // this list. Both post to the server through useForm and both carry their event's own words.
+        'resources/js/pages/Career/InheritanceEvent.vue' => 'eventForm',
+        'resources/js/pages/Career/EventDecision.vue' => 'choiceForm',
         'resources/js/pages/Career/TrainingDetail.vue' => null,
     ];
 
@@ -323,6 +327,11 @@ it('attaches the IME guard to every write form with free-text entry', function (
     expect(substr_count((string) file_get_contents(base_path('resources/js/components/career/TeamRoster.vue')), 'useImeSafeSubmit('))->toBe(2);
     expect(substr_count((string) file_get_contents(base_path('resources/js/components/career/UnityCupRoster.vue')), 'useImeSafeSubmit('))->toBe(2);
     expect(substr_count((string) file_get_contents(base_path('resources/js/pages/Career/RaceDecision.vue')), 'useImeSafeSubmit('))->toBe(2);
+
+    // The manual race form and the two event pages were each a whole write path that the first
+    // sweep missed. Pinned by count so a rewrite that drops one is caught.
+    expect(substr_count((string) file_get_contents(base_path('resources/js/pages/Career/InheritanceEvent.vue')), 'useImeSafeSubmit('))->toBe(1);
+    expect(substr_count((string) file_get_contents(base_path('resources/js/pages/Career/EventDecision.vue')), 'useImeSafeSubmit('))->toBe(1);
 });
 
 /*

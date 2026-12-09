@@ -33,6 +33,7 @@ import SparkChip from '../../components/legacy/SparkChip.vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { computed, nextTick, ref, watch } from 'vue';
 import { useVisitState } from '../../composables/useVisitState';
+import { useImeSafeSubmit } from '../../composables/useImeSafeSubmit';
 import { BaseInput, BaseSelect, BaseTextarea } from '../../components/Form';
 
 interface RunSection {
@@ -274,6 +275,15 @@ watch(
     },
 );
 
+/*
+ * IME-safe submission. Four free-text fields name the event as the client showed it — including the
+ * choice label and the origin note — so a composing Enter would record the event before the value
+ * was finished. This form was missed by the first sweep of the class: it was found by enumerating
+ * forms for free-text controls rather than by trusting the earlier list.
+ */
+const eventForm = ref<HTMLFormElement | null>(null);
+useImeSafeSubmit(eventForm);
+
 const submitEvent = (): void => {
     form.post(props.write.action, {
         preserveScroll: true,
@@ -369,7 +379,7 @@ const statusGlyphClass = (status: Milestone['status']): string => {
             That screen did not load. Nothing was saved; try again.
         </p>
 
-        <form @submit.prevent="submitEvent">
+        <form ref="eventForm" @submit.prevent="submitEvent">
             <section class="card" aria-labelledby="ancestry-heading">
                 <h2 id="ancestry-heading">Inheritance</h2>
                 <p class="sub">Two parents and two grandparents behind each, per the six-ancestor rule. A repeated ancestor contributes compatibility 0.</p>

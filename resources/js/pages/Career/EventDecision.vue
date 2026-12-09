@@ -26,6 +26,7 @@ import { Head, useForm } from '@inertiajs/vue3';
 import { computed, nextTick, ref, watch } from 'vue';
 import { useVisitState } from '../../composables/useVisitState';
 import { undoTurnLabel } from '../../lib/career/turnDisplay';
+import { useImeSafeSubmit } from '../../composables/useImeSafeSubmit';
 import { BaseInput, BaseRadio, BaseSelect, BaseTextarea } from '../../components/Form';
 
 interface RunSection {
@@ -154,6 +155,14 @@ watch(
 // The flashed confirmation lands through `AppLayout`'s own `flash.status` banner (one surface
 // for the whole app), so this page renders none of its own.
 
+/*
+ * IME-safe submission. The choice label, the event name as the client showed it, the support-card
+ * name and the origin note are all free text, so a composing Enter would record the choice before
+ * the value was finished. Found by enumerating write forms for free-text controls.
+ */
+const choiceForm = ref<HTMLFormElement | null>(null);
+useImeSafeSubmit(choiceForm);
+
 const submitChoice = (): void => {
     form.post(props.write.action, {
         preserveScroll: true,
@@ -258,7 +267,7 @@ const metaTitle = (item: { value: number | string | null; band_text?: string | n
             </details>
         </section>
 
-        <form @submit.prevent="submitChoice">
+        <form ref="choiceForm" @submit.prevent="submitChoice">
             <div class="grid gap-4 g-side">
                 <section class="card" aria-labelledby="event-what-heading">
                     <h2 id="event-what-heading">What the event shows</h2>
