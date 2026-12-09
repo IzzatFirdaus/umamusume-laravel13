@@ -2076,6 +2076,40 @@ Two documentation defects I measured and did not edit, because both are another 
 invalid control in DOM order" — where the working tree carries the group-refusal rule (§2z), and
 `DESIGN.md:1700` still claims four `outline-green` violations that `4f1aae8` deleted (§2ax).
 
+## 2bb. I introduced a defect in the IME fix, and found it by re-reading my own logic (`dafae6d0`)
+
+The composable I shipped in `34971f6e` had a bug that would have made **all ten wired forms
+uninteractive after the Trainer's first IME use** — a worse outcome than the defect it was written to
+fix.
+
+**The mechanism.** It set ONE flag from both `compositionstart` and the 229 keydown, and cleared it only
+on `compositionend`. But Safari fires `compositionend` *before* the keydown that follows it — the exact
+ordering inversion the microtask deferral exists for. So the 229 keydown set the flag *after* the only
+event that could clear it had already run, and nothing ever reset it: every subsequent submit was
+cancelled, permanently, on every form.
+
+**The fix is two guards, because they answer different questions:**
+
+- `open` — is a composition running *now*? Set on start, cleared on end, deferred one microtask for the
+  inversion.
+- `suppressNextSubmit` — was *this* Enter composing? Set by a 229 keydown that outlived the window,
+  consumed and cleared by the next submit.
+
+The latch is cleared **unconditionally** before the early return, so a submit that was not suppressed
+cannot leave it armed for the next one — the mirror of the same bug.
+
+**Why no test caught it.** The guard I wrote asserted the *shape* of the flag check (`if (! composing)`),
+and the shape was right while the lifetime was wrong. A source assertion over a flag's name cannot see
+when it is cleared. The guard now pins the two-flag design and the unconditional consumption, and carries
+a comment saying why one flag was wrong — but the honest account is that this was found by re-reading the
+logic, not by any evaluator I had written.
+
+Falsified by collapsing the two flags back into one: fails at `SaveVeteranTest.php:272`.
+
+**This is the strongest argument yet for the gate that blocks me.** A defect that breaks every form on
+its first IME use is exactly what a browser run with a real IME catches in seconds, and exactly what
+source assertions are worst at. Gate #294 is why it shipped at all, and why it survived two commits.
+
 ## 8. Exact next safe action
 
 0. **Branch state, measured 2026-12-09 (this entry was stale and is replaced).**
