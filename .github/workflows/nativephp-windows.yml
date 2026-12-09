@@ -53,14 +53,28 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     needs: gates
+    # Job-level empty assignment overrides any repository/environment-level
+    # non-empty ELECTRON_RUN_AS_NODE so every step in this job inherits at most
+    # an empty value. Isolated PowerShell steps cannot persist removals across
+    # step boundaries, so job-level env is the effective control.
+    env:
+      ELECTRON_RUN_AS_NODE: ''
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Remove ELECTRON_RUN_AS_NODE if present
+      - name: Remove ELECTRON_RUN_AS_NODE from build process
         shell: pwsh
-        run: Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
+        run: |
+          # Effective removal within this step's process: [System.Environment]
+          # targets the process block so the unset is visible to child processes
+          # spawned within this step (including composer/php subprocesses).
+          [System.Environment]::SetEnvironmentVariable('ELECTRON_RUN_AS_NODE', $null, [System.EnvironmentVariableTarget]::Process)
+          if ($env:ELECTRON_RUN_AS_NODE) {
+            Write-Error "ELECTRON_RUN_AS_NODE is still set after removal"
+            exit 1
+          }
 
       - name: Setup PHP 8.5
         uses: shivammathur/setup-php@v2

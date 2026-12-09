@@ -8,7 +8,9 @@
  */
 $envVar = 'ELECTRON_RUN_AS_NODE';
 
-if (isset($_SERVER[$envVar]) || getenv($envVar) !== false) {
+$value = $_SERVER[$envVar] ?? $_ENV[$envVar] ?? getenv($envVar);
+
+if (is_string($value) && $value !== '') {
     fwrite(STDERR, "ERROR: {$envVar} is set. Unset it before running native:build.\n");
     fwrite(STDERR, "       This variable causes Electron to run as Node.js, which hangs the build.\n");
     exit(1);
