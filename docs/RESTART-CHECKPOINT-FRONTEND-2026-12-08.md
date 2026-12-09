@@ -2392,6 +2392,33 @@ than silently overwriting.
 confirmed save, the savebar's "All changes saved" line, focus on refusal. Those are `Edit.vue`'s and are
 rendered behaviour under gate #294; §2aa records what the five preference tests do and do not cover.
 
+## 2bl. Runtime restart — recovery verified, nothing lost (no commit)
+
+The local runtime stopped mid-turn while a full Feature re-run was in flight. Checked the state rather
+than assuming it survived.
+
+**Repository intact.** `HEAD` `c1ed82f2`, tree `91a24cc2`, 84 ahead / 0 behind `origin/master`. The only
+dirty paths are the two that were dirty before: another session's `AgentSessionIsolationTest.php` edit and
+its untracked `ListItemParentageTest.php`. Nothing of mine was uncommitted when the runtime stopped, so
+nothing was lost.
+
+**SITREP intact.** 166 276 bytes, every section through §2bk present, file ending cleanly at §8's item 7.
+An interrupted write would have truncated mid-entry; it did not.
+
+**Guards intact and passing.** `RunDeleteTest` + `FlashLiveRegionTest` + `SaveVeteranTest` →
+**24 passed (219 assertions)**. Spot-checked `ConfirmDelete.vue:65` by reading it: still binds
+`props.run.run_url` verbatim, so the F04 fix survived.
+
+**The interrupted run produced no verdict.** `full-feature-2.txt` stopped at 175 182 bytes with
+**zero `FAILED` markers** and no summary — a partial run, not a result. It is being re-run as
+`fe-final-3.txt`; the cancellation is the runtime's, not a test failure, and must not be read as either
+pass or fail.
+
+**Why this entry exists at all.** §2bj is the fifth record this session that was true when written and
+stale later. A recovery is the same hazard in a different direction: a reader who finds a truncated gate
+log cannot tell an interrupted run from a failing one, so the distinction is worth stating once here
+rather than being inferred from a missing summary line.
+
 ## 8. Exact next safe action
 
 0. **Branch state, measured 2026-12-09 (this entry was stale and is replaced).**
