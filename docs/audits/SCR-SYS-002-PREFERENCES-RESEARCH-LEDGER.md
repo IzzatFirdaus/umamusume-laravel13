@@ -65,8 +65,9 @@ across `dashboard`, `catalog-detail` and `career-snapshot`).
 
 ### Why nothing was reimplemented
 
-Seven of eight are already fixed with named regression specs. The two remainders are an owner
-ruling and a backend field, neither of which a frontend change can legitimately supply. Rebuilding
+Six of the eight are fully fixed with named regression specs; TD-03 and TD-08 are partial, not
+fixed. Both remainders are an owner ruling and a backend field, neither of which a frontend change
+can legitimately supply. Rebuilding
 them would have meant inventing a product decision or fabricating a filter over data the server
 does not send.
 

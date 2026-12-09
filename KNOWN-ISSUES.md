@@ -83,7 +83,7 @@ KI-170 OPEN — `SeededProvenanceNoteRefreshTest` 6 RED: seeder note features un
 KI-173 CLOSED 2026-12-03 — rendered-copy hygiene 3 RED at `fd9f3e2e` (Fullstack D1 triage 2026-11-27), all three verified fixed at composed candidate `ad23a8d5`: (1) `DatabaseGuard.php:274` `targetsCanonical()` returns bool with no rendered path at former 278/283; (2) every `TeamOverview.vue` unrecorded-value branch carries a `title` (153,160,167,172,177,182,217) or the shared `AbsenceValue.vue` reason (194-198,222-228), no bare `class="v na"` text left; (3) the four U+2013/U+2014 in `TeamRoster.vue` sit at 15,28,186,327 in comment prose only, none rendered. Closed by line-referenced source inspection, not execution (four-test exception spent, `UiHygieneTest` broad run under gate #294); D2 re-confirms mechanically.
 KI-174 CLOSED 2026-12-03 — `CockpitDeferredPropsTest` 3 RED at `fd9f3e2e` (Fullstack D1 triage 2026-11-27) verified fixed at `ad23a8d5`: `CockpitController.php:338` ships `performance_input` => `acceptsPerformanceObservations()`, `:339` ships `Inertia::defer(..., 'cockpit-secondary', true)`; all three test cases have matching implementation surfaces. Closed by source inspection, not execution (four-test exception spent, gate #294); D2 re-confirms mechanically.
 KI-175 OPEN — `career-cockpit.spec.ts:501` final assertion gets 0 `getByText('Recommended',{exact:true})` on `/training` (filed 2026-12-03 at composed candidate `a806550b`). Pre-existing at master `8e52247f`: `TrainingDetail.vue`, `TrainingDecisionController.php`, `TrainerAdvisor.php`, `TrainingRun.php` all byte-identical, and the same locator failed identically at c2 `d378b0aa`. Cockpit half of the case green (60/100 state, ranked advisor, axe clean, 44 px door). Chip renders on `option.key === props.advisor.action` (`TrainingDetail.vue:661`), so the recommendation is null on that route. Not fixed: master-identical path, no composition justification. Preview cost: one 15 s timeout.
-KI-176 OPEN — `career-skills-planner.spec.ts:406` budget-bar case hangs 240 s on `Plan Gourmand` (filed 2026-12-03 at `a806550b`). Spec byte-identical to master; the chip is disabled because `SkillsPlannerController.php:499` gates on `in_pool` from `RunSkillInventory::availableExportIds()`, and cards 24/95 do not hold exports `201351`/`202371`. Gate landed `5ce7ec85` (2026-11-04) before the spec `7bb664f3` (2026-11-05) ⇒ fixture-selection defect, not a regression. Release-blocking until owner rules re-point fixture vs. re-seed card. Preview cost: one 240 s timeout.
+KI-176 OPEN — `career-skills-planner.spec.ts:406` budget-bar case hangs 240 s on `Plan Gourmand` (filed 2026-12-03 at `a806550b`). Spec byte-identical to master; the chip is disabled because `SkillsPlannerController.php:499` gates on `in_pool` from `RunSkillInventory::availableExportIds()`, and cards 24/95 do not hold exports `201351`/`202371`. Gate landed `5ce7ec85` (2026-11-04) before the spec `7bb664f3` (2026-11-05) ⇒ fixture-selection defect, not a regression. ~~Release-blocking until owner rules re-point fixture vs. re-seed card.~~ **SUPERSEDED 2026-12-08 (Docs, ledger §30-§31): the re-point/re-seed remediation is WITHDRAWN and must not be executed; the `in_pool` cause above is stale. The symptom stays release-blocking; the cause must be re-derived from `SkillsPlanner.vue` `:disabled="row.id === null"` before any ruling.** Preview cost: one 240 s timeout. **[2026-12-08 Docs amendment, pending review: the withdrawal this line states is recorded in the Docs reconciliation ledger §30-§31; the `in_pool` mechanism named above is no longer what `SkillsPlanner.vue` binds (HEAD uses `:disabled="row.id === null"`), so the cause text is retained as the original filing, not as current fact.]** **[2026-12-10 Docs qualifier: the ACCEPT-HOLD condition is recorded in the body - neither the `in_pool` cause nor its withdrawal is proven as the checkbox's cause.]**
 KI-130 TERMINAL — not dispatched; index corrected 2026-11-17 (S2 P2): body: TERMINAL - owner ruling A (2026-10-25)
 KI-131 CLOSED — 9674180d + 20df32a6: run-scoped aria-labels on the two colliding steps; consumers re-pinned (support-deck, section-nav); cockpit-forms pin edited in a peer-dirty file and rides that file's landing
 KI-132 TERMINAL — two-key split ruled by owner; slice not dispatched here, scheduled separately; index corrected 2026-11-17 (S2 P2): body: TERMINAL - deferred to R1 payload-contract pass
@@ -5691,8 +5691,23 @@ waits on `getByRole('checkbox', { name: 'Plan Gourmand' }).first()`, which resol
 `Gourmand` (export `201351`) and `Unstoppable` (export `202371`); Agnes Digital's cards (`24`, `95`) hold
 unique ids `100191` / `110191` and their innates, so neither skill is in the pool and the gate disables
 them correctly. The pool gate landed `5ce7ec85` (2026-11-04); the spec landed `7bb664f3` (2026-11-05),
-i.e. after the gate, so this is a fixture-selection defect rather than a product regression.
+i.e. after the gate, so this is a fixture-selection defect rather than a product regression. **[2026-12-08 Docs amendment, pending review: the withdrawal this line states is recorded in the Docs reconciliation ledger §30-§31; the `in_pool` mechanism named above is no longer what `SkillsPlanner.vue` binds (HEAD uses `:disabled="row.id === null"`), so the cause text is retained as the original filing, not as current fact.]**
 
-**Status.** Not fixed. Remediation needs an owner ruling: re-point the fixture at in-pool skills of the
+~~**Status.** Not fixed. Remediation needs an owner ruling: re-point the fixture at in-pool skills of the
 card it creates, or seed a card whose pool contains `201351`/`202371`. Changing the gate would alter
-shipped game-rule behaviour; changing the fixture would weaken what the case asserts.
+shipped game-rule behaviour; changing the fixture would weaken what the case asserts.~~
+
+**Status (2026-12-08, Docs, superseding the paragraph above - kept strikethrough as provenance).** Not
+fixed. The re-point/re-seed choice is WITHDRAWN: it was argued against an `in_pool` gate that HEAD no
+longer implements. `SkillsPlanner.vue` disables on `row.id === null`, where `row.id` comes from
+`Skill::availableOnGlobal()->whereIn('name', ...)` - i.e. Global release status and `name_is_client`,
+not run-inventory membership. A ruling must be argued against that path, and the database is required
+to settle which predicate excludes the skill. Source inspection alone cannot close this row.
+
+**[2026-12-10 Docs qualifier, the ACCEPT-HOLD condition. Neither the `in_pool` explanation nor its
+withdrawal is proven as the checkbox's cause. Measured at HEAD: `SkillsPlanner.vue:595` disables the
+plan checkbox on `row.id === null` alone, but `in_pool` is still consumed at
+`SkillPlanRow.vue:155,174,180` for the recorded/owned affordances, so the 2026-12-08 statement that
+`in_pool` is "no longer what `SkillsPlanner.vue` binds" is itself too strong. `id` and `in_pool` are
+independent fields (`SkillsPlannerController.php:592-593`: `id` from the catalogue lookup, `in_pool`
+from `$effective['available']`). Settling it needs the database and a spec run, not a further reading.]**
