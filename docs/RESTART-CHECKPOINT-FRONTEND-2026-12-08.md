@@ -2419,6 +2419,36 @@ stale later. A recovery is the same hazard in a different direction: a reader wh
 log cannot tell an interrupted run from a failing one, so the distinction is worth stating once here
 rather than being inferred from a missing summary line.
 
+## 2bm. Boost gave me real versions — and an assertion of mine was unassertable (§2bi corrected)
+
+The `laravel-boost` tools came back after the runtime restart. `application-info` returned the
+**installed** versions rather than remembered ones: **PHP 8.5, Laravel 13.44.1, Inertia 3.5.1, sqlite**.
+That matters because §2bi asserted `Inertia::defer` behaviour from memory; it is now checkable against
+the package actually installed.
+
+`search-docs` returned the v3 protocol page, which states: *"On a full visit, the server skips the prop
+and lists its key under `deferredProps`, grouped by request group … the client sends one partial reload
+per group."* That confirms §2bi's reading. Reading vendor confirmed the mechanism —
+`PropsResolver:529` collects `deferredProps[$prop->group()][] = $path`, and `AssertableInertia:96` reads
+`$page['deferredProps']`.
+
+**So I wrote a case asserting `deferredProps.cockpit-secondary` — and it failed with "Property
+`deferredProps.cockpit-secondary` does not exist."** The cause was my misuse, not a protocol gap:
+`AssertableInertia::$deferredProps` is a **private property**, and `->where()` reads the props bag.
+`loadDeferredProps()` is the only accessor, and line 176 shows it indexes the same private map — so
+**the existing case already proves the group exists**, and my new one asserted nothing reachable.
+
+Reverted; the file is byte-identical to HEAD (empty `git diff`), 3 passed (44 assertions).
+
+**Why this belongs in the record.** It is the sixth instrument error of the session and the second kind:
+not a scan that measured the wrong thing, but an assertion that **could never pass** while looking like
+a new guard. Had I committed it after a weaker check, the suite would have carried a test that fails for
+a harness reason and gets deleted by the next person — taking the real coverage question with it.
+
+**What the episode establishes about the coverage itself:** the announcement *is* asserted, by
+`loadDeferredProps('cockpit-secondary', …)`, which is exactly the API the contract needs. There was no
+gap to close. §2bi's conclusion stands and this entry corrects only the claim I nearly added to it.
+
 ## 8. Exact next safe action
 
 0. **Branch state, measured 2026-12-09 (this entry was stale and is replaced).**
