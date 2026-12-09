@@ -2142,6 +2142,41 @@ pair that is present but bound to a stale closure, a `ref` cleared in the wrong 
 ordering inversion like §2bb's would all pass — that last one did, twice. Rendered and interactive
 behaviour remains gate #294.
 
+## 2bd. Where my guards actually run — and PHPStan, run for the first time (no code commit)
+
+Two questions I had never asked: does CI run the gates, and does it run the *tests*.
+
+**CI exists and is tracked.** `.github/` is ignored by `.gitignore:133` but three workflow files are
+committed, so `glob` from the working tree missed them and `git ls-files` found them —
+`nativephp-windows.yml`, `nativephp-windows-acceptance.yml`, `release.yml`. Both Windows workflows run
+`bash tools/gates.sh --fast --whole-tree-pint` after `composer install` and `npm ci`.
+
+**`--fast` deliberately excludes the PHP suite.** `tools/gates.sh:154` reads
+`[ "$fast" -eq 0 ] && step "php suite" php artisan test --compact`, so under `--fast` no test runs. The
+workflow states the reason in its own comment: *"The PHP suite is deliberately excluded (--fast): it is
+the tag-time checkpoint, not a per-build job."*
+
+**That is a policy decision, not a gap** — and it changes what my work protects. The sixteen guard files
+from this session are the **tag-time** checkpoint: they run when `bash tools/gates.sh` is invoked without
+`--fast`, which the release sequence does and per-build CI does not. Anyone reading them as per-commit
+protection would be overestimating them. Recording it here so the estimate is right.
+
+**What `--fast` does run, and I had never run: `phpstan analyse`.**
+
+```
+php vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+-> [OK] No errors        exit 0
+```
+
+That is the strictest static analysis in the repository and it is clean on this tree, including the one
+controller I modified (`TrainingRunController`) and all thirteen test files. The rest of `--fast` —
+`typecheck`, `ui-lint`, `pint`, the citation census, the untracked-file sweep, the backdrop plates, the
+ADR set, the status register — I had already run individually and recorded in §2ba.
+
+**What this does not establish.** CI has not executed any of this on this branch: the workflows run on
+push, nothing of mine is pushed, and the acceptance workflow is gated behind the same holds. Every
+result above is a local run, and should be described that way.
+
 ## 8. Exact next safe action
 
 0. **Branch state, measured 2026-12-09 (this entry was stale and is replaced).**
