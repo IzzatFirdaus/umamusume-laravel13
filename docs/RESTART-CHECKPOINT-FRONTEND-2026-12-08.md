@@ -1748,6 +1748,52 @@ in one of them, found by reading it.
 **Not claimed:** that a composing Enter now provably does not submit. That needs a real IME in a real
 browser and stays under gate #294.
 
+## 2as. The IME class closed — ten forms, each read (`b727b55c`)
+
+Last turn I wired `SaveVeteran` and wrote that the other write forms were "recorded for the next pass
+rather than mass-edited". This turn closed them, and the number was smaller than the scan suggested
+once each was read.
+
+**Ten forms across nine files**, every one taking free text on a game where Japanese is the natural
+input:
+
+| File | Free-text field |
+|---|---|
+| `SaveVeteran` | tags + notes |
+| `Snapshot/Setup` | notes |
+| `Runs/Import` | **two** forms, three textareas |
+| `RaceDecision` | free-race title |
+| `TeamRoster` | **two** forms, member names |
+| `UnityCupEditor` | team name + motto |
+| `UnityCupRoster` | **two** forms, member names |
+| `TrackblazerPanel` | shop item, with a datalist |
+| `Legacy/Builder` | rank letters |
+
+`TrainingDetail` needs nothing: its submission is a keydown handler that already checks
+`isComposing`, and it has no form element to bind.
+
+**The class guard enumerates all ten with the ref each binds**, so a form added later with free text
+is not invisible to a one-off patch. It is declared rather than derived, because "does this form take
+free text" is not a fact a regex settles — `type="number"` forms legitimately need nothing, and a
+search form *wants* Enter to submit. That is exactly why the naive counts gave 25, then 17, then ten.
+
+It also asserts `Import`, `TeamRoster` and `UnityCupRoster` each carry **two** binds, since a per-file
+check would pass with only one of their forms guarded. Falsified by unwiring `UnityCupEditor`'s form;
+fails at `SaveVeteranTest.php:302`.
+
+**Two instrument errors caught by running rather than reading.** My first version used
+`"ref=\"\${\$ref}\""` — invalid PHP interpolation — and the second tripped a single-quote style rule.
+Both were in my own new assertions, not the product, and both would have shipped as a green-looking
+guard if I had only read them.
+
+**What this corrects in my own record.** §2ar's scope line said the remaining five were "not read
+closely enough to call them defects". That was the right call at the time and the wrong place to stop:
+the same read that cleared them also produced the fixes. Recorded so the correction is visible rather
+than the earlier line quietly disappearing.
+
+**Not claimed:** that a composing Enter now provably does not submit. That needs a real IME in a real
+browser and stays under gate #294.
+
 ## 8. Exact next safe action
 
 0. **The branch is published, and that changed the situation.** `origin/master` is now `94e5b04e` —
