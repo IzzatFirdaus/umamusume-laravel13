@@ -12,6 +12,14 @@
 **Superseded pins (history, not current tip):** `fd9f3e2e` (2026-11-27 report — now the *remote* tip, not the local tip), `3b9415c6` (2026-11-26 report), `6e17dca086dae6eafbf8ed1fafb3a4d956b19e6f` (2026-11-26 published)  
 **Status provenance:** Docs measured local Git state directly at this checkpoint — `git rev-parse`, `git rev-list --left-right --count`, `git worktree list`, `sha256sum` of candidate files. MCP messages #132–#147 were read from the `trainerdesk` room. Earlier 23–26 November reports and the V2.2 prompt bundle are retained only where their claims are not superseded by this measurement. No application database access, no test execution, no operational process and no application code change was performed.
 
+## 2026-12-04 recovery and authority addendum
+
+The primary `master` measurement is now `8e52247f`, 62 ahead of `origin/master` at `fd9f3e2e`. The preservation baseline is the C4 tree `39f822e99cede3d7f9d87e3d2b316113b9b08a69` at `refs/composed-candidates/20261203-c4`. The earlier checkpoints below remain historical evidence. Primary staged bytes were preserved in a local recovery patch. Ownership of that staged set remains open.
+
+The owner ratified the corrected S18-E1 contract, superseding earlier pending entries. W-1 and W-2 still require rendered acceptance. KI-15 remains under research. In-memory checks have owner authorization. File-backed, browser, clean-install and packaged checks require independently accepted containment. Gate #294, Hold #234, P0 and S1 remain active. B1 remains 0/8 formally executed on the current release lineage.
+
+C4 browser evidence shows 87 failures in the sweep and 85 in the focused run, with 84 identifiers shared. The current recovery adds scoped source and evaluator corrections. One focused in-memory run recorded 38 clean passes and 469 assertions across imported goals, Timeline and Skills. This is narrower than full candidate acceptance. The recovered local installer belongs to an earlier C2-derived packaging candidate. It establishes installer generation for that candidate. Packaged runtime, reproducible clean installation, and independent release acceptance are pending. Release remains unqualified.
+
 ## 0. Read this first
 
 This is the maintained project-state entry point for new sessions. Read it before using older chats or plans. It records current dispositions, decisions, dependencies and the next executable work; it does not replace canonical specifications, accepted ADRs, detailed incident records or the original cumulative requirement inventory. Where historical reports conflict with this reconciliation, do not revive their obsolete status or instructions. If new direct evidence conflicts with this file, reconcile the evidence and update the status explicitly; do not silently override approved scope or safety rules.

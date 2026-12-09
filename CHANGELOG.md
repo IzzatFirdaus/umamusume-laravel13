@@ -71,6 +71,17 @@ truth for mechanics; the two ADRs that contradicted it were amended rather than 
 
 ### Fixed
 
+- **The AI advisor panel on the Cockpit answers instead of reporting a failure** - `window.axios` is the
+  only transport the advisor client reads (`resources/js/services/advisor/analysis.ts`), and it is assigned
+  by `resources/js/bootstrap.ts`. When `resources/js/app.ts` was retired in favour of `spa.ts` the import
+  went with it, so the assignment never ran, every request threw, and the panel's catch-all rendered
+  "could not be produced" for all thirteen of its browser cases. `spa.ts` imports `./bootstrap` again,
+  ahead of the page glob: the transport is in place before any page mounts.
+- **The Vite dev server stops reloading on every database write** - `vite.config.js` carried the Laravel
+  scaffold's `refresh: true` (from `fda6ff09`), which full-reloads the browser whenever a watched file
+  changes; the dev server was watching the scratch SQLite files and the session scratch tree, so every
+  test write reloaded the page under test. The flag is gone and `server.watch.ignored` covers
+  `**/.scratch-uma/**` and `**/database/*.sqlite*`. `vite-dev-config.spec.ts` pins the absence.
 - **Rice Shower goal history** - The source-matched Senior snapshot clears Junior Make Debut and
   the earlier mandatory goals with explicit report/inference labels. Junior and Classic goals
   and the four reported preseason wins appear in the timeline; unlinked races use their calendar

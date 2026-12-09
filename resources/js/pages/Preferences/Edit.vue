@@ -431,6 +431,7 @@ const firstControlId = (key: string): string | null => {
     if (key === 'settings.character_accent') return 'settings_character_accent_none';
     if (key === 'settings.dashboard_layout') return 'field-settings_dashboard_layout_standard';
     if (key === 'settings.dashboard_hidden_cards') return 'dashboard_card_active_career';
+    if (key === 'failure_estimate') return controlId(key);
     // The stat-target rows and the default-scenario select answer for themselves: they are excluded
     // from `blockErrorKeys` below, so the `error-block-<key>` fallback has no element to focus and
     // focus would land nowhere. `c2967b36` retired the generic `controlId()` lookup and dropped these
@@ -454,16 +455,16 @@ const blockErrorKeys = computed<string[]>(() =>
 // dangling. One block below the cards rather than a span inside each label, because an error inside
 // a label becomes part of the control's accessible name and a refusal is not the control's identity.
 const errorKeys: ReadonlyArray<string> = [
+    'settings.dashboard_layout',
+    'settings.character_accent',
+    ...props.statOrder.map((stat) => `settings.stat_target_defaults.${stat}`),
+    'settings.stat_target_defaults',
+    'settings.default_scenario',
     'theme',
     'failure_estimate',
-    'settings.character_accent',
-    'settings.default_scenario',
-    'settings.recommendation_aggressiveness',
     'settings.language',
-    'settings.stat_target_defaults',
-    ...props.statOrder.map((stat) => `settings.stat_target_defaults.${stat}`),
-    'settings.dashboard_layout',
     'settings.dashboard_hidden_cards',
+    'settings.recommendation_aggressiveness',
     'settings',
     'preferences',
 ];
@@ -497,8 +498,20 @@ const baselineRevision = ref(props.preferencesRevision);
 const isDirty = computed(() => snapshot() !== pristine.value);
 const saveError = ref('');
 
-function focusErrors(): void {
-    void nextTick(() => document.getElementById('preferences-errors')?.focus());
+function focusErrors(fieldError = false): void {
+    void nextTick(() => {
+        if (fieldError) {
+            for (const errorKey of visibleErrors.value) {
+                const id = firstControlId(errorKey);
+                const control = id === null ? null : document.getElementById(id);
+                if (control !== null && !control.matches(':disabled')) {
+                    control.focus();
+                    return;
+                }
+            }
+        }
+        document.getElementById('preferences-errors')?.focus();
+    });
 }
 
 function submit(): void {
@@ -538,7 +551,7 @@ function submit(): void {
             baselineRevision.value = appearance?.preferencesRevision ?? null;
             pristine.value = submittedSnapshot;
         },
-        onError: focusErrors,
+        onError: () => focusErrors(true),
         onHttpException: () => {
             saveError.value = 'The server did not confirm this save. Your draft is retained. Reload the saved preferences before trying again.';
             focusErrors();

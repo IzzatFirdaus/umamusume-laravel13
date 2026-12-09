@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Database;
 
-use App\Exceptions\DatabaseSafetyViolation;
+use App\Services\DatabaseSafety\AgentSessionGuard;
 use App\Services\DatabaseSafety\DatabaseGuard;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Throwable;
+
+use function Illuminate\Support\enum_value;
 
 /**
  * DatabaseManager that never leaves a refused connection in the cache.
@@ -41,32 +43,52 @@ class SafeDatabaseManager extends DatabaseManager
      */
     public function connection($name = null)
     {
+        $name = enum_value($name) ?: $this->getDefaultConnection();
+        [$database, $type] = $this->parseConnectionName($name);
+        $database = (string) $database;
+        $context = 'SafeDatabaseManager::connection';
+
         try {
-            $connection = parent::connection($name);
+            $guard = $this->app->make(DatabaseGuard::class);
+            $guard->assertExpectedDatabaseStill($context, $database);
+
+            // A typed connection resolves its PDO before ConnectionEstablished.
+            if ($type !== null) {
+                $guard->assertNotCanonical($context, $database);
+                $this->app->make(AgentSessionGuard::class)->assertConfiguredTargetSafe($database);
+            }
+
+            return parent::connection($name);
         } catch (Throwable $e) {
-            $name = $name ?? $this->getDefaultConnection();
-
-            // A refused connection must not linger in `$this->connections`, or a
-            // later `connection()` call would reuse it without re-dispatching
-            // `ConnectionEstablished` and silently bypassing the guard.
             $this->purge($name);
 
             throw $e;
         }
+    }
 
-        // Runtime expected-DB identity re-check: a post-boot config switch A→B
-        // must not silently serve a connection whose resolved path no longer
-        // matches UMA_EXPECTED_DATABASE.
+    /**
+     * Validate the target before Laravel refreshes a cached connection's PDO.
+     *
+     * @param  \UnitEnum|string|null  $name
+     */
+    public function reconnect($name = null): Connection
+    {
+        $name = enum_value($name) ?: $this->getDefaultConnection();
+        [$database] = $this->parseConnectionName($name);
+        $database = (string) $database;
+        $context = 'SafeDatabaseManager::reconnect';
+
         try {
-            $this->app->make(DatabaseGuard::class)
-                ->assertExpectedDatabaseStill('SafeDatabaseManager::connection', $name ?? $this->getDefaultConnection());
-        } catch (DatabaseSafetyViolation $e) {
-            $name = $name ?? $this->getDefaultConnection();
+            $guard = $this->app->make(DatabaseGuard::class);
+            $guard->assertExpectedDatabaseStill($context, $database);
+            $guard->assertNotCanonical($context, $database);
+            $this->app->make(AgentSessionGuard::class)->assertConfiguredTargetSafe($database);
+
+            return parent::reconnect($name);
+        } catch (Throwable $e) {
             $this->purge($name);
 
             throw $e;
         }
-
-        return $connection;
     }
 }

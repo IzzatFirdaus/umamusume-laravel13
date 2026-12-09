@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Services\DatabaseSafety;
 
 use App\Exceptions\DatabaseSafetyViolation;
+use Illuminate\Database\Connection;
+use Illuminate\Support\ConfigurationUrlParser;
+use Illuminate\Support\Str;
 use Symfony\Component\Console\Input\InputInterface;
 
 /**
@@ -179,17 +182,36 @@ class DatabaseGuard
 
     public function connectionName(?string $connectionName = null): string
     {
-        return $connectionName ?? (string) config('database.default');
+        $name = $connectionName ?? (string) config('database.default');
+
+        return Str::endsWith($name, ['::read', '::write', '::direct']) ? explode('::', $name, 2)[0] : $name;
     }
 
     public function isSqlite(?string $connectionName = null): bool
     {
-        return (string) config("database.connections.{$this->connectionName($connectionName)}.driver") === 'sqlite';
+        return ($this->connectionConfiguration($connectionName)['driver'] ?? null) === 'sqlite';
     }
 
     public function configuredPath(?string $connectionName = null): string
     {
-        return (string) config("database.connections.{$this->connectionName($connectionName)}.database");
+        return (string) ($this->connectionConfiguration($connectionName)['database'] ?? '');
+    }
+
+    /** @return array<string, mixed> */
+    private function connectionConfiguration(?string $connectionName): array
+    {
+        $configuration = config("database.connections.{$this->connectionName($connectionName)}", []);
+
+        return (new ConfigurationUrlParser)->parseConfiguration($configuration ?? []);
+    }
+
+    private function assertSingleTarget(?string $connectionName): void
+    {
+        $configuration = $this->connectionConfiguration($connectionName);
+
+        if (isset($configuration['read']) || isset($configuration['write']) || ! empty($configuration['direct'])) {
+            throw new DatabaseSafetyViolation('A guarded database connection must declare a single database target.');
+        }
     }
 
     /**
@@ -199,10 +221,12 @@ class DatabaseGuard
      */
     public function isFileBacked(?string $connectionName = null): bool
     {
-        $path = $this->configuredPath($connectionName);
+        return $this->isFileBackedPath($this->configuredPath($connectionName));
+    }
 
-        return ! $this->isInMemoryUri($path)
-            && ! str_contains($path, 'mode=memory');
+    private function isFileBackedPath(string $path): bool
+    {
+        return ! $this->isInMemoryUri($path) && ! str_contains($path, 'mode=memory');
     }
 
     /**
@@ -241,11 +265,14 @@ class DatabaseGuard
      */
     public function resolvedPath(?string $connectionName = null): string
     {
-        if (! $this->isFileBacked($connectionName)) {
-            return $this->configuredPath($connectionName);
-        }
+        return $this->resolveConfiguredPath($this->configuredPath($connectionName));
+    }
 
-        $path = $this->configuredPath($connectionName);
+    private function resolveConfiguredPath(string $path): string
+    {
+        if (! $this->isFileBackedPath($path)) {
+            return $path;
+        }
 
         // `file:` URIs name a physical file through their embedded path component.
         // Resolve that component rather than the URI itself so canonical/synthetic/
@@ -273,11 +300,27 @@ class DatabaseGuard
      */
     public function targetsCanonical(?string $connectionName = null): bool
     {
+        $this->assertSingleTarget($connectionName);
+
         if (! $this->isSqlite($connectionName) || ! $this->isFileBacked($connectionName)) {
             return false;
         }
 
         return $this->sameFile($this->resolvedPath($connectionName), $this->canonicalPath());
+    }
+
+    public function targetsCanonicalConnection(Connection $connection): bool
+    {
+        $readPdo = $connection->getRawReadPdo();
+
+        if (($readPdo !== null && $readPdo !== $connection->getRawPdo()) || $connection->hasDirectConnection()) {
+            throw new DatabaseSafetyViolation('A guarded database connection must declare a single database target.');
+        }
+
+        $path = $connection->getDatabaseName();
+
+        return $connection->getDriverName() === 'sqlite' && is_string($path) && $this->isFileBackedPath($path)
+            && $this->sameFile($this->resolveConfiguredPath($path), $this->canonicalPath());
     }
 
     /**
@@ -416,10 +459,6 @@ class DatabaseGuard
 
         $connectionName = is_string($connectionName) && $connectionName !== '' ? $connectionName : null;
 
-        if (! $this->isSqlite($connectionName) || ! $this->isFileBacked($connectionName)) {
-            return;
-        }
-
         if (! $this->targetsCanonical($connectionName)) {
             return;
         }
@@ -520,6 +559,8 @@ class DatabaseGuard
      */
     public function assertMatchesExpected(string $context, ?string $connectionName = null): void
     {
+        $this->assertSingleTarget($connectionName);
+
         $expected = $this->environment('UMA_EXPECTED_DATABASE');
 
         if ($expected === false || ! $this->isFileBacked($connectionName)) {
@@ -556,6 +597,8 @@ class DatabaseGuard
         if (! $this->isIsolatedRole()) {
             return;
         }
+
+        $this->assertSingleTarget($connectionName);
 
         $expected = $this->environment('UMA_EXPECTED_DATABASE');
 

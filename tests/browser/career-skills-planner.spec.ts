@@ -10,8 +10,8 @@ import { recordTurns } from '../utils/record-turns';
  * planned-spend consequence, the hint-ladder card and the savebar. The build target, coverage,
  * purchasable list and recorded groups stay in one disclosure so no write surface is lost.
  *
- * Fixture: two seeded catalogue rows (180 SP each) as priorities, and one turn logging 100 SP, so the
- * plan immediately exceeds the budget - the wireframe's own "too expensive" case.
+ * Fixture: two innate priorities on Full-Color Fangirling (160 and 140 SP), an unavailable
+ * priority, and one turn logging 100 SP.
  */
 
 // Host contention: peer sessions run their own browser suites against the same single-process
@@ -20,7 +20,7 @@ test.describe.configure({ timeout: 240_000 });
 
 const WRITE = { timeout: 60_000 } as const;
 const createdRunUrls: string[] = [];
-const PRIORITIES = ['Gourmand', 'Unstoppable'];
+const PRIORITIES = ['Uma Stan', 'Forward, March!', 'Gourmand'];
 
 test.afterEach(async ({ page }) => {
     for (const url of createdRunUrls.splice(0)) {
@@ -32,7 +32,8 @@ async function openPlanner(page: import('@playwright/test').Page): Promise<strin
     await page.goto('/training-runs/create', { waitUntil: 'domcontentloaded' });
     await page.locator('#app > *').first().waitFor();
     await page.locator('#trainee-combobox').fill('Agnes Digital');
-    await page.keyboard.press('Enter');
+    await page.getByRole('option', { name: /Agnes Digital.*\[Full-Color Fangirling\]/ }).click();
+    await expect(page.locator('#trainee-combobox')).toHaveValue('Agnes Digital · [Full-Color Fangirling]');
     await page.selectOption('select[name="scenario"]', { value: 'unity_cup' });
     await page.getByRole('button', { name: 'Create run' }).click();
     await page.waitForURL(/\/training-runs\/\d+\/cockpit$/, WRITE);
@@ -93,7 +94,12 @@ test('planning a row moves the spend and remaining figures, and the row says why
 
     await expect(budget).toContainText(/planned spend/i);
 
-    const checkbox = page.locator('main table').first().locator('tbody input[type="checkbox"]:not([disabled])').first();
+    const table = page.locator('main table').first();
+    const row = table.locator('tbody tr').filter({
+        has: page.getByRole('checkbox', { name: 'Plan Uma Stan', exact: true }),
+    });
+    const checkbox = row.getByRole('checkbox', { name: 'Plan Uma Stan', exact: true });
+    await expect(checkbox).toBeEnabled();
 
     /*
      * The two figures are siblings of their labels with no separator node, so a regex over the bar's
@@ -113,14 +119,13 @@ test('planning a row moves the spend and remaining figures, and the row says why
      * database's 173, but the table's own `Cost` column is the figure the bar must sum. The column is
      * located by its header rather than by position so a column addition cannot silently retarget it.
      */
-    const table = page.locator('main table').first();
     const costColumn = (await table.locator('thead th').allInnerTexts())
         .findIndex((header) => /^cost$/i.test(header.trim())) + 1;
 
     expect(costColumn, 'the plan table has no Cost column').toBeGreaterThan(0);
 
     const rowCost = Number.parseInt(
-        (await table.locator(`tbody tr`).first().locator(`td:nth-child(${costColumn})`).innerText()).trim(),
+        (await row.locator(`td:nth-child(${costColumn})`).innerText()).trim(),
         10,
     );
 
@@ -280,8 +285,7 @@ test('passes an axe scan at WCAG A and AA', async ({ page }) => {
  * the panel reached the screen, that the add button writes one plan entry per skill on a double
  * click, and that the budget bar moves with the plan.
  *
- * Fixture: two 180 SP priorities, 100 SP logged — so the priorities alone are 360 SP and the
- * shortfall is 260, the panel's own "priorities exceed the budget" path.
+ * The two eligible priorities cost 300 SP against 100 SP recorded.
  */
 async function openRecommendation(page: import('@playwright/test').Page) {
     await openPlanner(page);
@@ -299,10 +303,11 @@ test('the recommendation panel states the closure figures and adds one plan entr
 
     await expect(panel.getByRole('heading', { name: /Recommended/ })).toBeVisible();
     await expect(panel).toContainText('2 recommended skills cost');
-    await expect(panel).toContainText('360 SP');
+    await expect(panel).toContainText('300 SP');
     await expect(panel).toContainText('a shortfall of');
-    await expect(panel).toContainText('260 SP');
+    await expect(panel).toContainText('200 SP');
     await expect(panel.locator('ol li')).toHaveCount(2);
+    await expect(panel.locator('ol')).not.toContainText('Gourmand');
 
     const add = panel.getByRole('button', { name: 'Add recommendation to plan' });
 
@@ -311,8 +316,8 @@ test('the recommendation panel states the closure figures and adds one plan entr
     await add.dblclick({ force: true });
 
     await expect(page.locator('.savebar')).toContainText('2 skills planned');
-    await expect(budget.getByText('360', { exact: true })).toBeVisible();
-    await expect(budget.getByText('-260', { exact: true })).toBeVisible();
+    await expect(budget.getByText('300', { exact: true })).toBeVisible();
+    await expect(budget.getByText('-200', { exact: true })).toBeVisible();
 });
 
 test('plan entries added from the recommendation stay editable and removable', async ({ page }) => {
@@ -322,18 +327,11 @@ test('plan entries added from the recommendation stay editable and removable', a
     await panel.getByRole('button', { name: 'Add recommendation to plan' }).click();
     await expect(page.locator('.savebar')).toContainText('2 skills planned');
 
-    // Hint editability is covered by SkillHintLevelTest and
-    // CareerSkillsPlannerRecommendationTest; the two recommended priorities here are
-    // outside the run's pool, so the page correctly offers no hint selector for them
-    // (P2: hint applies to pool skills only).
-
-    // Removal: unchecking the row takes its cost back out of the budget bar.
-    await page.getByRole('checkbox', { name: 'Plan Gourmand' }).first().uncheck();
+    await page.getByRole('checkbox', { name: 'Plan Uma Stan', exact: true }).uncheck();
     await expect(page.locator('.savebar')).toContainText('1 skill planned');
-    await expect(budget.getByText('180', { exact: true })).toBeVisible();
-    // Outside-pool priorities offer no hint selector (P2: hint applies to pool skills only).
+    await expect(budget.getByText('140', { exact: true })).toBeVisible();
+    await expect(page.getByRole('checkbox', { name: 'Plan Gourmand', exact: true })).toBeDisabled();
     await expect(page.getByRole('combobox', { name: 'Hint level for Gourmand' })).toHaveCount(0);
-    await expect(page.getByRole('combobox', { name: 'Hint level for Unstoppable' })).toHaveCount(0);
 });
 
 /*
@@ -371,7 +369,7 @@ test('adds a picked skill once even when the submit is double-clicked', async ({
         await disclosure.locator('summary').first().click();
     }
 
-    const picker = page.getByRole('textbox', { name: 'Skill to add' });
+    const picker = page.getByRole('combobox', { name: 'Skill to add' });
     await expect(picker).toBeVisible();
 
     await picker.fill('Up-Tempo');
@@ -387,7 +385,7 @@ test('adds a picked skill once even when the submit is double-clicked', async ({
     // is that the skill leaves the picker's candidate list exactly once: `picker_skills` excludes
     // every skill the run already holds, so a duplicated write would leave a second candidate and a
     // missing write would leave the first.
-    await expect(page.getByRole('textbox', { name: 'Skill to add' })).toBeVisible();
+    await expect(picker).toBeVisible();
 
     await picker.fill('Up-Tempo');
     await expect(page.getByRole('option', { name: /Up-Tempo/ })).toHaveCount(0);
@@ -411,23 +409,23 @@ test('moves the budget bar after each add and each remove', async ({ page }) => 
     // The plan starts empty — the fixture's priorities are *listed* as candidates, not planned.
     await expect(savebar).toContainText('No skill planned');
 
-    // Add one: 180 SP of the 100 held, so the bar moves to 180 and the remainder goes negative.
-    await page.getByRole('checkbox', { name: 'Plan Gourmand' }).first().check();
+    const umaStan = page.getByRole('checkbox', { name: 'Plan Uma Stan', exact: true });
+    const forwardMarch = page.getByRole('checkbox', { name: 'Plan Forward, March!', exact: true });
+    await expect(umaStan).toBeEnabled();
+    await expect(forwardMarch).toBeEnabled();
+    await umaStan.check();
     await expect(savebar).toContainText('1 skill planned');
-    await expect(budget.getByText('180', { exact: true })).toBeVisible();
+    await expect(budget.getByText('160', { exact: true })).toBeVisible();
 
-    // Add the second: 360 total.
-    await page.getByRole('checkbox', { name: 'Plan Unstoppable' }).first().check();
+    await forwardMarch.check();
     await expect(savebar).toContainText('2 skills planned');
-    await expect(budget.getByText('360', { exact: true })).toBeVisible();
+    await expect(budget.getByText('300', { exact: true })).toBeVisible();
 
-    // Remove one: back to 180.
-    await page.getByRole('checkbox', { name: 'Plan Gourmand' }).first().uncheck();
+    await umaStan.uncheck();
     await expect(savebar).toContainText('1 skill planned');
-    await expect(budget.getByText('180', { exact: true })).toBeVisible();
+    await expect(budget.getByText('140', { exact: true })).toBeVisible();
 
-    // Remove the last: back to zero.
-    await page.getByRole('checkbox', { name: 'Plan Unstoppable' }).first().uncheck();
+    await forwardMarch.uncheck();
     await expect(savebar).toContainText('No skill planned');
 });
 
@@ -452,7 +450,7 @@ test('an added plan skill survives the write and a cold reload (UX-18a)', async 
         await disclosure.locator('summary').first().click();
     }
 
-    const picker = page.getByRole('textbox', { name: 'Skill to add' });
+    const picker = page.getByRole('combobox', { name: 'Skill to add' });
     await picker.fill('Gourmand');
     await page.getByRole('option', { name: /Gourmand/ }).first().click();
     await page.getByRole('button', { name: 'Add to run' }).click();
@@ -468,7 +466,7 @@ test('an added plan skill survives the write and a cold reload (UX-18a)', async 
         await reopened.locator('summary').first().click();
     }
 
-    await page.getByRole('textbox', { name: 'Skill to add' }).fill('Gourmand');
+    await picker.fill('Gourmand');
     await expect(page.getByRole('option', { name: /Gourmand/ })).toHaveCount(0);
 });
 
@@ -486,7 +484,7 @@ test('reaches the add-skill picker with no disclosure opened (F-12)', async ({ p
     await openPlanner(page);
 
     // No summary is clicked in this case. The picker must be visible on first paint.
-    const picker = page.getByRole('textbox', { name: 'Skill to add' });
+    const picker = page.getByRole('combobox', { name: 'Skill to add' });
     await expect(picker).toBeVisible();
 
     await picker.fill('Gourmand');

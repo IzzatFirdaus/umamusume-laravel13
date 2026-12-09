@@ -2,10 +2,15 @@
 
 Current version: `3.0.0`, pre-release. Tagged: `0.1.0`, `2.0.1`, `2.0.2`, `2.1.0`, `2.1.1`.
 
-Every figure in this file was re-measured on 2026-12-03 at candidate HEAD `a25210f5` (composed tree
-`62cbf4f764369544beeb5632cb60dd1c45aaf22a`), and each names the command that produces it. Nothing here
-is aspirational: a row that cannot be re-derived from a command printed beside it does not belong in
-this file.
+Every figure in this file was re-measured on 2026-12-03 at candidate HEAD `a25210f5`, and each names the
+command that produces it. Nothing here is aspirational: a row that cannot be re-derived from a command
+printed beside it does not belong in this file.
+
+The composed candidate this file describes is published as `refs/composed-candidates/20261203-c4`. A tree
+cannot contain a hash of itself, so the identity lives in that ref and in the candidate dossier under
+`.scratch-uma/recovery-20261203/`, never in this row: the c4 tree is the c3 tree
+`a806550bfd7e4d9af919d61b0b0d0ae1f4eb6f31` plus a docs-only delta to `CHANGELOG.md`, `KNOWN-ISSUES.md`
+and this file.
 
 | Field | Value | Measured |
 | --- | --- | --- |

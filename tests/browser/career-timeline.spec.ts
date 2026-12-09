@@ -65,7 +65,7 @@ async function openTimelineWithReadings(page: import('@playwright/test').Page): 
 
 /** The Energy and SP cell texts of one record row, by turn. */
 async function readingCells(page: import('@playwright/test').Page, turn: number): Promise<{ energy: string; sp: string }> {
-    const row = page.locator('main table tbody tr').filter({ has: page.locator('td:first-child', { hasText: new RegExp(`^${turn}$`) }) }).first();
+    const row = page.locator('main table tbody tr:not([data-revision-of])').filter({ has: page.locator('td:first-child', { hasText: new RegExp(`^${turn}$`) }) }).first();
 
     return {
         energy: ((await row.locator('td:nth-child(5)').textContent()) ?? '').trim(),
@@ -106,11 +106,15 @@ test('prints each row its own Energy band and its own SP, and a correction moves
     expect(untouched.energy, 'the neighbour row is unchanged').toBe('Mid band');
     expect(untouched.sp, 'the neighbour row is unchanged').toBe('0');
 
-    // `ADR-0027` D-1c: the correction is a mark on the row it replaced, never a second turn. The two
-    // assertions that catch the two ways this regresses -- the mark missing, and the row counted twice.
     await expect(page.locator('[data-corrected="true"]')).toHaveCount(1);
-    await expect(page.locator('[data-revision-of]')).toHaveCount(0);
-    await expect(page.locator('main table tbody tr').filter({ hasText: 'Turn' })).toHaveCount(2);
+    await expect(page.locator('[data-revision-of]')).toHaveCount(1);
+    const original = page.locator('[data-revision-of="1"]');
+    await expect(original.getByRole('cell', { name: 'Superseded', exact: true })).toBeVisible();
+    await expect(original.locator('td:nth-child(5)')).toHaveText('Low band');
+    await expect(original.locator('td:nth-child(6)')).toHaveText('173');
+    await expect(page.locator('main table tbody tr:not([data-revision-of])').filter({
+        has: page.locator('td:nth-child(3)', { hasText: /^\s*Turn(?:\s+Updated)?\s*$/ }),
+    })).toHaveCount(2);
 });
 
 test('renders the empty state when no turns have been logged', async ({ page }) => {
@@ -119,7 +123,7 @@ test('renders the empty state when no turns have been logged', async ({ page }) 
     await page.goto(`${runUrl}/timeline`, { waitUntil: 'domcontentloaded' });
     await page.locator('#app > *').first().waitFor();
 
-    await expect(page.getByRole('heading', { name: 'Every logged turn, race and event', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Career history and goals', level: 1, exact: true })).toBeVisible();
     await expect(page.getByText(/No turns have been recorded/)).toBeVisible();
 });
 
@@ -181,15 +185,11 @@ test('prints an unrecorded Energy or SP as a labelled N/A, never a dash and neve
     );
 
     for (const cell of shapes) {
-        expect(cell.text, 'no absence glyph in a figure cell').not.toBe('—');
-        expect(cell.text, 'no absence glyph in a figure cell').not.toBe('–');
-
-        if (cell.text === 'N/A') {
-            expect(cell.title, 'an N/A names why the figure is absent').toBeTruthy();
-        }
+        expect(cell.text, 'the fixture records no Energy or SP').toBe('N/A');
+        expect(cell.title, 'an N/A names why the figure is absent').toBeTruthy();
     }
 
-    await expect(page.getByText(/an N\/A is "not recorded", never zero/)).toBeVisible();
+    await expect(page.getByText(/N\/A means the value was not recorded/)).toBeVisible();
 });
 
 test('sizes the controls to the 44px contract and reflows at 320px', async ({ page }) => {
@@ -214,7 +214,7 @@ test('renders no write form, so the timeline stays read-only', async ({ page }) 
 
     await expect(page.locator('form')).toHaveCount(0);
     await expect(page.locator('button[type="submit"]')).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'Every logged turn, race and event', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Career history and goals', level: 1, exact: true })).toBeVisible();
 });
 
 test('passes an axe scan at WCAG A and AA', async ({ page }) => {

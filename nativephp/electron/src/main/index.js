@@ -1,6 +1,5 @@
 import NativePHP from '#plugin';
-import { app, BrowserWindow } from 'electron';
-import electronUpdater from 'electron-updater';
+import { app } from 'electron';
 import fs from 'fs';
 import path from 'path';
 import { createSplash } from './splash.js';
@@ -55,8 +54,6 @@ try {
     /* ignore */
 }
 
-const { autoUpdater } = electronUpdater;
-
 // `MAIN_VITE_NATIVEPHP_BUILD_PATH` is inlined at build time. It is absent in a
 // packaged build, where `path.resolve(dirname, undefined)` throws at module load
 // and kills the main process before `whenReady` - so the PHP server never starts.
@@ -93,14 +90,6 @@ app.whenReady().then(() => {
     }
 
     NativePHP.bootstrap(app, defaultIcon, phpBinary, certificate, appPath);
-
-    // One update check per launch. electron-updater rejects when the build carries no
-    // publish feed (a local unsigned build) or the machine is offline, so the rejection
-    // is logged and swallowed: an unreachable feed must never keep the window closed.
-    autoUpdater
-        .checkForUpdates()
-        .then(() => console.log('Checking for updates...'))
-        .catch((error) => console.log('Update check skipped:', error?.message ?? error));
 });
 
 app.on('browser-window-created', (event, window) => {
