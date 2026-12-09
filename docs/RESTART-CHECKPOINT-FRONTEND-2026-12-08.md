@@ -2527,6 +2527,39 @@ virtual node tree; it does not prove engine event ordering.
 false from the start because it measured the wrong thing). The counter-measure is the same: when a
 guard can only see presence, run the code instead of scanning it.
 
+## 2bp. A mandatory fallback that no code ever called (2026-12-09)
+
+`useDialogLightDismiss` is MWG F9's pointer-position fallback for `closedby="any"`, which the
+published guidance marks **mandatory** because Safari does not implement the attribute — there it
+degrades to `closerequest`, so Escape closes the dialog but a backdrop click does nothing.
+
+**It had no consumer at all.** `grep -r useDialogLightDismiss resources/js` returned the composable's
+own definition and nothing else, and `git log --all -S 'useDialogLightDismiss' -- resources/js/components`
+returned no commit whatsoever — so no call site had ever existed on any branch, rather than one having
+been removed. Three dialogs meanwhile carried `closedby="any"` and relied on the native attribute
+alone: `CardPicker.vue:181`, `RaceCard.vue:242`, `TeamRoster.vue:811`.
+
+**How the record said otherwise.** `tests/browser/dialog-light-dismiss.spec.ts` opens with a header
+claiming the file "drives the behaviour on the cheapest surface to reach … and **asserts the wiring on
+all three** where the wiring is what can silently rot." It asserts nothing of the kind, and it could
+not: wiring is a source fact — "does any component import this?" — that a rendered Chromium check
+cannot observe. The header also named `SupportSlot.vue` as an owner, which has no `<dialog>` and never
+had one. Both are corrected in place; the roster's real third owner is `TeamRoster.vue`.
+§2ax and §2bj are the same failure mode: a record that cannot be true, still reading as authoritative.
+
+**The composable had the §2bo defect too.** It bound in `onMounted` and read `dialog.value` again at
+unmount, so a lazily-mounted dialog never bound, and a dialog swapped on re-render had its listener
+removed from the wrong node. Now watched with `{ flush: 'post', immediate: true }`, remembering the
+element actually bound.
+
+**Guarded without a browser.** `DialogLightDismissWiringTest` pins the three call sites, the refs they
+pass, the reactive attach, and the native-feature gate. Falsified by deleting one call site: it fails
+at 4 assertions. The rendered half — that a backdrop click really closes the dialog in an engine
+without `closedby` — remains the browser spec's, and that spec is still unexecuted under gate #294.
+
+**What this does not establish.** That the fallback works in Safari. That needs an engine without
+`closedby`, which is a rendered check.
+
 ## 8. Exact next safe action
 
 0. **Branch state, measured 2026-12-09 (this entry was stale and is replaced).**
