@@ -204,3 +204,11 @@ tools/__pycache__/
 /.scratch-audit/
 /docs/audits/**/screens/
 /docs/audits/**/screenshots/
+
+# Session scratch directories (peer-agent working state; not history material)
+/.scratch-gates/
+/.scratch-frontend/
+/.qoder-input-files/
+
+# Local host-profile snapshot tool (retained privately; not a tracked utility)
+/tools/verify-canonical-untouched.php

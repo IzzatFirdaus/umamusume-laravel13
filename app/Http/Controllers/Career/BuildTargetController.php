@@ -100,6 +100,7 @@ class BuildTargetController extends Controller
             'styles' => BuildTargetPayload::STYLES,
             'scenarioLabel' => SetupDraft::scenarioLabel(),
             'scenarioPending' => SetupDraft::read()['scenario'] === null,
+            'reviewRequired' => SetupDraft::reviewRequired(),
             // The wireframe's back door returns to the trainee profile (`career-target.html:63`), which
             // is now the step before this one. The roster is the fallback for a draft with no trainee,
             // so a direct visit still has a way back.
@@ -176,6 +177,8 @@ class BuildTargetController extends Controller
             'build_target' => $request->payload(),
             'caps' => $request->postedCaps(),
         ]);
+
+        SetupDraft::clearReviewRequired();
 
         return redirect()->route('career.legacy')->with('status', 'Build target saved.');
     }

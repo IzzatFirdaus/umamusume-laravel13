@@ -397,10 +397,82 @@ it('does not flag a re-post of the same scenario as a change (N3.27)', function 
         ->assertSessionHas('status', 'Scenario set.');
 });
 
-it('exposes the flashed status as a statusNotice prop the step renders itself (N3.27)', function (): void {
-    // The wizard layout ships no flash banner, so the upstream-change notice travels as a
-    // first-class prop: show() reads the session's status flash and hands it to the page,
-    // which can print it beside the card without SetupLayout gaining flash plumbing.
+it('flashes the stale-target warning when the scenario changes under one (N3.27)', function (): void {
+    // N3.27: a scenario change while a build target is stored means the target's figures were
+    // read against the previous scenario's caps. The warning travels through the shared
+    // flash.status contract instead of a dedicated prop.
+    SetupDraft::write(['scenario' => 'ura_finale']);
+    SetupDraft::write(['build_target' => [
+        'purpose' => 'StoryClear',
+        'distance' => 'Medium',
+        'surface' => 'Turf',
+        'style' => 'Pace Chaser',
+        'targets' => [],
+        'skill_priorities' => [],
+    ]]);
+
+    $this->put('/career/setup/scenario', ['scenario' => 'unity_cup'])
+        ->assertRedirect(route('career.scenario'))
+        ->assertSessionHas('status', 'Scenario changed. The build target you entered was read against the previous scenario, so review it at step 3.');
+});
+
+it('leaves the flash channel empty on a plain render (N3.27)', function (): void {
+    // The statusNotice prop is gone: this page no longer consumes flash. A plain render leaves
+    // the flash channel empty, and sets no review marker either — the two channels are
+    // independent under the durable-marker ruling.
+    $this->get('/career/setup/scenario')
+        ->assertOk()
+        ->assertSessionMissing('status');
+
+    expect(SetupDraft::reviewRequired())->toBeFalse();
+});
+
+it('marks the draft review-required when the scenario changes under a stored target (N3.27 durable marker)', function (): void {
+    // The build target entered against the old scenario goes stale when the scenario changes.
+    // The marker survives in the session draft so step 3 can surface it.
+    SetupDraft::write(['scenario' => 'ura_finale']);
+    SetupDraft::write(['build_target' => [
+        'purpose' => 'StoryClear',
+        'distance' => 'Medium',
+        'surface' => 'Turf',
+        'style' => 'Pace Chaser',
+        'targets' => [],
+        'skill_priorities' => [],
+    ]]);
+
+    $this->put('/career/setup/scenario', ['scenario' => 'unity_cup'])
+        ->assertRedirect(route('career.scenario'));
+
+    expect(SetupDraft::reviewRequired())->toBeTrue();
+});
+
+it('does not mark review-required when the scenario changes without a stored target (N3.27 durable marker)', function (): void {
+    SetupDraft::write(['scenario' => 'ura_finale']);
+
+    $this->put('/career/setup/scenario', ['scenario' => 'unity_cup'])
+        ->assertRedirect(route('career.scenario'));
+
+    expect(SetupDraft::reviewRequired())->toBeFalse();
+});
+
+it('does not mark review-required on a re-post of the same scenario (N3.27 durable marker)', function (): void {
+    SetupDraft::write(['scenario' => 'unity_cup']);
+    SetupDraft::write(['build_target' => [
+        'purpose' => 'StoryClear',
+        'distance' => 'Medium',
+        'surface' => 'Turf',
+        'style' => 'Pace Chaser',
+        'targets' => [],
+        'skill_priorities' => [],
+    ]]);
+
+    $this->put('/career/setup/scenario', ['scenario' => 'unity_cup'])
+        ->assertRedirect(route('career.scenario'));
+
+    expect(SetupDraft::reviewRequired())->toBeFalse();
+});
+
+it('keeps the review-required marker across navigation to the scenario screen (N3.27 durable marker)', function (): void {
     SetupDraft::write(['scenario' => 'ura_finale']);
     SetupDraft::write(['build_target' => [
         'purpose' => 'StoryClear',
@@ -413,17 +485,162 @@ it('exposes the flashed status as a statusNotice prop the step renders itself (N
 
     $this->put('/career/setup/scenario', ['scenario' => 'unity_cup'])->assertRedirect(route('career.scenario'));
 
-    $this->get('/career/setup/scenario')
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Career/ScenarioSelect')
-            ->where('statusNotice', 'Scenario changed. The build target you entered was read against the previous scenario, so review it at step 3.'));
+    $this->get('/career/setup/scenario')->assertOk();
+
+    expect(SetupDraft::reviewRequired())->toBeTrue();
 });
 
-it('ships statusNotice as null on a plain render with no flashed status (N3.27)', function (): void {
-    $this->get('/career/setup/scenario')
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Career/ScenarioSelect')
-            ->where('statusNotice', null));
+it('clears the review-required marker on draft reset (N3.27 durable marker)', function (): void {
+    SetupDraft::write(['scenario' => 'ura_finale']);
+    SetupDraft::write(['build_target' => [
+        'purpose' => 'StoryClear',
+        'distance' => 'Medium',
+        'surface' => 'Turf',
+        'style' => 'Pace Chaser',
+        'targets' => [],
+        'skill_priorities' => [],
+    ]]);
+
+    $this->put('/career/setup/scenario', ['scenario' => 'unity_cup'])->assertRedirect(route('career.scenario'));
+    expect(SetupDraft::reviewRequired())->toBeTrue();
+
+    SetupDraft::reset();
+
+    expect(SetupDraft::reviewRequired())->toBeFalse();
+});
+
+it('keeps the review-required marker across repeated scenario changes (N3.27 durable marker)', function (): void {
+    SetupDraft::write(['scenario' => 'ura_finale']);
+    SetupDraft::write(['build_target' => [
+        'purpose' => 'StoryClear',
+        'distance' => 'Medium',
+        'surface' => 'Turf',
+        'style' => 'Pace Chaser',
+        'targets' => [],
+        'skill_priorities' => [],
+    ]]);
+
+    $this->put('/career/setup/scenario', ['scenario' => 'unity_cup'])->assertRedirect(route('career.scenario'));
+    $this->put('/career/setup/scenario', ['scenario' => 'our_grand_concert'])->assertRedirect(route('career.scenario'));
+
+    expect(SetupDraft::reviewRequired())->toBeTrue();
+});
+
+it('keeps the review-required marker when the scenario is changed back to the previous one (N3.27 durable marker)', function (): void {
+    SetupDraft::write(['scenario' => 'ura_finale']);
+    SetupDraft::write(['build_target' => [
+        'purpose' => 'StoryClear',
+        'distance' => 'Medium',
+        'surface' => 'Turf',
+        'style' => 'Pace Chaser',
+        'targets' => [],
+        'skill_priorities' => [],
+    ]]);
+
+    $this->put('/career/setup/scenario', ['scenario' => 'unity_cup'])->assertRedirect(route('career.scenario'));
+    $this->put('/career/setup/scenario', ['scenario' => 'ura_finale'])->assertRedirect(route('career.scenario'));
+
+    expect(SetupDraft::reviewRequired())->toBeTrue();
+});
+
+it('keeps the review-required marker across an unrelated draft write (N3.27 durable marker)', function (): void {
+    SetupDraft::write(['scenario' => 'ura_finale']);
+    SetupDraft::write(['build_target' => [
+        'purpose' => 'StoryClear',
+        'distance' => 'Medium',
+        'surface' => 'Turf',
+        'style' => 'Pace Chaser',
+        'targets' => [],
+        'skill_priorities' => [],
+    ]]);
+
+    $this->put('/career/setup/scenario', ['scenario' => 'unity_cup'])->assertRedirect(route('career.scenario'));
+
+    // An unrelated step's write merges into the same session bag; it must not wipe the marker.
+    SetupDraft::write(['umamusume_id' => 1]);
+
+    expect(SetupDraft::reviewRequired())->toBeTrue();
+});
+
+it('keeps the review-required marker across navigation away and back (N3.27 durable marker)', function (): void {
+    SetupDraft::write(['scenario' => 'ura_finale']);
+    SetupDraft::write(['build_target' => [
+        'purpose' => 'StoryClear',
+        'distance' => 'Medium',
+        'surface' => 'Turf',
+        'style' => 'Pace Chaser',
+        'targets' => [],
+        'skill_priorities' => [],
+    ]]);
+
+    $this->put('/career/setup/scenario', ['scenario' => 'unity_cup'])->assertRedirect(route('career.scenario'));
+
+    $this->get('/career/setup/trainee')->assertOk();
+    $this->get('/career/setup/scenario')->assertOk();
+
+    expect(SetupDraft::reviewRequired())->toBeTrue();
+});
+
+it('clears the review-required marker on a successful step-3 save (N3.27 durable marker)', function (): void {
+    SetupDraft::write(['scenario' => 'ura_finale']);
+    SetupDraft::write(['build_target' => [
+        'purpose' => 'StoryClear',
+        'distance' => 'Medium',
+        'surface' => 'Turf',
+        'style' => 'Pace Chaser',
+        'targets' => [],
+        'skill_priorities' => [],
+    ]]);
+
+    $this->put('/career/setup/scenario', ['scenario' => 'unity_cup'])->assertRedirect(route('career.scenario'));
+    expect(SetupDraft::reviewRequired())->toBeTrue();
+
+    $this->put('/career/setup/target', [
+        'purpose' => 'StoryClear',
+        'distance' => 'Medium',
+        'surface' => 'Turf',
+        'style' => 'Pace Chaser',
+        'targets' => [
+            'Speed' => 100,
+            'Stamina' => 100,
+            'Power' => 100,
+            'Guts' => 100,
+            'Wit' => 100,
+        ],
+        'skill_priorities' => [],
+    ])->assertRedirect(route('career.legacy'));
+
+    expect(SetupDraft::reviewRequired())->toBeFalse();
+});
+
+it('does not clear the review-required marker on failed step-3 validation (N3.27 durable marker)', function (): void {
+    SetupDraft::write(['scenario' => 'ura_finale']);
+    SetupDraft::write(['build_target' => [
+        'purpose' => 'StoryClear',
+        'distance' => 'Medium',
+        'surface' => 'Turf',
+        'style' => 'Pace Chaser',
+        'targets' => [],
+        'skill_priorities' => [],
+    ]]);
+
+    $this->put('/career/setup/scenario', ['scenario' => 'unity_cup'])->assertRedirect(route('career.scenario'));
+    expect(SetupDraft::reviewRequired())->toBeTrue();
+
+    $this->put('/career/setup/target', [
+        'purpose' => 'NoSuchPurpose',
+        'distance' => 'Medium',
+        'surface' => 'Turf',
+        'style' => 'Pace Chaser',
+        'targets' => [
+            'Speed' => 100,
+            'Stamina' => 100,
+            'Power' => 100,
+            'Guts' => 100,
+            'Wit' => 100,
+        ],
+        'skill_priorities' => [],
+    ])->assertSessionHasErrors();
+
+    expect(SetupDraft::reviewRequired())->toBeTrue();
 });

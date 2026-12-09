@@ -49,10 +49,6 @@ class ScenarioSelectController extends Controller
         $draft = SetupDraft::read();
 
         return Inertia::render('Career/ScenarioSelect', [
-            // N3.27: the store()'s flash travels as a first-class prop, so the step renders its own
-            // notice without SetupLayout gaining flash plumbing. Null when no status is flashed,
-            // which is the normal render; the page prints it beside the card and nothing else moves.
-            'statusNotice' => session('status') !== null ? (string) session('status') : null,
             'visited' => SetupDraft::visited(),
             'choices' => SetupDraft::summary(),
             'saved' => SetupDraft::saved(),
@@ -106,6 +102,10 @@ class ScenarioSelectController extends Controller
             && SetupDraft::buildTarget() !== null;
 
         SetupDraft::write(['scenario' => $scenario]);
+
+        if ($changed) {
+            SetupDraft::markReviewRequired();
+        }
 
         // Back to this step, deliberately: the choice is read from the session on the next render, so
         // the card reflects stored state rather than whatever the client still holds in memory. That

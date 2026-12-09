@@ -31,6 +31,12 @@ const props = defineProps<{
     has_draft: boolean;
     /** The position the snapshot names, in the client's words; null only if the form carried none. */
     position_label?: string | null;
+    /**
+     * U-03 / R8: the client's own banner name for the scenario (`config`'s `full_label`), printed
+     * beside the read-back rather than in it. Null when the payload names no scenario or the matrix
+     * publishes no full name for it — an absence, never a guessed banner.
+     */
+    scenario_full_label?: string | null;
     action: string;
     back: string;
     entry: string;
@@ -127,6 +133,14 @@ const treatment = (state: string): string => {
 
         <p v-if="props.position_label" class="mt-2 max-w-3xl text-sm font-medium text-ink-strong">
             Position: {{ props.position_label }}
+        </p>
+
+        <!-- U-03 / R8: the client's own banner name, as a subtitle beside the read-back. The `fields`
+             rows keep the short config label the rest of the app prints and their order is pinned; this
+             line is the in-game name a Trainer recognises from their own screen. Absent when the payload
+             names no scenario or the matrix publishes no full name, never filled with the short label. -->
+        <p v-if="props.scenario_full_label" class="mt-2 max-w-3xl text-sm text-ink-muted" data-scenario-full-label>
+            {{ props.scenario_full_label }}
         </p>
 
         <section aria-labelledby="snapshot-review-heading" class="mt-6 max-w-3xl rounded-md border border-rule bg-panel p-4">

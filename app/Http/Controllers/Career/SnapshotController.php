@@ -241,10 +241,9 @@ class SnapshotController extends Controller
     /**
      * Every position the setup form's three selects can name, keyed `<year>:<month>:<phase>`.
      *
-     * The setup screen prints the same sentence the review prints for the same selection, so the
-     * Trainer sees where the run will stand before reading it back. One server-side table keeps the
-     * calendar arithmetic in `CareerCalendar`/`CareerPositionLabel` where the rest of the app already
-     * reads it; the key is the page's own form values joined, not a derived turn. Colons rather than
+     * A server-owned table of position labels derived from `CareerCalendar::turnIndexFor` and
+     * `CareerPositionLabel::forTurn`, so the setup screen can read out the position for any
+     * year/month/phase selection without doing calendar arithmetic in the page. Colons rather than
      * dots, because Inertia reads a dot in a prop key as a nested path.
      *
      * @return array<string, string>
@@ -405,12 +404,13 @@ class SnapshotController extends Controller
     }
 
     /**
-     * The client's own full scenario name, for the read-back's second line (U-03 / R8, narrowed).
+     * The scenario's configured `full_label` — the client's in-game banner name for the scenario
+     * (U-03 / R8, narrowed). Returned as the `scenario_full_label` prop consumed by the Review
+     * read-back, or `null` when no scenario is set or `full_label` is absent.
      *
      * Kept separate from `scenarioLabel()` on purpose: that one is the short name every other surface
-     * prints and `SnapshotReviewTest` pins it deliberately ("Config's label, never the stored key"). This
-     * one is the in-game banner text the client shows — `Unity Cup: Shine On, Team Spirit!` — and it is
-     * a subtitle on the same row rather than a replacement for the identity the row already states.
+     * prints and `SnapshotReviewTest` pins it deliberately ("Config's label, never the stored key").
+     * This one is the `full_label` config value sourced from `config('scenarios')`.
      *
      * @param  array<string, mixed>  $data
      */

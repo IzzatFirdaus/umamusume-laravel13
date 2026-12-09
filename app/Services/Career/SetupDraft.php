@@ -348,6 +348,28 @@ final class SetupDraft
     }
 
     /**
+     * Whether the draft carries a review-required marker: a scenario changed while a build target
+     * was stored, so step 3 must re-enter its target against the new scenario's caps.
+     *
+     * Survives navigation, reloads and repeated scenario changes because it lives in the session
+     * bag; cleared only by `clearReviewRequired()` (step 3 save) or `reset()`.
+     */
+    public static function reviewRequired(): bool
+    {
+        return (bool) (self::bag()['review_required'] ?? false);
+    }
+
+    public static function markReviewRequired(): void
+    {
+        session([self::SESSION_KEY => array_merge(self::bag(), ['review_required' => true])]);
+    }
+
+    public static function clearReviewRequired(): void
+    {
+        session([self::SESSION_KEY => array_merge(self::bag(), ['review_required' => false])]);
+    }
+
+    /**
      * Record that a step's screen was opened. Idempotent per step; a non-integer already in the
      * bag is dropped on the way out rather than cast, the same rule `caps()` applies.
      */

@@ -46,6 +46,13 @@ const props = defineProps<{
     years: { value: number; label: string }[];
     phases: { value: string; label: string }[];
     review: string;
+    /**
+     * N3.32: the readable position for every year/month/half these three selects can produce, keyed
+     * `<year>:<month>:<phase>` by `SnapshotController::positionLabels()`. The server owns the
+     * calendar (`CareerCalendar`/`CareerPositionLabel`), so this page looks its selection up and
+     * never derives a turn of its own.
+     */
+    position_labels: Record<string, string>;
     /** The payload the review screen confirmed, so Back re-hydrates this form. Null on a first visit. */
     draft?: Record<string, unknown> | null;
 }>();
@@ -122,6 +129,24 @@ const form = useForm({
     fans: seeded('fans'),
     skill_points: seeded('skill_points'),
     notes: seeded('notes'),
+});
+
+/*
+ * N3.32: what the Year/Month/Half selection currently names, read from the server's own table rather
+ * than computed here — the review prints the same sentence for the same selection because both read
+ * `CareerCalendar`/`CareerPositionLabel`'s derivation, and a turn formula in this page would be the
+ * second one. A selection missing any of the three has no key, so it reads as `null` and the
+ * readout states the absence: half a selection names no position, and inventing one here would put a
+ * place the Trainer never chose in front of the run it is saved to.
+ */
+const positionReadout = computed<string | null>(() => {
+    const { career_year, career_month, career_phase } = form;
+
+    if (career_year === '' || career_month === '' || career_phase === '') {
+        return null;
+    }
+
+    return props.position_labels[`${career_year}:${career_month}:${career_phase}`] ?? null;
 });
 
 const unknown = reactive<Record<StateField, boolean>>({
@@ -326,6 +351,14 @@ const positionErrors = computed<string[]>(() => {
                       :error="form.errors.career_phase"
                     />
                 </div>
+                <!-- N3.32: the selection read back in the client's words, from the server's table. It
+                     is a readout, not a control: nothing here is clickable and the three selects stay the
+                     only writers. Absence is stated rather than filled, so a half-made selection cannot
+                     look like a position. -->
+                <p class="mt-2 text-sm" data-position-readout>
+                    <span v-if="positionReadout !== null" class="font-medium text-ink-strong">Position: {{ positionReadout }}</span>
+                    <span v-else class="text-ink-muted">Choose a year, month and half to see where this run stands.</span>
+                </p>
                 <ul v-if="positionErrors.length > 0" class="mt-2 space-y-1 text-xs text-risk">
                     <li v-for="(message, index) in positionErrors" :key="index">{{ message }}</li>
                 </ul>
