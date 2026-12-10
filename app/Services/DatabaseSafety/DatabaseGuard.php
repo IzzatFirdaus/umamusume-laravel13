@@ -428,9 +428,15 @@ class DatabaseGuard
 
     private function isInteractiveShell(): bool
     {
-        return function_exists('posix_isatty')
-            ? posix_isatty(STDIN)
-            : false;
+        if (function_exists('posix_isatty')) {
+            return posix_isatty(STDIN);
+        }
+
+        if (function_exists('stream_isatty')) {
+            return stream_isatty(STDIN);
+        }
+
+        return false;
     }
 
     /**
