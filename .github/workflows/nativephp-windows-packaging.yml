@@ -62,6 +62,13 @@ jobs:
           npm run typecheck
           npm run build
 
+      # Token safety: do not add GITHUB_TOKEN/GH_TOKEN here. NativePHP maps the
+      # configured GitHub token to GH_TOKEN for the build process
+      # (GitHubProvider::environmentVariables()) and embeds a token in the updater
+      # config only when the updater is enabled AND the repo is private with an
+      # autoupdate token (GitHubProvider::builderOptions()). If this workflow ever
+      # gains updater publishing, set `env: GITHUB_TOKEN: ''` on this step and keep
+      # any real token in the release step only.
       - name: Build NativePHP Windows installer
         run: php artisan native:build --win --x64 --no-interaction
 
