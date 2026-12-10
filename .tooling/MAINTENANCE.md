@@ -196,8 +196,6 @@ node .tooling/hooks-preflight.mjs   # 22 checks, exit 0
 node .tooling/hooks.test.mjs        # regression suite, exit 0
 ```
 
-> **SUPERSEDED 2026-12-10 (Docs, TD-S7-8-STALE-RECORD-MARKERS-20261210).** Both halves of the preflight line above are stale. The run now emits **34 rows**, and the exit semantics changed: the exit code and the JSON `ok` are success strictly, `0`/`true` only when readiness is READY and `1`/`false` while it is UNVERIFIED or BLOCKED, so a skipped live check never reads as success. Verified from source at successor `9bbaebaa`: `.tooling/preflight-summary.mjs:11` and `.tooling/hooks-preflight.mjs:394`. Independent Audit review ACCEPTED `9bbaebaa`; under identical hermes-absent PATH the parent `5a91b939` gave exit 0 / `ok` true while the successor gives exit 1 / `ok` false with the same 34 rows and the same 11 skipped. The line above is preserved unchanged as the historical record. The new contract is documented by the `9bbaebaa` delivery itself in this file, §"Preflight success contract (exit code and JSON `ok`)" — read that section as current, not this one.
-
 The preflight now also asserts payload compatibility (Claude `tool_name/tool_input` and
 Copilot `toolName/toolArgs`), fail-closed behaviour on malformed input, and a 500ms
 latency ceiling for the classifier path.
@@ -337,6 +335,18 @@ the consent checks fail closed when an approval is missing OR stale, so the live
 reports **OPERATIONAL READINESS: BLOCKED** until every `pre_tool_call` command is allowlisted and its
 script is unchanged since approval. An unconditional operational-readiness PASS is therefore
 impossible while either condition holds.
+
+### Preflight success contract (exit code and JSON `ok`)
+
+A live check that could not run is recorded as `ok: false` with `skipped: true` and detail
+`hermes absent from PATH: live check not run` (hermes absent), or as a FAILURE when the probe
+timed out or crashed. `ok` in the JSON and the process exit code are success strictly: `true`/`0`
+only when readiness is READY, `false`/`1` while it is UNVERIFIED or BLOCKED. A skipped live
+check therefore never reads as success. The summary logic is `.tooling/preflight-summary.mjs`,
+covered by `node --test .tooling/preflight-summary.test.mjs` (positive READY case, negative
+skipped case, negative failed case, and an integration case with `hermes` off PATH asserting a
+non-zero exit). Callers: `AGENTS.md` (manual run) and `.tooling/host-targets.json` notes; no
+in-repo caller branches on the exit code.
 
 ### MCP
 

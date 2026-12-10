@@ -5,11 +5,12 @@
 // Exit 1 on any failure. No dependencies.
 // Usage: node .tooling/hooks-preflight.mjs [--json]
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { classify } from './policy.mjs';
 import { parseHookList, consentProblems, matcherMatchesTool } from './hook-consent.mjs';
+import { summarize } from './preflight-summary.mjs';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
 const JSON_OUT = process.argv.includes('--json');
@@ -19,10 +20,13 @@ const results = [];
 // and a mandatory control whose consent is pending blocks readiness.
 let DEFAULT_KIND = 'config-health';
 const check = (name, fn, kind = DEFAULT_KIND) => {
-  try { const detail = fn(); results.push({ name, ok: true, detail: detail ?? '', kind }); }
-  catch (err) { results.push({ name, ok: false, detail: String(err && err.message ? err.message : err), kind }); }
+  try { const detail = fn(); results.push({ name, ok: true, skipped: false, detail: detail ?? '', kind }); }
+  catch (err) { const skipped = err && err.skip === true; results.push({ name, ok: false, skipped, detail: String(err && err.message ? err.message : err), kind }); }
 };
 const fail = (msg) => { throw new Error(msg); };
+// A live check that cannot run is SKIPPED, never a pass: recorded as ok:false
+// with skipped:true, so neither `ok` nor the exit code can read it as success.
+const skip = (why) => { const e = new Error(why); e.skip = true; throw e; };
 
 // 1. Hook scripts exist and parse.
 const HOOKS = [
@@ -175,18 +179,58 @@ check('skills-lock.json parses', () => {
 // live state disagrees with the intended posture. Skipped (pass) when `hermes`
 // is not on PATH so the preflight still runs on a machine without Hermes.
 DEFAULT_KIND = 'operational-readiness';
+// Every Hermes probe is bounded AND its whole process tree is reaped on expiry.
+// execFileSync(timeout, killSignal) kills only the direct child: hermes.exe is
+// a launcher that spawns a node grandchild, which survived the kill and kept
+// holding the pipe (measured 2026-12-08). spawnSync exposes the pid, so the
+// tree is reaped with `taskkill /T`. A timeout kill throws, so the probe is
+// reported unresponsive rather than silently counted as a pass.
+const HERMES_PROBE_TIMEOUT_MS = Number(process.env.HERMES_PROBE_TIMEOUT_MS) || 15000;
+function hermesRun(args, options = {}) {
+  // The bound is applied after `options` so a caller cannot accidentally override it.
+  const r = spawnSync('hermes', args, {
+    encoding: 'utf8',
+    windowsHide: true,
+    ...options,
+    timeout: HERMES_PROBE_TIMEOUT_MS,
+    killSignal: 'SIGKILL',
+  });
+  if (r.error && r.error.code === 'ETIMEDOUT' && r.pid) {
+    // Reaping is best-effort: a taskkill failure must not mask the probe error.
+    try {
+      spawnSync('taskkill', ['/PID', String(r.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true });
+    } catch {}
+  }
+  if (r.error) throw r.error;
+  if (r.status !== 0) {
+    const err = new Error(`hermes exited ${r.status}${r.signal ? ' on ' + r.signal : ''}`);
+    err.status = r.status;
+    err.killed = r.killed;
+    err.signal = r.signal;
+    throw err;
+  }
+  return r.stdout;
+}
 function hermesConfigGet(key) {
   try {
-    return execFileSync('hermes', ['config', 'get', key, '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+    return hermesRun(['config', 'get', key, '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   } catch { return null; }
 }
-const haveHermes = (() => { try { execFileSync('hermes', ['--version'], { stdio: 'ignore' }); return true; } catch { return false; } })();
+let hermesProbeError = null;
+const haveHermes = (() => { try { hermesRun(['--version'], { stdio: 'ignore' }); return true; } catch (err) { hermesProbeError = err; return false; } })();
 check('hermes CLI available', () => {
-  if (!haveHermes) return 'absent (skipped live checks)';
+  if (!haveHermes) {
+    // A timeout is not absence: the CLI exists but did not answer, so no live check ran.
+    const timedOut = hermesProbeError && (hermesProbeError.code === 'ETIMEDOUT' || hermesProbeError.killed === true || hermesProbeError.signal != null);
+    if (timedOut) fail(`hermes did not answer within ${HERMES_PROBE_TIMEOUT_MS}ms - live checks unverified, not absent`);
+    // A crashed CLI is not absence either: only ENOENT proves there is nothing to run.
+    if (hermesProbeError && hermesProbeError.code !== 'ENOENT') fail(`hermes probe failed (${hermesProbeError.code ?? hermesProbeError.message}) - live checks unverified, not absent`);
+    return 'absent (skipped live checks)';
+  }
   return 'on PATH';
 });
 check('hermes effective toolset narrowed (no terminal)', () => {
-  if (!haveHermes) return 'skipped';
+  if (!haveHermes) skip('hermes absent from PATH: live check not run');
   const cli = hermesConfigGet('platform_toolsets.cli');
   if (cli === null) fail('platform_toolsets.cli not set');
   const tools = JSON.parse(cli);
@@ -195,7 +239,7 @@ check('hermes effective toolset narrowed (no terminal)', () => {
   return tools.join(',');
 });
 check('hermes pre_tool_call hooks registered', () => {
-  if (!haveHermes) return 'skipped';
+  if (!haveHermes) skip('hermes absent from PATH: live check not run');
   const hooks = hermesConfigGet('hooks.pre_tool_call');
   if (hooks === null) fail('hooks.pre_tool_call not set');
   const entries = JSON.parse(hooks);
@@ -205,7 +249,7 @@ check('hermes pre_tool_call hooks registered', () => {
   return `${entries.length} hooks`;
 });
 check('hermes mcp servers lazy (laravel-boost, playwright)', () => {
-  if (!haveHermes) return 'skipped';
+  if (!haveHermes) skip('hermes absent from PATH: live check not run');
   const mcp = hermesConfigGet('mcp_servers');
   if (mcp === null || mcp === 'null') fail('no mcp_servers configured');
   const servers = JSON.parse(mcp);
@@ -216,7 +260,7 @@ check('hermes mcp servers lazy (laravel-boost, playwright)', () => {
   return Object.keys(servers).join(',');
 });
 check('hermes laravel-boost uses absolute paths + cwd', () => {
-  if (!haveHermes) return 'skipped';
+  if (!haveHermes) skip('hermes absent from PATH: live check not run');
   const mcp = hermesConfigGet('mcp_servers');
   if (mcp === null || mcp === 'null') fail('no mcp_servers configured');
   const boost = JSON.parse(mcp)['laravel-boost'];
@@ -227,15 +271,15 @@ check('hermes laravel-boost uses absolute paths + cwd', () => {
   return 'cwd + absolute paths ok';
 });
 check('trainerdesk profile S1 narrowing', () => {
-  if (!haveHermes) return 'skipped';
-  const raw = execFileSync('hermes', ['-p', 'trainerdesk', 'config', 'get', 'platform_toolsets.cli', '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  if (!haveHermes) skip('hermes absent from PATH: live check not run');
+  const raw = hermesRun(['-p', 'trainerdesk', 'config', 'get', 'platform_toolsets.cli', '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   const tools = JSON.parse(raw);
   for (const t of ['terminal', 'code_execution']) if (tools.includes(t)) fail('trainerdesk still exposes ' + t);
   return tools.join(',');
 });
 check('trainerdesk Boost allowlist excludes record-rule', () => {
-  if (!haveHermes) return 'skipped';
-  const raw = execFileSync('hermes', ['-p', 'trainerdesk', 'config', 'get', 'mcp_servers.laravel-boost', '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  if (!haveHermes) skip('hermes absent from PATH: live check not run');
+  const raw = hermesRun(['-p', 'trainerdesk', 'config', 'get', 'mcp_servers.laravel-boost', '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   const boost = JSON.parse(raw);
   const inc = boost?.tools?.include;
   if (!Array.isArray(inc) || inc.length === 0) fail('no Boost tool include allowlist');
@@ -244,8 +288,8 @@ check('trainerdesk Boost allowlist excludes record-rule', () => {
   return `${inc.length} read-only tools`;
 });
 check('trainerdesk outbound A2A parked', () => {
-  if (!haveHermes) return 'skipped';
-  const raw = execFileSync('hermes', ['-p', 'trainerdesk', 'config', 'get', 'plugins.disabled', '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  if (!haveHermes) skip('hermes absent from PATH: live check not run');
+  const raw = hermesRun(['-p', 'trainerdesk', 'config', 'get', 'plugins.disabled', '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   const disabled = JSON.parse(raw);
   if (!Array.isArray(disabled) || !disabled.includes('a2a-platform')) fail('a2a-platform not parked');
   return 'a2a-platform disabled';
@@ -263,28 +307,28 @@ function hermesHookRows(profile) {
   let out = '';
   try {
     const args = profile ? ['-p', profile] : [];
-    out = execFileSync('hermes', [...args, 'hooks', 'list'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    out = hermesRun([...args, 'hooks', 'list'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   } catch { out = ''; }
   const rows = parseHookList(out);
   hookListCache.set(profile, rows);
   return rows;
 }
 check('hermes hooks consent (individual, per command)', () => {
-  if (!haveHermes) return 'skipped';
+  if (!haveHermes) skip('hermes absent from PATH: live check not run');
   const rows = hermesHookRows('default');
   const problems = consentProblems(rows);
   if (problems.length) fail('hook consent not effective: ' + problems.join(', '));
   return `${rows.length} hooks allowlisted and current`;
 });
 check('hermes trainerdesk hooks consent (individual, per command)', () => {
-  if (!haveHermes) return 'skipped';
+  if (!haveHermes) skip('hermes absent from PATH: live check not run');
   const rows = hermesHookRows('trainerdesk');
   const problems = consentProblems(rows);
   if (problems.length) fail('hook consent not effective: ' + problems.join(', '));
   return `${rows.length} hooks allowlisted and current`;
 });
 check('hermes pre_tool_call matchers match Hermes tool names', () => {
-  if (!haveHermes) return 'skipped';
+  if (!haveHermes) skip('hermes absent from PATH: live check not run');
   const raw = hermesConfigGet('hooks.pre_tool_call');
   if (raw === null) fail('hooks.pre_tool_call not set');
   const entries = JSON.parse(raw);
@@ -301,7 +345,7 @@ check('hermes pre_tool_call matchers match Hermes tool names', () => {
   return `${entries.length} hooks, matchers verified`;
 });
 check('hermes pre_tool_call hook scripts exist', () => {
-  if (!haveHermes) return 'skipped';
+  if (!haveHermes) skip('hermes absent from PATH: live check not run');
   const raw = hermesConfigGet('hooks.pre_tool_call');
   if (raw === null) fail('hooks.pre_tool_call not set');
   for (const e of JSON.parse(raw)) {
@@ -314,29 +358,37 @@ check('hermes pre_tool_call hook scripts exist', () => {
 
 // Report. Config-health and operational-readiness are reported separately.
 // A failed mandatory control (e.g. hook consent) blocks readiness outright.
-const failed = results.filter((r) => !r.ok);
-const ready = results.filter((r) => r.kind === 'operational-readiness');
-const blockers = ready.filter((r) => !r.ok).map((r) => r.name + ': ' + r.detail);
-const readiness = blockers.length ? 'BLOCKED' : 'READY';
+// A skipped live check is not a pass: readiness can only be READY when every
+// live check actually ran and passed, so a machine that cannot answer a
+// mandatory probe reports UNVERIFIED rather than READY.
+const { ok, readiness, blockers, skippedLive, exitCode } = summarize(results);
+const failed = results.filter((r) => !r.ok && !r.skipped);
 if (JSON_OUT) {
   const byKind = (k) => results.filter((r) => r.kind === k);
   console.log(JSON.stringify({
-    ok: failed.length === 0,
+    ok,
     config_health: byKind('config-health'),
-    operational_readiness: { status: readiness, blockers, checks: byKind('operational-readiness') },
+    operational_readiness: {
+      status: readiness,
+      blockers,
+      skipped_live_checks: skippedLive,
+      checks: byKind('operational-readiness')
+    },
     results, warnings,
-    note: 'operational readiness is BLOCKED while any mandatory control is unverified or lacks consent'
+    note: 'readiness is BLOCKED while a mandatory control failed and UNVERIFIED while one is skipped; it is READY only when every live check ran and passed; ok and the exit code are true/0 only when readiness is READY'
   }, null, 2));
 } else {
   for (const kind of ['config-health', 'operational-readiness']) {
     const rows = results.filter((r) => r.kind === kind);
     console.log(`\n[${kind}]`);
-    for (const r of rows) console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.detail ? '  (' + r.detail + ')' : ''}`);
-    console.log(`${rows.filter((r) => r.ok).length}/${rows.length} passed`);
+    const mark = (r) => (r.ok ? 'PASS' : r.skipped ? 'SKIP' : 'FAIL');
+    for (const r of rows) console.log(`${mark(r)}  ${r.name}${r.detail ? '  (' + r.detail + ')' : ''}`);
+    console.log(`${rows.filter((r) => r.ok).length}/${rows.length} passed${kind === 'operational-readiness' && skippedLive.length ? `, ${skippedLive.length} skipped` : ''}`);
   }
   for (const w of warnings) console.log(`WARN  ${w}`);
-  console.log(`\nTOTAL ${results.length - failed.length}/${results.length} checks passed`);
-  console.log(`OPERATIONAL READINESS: ${readiness}${blockers.length ? ' — ' + blockers.join('; ') : ''}`);
+  if (skippedLive.length) console.log(`SKIP  ${skippedLive.length} live checks did not run: ${skippedLive.join(', ')}`);
+  console.log(`\nTOTAL ${results.length - failed.length - results.filter((r) => r.skipped).length}/${results.length} checks passed`);
+  console.log(`OPERATIONAL READINESS: ${readiness}${blockers.length ? ' — ' + blockers.join('; ') : ''}${skippedLive.length && !blockers.length ? ' — ' + skippedLive.length + ' live checks skipped, not verified' : ''}`);
   console.log('NOTE  synthetic adapter tests never prove live hook dispatch; consent is per command.');
 }
-process.exit(failed.length === 0 ? 0 : 1);
+process.exit(exitCode);
