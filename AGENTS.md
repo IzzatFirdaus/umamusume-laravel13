@@ -386,6 +386,13 @@ Use `file`, not `array` (array driver breaks CSRF between GET render and POST su
 ## 10a. Tool selection
 Use the narrowest tool that answers the question. Do not call a tool to "check" when the
 answer is already in context.
+
+> **Dated erratum 2026-12-10 (owner ruling).** The line above scopes to re-reading **CONTENT** that is
+> already in context: do not pay for a tool call to re-read what you already have. It does not scope to
+> **CAPABILITY**: whether a tool, skill or subagent is actually available and authorised cannot be
+> already in context, because availability changes between turns and between sessions. So verify
+> capability when a task depends on it, and do not re-read content you already hold. Both halves hold.
+
 - **Laravel Boost** (`php artisan boost:mcp`): framework-specific verification — routes,
   config, model/schema facts, version-correct Laravel docs. Prefer over guessing or web search
   for anything Laravel/PHP-specific.
@@ -394,7 +401,9 @@ answer is already in context.
 - **Playwright MCP**: exploratory browser inspection. Repository acceptance tests stay in
   `playwright.config.ts` / `tests/` — do not replace them with ad-hoc MCP calls.
 - **Filesystem MCP**: read-only, scoped to this repository. Prefer native Read/Grep/Glob; use it
-  only when a tool needs an MCP-shaped file interface.
+  only when a tool needs an MCP-shaped file interface. Unchanged 2026-12-10: the 16 filesystem
+  tools exposed in some sessions are available but are not the default; native Read/Grep/Glob still
+  come first for local files.
 - **Autonomous messaging**: the `trainerdesk-chat` MCP is the established cross-IDE protocol.
   Follow `MCP_SETUP.md` §"TrainerDesk Agent Chat — shared mailbox" for room, directed recipients,
   acknowledgment, incremental reads and authority limits. One shared mailbox serves every client
@@ -651,6 +660,22 @@ one runnable check behind (smallest thing that fails if logic breaks); trivial o
 | 2026-10-31 | Working-copy drift rule | SCREEN_SPEC/KNOWN-ISSUES drift |
 | 2026-11-14 | StatBand.vue removed from scenario-driven list | phantom component |
 | 2026-11-16 | Compact pass: trimmed dated corrections, verified counts (119 components, 66 pages) | this task |
+| 2026-12-10 | §10a erratum (content vs capability); filesystem tools noted available-but-not-default; §21 operating directive added | owner ruling 2026-12-09 |
+
+## 21. Operating directive
+
+Standing directive from the 2026-12-09 OWNER OPERATING DECISION "persistent named sessions and
+direct inter-agent coordination", section 约定 of the item brief. That decision is recorded
+outside this repository, so it is not in the tree to read; open the item brief and read the section.
+
+- Work continues inside the existing session. Do not open new, replacement, anonymous or
+temporary sessions for a task.
+- Task-local Explore / Worker / Verifier subagents are allowed within the session, with no
+recursive delegation: a subagent may not spawn further subagents.
+- A subagent may not commit, merge or publish. Those stay with the session that owns the work.
+
+The session-creation rule itself is owned by that operating decision and is not restated here;
+read it there before creating a session.
 
 ## Delegation defaults
 
