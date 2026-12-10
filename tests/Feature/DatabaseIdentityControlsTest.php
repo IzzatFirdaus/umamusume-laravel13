@@ -1,7 +1,10 @@
 <?php
 
 use App\Exceptions\DatabaseSafetyViolation;
+use App\Services\DatabaseSafety\AgentSessionGuard;
 use App\Services\DatabaseSafety\DatabaseGuard;
+use Illuminate\Database\Events\ConnectionEstablished;
+use Illuminate\Database\SQLiteConnection;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 
@@ -195,5 +198,83 @@ it('names both scratch identities and never the protected path', function () {
         $message = str_replace(chr(92), '/', $e->getMessage());
         expect($message)->toContain(str_replace(chr(92), '/', $this->identityPaths['b']));
         expect($e->getMessage())->not->toContain($guard->canonicalPath());
+    }
+});
+
+it('uses the Laravel SQLite URL target for named connections and cached reconnects', function () {
+    $manager = app('db');
+    $name = 'identity_url';
+    Config::set('database-safety.canonical', $this->identityPaths['b']);
+    Config::set('database.connections.'.$name, [
+        'driver' => 'sqlite',
+        'database' => $this->identityPaths['b'],
+        'url' => 'sqlite://fixture/'.rawurlencode($this->identityPaths['a']),
+    ]);
+
+    try {
+        $connection = $manager->connection($name);
+        expect(realpath($connection->selectOne('PRAGMA database_list')->file))->toBe(realpath($this->identityPaths['a']));
+
+        Config::set('database.connections.'.$name.'.database', $this->identityPaths['a']);
+        Config::set('database.connections.'.$name.'.url', 'sqlite://fixture/?database='.rawurlencode($this->identityPaths['b']));
+
+        expect(fn () => $manager->reconnect($name))->toThrow(DatabaseSafetyViolation::class);
+        expect(fn () => $manager->connection($name))->toThrow(DatabaseSafetyViolation::class);
+        expect(fn () => app(DatabaseGuard::class)->assertCommandSafe('migrate:fresh', ['--database' => $name]))
+            ->toThrow(DatabaseSafetyViolation::class);
+        expect($manager->getConnections())->not->toHaveKey($name);
+    } finally {
+        $manager->purge($name);
+    }
+});
+
+it('refuses split targets for isolated connections and destructive commands', function () {
+    $manager = app('db');
+    $name = 'identity_split';
+    Config::set('database-safety.canonical', $this->identityPaths['b']);
+    Config::set('database.connections.'.$name, [
+        'driver' => 'sqlite',
+        'database' => $this->identityPaths['a'],
+        'read' => ['database' => $this->identityPaths['b']],
+        'write' => ['database' => $this->identityPaths['a']],
+    ]);
+
+    try {
+        expect(fn () => $manager->connection($name.'::read'))
+            ->toThrow(DatabaseSafetyViolation::class);
+
+        expect(fn () => app(DatabaseGuard::class)->assertCommandSafe('migrate:fresh', ['--database' => $name]))
+            ->toThrow(DatabaseSafetyViolation::class);
+
+        expect($manager->getConnections())->not->toHaveKey($name.'::read');
+    } finally {
+        $manager->purge($name);
+    }
+});
+
+it('checks the named event connection and its own configuration instead of the default', function () {
+    $guard = new AgentSessionGuard(app(DatabaseGuard::class));
+    $name = 'identity_event';
+    $configuration = ['driver' => 'sqlite', 'name' => $name];
+    Config::set('database-safety.canonical', $this->identityPaths['b']);
+    Config::set('database.connections.'.$name, $configuration + ['database' => $this->identityPaths['a']]);
+    $originalMarker = $_SERVER['CLAUDE_SESSION_ID'] ?? null;
+    $_SERVER['CLAUDE_SESSION_ID'] = 'synthetic-identity-case';
+
+    try {
+        $safeConfig = $configuration + ['database' => $this->identityPaths['a']];
+        $canonicalConfig = $configuration + ['database' => $this->identityPaths['b']];
+        $safe = new ConnectionEstablished(new SQLiteConnection(null, $this->identityPaths['a'], '', $safeConfig));
+        expect(withDatabase($this->identityPaths['b'], fn () => $guard->onConnectionEstablished($safe)))->toBeNull();
+
+        $canonical = new ConnectionEstablished(new SQLiteConnection(null, $this->identityPaths['b'], '', $canonicalConfig));
+        expect(fn () => $guard->onConnectionEstablished($canonical))
+            ->toThrow(DatabaseSafetyViolation::class, 'canonical development database');
+    } finally {
+        if ($originalMarker === null) {
+            unset($_SERVER['CLAUDE_SESSION_ID']);
+        } else {
+            $_SERVER['CLAUDE_SESSION_ID'] = $originalMarker;
+        }
     }
 });
