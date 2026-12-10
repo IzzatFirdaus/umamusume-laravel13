@@ -39,47 +39,90 @@ function walk(dir, extension) {
 
 const lineAt = (source, index) => source.slice(0, index).split(/\r?\n/).length;
 
-/** `@theme static { ... }` spans, by brace matching. */
-function themeSpans(source) {
-    const spans = [];
-    const open = /@theme\s+static\s*\{/g;
-    let match;
-    while ((match = open.exec(source)) !== null) {
-        let depth = 1;
-        let i = open.lastIndex;
-        while (i < source.length && depth > 0) {
-            if (source[i] === '{') depth++;
-            if (source[i] === '}') depth--;
-            i++;
-        }
-        spans.push([match.index, i]);
-    }
-    return spans;
-}
-
-const stripComments = (source) => source.replace(/\/\*[\s\S]*?\*\//g, (m) => ' '.repeat(m.length));
+const stripComments = (source) => source.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
 const css = stripComments(CSS);
 
-/** Token blocks: `@theme static` plus the dark override that redeclares its names. */
-function tokenSpans(source) {
-    const spans = themeSpans(source);
-    const open = /html\[data-theme=['"]dark['"]\]\s*\{/g;
-    let match;
-    while ((match = open.exec(source)) !== null) {
-        let depth = 1;
-        let i = open.lastIndex;
-        while (i < source.length && depth > 0) {
-            if (source[i] === '{') depth++;
-            if (source[i] === '}') depth--;
-            i++;
+/**
+ * Every block that declares theme tokens, by brace matching.
+ *
+ * Four families declare the same names under different selectors: the light `@theme static` block,
+ * `html[data-theme='dark']`, the standalone palettes `eva01` and `dreamers-dawn`, and the twenty
+ * `data-character-accent` overrides (light and dark forms). Recognising only the first two was a
+ * model that predated the 2026-10-24 palettes, so 261 token declarations in the other three
+ * families were reported as violations of the rule they satisfy.
+ */
+function tokenBlocks(source) {
+    const spans = [];
+    let depth = 0;
+    let selectorStart = 0;
+    for (let i = 0; i < source.length; i++) {
+        const code = source.charCodeAt(i);
+        if (code === 125) {
+            // '}' closes the block we are inside; the next selector starts after it.
+            depth = Math.max(0, depth - 1);
+            if (depth === 0) selectorStart = i + 1;
+            continue;
         }
-        spans.push([match.index, i]);
+        if (code !== 123) continue; // only '{' opens a block
+
+        if (depth > 0) {
+            depth++;
+            continue;
+        }
+
+        // A top-level block. Its selector is everything since the previous block closed.
+        const selector = source.slice(selectorStart, i);
+        // Unanchored on purpose: the slice starts at the previous block's closing brace, so it can
+        // still carry the `@import` lines above the first `@theme` block.
+        const declaresTokens = /@theme\b/.test(selector)
+            || /data-theme=/.test(selector)
+            || /data-character-accent=/.test(selector);
+
+        if (! declaresTokens) {
+            depth = 1;
+            continue;
+        }
+
+        // Find this block's matching '}' and skip the whole span.
+        let nest = 1;
+        let j = i + 1;
+        while (j < source.length && nest > 0) {
+            const inner = source.charCodeAt(j);
+            if (inner === 123) nest++;
+            if (inner === 125) nest--;
+            j++;
+        }
+        spans.push([selectorStart, j]);
+        i = j - 1;
+        selectorStart = j;
+        depth = 0;
     }
     return spans;
 }
 
-const SPANS = tokenSpans(css);
-const inTheme = (index) => SPANS.some(([start, end]) => index >= start && index < end);
+/**
+ * The value ranges of custom-property declarations inside those blocks.
+ *
+ * A token block is exempt only where it actually DECLARES a token. A literal that leaks into a
+ * nested rule inside the same block — `html[data-theme='dark'] .badge { color: #fff }` — stays a
+ * finding, so recognising three more families cannot become a blanket suppression.
+ */
+function tokenValueRanges(source) {
+    const ranges = [];
+    for (const [start, end] of tokenBlocks(source)) {
+        const body = source.slice(start, end);
+        const declaration = /--[\w-]+\s*:\s*([^;{}]*)/g;
+        let match;
+        while ((match = declaration.exec(body)) !== null) {
+            const offset = match.index + match[0].length - match[1].length;
+            ranges.push([start + offset, start + offset + match[1].length]);
+        }
+    }
+    return ranges;
+}
+
+const TOKEN_VALUES = tokenValueRanges(css);
+const inTheme = (index) => TOKEN_VALUES.some(([start, end]) => index >= start && index < end);
 const cssLines = css.split(/\r?\n/);
 const appRel = relative(ROOT, APP_CSS).replace(/\\/g, '/');
 
@@ -136,11 +179,16 @@ for (const m of css.matchAll(/\b(?:color|background|background-color|border-colo
 }
 
 // Rules 8, 9, 10, 11: source-level template checks.
-const ALLOWLIST = existsSync(BASELINE)
-    ? new Set((JSON.parse(readFileSync(BASELINE, 'utf8')).allowlist ?? []))
-    : new Set();
-const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : null;
-let arbitraryCount = 0;
+const BASELINE_DOC = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : null;
+const ALLOWLIST = new Set(BASELINE_DOC?.allowlist ?? []);
+/**
+ * Occurrences of each enforced finding, keyed WITHOUT the line number.
+ *
+ * The line number is deliberately absent: a finding that moves down a file because a comment grew
+ * is the same finding, and keying on the line would report a movement as a regression. Occurrences
+ * are counted rather than collapsed, so a second copy of an accepted value is still growth.
+ */
+const enforced = new Map();
 
 for (const file of walk(JS_ROOT, '.vue')) {
     const rel = relative(ROOT, file).replace(/\\/g, '/');
@@ -169,7 +217,7 @@ for (const file of walk(JS_ROOT, '.vue')) {
             for (const value of counted.match(/\[[^\]]+\]/g) ?? []) {
                 const key = `${rel}|${value}`;
                 if (!ALLOWLIST.has(key)) {
-                    arbitraryCount++;
+                    enforced.set(key, (enforced.get(key) ?? 0) + 1);
                     add('arbitrary-value', rel, lineNo, `${value} bypasses the token layer`);
                 }
             }
@@ -190,11 +238,25 @@ for (const file of walk(JS_ROOT, '.vue')) {
     }
 }
 
-// Rule 8 anti-regression: only when a baseline exists.
-if (baseline === null) {
+// Rule 8 anti-regression, at finding level: a key whose occurrence count grew past its recorded
+// count is a regression even when another key shrank by the same amount — the substitution the
+// aggregate count could not see. A key that vanished is not a regression.
+if (BASELINE_DOC === null) {
     console.log('ui-framework-check: rule 8 disabled (no tools/ui-lint-baseline.json yet)');
-} else if (arbitraryCount > baseline.count) {
-    add('debt-increase', 'resources/js', 0, `arbitrary-value count ${arbitraryCount} exceeds baseline ${baseline.count}`);
+} else if (! BASELINE_DOC.findings) {
+    // A baseline from before the keyed migration keeps the historical count contract, and says so,
+    // rather than passing quietly under a check it cannot support.
+    const arbitraryCount = [...enforced.values()].reduce((total, n) => total + n, 0);
+    if (arbitraryCount > BASELINE_DOC.count) {
+        add('debt-increase', 'resources/js', 0, `arbitrary-value count ${arbitraryCount} exceeds baseline ${BASELINE_DOC.count} (count-only baseline)`);
+    }
+} else {
+    for (const [key, occurrences] of enforced) {
+        const recorded = BASELINE_DOC.findings[key] ?? 0;
+        if (occurrences > recorded) {
+            add('debt-increase', 'resources/js', 0, `${key} occurs ${occurrences}x, baseline records ${recorded}x`);
+        }
+    }
 }
 
 // Rule 11: inside the primitive layer (after the `@primitives` marker), every class
