@@ -426,6 +426,21 @@ class DatabaseGuard
             && $this->isInteractiveShell();
     }
 
+    /**
+     * Whether a real console is attached to STDIN.
+     *
+     * TERMINAL DETECTION IS NOT PROOF OF HUMAN IDENTITY. A TTY says a console is
+     * attached; it says nothing about who is typing. This predicate is the LAST
+     * condition of allowsCanonicalDestructive() and is reached only after the
+     * agent-marker and isolated-role checks have passed: the hatch remains gated
+     * by the marker, the role, UMA_ALLOW_CANONICAL_DESTRUCTIVE and
+     * UMA_OPERATOR_ACKNOWLEDGED, and a TTY alone must never satisfy it.
+     *
+     * posix_isatty is preferred where it exists, so POSIX hosts keep their
+     * existing behaviour unchanged; stream_isatty is the portable fallback that
+     * makes Windows reachable. When neither mechanism is available the answer
+     * is false (fail closed).
+     */
     private function isInteractiveShell(): bool
     {
         if (function_exists('posix_isatty')) {
