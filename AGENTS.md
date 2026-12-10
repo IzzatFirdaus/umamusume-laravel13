@@ -417,6 +417,18 @@ answer is already in context.
   > so do not treat an exclusion as already effective. Applies now: use Boost only for read-only,
   > non-SQL facts; do not invoke `database-query`, `record-rule` or `tinker`; rule files are edited
   > as tracked files under review.
+  >
+  > **Dated erratum 2026-12-10 (second).** The erratum above groups `tinker` with the Boost
+  > exclusions. That is wrong: `tinker` is NOT a Boost MCP tool. The booted server registers ten
+  > tools and `tinker` is not among them, so it is ABSENT from the Boost inventory and cannot be a
+  > Boost exclude entry; no control on that surface can be asserted for it. `database-query` and
+  > `record-rule` remain REQUIRED-POLICY Boost exclusions, with effective ENFORCEMENT UNVERIFIED
+  > pending deployment and independent review. Separately, unauthorised Tinker execution through
+  > `agent:tinker` / `tools/agent-run.php --tinker` is RESTRICTED, and its enforcement status is
+  > likewise UNVERIFIED. Applies now: do not invoke `database-query` or `record-rule` on Boost, and
+  > do not run Tinker through `agent:tinker`, `tools/agent-run.php --tinker` or any other surface.
+  > Boost filtering and launcher restrictions are capability narrowing, not independently
+  > enforceable host containment.
 - **Firecrawl**: external technical research only (upstream docs, issue threads, release notes).
   Requires `FIRECRAWL_API_KEY` in the environment; when unset the server is unavailable, not broken.
 - **Playwright MCP**: exploratory browser inspection. Repository acceptance tests stay in
