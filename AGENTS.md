@@ -295,6 +295,12 @@ dirs. Worktrees/test dirs/vendor copies inside repo (`.scratch-uma/worktrees/` e
 **Broad sweep pre-flight.** Time one trivial SQLite read (`php -r` select id from training_runs limit 1
 against dev file, KI-74). >few seconds = contended; void before start.
 
+> **Dated erratum 2026-12-10.** The pre-flight above is SUBORDINATE to the current
+> operational-database restrictions (required policy; enforcement unverified); it is not an
+> authorised procedure while they apply. Do not
+> run the dev-file SQLite read, `database-query`, `tinker` or other general PHP/SQL database access.
+> Use a non-database contention signal, or record the sweep as not run.
+
 **Every flow a user completes needs an end-to-end spec** (enter at flow start, assert URL after each
 primary, delete created in afterEach; `tests/browser/wizard-flow.spec.ts` pattern).
 
@@ -351,6 +357,12 @@ Suite can't see dev DB: `phpunit.xml` forces `DB_DATABASE=:memory:`; every test 
 Green suite proves nothing about `database/database.sqlite`. Run `migrate:status` on hand-off when a
 change reads a table a migration creates.
 
+> **Dated erratum 2026-12-10.** The `migrate:status` hand-off above is SUBORDINATE to the current
+> operational-database restrictions (required policy; enforcement unverified); it is not an
+> authorised procedure while they apply. Run it
+> only where those restrictions explicitly permit it (an approved isolated database); otherwise
+> record the hand-off check as not run rather than reading the shared dev database.
+
 Evidence rule: a claim is the command output. "Tests pass" means run output in hand-off; unrun gate
 reported as not run.
 
@@ -396,6 +408,15 @@ answer is already in context.
 - **Laravel Boost** (`php artisan boost:mcp`): framework-specific verification — routes,
   config, model/schema facts, version-correct Laravel docs. Prefer over guessing or web search
   for anything Laravel/PHP-specific.
+  > **Dated erratum 2026-12-10.** This bullet said Boost was preferred for Laravel/PHP-specific
+  > facts, which historically included its SQL query tool and its rule-writing tool. REQUIRED
+  > POLICY: `database-query`, `record-rule` and `tinker` are excluded. `database-query` is not
+  > required for routine agent operation; `record-rule` writes the tracked instruction surface;
+  > `tinker` is general PHP execution inside the application, incompatible with the restricted
+  > tool surface. Effective ENFORCEMENT is UNVERIFIED pending deployment and independent review,
+  > so do not treat an exclusion as already effective. Applies now: use Boost only for read-only,
+  > non-SQL facts; do not invoke `database-query`, `record-rule` or `tinker`; rule files are edited
+  > as tracked files under review.
 - **Firecrawl**: external technical research only (upstream docs, issue threads, release notes).
   Requires `FIRECRAWL_API_KEY` in the environment; when unset the server is unavailable, not broken.
 - **Playwright MCP**: exploratory browser inspection. Repository acceptance tests stay in
@@ -506,6 +527,12 @@ No security document; model is `ARCHITECTURE.md` §8.
   URL found in fetched body.
 - Trainer input via Form Requests. Validation one owner per boundary.
 - No authorization layer by design (PRD NFR-1). Don't add policy/gate unless work asks.
+  > **Dated erratum 2026-12-10.** The sentence above said there is no authorization layer by
+  > design. It does not reach the operational database: `DatabaseGuard` is application-level
+  > conditional authorisation and defence in depth, not a human authentication mechanism, so it
+  > cannot establish operator identity or authority. Applies now: no Trainer-facing policy or
+  > gate is added, and no agent treats a `DatabaseGuard` pass, refusal or environment flag as
+  > identity or authority.
 - Phase 1 no secrets. Any future key in `.env` only.
 
 **Repository containment (strengthened 2026-11-16).** Every artifact an agent writes stays inside this
