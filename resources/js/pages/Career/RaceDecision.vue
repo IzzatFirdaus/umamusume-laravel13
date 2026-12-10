@@ -66,6 +66,12 @@ const props = defineProps<{
     races: Race[];
     deadlines: { id: number; title: string; year_label: string; turn: number | null; state: string; is_next: boolean; reached: boolean }[];
     readiness: { label: string; title: string };
+    /**
+     * N3.7: the recorded consecutive-race reading this run's own turn events carry — the chain, the
+     * turn it was recorded on, and the server's sentence for either state. `chain: null` is the
+     * absence, never a zero, and this page prints it rather than counting rest turns (D-270).
+     */
+    raceFatigue: { chain: number | null; turn: number | null; source: string };
     entry: { action: string; turns: { id: number; turn: number }[] };
     planner_url: string;
     empty: string | null;
@@ -492,10 +498,23 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
                         Races in a row raise the failure risk. Trackblazer publishes the odds; URA Finale and
                         Unity Cup do not, so this screen states the count and not a probability.
                     </p>
+                    <!-- N3.7 (TECH-013/014 row 4): the reading the run's own turn events carry. `chain`
+                         is the count the Trainer entered and `turn` is where they entered it; `source` is
+                         the server's sentence for either state. This cell printed a fixed "not recorded"
+                         while the server was already shipping the reading, so a recorded chain was hidden
+                         and an absent one was stated without its reason. Nothing here derives a count from
+                         rest turns (D-270) and nothing here predicts the race. -->
                     <div class="srow mt-2">
                         <span class="k">Races in a row so far</span>
-                        <span class="v font-mono">not recorded</span>
+                        <span v-if="props.raceFatigue.chain !== null" class="v font-mono">
+                            {{ props.raceFatigue.chain }}
+                            <span v-if="props.raceFatigue.turn !== null" class="font-sans text-xs text-ink-muted">recorded on turn {{ props.raceFatigue.turn }}</span>
+                        </span>
+                        <AbsenceValue v-else class="font-mono" compact :reason="props.raceFatigue.source" />
                     </div>
+                    <!-- The reading's own sentence, printed once: the absent branch carries it as the
+                         disclosure's reason above, so it is not repeated here. -->
+                    <p v-if="props.raceFatigue.chain !== null" class="mt-1 text-xs text-ink-muted">{{ props.raceFatigue.source }}</p>
                     <Note class="mt-2">
                         No probability is printed for this scenario. Inventing one would be the "score" the app
                         is forbidden to add.

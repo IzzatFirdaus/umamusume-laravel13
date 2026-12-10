@@ -757,3 +757,23 @@ it('leaves the recorded consecutive-race reading null when no turn ever carried 
                 ->and($fatigue['source'])->toContain('Nothing derives it');
         });
 });
+
+it('prints the recorded chain on the page instead of a fixed "not recorded" (N3.7 consumer half)', function (): void {
+    // TECH-014's gap, closed: the two cases above pin the *producer*, so a page that ignored the prop
+    // stayed green. The cell under "Consecutive races" printed a hardcoded "not recorded" while the
+    // server was already shipping the reading, which is how the defect survived its own tests.
+    //
+    // This is a source-level guard for the consumer half, not a rendered claim: gate #294 is closed,
+    // so nothing here asserts what a browser paints. It fails if the page stops reading the prop, or
+    // if the fixed string comes back.
+    $source = (string) file_get_contents(base_path('resources/js/pages/Career/RaceDecision.vue'));
+
+    expect($source)->toContain('raceFatigue: { chain: number | null; turn: number | null; source: string }')
+        ->and($source)->toContain('props.raceFatigue.chain')
+        ->and($source)->toContain('props.raceFatigue.source')
+        // The absence still travels with its reason, through the shared marker rather than a bare word.
+        ->and($source)->toContain(':reason="props.raceFatigue.source"')
+        // The hardcoded cell the prop was shadowed by. `>not recorded<` is the span's own text; the
+        // page's other "not recorded" strings ("Surface not recorded") are prose and stay.
+        ->and($source)->not->toContain('>not recorded</span>');
+});
