@@ -246,11 +246,11 @@ final class RunSkillInventory
         foreach ($selected as $record) {
             $cost = $this->cost($record, $included);
 
-            if ($cost === null && $record['evidence'] !== null) {
+            if ($cost === null) {
                 return 'The plan includes '.$record['name'].', whose cost is not recorded. Confirm its cost before learning it.';
             }
 
-            $spend += $cost ?? 0;
+            $spend += $cost;
         }
 
         return $spend <= $sp ? null

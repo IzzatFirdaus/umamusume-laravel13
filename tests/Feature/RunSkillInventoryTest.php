@@ -27,6 +27,7 @@ use App\Enums\SkillAcquisition;
 use App\Models\Skill;
 use App\Models\TrainingRun;
 use App\Models\TurnEntry;
+use App\Services\Career\RunSkillInventory;
 use Inertia\Testing\AssertableInertia as Assert;
 
 function inventoryRun(): TrainingRun
@@ -204,4 +205,24 @@ it('refuses nothing on a run with no recorded Skill Points, naming no invented b
     ])->assertSessionHasNoErrors();
 
     expect($run->refresh()->skills()->count())->toBe(1);
+});
+
+it('refuses an acquisition whose catalogue cost is unknown instead of treating it as zero', function (): void {
+    $run = inventoryRun();
+    $skill = inventorySkill('Unknown Cost Skill');
+    $skill->update(['sp_cost' => null]);
+    $entries = [['skill_id' => $skill->id, 'status' => 'Acquired', 'turn_acquired' => 1]];
+
+    expect((new RunSkillInventory($run))->budgetRefusal($entries, 100))
+        ->toContain('Unknown Cost Skill')
+        ->toContain('cost is not recorded');
+});
+
+it('accepts an acquisition whose catalogue cost is known to be zero', function (): void {
+    $run = inventoryRun();
+    $skill = inventorySkill('Zero Cost Skill');
+    $skill->update(['sp_cost' => 0]);
+    $entries = [['skill_id' => $skill->id, 'status' => 'Acquired', 'turn_acquired' => 1]];
+
+    expect((new RunSkillInventory($run))->budgetRefusal($entries, 0))->toBeNull();
 });
