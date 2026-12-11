@@ -91,6 +91,8 @@ const props = defineProps<{
     styles: string[];
     scenarioLabel: string | null;
     scenarioPending: boolean;
+    /** Whether the server says the stored build target needs review after a scenario change. */
+    reviewRequired: boolean;
     /** The step before this one: the stored trainee's profile, or the roster before a pick. */
     backUrl: string;
     forwardUrl: string;
@@ -354,6 +356,11 @@ function onSkillPrioritySelect(payload: { id: number; name: string }): void {
             <b>A run created with no target entered commits with five empty goals.</b>
             The cockpit then has nothing to measure a turn against. Filling these in is what makes the
             run's progress answerable.
+        </div>
+
+        <div v-if="props.reviewRequired" class="warn" role="status" data-field="review-required">
+            Scenario changed. The build target you entered was read against the previous scenario, so
+            review it at step 3.
         </div>
 
         <!--
