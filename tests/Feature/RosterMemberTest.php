@@ -122,6 +122,22 @@ final class RosterMemberTest extends TestCase
             ->and(RosterMember::query()->whereKey($keep->id)->exists())->toBeTrue();
     }
 
+    public function test_the_twentieth_member_is_accepted(): void
+    {
+        $run = $this->unityRun();
+
+        RosterMember::factory()->count(RosterMember::MAX_MEMBERS - 1)->for($run)->create();
+
+        $this->post(route('runs.roster.store', $run), ['name' => 'Twentieth Member'])
+            ->assertRedirect(route('runs.team', $run))
+            ->assertSessionHasNoErrors();
+
+        expect(RosterMember::query()->where('training_run_id', $run->id)->count())
+            ->toBe(RosterMember::MAX_MEMBERS)
+            ->and(RosterMember::query()->where('training_run_id', $run->id)->where('name', 'Twentieth Member')->exists())
+            ->toBeTrue();
+    }
+
     public function test_the_twenty_first_member_is_refused_with_a_validation_error(): void
     {
         $run = $this->unityRun();

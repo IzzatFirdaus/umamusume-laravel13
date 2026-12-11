@@ -37,6 +37,31 @@ it('persists a recorded round outcome through the run update', function (): void
         ->and(PreseasonRound::where('training_run_id', $run->id)->where('round', 2)->first()->outcome)->toBe('LOSS');
 });
 
+it('persists all four preseason round outcomes together', function (): void {
+    $run = TrainingRun::factory()->create(['scenario' => 'unity_cup']);
+
+    $response = $this->put(route('runs.update', $run), [
+        'umamusume_id' => $run->umamusume_id,
+        'scenario' => 'unity_cup',
+        'status' => 'Active',
+        'preseason_rounds' => [
+            1 => 'WIN',
+            2 => 'LOSS',
+            3 => 'WIN',
+            4 => 'LOSS',
+        ],
+    ]);
+
+    $response->assertRedirect();
+
+    $rounds = PreseasonRound::where('training_run_id', $run->id)->orderBy('round')->get();
+
+    expect($rounds)->toHaveCount(4)
+        ->and($rounds->pluck('round')->all())->toBe([1, 2, 3, 4])
+        ->and($rounds->pluck('outcome')->all())->toBe(['WIN', 'LOSS', 'WIN', 'LOSS'])
+        ->and($rounds->firstWhere('round', 4)->outcome)->toBe('LOSS');
+});
+
 it('corrects a round outcome in place without adding a second row', function (): void {
     $run = TrainingRun::factory()->create(['scenario' => 'unity_cup']);
 
