@@ -2003,7 +2003,7 @@ table.t tr.is-current td {
 .track {
     grid-column:1/-1;
     height:5px;
-    border-radius:5px;
+    border-radius:var(--radius-sm);
     background:var(--color-sunken);
     overflow:hidden;
     position:relative;
@@ -2210,7 +2210,7 @@ table.t tr.is-current td {
     display:grid;
     place-items:center;
     background:var(--color-risk);
-    color:#fff;
+    color:var(--color-on-risk);
     font-size:13px;
     font-weight:900;
 }
@@ -2456,7 +2456,7 @@ table.t tr.is-current td {
 
 /* .subnav-hub:focus-visible: ported from shell.css; resolves to house tokens. */
 .subnav-hub:focus-visible {
-    outline:3px solid var(--color-ring);
+    outline:2px solid var(--color-ring);
     outline-offset:2px;
 }
 
@@ -2490,7 +2490,7 @@ table.t tr.is-current td {
 
 /* .subnav-item:focus-visible: ported from shell.css; resolves to house tokens. */
 .subnav-item:focus-visible {
-    outline:3px solid var(--color-ring);
+    outline:2px solid var(--color-ring);
     outline-offset:2px;
 }
 
