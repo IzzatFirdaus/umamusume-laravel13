@@ -1,19 +1,19 @@
 # ADR-0009: Seeding `scenario_slots` — three sources, what each unlocks, what stays dark
 
 <!-- ADR-CONTRACT
-  decision: accepted in part (owner ruling) — Option A (committed client export) for URA Finale only; Options B and C remain unimplemented
-  code: built — ScenarioSlotSeeder reading committed JSON (R55, f0ae288); source_key migration (R54, c0a743f)
+  decision: accepted in part (owner ruling) — Option A (committed client export) for URA Finale; Grandmasters Options 1a/2b/3a approved (source_key reused without migration, committed-export/seeder extension, nullable source-derived gradeName in tier); Options B and C remain unimplemented
+  code: built — ScenarioSlotSeeder reading committed JSON for URA Finale (R55, f0ae288); source_key migration (R54, c0a743f); Grandmasters extension authorized, not built
   superseded-by: —
   amended-by: 0003 (its R3 is narrowed: URA Finale seeding is no longer refused)
-  open: the schema key question (one race per month and half) is unanswered, so no slice should treat "pick a source" as the next actionable step; the tier label set is undecided
+  open: Grandmasters implementation remains; export rows and guide-reported mechanics still require separate verification before application-data promotion; Options B and C remain unimplemented
 -->
 
-Status: **RULED IN PART.** Slice 11 implemented Option A (committed client export) for URA Finale only:
-the `source_key` migration (R54, `c0a743f`), `ScenarioSlotSeeder` reading committed JSON (R55, `f0ae288`),
-and tier-label correction nulling unsourced grade codes (R65, `2d0c1dc`). Options B (live fetch) and C
-(bulk seeding from wiki) remain unimplemented. **This narrows `ADR-0003` Amendment R3**, which had refused
-a seeder for want of a source; the 2026-09-28 reason held for the other three scenarios and for the
-fetch-engine path, both of which still await an owner decision.
+Status: **RULED IN PART, EXTENDED BY OWNER RULING (2026-12-12).** URA Finale authority and implementation
+remain unchanged. Grandmasters adds scope under Options 1a/2b/3a: reuse `source_key` without new migration;
+extend committed-export and seeder architecture; preserve nullable source-derived `gradeName` in `tier`.
+This authorizes implementation approach only, not automatic promotion of unverified export rows or
+guide-reported mechanics into application data. Options B and C remain unimplemented; other scenario
+scopes remain open.
 
 ## Problem
 
@@ -80,6 +80,22 @@ None taken on the source. The owner's three questions are, in the order that unb
 
 **This ADR may be cited as evidence that the source question is answered and the schema question is not.
 It may not be cited as permission to seed.**
+
+## Amendment R1 — 2026-12-12: Grandmasters scope
+
+The owner approves Grandmasters Options 1a, 2b, and 3a:
+
+- **1a — key.** Reuse the existing `source_key` discriminator. No new migration.
+- **2b — mechanism.** Extend the committed-export and `ScenarioSlotSeeder` architecture to Grandmasters.
+- **3a — tier.** Keep `scenario_slots.tier` nullable and source-derived. Preserve the source
+  `gradeName`; make no speculative classification.
+
+This amendment adds Grandmasters scope only. Existing URA Finale authority remains intact; it neither
+reopens nor broadens the URA ruling.
+
+This approves implementation approach only. It does not authorize automatic promotion of unverified
+export rows or guide-reported mechanics into application data. Each still requires separate verification
+and provenance.
 
 ## Links
 
