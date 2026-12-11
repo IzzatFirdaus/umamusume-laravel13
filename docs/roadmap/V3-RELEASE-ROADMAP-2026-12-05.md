@@ -28,6 +28,7 @@ High priority denotes mandatory release work. C4 depends on separate operational
 | C3 | Partial | Backend + Frontend / B1–B3 | Unity Cup roster, Team Rank, five slots and preseason data survive save/reload under approved contracts. |
 | C4 | Owner-gated | Fullstack + owner / A1, B1, C0 | Approved off-state disposition, or separately authorized read-only run 48 observation with request state and provenance. |
 | C5 | Source ratified, rendered pending | Frontend + Research / B2, C0, C2, C3 | Trackblazer W-1/W-2 rendered receipts and the recorded Grand Concert/URA control disposition. |
+| GM1 | Requirement drafted, owner-gated | Backend + Frontend + Docs / C0, C2, C3 and the ADR-0009 seeding decision | Grandmasters: Legacies Immortal lands in v3.0.0 as the fifth permanent [Global] Career scenario, beside Unity Cup, Trackblazer and Grand Concert/URA. Exit evidence: config matrix entry under `config('scenarios.scenarios')`, scenario caps, cockpit panel and scenario screen surfaces, plus seeded race slots only after the named owner decision. Skill Evolution ships as a bounded read-only display slice in v3.0.0. Memory Markers stays outside v3.0.0. |
 | D1 | Partial | Fullstack + QA / A1, B1–B3 | Attributable classification of inherited and successor failures with reproductions and scoped dispositions. |
 | D2 | Open | QA / D1, C3, C5, frozen tree | Full Pest passes under the governance threshold. Report failures, skips, warnings, assertions and invocation status. |
 | D3 | Open | Frontend + QA / B2, C2–C5 as applicable, D1, same candidate as D2 | Complete Playwright checkpoint with isolated port and DB, fresh bundle and classified outcomes. |
@@ -37,6 +38,97 @@ High priority denotes mandatory release work. C4 depends on separate operational
 | E2 | Owner-gated | Owner + Fullstack / B4, D2–D5, E1 in owner-approved sequence | Exact release commit, accepted gate record, and explicit disposition of integration, tag and publication. |
 
 A1 and A2 establish the source baseline. The independently accepted B1 boundary unlocks B2, B3 and the gated functional verification. D1 and focused functional evidence inform the full PHP and browser checkpoints. Clean installation and the quality gate precede the qualified package. Reconcile the seven release conditions before the owner decision. The release bar also requires approval of the named package and tag sequence. [A1–E2 crosswalk][crosswalk] · [Release bar][release] · [Governance][governance]
+
+## Dated amendments
+
+### 11 December 2026 — Grandmasters enters v3.0.0 scope
+
+Grandmasters: Legacies Immortal is now scoped into v3.0.0 as the fifth permanent `[Global]` Career scenario, beside Unity Cup, Trackblazer and Grand Concert/URA. Trainer Desk has not released, so no shipped-scope deferral applies. This amendment adds row GM1 above. A1–E2 ordering, dependencies and acceptance wording stay unchanged.
+
+- Requirement source: [Grandmasters plan][grandmasters-plan].
+- Descriptive proposal, not execution authority: [Grandmasters proposal][grandmasters-proposal].
+- Seeding stays owner-gated. ADR-0009 is RULED IN PART and may not be cited as permission to seed. Before any Grandmasters slot rows are written, the owner answers the three open questions recorded in the proposal: slot key shape and migration timing, fetch engine versus seeder, and the tier label set with the `tier` and `slot_label` overlap.
+- Skill Evolution is assessed independently and included in v3.0.0 as a bounded read-only display slice.
+- Memory Markers is assessed independently and excluded from v3.0.0; it stays a post-v3.0.0 candidate.
+
+## Qualification queue — 12 December 2026
+
+**Status:** Release **NOT QUALIFIED**. No frozen candidate.
+**Authority:** This is the single current qualification queue. It supersedes the §9 "Dependency-ordered remaining roadmap (A1–F3)" crosswalk in `project-status.md` for qualification-state tracking only; §9 remains the planning crosswalk; this section is the only queue and no dated queue file is maintained.
+**Measured basis (2026-12-12):** local `master` `e8baeb44…` / tree `c335250d…`; `origin/master` `70d44337…`; 8 ahead / 0 behind. Preflight latency **FAILED** at 3417 ms against the retained 500 ms ceiling. Containment **0/8**, unproven. No rendered or browser verification. No frozen candidate.
+
+Each work item appears in **exactly one** category. Accepted sub-deliverables (`C2-eval`, `C2-css`, `C3-be`, `C3-fe`, `C3-uc`) are separate rows in Category 1; the `C2` and `C3` rows in Category 3 are the remaining whole-slice work. No slice ID appears twice.
+1. **Accepted implementation** — independently accepted, on master.
+2. **Local integration** — committed locally, not release-qualified.
+3. **Candidate convergence** — work that would form a frozen candidate, if one existed.
+4. **Release qualification** — gates pass. None currently pass.
+
+**Counts (12 December 2026):** 5 accepted implementation · 2 local integration · 22 candidate convergence · 0 release qualification.
+
+### Category 1 — Accepted implementation (independently accepted, on master)
+
+Do not reopen without contrary evidence.
+
+| ID | Slice / deliverable | Commit | Owner | Next action | Dependency |
+|---|---|---|---|---|---|
+| C2-eval | Lint evaluator + test + baseline | `73a2269d` | Frontend | none — accepted | none |
+| C2-css | CSS geometry substitutions (source) | `fad67ee8` | Frontend | none — accepted | none |
+| C3-be | Acquisition budget-refusal (unknown cost) | `e473ac51` | Backend | none — accepted | none |
+| C3-fe | SkillsPlanner client pricing fix (source) | `e64f0a15` | Frontend | none — accepted | none |
+| C3-uc | Unity Cup roster/preseason test coverage | `e8baeb44` | Frontend/Backend | none — accepted | none |
+
+"Accepted" here is source-level acceptance for these specific changes. It is not whole-C3 acceptance, not rendered acceptance, and not release qualification.
+
+### Category 2 — Local integration (committed locally, not qualified)
+
+| ID | Slice / deliverable | Commit(s) | Owner | Next action | Dependency |
+|---|---|---|---|---|---|
+| C0 | Advisor vertical slice (implementation) | `94310152` | Fullstack | Post material C0 receipt; verify on settled candidate when allowed | release gates; uncommitted bootstrap dependency |
+| infra | Docs/MCP/Boost/preflight corrections | `18889bbb`, `25c00ca7`, `91a05148`, `70d44337`, `777ecb00`, `6389cc35`, `6f39faad` | Docs/Infra | Keep; do not claim qualification | none for the docs; release gates for qualification |
+
+### Category 3 — Candidate convergence (work would form frozen candidate, if one existed)
+
+| ID | Slice | Owner | Next action | Dependency |
+|---|---|---|---|---|
+| A1 | Candidate/ownership baseline (MEASURED) | Main + Coordinator | Keep implementation separate; do not freeze/publish | none for measurement; qualification blocked by preflight/containment/gates |
+| A2 | Destructive-reset recovery + Docs merge incident (BLOCKED) | Fullstack + Backend + Docs | Obtain owner-approved bounded offline comparison; no repeat live probe | owner-gated offline preservation; Hold #234 |
+| B1 | P0 database safety / containment (BLOCKED, 0/8) | Backend + Fullstack | Preserve patch; independent source review; owner write authority before commit | gate #294, Hold #234, no live DB |
+| B2 | Private browser identity (BLOCKED) | Frontend + Fullstack | Provision isolated runtime after owner authorisation | no disposable runtime; owner release |
+| B3 | Check6 fixture classification (limited historical) | Backend + Docs | Fold into release run only when gates reopen | no new contradictory evidence |
+| B4 | Eight-check closeout (IN PROGRESS) | Docs + Coordinator + Fullstack | Update table only after dependent gates close | B1/B2, owner gates, incident OPEN |
+| C1 | Windows verifier / NativePHP env (ATTEMPTED) | Fullstack + Infrastructure | Request owner-approved CI rerun; preserve static correction | gate #294; owner packaging scope |
+| C2 | UI rendered acceptance (NOT RUN) | Frontend + UX + Fullstack | Reconcile/drop duplicate worktree changes; rendered acceptance later | Gate #294; no disposable runtime |
+| C3 | **SkillsPlanner acquisition-pricing parity + Unity Cup — OPEN / NOT SATISFIED (blocking)** | Backend → Frontend → Main; Coordinator routes; Audit reviews | Frontend drops duplicates; Audit reviews remaining whole-C3 acceptance; Main does not freeze/publish | Frontend duplicate reconciliation; candidate-based integration path unresolved; independent C3 acceptance pending; Gate #294 |
+| C4 | ADR-0038 Advisor/provider behaviour (DEFERRED) | Fullstack + owner | No action until explicit ruling | owner gate |
+| C5 | Source-gated scenario work (BLOCKED) | Frontend + Backend + Research | Keep gates closed; reopen only on new source evidence | insufficient source evidence |
+| D1 | Failure-cluster triage (IN PROGRESS) | Fullstack | Preserve artifacts; rerun only on settled candidate | B1 safe target; no concurrent writers |
+| D2 | Full Pest (NOT RUN) | Fullstack | Schedule after safe identity proven | B1/B3/D1 |
+| D3 | Full Playwright (NOT RUN) | Frontend + Fullstack | Do not run until isolated runtime and owner release | runtime gate; B2/C2 |
+| D4 | Clean install (NOT STARTED) | Fullstack | Queue only after C1 and B1 | C1/lockfile |
+| D5 | Whole-release quality gates (NOT STARTED) | Fullstack + Docs | Build matrix only after predecessors close | D1–D4, D2/D3 |
+| E1 | NativePHP packaged executable (BLOCKED) | Fullstack + owner | Request owner-approved disposable build | gate #294; owner packaging authorisation |
+| E2 | Release/tag/push (DEFERRED) | Owner + Fullstack | No action until owner ruling | owner gate; all release blockers |
+| F1 | Later 1.0 API maturity (DEFERRED) | Owner + Fullstack + Docs | Keep deferred | separate scheduling |
+| F2 | Individual gated decisions (IN PROGRESS) | Owner + relevant Expert | Present bounded decisions without bundle waiver | owner availability |
+| F3 | Optional future scope (DEFERRED) | Owner | No action | owner gate |
+| KI-169 | `canChangeScenario()` defect identity (IMPLEMENTED, D1-owned) | Fullstack | Triage under D1; do not close on C0 integration | B1 safe target; no concurrent writers |
+
+**C3 — SkillsPlanner row (OPEN).** Quoted defect: "Candidate `resources/js/pages/Career/SkillsPlanner.vue` converts an unknown row price from `null` to `0`, while candidate server code preserves nullable cost. Selected-plan totals can therefore represent an unpriced row as free."
+- Accepted implementation on master: `e473ac51` (budget refusal), `e64f0a15` (client pricing), `e8baeb44` (Unity Cup) — see Category 1.
+- Remaining: Frontend producer test receipt; independent whole-C3 acceptance; rendered/browser verification; Gate #294.
+- **Reasoning error recorded 2026-12-11:** source inspection plus a user-reported run is not verification. Source presence and reported results are not behavioural evidence; only executed tests count; feature-test level is not rendered or browser acceptance. Also: "Props are consumed and no TODOs exist" proves consumption/completeness markers, not arithmetic parity; server whole-plan quotation and client row/total behaviour are distinct claims.
+
+**GM1 has no row yet.** The 11 December amendment above scopes Grandmasters into v3.0.0 as row GM1, but GM1 has no convergence action assigned and no commit, so it has no row here; the Category 3 count of 22 therefore excludes GM1. Add the row when its owner-assigned convergence action exists.
+
+### Category 4 — Release qualification (gates, none currently pass)
+
+None. No slice reaches this category.
+
+One-line condition that becomes true for any slice only when it reaches Category 4:
+
+> **This slice is release-qualified: on one frozen candidate SHA/tree, preflight ≤ 500 ms, containment 8/8 independently accepted, full Pest and Playwright green, all §10 gates pass, and independent release acceptance is recorded.**
+
+Currently false for every slice: preflight FAILED (3417 ms vs 500 ms), containment 0/8 unproven, no rendered/browser verification, no frozen candidate, release NOT QUALIFIED.
 
 ## Owner gates and scope
 
@@ -57,3 +149,5 @@ F1, the 1.0.0 specification/API gate, follows v3 or a separate owner schedule. F
 [application]: ../../.scratch-uma/converge-20261204/APPLICATION-RECEIPT.md
 [governance]: ../research-scratch/GOVERNANCE.md
 [plan]: ../plan/PLAN-V3-RELEASE-QUALIFICATION-2026-12-05.md
+[grandmasters-plan]: ../plan/PLAN-V3-0-0-GRANDMASTERS-SKILL-EVOLUTION-MEMORY-MARKERS-2026-12-11.md
+[grandmasters-proposal]: ../proposals/V3-0-0-Grandmasters-Skill-Evolution-Memory-Markers-plan.md

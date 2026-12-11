@@ -191,7 +191,7 @@ the client settles it, not the guides. Recommended approach for reaching the top
 2. your **Team Rank is ≥ A**, and
 3. you have triggered **at least one Extreme Spirit Burst**.
 
-They are flagged with a **pink/purple background** and named after **Greek deities** — not to be confused with the `[JP-Only]` Grand Masters three-goddess system. **Winning** one pays extra stat bonuses and unlocks a **strengthened Team Zenith** in the finals; beating *that* grants extra stats, makes the **Unity Cup Scenario Spark easier to obtain**, and unlocks **"+" versions of the Unity Cup scenario skill Sparks**, marked by **blue flames instead of red** on the pre-race screen. So the practical planning consequence: **carry an Extreme Burst into the 4th Team Race** rather than spending all three conditions earlier or later.
+They are flagged with a **pink/purple background** and named after **Greek deities** — not to be confused with Grand Masters' separate three-AI system. **Winning** one pays extra stat bonuses and unlocks a **strengthened Team Zenith** in the finals; beating *that* grants extra stats, makes the **Unity Cup Scenario Spark easier to obtain**, and unlocks **"+" versions of the Unity Cup scenario skill Sparks**, marked by **blue flames instead of red** on the pre-race screen. So the practical planning consequence: **carry an Extreme Burst into the 4th Team Race** rather than spending all three conditions earlier or later.
 
 ## Team Composition Rules
 

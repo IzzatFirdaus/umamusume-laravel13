@@ -76,9 +76,7 @@ states, or the uncommitted advisor layer. Each scenario document records the sam
 | Trackblazer | `Trackblazer-plan.md` | `docs/UMAMUSUME_REFERENCE.md`, `docs/research-scratch/SCENARIO-PUBLISHER-REFERENCES.md` | `docs/scenarios/03-trackblazer.md` is a **superseded pre-release snapshot** per `docs/research-scratch/GOVERNANCE.md` §4.1; read the Trackblazer sections of the publisher reference for shipped mechanics | Wireframes are design drawings, not descriptions of implemented screens |
 | Our Grand Concert | `Our-Grand-Concert-plan.md` | `docs/UMAMUSUME_REFERENCE.md`, `docs/scenarios/07-grand-concert.md`, newer captures under `docs/audits/` | `docs/scenarios/07-grand-concert.md` | Known-Gap Stub status in `GOVERNANCE.md` §4; evidence-blocked slices stay blocked until a ruling |
 
-`docs/scenarios/08-grand-masters-jp-only.md` is JP-only reference material and is not imported into
-Global app data, config or UI copy. Scenario names in application code come only from
-`config/scenarios.php`; a hardcoded name in a page or component is a defect (`AGENTS.md` §7).
+`docs/scenarios/08-grand-masters.md` is the reconciled Grandmasters scenario guide. JP history is retained as historical evidence; guide-reported and unresolved rows are not imported into Global app data, config or UI copy. Scenario names in application code come only from `config/scenarios.php`; a hardcoded name in a page or component is a defect (`AGENTS.md` §7).
 
 ## Cross-scenario consistency map
 

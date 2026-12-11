@@ -52,8 +52,9 @@ code" reaches the rules one hop later than before and reaches all of them.
 > | 12. Skill registry | `.agents/skills.json` (machine), `SKILL_REGISTRY.md` (human summary) | `.agents/` is ignored, and root `SKILL_REGISTRY.md` is a hand-maintained pointer | <!-- census: quoted-original -->
 > | 12. Migrations | `2026_09_26_162814`–`2026_09_27_121500` | 34 migration files are tracked, running to `2026_09_29_182820_create_umamusume_profiles_table.php` |
 >
-> Section 12's "46 conflict rows" claim about `docs/UMAMUSUME_REFERENCE.md` was not verified by the
-> inventory and is listed here as unchecked rather than as wrong.
+> **Superseded 2026-12-11:** Section 12's earlier "46 conflict rows" claim about
+> `docs/UMAMUSUME_REFERENCE.md` was not verified by the inventory. Direct measurement of the
+> current Section 7 table found **64 numbered rows**, IDs **1–64**, contiguous.
 >
 > **Regenerate this file when any of these happens.** Each one is a command, not a judgment:
 >
@@ -203,7 +204,11 @@ The banned list governs **player-facing copy and character framing only**. It do
 
 ### 4. Scenario Registry & Supersedence Rules
 
-The four `[Global]` scenarios, in order, with their stat caps (base 1200 + bonus) and hard caps:
+The five `[Global]` scenarios, in order, with their stat caps (base 1200 + bonus) and hard caps:
+
+> **Superseded 2026-12-11:** Earlier text read "The four `[Global]` scenarios" and listed only
+> URA Finale, Unity Cup, Trackblazer and Our Grand Concert. Grandmasters is now an Active
+> `[Global]` scenario.
 
 | #     | Scenario (Global)                       | Speed      | Stamina     | Power     | Guts     | Wit     | Hard Cap     | Status           |
 | ----- | --------------------------------------- | ---------- | ----------- | --------- | -------- | ------- | ------------ | ---------------- |
@@ -211,6 +216,12 @@ The four `[Global]` scenarios, in order, with their stat caps (base 1200 + bonus
 | 2     | Unity Cup                               | 1300       | 1300        | 1300      | 1300     | 1800    | 2000         | Active           |
 | 3     | **Trackblazer** (Twinkle Star Climax)   | 1200       | **1900**    | 1200      | 1200     | 1500    | 2000         | Active           |
 | 4     | Our Grand Concert                       | **1600**   | 1300        | 1300      | 1500     | 1300    | 2000         | Known-Gap Stub   |
+| 5     | **Grandmasters** (Legacies Immortal)      | **1500**   | 1400        | **1500**  | 1300     | 1300    | 2000         | Active           |
+
+Grandmasters base caps are the guide-reported Global-facing values in
+`docs/scenarios/08-grand-masters.md`. The repository export's `hard_caps` array begins with
+five `2000` entries; its sixth `9999` entry remains the existing unverified sentinel. No sixth
+Global cap is asserted.
 
 #### 4.1 Supersedence Rules (applied to all scenario files)
 
@@ -218,11 +229,12 @@ The four `[Global]` scenarios, in order, with their stat caps (base 1200 + bonus
 - **Superseded** files preserve pre-release or pre-rework snapshots; their mechanics numbers are stale — read the superseding file instead.
 - **Known-Gap Stub** files are boundary markers recording sourced facts only; no mechanics are inferred. Per CONSTRAINTS.md D-165, no scenario-specific chrome may be invented from assumption.
 - **`03-trackblazer.md`** is a **Superseded (pre-release snapshot)** file, superseded by `docs/research-scratch/SCENARIO-PUBLISHER-REFERENCES.md` sections "Trackblazer (uma.guide)" and "Trackblazer (GameTora)". It is preserved as written; where it hedged or guessed, read its Trackblazer sections for the shipped scenario.
-- **`08-grand-masters-jp-only.md`** is `[JP-Only]` reference material. Per AGENTS.md and owner ruling: **must not be imported into app data, config, or UI copy until a Global release date exists.**
+- **`08-grand-masters.md`** is an Active `[Global]` scenario reference, reconciled row by row on 2026-12-11. Guide-reported values and unresolved exact mechanics remain bounded by their evidence notes and must not be imported into app data, config, or UI copy as client facts.
 
 #### 4.2 Speed Ceiling Conflict — **CORRECTION APPLIED**
 
-- **2000** is the hard cap (`hard_cap`) for all four `[Global]` scenarios (URA, Unity Cup, Trackblazer, Our Grand Concert).
+- **2000** is the hard cap (`hard_cap`) for all five current `[Global]` scenarios (URA, Unity Cup, Trackblazer, Our Grand Concert, Grandmasters).
+> **Superseded 2026-12-11:** Earlier text said "all four `[Global]` scenarios" and named only the first four.
 - **2100** does not appear in any current Global scenario. It was a misreading; the highest Speed ceiling on Global is **1600** (Our Grand Concert). The `hard_cap` of 2000 is 400 above that.
 - Two `[JP]`-only future scenarios (Beyond Dreams / らっしゃい！トレセン軒！) carry `hard_caps = 2500` (and 9999/99999 sixth element, meaning unverified). Nothing in the current Global set approaches 2500.
 
@@ -435,8 +447,8 @@ covers is filed against the D-rule, so the same defect does not arrive twice und
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product requirements   | `PRD.md`                                                                                                                                                      |
 | System design          | `ARCHITECTURE.md` (authoritative), `ARCHITECTURE-ESSENTIALS.md` (digest)                                                                                      |
-| Mechanics reference    | `docs/UMAMUSUME_REFERENCE.md` (8 sections, 46 conflict rows)                                                                                                  |
-| Scenario guides        | `docs/scenarios/01`–`08` (07=stub, 08=JP-Only)                                                                                                                |
+| Mechanics reference    | `docs/UMAMUSUME_REFERENCE.md` (8 sections, 64 conflict rows)                                                                                                  |
+| Scenario guides        | `docs/scenarios/{01-ura-finale,02-unity-cup,03-trackblazer,07-grand-concert,08-grand-masters,09-global-race-calendar}.md` (08 = Active `[Global]`)                    |
 | Design system          | `DESIGN.md` (root), `docs/research-scratch/DESIGN-CORPUS.md` (UI contract)                                                                  |
 | Quality bar            | this file (root bar), `docs/research-scratch/DESIGN-CORPUS.md` (additive)                                                                                        |
 | Agent roles            | `AGENTS.md`                                                                                                                                                   |
@@ -447,12 +459,13 @@ covers is filed against the D-rule, so the same defect does not arrive twice und
 | Models                 | `app/Models/{Umamusume,UmamusumeAlias,Skill,TrainingRun,TurnEntry,Scenario,DataSource,MatchCandidate,RunSkill,ScenarioRace,RaceEntry,TurnEvent,Preference}`   |
 | Migrations             | `database/migrations/2026_09_26_162814`–`2026_09_27_121500`                                                                                                   |
 
-> **Correction 2026-10-12 (dated, correction forward; the rows above stand as written).** Four rows above
-> are stale; regenerated against the live tree with the section's own derivation checks:
+> **Correction 2026-10-12 (dated, correction forward; superseded in part on 2026-12-11).** Four rows
+> were stale; regenerated against the live tree with the section's own derivation checks:
 >
 > - **Scenario guides** read `docs/scenarios/01`–`08`; `ls docs/scenarios/ | wc -l` = **6** tracked guides:
->   `01-ura-finale`, `02-unity-cup`, `03-trackblazer`, `07-grand-concert`, `08-grand-masters-jp-only`,
+>   `01-ura-finale`, `02-unity-cup`, `03-trackblazer`, `07-grand-concert`, `08-grand-masters`,
 >   `09-global-race-calendar` (`07` is no longer a stub; `08` is `[JP-Only]`).
+>   **Superseded 2026-12-11:** the `08` classification; the current guide is Active `[Global]`.
 > - **ADRs** read `docs/adr/0001`–`0006`; the tree carries **0001–0024** (see the §10 correction above).
 > - **Migrations** read the range ending `2026_09_27_121500`; `git ls-files database/migrations | wc -l` =
 >   **60** tracked migration files.
@@ -994,17 +1007,18 @@ biggest state-coverage gap in the build (F-10).
 
 #### 3.9 Deprecated `design-preview` — `design-preview-all-{light,dark}.png`
 
-HTTP 200. Renders all four scenario compositions from `config/scenarios.php`
-with real components. Three findings:
+HTTP 200. At the historical observation time, rendered all four scenario compositions from
+`config/scenarios.php` with real components. **Superseded 2026-12-11:** current scenario-count
+authority is §4; this observation does not govern today's scenario count. Three findings:
 
 - Its inline script **defaults to dark on empty `localStorage` and ignores the
   server-rendered `Preference` theme entirely** — the page's banner is static
   `data-theme="light"` in markup, overridden pre-paint by the script. It writes
   `uma-theme` to localStorage, the exact client-persistence pattern ADR-0006 /
   D-104 forbids for the app shell (F-2).
-- The `?step=` param only relights the step chips; all four scenario sections
-  always render, so `?step=outcome` and `?step=skill` are byte-identical page
-  states beyond the chip row.
+- The `?step=` param only relights the step chips; at the historical observation time, all four
+  scenario sections always rendered, so `?step=outcome` and `?step=skill` were byte-identical
+  page states beyond the chip row. **Superseded 2026-12-11:** current scenario-count authority is §4.
 - It is the route the header comment says to delete when the real run screen
   landed; the real run screen now exists (§3.4), so **the whole surface is now
   deletion-debt** — KI-8's 500 is fixed (the page renders), but the route
