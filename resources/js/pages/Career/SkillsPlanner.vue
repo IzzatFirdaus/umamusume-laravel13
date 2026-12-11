@@ -41,6 +41,19 @@ interface PlanRow {
     name_ja: string | null;
     is_unique: boolean;
     sp_cost: number | null;
+    /** `RunSkillInventory`'s own export id — the key `prerequisite_export_id` points at. */
+    export_id: string | null;
+    /**
+     * What the server charges for this row: this skill's own base with its hint discount applied,
+     * plus an unowned prerequisite. Read, never re-derived — `HintDiscount::price()` floors with
+     * `intdiv` precisely because the float form drifts by one SP (180 at Lv3 is 125.999…, and the
+     * client prints 126).
+     */
+    cost: number | null;
+    /** The prerequisite's export id where the source publishes one, else null. */
+    prerequisite_export_id: string | null;
+    /** The part of `cost` that is the prerequisite; 0 once it is acquired or already selected. */
+    prerequisite_cost: number | null;
     /** Walk-8 F-29: `skills.type` as published, or null where the source states none. */
     type: string | null;
     /** Walk-8 F-29: `run_skills.hint_level` where recorded, else null. */
@@ -178,28 +191,25 @@ const visibleRows = computed(() => filteredRows.value.slice((page.value - 1) * P
 
 const plannedRows = computed<PlanRow[]>(() => allRows.value.filter((row) => row.id !== null && planned.value.includes(row.id)));
 
-/**
- * What one row costs the plan: its displayed (hint-adjusted) cost, the same figure the table's
- * Cost column prints. Summing the base cost instead made the budget bar disagree with the row it
- * was summing, and made a hinted plan look more expensive than the Learn screen charges.
- */
-function rowCost(row: PlanRow): number {
-    if (row.sp_cost === null) {
-        return 0;
-    }
+/** Planned rows the server did not price. Their presence blocks commitment; null is never zero. */
+const unpricedPlanned = computed<PlanRow[]>(() => plannedRows.value.filter((row) => row.cost === null));
 
-    return row.recorded?.hint_level !== null && row.recorded?.hint_level !== undefined
-        ? getHintAdjustedCost(row.sp_cost, row.recorded.hint_level)
-        : row.sp_cost;
-}
+/** Backend whole-plan quote. Null means unknown; zero means a known zero-cost plan. */
+const plannedSpend = computed(() => props.coverage.total);
 
-const plannedSpend = computed(() => plannedRows.value.reduce((sum, row) => sum + rowCost(row), 0));
-
-const remaining = computed(() => (props.coverage.sp === null ? null : props.coverage.sp - plannedSpend.value));
+/** Backend remaining SP after the whole-plan quote. Null means the balance is unknown. */
+const remaining = computed(() => props.coverage.remaining);
 
 const budgetTitle = computed(() => (props.coverage.sp === null ? 'Spend Skill Points' : `Spend ${props.coverage.sp} Skill Points`));
 
-const canCommit = computed(() => plannedRows.value.length > 0 && remaining.value !== null && remaining.value >= 0);
+const canCommit = computed(
+    () =>
+        plannedRows.value.length > 0 &&
+        unpricedPlanned.value.length === 0 &&
+        plannedSpend.value !== null &&
+        remaining.value !== null &&
+        remaining.value >= 0,
+);
 
 /** Slice 3.1: Gold skill warning — warn when White skills are selected but a Gold skill is within 50 SP of budget. */
 const goldSkillWarning = computed((): number | null => {
@@ -267,16 +277,24 @@ pickerForm.post(props.run.skills_sync_url, {
     });
 }
 
-/** P2: hint discount percentage for a given hint level (1-5). */
-function getHintDiscount(level: number): number {
-    const discounts: Record<number, number> = { 1: 10, 2: 20, 3: 30, 4: 35, 5: 40 };
-    return discounts[level] ?? 0;
-}
+/*
+ * The hint ladder is a server prop (`HintDiscount::ladder()`), not a table this page owns.
+ *
+ * This page used to carry its own map — `{1:10, 2:20, 3:30, 4:35, 5:40}` — and re-derive the price
+ * as `Math.floor(base * (100 - discount) / 100)`. That is the defect this slice removes: the server
+ * floors with `intdiv` for a measured reason, because the float form drifts. At 180 SP and Lv3,
+ * `180 * (1 - 0.3)` evaluates to 125.99999999999999 and a float floor prints 125 where the client
+ * prints 126. A local re-derivation reintroduces exactly that one-SP error, so every figure below
+ * is the server's own integer and nothing here multiplies a percentage.
+ */
 
-/** P2: hint-adjusted cost (floor of base * (1 - discount/100)). */
-function getHintAdjustedCost(base: number, level: number): number {
-    const discount = getHintDiscount(level);
-    return Math.floor(base * (100 - discount) / 100);
+/** The published discount for a recorded hint level, or null when the ladder has no such row. */
+function discountFor(level: number): number | null {
+    // `HintDiscount::ladder()` keys the top step as the string `max`, not the number 5.
+    const key = level === 5 ? 'max' : level;
+    const step = props.hint_discount.find((row) => String(row.key) === String(key));
+
+    return step === undefined ? null : step.discount;
 }
 
 // The reorder is a local edit to the Trainer's list until it is saved, so it lives outside the
@@ -505,7 +523,7 @@ const coverageConstants = computed(() =>
             <PageHeader
                 eyebrow="Skills planner"
                 :title="budgetTitle"
-                description="A hint lowers a skill's cost; the ladder is 10% / 20% / 30% / 35% / 40% off. A hint you have not earned still buys the skill at full price."
+                description="A hint lowers a skill's cost by the published ladder below. A hint you have not earned still buys the skill at full price, and a published prerequisite is charged beside the skill it opens."
             >
                 <template #actions>
                     <a :href="props.run.run_url" class="inline-flex min-h-11 items-center rounded-md border border-rule bg-raised px-4 text-sm font-semibold text-ink hover:text-ink-strong">Back to cockpit</a>
@@ -527,7 +545,11 @@ const coverageConstants = computed(() =>
                 </div>
                 <div class="min-w-[180px] flex-1">
                     <div class="text-xs font-extrabold uppercase tracking-[0.07em] text-ink-muted">Planned spend</div>
-                    <div class="font-mono text-kpi font-extrabold leading-tight text-ink-strong">{{ plannedSpend }}</div>
+                    <div class="font-mono text-kpi font-extrabold leading-tight text-ink-strong">{{ plannedSpend ?? 'N/A' }}</div>
+                    <div v-if="unpricedPlanned.length > 0" class="text-xs text-ink-muted">
+                        {{ unpricedPlanned.map((row) => row.name).join(', ') }}
+                        {{ unpricedPlanned.length === 1 ? 'has' : 'have' }} no quoted price, so the plan's total is unknown.
+                    </div>
                 </div>
                 <div class="min-w-[180px] flex-1">
                     <div class="text-xs font-extrabold uppercase tracking-[0.07em] text-ink-muted">Remaining</div>
@@ -538,9 +560,19 @@ const coverageConstants = computed(() =>
                 </button>
             </div>
             <Note class="mt-2.5">
-                The budget bar prints the run's recorded SP beside the plan's own sum, so the constraint is visible
+                The budget bar prints the run's recorded SP beside the Backend's whole-plan quote, so the constraint is visible
                 while browsing rather than discovered at commit.
             </Note>
+            <p
+                v-if="remaining !== null && remaining < 0"
+                role="status"
+                class="mt-2.5 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-ink"
+            >
+                <b>Not enough Skill Points.</b>
+                This plan costs <span class="font-mono">{{ plannedSpend }}</span> SP and the run holds
+                <span class="font-mono">{{ props.coverage.sp }}</span>, so it is
+                <span class="font-mono">{{ -remaining }}</span> SP over. Remove a skill from the plan to continue.
+            </p>
         </section>
 
         <div class="mt-3.5 flex flex-wrap items-end gap-2.5">
@@ -601,23 +633,36 @@ const coverageConstants = computed(() =>
                                 <td class="py-2 pr-3">{{ row.is_unique ? 'Unique' : 'Standard' }}</td>
                                 <td class="py-2 pr-3 text-right font-mono">{{ row.sp_cost ?? 'N/A' }}</td>
                                 <td class="py-2 pr-3 text-right font-mono">
-                                    <template v-if="row.recorded !== null && row.recorded.hint_level !== null">
-                                        {{ getHintDiscount(row.recorded.hint_level) }}%
+                                    <!-- The ladder is the server's. A level it does not publish is an absence,
+                                         never a 0% discount standing in for an unpublished step. -->
+                                    <template v-if="row.recorded !== null && row.recorded.hint_level !== null && discountFor(row.recorded.hint_level) !== null">
+                                        {{ discountFor(row.recorded.hint_level) }}%
                                     </template>
-                                    <template v-else>
-                                        <AbsenceValue
-                                            compact
-                                            reason="No hint level recorded; full base cost applies."
-                                        />
-                                    </template>
+                                    <AbsenceValue
+                                        v-else
+                                        compact
+                                        :reason="row.recorded === null || row.recorded.hint_level === null
+                                            ? 'No hint level recorded; the full base cost applies.'
+                                            : `Hint level ${row.recorded.hint_level} has no published discount, so none is applied.`"
+                                    />
                                 </td>
                                 <td class="py-2 pr-3 text-right font-mono">
-                                    <template v-if="row.sp_cost !== null && row.recorded !== null && row.recorded.hint_level !== null">
-                                        <b>{{ getHintAdjustedCost(row.sp_cost, row.recorded.hint_level) }}</b>
-                                    </template>
-                                    <template v-else>
-                                        <b>{{ row.sp_cost ?? 'N/A' }}</b>
-                                    </template>
+                                    <!-- The server's own price: this skill's base with its hint applied, plus an
+                                         unowned prerequisite. Nothing here re-derives it. -->
+                                    <b v-if="row.cost !== null">{{ row.cost }}</b>
+                                    <AbsenceValue
+                                        v-else
+                                        compact
+                                        reason="No quoted price: the server could not price this skill, so the cost is unknown rather than free."
+                                    />
+                                    <!-- What part of that price is the prerequisite. It is a component of `cost`,
+                                         never an addition to it. -->
+                                    <span
+                                        v-if="row.prerequisite_cost !== null && row.prerequisite_cost > 0"
+                                        class="block font-sans text-xs font-normal text-ink-muted"
+                                    >
+                                        of which <span class="font-mono">{{ row.prerequisite_cost }}</span> is the prerequisite
+                                    </span>
                                 </td>
                                 <td class="py-2 text-right">
                                     <span v-if="row.recorded !== null" class="pill pill-neutral">{{ row.recorded.status }}</span>
@@ -750,14 +795,15 @@ const coverageConstants = computed(() =>
                             </p>
                             <p v-else class="mt-1 text-sm text-ink">{{ props.coverage.absent }}</p>
                 
-                            <!-- UMAMUSUME_REFERENCE.md §1.1.4: the hint discount ladder is a client fact, and it
-                                 renders below in the Hint discounts section. A row here stays at its base cost
-                                 because a discount applies only when a hint level sits on the skill, and no column
-                                 records one, so nothing re-prices a row against the ladder. -->
+                            <!-- UMAMUSUME_REFERENCE.md §1.1.4: the ladder renders below in the Hint discounts
+                                 section. These figures are the server's own quotes, not a base cost: each row
+                                 carries its recorded hint level's discount, and an unowned prerequisite is
+                                 charged beside it. -->
                             <p class="mt-1 text-xs text-ink-muted">
-                                Every figure above prices a skill at its base cost. The client charges less when a hint
-                                level sits on the skill; the ladder it applies is the Hint discounts section below, and a
-                                run records no hint level here, so no discount is applied to these rows.
+                                Every figure above is the price the tool would charge for that skill: its own base
+                                with the recorded hint level's discount applied, plus a published prerequisite where
+                                one is neither acquired nor already selected. The ladder applied is the Hint
+                                discounts section below.
                             </p>
                             <p v-if="coverageConstants !== ''" class="mt-1 text-xs text-ink-muted">
                                 {{ coverageConstants }}
@@ -768,9 +814,9 @@ const coverageConstants = computed(() =>
                                 class="mt-2 rounded-md border-2 border-goal-line bg-raised p-3 text-sm font-semibold text-ink-strong"
                             >
                                 <span aria-hidden="true" class="font-mono font-bold text-goal-line">!</span>
-                                {{ props.coverage.text }} The total prices every skill at its base; the client pays
-                                less when a hint level is on the skill, and this build does not record hint
-                                levels, so the sum is the honest one.
+                                {{ props.coverage.text }} The sum prices every skill at what the tool would charge
+                                for it: its recorded hint level's discount applied, plus a published prerequisite
+                                where one is neither acquired nor already selected.
                             </p>
                             <p v-else-if="props.coverage.text !== ''" class="mt-2 text-sm text-ink">
                                 {{ props.coverage.text }}
