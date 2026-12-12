@@ -722,8 +722,8 @@ it('gives distinct session files to markers that share an eight-character prefix
     // Truncating the marker to 8 characters made two distinct sessions share one
     // database. The key is now the whole marker, hashed.
     $fixture = makeSyntheticDbRows('prefix-source', 3);
-    $markerA = 'prefix-collision-AAA';
-    $markerB = 'prefix-collision-BBB';
+    $markerA = 'prefix-collision-AAA-'.uniqid('', true);
+    $markerB = 'prefix-collision-BBB-'.uniqid('', true);
 
     expect(substr($markerA, 0, 8))->toBe(substr($markerB, 0, 8));
     expect(sessionKeyFor($markerA))->not->toBe(sessionKeyFor($markerB));
