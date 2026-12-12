@@ -307,3 +307,30 @@ it('protected semantic roles preserved in theme switching', function (): void {
         expect($roles[1])->toBe($permitted);
     }
 });
+
+it('allows a theme save followed by an accent save without reload', function (): void {
+    // Theme save advances the baseline from epoch-0 to epoch-1.
+    $this->withHeader('X-TrainerDesk-Preferences-Baseline', 'epoch-0')
+        ->putJson('/preferences', [
+            'theme' => 'light',
+            'failure_estimate' => 'off',
+            'settings' => [],
+        ], ['Accept' => 'text/html'])
+        ->assertSessionHas('preferencesOutcome', 'committed');
+
+    expect(Preference::revision())->toBe('epoch-1')
+        ->and(Preference::get('theme'))->toBe('light');
+
+    // Accent save without reload uses the new baseline (epoch-1) and must commit.
+    $this->withHeader('X-TrainerDesk-Preferences-Baseline', 'epoch-1')
+        ->putJson('/preferences', [
+            'theme' => 'light',
+            'failure_estimate' => 'off',
+            'settings' => ['character_accent' => 'gold-ship'],
+        ], ['Accept' => 'text/html'])
+        ->assertSessionHas('preferencesOutcome', 'committed');
+
+    expect(Preference::revision())->toBe('epoch-2')
+        ->and(Preference::get('theme'))->toBe('light')
+        ->and(Preference::settings()['character_accent'])->toBe('gold-ship');
+});
