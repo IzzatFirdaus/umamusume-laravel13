@@ -173,13 +173,13 @@ it('carries the §49 shape with a label, flag-keyed panels and widget keys, and 
         );
 });
 
-it('produces the same payload shape for all four Global scenarios', function (): void {
+it('produces the same payload shape for all five Global scenarios', function (): void {
     /** @var array<string, mixed> $scenarios */
     $scenarios = config('scenarios.scenarios');
 
-    // The four the matrix declares. A fifth entry added by config would widen this loop, which is
+    // The five the matrix declares. A sixth entry added by config would widen this loop, which is
     // the point: the test asserts a property of the matrix, not of a list kept beside it.
-    expect($scenarios)->toHaveCount(4);
+    expect($scenarios)->toHaveCount(5);
 
     $shapes = [];
 
@@ -212,7 +212,7 @@ it('produces the same payload shape for all four Global scenarios', function ():
             });
     }
 
-    // One shape, four scenarios: `array_unique` collapses to a single entry.
+    // One shape, five scenarios: `array_unique` collapses to a single entry.
     expect(array_unique(array_map('json_encode', $shapes)))->toHaveCount(1);
 });
 
@@ -709,6 +709,27 @@ it('claims no facility level under a repetition scenario with no logged turn (§
     $run = scenarioPanelRun('ura_finale');
 
     expect($run->fresh()->facilityLevel('speed'))->toBeNull();
+});
+
+it('names no rule family for Grandmasters, so no facility level is derived', function (): void {
+    // `config/scenarios.php` leaves `facility_level_source` absent for Grandmasters on purpose:
+    // the reference does not establish facility progression for it. `facilityLevel()` defaulted an
+    // absent key to `team_rank`, which is Unity Cup's own family, so a scenario that states no rule
+    // would borrow a sibling's mechanism the day a ladder arrived. Missing configuration never
+    // substitutes another scenario's rule; the answer is the named absence.
+    $run = scenarioPanelRun('grand_masters');
+
+    expect($run->fresh()->facilityLevel('S'))->toBeNull();
+
+    // The borrowed-ladder half: injecting Unity Cup's ladder into the Grandmasters entry changes
+    // nothing, because an absent `facility_level_source` is not read as `team_rank` by default.
+    config([
+        'scenarios.scenarios.grand_masters.team_rank_ladder' => [
+            ['ranks' => ['S'], 'level' => 5],
+        ],
+    ]);
+
+    expect($run->fresh()->facilityLevel('S'))->toBeNull();
 });
 
 it('holds both forms to the same ceilings the validator uses', function (): void {

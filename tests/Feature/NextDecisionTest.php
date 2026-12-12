@@ -421,11 +421,13 @@ it('carries the finale as a provenance row and not as a second verdict', functio
         ->and($finale['title'])->toContain('not a recommendation');
 });
 
-it('produces the same eight-key shape for all four Global scenarios', function (): void {
+it('produces the same eight-key shape for all five Global scenarios', function (): void {
     /** @var list<string> $scenarios */
     $scenarios = array_keys(config('scenarios.scenarios'));
 
-    expect($scenarios)->toHaveCount(4);
+    // The five the matrix declares. A sixth entry added by config widens this loop, which is the
+    // point: the test asserts a property of the matrix, not of a list kept beside it.
+    expect($scenarios)->toHaveCount(5);
 
     foreach ($scenarios as $scenario) {
         $run = nextDecisionRun($scenario, 12, 80, DECISION_SHORT_TARGETS);

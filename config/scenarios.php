@@ -1391,6 +1391,159 @@ return [
             ],
         ],
 
+        /*
+        | Grandmasters: Legacies Immortal — the fifth permanent [Global] Career scenario.
+        |
+        | EVIDENCE BOUNDARY (read before editing a value here). The scenario reference is
+        | docs/scenarios/08-grand-masters.md, last verified 2026-12-11 by a row-by-row source
+        | reconciliation. It records NO owner-captured Grandmasters client frame, so every figure
+        | below is `guide-reported` and none is `client-observed`. What that buys and what it does
+        | not:
+        |
+        |   WRITTEN  the scenario's availability, its official title, its published per-stat caps and
+        |            the named core systems. These are what a source states, carried with their source.
+        |   NOT WRITTEN  any probability, magnitude ladder, reward amount, turn number, skill id, card
+        |            id or client UI label. The same reference lists those as "Not established", so
+        |            they stay absent here rather than filled with a plausible number. ADR-0009's limit
+        |            is the same rule from the seeding side: nothing unverified becomes application data.
+        |
+        | Composition. This entry deliberately composes only widget and panel keys the other four
+        | scenarios already declare, so the fifth scenario still arrives through config alone and no
+        | component branches on a scenario name (CONSTRAINTS.md D-240, gate G-33). The Insight Tree,
+        | per-goddess Insight Level and Divine Wisdom state have no renderer in this tree and no
+        | persisted source to draw from, so they are not declared as keys here: a key with no
+        | component is a panel the shell cannot mount. They arrive when a capture and a data source
+        | do, which is why `panel_absence` below says so on the screen rather than being silent.
+        */
+        'grand_masters' => [
+            'label' => 'Grandmasters',
+            // The client's own full scenario label. Source, verbatim: docs/scenarios/08-grand-masters.md,
+            // "Global vocabulary" table, row Scenario — グランドマスターズ -継ぐ者達へ- reads
+            // "Grandmasters: Legacies Immortal", basis a reproduced Cygames notice (tier S wording).
+            'full_label' => 'Grandmasters: Legacies Immortal',
+            // Which `uma.race_payouts.families` row prices a 1st place here. The reference states the
+            // annual trials' own reward on top of the race (+10/+15/+20 all stats and +50/+60/+70 SP);
+            // that is the scenario's bonus, and no source states a Grandmasters-only race payout family.
+            // So the standard family prices the race itself, named here rather than left to the
+            // controller's own fallback so this file stays the single answer.
+            'payout_family' => 'standard',
+            // Happy Meek is URA Finale's duel. The reference names the three support AIs and the
+            // goddess race, never a Happy Meek duel.
+            'happy_meek' => false,
+            // 2026-12-01 22:00 UTC, the reproduced Cygames release boundary (2026-12-02 06:00 MYT).
+            'live_on_global' => '2026-12-01',
+            /*
+            | This scenario's caps were read on a later date than the four entry-neighbours, so the
+            | entry carries its own verification date and `ScenarioSectionBuilder::capsSection()`
+            | prefers it over the shared `scenarios.verified_at` above. Printing 2026-11-02 beside a
+            | cap table read on 2026-12-11 would state a check that did not happen on that date.
+            | This is the per-scenario date shape the v3.0.0 plan §3.1.2 item 3 recommends, and it
+            | relabels no other scenario's evidence.
+            */
+            // Source: docs/scenarios/08-grand-masters.md records 2026-12-11 as its last verification;
+            // cited from that reconciliation, not a fresh cap read made by this repository.
+            'verified_at' => '2026-12-11',
+            // The scenario's Global ruleset date: the dated instant a source pins this scenario to.
+            // Launch instant here, never `app.ruleset`, which stays null by ruling (see the ura_finale
+            // entry's comment on the same separation).
+            'ruleset_version' => [
+                'date' => '2026-12-01',
+                'event' => 'December 1, 2026 Global launch, with StarHorse4. The scenario introduces the Satono Group training technology and three support AIs (Darley Arabian, Godolphin Barb, Byerley Turk); the trainee keeps her own Career objectives and meets the three goddesses. No subsequent rework is recorded in any source this repository holds.',
+                // Source: docs/scenarios/08-grand-masters.md, release boundary and core-systems
+                // paragraph, reconciled 2026-12-11 against a reproduced Cygames notice.
+                'source' => 'The Grandmasters scenario reference',
+            ],
+            /*
+            | Base caps, as the difference between the reported per-stat ceiling and the shared
+            | `base_cap` of 1200: Speed 1500, Stamina 1400, Power 1500, Guts 1300, Wit 1300. The
+            | reference prints those five ceilings and records that the historical export array
+            | [300, 200, 300, 100, 100] over a 1200 base reproduces all five, corroborated by a second
+            | Global-facing publisher; both are tier B, so this row is guide-reported and not a measured
+            | client cap panel. It is the same evidence class the header above records for the other
+            | four entries' caps, and no fresher export exists. The clamp against `hard_cap` applies
+            | unchanged, so no bonus here can claim a ceiling the engine does not impose.
+            */
+            'cap_bonus' => ['Speed' => 300, 'Stamina' => 200, 'Power' => 300, 'Guts' => 100, 'Wit' => 100],
+            // The baseline trio only. The scenario's own resource cycle (Insight Fragments, Crystals,
+            // Divine Wisdom) has no widget key and no run-recorded state to fill one, so declaring a
+            // widget here would print a chip the tool cannot read. See this entry's header.
+            'widgets' => ['turn', 'energy', 'fans'],
+            'steps' => ['training', 'outcome', 'skill'],
+            // No source names a Grandmasters-only turn action: the reference has training, Rest,
+            // Recreation and races feeding Fragments, which is the ordinary action set plus a
+            // resource, not an extra action. So the extras list stays empty rather than inventing one.
+            'training_extras' => [],
+            // One panel tag, read through the same label map the systems list uses. The scenario
+            // carries the trainee's own objective ladder, which is the one system below it composes.
+            'card_tags' => ['career_goals'],
+            'panels' => [
+                // No Grandmasters slot rows exist (ADR-0009, RULED IN PART: seeding is unruled), so a
+                // calendar here would be an empty panel rather than an absent one.
+                'race_calendar' => false,
+                'team_race' => false,
+                'grade_objectives' => false,
+                'shop' => false,
+                'epithet_routes' => false,
+                'team_rank_ladder' => false,
+                // The reference records that "the trainee keeps her own Career objectives", which is
+                // the character's ladder rather than a scenario mechanic (ADR-0026: trainee grain, no
+                // run scope), so this is the one panel the entry turns on.
+                'career_goals' => true,
+            ],
+            'scenario_links' => [],
+            /*
+            | Which table carries this scenario's per-character objective ladder. Same shape and the
+            | same grain argument as Our Grand Concert's entry: every stored row points at a shared
+            | race, so the ladder describes the trainee under any scenario that asks for it, and the
+            | reference's "keeps her own Career objectives" is that fact in prose.
+            */
+            'goal_source' => 'trainee_goals',
+            /*
+            | `facility_level_source` is deliberately ABSENT. The reference lists facility-level
+            | progression among what is not established ("Exact training base values, facility-level
+            | progression, Global exception and race-selection rules"), and the card's Rule family row
+            | reads this key. An absent key renders N/A, which is the truth here; naming 'repetition'
+            | because a sibling scenario does would assert a rule no source states for this one.
+            */
+            'metadata' => [
+                'summary' => 'The fifth permanent Global Career scenario, launched 2026-12-01 with StarHorse4: the Satono Group training technology gives three support AIs — Darley Arabian, Godolphin Barb and Byerley Turk — and a resource cycle of Insight Fragments, Insight Crystals and Divine Wisdom that ends in a race against the three goddesses.',
+                'description' => 'Its guide describes eight Fragment slots filled in acquisition order, pairwise fusion into four Crystals and then two merged Crystals, and a Divine Wisdom absorbed on a chosen turn to raise one goddess one Insight Level. The trainee keeps her own Career objectives and still runs the annual trials and a finale in place of the URA three-stage ending.',
+                'key_mechanics' => [
+                    'Insight Fragment, Insight Crystal and Insight Tree resource cycle with three goddess colours',
+                    'Divine Wisdom absorbed to raise a goddess Insight Level, whose bonus lasts that Career only',
+                    'Three annual trials (Growth Race, World Breeders Cup, Super World Breeders Cup) with per-goddess thresholds',
+                    'Skill Evolution as the scenario\'s late-Career skill mechanic, distinct from the trials',
+                ],
+                /*
+                | Both planning cells stay named absences, and each says what was searched. The
+                | reference holds a "Player heuristics, not engine guarantees" section — fill the tree
+                | consistently, time Red Wisdom around the December trial, choose Blue for hints or
+                | Yellow for a high-value tile — but those are community advice the document itself
+                | declines to present as rules, and no publisher line names a planning focus or a
+                | recommended use for this scenario. Printing the heuristics as either cell would
+                | promote player advice into a publisher statement, which ADR-0009's boundary forbids
+                | in the same words it forbids promoting an unverified export row.
+                */
+                'planning_focus_reason' => 'No source names a planning focus for this scenario. docs/scenarios/08-grand-masters.md was searched on 2026-12-11 and holds one player-heuristics section that it files as "Player heuristics, not engine guarantees", so that advice is not printed as a planning focus.',
+                'recommended_use_reason' => 'No source names a recommended use for this scenario. docs/scenarios/08-grand-masters.md was searched on 2026-12-11: it states the release boundary, the resource cycle and the trial schedule, and names no publisher recommendation for when a Trainer should pick this scenario over another.',
+            ],
+            /*
+            | The one line the baseline strip prints where a panel would be. A fifth scenario that leaves
+            | every panel off supplies its own line here or none, and the shell reads whichever it finds
+            | (D-240, gate G-33). What it says is the true reason: the mechanics are sourced but no
+            | Grandmasters client capture exists, and the Insight Tree has no persisted per-run state to
+            | draw from, so no panel is drawn from a guide.
+            */
+            'panel_absence' => 'The mechanics for this scenario are guide-reported from a 2026-12-11 reconciliation, and no capture of the client\'s own screens exists, so the Insight Tree, the goddess Insight Levels and the Divine Wisdom state draw nothing here. The trainee\'s own objective ladder is the one panel this entry composes, and that is a career fact rather than a Grandmasters mechanic.',
+            // Source: docs/scenarios/08-grand-masters.md.
+            'panel_absence_title' => 'Sourced in the Grandmasters scenario guide. No owner-captured client frame exists, and no per-run Insight Tree state is stored in this build.',
+            'notes' => 'Fifth permanent [Global] scenario, live 2026-12-01. Caps are guide-reported (tier B, '
+                .'two Global-facing sources, no captured cap panel) and the Insight Tree, goddess ladders, '
+                .'trial rewards and Spark rules are graded the same way, so no magnitude from them is stored '
+                .'anywhere in this entry. Every panel but the trainee\'s objective ladder stays off, '
+                .'because the client strings behind the rest are unreached.',
+        ],
+
     ],
 
 ];
