@@ -72,6 +72,71 @@ it('populates provenance columns on every seeded row', function (): void {
     expect($missing)->toBe(0);
 });
 
+it('preserves canonical manual scenario slots when the seeder runs again', function (): void {
+    $manualSlot = ScenarioSlot::factory()->create([
+        'scenario_key' => 'ura_finale',
+        'kind' => 'free_race',
+        'source_key' => null,
+        'slot_label' => 'Manual free race',
+        'title' => 'Manually added race',
+        'description' => 'Manual free-race description',
+        'month' => 4,
+        'half' => 'Late',
+        'tier' => null,
+        'fans_needed' => null,
+        'is_mandatory' => false,
+        'sort_order' => 998,
+        'source_url' => null,
+        'snapshot_path' => null,
+        'fetched_at' => null,
+        'source_timezone' => null,
+        'is_manual' => true,
+    ]);
+    $before = $manualSlot->getAttributes();
+
+    $this->seed(ScenarioSlotSeeder::class);
+
+    $after = $manualSlot->fresh();
+
+    expect($after)->not->toBeNull()
+        ->and($after?->getAttributes())->toEqual($before);
+});
+
+it('preserves manual edits on seeded scenario-slot identities', function (): void {
+    $this->seed(ScenarioSlotSeeder::class);
+
+    $manualSlot = ScenarioSlot::where('scenario_key', 'ura_finale')
+        ->where('kind', 'goal_race')
+        ->firstOrFail();
+
+    expect($manualSlot)->not->toBeNull()
+        ->and($manualSlot->scenario_key)->toBe('ura_finale')
+        ->and($manualSlot->month)->toBeBetween(1, 12)
+        ->and($manualSlot->half)->toBeIn(['Early', 'Late'])
+        ->and($manualSlot->kind)->toBe('goal_race')
+        ->and($manualSlot->source_key)->not->toBeNull()
+        ->and($manualSlot->is_manual)->toBeFalse();
+
+    $manualSlot->update([
+        'slot_label' => 'Manual slot',
+        'title' => 'Manually edited race',
+        'description' => 'Manual description',
+        'tier' => 'Manual tier',
+        'fans_needed' => 987654,
+        'is_mandatory' => true,
+        'sort_order' => 999,
+        'is_manual' => true,
+    ]);
+    $before = $manualSlot->getAttributes();
+
+    $this->seed(ScenarioSlotSeeder::class);
+
+    $after = $manualSlot->fresh();
+
+    expect($after)->not->toBeNull()
+        ->and($after?->getAttributes())->toEqual($before);
+});
+
 it('seeds the Early August triple as three distinct rows', function (): void {
     $this->seed(ScenarioSlotSeeder::class);
 

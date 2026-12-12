@@ -168,6 +168,20 @@ class ScenarioSlotSeeder extends Seeder
                 ? implode(' ', $instance['description'])
                 : null;
 
+            $manualUraSlot = ScenarioSlot::where([
+                'scenario_key' => 'ura_finale',
+                'month' => $uraRow['month'],
+                'half' => $half,
+                'kind' => 'goal_race',
+                'source_key' => $sourceKey,
+            ])->where('is_manual', true)->first();
+
+            if ($manualUraSlot !== null) {
+                $sortOrder++;
+
+                continue;
+            }
+
             ScenarioSlot::updateOrCreate(
                 [
                     'scenario_key' => 'ura_finale',
@@ -208,6 +222,18 @@ class ScenarioSlotSeeder extends Seeder
             : now();
 
         foreach ($doc['rows'] ?? [] as $row) {
+            $manualUnitySlot = ScenarioSlot::where([
+                'scenario_key' => $doc['scenario_key'] ?? 'unity_cup',
+                'month' => (int) $row['month'],
+                'half' => (string) $row['half'],
+                'kind' => $doc['kind'] ?? 'team_race',
+                'source_key' => (string) $row['source_key'],
+            ])->where('is_manual', true)->first();
+
+            if ($manualUnitySlot !== null) {
+                continue;
+            }
+
             ScenarioSlot::updateOrCreate(
                 [
                     'scenario_key' => $doc['scenario_key'] ?? 'unity_cup',
