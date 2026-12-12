@@ -1543,6 +1543,9 @@ class TrainingRun extends Model
      * - `repetition` (URA Finale, Our Grand Concert): the latest logged turn's own level for that stat.
      * - `repetition_plus_purchases` (Trackblazer): that, plus the recorded Pro Shop increments.
      *
+     * A scenario that declares no `facility_level_source` names no rule family, so it derives no
+     * facility level. Missing data never borrows another scenario's mechanics.
+     *
      * **No logged turn answers `null`, never `1`.** A facility nobody has reported is a named absence,
      * which is the same answer `TeamPanelBuilder::burstCountdown()` gives for its own missing input. A
      * `1` would claim the client's floor, and a `0` is a level the client does not have.
@@ -1552,7 +1555,11 @@ class TrainingRun extends Model
      */
     public function facilityLevel(?string $rank, ?string $stat = null): ?int
     {
-        $source = (string) config('scenarios.scenarios.'.$this->scenarioKey().'.facility_level_source', 'team_rank');
+        $source = config('scenarios.scenarios.'.$this->scenarioKey().'.facility_level_source');
+
+        if ($source === null) {
+            return null;
+        }
 
         if ($source === 'team_rank') {
             return $this->facilityLevelFromRank($rank);
