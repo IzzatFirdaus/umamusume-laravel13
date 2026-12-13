@@ -67,6 +67,7 @@
         "test": [
             "@php artisan config:clear --ansi",
             "npm run typecheck",
+            "npm run test:mjs",
             "@php artisan test"
         ],
         "gates": [
