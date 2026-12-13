@@ -109,6 +109,20 @@ it('clears Debut and seven past goals across both panels without rewriting histo
         ->and($run->turnEvents()->count())->toBe(0);
 });
 
+it('keeps the imported Rice Shower turn aligned across Cockpit and Timeline without filling earlier turns', function (): void {
+    [$run] = importedGoalFixture();
+    $cockpit = $this->get(route('runs.cockpit', $run))->assertOk();
+    $timeline = $this->get(route('runs.timeline', $run))->assertOk();
+    $turns = collect($timeline->inertiaProps('entries'))->where('kind', 'turn')->pluck('turn');
+
+    expect($cockpit->inertiaProps('header.turn'))->toBe(67)
+        ->and($cockpit->inertiaProps('header.logged_turns'))->toBe(1)
+        ->and($cockpit->inertiaProps('header.next_turn_to_play'))->toBe(68)
+        ->and($timeline->inertiaProps('origin.imported'))->toBeTrue()
+        ->and($timeline->inertiaProps('origin.turn'))->toBe(67)
+        ->and($turns->all())->toBe([67]);
+});
+
 it('restores earlier goals and round wins at their dates while keeping Arima in December', function (): void {
     [$run] = importedGoalFixture();
     $entries = collect($this->get(route('runs.timeline', $run))->assertOk()->inertiaProps('entries'));
