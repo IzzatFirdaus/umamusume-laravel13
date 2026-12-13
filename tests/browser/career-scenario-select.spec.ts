@@ -20,7 +20,7 @@ import { captureBoth } from './fixtures/wizard-screenshots';
  * for target size, keyboard path, focus order, reflow and console errors.
  */
 
-const CARDS = ['URA Finale', 'Unity Cup', 'Trackblazer', 'Our Grand Concert'];
+const CARDS = ['URA Finale', 'Unity Cup', 'Trackblazer', 'Our Grand Concert', 'Grandmasters'];
 
 /**
  * The card that names the scenario in its heading, not anywhere in its body.
@@ -42,8 +42,7 @@ test.describe('Scenario Selection', () => {
             await expect(card(page, label)).toBeVisible();
         }
 
-        // Four radios, and no more: the count is the matrix, not a hardcoded shape. The card IS the
-        // radio's label since 3.3, so the input count and the card count are the same question.
+        // Each card labels one radio.
         await expect(page.getByRole('radio')).toHaveCount(CARDS.length);
 
         // The step position is announced, and the unbuilt steps are named absences rather than links.
@@ -78,10 +77,13 @@ test.describe('Scenario Selection', () => {
         // HFW-OVERRIDE (sourced): caps string uses the sourced stat name and the shared base; the mock
         // abbreviates and drops the base on this card (career-scenario.html:145 prints
         // "Caps Sta 1900 · Wit 1500"). The page reads from `ScenarioCaps` and is consistent across all
-        // four cards, including URA's "1400 ×5", so the page is not corrected to the mock.
+        // cards, including URA's "1400 ×5", so the page is not corrected to the mock.
         // walk-8 U-01 / R7-63: the client's full label renders where a source states one.
         await expect(card(page, 'Unity Cup').locator('[data-field="full-label"]'))
             .toHaveText('Unity Cup: Shine On, Team Spirit!');
+        const grandmasters = card(page, 'Grandmasters');
+        await expect(grandmasters.locator('[data-field="full-label"]')).toHaveText('Grandmasters: Legacies Immortal');
+        await expect(grandmasters.getByText('Career goals', { exact: true })).toBeVisible();
 
         await expect(card(page, 'URA Finale')).toContainText(/1400\s*×5/);
         await expect(card(page, 'Unity Cup')).toContainText(/1300\s*×4/);
@@ -97,13 +99,10 @@ test.describe('Scenario Selection', () => {
         await expect(card(page, 'Our Grand Concert').getByText('Career goals', { exact: true })).toBeVisible();
         await expect(card(page, 'Our Grand Concert').getByText('Performance input', { exact: true })).toBeVisible();
 
-        /*
-         * Four tag markers per card, which is exactly what the wireframe draws: the release date in the
-         * head row, then two composition tags and the caps in the tag row. The composition pair is
-         * `config/scenarios.php`'s `card_tags`, so a card cannot quietly grow a third again.
-         */
+        // Grandmasters has only Career goals between its release date and caps.
         for (const name of CARDS) {
-            await expect(card(page, name).locator('[data-region="tag"]'), `${name} tag count`).toHaveCount(4);
+            const tags = card(page, name).locator('[data-region="tag"]');
+            await expect(tags, `${name} tag count`).toHaveCount(name === 'Grandmasters' ? 3 : 4);
         }
     });
 
@@ -230,12 +229,13 @@ test.describe('Scenario Selection', () => {
         await page.goto('/career/setup/scenario');
         await page.locator('#app > *').first().waitFor();
 
-        // Four cards stack to one column; the document must not scroll sideways (WCAG 1.4.10).
+        // Cards stack to one column; the document must not scroll sideways (WCAG 1.4.10).
         const overflow = await page.evaluate(
             () => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
         );
         expect(overflow, 'the document scrolls horizontally at 320px').toBe(true);
         await expect(card(page, 'Our Grand Concert')).toBeVisible();
+        await expect(card(page, 'Grandmasters')).toBeVisible();
 
         expect(consoleErrors, `console errors: ${consoleErrors.join(' | ')}`).toEqual([]);
     });
@@ -292,7 +292,7 @@ test.describe('Scenario Selection', () => {
         await expect(page.getByText('Global · 2025-06-26')).toHaveCount(1);
         await expect(page.getByRole('columnheader', { name: 'Reversible?' })).toBeVisible();
 
-        // Heading order is the page's section order: four cards, then the reversibility card.
+        // Scenario headings precede the reversibility card.
         const headings = await page.locator('main h2').evaluateAll((els) => els.map((el) => (el.textContent ?? '').trim()));
         expect(headings).toEqual([...CARDS, 'What changes after this step']);
 
@@ -337,7 +337,7 @@ test.describe('Scenario Selection', () => {
             details: el.querySelectorAll('details').length,
         })));
 
-        expect(sizes).toHaveLength(4);
+        expect(sizes).toHaveLength(CARDS.length);
 
         for (const size of sizes) {
             expect(size.details, 'the card carries no disclosure').toBe(0);
