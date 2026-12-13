@@ -155,13 +155,38 @@ test('says so when there is no turn being decided, and prints no figure it canno
     await expect(page.getByText('No race on this scenario\'s calendar falls at turn 2.')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Open Race Decision for turn 2' })).toHaveCount(0);
 
-    // What the Goal mark means, and where the whole ladder reads. The sentence left the visible flow in
-    // the Cockpit debug-copy pass and now rides on the section heading's `title`, so the assertion moved
-    // with it: same fact, same prop, one surface lower. (ADR-0026 retired the absence this used to pin,
-    // along with the KI-34 sentence the disclosure used to carry.)
-    const aheadHeading = strip(page).locator('h3', { hasText: 'Still to come' });
+    // A title alone can supply the accessible description, so also check the explicit reference.
+    const aheadHeading = strip(page).getByRole('heading', { name: 'Still to come', exact: true });
     await expect(aheadHeading).toHaveCount(1);
     await expect(aheadHeading).toHaveAttribute('title', /own ladder/);
+    await expect(aheadHeading).toHaveAttribute('aria-describedby', 'race-strip-ahead-goal');
+    await expect(aheadHeading).toHaveAccessibleDescription(/own ladder/);
+
+    const goalDescription = page.locator('#race-strip-ahead-goal');
+    await expect(goalDescription).toHaveCount(1);
+    await expect(goalDescription).toHaveText(/own ladder/);
+    const descriptionLayout = await goalDescription.evaluate((element) => {
+        const style = getComputedStyle(element);
+
+        return {
+            height: parseFloat(style.height),
+            position: style.position,
+            width: parseFloat(style.width),
+        };
+    });
+    expect(descriptionLayout.position, 'the accessible description is still in the visible flow').toBe('absolute');
+    expect(descriptionLayout.width, 'the accessible description still occupies visible width').toBeLessThanOrEqual(1);
+    expect(descriptionLayout.height, 'the accessible description still occupies visible height').toBeLessThanOrEqual(1);
+
+    await expect(aheadHeading).toBeVisible();
+    const headingLayout = await aheadHeading.evaluate((element) => {
+        const style = getComputedStyle(element);
+
+        return { display: style.display, position: style.position };
+    });
+    expect(headingLayout.display, 'the Still to come heading is not rendered').not.toBe('none');
+    expect(headingLayout.position, 'the Still to come heading left normal flow').not.toBe('absolute');
+
     await expect(page.getByText('Goal races:')).toHaveCount(0);
     await expect(page.locator('summary', { hasText: 'KI-34' })).toHaveCount(0);
 
