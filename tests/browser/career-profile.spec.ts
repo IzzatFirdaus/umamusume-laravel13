@@ -113,7 +113,13 @@ test.describe('Trainee Profile (Phase 4)', () => {
         const scenarios = page.locator('section[aria-labelledby="scenarios"]');
 
         await expect(scenarios.getByRole('heading', { name: 'Scenarios you can run this trainee in' })).toBeVisible();
-        await expect(scenarios.locator('.pill-outline')).toHaveCount(4);
+        await expect(scenarios.locator('.pill-outline')).toHaveText([
+            'URA Finale',
+            'Unity Cup',
+            'Trackblazer',
+            'Our Grand Concert',
+            'Grandmasters',
+        ]);
         // Admire Vega carries no scenario link in seed data; the page's note explains the absence.
         await expect(scenarios.getByText(/Every scenario is listed as available/)).toBeVisible();
     });
