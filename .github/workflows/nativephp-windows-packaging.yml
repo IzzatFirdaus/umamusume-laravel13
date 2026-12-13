@@ -51,7 +51,10 @@ jobs:
         shell: pwsh
         run: |
           Copy-Item .env.example .env
-          php -r "function setEnvLine(string \$path,string \$key,string \$value): void { \$content=file_get_contents(\$path); \$pattern='/^'.preg_quote(\$key,'/').'=.*/m'; if (preg_match(\$pattern,\$content) === 1) { \$content=preg_replace(\$pattern,\$key.'='.\$value,\$content,1); } else { \$content .= PHP_EOL.\$key.'='.\$value.PHP_EOL; } file_put_contents(\$path,\$content);} setEnvLine('.env','APP_ENV','production'); setEnvLine('.env','APP_DEBUG','false'); setEnvLine('.env','LOG_LEVEL','warning');"
+          $setEnv = @'
+          function setEnvLine(string $path,string $key,string $value): void { $content=file_get_contents($path); $pattern='/^'.preg_quote($key,'/').'=.*/m'; if (preg_match($pattern,$content) === 1) { $content=preg_replace($pattern,$key.'='.$value,$content,1); } else { $content .= PHP_EOL.$key.'='.$value.PHP_EOL; } file_put_contents($path,$content);} setEnvLine('.env','APP_ENV','production'); setEnvLine('.env','APP_DEBUG','false'); setEnvLine('.env','LOG_LEVEL','warning');
+          '@
+          php -r $setEnv
           php artisan key:generate --force --no-interaction
 
       - name: Run middleware regression test
