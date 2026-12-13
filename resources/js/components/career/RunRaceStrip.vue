@@ -72,7 +72,7 @@ const thisTurn = computed(() => props.strip.this_turn);
 
 <template>
     <p v-if="props.strip.notice" class="mt-1 text-sm text-ink">
-        <span :title="props.strip.notice">N/A</span>.
+        <AbsenceValue :reason="props.strip.notice" />.
         The strip has nothing to orient on, so it says so rather than drawing an empty grid.
     </p>
 
@@ -150,11 +150,19 @@ const thisTurn = computed(() => props.strip.this_turn);
 
         <section aria-labelledby="race-strip-ahead">
             <!-- The mark prints on the rows this trainee's own ladder names (ADR-0026). What a mark means,
-                 and where the whole ladder reads, rides on the heading as a `title` rather than as a
-                 paragraph under the grid: the rows already carry the fact, and the sentence explained them. -->
-            <h3 id="race-strip-ahead" class="text-lg font-semibold text-ink-strong" :title="props.strip.absences.goal">
+                 and where the whole ladder reads, stays in the heading's accessible description rather than
+                 adding visible in-flow prose. -->
+            <h3
+                id="race-strip-ahead"
+                class="text-lg font-semibold text-ink-strong"
+                :title="props.strip.absences.goal"
+                aria-describedby="race-strip-ahead-goal"
+            >
                 Still to come
             </h3>
+            <p id="race-strip-ahead-goal" class="sr-only">
+                {{ props.strip.absences.goal }}
+            </p>
 
             <p v-if="props.strip.empty.ahead" class="mt-1 text-sm text-ink">
                 {{ props.strip.empty.ahead }}
