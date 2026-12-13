@@ -63,6 +63,8 @@ const FIT_WORDS: Record<FitCell['state'], string> = {
     unrecorded: 'Not recorded',
 };
 
+const fitDetails = computed(() => props.row.fit.filter((cell) => cell.title !== null));
+
 const atTop = computed(() => props.position === 1);
 const atBottom = computed(() => props.position === props.count);
 
@@ -197,9 +199,22 @@ async function move(delta: number): Promise<void> {
         <dl class="mt-2 grid min-w-0 grid-cols-2 gap-x-4 gap-y-1 text-xs @3xl:grid-cols-4">
             <div v-for="cell in props.row.fit" :key="cell.key" class="flex min-w-0 flex-col">
                 <dt class="font-semibold uppercase tracking-wide text-ink-muted">{{ cell.label }}</dt>
-                <dd class="min-w-0 break-words text-ink-strong" :title="cell.title ?? undefined">{{ FIT_WORDS[cell.state] }}</dd>
+                <dd class="min-w-0 break-words text-ink-strong">{{ FIT_WORDS[cell.state] }}</dd>
             </div>
         </dl>
+
+        <!-- Fit explanations come from the server and belong behind one row-level disclosure. -->
+        <details v-if="fitDetails.length > 0" class="mt-1 min-w-0 text-xs text-ink-muted">
+            <summary class="min-h-11 cursor-pointer">Why these fit cells</summary>
+            <dl class="mt-1 grid min-w-0 grid-cols-2 gap-x-4 gap-y-1">
+                <div v-for="cell in fitDetails" :key="cell.key" class="flex min-w-0 flex-col">
+                    <dt class="font-semibold uppercase tracking-wide text-ink-muted">{{ cell.label }}</dt>
+                    <dd class="min-w-0 break-words text-ink">
+                        {{ FIT_WORDS[cell.state] }}: {{ cell.title }}
+                    </dd>
+                </div>
+            </dl>
+        </details>
 
         <p v-if="props.row.note !== null" class="card mt-2 p-2 text-xs text-ink">
             {{ props.row.note }}

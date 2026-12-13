@@ -270,6 +270,37 @@ test('sizes the skills planner controls to the 44px contract', async ({ page }) 
     expect(undersized).toBe(0);
 });
 
+test('opens and closes one row-level fit disclosure', async ({ page }) => {
+    await openPlanner(page);
+
+    await page.getByText('Build target and recorded skills', { exact: true }).click();
+
+    const row = page
+        .locator('section[aria-labelledby="skills-required-heading"] li')
+        .filter({ has: page.getByRole('heading', { level: 4, name: /^Uma Stan\b/ }) })
+        .filter({ hasText: 'Why these fit cells' });
+    await expect(row).toHaveCount(1);
+    const disclosure = row.locator('details').filter({ hasText: 'Why these fit cells' });
+    const summary = disclosure.locator('summary');
+    const distance = disclosure.getByText('Distance', { exact: true });
+
+    await expect(disclosure).toHaveCount(1);
+    await expect(summary).toHaveText('Why these fit cells');
+    expect(await disclosure.getAttribute('open'), 'fit disclosure starts closed').toBeNull();
+    await expect(distance).toBeHidden();
+
+    await summary.click();
+    await expect(disclosure).toHaveAttribute('open', '');
+    await expect(distance).toBeVisible();
+    await expect(distance.locator('+ dd')).toHaveText(
+        "Not recorded: This skill's conditions record no distance constraint, so there is nothing to compare.",
+    );
+
+    await summary.click();
+    expect(await disclosure.getAttribute('open'), 'fit disclosure closes again').toBeNull();
+    await expect(distance).toBeHidden();
+});
+
 test('passes an axe scan at WCAG A and AA', async ({ page }) => {
     await openPlanner(page);
 
