@@ -2327,7 +2327,7 @@ table.t tr.is-current td {
 
 /* .stat-sp: ported from shell.css; resolves to house tokens. */
 .stat-sp {
-    color:#0E7490;
+    color:var(--color-sp-ink);
 }
 
 /* .type-chip: ported from shell.css; resolves to house tokens. */
