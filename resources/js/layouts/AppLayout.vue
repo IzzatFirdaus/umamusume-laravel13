@@ -76,7 +76,7 @@ const breadcrumbParts = computed<{ label: string; href?: string }[]>(() => {
 
 // The topbar pill's count, shared by `HandleInertiaRequests` so the shell does not query per page.
 const activeCareerCount = computed<number>(() => {
-    const count = (page.props as { activeCareerCount?: number }).activeCareerCount;
+    const count = page.props.activeCareerCount;
 
     return typeof count === 'number' ? count : 0;
 });

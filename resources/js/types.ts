@@ -7,6 +7,7 @@ export type CharacterAccent =
 // (ADR-0020 §1). Shape mirrors HandleInertiaRequests::share().
 declare module '@inertiajs/core' {
     interface PageProps {
+        activeCareerCount: number;
         app: {
             name: string;
             version: string | null;
