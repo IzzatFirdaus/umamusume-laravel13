@@ -76,6 +76,21 @@ it('names the scenario by its full client label on the review read-back', functi
         ->and($response->inertiaProps('scenario_full_label'))->toBe('Unity Cup: Shine On, Team Spirit!');
 });
 
+it('leaves the banner name absent rather than substituting the short label', function (): void {
+    // A bare review names no scenario at all: the payload is empty, so the banner name is absent and
+    // the identity row says so in the same `Not provided · …` vocabulary as every other row. The
+    // consumer on `Snapshot/Review.vue` renders nothing for null — the short label is never promoted
+    // into the client's banner slot, which is the half of this contract the payload alone cannot show.
+    $response = test()->get(route('career.snapshot.review'));
+
+    $response->assertOk();
+
+    $fields = collect($response->inertiaProps('fields'));
+
+    expect($response->inertiaProps('scenario_full_label'))->toBeNull()
+        ->and($fields->firstWhere('key', 'scenario')['display'])->toBe('Not provided · Scenario');
+});
+
 it('refuses a rarity or potential outside the range the settings screen owns', function (array $override, string $field): void {
     test()->post(route('career.snapshot.store'), identitySnapshotPayload($override))
         ->assertSessionHasErrors($field);
