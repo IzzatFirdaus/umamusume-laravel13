@@ -48,7 +48,8 @@ const rowNamed = (roster: ReturnType<typeof rosterRegion>, name: string) =>
     roster.locator('tbody tr', { hasText: name });
 
 test('roster walks the add-edit-remove lifecycle on a fresh run', async ({ page }) => {
-    createdRunUrls.push(await startCareer(page, 'unity_cup'));
+    const runUrl = await startCareer(page, 'unity_cup');
+    createdRunUrls.push(runUrl);
 
     await openTeamEdit(page);
     await page.locator('#app > *').first().waitFor();
@@ -69,12 +70,11 @@ test('roster walks the add-edit-remove lifecycle on a fresh run', async ({ page 
     await roster.locator('form').getByRole('button', { name: 'Add member' }).click();
     await expect(roster).toContainText('1 recorded');
 
-    // The new row is a table row, and an unrecorded stat renders a dash rather than a zero: a member
-    // added by name has no reading yet, and `0` would be a claim about a record that does not exist.
+    // A name-only entry has no Speed reading. The disclosure names that absence.
     const row = roster.locator('tbody tr').first();
     await expect(row).toContainText('Haru Urara');
     await expect(row).toContainText('(name only)');
-    await expect(row.locator('td.n').first()).toHaveText('—');
+    await expect(row.locator('td.n').first().locator('details > summary')).toHaveText('N/A, Not recorded');
 
     // No category, and the row says exactly that (`UC3.5`). "Unassigned" would be a stronger claim
     // than the column can carry: one nullable field holds both "she stands outside every category"
@@ -119,6 +119,12 @@ test('roster walks the add-edit-remove lifecycle on a fresh run', async ({ page 
     await expect(roster).toContainText('0 recorded');
     await expect(roster.getByText(/No team roster has been recorded/)).toBeVisible();
     await expect(roster.getByText('Haru Urara')).toHaveCount(0);
+
+    // A fresh read of the same team must still show an empty roster after removal.
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page).toHaveURL(`${runUrl}/team`);
+    await expect(roster.getByText(/No team roster has been recorded/)).toBeVisible();
+    await expect(roster.locator('tbody tr')).toHaveCount(0);
 });
 
 test('a member\'s recorded ceilings survive a save and are printed beside her stats', async ({ page }) => {
