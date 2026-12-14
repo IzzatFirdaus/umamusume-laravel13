@@ -1,4 +1,6 @@
 import { test, expect } from './support/base-test';
+import { deleteRun } from '../utils/delete-run';
+import { startCareer } from '../utils/start-career';
 
 /*
  * The shell (HFW `index.html` + `assets/shell.css`). Rendered evidence, so it reads the built bundle
@@ -16,6 +18,14 @@ import { test, expect } from './support/base-test';
  *   5. One `h1`, inside the banner band under the bar.
  */
 
+const createdRunUrls: string[] = [];
+
+test.afterEach(async ({ page }) => {
+    for (const url of createdRunUrls.splice(0)) {
+        await deleteRun(page, url);
+    }
+});
+
 const BAR = '[data-shell-topbar]';
 const BLUE = 'rgb(36, 85, 201)'; // --color-brand-chrome, light theme (Azure Daybreak 2026-11-19)
 
@@ -25,6 +35,8 @@ async function ready(page: import('@playwright/test').Page): Promise<void> {
 }
 
 test('the bar is the wireframe blue, 2px hairline, with crumb, career pill and Help', async ({ page }) => {
+    const runUrl = await startCareer(page, 'unity_cup');
+    createdRunUrls.push(runUrl);
     await ready(page);
 
     const bar = page.locator(BAR);
@@ -36,12 +48,10 @@ test('the bar is the wireframe blue, 2px hairline, with crumb, career pill and H
     // 1. The crumb names where the Trainer is.
     await expect(bar.locator('[data-shell-crumb]')).toContainText('Dashboard');
 
-    // 2. The two utilities. The pill is present only while a career is running, so the assertion is
-    //    "when it renders, it counts careers", not "it is always there".
+    // 2. The two utilities. The active career above makes the live-career pill present, so its
+    //    count and wording are asserted on every run of this case.
     const pill = bar.locator('[data-shell-career-pill]');
-    if ((await pill.count()) > 0) {
-        await expect(pill).toHaveText(/^\d+ active careers?$/);
-    }
+    await expect(pill).toHaveText(/^\d+ active careers?$/);
     await expect(bar.getByRole('link', { name: 'Help' })).toBeVisible();
 
     // 3. The wireframe's own chip is a document artifact.
