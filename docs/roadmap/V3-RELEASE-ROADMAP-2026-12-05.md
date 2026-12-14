@@ -51,6 +51,9 @@ Grandmasters: Legacies Immortal is now scoped into v3.0.0 as the fifth permanent
 - Skill Evolution is assessed independently and included in v3.0.0 as a bounded read-only display slice.
 - Memory Markers is assessed independently and excluded from v3.0.0; it stays a post-v3.0.0 candidate.
 
+> **Correction — 2026-12-14 (owner ruling).** The v3.0.0 scope remains unchanged. **Grandmasters and Skill Evolution are deferred. Memory Markers remains excluded.**
+> The release-scope planning above is **superseded** and retained only as planning history. No owner directive authorised the original scope language.
+
 ## Qualification queue — 12 December 2026
 
 **Status:** Release **NOT QUALIFIED**. No frozen candidate.
