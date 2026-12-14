@@ -1,5 +1,301 @@
 # TrainerDesk — Project Status
 
+## 2026-12-14 05:37 MYT — v3.0.0 NOT QUALIFIED
+
+**No frozen candidate.** This snapshot supersedes earlier current-state labels below, including any
+“CURRENT” recovery section. Earlier measurements remain historical. The primary checkout's
+[roadmap, Category 3](docs/roadmap/V3-RELEASE-ROADMAP-2026-12-05.md) owns ordering and assignments
+(working blob `341f6aed`). The [qualification plan](docs/plan/PLAN-V3-RELEASE-QUALIFICATION-2026-12-05.md)
+defines the evidence required. This is a status record only.
+
+### Local source and integration
+
+- Primary checkout `feat/payload-panel-gate-20261212` at `bd5f63d6c24c66e25ac41d280edfbe204c9efc6a`,
+  tree `c81c712a0e3b36b0dbd80ef1c421f36fb9f1667c`, is 14 commits ahead of local `master`
+  (`e8716dc9`). Cached `origin/feat/payload-panel-gate-20261212` points to `e8716dc9` and cached
+  `origin/master` to `70d44337`. Live remote refs and publication were not checked. The tree excludes
+  local overlays, including the primary status file (`e85289fa` in HEAD and index, `9d9f048e` on disk).
+- Local history includes the race strip and its regression source (`5e5003da`, `41ac7f4a`), skill-fit
+  explanations (`e2c4fe3c`), packaging script correction (`eb95eb1b`), profile and snapshot coverage
+  (`bc5313eb`, `429a8cdb`) and shared active career count typing (`bd5f63d6`).
+  Imported-turn, scenario selector and roster test files at `91af5899`, `870f1d6c` and `55da274d`
+  match specialist blobs from `c13b1b8d`, `9cf79d09` and `b84328b5` respectively. Do not replay
+  identical proposals. These are source comparisons, with no execution or rendered acceptance here.
+- Separate worktree evidence includes Docs `fix/run-race-strip-a11y-20261212` through `2213bd8c`
+  (screen spec `09f9aaa8`), `fix/skillsplanner-backend-quotes` at `f0d40e16` (inventory test
+  `94411d96`) and `td-impl-cross-layer-20261210` at `3f2f34d7` (layout `fbed6172`). Their exact
+  blobs differ from the integration tree. Main alone reconciles the remaining hunks. Preserve
+  `b3d2b402` and the expanded payload on hold. The owner’s worktree retirement freeze remains in force.
+
+### Remaining evidence
+
+- **A1 / PF.** Reconcile included and excluded overlays, owners and evaluator identities before
+  freezing a reproducible tree. The roadmap records preflight at 3,417 ms against a 500 ms limit.
+  A qualifying candidate measurement is outstanding.
+- **A2.** Restoration via `57faa9de` and `b9a714f2` is accepted. Original Task #12 reset provenance
+  and recovery equivalence require separate evidence. Audit identified both `0f58aefb` and
+  `4039b1ac` as merge bases of the parents of `23581aa2`. Tree differences alone cannot establish
+  the resolution method or intent. Check #8 remains a separate open P0 incident requiring owner-led
+  offline preservation, cause and non-recurrence evidence under Hold #234.
+- **B1 OPEN 0/8.** Model B is selected. Operational containment still needs an approved disposable
+  synthetic boundary, independent witness, positive operator control and all eight attributable
+  allow/refuse outcomes across parent and child processes. The 13 December guard review covers
+  application logic only. **B2** needs private browser identity and wrong-target rejection before
+  mutation under Gate #294. **B3** needs candidate Check #6 fixture and provenance evidence.
+  **B4** awaits A2, B1–B3 and D1 before reconciling all eight checks.
+- **C0–C2.** Advisor route, panel, fallback and revision parity need candidate evidence. Windows
+  verifier prerequisites need an attributable fast-gate result. Career and appearance still need
+  isolated rendering, accessibility and persistence checks on a fresh bundle.
+- **C3 / Slice 1 HOLD.** The 13 December corroboration covers `0fcce874`. Registration and Composer
+  wiring (`5c6b7319`, `5846627e`) do not close independent execution and whole-C3 review. Verify
+  acquisition pricing, effective-turn balances, placement and Unity Cup roster, rank, slots and
+  preseason persistence together. **C4** awaits the owner’s Advisor off-state or separate observation
+  decision. **C5** needs Trackblazer W-1/W-2 rendering and Grand Concert/URA control evidence.
+- **GM1.** Grandmasters entry and matrix pins landed at `e8716dc9`. Duplicate configuration proposals
+  need no second implementation. Global race-slot evidence, owner-approved seeding and rendered
+  scenario coverage remain separate. JP material cannot establish Global applicability.
+- **D1–D3.** Attribute failure clusters before reruns. The earlier unattributable Pest report cannot
+  clear D2. After containment and Gate #294, require full Pest results with failures, skips and
+  warnings accounted for, then serial Playwright on the same frozen tree with B2, private port,
+  disposable database and fresh bundle. **D4** needs a clean lockfile install, migration, seed and
+  artwork-present/absent checks. **D5** needs the quality matrix, dependency findings and disposition,
+  version and changelog reconciliation.
+- **E1 HOLD.** No package acceptance. A private qualifying Windows environment and approved package
+  sequence must produce identified installer and executable artifacts, checksums, signature and key
+  provenance, artwork disposition, installation, readiness, save/read-back, restart, containment,
+  cleanup and independent review. **E2** requires B4, D2–D5 and E1 receipts tied to the exact release
+  commit, rollback evidence, Hold #234 disposition and explicit owner approval for tag, push and publication.
+
+**Next safe work.** Main can compare outstanding source hunks and preserve the primary overlay.
+Reviewers can prepare independent synthetic expectations while runtime gates remain closed.
+This update used local Git and document checks only. No runtime, database, CI or package run occurred.
+
+## 2026-12-10 canonical status recovery (TD-STATUS-CANONICAL-20261210) — CURRENT
+
+**Status date:** 2026-12-10 (MYT). **Provenance:** MEASURED this pass by direct `git` commands in the primary checkout and by object reads, not relayed from a document. No database access, no test or build execution, no runtime probe.
+**Authority:** this section is the current-state record. The 2026-11-28 header, the §3 rows and the 2026-11-26 checkpoint above are retained as history. Where they conflict with this section, this section governs; the older text is marked SUPERSEDED in S10 rather than rewritten.
+
+### S1. Repository identity (MEASURED)
+
+| Item | Value |
+|---|---|
+| Local `master` HEAD | `e8716dc9b0b3ec5435f716dad24e72d23f4bb909` (MEASURED by command 2026-12-12 after the Grandmasters integration; primary checkout is on `feat/payload-panel-gate-20261212`, which resolves to the same commit as `master`; **no frozen candidate**) |
+| Local `master` tree | `da69424ac808123e7bde48135317d8d7d5b92ffb` |
+| `origin/master` | `70d44337659e0f27e5fe66bf9e26121c20221dc6` — unchanged |
+| Divergence | **15 ahead / 0 behind** (`git rev-list --left-right --count origin/master...HEAD`, measured 2026-12-12) |
+| Worktrees | **41** registered |
+| Local branches | **132** heads |
+| Remote-tracking refs | **59** |
+| Stashes | **17** |
+| Dirty entries | **41** in primary checkout (MEASURED 2026-12-12); preserved, not reset or cleaned |
+
+**Known-stale `e473ac51…` references (recorded 2026-12-11).** Remaining occurrences are historical commit/patch identities, not current HEAD: the S1 commit list, C3 allocation and contract evidence, the S7 Frontend/Backend rows, the S9 Frontend row, and the 2026-12-10 reconciliation checkpoint. Read them as history; do not take `e473ac51…` or tree `ca89433e…` as current. Current local `master` is `e8716dc9…` / tree `da69424a…`, 15 ahead.
+
+Eight local commits are unpublished beyond `70d44337`; oldest first:
+
+| Commit | Subject |
+|---|---|
+| `18889bbb457b17fb7ae714a5ff697811015675e9` | chore(mcp): integrate accepted Boost capability exclusions |
+| `25c00ca71f071e69510f2d66ffc489f590068527` | chore(mcp): correct 18889bbb - restore unrelated QwenWork rows |
+| `91a051488ad2d21b681f28b0511899434b6ab664` | docs(boost): correct comment - tinker outside this file, narrowing not containment |
+| `73a2269d52af30f80fb5fbf214121b59bda36c06` | integrate accepted lint evaluator (tree 762d) |
+| `e473ac511d59d469033df0cf78e2573ba7ff1a08` | fix: refuse unknown acquisition skill cost |
+| `fad67ee8dd0f10e743a8eb12ff720433baec8099` | apply accepted CSS substitutions (source-level acceptance) |
+| `e64f0a154adc886c3feb9caf4e2c093e9b1a1284` | apply accepted SkillsPlanner pricing fix (source-level acceptance) |
+| `e8baeb4431c59f02c7689bbf03f10f5886132d9a` | test: cover Unity Cup roster and preseason boundaries |
+
+### S2. Five states kept distinct
+
+These do not collapse into one another. A change moves rightward only with the named evidence.
+
+| State | Meaning | Current evidence |
+|---|---|---|
+| IMPLEMENTED | code exists at a ref | `85521716`, `18ae031f`, `6f8e9395`, `d248cee8`, `7196ce41`, `d528f0b7` exist on local `master` |
+| VERIFIED | a producer run proves it | Producer receipts only (e.g. BE-R09 11 passed / 64 assertions). Nothing was re-run this pass |
+| INDEPENDENTLY ACCEPTED | a separate reviewer accepted it | Both Pint corrections ACCEPTED; `9bbaebaa` ACCEPTED by Audit; `18ae031f` is **ACCEPT-bounded-with-corrections**, not plain accepted (S3) |
+| INTEGRATED | in the canonical master line | yes for the eight commits above, on local `master` |
+| PUBLISHED | pushed to `origin` | **no** for the current eight unpublished local commits; `origin/master` is `70d44337…` |
+
+RELEASE-QUALIFIED is a further state and is not reached (S6).
+
+### S3. Corrections owed to `18ae031f` (ACCEPT-bounded, not plain accepted)
+
+Audit reviewed `18ae031f` and returned ACCEPT (bounded) with three corrections. C1 and C2 were re-verified this pass; C3 is recorded from the review because the overstatement is in the commit message, which cannot be edited.
+
+| # | Defect | Verified how | Correction |
+|---|---|---|---|
+| C1 | The KI-176 qualifier cites `SkillsPlannerController.php:592-593` for both `id` and `in_pool` | `git grep -n`: `'id' => $skill?->id` at **:568**; `'in_pool' => $inPool` at **:592** | Cite :568 and :592 separately. The substance (independent fields) is correct; the span is not |
+| C2 | The MAINTENANCE marker points at a contract section that exists only at `9bbaebaa:339` | `git merge-base --is-ancestor 9bbaebaa master` → exit **1** | Mark the reference `pending 9bbaebaa` until the delivery lands |
+| C3 | The SLICE-RECORDS BE-R09 entry is grouped as an 'independently accepted documentation correction' | The entry's own text says 'Hermes gate retained, outstanding' | Qualify it as a producer record, not independent acceptance |
+
+**Publication status of these defects (MEASURED):** none is at `origin/master`. At `80222342`, `git grep` finds neither the KI-176 qualifier, nor the MAINTENANCE marker, nor BE-R09 (exit 1 for each). They exist only in the unpublished local commits.
+
+### S4. N3.27 and N3.32 — implemented, not release-verified
+
+| Item | State | Evidence |
+|---|---|---|
+| N3.27 draft upstream-change notice | implemented on local `master` | `ScenarioSelectController.php:119` flashes the scenario-changed notice. The owner has since ruled the warning must be a **durable marker at step 3** that survives navigation and clears only on a successful save, so the flash is a ruled-against design and `SCREEN_SPEC.md` is inaccurate, not merely incomplete |
+| N3.32 snapshot setup position readout | implemented on local `master` via `85521716` | `Career/Snapshot/Setup.vue:149` reads `props.position_labels[...]`; `:55` declares the prop type. It did not exist at `80222342`, which is why `SCREEN_SPEC.md` does not describe it |
+
+`SCREEN_SPEC.md` is **not** updated: specifications follow accepted implementation, and neither row is accepted yet.
+
+### S5. Contribution families, preserved status documents, unresolved requirements
+
+| Family | State |
+|---|---|
+| Backend history | 22 unique commits not on `master`; `ListItemParentageTest` CLOSED, not to be redone |
+| Docs branch | Documentation only; eight-conflict merge table plus DP-4/DP-5; DP-5 census ratchet open, A+C recommended |
+| PR28 / OD09 / appearance delivery | Preserved; major elements verified present in `master`; per-path residuals unadjudicated |
+| NativePHP packaging subsystem | Absent from `master`; HOLD for owner ruling |
+| Cloud refs | `d248cee8` adds the cloud setup script; cloud deployment remains out of scope |
+
+**Project-status variants (CORRECTED: not MISSING).** `project-status_051226.md` and `project-status_071226.md` are absent from the current root but preserved in commit `6d01def0`, reachable through `backup/master-20261209` and `backup/master-uncommitted-20261209`. Blob identities read this pass:
+
+| Object | Blob | Lines / bytes | Role |
+|---|---|---|---|
+| `6d01def0:project-status_051226.md` | `f7f4d654ce2852d4594c5ede867c8f903b0d4f36` | 230 / 34,710 | December 5 consolidated status |
+| `6d01def0:project-status_071226.md` | `f62fab6dd9edf4e4e76f97027ec9bebd55b8b708` | 479 / 158,876 | Self-dated 2026-12-01; the longer cumulative document. `project-status - 021226.md` has the SAME blob and is not a separate document |
+| `c4a089d1:project-status.md` | `f11f9a8ea2de6fb943214c86fc6f9c70ee761d0f` | 473 / 135,370 | pr28-integrated variant |
+| `6353d2ee:project-status.md` | `4282f6038f7559d175b37239a0a026b35acf24d0` | 469 / 133,911 | OD09 integration variant |
+| `57be6b88:project-status.md` | `a8eada4a152cea81f094bd3f00e84f2673dd818e` | 489 / 135,300 | baseline-pr29 variant |
+| `5804ecac:project-status.md` | `3cbcae323cef96ff6401909c56d2123436189ccc` | 214 / 47,051 | `docs` branch variant |
+
+The four branch variants are four genuinely distinct documents, not duplicates. Baseline hierarchy applied: December 5 for the newer historical status, the December 1 document for cumulative requirements and owner decisions, and this section's measured December 6–10 evidence for current dispositions.
+
+**Causation discipline.** No prior incident is assumed to have caused the staleness of this document or any missing implementation, and none is asserted here. Where a document of this file's era records an incident, that is a record, not an attribution.
+
+Unresolved requirements: KI-176 (cause unproven), DP-5 (census ratchet), DP-4 (delivery-only operating-model copy), #1356 (duplicate dispositions), the `eva01` classification, and the hosted Windows CI finding.
+
+### S6. Qualification status A1–E2 and current boundaries
+
+The §9 A1–F3 roadmap remains the dependency order and no slice is newly closed by this pass. A1 **assembly baseline** is `fd1c209d6336a49664c27b5c29e39ec5e173a1b5`, tree `14f98b99312c78852e30d6117e6e75ae580f5a5f`, in clean worktree `.worktrees/candidate-80222342-20261209`; it predates the five accepted integrations and is **not a frozen release candidate**. Primary `master` `e8baeb4431c59f02c7689bbf03f10f5886132d9a` is the current checkout and contains those integrations. **No frozen candidate exists.**
+
+**Implementation on master is not frozen-candidate qualification.** Accepted implementation integrated on local `master`: `73a2269d` lint evaluator, `e473ac51` acquisition budget-refusal fix, `fad67ee8` CSS substitutions, `e64f0a15` SkillsPlanner pricing fix, and `e8baeb44` Unity Cup test coverage. Qualification of a frozen candidate: **none**. No frozen candidate exists; no rendered or browser verification has run; preflight latency is **FAILED** at 3417 ms against the retained 500 ms ceiling; containment is unproven. Release remains **NOT QUALIFIED**.
+
+### S6a. Qualification boundaries as last carried
+
+_Qualification state carried forward, 2026-12-10: NOT QUALIFIED. P0, S1, Hold #234 and gate #294 intact. Preflight latency FAILED at 3417 ms against the 500 ms ceiling. D2 UNAUTHORISED. B1: 4 of 8 attested (owner-attested this pass), still recorded as 0/8 until all eight are attested. The table below is the state at the earlier measurement and was not re-derived; only the B1 line is annotated._
+
+| Boundary | Current |
+|---|---|
+| P0, S1, Hold #234, gate #294 | **all active** |
+| B1 containment | **0/8** recorded; **4/8 attested** (2026-12-10, owner). All eight must be attested before the figure moves |
+| D2 | **unauthorised** |
+| Preflight latency | **FAILED** — 3417 ms against a **retained 500 ms** ceiling. The 15000→120000 edit does not affect the measured check and stays an unratified hypothesis, not a fix |
+| Hosted Windows gate | **OPEN** |
+| Release qualification | **NOT QUALIFIED** |
+| MCP enforcement | **NOT ESTABLISHED; host containment unproven.** Accepted deployment evidence records **eight** server tools after the ten registered tools minus `DatabaseQuery` and `RecordRule` excluded (`config/boost.php`, integrated by `18889bbb`/`25c00ca7`, comment corrected `91a05148`). The historical live-Hermes observation recorded **nine** exposed tools including `database-query`; retain it as history, not as current host-state proof. Neither count establishes host containment: long-lived `boost:mcp` processes cache their registry until reconnection, deployment remains UNVERIFIED, and **four unrestricted registration paths remain open**. Tracked `.mcp.json` at HEAD is baseline `660adafa` with no `includeTools`; the working-tree eight-tool allowlist `19e5b1cd` is uncommitted, contains absolute paths, and must not be committed. No allowlist may be committed before Audit answers the proposal's four questions |
+
+### S6b. Current active allocations (existing IDs only)
+
+The single current execution queue — owner, next action and dependency per slice, GM1 included — is the **Category 3 table** in `docs/roadmap/V3-RELEASE-ROADMAP-2026-12-05.md`. The Requirement Progress table and the allocation blocks below are its execution-evidence ledger and must move with it, never independently. Section 9 is its dependency crosswalk. No second plan or roadmap is created here.
+
+**A1 — baseline measurement and frozen-candidate separation.**
+- Owner: Main owns integration and candidate assembly; Coordinator performs read-only allocation and reconciliation only.
+- Next action: keep the five accepted integrations on `master` separate from frozen-candidate qualification. Do not freeze or call `fd1c209d…` a release candidate; no frozen candidate exists. Freeze only after preflight, containment and rendered/browser conditions qualify, none of which is available.
+- Dependency: none for measurement; qualification depends on preflight, containment, rendered/browser evidence and Gate #294.
+- Allocation: `.worktrees/candidate-80222342-20261209`, branch `candidate/td-v300-20261209`, `fd1c209d…`, tree `14f98b99…`, **clean; assembly baseline only, not frozen; predates all five accepted integrations**. Primary `master` is dirty with 41 entries and remains untouched; current `master` `e8baeb44…` contains the five integrations.
+
+**C2 — geometry ownership and accepted substitutions.**
+- Owner: Frontend geometry owner for three shared substitutions; Frontend acceptance owner for lint evaluator and the unique risk-token substitution. No implementation reopening.
+- Next action: do not reapply accepted work. Shared CSS substitutions are integrated at `fad67ee8`; lint evaluator, its test and baseline at `73a2269d`. Reconcile the geometry worktree, whose CSS differs from `master` by one line (`color:#fff` where `master` has `var(--color-on-risk)`), and drop it rather than integrating it. The acceptance worktree's CSS, lint test, evaluator and baseline blobs are byte-identical to `master`; drop those duplicates too.
+- Dependency: A1 baseline measurement; rendered acceptance remains unavailable under Gate #294 and no frozen candidate exists.
+- Allocation: authoritative geometry worktree `.worktrees/geometry-token-align-20261211`, branch `feat/geometry-token-alignment-20261211`, HEAD `91a05148…`, **dirty** (`resources/css/app.css`, untracked `.geometry-corrections.patch`). Secondary `.worktrees/fe-acceptance-20261211`, branch `feat/effective-turn-acceptance-20261211`, HEAD `91a05148…`, **dirty** but its CSS, lint evaluator, baseline and test blobs are byte-identical to `master`; it owns no unintegrated lint or unique-token content.
+
+**C3 — SkillsPlanner acquisition eligibility and pricing parity: REOPENED — OPEN / NOT SATISFIED (blocking); Unity Cup feature-test coverage integrated.**
+- Quoted defect: “Candidate `resources/js/pages/Career/SkillsPlanner.vue` converts an unknown row price from `null` to `0`, while candidate server code preserves nullable cost. Selected-plan totals can therefore represent an unpriced row as free.”
+- Owner sequence: Backend owns the quotation contract and Backend-side acquisition-budget refusal implementation; Frontend owns client-parity work; Main owns integration; Coordinator routes only. Audit is independent reviewer.
+- Next action: Frontend drops the three byte-identical duplicate files in `.worktrees/skillsplanner-20261210`; no Backend path is dirty and no reapplication is allowed. Audit reviews only remaining whole-C3 acceptance; Main keeps the accepted implementation on `master` and does not claim a frozen candidate. C3 stays blocking on SkillsPlanner; Unity Cup is feature-test level only, with no rendered or browser verification.
+- Dependency: A1 baseline measurement. Budget-refusal fix `e473ac51`; client pricing fix `e64f0a15`; Unity Cup coverage `e8baeb44`. Source integration is implementation on `master`, not whole-C3 acceptance or frozen-candidate qualification. No frozen candidate exists; Gate #294 keeps rendered/browser acceptance unavailable.
+- Allocation: Backend path `.worktrees/backend-skillsplanner-contract-20261210`, branch `feat/backend-skillsplanner-contract-20261210`, HEAD `b8facd17…` / tree `1f6d9ceb…`, **clean** — same change as `e473ac51` (patch-id `7663c2a50e699c519318889fed1fdd87901fc76c`, same subject and author date `2026-12-11 06:15:18 +0800`); not a separate C3-be artefact. `e473ac51` is the integrated artefact; `b8facd17` is its side-branch duplicate. commit `fix: refuse unknown acquisition skill cost` changes only `app/Services/Career/RunSkillInventory.php` and `tests/Feature/RunSkillInventoryTest.php`. The budget-refusal patch is integrated at `e473ac51…`; the accepted client pricing source is integrated at `e64f0a15…` (Vue and two tests); Unity Cup coverage is integrated at `e8baeb44…` (two test files). All are contained in `e8baeb44…` / tree `c335250d…`. Contract artifact is published in the untracked agent scratch directory as `SKILLSPLANNER-CONTRACT-20261210`; it is a working file, not a tracked repository citation. Frontend path `.worktrees/skillsplanner-20261210`, branch `feat/skillsplanner-plan-costs`, HEAD `8911c42c…`, tree `8a53b24a…`, 13 commits behind `master` with 3 unique commits, **dirty** in exactly three paths: `resources/js/pages/Career/SkillsPlanner.vue`, `tests/Feature/CareerSkillsPlannerSpendParityTest.php`, and `tests/Unit/CareerSkillsPlannerQuoteConsumptionTest.php`. All five compared paths, including the Backend service and test, are byte-identical to `master` HEAD, so no Frontend code is unintegrated. Preserve as evidence only; drop the duplicates. No Frontend producer test receipt or whole-C3 independent acceptance exists.
+- Contract evidence: the Backend quotation contract is published and accepted; independent verifier PASS applies to shared prerequisite charged once, owned prerequisites excluded, owned required skill excluded, unknown required charge making whole-plan total `null`, and known zero remaining `0`. Contract acceptance is not product implementation acceptance. Direct inspection of Backend commit `e473ac51` (side-branch duplicate `b8facd17…`, patch-id `7663c2a50e699c519318889fed1fdd87901fc76c`, same subject and author date) confirms refusal of every `null` acquisition cost, numeric-only spend, unknown-cost refusal and known-zero acceptance. Producer receipt reports focused 2 passed / 3 assertions, related 65 passed / 674 assertions, scoped Pint PASS, configured PHPStan PASS, and `git show --check` PASS. `e473ac51` integrated C3-be artefact; `b8facd17` its byte-identical side-branch duplicate, not a second producer artefact. Client pricing and Unity Cup coverage are source-level integrations at `e64f0a15…` and `e8baeb44…`; the recorded Unity Cup run is 27 passed / 123 assertions / exit 0, feature-test only. Runtime reachability was not proven; no DB, runtime, browser, full-suite or rendered result is claimed.
+- Reasoning error to avoid repeating: “Props are consumed and no TODOs exist” proves consumption and completeness markers, **not arithmetic parity**. Server whole-plan quotation and client row/total behavior are distinct claims; correctness of one does not prove correctness of the other. Missing price remains absence/refusal, never zero; numeric zero is valid only for a known zero cost.
+- Reasoning error recorded 2026-12-11: treating source inspection plus a user-reported run as verification. Source presence and reported results are not behavioural evidence; only executed tests count, and feature-test level is not rendered or browser acceptance.
+- Reopened 2026-12-12 — OPEN stands. Category 1 `C3-fe` records a source-level accepted commit, not a closed slice: no Frontend producer test receipt, no independent whole-C3 acceptance, no rendered/browser evidence, Gate #294 still closed.
+- One implementation owner per deliverable: Backend `C3-be` (accepted), Frontend `C3-fe` (source-accepted), Backend `C3-uc` (two feature tests only), Frontend for the remaining C3 reconciliation. Main integrates only; Audit reviews independently; Coordinator proposes, Bunny dispatches.
+- Duplicate work reconciled, not integrated: `config/scenarios.php` is modified in four worktrees while the entry is already committed as `e8716dc9`; `tests/Feature/GrandmastersScenarioConfigTest.php` is untracked in two places. Reasoning error recorded in the roadmap (2026-12-12, ownership duplication).
+
+### S7. Specialist assignments and execution limits
+
+| Specialist | Assignment | Limit |
+|---|---|---|
+| Main | Sole integration writer; owns local `master` through `e8baeb44…`, including five accepted integrations; keeps `fd1c209d…` as assembly baseline only | **No frozen candidate exists**; cannot publish; `origin/master` unchanged; qualification not met |
+| Audit | Independent review of remaining whole-C3 acceptance and MCP proposal questions; do not reopen accepted implementation | Read-only; no rendered claim |
+| Coordinator | Continuity routing register | No implementation authority |
+| Infrastructure | A2 successor after Audit passes `9bbaebaa`; reconcile Boost eight-tool narrowing with the historical nine-tool observation | Own worktree only; accepted deployment evidence is capability narrowing, **not host containment**; four registration paths open; no allowlist commit |
+| Frontend | Drop byte-identical duplicates from `.worktrees/skillsplanner-20261210` and `.worktrees/fe-acceptance-20261211`; reconcile the one-line geometry CSS delta | No reapplication of accepted CSS, lint or pricing work; no rendered or browser claim; C3 whole-product acceptance pending |
+| Frontend (shared controllers) | Three controllers held by Frontend until handoff to Backend (Coordinator #1412 item 8/10; escalation C asks who releases them and when) | Ownership is not mine to rule; recorded as the register states it |
+| Fullstack | TECH-013/014 cross-layer positions | No integration authority |
+| Backend | C3 quotation contract accepted; budget-refusal implementation integrated at `e473ac51` (same change side-branch duplicate `b8facd17…`, patch-id `7663c2a50e699c519318889fed1fdd87901fc76c`); not from separate source | Implemented and integrated is not whole-C3 acceptance; no further implementation in this correction; no integration authority |
+| UX | Register rows 5 PARTIAL / 4 VERIFIED / 2 BLOCKED | Rendered acceptance held by gate #294 |
+| Research | Source-level research accepted; C5 open | — |
+| Docs | Refresh rows with the five integrated commit identities and preserve the master-versus-qualification split; `KNOWN-ISSUES.md` is contested with Fullstack's PR28 work (Coordinator #1412 item 4) | No DB, runtime or code; documents only; no reopening implementation |
+
+**Execution limit for all specialists:** no rendered or runtime acceptance without independently accepted containment or a named owner exception. Gate #294 is active, so browser verification is not available as evidence today.
+
+### S8. Outstanding owner decisions
+
+1. **#1356** duplicate dispositions and execution authority. Two untracked duplicate copies were removed on 2026-12-10: a duplicate of `docs/research-scratch/DOCUMENTATION-INVENTORY-2026-09-30.md` that sat outside the masters, and `docs/trainee-classification.csv`. The authorising record is mailbox **message 1407** in room `trainerdesk` (2026-12-10T03:02:46Z), a `delegated-authority-decision-record` issued by Bunny as **delegated owner representative** under a standing delegation from the human owner. It is not an authorisation by the owner personally, and the record itself says nothing in it is attributed to the owner personally. It approved the two byte-identical untracked duplicates ONLY, requiring blob identity to be re-verified immediately before removal, literal paths, and the tracked originals untouched. Removal went to the Windows recycle bin through the runtime's trash route, not a permanent delete. The tracked originals under `docs/research-scratch/` are unchanged. DP-4 was not touched and remains SUPERSEDED; any further deletion still needs explicit execution authority, and no ruling authorised a rename, merge or move.
+2. **DP-5** census ratchet: repoint citations (A+C) or raise the baseline in both files with a written reason.
+3. **DP-4** operating-model copy: root `EXPERT-OPERATING-MODEL.md` remains governing; the `docs/` copy is delivery-branch only and SUPERSEDED as a disposition, its seven authority lines treated as historical evidence with no publication permission imported. A recorded conflict stands: the `docs` branch claims DP-1..DP-4 resolved by evidence, while the Coordinator ledger treats #1356 as pending.
+4. **KI-176** wording: qualify or remove the `in_pool` claim.
+5. **`eva01`** classification: `SCREEN_SPEC.md:1355` calls it a legacy tile while `:1374`, `:1418` and `Preference.php:64` carry it first-class among four themes.
+6. Hermes consent renewal (#1354), environment ratification (#1355), repository visibility, credential incident handling.
+
+### S8a. v3.0.0 scope amendment and open release decisions
+
+Owner-directed scope amendment: v3.0.0 names **Grandmasters: Legacies Immortal** as the fifth permanent Global scenario target. **Skill Evolution** and **Memory Markers** remain under independent assessment for v3.0.0 inclusion based on relevance to existing functionality; neither assessment is delivery evidence. This is a targeted scope amendment, not permission for unrestricted feature expansion, and it relaxes no release gate. The final v3.0.0 candidate must include and qualify any approved new scope. Release remains **NOT QUALIFIED**.
+
+Grandmasters is released in the `[Global]` game, but Trainer Desk does not currently expose it as a selectable Career scenario. There is no Grandmasters entry in `config/scenarios.php`, no Grandmasters cap support or seeded slot rows, and no cockpit panel, scenario-selection or matching implementation. The ruling in ADR-0009 and its 2026-12-12 extension settles the Grandmasters seeding approach: reuse `source_key`, add no migration, extend the committed-export and `ScenarioSlotSeeder` architecture, and keep `tier` nullable and source-derived. That ruling does not itself promote unverified export rows or guide-reported mechanics into application data.
+
+### S9. Next executable work per specialist
+
+| Specialist | Next executable |
+|---|---|
+| Main | Do not publish or freeze. Keep the five accepted integrations on `master` separate from candidate qualification; no frozen candidate exists. Freeze only after preflight, containment and rendered/browser conditions qualify |
+| Audit | Answer the four MCP proposal questions; review remaining whole-C3 acceptance. Do not repeat accepted implementation review |
+| Infrastructure | A2 successor once `9bbaebaa` passes Audit; reconcile the eight-tool narrowing with the nine-tool history without claiming host containment |
+| Frontend | Drop all byte-identical duplicates from `.worktrees/skillsplanner-20261210` (three files) and `.worktrees/fe-acceptance-20261211` (four files); reconcile the one-line geometry CSS delta; do not reapply accepted work |
+| Docs | Record the five integrated SHAs and the implementation-versus-qualification split; no implementation or qualification claim |
+
+### S10. Historical checkpoints superseded by S1
+
+| Older claim (retained above) | Superseded by |
+|---|---|
+| Header line 11: master `cae5068e`, tree `29b15a41`, origin `fd9f3e2e`, 18 ahead / 0 behind, 11 worktrees, 15 stashes | Local master `d248cee8` / tree `133e86ea`; origin `80222342`; **0 ahead / 4 behind**; **35** worktrees; **17** stashes |
+| Header line 4 and the §3 Master row: `origin/master` is `fd9f3e2e`; local master `cae5068e` | `origin/master` is `80222342`; local master is `d248cee8` |
+| Header line 10 and §2: eleven registered worktrees | **35** registered |
+| §3 Docs row: `.worktrees/docs` `7819fcb8`, 18 behind / 4 ahead | Historical; the `docs` branch tip is `5804ecac` per the Coordinator ledger |
+| §3 Local worktrees row (2026-11-28 pins) | 35 worktrees; per-worktree pins belong to the A1 ledger, not these |
+
+**S1 is the sole current identity authority.** Historical checkpoints below were true when measured, not authority over what is true now: a later date or lower placement cannot override S1. They supersede one another only for historical reconstruction. No older text was rewritten; it is retained as history.
+
+**Round 2026-12-10, later measurement (supersedes the refresh above).** Local `master` is now `cf12e8f9`, tree `43435827`, with `origin/master` `80222342` and **0 ahead / 7 behind**: `cf12e8f9` is a token-guard comment committed on `d528f0b7`. The earlier figures `d528f0b7` / `fe35890b` / 6 behind, and before that `d248cee8` / `133e86ea` / 4 behind, were each true when measured and are kept above as history. The S1 rows and the commit table carry the current values.
+
+**Inventory refresh (2026-12-10, later measurement).** Re-measured after this section was first written: local `master` `d528f0b7`, tree `fe35890b`; `origin/master` `80222342`; **0 ahead / 6 behind**; **36** worktrees; **126** local heads; **59** remote refs; **17** stashes; **22** dirty entries. These supersede the figures in S1 as first written (`d248cee8` / `133e86ea`, 4 behind, 35 worktrees, 125 heads, 18 dirty). Every superseded figure is retained in S1's rows with the reason stated there.
+
+**Historical checkpoint (2026-12-10; retained, not current).** This checkpoint was measured then: local `master` `e473ac51…`, tree `ca89433e…`; `origin/master` `70d44337…`; **5 ahead / 0 behind**; 41 worktrees; 131 local heads; 59 remote-tracking refs; 17 stashes; 25 dirty primary-checkout entries. Those values are evidence of that state, not authority over S1. The later measured S1 is `e8baeb44…` / tree `c335250d…`, 8 ahead / 0 behind, 132 local heads and 41 dirty entries. `fd1c209d…` / tree `14f98b99…` remains a clean **assembly baseline**, not a frozen qualification candidate. No reset, clean, staging, merge, push, or history mutation was performed for this reconciliation.
+
+### S11. Preserved-source mining (the owner's six objects and four variants)
+
+Every object below was read this pass with `git show <rev>:<path>`. Dispositions are stated per source.
+
+| Source | Blob (measured) | Disposition | What was taken, or why not |
+|---|---|---|---|
+| `6d01def0:project-status_051226.md` | `f7f4d654`, 230 lines / 34,710 B | **INCORPORATED as the newer historical baseline** | Its §2 A1–C5 roadmap dispositions (A2 partial, B1 blocked 0/8, B2/B3/B4 partial, C0 partial, C1 progress, C2/C3 partial, C4 owner-gated, C5 source-evidence pending) and its §4 status-document revision table, which is the only record of the V01–V20 status sequence and is preserved by not being rewritten. Its Git identities (`8e52247f` master, `fd9f3e2e` origin, 62 ahead) are **superseded** by S1 and were not carried as current |
+| `6d01def0:project-status_071226.md` | `f62fab6d`, 479 lines / 158,876 B | **INCORPORATED as the cumulative record** | Self-dated 2026-12-01 despite the 071226 filename. Cumulative requirements and owner decisions: V5.1 B1 v3 conditional acceptance (13/13 entrypoint evaluator at `43cc2533` / tree `99e29256`), the 8-case matrix at 0/8, gate #294 blocking B1/B2/full Pest/Playwright, MariaDB unavailable, the four-identity scratch SQLite model, and the OD-INTEGRATION-08/09 candidate identities. Same blob as `project-status - 021226.md`; reviewed once |
+| `c4a089d1:project-status.md` | `f11f9a8e`, 473 lines | **INCORPORATED (one addendum)** | The `2026-12-04 recovery and authority addendum`: master `8e52247f` 62 ahead, C4 tree preservation baseline, S18-E1 contract ratified while W-1/W-2 still need rendered acceptance, in-memory checks authorised but file-backed/browser/clean-install/packaged needing accepted containment, C4 browser 87 failures (85 in the focused run, 84 shared) and one focused run of 38 passes / 469 assertions. Recorded as historical measurement, not as current state |
+| `6353d2ee:project-status.md` | `4282f603`, 469 lines | **NOT USED for unique content** | Same section set as the current master basis (§0–§11 plus §16), with no addendum and no section the December 1 document lacks. It is an older integration state of the same document from the OD09 worktree, so its distinct blob is identity, not information |
+| `57be6b88:project-status.md` | `a8eada4a`, 489 lines | **NOT USED for unique content** | Same section set as the master basis; it is the PR #29 appearance-repair history (status V07 in the December 5 revision table), whose content the December 1 and December 5 documents already carry in reconciled form |
+| `5804ecac:project-status.md` | `3cbcae32`, 214 lines | **INCORPORATED as structure evidence** | The `docs` branch's own restructured status (§1 executive status, §4 owner authorisations, §5 verified Git and worktree identities, §13 release qualification matrix, §14 outstanding owner decisions). Its organisation informed this section's S1/S6/S8; its content is docs-branch evidence and stays subject to DP-1 and DP-4, so no claim of it was adopted as settled |
+
+No source was restored wholesale, and no branch was checked out: only objects were read, and every identity above was re-measured.
+
+---
+
+## Historical baseline (2026-11-28) and earlier receipts — RETAINED, NOT CURRENT
+
+> Everything below this heading is the November baseline and the receipts it carried, preserved for provenance. Its current-state claims are superseded by the section above and are enumerated in S10. Do not resume from its instructions.
 **Status date:** 2026-11-28 (MYT, UTC+8)  
 **Status provenance (this revision, 2026-11-28):** Docs verified actual local Git state in the primary checkout and all eleven registered worktrees at this checkpoint — not a report relay. The previously supplied Project copy pinned `3b9415c6` and is **older** than the observed `fd9f3e2e` checkpoint; its `3b9415c6` pin is retained as history, not as current tip. No application database access, no test execution, no runtime probe was performed for this revision.  
 **Application:** Trainer Desk / TrainerDesk  
@@ -338,7 +634,7 @@ The latest supplied 22-slice roadmap is the planning crosswalk, not a new canoni
 
 | Slice | Owner | Objective / exit condition | Dependencies |
 |---|---|---|---|
-| A1 | FS + Coordinator | Read-only baseline, SHA/tree/ownership/worktrees/remote/tag and pending deliveries; preservation | None |
+| A1 | Main + Coordinator | Current candidate and ownership baseline: candidate `fd1c209d…` / tree `14f98b99…`; preserve dirty primary checkout and stale branch evidence | None |
 | A2 | FS + BE (recovery); FS + Docs (merge incident) | Destructive-reset recovery equivalence plus separate published Docs merge regression: both parents/effective tree, restoration verification, root cause, safe integration procedure; preserve unique evidence; test only after B1 preflight/repair | A1; B1 for tests (source review first) |
 | B1 | BE + FS | Replace rejected #42 delivery with independently generated synthetic-only fixtures; actual discriminating authorization matrix and agent/launcher isolation; no genuine-data snapshots or live probes. Integration successor `c780c80e`→`ba501319` containment-qualified (test-scoped, 71 passed/158 assertions). NOT release-qualified | A1/A2 source review |
 | B2 | FE + FS | Private browser identity negative and positive probes, no wrong-server mutations | B1, fresh isolated bundle |
@@ -346,8 +642,8 @@ The latest supplied 22-slice roadmap is the planning crosswalk, not a new canoni
 | B4 | Docs + Coordinator + FS | Eight-check evidence closeout; incident and safety limits truthful; no premature acceptance | A2, B1–B3, D1, incident evidence/owner gates |
 | C0 | FS | Restore approved Advisor route/controller/panel/revision if absent, focused end-to-end | A1; B1/B2 for respective tests |
 | C1 | FS | Reproducible Windows NumPy/Pillow verifier prerequisites, actual CI reruns | A1 (parallel) |
-| C2 | FE | Phase 5 UI/UX and three-theme rendered acceptance; fix reproduced defects only | A1/B2, fresh build; C0 as affected |
-| C3 | BE + FE + FS | Unity Cup persistence, extended roster, five calendar anchors, manual/derived fields and Task8 contracts, scratch migration/seed | B1–B3 |
+| C2 | FE | One owner for three shared geometry substitutions; separate lint/unique-token scope; later rendered acceptance remains gate-held | A1/B2, fresh build; C0 as affected |
+| C3 | BE → FE → Main | Unity Cup persistence/Task8 contracts plus **OPEN** SkillsPlanner acquisition-pricing parity: Backend contract and Backend-side fix are producer-complete; Frontend client-parity producer evidence and independent acceptance remain required; Main integrates accepted work | B1–B3; Frontend producer evidence; accepted candidate-based Frontend integration path; independent C3 acceptance; Gate #294 |
 | C4 | FS/owner | Conditional actual Advisor behavior and run existence; off state or approved read-only provider flow; no live canonical testing by agents | C0/B1, explicit operational authorization |
 | C5 | FE/BE | Trackblazer S18-E1 / Grand Concert S18-E2 and approved scenario walkthroughs; no invented mechanics | B2/C2/C3/C0 affected paths |
 | D1 | FS + specialists | Preserve newer suite artifact (reported 2,883 pass/50 fail/39 skip); establish source stability and exit; investigate 12 `canChangeScenario()` and 10 missing-route failures, other clusters and KI-169 identity; classify by reproduction: app/harness/env/already-fixed | A1/B1–B3 |
@@ -484,7 +780,7 @@ Coordinator reconciles current state and actual MCP evidence; Docs maintains thi
 
 | Existing ID / workstream | Responsible Expert(s) | Status | Last attempted execution | Latest meaningful progress and exact identity | Verification outcome | MCP receipt | Outstanding acceptance criteria | Blocker | Next actionable step |
 |---|---|---|---|---|---|---|---|---|---|
-| A1 read-only baseline | Fullstack + Coordinator | VERIFIED | #353 scheduled Coordinator read-only recheck | Master/tree/worktrees/candidates re-measured; identities in §14.1 | Direct Git measurement; no mutation | #347, #353 | None for baseline; refresh only on material change | none | Reuse this baseline; do not repeat unchanged inventory |
+| A1 read-only baseline | Main + Coordinator (Coordinator routes only; Main owns candidate/integration) | VERIFIED (measurement); **NO FROZEN CANDIDATE** | Fresh direct Git measurement 2026-12-12 | Primary `master` `e8baeb44…` / tree `c335250d…`, `origin/master` `70d44337…`, 8 ahead / 0 behind; five accepted integrations `73a2269d…`, `e473ac51…`, `fad67ee8…`, `e64f0a15…`, `e8baeb44…`; `fd1c209d…` / tree `14f98b99…` clean assembly baseline, not frozen | Direct Git measurement only; no source, test, DB, runtime, or rendered check | #1384, #1385, #1396 candidate receipts | Candidate identity and ownership baseline exact; implementation and qualification kept separate | none for measurement; qualification blocked by preflight, containment and gates | Keep master implementation separate; do not freeze or publish; no frozen candidate |
 | A2 destructive-reset recovery + Docs merge incident | Fullstack + Backend + Docs | BLOCKED | Historical restoration `57faa9de`/`b9a714f2`; no new investigation this cycle | Incident `23581aa2`, merge `67e7d947`, restorations preserved; Docs status defects re-confirmed #348 | Restoration reported, root cause not accepted | #344, #348 | Equivalence evidence, unique recovery evidence, merge root cause, safe integration procedure | owner-gated offline preservation; Hold #234 | Obtain owner-approved bounded offline comparison; no repeat live probe |
 | B1 / Task #12 / P0 database safety | Backend + Fullstack | IN PROGRESS (execution BLOCKED) | #332 focused suites; #351/#353 uncommitted URI fail-closed patch | Candidate `4d769c40` tree `46533fad`, parent `a2ab7e21`; master un-remediated; new blobs `a05e3a43`/`d253b3c5` | #345/#346 confirmed genuine-canonical VACUUM in master; #353 re-verified new patch; no safe matrix executed | #332, #345, #346, #351, #353 | Independent R1-R5 acceptance; discriminating marker matrix; synthetic-only fixture proof; no genuine-data snapshots | gate #294, Hold #234, ledger write gating, no live DB | Preserve uncommitted patch; independent source review; owner/scheduled write authority before any commit |
 | B2 private browser identity | Frontend + Fullstack | BLOCKED | #343 ST-07 runtime preflight | `:8001` down; `:8000` operational and FORBIDDEN; Frontend receipt #357 received (Task #8 sync to `b1eedd38`), no rendered probe | No rendered claim; negative/positive probes not run | #343, #345, #347, #352, #357 | Role/path/DB/PID/token identity, wrong-server negatives, positive private case | no disposable runtime; owner release required | Provision isolated non-operational runtime after owner authorisation |
@@ -493,8 +789,8 @@ Coordinator reconciles current state and actual MCP evidence; Docs maintains thi
 | C0 Advisor vertical slice (implementation) | Fullstack | INTEGRATED | Historical landing `94310152`; no new post-#347 C0 attempt | `94310152` ancestor of master; `canChangeScenario()` at `TrainingRun.php:571`; six untracked unwired Advisor provider files remain | KI-169 index IMPLEMENTED, pending release verification; no current full-suite proof | No material C0 receipt after #347; standing MCP requirement applies | Full-suite confirmation, clean candidate reproduction, C4 gate separation | release gates; uncommitted bootstrap dependency | Post material C0 progress receipt; verify on settled candidate when allowed |
 | KI-169 (defect identity, separate from C0) | Fullstack | IMPLEMENTED, D1-OWNED | No new post-#347 attempt | Index row landed via `b88cc533`; the defect identity is the `canChangeScenario()` failure cluster, **not** the C0 feature slice | Not release-verified; 12 reported `canChangeScenario()` failures unresolved | #332, #345, #346 | Per-cluster command/exit/revision; app vs harness vs host classification | B1 safe target; no concurrent writers | Triage under D1 on settled candidate; do not close on C0 integration |
 | C1 Windows verifier / NativePHP environment | Fullstack + Infrastructure | ATTEMPTED | #349 static receipt; D-4 scheduler fix now accepted+integrated `9abd180c` (#490) | Corrected `tools/check-electron-env.php` + workflow retained; scheduler `$Pid` collision FIXED (`22c8e6fd`/`4808e6f1`, accepted `9abd180c`); electron subtree advisories dev-only | Static controls + D-4 accepted; no executed Windows gate or packaged build | #349, #347, #490 | Reproducible NumPy/Pillow prerequisites, actual Windows gate jobs, installer/executable evidence | gate #294; owner packaging scope | Request owner-approved CI rerun; preserve static correction unchanged |
-| C2 / R0-R5 / Phase 5 / nine UI areas | Frontend + UX + Fullstack | BLOCKED | #352 UX static acknowledgement; #338-#343 ST-07 static audit | `b1eedd38` frozen candidate; static UX evaluation COMPLETE; three themes/four viewports unmeasured this cycle | Static source/test evidence only; rendered matrix not run | #338-#343, #347, #352 | Three themes x 1280/768/390/320, keyboard/focus/contrast/target/overflow/motion, reproduced defects only | no disposable runtime; ST-07 gate held | Re-run rendered matrix after owner releases isolated runtime |
-| C3 / D03 Task #8 / D-8 / D-10 / D01 roster | Frontend + Backend + Fullstack | IN PROGRESS | #339/#340 ST-07 findings; #345/#346 specialist reconciliation | Frontend fix `9ee3c5d4` ancestor of `b1eedd38`, NOT master; master reverted via `1eb09bae`/`cae5068e`; Dashboard payload reverted by `4b80464a` | KI-173 item 2 and Dashboard P0 confirmed static; no rendered acceptance; producer 34/271 remains historical | #339, #340, #345, #346, #352 | Six Unity Cup contracts, seven absence sites, `career_turn`/`energy_reading`, null/zero/unknown states, reload/navigation | owner ruling on frontend lineage vs cherry-pick; runtime gate | Obtain owner ruling, then controlled integration and private rendered verification |
+| C2 / R0-R5 / Phase 5 / nine UI areas | Frontend (geometry) + Frontend (lint/unique token) + UX + Fullstack | IN PROGRESS — source integrated; rendered acceptance NOT RUN | Fresh worktree/diff ownership reconciliation | CSS substitutions integrated `fad67ee8`; lint evaluator, test and baseline integrated `73a2269d`; geometry worktree differs by one line (`color:#fff` vs `var(--color-on-risk)`); acceptance worktree blobs byte-identical to master | Static source integration only; no rendered matrix; no independent rendered acceptance | Existing UX/static receipts retained | One owner per shared substitution; preserve lint and unique token change; three themes x 1280/768/390/320 plus keyboard/focus/contrast/target/overflow/motion later | Gate #294; no disposable runtime; no frozen candidate | Reconcile and drop duplicate worktree changes; do not reapply; rendered acceptance later |
+| C3 / D03 Task #8 / D-8 / D-10 / D01 roster / SkillsPlanner acquisition-pricing parity | Frontend — sole implementation owner for the remaining C3 work; Backend contract already accepted; Main integrates only; Coordinator routes and proposes only; Audit independent reviewer | **REOPENED — OPEN / SkillsPlanner NOT SATISFIED (blocking); Unity Cup feature-test coverage integrated.** | Defect quoted: “Candidate `resources/js/pages/Career/SkillsPlanner.vue` converts an unknown row price from `null` to `0`, while candidate server code preserves nullable cost. Selected-plan totals can therefore represent an unpriced row as free.” | Accepted implementation on local `master`: budget refusal `e473ac51`; client pricing `e64f0a15`; Unity Cup `e8baeb44`; all contained in `e8baeb44` / tree `c335250d`. Frontend worktree dirty in Vue plus two tests; all five compared paths byte-identical HEAD. No frozen candidate. | Source-level integration only; no Frontend producer test receipt or independent C3 acceptance; no rendered/browser; preflight FAILED; containment unproven. Reasoning error recorded: source inspection plus reported run is not verification. | #1384, #1385, #1396; Backend contract/producer receipts | Unknown price remains absence/refusal; known zero stays `0`; shared prerequisite once; owned prerequisites and owned required skill excluded; whole-plan quotation refuses unknown; client parity and independent acceptance still required | Frontend duplicate reconciliation; candidate-based integration path unresolved; independent C3 acceptance pending; Gate #294 | Frontend drops duplicates; Audit reviews remaining whole-C3 acceptance; Main does not freeze or publish; C3 stays blocking |
 | C4 ADR-0038 actual Advisor/provider behaviour | Fullstack + owner | DEFERRED | No provider activation this cycle | ADR-0038 off/read-only/fallback boundary intact; six `*Provider.php` files untracked and unwired | #345/#346 confirmed no wiring; no live inference | #345, #346, #350 | Owner authorisation for any actual provider flow; no billing/automated action | owner gate | Take no action until explicit ruling |
 | C5 source-gated scenario work | Frontend + Backend + Deep Research | BLOCKED | #337 ST-06 recheck; #350 Deep Research acknowledgement; #374 source-gated amendment | Happy Meek 5-vs-15 / 5-vs-6 REFINED_NOT_RESOLVED (#374); Trackblazer owner-derived F1 rules (STRONG='B', commit `3ec0dee9`) separate from publisher facts; Grand Concert gaps narrowed not closed (#374) | Evidence received and preserved without promotion | #337, #350, #374 | S9-S18 lesson/song/live-bonus evidence; Trackblazer precedence; Happy Meek category rewards | insufficient source evidence | Keep gates closed; reopen only on new source evidence |
 | D1 failure-cluster triage | Fullstack | IN PROGRESS | #332 focused quality-gate suites | 2,883 pass / 50 fail / 39 skip provisional; KI-169 implemented; KI-170 (6 RED), KI-173, KI-174 open | Partial verification; no clean full-suite attribution | #332, #345, #346 | Exact command/exit/revision for every cluster; KI identities pinned; app vs harness vs host classification | B1 safe target; no concurrent writers | Preserve artifacts; rerun only on settled candidate after gates |
