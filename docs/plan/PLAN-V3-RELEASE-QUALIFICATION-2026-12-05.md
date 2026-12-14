@@ -94,3 +94,16 @@ Record the roadmap IDs and master slice IDs, outcome, exact commit/tree or artif
 [b1]: ../../.scratch-uma/recovery-20261203/B1-EIGHT-CASE-RECONCILIATION.md
 [ki]: ../../.scratch-uma/converge-20261204/KI-175-KI-176-DISPOSITION.md
 [e1]: ../../.scratch-uma/e1-implementation-20261203/build-evidence/E1-FINAL-EVIDENCE-RECONCILIATION.md
+
+
+### 14 December 2026 — Decision 4 contract amendment and Decision 5 Check #8 disposition
+
+**Append-only reconciliation, not a new queue or roadmap.** This dated supersession governs only conflicting earlier qualification-plan wording.
+
+Trainer Desk v3.0.0 does not support destructive maintenance of the canonical database. Canonical destructive commands remain refused. Qualification covers safe migrations, normal application persistence, backup, offline recovery and refusal controls on forbidden targets.
+
+This supersedes earlier qualification-plan wording requiring a legitimate operator path or canonical destructive-maintenance capability. Capability removal follows explicit contract authorization; no escape hatch, environment bypass, or hidden grant is introduced. Safe migrations remain under `database/migrations/*`; normal persistence remains application database/write paths; backup remains `app/Actions/BackupDatabase.php`; offline recovery remains the A2 evidence/recovery process. Check #8 is separate and unaffected.
+
+**Check #8:** attributable evidence for `0ab21812` is unavailable after the completed recoverability investigation; reconstruction uncertainty is accepted; the incident record, investigation, and available evidence are preserved. The only closed requirement is recovery of the unavailable historical evidence. This does **not** satisfy any B1 matrix row, waive operational containment, or close any underlying safety defect. No reconstruction from anonymous unreachable objects was attempted or will be attempted.
+
+**Unity Cup requirement boundary:** C3/C3-uc records establish source-level roster/preseason test coverage, not an approved requirement for Unity Cup balances or payout-write. Absent coverage is not authority to build functionality.
