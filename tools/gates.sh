@@ -83,6 +83,7 @@ fi
 step "phpstan"     php vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
 step "typecheck"       npm run typecheck
+step "test:mjs" npm run test:mjs
 step "ui-lint"         node tools/ui-framework-check.mjs
 step "markdown fences" python tools/md_fence_check.py
 
