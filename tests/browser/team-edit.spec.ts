@@ -19,6 +19,33 @@ test.afterEach(async ({ page }) => {
     }
 });
 
+test('shows all five Unity Cup team races in order with no results on a fresh run', async ({ page }) => {
+    const runUrl = await startCareer(page, 'unity_cup');
+    createdRunUrls.push(runUrl);
+    await page.getByRole('link', { name: 'Team setup' }).click();
+    await expect(page).toHaveURL(`${runUrl}/team`);
+
+    // D-8: database/seeders/data/unity-cup-team-races.json supplies slots, never run results.
+    const expected = [
+        ['round_1', 'Round 1'],
+        ['round_2', 'Round 2'],
+        ['round_3', 'Round 3'],
+        ['round_4', 'Round 4'],
+        ['finals', 'Finals'],
+    ] as const;
+    const slots = page.getByRole('region', { name: 'Team race calendar', exact: true }).getByRole('listitem');
+    await expect(slots).toHaveCount(expected.length);
+    for (const [index, [key, label]] of expected.entries()) {
+        const slot = slots.nth(index);
+        await expect(slot).toHaveAttribute('data-slot', key);
+        await expect(slot.getByText(label, { exact: true })).toBeVisible();
+        await expect(slot).toHaveAttribute('data-recorded', 'false');
+        const absence = slot.locator('summary');
+        await expect(absence).toBeVisible();
+        await expect(absence).toHaveText(/^N\/A, No entry has been recorded against this slot\./);
+    }
+});
+
 test('walks from the cockpit door to the team page and back', async ({ page }) => {
     // `startCareer` leaves the browser on the Cockpit, so the door is already in view.
     createdRunUrls.push(await startCareer(page, 'unity_cup'));
@@ -89,4 +116,16 @@ test('records one preseason round without touching its siblings, and a blank rou
     for (const round of [1, 3, 4]) {
         await expect(page.locator(`#preseason_round_${round}`)).toHaveValue('');
     }
+
+    // A later save must preserve both a recorded sibling and the two untouched blanks.
+    await page.selectOption('#preseason_round_4', { label: 'Loss' });
+    await page.getByRole('button', { name: 'Save team state' }).click();
+    await expect(page.getByText('Saved.')).toBeVisible();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page).toHaveURL(`${runUrl}/team`);
+    await page.getByText('Team state form').click();
+    await expect(page.locator('#preseason_round_1')).toHaveValue('');
+    await expect(page.locator('#preseason_round_2')).toHaveValue('WIN');
+    await expect(page.locator('#preseason_round_3')).toHaveValue('');
+    await expect(page.locator('#preseason_round_4')).toHaveValue('LOSS');
 });

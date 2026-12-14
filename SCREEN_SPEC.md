@@ -2183,6 +2183,18 @@ motion stays the global block's, and `RunRaceStripTest` greps the component for 
 | Goal races | `N/A` with the goal reason composed by the server (`RaceStripBuilder`'s `absences.goal` sentence; the original `trainee_goals` blocker is filed as KI-34 in the register and is not the shipped wording), once per region. No row carries a `goal` field. |
 | Race already entered | Appears under Recorded only. `career-race-strip.spec.ts` asserts the debut is absent from Still to come once entered. |
 
+**2026-12-14 correction (SCR-CAR-011, DO07).** This supersedes the “No goal races” and “Goal races”
+descriptions above. In local integration `5e5003da` (F1/F2, `RunRaceStrip.vue` blob `70eb90ed`), rows
+with a non-null `goal` show `GoalMark`. The “Still to come” heading retains its `title` and uses
+`aria-describedby="race-strip-ahead-goal"` to reference the visually hidden explanation. Both use
+`strip.absences.goal`. When a strip notice is present, `AbsenceValue` uses `strip.notice` as its reason.
+
+F5 adds regression assertions for the heading and its description in the local working copy of
+`tests/browser/career-race-strip.spec.ts` (blob `f0c537af`). Independent review and rendered verification
+remain pending under Gate #294. This source evidence does not establish publication.
+
+**2026-12-14 update (DO07).** Local commit `41ac7f4a` records the same F5 test source (blob `f0c537af`).
+
 `raceStrip` replaces the `calendar` prop bundle entirely rather than sitting beside it, so no unused
 calendar payload crosses the wire and the Cockpit keeps no `?year=` query state. `RunRaceStripTest`
 (10 cases) asserts the shapes, the region separation, the two absences, the closed-matrix case and that no

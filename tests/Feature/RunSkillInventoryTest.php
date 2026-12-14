@@ -216,6 +216,15 @@ it('refuses an acquisition whose catalogue cost is unknown instead of treating i
     expect((new RunSkillInventory($run))->budgetRefusal($entries, 100))
         ->toContain('Unknown Cost Skill')
         ->toContain('cost is not recorded');
+
+    TurnEntry::factory()->create(['training_run_id' => $run->id, 'turn' => 1, 'sp' => 0]);
+    TurnEntry::factory()->create(['training_run_id' => $run->id, 'turn' => 2, 'sp' => null]);
+
+    $this->post(route('runs.skills.sync', $run), ['skills' => $entries])
+        ->assertRedirect(route('runs.skills.planner', $run))
+        ->assertSessionHasErrors(['skills' => 'The plan includes Unknown Cost Skill, whose cost is not recorded. Confirm its cost before learning it.']);
+
+    expect($run->skills()->count())->toBe(0);
 });
 
 it('accepts an acquisition whose catalogue cost is known to be zero', function (): void {
