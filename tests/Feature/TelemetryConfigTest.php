@@ -75,19 +75,15 @@ it('registers LatitudeTraceMiddleware on the API v1 group', function (): void {
 });
 
 it('telemetry status endpoint is outside tracing middleware', function (): void {
-    $routes = Route::getRoutes();
+    $route = Route::getRoutes()->getByName('api.v1.telemetry.status');
+    expect($route)->not->toBeNull();
+    expect($route->uri())->toBe('api/v1/telemetry/status');
+    expect($route->methods())->toContain('GET');
 
-    foreach ($routes as $route) {
-        if ($route->uri() === 'api/v1/telemetry/status') {
-            $middleware = $route->gatherMiddleware();
-            expect($middleware)->not->toContain('App\Http\Middleware\LangfuseTraceMiddleware');
-            expect($middleware)->not->toContain('App\Http\Middleware\LatitudeTraceMiddleware');
-
-            return;
-        }
-    }
-
-    expect(true)->toBeTrue(); // route exists check
+    // Resolve aliases and groups so inherited tracing cannot escape the check.
+    $middleware = Route::gatherRouteMiddleware($route);
+    expect($middleware)->not->toContain(LangfuseTraceMiddleware::class);
+    expect($middleware)->not->toContain(LatitudeTraceMiddleware::class);
 });
 
 it('LangfuseTraceMiddleware passes through when disabled', function (): void {

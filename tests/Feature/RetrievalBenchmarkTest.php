@@ -293,21 +293,6 @@ function cleanupIndex(AdvisorIndex $index): void
  */
 $sharedIndex = null;
 
-class BenchmarkDataCollector
-{
-    public static array $data = [];
-
-    public static function add(string $category, string $query, array $metrics): void
-    {
-        self::$data[$category][$query] = $metrics;
-    }
-
-    public static function get(): array
-    {
-        return self::$data;
-    }
-}
-
 beforeEach(function () use (&$sharedIndex): void {
     if ($sharedIndex === null) {
         $sharedIndex = buildFullIndex();
@@ -318,13 +303,6 @@ afterAll(function () use (&$sharedIndex): void {
     if ($sharedIndex !== null) {
         cleanupIndex($sharedIndex);
         $sharedIndex = null;
-    }
-
-    $benchmarkData = BenchmarkDataCollector::get();
-    if (! empty($benchmarkData ?? [])) {
-        $output = storage_path('app/private/benchmark-results.json');
-        file_put_contents($output, json_encode($benchmarkData, JSON_PRETTY_PRINT));
-        echo "\nBenchmark results written to: {$output}\n";
     }
 });
 
@@ -361,15 +339,6 @@ describe('Lexical retrieval (embeddings disabled)', function () use (&$sharedInd
                     ->and($e->line)->toBeGreaterThan(0)
                     ->and($e->vectorRank)->toBeNull();
             }
-
-            // Log metrics for analysis
-            BenchmarkDataCollector::add('lexical', $query, [
-                'count' => count($evidence),
-                'lexical_count' => $result['lexical_count'],
-                'semantic_count' => $result['semantic_count'],
-                'headings' => array_map(fn ($e) => $e->heading, $evidence),
-                'servers' => array_map(fn ($e) => $e->servers, $evidence),
-            ]);
         });
     }
 });
@@ -399,18 +368,6 @@ describe('Combined retrieval (RRF fusion)', function () use (&$sharedIndex) {
                     ->and($e->heading)->not->toBe('')
                     ->and($e->sourceHash)->not->toBe('');
             }
-
-            // Track combined metrics
-            BenchmarkDataCollector::add('combined', $query, [
-                'count' => count($evidence),
-                'lexical_count' => $result['lexical_count'],
-                'semantic_count' => $result['semantic_count'],
-                'degraded' => $result['degraded'],
-                'headings' => array_map(fn ($e) => $e->heading, $evidence),
-                'servers' => array_map(fn ($e) => $e->servers, $evidence),
-                'vector_ranks' => array_map(fn ($e) => $e->vectorRank, $evidence),
-                'scores' => array_map(fn ($e) => $e->score, $evidence),
-            ]);
         });
     }
 });
@@ -456,15 +413,6 @@ describe('Fatigue query relevance investigation', function () use (&$sharedIndex
                 }
             }
 
-            // Log for analysis
-            BenchmarkDataCollector::add('fatigue', $query, [
-                'total' => count($evidence),
-                'relevant' => $relevantCount,
-                'relevance_ratio' => count($evidence) > 0 ? $relevantCount / count($evidence) : 0,
-                'headings' => array_map(fn ($e) => $e->heading, $evidence),
-                'texts' => array_map(fn ($e) => substr($e->text, 0, 200), $evidence),
-            ]);
-
             // If relevance is poor (< 50%), flag for investigation
             expect($relevantCount)->toBeGreaterThan(0);
         });
@@ -500,24 +448,26 @@ describe('Source scope integrity (Global vs JP)', function () use (&$sharedIndex
         expect($hasGlobal)->toBeTrue();
     });
 
-    it('JP-only content is properly scoped', function (): void {
-        $query = 'Grand Masters scenario mechanics';
-        $result = $this->retriever->retrieve($query, 4);
-        $evidence = $result['evidence'];
+});
 
-        foreach ($evidence as $e) {
-            // Grand Masters is JP-only
-            if (in_array('JP', $e->servers) && ! in_array('Global', $e->servers)) {
-                // Correctly scoped as JP-only
-                expect(true)->toBeTrue();
+// Scope belongs to each passage, not the whole document or the availability of Ollama.
+it('keeps JP-only evidence distinct from Global evidence in the same document', function (): void {
+    Config::set('advisor_ai.embeddings.enabled', false);
+    $index = new AdvisorIndex(':memory:');
+    $index->indexDocument('scope.md', <<<'MARKDOWN'
+        ## Spring
+        [JP] Spring qualifier schedule.
 
-                return;
-            }
-        }
+        ## Autumn
+        [Global] Autumn qualifier schedule.
+        MARKDOWN);
 
-        // If no JP-only found, that's also acceptable (may not be in corpus)
-        expect(true)->toBeTrue();
-    });
+    $retriever = new AdvisorRetriever($index, benchmarkEmbeddings());
+    $result = $retriever->retrieve('qualifier', 2);
+    $scopes = collect($result['evidence'])->pluck('servers', 'heading');
+
+    expect($scopes->get('Spring'))->toBe(['JP']);
+    expect($scopes->get('Autumn'))->toBe(['Global']);
 });
 
 /**
@@ -594,20 +544,4 @@ describe('Vector disabled means no Ollama request', function () {
         gc_collect_cycles();
     });
 
-    it('writes benchmark results to file', function (): void {
-        $benchmarkData = BenchmarkDataCollector::get();
-        if (! empty($benchmarkData ?? [])) {
-            $output = storage_path('app/private/benchmark-results.json');
-            echo "\nDEBUG: Writing benchmark results to: {$output}\n";
-            echo 'DEBUG: benchmarkData keys: '.implode(', ', array_keys($benchmarkData))."\n";
-            echo 'DEBUG: storage_path = '.storage_path()."\n";
-            echo 'DEBUG: base_path = '.base_path()."\n";
-            file_put_contents($output, json_encode($benchmarkData, JSON_PRETTY_PRINT));
-            echo "\nBenchmark results written to: {$output}\n";
-            expect(file_exists($output))->toBeTrue();
-        } else {
-            echo "\nDEBUG: benchmarkData is empty\n";
-            expect(true)->toBeTrue(); // No data collected yet
-        }
-    });
 });
