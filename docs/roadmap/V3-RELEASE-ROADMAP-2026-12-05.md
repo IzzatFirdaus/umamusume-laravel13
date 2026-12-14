@@ -209,7 +209,7 @@ F1, the 1.0.0 specification/API gate, follows v3 or a separate owner schedule. F
 
 This supersedes earlier wording that required a legitimate operator path, canonical destructive-maintenance capability, or acceptance of an environment-based override. It does not remove refusal controls, migrations, normal persistence, backup, recovery, or Check #8. Capability removal follows explicit contract authorization. No escape hatch, environment bypass, or hidden grant is reintroduced.
 
-**Queue disposition:** B1 remains an operational containment and refusal matrix on disposable fixtures; its positive and negative rows are not waived. The canonical destructive-operator-path obligation is retired only after this contract amendment is accepted. A2 and Check #8 remain separate recovery and incident obligations.
+**Queue disposition:** B1 remains an operational containment and refusal matrix on disposable fixtures; its positive and negative rows are not waived. The canonical destructive-operator-path obligation is retired only after this contract amendment is accepted. A2 and Check #8 remain separate recovery and incident obligations. This is the current queue record of Decision 4; no separate queue is created.
 
 ### 14 December 2026 — Decision 5: Check #8 disposition
 

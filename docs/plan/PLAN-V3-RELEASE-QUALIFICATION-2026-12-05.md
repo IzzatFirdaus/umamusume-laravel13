@@ -1,10 +1,10 @@
 # Trainer Desk v3.0.0 release qualification plan
 <!-- PLAN-CONTRACT
 plan: v3-release-qualification-2026-12-05
-status: drafted
+status: amended
 slices: S0.5, S1.1, S1.2, S1.3, S2.5, S3.5, S4.1, S4.2, S4.3, S4.4
 superseded-by: —
-amended-by: —
+amended-by: Decision 4/5 contract amendment (2026-12-14)
 open: Candidate freeze, verified containment, functional and full gates, dependency approval, packaged acceptance, integration and release authority
 -->
 
