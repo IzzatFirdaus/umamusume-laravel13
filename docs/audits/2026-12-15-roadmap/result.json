@@ -1,0 +1,444 @@
+[
+  {
+    "phase": "red",
+    "case": "Career-RaceDecision-standard-1440-light-open",
+    "manifest": "eaffbc4240bbbd31bf378074d12999b0f57cf495a920d392144609bbbc2b672d",
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-BX77mGXl.js": "c898148e82e43d181515204c886c9d8abefd713d62575fcfff35fd7664040cbf",
+      "/build/assets/RaceDecision-ayIF20tw.js": "942d34bf3fdaf5ee82c0e42103dcba0ae9f3bb9d93d8247d613e1249c2eab6e0",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-BVWSzlxX.js": "fceb968ef5e64be58b614d31774902630e9ddc8144f9db87643679508e1f09a6",
+      "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-DlN5VpkT.js": "ebeb70eac2d9cb5e16ef8be83314e9b12367699305f30748b9ccd06d31a93cf6",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-BHE7M6E3.js": "ef70643cd20da76b5adb20fc2f5e50d1271345a0186d8b233652cdc3d6bf4da2",
+      "/build/assets/Note-oePvrKNZ.js": "01511dd37f27ce547a4a0bca53cf906a43b63aef1ca687c72fe1be2ef10d13ca",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-Bzi6lqfJ.js": "6144a623eacd809cd9ee568db6637b0a6d41ac3ee7b618c743853a492dd874df",
+      "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js": "cb85b0f263dbe24e857338301c0627076592e9f1f1a5662929f86d2c126444aa",
+      "/build/assets/useImeSafeSubmit-C3Gr0DQ_.js": "07dc2b91fd875b753dfee268e73989f62eb02bda7c7d7624f370f178f019584e",
+      "/build/assets/raceSuitability-BgUumy_1.js": "c62fa9f58ece9ba8daf993e3e4788faaa4edf0fa5133b84fe13078fdb761d90f",
+      "/build/assets/turnDisplay-B0yd8sRY.js": "27fca9a9e3c66b5cf0bb77c2216be792c53e9bb4e010bf3b22a2e94ae6e80cc0",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-Pr7UcO9_.js": "0262a1e4b455035689b106be7f1e49d57396ae0723f4e11b87e91c6cc9522334",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-38h-lQhk.js": "63d323815cdf2c99e20add044bb93964fa23045c63369e77a9ff62c922d9ae07",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang--c29QkeE.js": "d634ddb9c85104c9c0a16b07be64043012c3ba2c61f08d528ed1ac34d58e68bf",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a"
+    },
+    "browser": "156.0.8078.79",
+    "checks": [
+      {
+        "step": "first",
+        "message": [],
+        "value": "11",
+        "writes": 2,
+        "current": {
+          "entry_mode": "calendar",
+          "race_catalog_slot_id": "1",
+          "status": "Completed",
+          "placement": 11
+        }
+      },
+      {
+        "step": "second",
+        "message": [],
+        "value": "11",
+        "writes": 4,
+        "current": {
+          "entry_mode": "calendar",
+          "race_catalog_slot_id": "1",
+          "status": "Completed",
+          "placement": 11
+        }
+      },
+      {
+        "step": "contradiction",
+        "message": [],
+        "value": "11",
+        "writes": 6,
+        "current": {
+          "entry_mode": "calendar",
+          "race_catalog_slot_id": "1",
+          "status": "Completed",
+          "placement": 11
+        }
+      },
+      {
+        "step": "disconnect",
+        "message": [],
+        "value": "11",
+        "writes": 8,
+        "current": {
+          "entry_mode": "calendar",
+          "race_catalog_slot_id": "1",
+          "status": "Completed",
+          "placement": 11
+        }
+      },
+      {
+        "step": "confirmed",
+        "message": [],
+        "value": "11",
+        "writes": 10,
+        "current": {
+          "entry_mode": "calendar",
+          "race_catalog_slot_id": "1",
+          "status": "Completed",
+          "placement": 11
+        }
+      }
+    ],
+    "issues": [
+      "placement followed selection",
+      "first payload or duplicate",
+      "first feedback or draft",
+      "second payload or duplicate",
+      "second feedback or draft",
+      "contradiction payload or duplicate",
+      "contradiction feedback or draft",
+      "disconnect payload or duplicate",
+      "disconnect feedback or draft",
+      "confirmed payload or duplicate",
+      "confirmation"
+    ],
+    "errors": []
+  },
+  {
+    "phase": "red",
+    "case": "Career-RaceDecision-standard-390-dark-open",
+    "manifest": "eaffbc4240bbbd31bf378074d12999b0f57cf495a920d392144609bbbc2b672d",
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-BX77mGXl.js": "c898148e82e43d181515204c886c9d8abefd713d62575fcfff35fd7664040cbf",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/RaceDecision-ayIF20tw.js": "942d34bf3fdaf5ee82c0e42103dcba0ae9f3bb9d93d8247d613e1249c2eab6e0",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-BHE7M6E3.js": "ef70643cd20da76b5adb20fc2f5e50d1271345a0186d8b233652cdc3d6bf4da2",
+      "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-DlN5VpkT.js": "ebeb70eac2d9cb5e16ef8be83314e9b12367699305f30748b9ccd06d31a93cf6",
+      "/build/assets/Note-oePvrKNZ.js": "01511dd37f27ce547a4a0bca53cf906a43b63aef1ca687c72fe1be2ef10d13ca",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-Bzi6lqfJ.js": "6144a623eacd809cd9ee568db6637b0a6d41ac3ee7b618c743853a492dd874df",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-BVWSzlxX.js": "fceb968ef5e64be58b614d31774902630e9ddc8144f9db87643679508e1f09a6",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/turnDisplay-B0yd8sRY.js": "27fca9a9e3c66b5cf0bb77c2216be792c53e9bb4e010bf3b22a2e94ae6e80cc0",
+      "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js": "cb85b0f263dbe24e857338301c0627076592e9f1f1a5662929f86d2c126444aa",
+      "/build/assets/useImeSafeSubmit-C3Gr0DQ_.js": "07dc2b91fd875b753dfee268e73989f62eb02bda7c7d7624f370f178f019584e",
+      "/build/assets/raceSuitability-BgUumy_1.js": "c62fa9f58ece9ba8daf993e3e4788faaa4edf0fa5133b84fe13078fdb761d90f",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-38h-lQhk.js": "63d323815cdf2c99e20add044bb93964fa23045c63369e77a9ff62c922d9ae07",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-Pr7UcO9_.js": "0262a1e4b455035689b106be7f1e49d57396ae0723f4e11b87e91c6cc9522334",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang--c29QkeE.js": "d634ddb9c85104c9c0a16b07be64043012c3ba2c61f08d528ed1ac34d58e68bf",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd"
+    },
+    "browser": "156.0.8078.79",
+    "checks": [
+      {
+        "step": "first",
+        "message": [],
+        "value": "11",
+        "writes": 2,
+        "current": {
+          "entry_mode": "calendar",
+          "race_catalog_slot_id": "1",
+          "status": "Completed",
+          "placement": 11
+        }
+      },
+      {
+        "step": "second",
+        "message": [],
+        "value": "11",
+        "writes": 4,
+        "current": {
+          "entry_mode": "calendar",
+          "race_catalog_slot_id": "1",
+          "status": "Completed",
+          "placement": 11
+        }
+      },
+      {
+        "step": "contradiction",
+        "message": [],
+        "value": "11",
+        "writes": 6,
+        "current": {
+          "entry_mode": "calendar",
+          "race_catalog_slot_id": "1",
+          "status": "Completed",
+          "placement": 11
+        }
+      },
+      {
+        "step": "disconnect",
+        "message": [],
+        "value": "11",
+        "writes": 8,
+        "current": {
+          "entry_mode": "calendar",
+          "race_catalog_slot_id": "1",
+          "status": "Completed",
+          "placement": 11
+        }
+      },
+      {
+        "step": "confirmed",
+        "message": [],
+        "value": "11",
+        "writes": 10,
+        "current": {
+          "entry_mode": "calendar",
+          "race_catalog_slot_id": "1",
+          "status": "Completed",
+          "placement": 11
+        }
+      }
+    ],
+    "issues": [
+      "placement followed selection",
+      "first payload or duplicate",
+      "first feedback or draft",
+      "second payload or duplicate",
+      "second feedback or draft",
+      "contradiction payload or duplicate",
+      "contradiction feedback or draft",
+      "disconnect payload or duplicate",
+      "disconnect feedback or draft",
+      "confirmed payload or duplicate",
+      "confirmation"
+    ],
+    "errors": []
+  },
+  {
+    "phase": "green",
+    "case": "Career-RaceDecision-standard-1440-light-open",
+    "manifest": "fa8fbbe69adeab947da4c2fa695a2d9385d235eb43c60db43243e8adaff41f9c",
+    "assets": {
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-Bq1xyXUL.js": "2e2442fa26e67ecf7a7a53a884efa942645d4a06785708e57f2328b2f87f9802",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/RaceDecision-PKtEdKln.js": "c108edbd8fdb6721b18859ee1412b60e25163416815a120174c4da503618f73d",
+      "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-B_oBW80p.js": "2c13703a04482731e7cc28d71414bf28210d7c6de1d852b418796fad178a2bf6",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-BFO1LtFp.js": "a67dd93d0f7ad6cf7eec61f43e2f316d1d09a27628b209ac9ed157e0e34a9abd",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/Note-Bt8diKxV.js": "d486b2636d2566538b28cb2e0359a117588f909ed97e5747379bcc4d07759207",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-B9Xciia9.js": "c49bd9e3301f39c88ec2381512ea2b31129fe77ef4572c45a38dc972b85388c8",
+      "/build/assets/RaceDecision-ByWro0yz.css": "4d3e27dc6af28e36875a2ec91effcb1198e343718ba0363848b6985c2ed6f6d4",
+      "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js": "cb85b0f263dbe24e857338301c0627076592e9f1f1a5662929f86d2c126444aa",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-BEmWWQq4.js": "7a2a78d4a6ff8b2e97b487122619468b9fe1f76f18912f98843f90d02ad82279",
+      "/build/assets/turnDisplay-B0yd8sRY.js": "27fca9a9e3c66b5cf0bb77c2216be792c53e9bb4e010bf3b22a2e94ae6e80cc0",
+      "/build/assets/raceSuitability-BgUumy_1.js": "c62fa9f58ece9ba8daf993e3e4788faaa4edf0fa5133b84fe13078fdb761d90f",
+      "/build/assets/useImeSafeSubmit-aZPocqjT.js": "0577847a5b6da6ff1a5ef4817725de0e3dc32628390faa48a6835f3245cf21be",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-Dxya64jO.js": "9c84ad6fcb8105e83c4f98b5eff36b25409560ecabcd8ce08fbb9b7ca158322a",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-DnW7T7ng.js": "46b7f4d07252fb8f6b86d57cb47edabace1bf10214af8cb651559913f5b6eb2e",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-BTml6icG.js": "7bb0f104a9fd62a2ebebccea55f5ebe59050dd03416a955c3db0311c044d1019",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a"
+    },
+    "browser": "156.0.8078.79",
+    "checks": [
+      {
+        "step": "first",
+        "message": [
+          [
+            "Check placement first",
+            true
+          ]
+        ],
+        "value": "11",
+        "writes": 1,
+        "current": {
+          "entry_mode": "calendar",
+          "race_catalog_slot_id": "1",
+          "status": "Completed",
+          "placement": 11
+        }
+      },
+      {
+        "step": "second",
+        "message": [
+          [
+            "Check placement second",
+            true
+          ]
+        ],
+        "value": "11",
+        "writes": 2,
+        "current": {
+          "entry_mode": "calendar",
+          "race_catalog_slot_id": "1",
+          "status": "Completed",
+          "placement": 11
+        }
+      },
+      {
+        "step": "contradiction",
+        "message": [
+          [
+            "Race not confirmed. Check the race history before trying again.",
+            true
+          ]
+        ],
+        "value": "11",
+        "writes": 3,
+        "current": {
+          "entry_mode": "calendar",
+          "race_catalog_slot_id": "1",
+          "status": "Completed",
+          "placement": 11
+        }
+      },
+      {
+        "step": "disconnect",
+        "message": [
+          [
+            "Race not confirmed. Check the race history before trying again.",
+            true
+          ]
+        ],
+        "value": "11",
+        "writes": 4,
+        "current": {
+          "entry_mode": "calendar",
+          "race_catalog_slot_id": "1",
+          "status": "Completed",
+          "placement": 11
+        }
+      },
+      {
+        "step": "confirmed",
+        "message": [],
+        "value": "",
+        "writes": 5,
+        "current": {
+          "entry_mode": "calendar",
+          "race_catalog_slot_id": "1",
+          "status": "Completed",
+          "placement": 11
+        }
+      },
+      {
+        "withdrawn": true
+      }
+    ],
+    "issues": [],
+    "errors": []
+  },
+  {
+    "phase": "green",
+    "case": "Career-RaceDecision-standard-390-dark-open",
+    "manifest": "fa8fbbe69adeab947da4c2fa695a2d9385d235eb43c60db43243e8adaff41f9c",
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-Bq1xyXUL.js": "2e2442fa26e67ecf7a7a53a884efa942645d4a06785708e57f2328b2f87f9802",
+      "/build/assets/RaceDecision-PKtEdKln.js": "c108edbd8fdb6721b18859ee1412b60e25163416815a120174c4da503618f73d",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-B_oBW80p.js": "2c13703a04482731e7cc28d71414bf28210d7c6de1d852b418796fad178a2bf6",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-B9Xciia9.js": "c49bd9e3301f39c88ec2381512ea2b31129fe77ef4572c45a38dc972b85388c8",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-BFO1LtFp.js": "a67dd93d0f7ad6cf7eec61f43e2f316d1d09a27628b209ac9ed157e0e34a9abd",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/Note-Bt8diKxV.js": "d486b2636d2566538b28cb2e0359a117588f909ed97e5747379bcc4d07759207",
+      "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js": "cb85b0f263dbe24e857338301c0627076592e9f1f1a5662929f86d2c126444aa",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-BEmWWQq4.js": "7a2a78d4a6ff8b2e97b487122619468b9fe1f76f18912f98843f90d02ad82279",
+      "/build/assets/useImeSafeSubmit-aZPocqjT.js": "0577847a5b6da6ff1a5ef4817725de0e3dc32628390faa48a6835f3245cf21be",
+      "/build/assets/turnDisplay-B0yd8sRY.js": "27fca9a9e3c66b5cf0bb77c2216be792c53e9bb4e010bf3b22a2e94ae6e80cc0",
+      "/build/assets/RaceDecision-ByWro0yz.css": "4d3e27dc6af28e36875a2ec91effcb1198e343718ba0363848b6985c2ed6f6d4",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-Dxya64jO.js": "9c84ad6fcb8105e83c4f98b5eff36b25409560ecabcd8ce08fbb9b7ca158322a",
+      "/build/assets/raceSuitability-BgUumy_1.js": "c62fa9f58ece9ba8daf993e3e4788faaa4edf0fa5133b84fe13078fdb761d90f",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-BTml6icG.js": "7bb0f104a9fd62a2ebebccea55f5ebe59050dd03416a955c3db0311c044d1019",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-DnW7T7ng.js": "46b7f4d07252fb8f6b86d57cb47edabace1bf10214af8cb651559913f5b6eb2e",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd"
+    },
+    "browser": "156.0.8078.79",
+    "checks": [
+      {
+        "step": "first",
+        "message": [
+          [
+            "Check placement first",
+            true
+          ]
+        ],
+        "value": "11",
+        "writes": 1,
+        "current": {
+          "entry_mode": "calendar",
+          "race_catalog_slot_id": "1",
+          "status": "Completed",
+          "placement": 11
+        }
+      },
+      {
+        "step": "second",
+        "message": [
+          [
+            "Check placement second",
+            true
+          ]
+        ],
+        "value": "11",
+        "writes": 2,
+        "current": {
+          "entry_mode": "calendar",
+          "race_catalog_slot_id": "1",
+          "status": "Completed",
+          "placement": 11
+        }
+      },
+      {
+        "step": "contradiction",
+        "message": [
+          [
+            "Race not confirmed. Check the race history before trying again.",
+            true
+          ]
+        ],
+        "value": "11",
+        "writes": 3,
+        "current": {
+          "entry_mode": "calendar",
+          "race_catalog_slot_id": "1",
+          "status": "Completed",
+          "placement": 11
+        }
+      },
+      {
+        "step": "disconnect",
+        "message": [
+          [
+            "Race not confirmed. Check the race history before trying again.",
+            true
+          ]
+        ],
+        "value": "11",
+        "writes": 4,
+        "current": {
+          "entry_mode": "calendar",
+          "race_catalog_slot_id": "1",
+          "status": "Completed",
+          "placement": 11
+        }
+      },
+      {
+        "step": "confirmed",
+        "message": [],
+        "value": "",
+        "writes": 5,
+        "current": {
+          "entry_mode": "calendar",
+          "race_catalog_slot_id": "1",
+          "status": "Completed",
+          "placement": 11
+        }
+      },
+      {
+        "withdrawn": true
+      }
+    ],
+    "issues": [],
+    "errors": []
+  }
+]

@@ -1,4 +1,5 @@
 // Run from a private checkout after npm run build. No web server, PHP, or Playwright test config.
+import { prepare, probe } from './frontend-workflows.mjs';
 import { fixture, routes, status } from './frontend-lab-fixtures.mjs';
 import { cockpit, training } from './frontend-lab-career.mjs';
 import { setupJourney } from './frontend-lab-setup.mjs';
@@ -1106,7 +1107,9 @@ async function render(browser, component, mode, width, height, theme = 'light', 
                 }
             }
         }
-        const checks = await exercise(page, component, width, mode, issues, name);
+        const checks = process.argv.includes('--workflow')
+            ? await probe({page,component,mode,theme,url,origin,issues,output,name,errors})
+            : await exercise(page, component, width, mode, issues, name);
         await Promise.all(received);
         if (component === 'Support/Builder' && process.argv.includes('--deck')) {
             const reset = errors.indexOf('Failed to load resource: net::ERR_CONNECTION_RESET');
@@ -1156,7 +1159,10 @@ async function render(browser, component, mode, width, height, theme = 'light', 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 try {
     const pages = () => JSON.parse(readFileSync(new URL('./frontend-lab-pages.json', import.meta.url)));
-    if (process.argv.includes('--journey')) {
+    if (process.argv.includes('--workflow')) {
+        const component = prepare(pages());
+        for (const width of [390,1440]) await render(browser,component,'standard',width,900,width===390?'dark':'light');
+    } else if (process.argv.includes('--journey')) {
         for (const width of [320, 1440]) await render(browser, 'Career/ScenarioSelect', 'standard', width, 900);
     } else if (process.argv.includes('--text')) {
         for (const [w,h] of [[320,568],[390,844],[320,210]])

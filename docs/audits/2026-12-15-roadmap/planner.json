@@ -1,0 +1,328 @@
+[
+  {
+    "phase": "red",
+    "case": "Career-RacePlanner-standard-1440-light-open",
+    "manifest": "eaffbc4240bbbd31bf378074d12999b0f57cf495a920d392144609bbbc2b672d",
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/spa-BX77mGXl.js": "c898148e82e43d181515204c886c9d8abefd713d62575fcfff35fd7664040cbf",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-DlN5VpkT.js": "ebeb70eac2d9cb5e16ef8be83314e9b12367699305f30748b9ccd06d31a93cf6",
+      "/build/assets/RacePlanner-BMUXejVT.js": "167e8cb69fd0ef99cc9c85c8a519d93910e01661bfe54e08d9fc0496eb2fc320",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-BVWSzlxX.js": "fceb968ef5e64be58b614d31774902630e9ddc8144f9db87643679508e1f09a6",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-BHE7M6E3.js": "ef70643cd20da76b5adb20fc2f5e50d1271345a0186d8b233652cdc3d6bf4da2",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-Bzi6lqfJ.js": "6144a623eacd809cd9ee568db6637b0a6d41ac3ee7b618c743853a492dd874df",
+      "/build/assets/raceSuitability-BgUumy_1.js": "c62fa9f58ece9ba8daf993e3e4788faaa4edf0fa5133b84fe13078fdb761d90f",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a"
+    },
+    "browser": "156.0.8078.79",
+    "checks": [
+      {
+        "remove": true,
+        "states": [
+          [
+            "Compare",
+            false,
+            null
+          ],
+          [
+            "Compare",
+            false,
+            null
+          ],
+          [
+            "Compare",
+            false,
+            null
+          ],
+          [
+            "Compare",
+            true,
+            null
+          ]
+        ]
+      },
+      {
+        "remove": false,
+        "states": [
+          [
+            "Compare",
+            false,
+            null
+          ],
+          [
+            "Compare",
+            false,
+            null
+          ],
+          [
+            "Compare",
+            false,
+            null
+          ],
+          [
+            "Compare",
+            false,
+            null
+          ],
+          [
+            "Compare",
+            true,
+            null
+          ]
+        ]
+      }
+    ],
+    "issues": [
+      "stale comparison true",
+      "stale comparison false",
+      "missing limit"
+    ],
+    "errors": []
+  },
+  {
+    "phase": "red",
+    "case": "Career-RacePlanner-standard-390-dark-open",
+    "manifest": "eaffbc4240bbbd31bf378074d12999b0f57cf495a920d392144609bbbc2b672d",
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/spa-BX77mGXl.js": "c898148e82e43d181515204c886c9d8abefd713d62575fcfff35fd7664040cbf",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/RacePlanner-BMUXejVT.js": "167e8cb69fd0ef99cc9c85c8a519d93910e01661bfe54e08d9fc0496eb2fc320",
+      "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-DlN5VpkT.js": "ebeb70eac2d9cb5e16ef8be83314e9b12367699305f30748b9ccd06d31a93cf6",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-BVWSzlxX.js": "fceb968ef5e64be58b614d31774902630e9ddc8144f9db87643679508e1f09a6",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-BHE7M6E3.js": "ef70643cd20da76b5adb20fc2f5e50d1271345a0186d8b233652cdc3d6bf4da2",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-Bzi6lqfJ.js": "6144a623eacd809cd9ee568db6637b0a6d41ac3ee7b618c743853a492dd874df",
+      "/build/assets/raceSuitability-BgUumy_1.js": "c62fa9f58ece9ba8daf993e3e4788faaa4edf0fa5133b84fe13078fdb761d90f",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd"
+    },
+    "browser": "156.0.8078.79",
+    "checks": [
+      {
+        "remove": true,
+        "states": [
+          [
+            "Compare",
+            false,
+            null
+          ],
+          [
+            "Compare",
+            false,
+            null
+          ],
+          [
+            "Compare",
+            false,
+            null
+          ],
+          [
+            "Compare",
+            true,
+            null
+          ]
+        ]
+      },
+      {
+        "remove": false,
+        "states": [
+          [
+            "Compare",
+            false,
+            null
+          ],
+          [
+            "Compare",
+            false,
+            null
+          ],
+          [
+            "Compare",
+            false,
+            null
+          ],
+          [
+            "Compare",
+            false,
+            null
+          ],
+          [
+            "Compare",
+            true,
+            null
+          ]
+        ]
+      }
+    ],
+    "issues": [
+      "stale comparison true",
+      "stale comparison false",
+      "missing limit"
+    ],
+    "errors": []
+  },
+  {
+    "phase": "green",
+    "case": "Career-RacePlanner-standard-1440-light-open",
+    "manifest": "fa8fbbe69adeab947da4c2fa695a2d9385d235eb43c60db43243e8adaff41f9c",
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-Bq1xyXUL.js": "2e2442fa26e67ecf7a7a53a884efa942645d4a06785708e57f2328b2f87f9802",
+      "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-B_oBW80p.js": "2c13703a04482731e7cc28d71414bf28210d7c6de1d852b418796fad178a2bf6",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-B9Xciia9.js": "c49bd9e3301f39c88ec2381512ea2b31129fe77ef4572c45a38dc972b85388c8",
+      "/build/assets/RacePlanner-CFcdhtF3.js": "4d9748b700676acd57d74ac6d329204d2a07b8f278b9513be5cc6f6cf083050d",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-BFO1LtFp.js": "a67dd93d0f7ad6cf7eec61f43e2f316d1d09a27628b209ac9ed157e0e34a9abd",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/raceSuitability-BgUumy_1.js": "c62fa9f58ece9ba8daf993e3e4788faaa4edf0fa5133b84fe13078fdb761d90f",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-BEmWWQq4.js": "7a2a78d4a6ff8b2e97b487122619468b9fe1f76f18912f98843f90d02ad82279",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a"
+    },
+    "browser": "156.0.8078.79",
+    "checks": [
+      {
+        "remove": true,
+        "states": [
+          [
+            "✓ Compare\nFixture Mile 2",
+            false,
+            "true"
+          ],
+          [
+            "✓ Compare\nFixture Mile 3",
+            false,
+            "true"
+          ],
+          [
+            "✓ Compare\nFixture Mile 4",
+            false,
+            "true"
+          ],
+          [
+            "Compare\nFixture Mile 5",
+            false,
+            "false"
+          ]
+        ]
+      },
+      {
+        "remove": false,
+        "states": [
+          [
+            "Compare\nFixture Mile 1",
+            false,
+            "false"
+          ],
+          [
+            "✓ Compare\nFixture Mile 2",
+            false,
+            "true"
+          ],
+          [
+            "✓ Compare\nFixture Mile 3",
+            false,
+            "true"
+          ],
+          [
+            "✓ Compare\nFixture Mile 4",
+            false,
+            "true"
+          ],
+          [
+            "Compare\nFixture Mile 5",
+            false,
+            "false"
+          ]
+        ]
+      }
+    ],
+    "issues": [],
+    "errors": []
+  },
+  {
+    "phase": "green",
+    "case": "Career-RacePlanner-standard-390-dark-open",
+    "manifest": "fa8fbbe69adeab947da4c2fa695a2d9385d235eb43c60db43243e8adaff41f9c",
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/spa-Bq1xyXUL.js": "2e2442fa26e67ecf7a7a53a884efa942645d4a06785708e57f2328b2f87f9802",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-B9Xciia9.js": "c49bd9e3301f39c88ec2381512ea2b31129fe77ef4572c45a38dc972b85388c8",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-BFO1LtFp.js": "a67dd93d0f7ad6cf7eec61f43e2f316d1d09a27628b209ac9ed157e0e34a9abd",
+      "/build/assets/RacePlanner-CFcdhtF3.js": "4d9748b700676acd57d74ac6d329204d2a07b8f278b9513be5cc6f6cf083050d",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-B_oBW80p.js": "2c13703a04482731e7cc28d71414bf28210d7c6de1d852b418796fad178a2bf6",
+      "/build/assets/raceSuitability-BgUumy_1.js": "c62fa9f58ece9ba8daf993e3e4788faaa4edf0fa5133b84fe13078fdb761d90f",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-BEmWWQq4.js": "7a2a78d4a6ff8b2e97b487122619468b9fe1f76f18912f98843f90d02ad82279",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd"
+    },
+    "browser": "156.0.8078.79",
+    "checks": [
+      {
+        "remove": true,
+        "states": [
+          [
+            "✓ Compare\nFixture Mile 2",
+            false,
+            "true"
+          ],
+          [
+            "✓ Compare\nFixture Mile 3",
+            false,
+            "true"
+          ],
+          [
+            "✓ Compare\nFixture Mile 4",
+            false,
+            "true"
+          ],
+          [
+            "Compare\nFixture Mile 5",
+            false,
+            "false"
+          ]
+        ]
+      },
+      {
+        "remove": false,
+        "states": [
+          [
+            "Compare\nFixture Mile 1",
+            false,
+            "false"
+          ],
+          [
+            "✓ Compare\nFixture Mile 2",
+            false,
+            "true"
+          ],
+          [
+            "✓ Compare\nFixture Mile 3",
+            false,
+            "true"
+          ],
+          [
+            "✓ Compare\nFixture Mile 4",
+            false,
+            "true"
+          ],
+          [
+            "Compare\nFixture Mile 5",
+            false,
+            "false"
+          ]
+        ]
+      }
+    ],
+    "issues": [],
+    "errors": []
+  }
+]

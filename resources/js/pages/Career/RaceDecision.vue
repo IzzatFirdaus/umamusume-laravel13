@@ -3,16 +3,8 @@
  * The Race Decision, `SCR-CAR-013` (SCREEN-011, plan §8 D10). Whether and where to race, at the turn
  * being decided.
  *
- * The page pattern is `Catalog/Index.vue`'s: `CareerLayout`, `<Head title>`, the `#title` slot, and
- * Inertia `Link` for the routes `spa.ts` resolves. The only write is inside `RaceCard`'s drawer, and
- * it posts to the existing `runs.races.store` through `useForm`, so this page holds no form of its
- * own.
- *
- * Loading and error are page-level (ADR-0007): the page's only user-initiated async action is the
- * drawer's Enter Race, which carries its own in-flight label, so Inertia's visit state is announced
- * rather than drawn as a skeleton. `invalid` and `exception` are both cancelable, and returning
- * `false` takes the failure out of Inertia's default modal so this page's own `role="alert"` is the
- * single surface.
+ * Calendar entry, result and manual entry all append records. Share a pending guard
+ * and keep each refusal with the form that submitted it.
  *
  * Every figure is a catalogue fact, an entered value, or a named absence. The brief's readiness band
  * and win figure are held on `ADR-0016` and print `N/A` with the reason.
@@ -22,8 +14,9 @@ import CareerLayout from '../../layouts/CareerLayout.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import Note from '../../components/ui/Note.vue';
 import AbsenceValue from '../../components/AbsenceValue.vue';
+import type { Page } from '@inertiajs/core';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref, type Ref } from 'vue';
 import { useImeSafeSubmit } from '../../composables/useImeSafeSubmit';
 import { useVisitState } from '../../composables/useVisitState';
 import { latestLoggedTurn } from '../../lib/career/turnDisplay';
@@ -118,17 +111,39 @@ const manualForm = useForm({
 // the press target below the fold (WCAG 2.2 SC 3.3.1, the idiom TrainingDetail's guided form owns).
 const alertRef = ref<HTMLElement | null>(null);
 
-watch(
-    () => manualForm.hasErrors,
-    async (hasErrors: boolean) => {
-        if (!hasErrors) {
-            return;
-        }
+const initialManual = manualForm.data();
 
-        await nextTick();
-        alertRef.value?.focus();
-    },
-);
+function feedback(target: Ref<HTMLElement | null>, uncertain: () => void) {
+    const focus = () => {
+        void nextTick(() => {
+            const alert = target.value;
+            const details = alert?.closest('details');
+            if (details) details.open = true;
+            alert?.focus();
+        });
+    };
+    const interrupt = (): false => {
+        uncertain();
+        focus();
+        return false;
+    };
+    return { preserveScroll: true, onError: focus, onNetworkError: interrupt, onHttpException: interrupt, onCancel: interrupt, unconfirmed: interrupt };
+}
+
+// Validate the response before the shared layout announces its flash. Only the
+// race status belongs to this visit. Keep every other server message intact.
+function checkReceipt(matches: (data: typeof props) => boolean) {
+    const run = props.run.id;
+    return (page: Page) => {
+        if (page.component !== 'Career/RaceDecision' || page.props.flash?.status !== 'Race recorded.') return;
+        const data = page.props as unknown as typeof props;
+        if (data.run?.id !== run || !matches(data) || Object.keys(page.props.errors ?? {}).length) {
+            page.props.flash = { ...page.props.flash, status: null };
+        }
+    };
+}
+
+const uncertainMessage = 'Race not confirmed. Check the race history before trying again.';
 
 // The calendar branch answers the same way. Its Enter button and its alert are both above the fold,
 // but a refusal that leaves focus on the button tells a screen-reader user nothing moved and shows
@@ -154,7 +169,21 @@ manualForm.transform((data) => ({
 const monthOptions = Array.from({ length: 12 }, (_, i) => String(i + 1));
 
 function submitManual(): void {
-    manualForm.post(props.entry.action, { preserveScroll: true });
+    if (writing.value) return;
+    const title = manualForm.title.trim();
+    const previous = new Set(props.manual_slots.map(slot => slot.id));
+    const uncertain = () => manualForm.setError('title', uncertainMessage);
+    manualForm.clearErrors();
+    const { unconfirmed, ...response } = feedback(alertRef, uncertain);
+    manualForm.post(props.entry.action, {
+        ...response,
+        // A manual slot alone is scenario-wide and cannot confirm this write.
+        onBeforeUpdate: checkReceipt(data => data.manual_slots?.some(slot => !previous.has(slot.id) && slot.title === title)),
+        onSuccess: page => {
+            if (page.props.flash?.status === 'Race recorded.') Object.assign(manualForm, initialManual);
+            else unconfirmed();
+        },
+    });
 }
 
 /*
@@ -169,6 +198,12 @@ const selectedId = ref<number | null>(
 const selected = computed(() => props.races.find((race) => race.id === selectedId.value) ?? null);
 
 const selectRace = (id: number): void => {
+    if (writing.value || id === selectedId.value) return;
+    if (selectedId.value !== null) drafts.set(selectedId.value, { placement: resultForm.placement, errors: { ...resultForm.errors } });
+    resultForm.clearErrors();
+    const draft = drafts.get(id);
+    resultForm.placement = draft?.placement ?? '';
+    if (draft) resultForm.setError(draft.errors);
     selectedId.value = id;
 };
 
@@ -184,39 +219,12 @@ const undoableTurn = computed(() =>
 
 const enterForm = useForm({ turn_entry_id: '' });
 
-// Registered after `enterForm` exists. `watch` evaluates its source getter on registration, so a
-// watcher placed above this line throws `ReferenceError: Cannot access 'enterForm' before
-// initialization` inside that getter; Vue catches it, logs "Unhandled error during execution of
-// watcher getter", and the watcher simply never fires - the fix would sit in the file doing nothing
-// while the page still renders.
-watch(
-    () => enterForm.hasErrors,
-    async (hasErrors: boolean) => {
-        if (!hasErrors) {
-            return;
-        }
+// Both the calendar row and the action bar write through the same pending form.
+const enterFormFor = (race: Race | null): void => {
+    if (!race || race.blocked_reason !== null || writing.value) return;
+    enterForm.clearErrors();
+    const { unconfirmed, ...response } = feedback(enterAlertRef, () => enterForm.setError('turn_entry_id', uncertainMessage));
 
-        await nextTick();
-        enterAlertRef.value?.focus();
-    },
-);
-
-const enterRace = (): void => {
-    if (selected.value === null) {
-        return;
-    }
-
-    enterForm
-        .transform(() => ({
-            entry_mode: 'calendar',
-            race_catalog_slot_id: String(selected.value?.id),
-            status: 'Entered',
-            turn_entry_id: null,
-        }))
-        .post(props.entry.action, { preserveScroll: true });
-};
-
-const enterFormFor = (race: Race): void => {
     enterForm
         .transform(() => ({
             entry_mode: 'calendar',
@@ -224,7 +232,13 @@ const enterFormFor = (race: Race): void => {
             status: 'Entered',
             turn_entry_id: null,
         }))
-        .post(props.entry.action, { preserveScroll: true });
+        .post(props.entry.action, {
+            ...response,
+            onBeforeUpdate: checkReceipt(data => data.races?.some(row => row.id === race.id && row.status === 'Entered')),
+            onSuccess: page => {
+                if (page.props.flash?.status !== 'Race recorded.') unconfirmed();
+            },
+        });
 };
 
 /*
@@ -239,21 +253,48 @@ const manualFormElement = ref<HTMLFormElement | null>(null);
 useImeSafeSubmit(resultFormElement);
 useImeSafeSubmit(manualFormElement);
 
-const resultForm = useForm({ placement: '' });
+const resultForm = useForm({ placement: '' as string | number });
+const resultAlert = ref<HTMLElement | null>(null);
+const drafts = new Map<number, { placement: string | number; errors: typeof resultForm.errors }>();
+const submittedTitle = ref('');
+const writing = computed(() => manualForm.processing || resultForm.processing || enterForm.processing);
 
 const recordResult = (): void => {
-    if (selected.value === null) {
+    if (writing.value || selected.value === null) {
         return;
     }
 
+    const id = selected.value.id;
+    submittedTitle.value = selected.value.title;
+    const placement = String(resultForm.placement);
+    const uncertain = () => resultForm.setError('placement', uncertainMessage);
+    const { unconfirmed, ...response } = feedback(resultAlert, uncertain);
+    resultForm.clearErrors();
     resultForm
         .transform(() => ({
             entry_mode: 'calendar',
-            race_catalog_slot_id: String(selected.value?.id),
+            race_catalog_slot_id: String(id),
             status: 'Completed',
             placement: resultForm.placement,
         }))
-        .post(props.entry.action, { preserveScroll: true });
+        .post(props.entry.action, {
+            ...response,
+            onBeforeUpdate: checkReceipt(data => {
+                const row = data.races?.find(race => race.id === id);
+                if (row?.status !== 'Completed') return false;
+                if (!placement) return row.placement === 'no placement';
+                const ordinal = row.placement?.match(/^(\d+)(?:st|nd|rd|th)$/);
+                return !!ordinal && Number(ordinal[1]) === Number(placement);
+            }),
+            onSuccess: page => {
+                if (page.props.flash?.status === 'Race recorded.') {
+                    drafts.delete(id);
+                    resultForm.placement = '';
+                } else {
+                    unconfirmed();
+                }
+            },
+        });
 };
 
 const aptitudePill = (race: Race): string => {
@@ -318,8 +359,8 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
         </template>
 
         <p v-if="visiting" role="status" class="mb-3 text-sm text-ink-muted">Loading…</p>
-        <p v-if="visitFailed" role="alert" class="mb-3 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
-            That screen did not load. Nothing was saved; try again.
+        <p v-if="visitFailed && !manualForm.hasErrors && !resultForm.hasErrors && !enterForm.hasErrors" role="alert" class="mb-3 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
+            The request was interrupted. Check the race history before trying again.
         </p>
 
         <div class="grid gap-4 g-side">
@@ -354,7 +395,7 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
                             @click="selectRace(race.id)"
                         >
                             <td class="py-2 pr-3">
-                                <b>{{ race.title }}</b>
+                                <button type="button" class="min-h-11 text-left font-bold underline" :aria-pressed="race.id === selectedId" :disabled="writing" @click.stop="selectRace(race.id)">{{ race.title }}</button>
                                 <span
                                     v-if="race.distance_label"
                                     class="block text-xs text-ink-muted"
@@ -398,6 +439,7 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
                                     v-if="race.blocked_reason === null"
                                     type="button"
                                     class="btn btn-primary btn-sm min-h-11" :class="buttonClasses('secondary', 'sm')"
+                                    :disabled="writing"
                                     @click.stop="enterFormFor(race)"
                                 >{{ enterForm.processing ? 'Entering…' : 'Enter' }}</button>
                                 <template v-else>
@@ -419,6 +461,10 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
             </section>
 
             <div class="flex flex-col gap-4">
+                <p v-if="!selected && resultForm.hasErrors" ref="resultAlert" role="alert" tabindex="-1" class="rounded-md border border-risk bg-raised p-3 text-sm text-risk">
+                    {{ submittedTitle }} is no longer listed. Placement entered {{ resultForm.placement || 'N/A' }}.
+                    <span v-for="(message, key) in resultForm.errors" :key="key" class="block">{{ message }}</span>
+                </p>
                 <section v-if="selected !== null" class="card" aria-labelledby="race-detail-heading">
                     <h2 id="race-detail-heading">{{ selected.title }}</h2>
 
@@ -484,11 +530,14 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
                         <form ref="resultFormElement" class="mt-2 flex flex-wrap items-end gap-3" @submit.prevent="recordResult">
                             <label class="flex flex-col gap-1">
                                 <span class="text-xs text-ink-muted">Placement</span>
-                                <BaseInput v-model="resultForm.placement" type="number" name="placement" min="1" max="99" />
+                                <BaseInput id="race-result-placement" :disabled="writing" v-model="resultForm.placement" type="number" name="placement" min="1" max="99" />
                             </label>
-                            <BaseButton type="submit" variant="primary" :disabled="resultForm.processing">
+                            <BaseButton type="submit" variant="primary" :disabled="writing">
                                 {{ resultForm.processing ? 'Recording…' : 'Record result' }}
                             </BaseButton>
+                            <p v-if="resultForm.hasErrors" ref="resultAlert" role="alert" tabindex="-1" class="w-full rounded-md border border-risk bg-raised p-2 text-sm text-risk">
+                                <span v-for="(message, key) in resultForm.errors" :key="key" class="block">{{ message }}</span>
+                            </p>
                         </form>
                     </details>
                 </section>
@@ -532,7 +581,7 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
                     <span v-for="(message, key) in enterForm.errors" :key="key" class="block">{{ message }}</span>
                 </p>
 
-                <div class="savebar">
+                <div class="savebar race-actions" :class="{ 'has-refusal': enterForm.hasErrors || resultForm.hasErrors }">
                     <span class="dirty" role="status">
                         {{ selected !== null ? selected.title + ' selected' : 'No race chosen' }}
                     </span>
@@ -541,8 +590,8 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
                     <button
                         type="button"
                         class="btn btn-primary min-h-11" :class="buttonClasses('primary', 'sm')"
-                        :disabled="selected === null || selected.blocked_reason !== null || enterForm.processing"
-                        @click="enterRace()"
+                        :disabled="selected === null || selected.blocked_reason !== null || writing"
+                        @click="enterFormFor(selected)"
                     >{{ enterForm.processing ? 'Entering…' : 'Enter a race' }}</button>
                 </div>
             </div>
@@ -555,34 +604,34 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
             <form ref="manualFormElement" class="mt-3 grid max-w-3xl grid-cols-2 gap-3 text-sm @4xl:grid-cols-3" :aria-busy="manualForm.processing" @submit.prevent="submitManual">
                 <label class="flex flex-col gap-1">
                     <span class="text-ink-muted">Race title *</span>
-                    <BaseInput v-model="manualForm.title" type="text" name="title" required maxlength="255" placeholder="e.g. Practice Race" />
+                    <BaseInput :disabled="writing" v-model="manualForm.title" type="text" name="title" required maxlength="255" placeholder="e.g. Practice Race" />
                 </label>
                 <label class="flex flex-col gap-1">
                     <span class="text-ink-muted">Month *</span>
-                    <BaseSelect v-model="manualForm.month" name="month" required :options="monthOptions.map(month => ({ value: month, label: month }))" />
+                    <BaseSelect :disabled="writing" v-model="manualForm.month" name="month" required :options="monthOptions.map(month => ({ value: month, label: month }))" />
                 </label>
                 <label class="flex flex-col gap-1">
                     <span class="text-ink-muted">Half *</span>
-                    <BaseSelect v-model="manualForm.half" name="half" required :options="[{ value: '', label: 'select' }, { value: 'Early', label: 'Early' }, { value: 'Late', label: 'Late' }]" />
+                    <BaseSelect :disabled="writing" v-model="manualForm.half" name="half" required :options="[{ value: '', label: 'select' }, { value: 'Early', label: 'Early' }, { value: 'Late', label: 'Late' }]" />
                 </label>
                 <label class="flex flex-col gap-1">
                     <span class="text-ink-muted">Tier (optional)</span>
-                    <BaseInput v-model="manualForm.tier" type="text" name="tier" maxlength="10" />
+                    <BaseInput :disabled="writing" v-model="manualForm.tier" type="text" name="tier" maxlength="10" />
                 </label>
                 <label class="flex flex-col gap-1">
                     <span class="text-ink-muted">Outcome</span>
-                    <BaseSelect v-model="manualForm.status" name="status" :options="props.race_statuses.map(status => ({ value: status, label: status }))" />
+                    <BaseSelect :disabled="writing" v-model="manualForm.status" name="status" :options="props.race_statuses.map(status => ({ value: status, label: status }))" />
                 </label>
                 <label class="flex flex-col gap-1">
                     <span class="text-ink-muted">Placement</span>
-                    <BaseInput v-model="manualForm.placement" type="number" name="placement" min="1" max="99" />
+                    <BaseInput :disabled="writing" v-model="manualForm.placement" type="number" name="placement" min="1" max="99" />
                 </label>
                 <label class="flex flex-col gap-1">
                     <span class="text-ink-muted">Fans gained</span>
-                    <BaseInput v-model="manualForm.fans_gain" type="number" name="fans_gain" min="0" />
+                    <BaseInput :disabled="writing" v-model="manualForm.fans_gain" type="number" name="fans_gain" min="0" />
                 </label>
                 <div class="flex items-end">
-                    <BaseButton type="submit" variant="primary" :disabled="manualForm.processing">
+                    <BaseButton type="submit" variant="primary" :disabled="writing">
                         {{ manualForm.processing ? 'Saving…' : 'Record race' }}
                     </BaseButton>
                 </div>
@@ -592,6 +641,19 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
             </form>
         </details>
 
-        <p v-if="manualForm.hasErrors || enterForm.hasErrors" class="sr-only" role="alert">The race write was refused.</p>
+
     </CareerLayout>
 </template>
+
+<style scoped>
+/* A wrapped sticky bar can cover both the focused refusal and the calendar at high zoom. */
+.savebar.race-actions.has-refusal {
+    position: static;
+}
+
+@media (max-height: 28rem) {
+    .savebar.race-actions {
+        position: static;
+    }
+}
+</style>

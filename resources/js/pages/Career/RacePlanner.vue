@@ -27,7 +27,7 @@ import AbsenceNote from '../../components/ui/AbsenceNote.vue';
 import AbsenceValue from '../../components/AbsenceValue.vue';
 import Section from '../../components/ui/Section.vue';
 import { Head } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useVisitState } from '../../composables/useVisitState';
 import { isPoorFit } from '../../lib/raceSuitability';
 
@@ -105,6 +105,11 @@ const listed = computed<Race[]>(() => {
     }
 
     return Object.values(props.groups).flatMap((group) => group.races);
+});
+
+// A refreshed calendar can withdraw a race and later offer it again.
+watch(() => listed.value.map(race => race.id), ids => {
+    selected.value = selected.value.filter(id => ids.includes(id));
 });
 
 const chosen = computed<Race[]>(() =>
@@ -324,10 +329,11 @@ const racesUrl = computed(() => props.run.races_url);
                                 <button
                                     type="button"
                                     class="btn btn-sm min-h-11"
+                                    :aria-pressed="selected.includes(race.id)"
                                     :disabled="!selected.includes(race.id) && selected.length >= LIMIT"
                                     :aria-describedby="!selected.includes(race.id) && selected.length >= LIMIT ? 'compare-limit-hint' : undefined"
                                     @click="toggle(race.id)"
-                                >Compare</button>
+                                ><span v-if="selected.includes(race.id)" aria-hidden="true">✓ </span>Compare<span class="sr-only"> {{ race.title }}</span></button>
                                 <span v-if="race.blocked_reason !== null" class="ml-1 block text-[10.5px] text-ink-muted" :title="race.blocked_reason">{{ race.maiden_gated ? 'Maiden lock not cleared' : 'Blocked' }}</span>
                             </td>
                         </tr>
@@ -361,6 +367,9 @@ const racesUrl = computed(() => props.run.races_url);
             </template>
 
             <template v-else>
+                <p v-if="selected.length >= LIMIT" id="compare-limit-hint" role="status" class="mt-2 text-sm text-ink">
+                    Four races selected. Press Compare on a selected race to make room for another.
+                </p>
                 <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
                     <span class="text-ink-muted">{{ chosen.length }} races selected</span>
                     <button type="button" class="btn btn-sm min-h-11" @click="clearSelection">Clear selection</button>
