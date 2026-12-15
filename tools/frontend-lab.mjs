@@ -61,6 +61,63 @@ function verifyGrid(s) {
 async function exercise(page, component, width, mode, issues, name) {
     page.setDefaultTimeout(3000);
     const checks = [];
+    if (process.argv.includes('--text')) {
+        const bar = page.getByLabel('Primary mobile');
+        for (const size of [100, 150, 200]) {
+            await page.evaluate(size => {
+                window.scrollTo(0, 0);
+                document.documentElement.style.fontSize = size + '%';
+            }, size);
+            const stem = output + '/' + name + '-' + size;
+            await page.screenshot({ path: stem + '.png' });
+            const nav = await bar.evaluate(el => {
+                const labels = [...el.querySelectorAll(':scope > a, summary')].map(item => {
+                    const range = document.createRange();
+                    range.selectNodeContents(item);
+                    const box = range.getBoundingClientRect();
+                    return [item.innerText, box.left, box.right, box.top, box.bottom, item.offsetHeight];
+                });
+                return { labels, height: el.offsetHeight, width: document.documentElement.scrollWidth };
+            });
+            if (nav.width > width || nav.labels.some((a, i) => a[1] < 0 || a[2] > width || a[5] < 44 ||
+                nav.labels.slice(i+1).some(b => b[1] < a[2] && b[2] > a[1] && b[3] < a[4] && b[4] > a[3])))
+                issues.push('navigation or width ' + size);
+            const more = bar.locator('summary');
+            await more.press('Enter');
+            const menu = bar.locator('details[open] ul');
+            await menu.waitFor();
+            const bounds = await menu.boundingBox();
+            const top = (await bar.boundingBox()).y;
+            if (bounds.y < 0 || bounds.y + bounds.height > top + 1) issues.push('menu overlay ' + size);
+            await page.screenshot({ path: stem + '-more.png' });
+            await more.press('Escape');
+            await page.waitForFunction(() => document.activeElement.matches('details:not([open]) > summary'));
+            const choice = page.locator('[data-prefs-section=layout] input:checked');
+            await choice.press(size === 200 ? 'ArrowLeft' : 'ArrowRight');
+            let reached = false;
+            const tabs = [];
+            for (let i = 0; i < 48 && !reached; i++) {
+                await page.keyboard.press('Tab');
+                const focus = await page.evaluate(async () => {
+                    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+                    const e = document.activeElement;
+                    const target = e.closest('label') || e;
+                    const box = target.getBoundingClientRect();
+                    const hit = document.elementFromPoint(box.x + box.width/2, box.y + box.height/2);
+                    return {chrome:e === document.body, id:e.id, name:target.innerText.slice(0,40), visible:target.contains(hit),
+                        save:e.matches('button[form=preferences-form]')};
+                });
+                if (focus.chrome) continue;
+                tabs.push(focus);
+                if (!focus.visible) issues.push('hidden focus ' + size + ' ' + focus.name);
+                reached = focus.save;
+            }
+            checks.push({size, nav, bounds, tabs});
+            if (!reached) issues.push('save unreachable ' + size);
+        }
+        return checks;
+    }
+
     if (process.argv.includes('--journey'))
         return [await setupJourney(page, origin, output + '/' + name, issues)];
     if (component === 'Preferences/Edit' && process.argv.includes('--recovery')) {
@@ -701,6 +758,9 @@ try {
     const pages = () => JSON.parse(readFileSync(new URL('./frontend-lab-pages.json', import.meta.url)));
     if (process.argv.includes('--journey')) {
         for (const width of [320, 1440]) await render(browser, 'Career/ScenarioSelect', 'standard', width, 900);
+    } else if (process.argv.includes('--text')) {
+        for (const [w,h] of [[320,568],[390,844],[320,210]])
+            await render(browser, 'Preferences/Edit', 'standard', w, h, h === 210 ? 'dark' : 'light');
     } else if (process.argv.includes('--deck')) {
         const data = pages()['Support/Builder'][1];
         const card = {

@@ -30,6 +30,7 @@
  * hairline rule and the raised/sunken step; elevation is a later Track 2 amendment.
  */
 @theme static {
+    --spacing-mobile-target: 44px;
     /*
      * Typography. System stack only. The skeleton's 'Instrument Sans' named a font
      * the app neither bundles nor loads, which also broke the offline requirement
@@ -1600,6 +1601,17 @@ html[data-theme='dark'][data-character-accent='gold-ship'] {
      */
     progress.visit-progress::-webkit-progress-bar {
         background-color: var(--color-chrome);
+    }
+
+    /* Text can grow into a second row. Keep the target floor independent of
+     * font size and fit More above the actual height of the fixed bar. */
+    .mobile-destinations > *,
+    .mobile-destinations summary {
+        min-height: var(--spacing-mobile-target);
+    }
+
+    .mobile-destinations > details > ul {
+        max-height: min(60vh, 100dvh - 100%);
     }
 
     /*

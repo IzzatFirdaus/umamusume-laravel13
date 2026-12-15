@@ -335,14 +335,14 @@ const mobileClass =
 const mobileDisabledClass =
     'flex min-h-11 shrink-0 cursor-not-allowed items-center whitespace-nowrap px-3 text-xs font-medium text-ink-muted';
 // The bar's own slot class, deliberately not `mobileClass`: five `shrink-0` slots side by side are wider
-// than 320px, which is how the old strip overflowed in the first place. `flex-1 min-w-0` divides the
-// viewport five ways and lets a label give way instead of pushing the bar past the screen edge.
+// than 320px, which is how the old strip overflowed in the first place. `flex-1 min-w-max` divides the
+// viewport evenly. At enlarged text sizes the bar wraps before labels collide.
 const mobileBarClass =
-    'flex min-h-11 flex-1 min-w-0 items-center justify-center whitespace-nowrap px-1 text-xs font-medium text-ink';
+    'flex flex-1 min-w-max items-center justify-center whitespace-nowrap px-1 text-xs font-medium text-ink';
 // `list-none` plus the webkit marker rule because a `<summary>` brings its own disclosure triangle, and
 // the bar wants the word "More" to read as a destination slot rather than as a fieldset header.
 const mobileMoreClass =
-    'flex min-h-11 flex-1 cursor-pointer list-none items-center justify-center px-1 text-xs font-medium text-ink hover:bg-raised hover:text-ink-strong [&::-webkit-details-marker]:hidden';
+    'flex flex-1 cursor-pointer list-none items-center justify-center px-1 text-xs font-medium text-ink hover:bg-raised hover:text-ink-strong [&::-webkit-details-marker]:hidden';
 
 /*
  * The bar carries five destinations and the disclosure carries the rest, so a Trainer standing on a
@@ -664,7 +664,7 @@ const moreIsCurrent = computed(() =>
              horizontal-only scroller under a vertical gesture offers no affordance and answers no wheel. -->
         <nav
             aria-label="Primary mobile"
-            class="fixed inset-x-0 bottom-0 z-40 flex border-t border-rule bg-panel md:hidden"
+            class="mobile-destinations fixed inset-x-0 bottom-0 z-40 flex flex-wrap border-t border-rule bg-panel md:hidden"
         >
             <template v-for="item in barItems" :key="item.label">
                 <Link
@@ -690,7 +690,7 @@ const moreIsCurrent = computed(() =>
                  that stays in the tab order. Escape closes it and puts focus back on the summary. -->
             <details
                 :open="moreOpen"
-                class="flex-1"
+                class="min-w-max flex-1"
                 @toggle="onMoreToggle"
                 @keydown.esc="closeMore"
             >
@@ -700,7 +700,7 @@ const moreIsCurrent = computed(() =>
                     :aria-label="moreIsCurrent ? 'More, current section' : 'More'"
                 >More</summary>
                 <ul
-                    class="fixed inset-x-0 bottom-11 max-h-[60vh] overflow-y-auto border-t border-rule bg-panel p-2"
+                    class="absolute inset-x-0 bottom-full overflow-y-auto border-t border-rule bg-panel p-2"
                 >
                     <li v-for="overflow in moreItems" :key="overflow.label">
                         <Link
