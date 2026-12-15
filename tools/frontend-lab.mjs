@@ -589,7 +589,8 @@ async function render(browser, component, mode, width, height, theme = 'light', 
             throw e;
         });
         await page.evaluate(() => document.fonts.ready);
-        const name = [component.replaceAll('/', '-'), mode, width, theme || 'os', collapsed ? 'rail' : 'open'].join(
+        const name = [component.replaceAll('/', '-'), mode, width, theme || 'os', collapsed ? 'rail' : 'open',
+            ...(process.argv.includes('--edges') && accent ? [accent] : [])].join(
             '-',
         );
         const inspect = () =>
@@ -759,6 +760,58 @@ async function render(browser, component, mode, width, height, theme = 'light', 
                 );
             }
         }
+        if (process.argv.includes('--edges')) {
+            const stem = output + '/' + name + '-' + (accent ?? 'none');
+            if (theme === 'light') {
+                const bar = page.locator('[data-shell-topbar]').first();
+                const stripe = await bar.evaluate(el => {
+                    const s = getComputedStyle(el);
+                    return [s.borderBottomWidth, s.borderBottomColor, s.backgroundColor];
+                });
+                if (stripe[0] !== '2px' || state.appearance.characterAccent !== accent) issues.push('stripe identity');
+                await bar.screenshot({ path: stem + '.png' });
+                probes.push({ accent, stripe, issues: [] });
+            } else {
+                const inset = component === 'Veterans/Index';
+                const action = page.locator(inset ? '.primary-action-inset-border:visible' : '.primary-action-border:visible').first();
+                await action.waitFor();
+                if (state.appearance.theme !== 'dark' || state.appearance.characterAccent || !await action.isEnabled())
+                    issues.push('wrong edge context');
+                // Exercise the actual enabled control against each contract surface in isolation.
+                // The backing is diagnostic. Never attribute these backgrounds to the unmodified page.
+                await action.evaluate(el => {
+                    const parent = el.parentElement;
+                    parent.style.padding = '16px';
+                    el.scrollIntoView({ block: 'center' });
+                });
+                for (const surface of ['page', 'panel', 'raised', 'sunken', 'brand-accent-soft']) {
+                    await action.evaluate((el, token) => {
+                        el.parentElement.style.backgroundColor = 'var(--color-' + token + ')';
+                    }, surface);
+                    for (const hover of [false, true]) {
+                        if (hover) await action.hover();
+                        else await page.mouse.move(0, 0);
+                        await action.evaluate(el => {
+                            getComputedStyle(el).backgroundColor;
+                            return Promise.all(el.getAnimations().map(a => a.finished));
+                        });
+                        const probe = await action.evaluate(el => {
+                            const s = getComputedStyle(el);
+                            return { hovered: el.matches(':hover'), border: s.borderTop, shadow: s.boxShadow,
+                                fill: s.backgroundColor, backing: getComputedStyle(el.parentElement).backgroundColor };
+                        });
+                        probes.push({ surface, hover, ...probe, issues: [] });
+                        const rule = 'rgb(84, 126, 200)';
+                        if (probe.hovered !== hover || (inset
+                            ? !probe.shadow.includes(rule + ' 0px 0px 0px 1px inset')
+                            : probe.border !== '1px solid ' + rule)) issues.push('missing edge ' + surface);
+                        const r = await action.boundingBox();
+                        await page.screenshot({ path: stem + '-' + surface + '-' + hover + '.png',
+                            clip: { x: r.x - 6, y: r.y - 6, width: r.width + 12, height: r.height + 12 } });
+                    }
+                }
+            }
+        }
         const checks = await exercise(page, component, width, mode, issues, name);
         await Promise.all(received);
         if (component === 'Support/Builder' && process.argv.includes('--deck')) {
@@ -802,7 +855,13 @@ async function render(browser, component, mode, width, height, theme = 'light', 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 try {
     const pages = () => JSON.parse(readFileSync(new URL('./frontend-lab-pages.json', import.meta.url)));
-    if (process.argv.includes('--journey')) {
+    if (process.argv.includes('--edges')) {
+        routes['Career/RaceDecision'] = pages()['Career/RaceDecision'];
+        for (const component of ['Career/RaceDecision', 'Veterans/Index'])
+            await render(browser, component, 'standard', 1440, 900, 'dark');
+        for (const accent of ['special-week', 'gold-ship'])
+            await render(browser, 'Dashboard', 'standard', 1440, 900, 'light', false, accent);
+    } else if (process.argv.includes('--journey')) {
         for (const width of [320, 1440]) await render(browser, 'Career/ScenarioSelect', 'standard', width, 900);
     } else if (process.argv.includes('--text')) {
         for (const [w,h] of [[320,568],[390,844],[320,210]])

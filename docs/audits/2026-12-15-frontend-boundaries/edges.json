@@ -1,0 +1,524 @@
+{
+  "css_sha256": "9da4ba27b5434ac7b570b5763b61ee57c8bd2c5115f8255e13fa04824b8d14d1",
+  "fill_diagnostics": [
+    {
+      "group": "dark/none",
+      "surface": "page",
+      "state": "normal",
+      "fill_ratio": 3.26974
+    },
+    {
+      "group": "dark/none",
+      "surface": "page",
+      "state": "hover",
+      "fill_ratio": 2.84968
+    },
+    {
+      "group": "dark/none",
+      "surface": "panel",
+      "state": "normal",
+      "fill_ratio": 2.54824
+    },
+    {
+      "group": "dark/none",
+      "surface": "panel",
+      "state": "hover",
+      "fill_ratio": 2.31056
+    },
+    {
+      "group": "dark/none",
+      "surface": "raised",
+      "state": "normal",
+      "fill_ratio": 2.12163
+    },
+    {
+      "group": "dark/none",
+      "surface": "raised",
+      "state": "hover",
+      "fill_ratio": 1.96168
+    },
+    {
+      "group": "dark/none",
+      "surface": "sunken",
+      "state": "normal",
+      "fill_ratio": 3.36499
+    },
+    {
+      "group": "dark/none",
+      "surface": "sunken",
+      "state": "hover",
+      "fill_ratio": 2.90955
+    },
+    {
+      "group": "dark/none",
+      "surface": "brand-accent-soft",
+      "state": "normal",
+      "fill_ratio": 2.48124
+    },
+    {
+      "group": "dark/none",
+      "surface": "brand-accent-soft",
+      "state": "hover",
+      "fill_ratio": 2.25853
+    }
+  ],
+  "failures": [
+    {
+      "group": "light/special-week",
+      "pair": "decorative brand stripe / brand-chrome",
+      "ratio": 1.06608,
+      "threshold": 1.2,
+      "pass": false
+    },
+    {
+      "group": "light/gold-ship",
+      "pair": "decorative brand stripe / brand-chrome",
+      "ratio": 1.0564,
+      "threshold": 1.2,
+      "pass": false
+    }
+  ],
+  "original": [
+    {
+      "group": "light/special-week",
+      "pair": "decorative brand stripe / brand-chrome",
+      "ratio": 1.06608,
+      "threshold": 1.2,
+      "pass": false
+    },
+    {
+      "group": "light/gold-ship",
+      "pair": "decorative brand stripe / brand-chrome",
+      "ratio": 1.0564,
+      "threshold": 1.2,
+      "pass": false
+    },
+    {
+      "group": "dark/none",
+      "pair": "action hover boundary / page",
+      "ratio": 2.84968,
+      "threshold": 3,
+      "pass": false
+    },
+    {
+      "group": "dark/none",
+      "pair": "action fill / panel",
+      "ratio": 2.54824,
+      "threshold": 3,
+      "pass": false
+    },
+    {
+      "group": "dark/none",
+      "pair": "action hover boundary / panel",
+      "ratio": 2.31056,
+      "threshold": 3,
+      "pass": false
+    },
+    {
+      "group": "dark/none",
+      "pair": "action fill / raised",
+      "ratio": 2.12163,
+      "threshold": 3,
+      "pass": false
+    },
+    {
+      "group": "dark/none",
+      "pair": "action hover boundary / raised",
+      "ratio": 1.96168,
+      "threshold": 3,
+      "pass": false
+    },
+    {
+      "group": "dark/none",
+      "pair": "action hover boundary / sunken",
+      "ratio": 2.90955,
+      "threshold": 3,
+      "pass": false
+    },
+    {
+      "group": "dark/none",
+      "pair": "action fill / brand-accent-soft",
+      "ratio": 2.48124,
+      "threshold": 3,
+      "pass": false
+    },
+    {
+      "group": "dark/none",
+      "pair": "action hover boundary / brand-accent-soft",
+      "ratio": 2.25853,
+      "threshold": 3,
+      "pass": false
+    }
+  ],
+  "rendered": [
+    {
+      "group": "Career-RaceDecision",
+      "pair": "page-false",
+      "ratio": 4.87506,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "group": "Career-RaceDecision",
+      "pair": "page-true",
+      "ratio": 4.87506,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "group": "Career-RaceDecision",
+      "pair": "panel-false",
+      "ratio": 3.79933,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "group": "Career-RaceDecision",
+      "pair": "panel-true",
+      "ratio": 3.79933,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "group": "Career-RaceDecision",
+      "pair": "raised-false",
+      "ratio": 3.16327,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "group": "Career-RaceDecision",
+      "pair": "raised-true",
+      "ratio": 3.16327,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "group": "Career-RaceDecision",
+      "pair": "sunken-false",
+      "ratio": 5.01708,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "group": "Career-RaceDecision",
+      "pair": "sunken-true",
+      "ratio": 5.01708,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "group": "Career-RaceDecision",
+      "pair": "brand-accent-soft-false",
+      "ratio": 3.69944,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "group": "Career-RaceDecision",
+      "pair": "brand-accent-soft-true",
+      "ratio": 3.69944,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "group": "Veterans-Index",
+      "pair": "page-false",
+      "ratio": 4.87506,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "group": "Veterans-Index",
+      "pair": "page-true",
+      "ratio": 4.87506,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "group": "Veterans-Index",
+      "pair": "panel-false",
+      "ratio": 3.79933,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "group": "Veterans-Index",
+      "pair": "panel-true",
+      "ratio": 3.79933,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "group": "Veterans-Index",
+      "pair": "raised-false",
+      "ratio": 3.16327,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "group": "Veterans-Index",
+      "pair": "raised-true",
+      "ratio": 3.16327,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "group": "Veterans-Index",
+      "pair": "sunken-false",
+      "ratio": 5.01708,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "group": "Veterans-Index",
+      "pair": "sunken-true",
+      "ratio": 5.01708,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "group": "Veterans-Index",
+      "pair": "brand-accent-soft-false",
+      "ratio": 3.69944,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "group": "Veterans-Index",
+      "pair": "brand-accent-soft-true",
+      "ratio": 3.69944,
+      "threshold": 3,
+      "pass": true
+    }
+  ],
+  "probes": {
+    "Career-RaceDecision-standard-1440-dark-open": [
+      {
+        "surface": "page",
+        "hover": false,
+        "hovered": false,
+        "border": "1px solid rgb(84, 126, 200)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "fill": "rgb(22, 75, 255)",
+        "backing": "rgb(5, 10, 27)",
+        "issues": []
+      },
+      {
+        "surface": "page",
+        "hover": true,
+        "hovered": true,
+        "border": "1px solid rgb(84, 126, 200)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "fill": "oklab(0.519746 -0.0251709 -0.266692 / 0.9)",
+        "backing": "rgb(5, 10, 27)",
+        "issues": []
+      },
+      {
+        "surface": "panel",
+        "hover": false,
+        "hovered": false,
+        "border": "1px solid rgb(84, 126, 200)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "fill": "rgb(22, 75, 255)",
+        "backing": "rgb(18, 34, 79)",
+        "issues": []
+      },
+      {
+        "surface": "panel",
+        "hover": true,
+        "hovered": true,
+        "border": "1px solid rgb(84, 126, 200)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "fill": "oklab(0.519746 -0.0251709 -0.266692 / 0.9)",
+        "backing": "rgb(18, 34, 79)",
+        "issues": []
+      },
+      {
+        "surface": "raised",
+        "hover": false,
+        "hovered": false,
+        "border": "1px solid rgb(84, 126, 200)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "fill": "rgb(22, 75, 255)",
+        "backing": "rgb(26, 47, 102)",
+        "issues": []
+      },
+      {
+        "surface": "raised",
+        "hover": true,
+        "hovered": true,
+        "border": "1px solid rgb(84, 126, 200)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "fill": "oklab(0.519746 -0.0251709 -0.266692 / 0.9)",
+        "backing": "rgb(26, 47, 102)",
+        "issues": []
+      },
+      {
+        "surface": "sunken",
+        "hover": false,
+        "hovered": false,
+        "border": "1px solid rgb(84, 126, 200)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "fill": "rgb(22, 75, 255)",
+        "backing": "rgb(2, 6, 15)",
+        "issues": []
+      },
+      {
+        "surface": "sunken",
+        "hover": true,
+        "hovered": true,
+        "border": "1px solid rgb(84, 126, 200)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "fill": "oklab(0.519746 -0.0251709 -0.266692 / 0.9)",
+        "backing": "rgb(2, 6, 15)",
+        "issues": []
+      },
+      {
+        "surface": "brand-accent-soft",
+        "hover": false,
+        "hovered": false,
+        "border": "1px solid rgb(84, 126, 200)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "fill": "rgb(22, 75, 255)",
+        "backing": "rgb(29, 29, 98)",
+        "issues": []
+      },
+      {
+        "surface": "brand-accent-soft",
+        "hover": true,
+        "hovered": true,
+        "border": "1px solid rgb(84, 126, 200)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "fill": "oklab(0.519746 -0.0251709 -0.266692 / 0.9)",
+        "backing": "rgb(29, 29, 98)",
+        "issues": []
+      }
+    ],
+    "Dashboard-standard-1440-light-open-gold-ship": [
+      {
+        "accent": "gold-ship",
+        "stripe": [
+          "2px",
+          "rgb(171, 35, 64)",
+          "rgb(36, 85, 201)"
+        ],
+        "issues": []
+      }
+    ],
+    "Veterans-Index-standard-1440-dark-open": [
+      {
+        "surface": "page",
+        "hover": false,
+        "hovered": false,
+        "border": "0px solid rgb(255, 255, 255)",
+        "shadow": "rgb(84, 126, 200) 0px 0px 0px 1px inset",
+        "fill": "rgb(22, 75, 255)",
+        "backing": "rgb(5, 10, 27)",
+        "issues": []
+      },
+      {
+        "surface": "page",
+        "hover": true,
+        "hovered": true,
+        "border": "0px solid rgb(255, 255, 255)",
+        "shadow": "rgb(84, 126, 200) 0px 0px 0px 1px inset",
+        "fill": "rgb(22, 75, 255)",
+        "backing": "rgb(5, 10, 27)",
+        "issues": []
+      },
+      {
+        "surface": "panel",
+        "hover": false,
+        "hovered": false,
+        "border": "0px solid rgb(255, 255, 255)",
+        "shadow": "rgb(84, 126, 200) 0px 0px 0px 1px inset",
+        "fill": "rgb(22, 75, 255)",
+        "backing": "rgb(5, 10, 27)",
+        "issues": []
+      },
+      {
+        "surface": "panel",
+        "hover": true,
+        "hovered": true,
+        "border": "0px solid rgb(255, 255, 255)",
+        "shadow": "rgb(84, 126, 200) 0px 0px 0px 1px inset",
+        "fill": "rgb(22, 75, 255)",
+        "backing": "rgb(18, 34, 79)",
+        "issues": []
+      },
+      {
+        "surface": "raised",
+        "hover": false,
+        "hovered": false,
+        "border": "0px solid rgb(255, 255, 255)",
+        "shadow": "rgb(84, 126, 200) 0px 0px 0px 1px inset",
+        "fill": "rgb(22, 75, 255)",
+        "backing": "rgb(18, 34, 79)",
+        "issues": []
+      },
+      {
+        "surface": "raised",
+        "hover": true,
+        "hovered": true,
+        "border": "0px solid rgb(255, 255, 255)",
+        "shadow": "rgb(84, 126, 200) 0px 0px 0px 1px inset",
+        "fill": "rgb(22, 75, 255)",
+        "backing": "rgb(26, 47, 102)",
+        "issues": []
+      },
+      {
+        "surface": "sunken",
+        "hover": false,
+        "hovered": false,
+        "border": "0px solid rgb(255, 255, 255)",
+        "shadow": "rgb(84, 126, 200) 0px 0px 0px 1px inset",
+        "fill": "rgb(22, 75, 255)",
+        "backing": "rgb(26, 47, 102)",
+        "issues": []
+      },
+      {
+        "surface": "sunken",
+        "hover": true,
+        "hovered": true,
+        "border": "0px solid rgb(255, 255, 255)",
+        "shadow": "rgb(84, 126, 200) 0px 0px 0px 1px inset",
+        "fill": "rgb(22, 75, 255)",
+        "backing": "rgb(2, 6, 15)",
+        "issues": []
+      },
+      {
+        "surface": "brand-accent-soft",
+        "hover": false,
+        "hovered": false,
+        "border": "0px solid rgb(255, 255, 255)",
+        "shadow": "rgb(84, 126, 200) 0px 0px 0px 1px inset",
+        "fill": "rgb(22, 75, 255)",
+        "backing": "rgb(2, 6, 15)",
+        "issues": []
+      },
+      {
+        "surface": "brand-accent-soft",
+        "hover": true,
+        "hovered": true,
+        "border": "0px solid rgb(255, 255, 255)",
+        "shadow": "rgb(84, 126, 200) 0px 0px 0px 1px inset",
+        "fill": "rgb(22, 75, 255)",
+        "backing": "rgb(29, 29, 98)",
+        "issues": []
+      }
+    ],
+    "Dashboard-standard-1440-light-open-special-week": [
+      {
+        "accent": "special-week",
+        "stripe": [
+          "2px",
+          "rgb(156, 40, 126)",
+          "rgb(36, 85, 201)"
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "manifest": "344c94c655f9730cde54c7411d129d972fc144264373539b3945d3f2b6fcd180"
+}

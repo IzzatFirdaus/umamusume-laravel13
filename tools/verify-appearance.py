@@ -80,6 +80,7 @@ def contrast(foreground: np.ndarray, background: np.ndarray) -> float:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--edges", type=Path, help="Output directory from node tools/frontend-lab.mjs --edges")
     args = parser.parse_args()
     source = re.sub(r"/\*.*?\*/", "", CSS_PATH.read_text(), flags=re.S)
     light = tokens(block(source, "@theme static"))
@@ -90,6 +91,7 @@ def main() -> int:
     ids = re.findall(r"'([^']+)'", re.search(r"const CHARACTER_ACCENTS = \[([^]]+)\]", model)[1])
     assertions: list[dict] = []
     measurements: list[dict] = []
+    fill_diagnostics: list[dict] = []
 
     def check(name: str, passed: bool) -> None:
         assertions.append({"name": name, "pass": bool(passed)})
@@ -106,6 +108,30 @@ def main() -> int:
     check("19 existing useRole mappings", len(re.findall(r": '--color-[\w-]+'", role_source)) == 19)
     selectors = re.findall(r"([^{}]+\[data-character-accent='[^']+'\])\s*\{", source)
     check("20 distinct character selectors", len(selectors) == len(set(selectors)) == 20)
+
+    # DESIGN §2.4. The two dark utilities draw an opaque edge. Fail closed
+    # when a utility or a primary consumer no longer provides that edge.
+    selector = "html[data-theme='dark']:not([data-character-accent]) &"
+    for suffix, declaration in (
+        ("border", "border-color: var(--color-rule);"),
+        ("inset-border", "box-shadow: inset 0 0 0 1px var(--color-rule);"),
+    ):
+        utility = block(source, "@utility primary-action-" + suffix)
+        check("dark edge " + suffix, declaration in block(utility, selector))
+
+    uses = []
+    for path in sorted((ROOT / "resources/js").rglob("*")):
+        if path.suffix not in {".ts", ".vue"}:
+            continue
+        code = re.sub(r"/\*.*?\*/|<!--.*?-->", "", path.read_text(), flags=re.S)
+        for line in code.splitlines():
+            if re.search(r"(?<![\w:-])bg-primary-action\b", line):
+                uses.append((path.relative_to(ROOT), line))
+    check("primary action consumers present", bool(uses))
+    for path, line in uses:
+        check(f"{path} primary action edge",
+              "primary-action-inset-border" in line or
+              ("primary-action-border" in line and re.search(r"(?<![\w-])border\s", line) is not None))
 
     g18 = (ROOT / "tests/Feature/DesignTokensTest.php").read_text()
     contract = g18.split("function g18ContractPairs(): array", 1)[1].split("\n}", 1)[0]
@@ -133,8 +159,17 @@ def main() -> int:
                 hover_fill = color("primary-action") * 0.9 + bg * 0.1
                 hover.append(measure(group, f"action hover 90% over {surface}", color("on-primary-action"), hover_fill, 4.5))
                 inks.append(measure(group, f"accent ink / {surface}", color("brand-accent-ink"), bg, 4.5))
-                boundaries.append(measure(group, f"action fill / {surface}", color("primary-action"), bg, 3))
-                boundaries.append(measure(group, f"action hover boundary / {surface}", hover_fill, bg, 3))
+                for state, fill in (("normal", color("primary-action")), ("hover", hover_fill)):
+                    if base == "dark" and accent is None:
+                        fill_diagnostics.append({"group": group, "surface": surface, "state": state,
+                                                 "fill_ratio": round(contrast(fill, bg), 5)})
+                        edge = color("rule")
+                    else:
+                        edge = fill
+                    label = "action fill" if state == "normal" else "action hover boundary"
+                    if base == "dark" and accent is None:
+                        label = f"action {state} boundary"
+                    boundaries.append(measure(group, f"{label} / {surface}", edge, bg, 3))
             stripe = measure(group, "decorative brand stripe / brand-chrome", color("brand-accent"), color("brand-chrome"), 1.2)
             matrices.append({"base": base, "accent": accent, "roles": {name: palette[name] for name in sorted(ROLES)}, "surfaces": {name: palette[name] for name in SURFACES}, "normal": round(normal, 3), "minimum_hover": round(min(hover), 3), "minimum_accent_text": round(min(inks), 3), "minimum_action_boundary": round(min(boundaries), 3), "decorative_stripe_ratio": round(stripe, 3)})
 
@@ -171,11 +206,42 @@ def main() -> int:
         measure("dreamers-dawn/backdrop", role, color(role), composited, threshold)
     measure("dreamers-dawn/backdrop", "primary hover", color("on-primary-action"), color("primary-action") * 0.9 + composited * 0.1, 4.5)
 
+    if args.edges:
+        for accent in ("special-week", "gold-ship"):
+            path = args.edges / f"Dashboard-standard-1440-light-open-{accent}-{accent}.png"
+            with Image.open(path) as clip:
+                pixels = clip.convert("RGB")
+                stripe = rgb(PILOT["light"][accent][0], light)
+                check(f"{accent} rendered stripe", all(
+                    np.array_equal(pixels.getpixel((5, pixels.height - offset)), stripe)
+                    for offset in (1, 2)
+                ))
+                check(f"{accent} stripe backing", np.array_equal(
+                    pixels.getpixel((5, pixels.height - 3)), rgb(light["brand-chrome"], light)
+                ))
+
+        # Lab clips include a six CSS pixel margin around the actual enabled control at DPR 1.
+        # Sample across the straight edge, away from rounded corners and label text.
+        for target in ("Career-RaceDecision", "Veterans-Index"):
+            for surface in SURFACES:
+                for hover in ("false", "true"):
+                    label = f"{surface}-{hover}"
+                    path = args.edges / f"{target}-standard-1440-dark-open-none-{label}.png"
+                    with Image.open(path) as clip:
+                        pixels = clip.convert("RGB")
+                        y = pixels.height // 2
+                        adjacent = np.array(pixels.getpixel((5, y)))
+                        edge = np.array(pixels.getpixel((6, y)))
+                        check(f"{target} {label} backing", np.array_equal(adjacent, rgb(dark[surface], dark)))
+                        check(f"{target} {label} rule", np.array_equal(edge, rgb(dark["rule"], dark)))
+                        measure(target, label, edge, adjacent, 3)
+
     failures = [row for row in assertions + measurements if not row["pass"]]
     report = {
-        "scope": "Static source and decoded-pixel calculations; no Laravel or browser execution",
+        "scope": "Static source and decoded pixels, including supplied Chromium clips" if args.edges else "Static source and decoded pixels",
         "css_sha256": hashlib.sha256(CSS_PATH.read_bytes()).hexdigest(),
         "artwork": {"path": str(image_path.relative_to(ROOT)), "sha256": hashlib.sha256(image_path.read_bytes()).hexdigest(), "bytes": image_path.stat().st_size, "dimensions": list(image.size), "scrim_opacity": opacity, "pixels_measured": image.width * image.height},
+        "fill_diagnostics": fill_diagnostics,
         "assertions": assertions, "matrix": matrices, "measurements": measurements,
         "checks": len(assertions) + len(measurements), "failures": failures,
     }
