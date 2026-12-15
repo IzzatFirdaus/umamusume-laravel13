@@ -5,7 +5,7 @@ import { cockpit, training } from './frontend-lab-career.mjs';
 import { setupJourney } from './frontend-lab-setup.mjs';
 import { chromium } from 'playwright';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, mkdirSync, writeFileSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, mkdirSync, mkdtempSync, writeFileSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { checkPreferences, compareEntries } from './preferences-evidence.mjs';
 
@@ -20,8 +20,9 @@ const css = [
     entry('resources/css/app.css'),
     ...(manifest['resources/js/spa.ts'].css ?? []).map((x) => '/build/' + x),
 ];
-const output = resolve('.scratch-uma/lab', 'run-' + Date.now());
-mkdirSync(output, { recursive: true });
+const lab = resolve('.scratch-uma/lab');
+mkdirSync(lab, { recursive: true });
+const output = mkdtempSync(resolve(lab, 'run-' + Date.now() + '-'));
 console.log(output);
 function html(component, mode, theme, accent, url) {
     const props = fixture(component, mode, theme, accent, url);

@@ -45,7 +45,7 @@ import PageHeader from '../../components/ui/PageHeader.vue';
 import DatabaseNav from '../../components/database/DatabaseNav.vue';
 import BaseSelect from '../../components/Form/BaseSelect.vue';
 import { Head } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 
 /**
  * The five historical involvement states (TD-08). `unknown` is missing evidence, never a clean bill.
@@ -283,6 +283,12 @@ const statusText = computed((): string =>
         ? `${filtered.value.length} of ${rows.value.length} sources match.`
         : `${rows.value.length} sources.`,
 );
+
+function clearEmptyResult(): void {
+    clearFilters();
+    // Clearing removes this button. Keep keyboard focus in the restored ledger.
+    void nextTick(() => document.getElementById('sources-kind-filter')?.focus());
+}
 
 function clearFilters(): void {
     kindFilter.value = ALL;
@@ -578,7 +584,7 @@ const conflictsById = computed((): Map<string, string> => {
                     <button
                         type="button"
                         class="ml-1 inline-flex min-h-11 items-center underline"
-                        @click="clearFilters"
+                        @click="clearEmptyResult"
                     >Clear filters</button>
                 </span>
             </div>

@@ -1,11 +1,13 @@
-// Real compiled components, intercepted visits only. Run with --workflow manual|result|planner|turn|setup|confirm|legacy|veterans|builder.
+// Real compiled components, intercepted visits only. Run with --workflow manual|result|planner|turn|setup|confirm|legacy|veterans|builder|ledger|catalog|support|skill.
 import { fixture, routes } from './frontend-lab-fixtures.mjs';
 
 export const task = process.argv[process.argv.indexOf('--workflow') + 1];
 import { cockpit } from './frontend-lab-career.mjs';
+import { prepareReference, referenceProbe, references } from './frontend-reference.mjs';
 
 const corrections = {turn:'Career/TurnEdit',setup:'Career/Snapshot/Setup',confirm:'Career/Snapshot/Review'};
 export function prepare(pages) {
+    if (Object.hasOwn(references,task)) return prepareReference(pages,task);
     if(task==='builder') {
         const key='Legacy/Builder';
         routes[key]=pages[key];
@@ -100,6 +102,7 @@ export function prepare(pages) {
 }
 
 export async function probe({page,component,mode,theme,url,origin,issues,output,name,errors}) {
+    if (Object.hasOwn(references,task)) return referenceProbe({page,component,mode,theme,origin,issues,name,output});
     if(task==='builder') return builderProbe(page,issues,output,name,origin);
     if (task==='legacy'||task==='veterans') return comparisonProbe({page,component,mode,theme,url,origin,issues,output,name});
     if (Object.hasOwn(corrections,task)) return correctionProbe({page,component,mode,theme,url,origin,issues,output,name,errors});

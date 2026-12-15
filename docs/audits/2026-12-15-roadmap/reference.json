@@ -1,0 +1,741 @@
+{
+  "sourceRed-ledger/Database-Sources-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 109,
+        "width": 594.875,
+        "height": 33.59375,
+        "top": 109,
+        "right": 882.875,
+        "bottom": 142.59375,
+        "left": 288
+      }
+    },
+    "checks": [
+      {
+        "names": [
+          "Dated",
+          "Manual",
+          "Undated"
+        ]
+      },
+      {
+        "names": [
+          "Undated"
+        ]
+      },
+      {
+        "names": []
+      },
+      {
+        "focus": "BODY"
+      },
+      {
+        "names": [
+          "Dated",
+          "Manual",
+          "Undated"
+        ]
+      },
+      {
+        "names": [
+          "Manual"
+        ]
+      },
+      {
+        "names": [
+          "Dated",
+          "Manual",
+          "Undated"
+        ]
+      }
+    ],
+    "issues": [
+      "empty recovery lost focus"
+    ],
+    "errors": [],
+    "assets": {
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-D1SoBBit.js": "76b58b8691a718868c5cb2bf4e035a4a32663931e30edf2832da2c00d62131b5",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/Sources-BTw6Kfsy.js": "92ec37bcecd66d00ca1cd3e1ce1252973a64aed5628e528b7dfc3a244257df34",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CnbmoYSE.js": "af498cf0850a53beb510759efbb7b9fa4466c5142ef9c2f3cfc4fed90bc8bf49",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-CGiGfiU7.js": "b02455faabf11660c42cba428940b7b8a38140cb15c131f266f030a92919ee4c",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/DatabaseNav.vue_vue_type_script_setup_true_lang-DUh7l3FV.js": "878d70e2619a21e0731c93e930a410d9e7e9c0fb667a1cf0d626e76b60dd38cf",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-COtjr4SA.js": "bf6cee162e1b3f3194fa8e3d560d1a7e1f532c301b86ca842d8e8585692e1353",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a"
+    },
+    "probes": [],
+    "manifest": "7852994afac293f9615f70a595a8853b69fce80387b7f16264610441c03829d4",
+    "browser": "156.0.8078.79"
+  },
+  "sourceRed-ledger/Database-Sources-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 109,
+        "width": 358,
+        "height": 67.1875,
+        "top": 109,
+        "right": 374,
+        "bottom": 176.1875,
+        "left": 16
+      }
+    },
+    "checks": [
+      {
+        "names": [
+          "Dated",
+          "Manual",
+          "Undated"
+        ]
+      },
+      {
+        "names": [
+          "Undated"
+        ]
+      },
+      {
+        "names": []
+      },
+      {
+        "focus": "BODY"
+      },
+      {
+        "names": [
+          "Dated",
+          "Manual",
+          "Undated"
+        ]
+      },
+      {
+        "names": [
+          "Manual"
+        ]
+      },
+      {
+        "names": [
+          "Dated",
+          "Manual",
+          "Undated"
+        ]
+      }
+    ],
+    "issues": [
+      "empty recovery lost focus"
+    ],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/spa-D1SoBBit.js": "76b58b8691a718868c5cb2bf4e035a4a32663931e30edf2832da2c00d62131b5",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/Sources-BTw6Kfsy.js": "92ec37bcecd66d00ca1cd3e1ce1252973a64aed5628e528b7dfc3a244257df34",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CnbmoYSE.js": "af498cf0850a53beb510759efbb7b9fa4466c5142ef9c2f3cfc4fed90bc8bf49",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-CGiGfiU7.js": "b02455faabf11660c42cba428940b7b8a38140cb15c131f266f030a92919ee4c",
+      "/build/assets/DatabaseNav.vue_vue_type_script_setup_true_lang-DUh7l3FV.js": "878d70e2619a21e0731c93e930a410d9e7e9c0fb667a1cf0d626e76b60dd38cf",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-COtjr4SA.js": "bf6cee162e1b3f3194fa8e3d560d1a7e1f532c301b86ca842d8e8585692e1353",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd"
+    },
+    "probes": [],
+    "manifest": "7852994afac293f9615f70a595a8853b69fce80387b7f16264610441c03829d4",
+    "browser": "156.0.8078.79"
+  },
+  "refinal-ledger/Database-Sources-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 109,
+        "width": 594.875,
+        "height": 33.59375,
+        "top": 109,
+        "right": 882.875,
+        "bottom": 142.59375,
+        "left": 288
+      }
+    },
+    "checks": [
+      {
+        "names": [
+          "Dated",
+          "Manual",
+          "Undated"
+        ]
+      },
+      {
+        "names": [
+          "Undated"
+        ]
+      },
+      {
+        "names": []
+      },
+      {
+        "focus": "sources-kind-filter"
+      },
+      {
+        "names": [
+          "Dated",
+          "Manual",
+          "Undated"
+        ]
+      },
+      {
+        "names": [
+          "Manual"
+        ]
+      },
+      {
+        "names": [
+          "Dated",
+          "Manual",
+          "Undated"
+        ]
+      }
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-DEvWAJQ0.js": "2c9c77247a9d95ab0cd977a9684598a43287daf104b2fc76e06fdbd20c4b82a6",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-DNWUUza4.js": "0ff62d46876584b377badf1e80a88d255acc4ecbd43bbf6f6c234d969d542d46",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-B5rHj1yP.js": "0b37082c8ab3f33ac1df2a72886d4f225a65d24d0672aa4db1e71869cb1e9914",
+      "/build/assets/Sources-BK7LChxE.js": "8953972cb20aa021c7b9360db03077e107941ef025486d42e99d932e2e6cfe70",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/DatabaseNav.vue_vue_type_script_setup_true_lang-BzKrbXXz.js": "a16c1909f56cc45f3ef1b242c0f4c84fa42260ec41bc0e49541a0212d4980a05",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-sCoP46L2.js": "9a5a6a22d3caf0775a70ddff8e623df63e1ae4280d9929effbd48c1ad7a20432",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a"
+    },
+    "probes": [],
+    "manifest": "03e36fdf9f981893ea58e219298ad5dd0022dda07abf77562f7bed0cace6e096",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast",
+        "th-has-data-cells"
+      ],
+      "tableTargets": [
+        [
+          "div[aria-labelledby=\"conflicts-heading\"] > table"
+        ]
+      ]
+    }
+  },
+  "refinal-ledger/Database-Sources-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 109,
+        "width": 358,
+        "height": 67.1875,
+        "top": 109,
+        "right": 374,
+        "bottom": 176.1875,
+        "left": 16
+      }
+    },
+    "checks": [
+      {
+        "names": [
+          "Dated",
+          "Manual",
+          "Undated"
+        ]
+      },
+      {
+        "names": [
+          "Undated"
+        ]
+      },
+      {
+        "names": []
+      },
+      {
+        "focus": "sources-kind-filter"
+      },
+      {
+        "names": [
+          "Dated",
+          "Manual",
+          "Undated"
+        ]
+      },
+      {
+        "names": [
+          "Manual"
+        ]
+      },
+      {
+        "names": [
+          "Dated",
+          "Manual",
+          "Undated"
+        ]
+      }
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-DEvWAJQ0.js": "2c9c77247a9d95ab0cd977a9684598a43287daf104b2fc76e06fdbd20c4b82a6",
+      "/build/assets/Sources-BK7LChxE.js": "8953972cb20aa021c7b9360db03077e107941ef025486d42e99d932e2e6cfe70",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-DNWUUza4.js": "0ff62d46876584b377badf1e80a88d255acc4ecbd43bbf6f6c234d969d542d46",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-B5rHj1yP.js": "0b37082c8ab3f33ac1df2a72886d4f225a65d24d0672aa4db1e71869cb1e9914",
+      "/build/assets/DatabaseNav.vue_vue_type_script_setup_true_lang-BzKrbXXz.js": "a16c1909f56cc45f3ef1b242c0f4c84fa42260ec41bc0e49541a0212d4980a05",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-sCoP46L2.js": "9a5a6a22d3caf0775a70ddff8e623df63e1ae4280d9929effbd48c1ad7a20432",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd"
+    },
+    "probes": [],
+    "manifest": "03e36fdf9f981893ea58e219298ad5dd0022dda07abf77562f7bed0cace6e096",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast",
+        "th-has-data-cells"
+      ],
+      "tableTargets": [
+        [
+          "div[aria-labelledby=\"conflicts-heading\"] > table"
+        ]
+      ]
+    }
+  },
+  "refinal-catalog/Catalog-Show-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 116.40625,
+        "width": 210.640625,
+        "height": 33.59375,
+        "top": 116.40625,
+        "right": 498.640625,
+        "bottom": 150,
+        "left": 288
+      }
+    },
+    "checks": [
+      {
+        "links": [
+          "https://example.invalid/fixture/first",
+          "https://example.invalid/fixture/second"
+        ]
+      }
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/spa-DEvWAJQ0.js": "2c9c77247a9d95ab0cd977a9684598a43287daf104b2fc76e06fdbd20c4b82a6",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/Show-BpBGso8V.js": "fe389368b6924a203abd1bca824e0384ff9bfe84aee9852594e894d728fd32bb",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-DNWUUza4.js": "0ff62d46876584b377badf1e80a88d255acc4ecbd43bbf6f6c234d969d542d46",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-B5rHj1yP.js": "0b37082c8ab3f33ac1df2a72886d4f225a65d24d0672aa4db1e71869cb1e9914",
+      "/build/assets/DatabaseNav.vue_vue_type_script_setup_true_lang-BzKrbXXz.js": "a16c1909f56cc45f3ef1b242c0f4c84fa42260ec41bc0e49541a0212d4980a05",
+      "/build/assets/SkillRow.vue_vue_type_script_setup_true_lang-v0yNHdZV.js": "2afaa58630b91c7aeb64c7bf7fc4f3228c0ec73244577ac1af753e798435c464",
+      "/build/assets/ArtworkSlot.vue_vue_type_script_setup_true_lang-DEmrlOEN.js": "c55d2ce43ce7c68d17fd71684f16c09e3f6703f38eecb59b8e7a90f008863982",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-DFkNEIim.js": "168334846b1bdd1ff7e14aad37699e58c28fb4b9a61479737b15880f1771e400",
+      "/build/assets/SparkChip.vue_vue_type_script_setup_true_lang-B6Ii9f9b.js": "961992985718c648f3a6c757ad81e70b8810b0bc02945309311805a242941044",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-BkjyD1SO.js": "37df258b83e82275c2f9d3175a5c57bf0c0ff0c9e759ef7adbabd1bec6c0cf25",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a"
+    },
+    "probes": [],
+    "manifest": "03e36fdf9f981893ea58e219298ad5dd0022dda07abf77562f7bed0cace6e096",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  },
+  "refinal-catalog/Catalog-Show-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 109,
+        "width": 210.640625,
+        "height": 33.59375,
+        "top": 109,
+        "right": 226.640625,
+        "bottom": 142.59375,
+        "left": 16
+      }
+    },
+    "checks": [
+      {
+        "links": [
+          "https://example.invalid/fixture/first",
+          "https://example.invalid/fixture/second"
+        ]
+      }
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-DEvWAJQ0.js": "2c9c77247a9d95ab0cd977a9684598a43287daf104b2fc76e06fdbd20c4b82a6",
+      "/build/assets/Show-BpBGso8V.js": "fe389368b6924a203abd1bca824e0384ff9bfe84aee9852594e894d728fd32bb",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-B5rHj1yP.js": "0b37082c8ab3f33ac1df2a72886d4f225a65d24d0672aa4db1e71869cb1e9914",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/SkillRow.vue_vue_type_script_setup_true_lang-v0yNHdZV.js": "2afaa58630b91c7aeb64c7bf7fc4f3228c0ec73244577ac1af753e798435c464",
+      "/build/assets/ArtworkSlot.vue_vue_type_script_setup_true_lang-DEmrlOEN.js": "c55d2ce43ce7c68d17fd71684f16c09e3f6703f38eecb59b8e7a90f008863982",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-DFkNEIim.js": "168334846b1bdd1ff7e14aad37699e58c28fb4b9a61479737b15880f1771e400",
+      "/build/assets/SparkChip.vue_vue_type_script_setup_true_lang-B6Ii9f9b.js": "961992985718c648f3a6c757ad81e70b8810b0bc02945309311805a242941044",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-BkjyD1SO.js": "37df258b83e82275c2f9d3175a5c57bf0c0ff0c9e759ef7adbabd1bec6c0cf25",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-DNWUUza4.js": "0ff62d46876584b377badf1e80a88d255acc4ecbd43bbf6f6c234d969d542d46",
+      "/build/assets/DatabaseNav.vue_vue_type_script_setup_true_lang-BzKrbXXz.js": "a16c1909f56cc45f3ef1b242c0f4c84fa42260ec41bc0e49541a0212d4980a05",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd"
+    },
+    "probes": [],
+    "manifest": "03e36fdf9f981893ea58e219298ad5dd0022dda07abf77562f7bed0cace6e096",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  },
+  "refinal2-support/SupportCards-Show-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 116.40625,
+        "width": 227.5625,
+        "height": 33.59375,
+        "top": 116.40625,
+        "right": 515.5625,
+        "bottom": 150,
+        "left": 288
+      }
+    },
+    "checks": [
+      {
+        "links": [
+          "https://example.invalid/fixture"
+        ]
+      },
+      {
+        "href": "/skills"
+      }
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-DEvWAJQ0.js": "2c9c77247a9d95ab0cd977a9684598a43287daf104b2fc76e06fdbd20c4b82a6",
+      "/build/assets/Show-M3l7_dgv.js": "29cd2640d8cbef2f4f2f6fb01e4a05c36fa9e2c9adf2aeb8b9717e5748892b7e",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-DNWUUza4.js": "0ff62d46876584b377badf1e80a88d255acc4ecbd43bbf6f6c234d969d542d46",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-B5rHj1yP.js": "0b37082c8ab3f33ac1df2a72886d4f225a65d24d0672aa4db1e71869cb1e9914",
+      "/build/assets/DatabaseNav.vue_vue_type_script_setup_true_lang-BzKrbXXz.js": "a16c1909f56cc45f3ef1b242c0f4c84fa42260ec41bc0e49541a0212d4980a05",
+      "/build/assets/ArtworkSlot.vue_vue_type_script_setup_true_lang-DEmrlOEN.js": "c55d2ce43ce7c68d17fd71684f16c09e3f6703f38eecb59b8e7a90f008863982",
+      "/build/assets/SkillRow.vue_vue_type_script_setup_true_lang-v0yNHdZV.js": "2afaa58630b91c7aeb64c7bf7fc4f3228c0ec73244577ac1af753e798435c464",
+      "/build/assets/RarityChip.vue_vue_type_script_setup_true_lang-3d2XkP8-.js": "0e9bb0a4b47bb70f36b9af0e109f2c0c9a5905385467aed7c8e43c6a3732fa93",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-BkjyD1SO.js": "37df258b83e82275c2f9d3175a5c57bf0c0ff0c9e759ef7adbabd1bec6c0cf25",
+      "/build/assets/SupportTypeMark.vue_vue_type_script_setup_true_lang-BtAe7NiA.js": "e76aec350fe8848a17ebd0cdb8a6255318fa30f2896837b0075cfa7e64ace707",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-DFkNEIim.js": "168334846b1bdd1ff7e14aad37699e58c28fb4b9a61479737b15880f1771e400",
+      "/build/assets/Show-DK5ZACC8.js": "6be031e8c93361dd5f6e53c8c88ca7e1a2813f4b311bce1b9ef9de3e984d0947",
+      "/build/assets/Index-9jujgl32.js": "7e592926450a4cc449c804337f60213a6c0b8659d40c12dde2347cf8849f9f7e",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-DYoMoo85.js": "9004ee3bde402d1bbbd9bc17fb61a3c831ae91c3759a0bdec353099483f27222",
+      "/build/assets/SkillCatalog.vue_vue_type_script_setup_true_lang-MkTQ147C.js": "9dff9b7120a76ef783381bef26fb0cb484ca01086a503c2d92edae1f0d1ddd0f",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-sCoP46L2.js": "9a5a6a22d3caf0775a70ddff8e623df63e1ae4280d9929effbd48c1ad7a20432",
+      "/build/assets/Pagination.vue_vue_type_script_setup_true_lang-ByarskuI.js": "515eecf179a46e3b379bd80e5286916808f562633a636e74082e6c3b075506b3",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-Dj3GkzfD.js": "3a22be738bc885cc122843854610e592d51c0056de65c155ade9aa9d814d7eb2"
+    },
+    "probes": [],
+    "manifest": "03e36fdf9f981893ea58e219298ad5dd0022dda07abf77562f7bed0cace6e096",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  },
+  "refinal2-support/SupportCards-Show-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 109,
+        "width": 227.5625,
+        "height": 33.59375,
+        "top": 109,
+        "right": 243.5625,
+        "bottom": 142.59375,
+        "left": 16
+      }
+    },
+    "checks": [
+      {
+        "links": [
+          "https://example.invalid/fixture"
+        ]
+      },
+      {
+        "href": "/skills"
+      }
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-DEvWAJQ0.js": "2c9c77247a9d95ab0cd977a9684598a43287daf104b2fc76e06fdbd20c4b82a6",
+      "/build/assets/Show-M3l7_dgv.js": "29cd2640d8cbef2f4f2f6fb01e4a05c36fa9e2c9adf2aeb8b9717e5748892b7e",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-DNWUUza4.js": "0ff62d46876584b377badf1e80a88d255acc4ecbd43bbf6f6c234d969d542d46",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/ArtworkSlot.vue_vue_type_script_setup_true_lang-DEmrlOEN.js": "c55d2ce43ce7c68d17fd71684f16c09e3f6703f38eecb59b8e7a90f008863982",
+      "/build/assets/DatabaseNav.vue_vue_type_script_setup_true_lang-BzKrbXXz.js": "a16c1909f56cc45f3ef1b242c0f4c84fa42260ec41bc0e49541a0212d4980a05",
+      "/build/assets/RarityChip.vue_vue_type_script_setup_true_lang-3d2XkP8-.js": "0e9bb0a4b47bb70f36b9af0e109f2c0c9a5905385467aed7c8e43c6a3732fa93",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-BkjyD1SO.js": "37df258b83e82275c2f9d3175a5c57bf0c0ff0c9e759ef7adbabd1bec6c0cf25",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/SupportTypeMark.vue_vue_type_script_setup_true_lang-BtAe7NiA.js": "e76aec350fe8848a17ebd0cdb8a6255318fa30f2896837b0075cfa7e64ace707",
+      "/build/assets/SkillRow.vue_vue_type_script_setup_true_lang-v0yNHdZV.js": "2afaa58630b91c7aeb64c7bf7fc4f3228c0ec73244577ac1af753e798435c464",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-B5rHj1yP.js": "0b37082c8ab3f33ac1df2a72886d4f225a65d24d0672aa4db1e71869cb1e9914",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd",
+      "/build/assets/Show-DK5ZACC8.js": "6be031e8c93361dd5f6e53c8c88ca7e1a2813f4b311bce1b9ef9de3e984d0947",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-DFkNEIim.js": "168334846b1bdd1ff7e14aad37699e58c28fb4b9a61479737b15880f1771e400",
+      "/build/assets/Index-9jujgl32.js": "7e592926450a4cc449c804337f60213a6c0b8659d40c12dde2347cf8849f9f7e",
+      "/build/assets/SkillCatalog.vue_vue_type_script_setup_true_lang-MkTQ147C.js": "9dff9b7120a76ef783381bef26fb0cb484ca01086a503c2d92edae1f0d1ddd0f",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-DYoMoo85.js": "9004ee3bde402d1bbbd9bc17fb61a3c831ae91c3759a0bdec353099483f27222",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-sCoP46L2.js": "9a5a6a22d3caf0775a70ddff8e623df63e1ae4280d9929effbd48c1ad7a20432",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-Dj3GkzfD.js": "3a22be738bc885cc122843854610e592d51c0056de65c155ade9aa9d814d7eb2",
+      "/build/assets/Pagination.vue_vue_type_script_setup_true_lang-ByarskuI.js": "515eecf179a46e3b379bd80e5286916808f562633a636e74082e6c3b075506b3"
+    },
+    "probes": [],
+    "manifest": "03e36fdf9f981893ea58e219298ad5dd0022dda07abf77562f7bed0cace6e096",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  },
+  "refinal2-skill/Skills-Show-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 109,
+        "width": 509.5625,
+        "height": 33.59375,
+        "top": 109,
+        "right": 797.5625,
+        "bottom": 142.59375,
+        "left": 288
+      }
+    },
+    "checks": [
+      {
+        "href": "/database/skills?search=Zero&page=2"
+      }
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-DEvWAJQ0.js": "2c9c77247a9d95ab0cd977a9684598a43287daf104b2fc76e06fdbd20c4b82a6",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-B5rHj1yP.js": "0b37082c8ab3f33ac1df2a72886d4f225a65d24d0672aa4db1e71869cb1e9914",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-DNWUUza4.js": "0ff62d46876584b377badf1e80a88d255acc4ecbd43bbf6f6c234d969d542d46",
+      "/build/assets/Show-DK5ZACC8.js": "6be031e8c93361dd5f6e53c8c88ca7e1a2813f4b311bce1b9ef9de3e984d0947",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/DatabaseNav.vue_vue_type_script_setup_true_lang-BzKrbXXz.js": "a16c1909f56cc45f3ef1b242c0f4c84fa42260ec41bc0e49541a0212d4980a05",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-DFkNEIim.js": "168334846b1bdd1ff7e14aad37699e58c28fb4b9a61479737b15880f1771e400",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-BkjyD1SO.js": "37df258b83e82275c2f9d3175a5c57bf0c0ff0c9e759ef7adbabd1bec6c0cf25",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/Skills-WzAs6oWA.js": "903e83584c8f29e74c529be4cfc385bb1eae255b0976761ab550e954fba19b76",
+      "/build/assets/SkillCatalog.vue_vue_type_script_setup_true_lang-MkTQ147C.js": "9dff9b7120a76ef783381bef26fb0cb484ca01086a503c2d92edae1f0d1ddd0f",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-DYoMoo85.js": "9004ee3bde402d1bbbd9bc17fb61a3c831ae91c3759a0bdec353099483f27222",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-Dj3GkzfD.js": "3a22be738bc885cc122843854610e592d51c0056de65c155ade9aa9d814d7eb2",
+      "/build/assets/Pagination.vue_vue_type_script_setup_true_lang-ByarskuI.js": "515eecf179a46e3b379bd80e5286916808f562633a636e74082e6c3b075506b3",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-sCoP46L2.js": "9a5a6a22d3caf0775a70ddff8e623df63e1ae4280d9929effbd48c1ad7a20432"
+    },
+    "probes": [],
+    "manifest": "03e36fdf9f981893ea58e219298ad5dd0022dda07abf77562f7bed0cace6e096",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast",
+        "th-has-data-cells"
+      ],
+      "tableTargets": [
+        [
+          "section[aria-labelledby=\"hint-ladder\"] > table"
+        ]
+      ]
+    }
+  },
+  "refinal2-skill/Skills-Show-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 109,
+        "width": 358,
+        "height": 33.59375,
+        "top": 109,
+        "right": 374,
+        "bottom": 142.59375,
+        "left": 16
+      }
+    },
+    "checks": [
+      {
+        "href": "/database/skills?search=Zero&page=2"
+      }
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-DEvWAJQ0.js": "2c9c77247a9d95ab0cd977a9684598a43287daf104b2fc76e06fdbd20c4b82a6",
+      "/build/assets/Show-DK5ZACC8.js": "6be031e8c93361dd5f6e53c8c88ca7e1a2813f4b311bce1b9ef9de3e984d0947",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-DNWUUza4.js": "0ff62d46876584b377badf1e80a88d255acc4ecbd43bbf6f6c234d969d542d46",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-B5rHj1yP.js": "0b37082c8ab3f33ac1df2a72886d4f225a65d24d0672aa4db1e71869cb1e9914",
+      "/build/assets/DatabaseNav.vue_vue_type_script_setup_true_lang-BzKrbXXz.js": "a16c1909f56cc45f3ef1b242c0f4c84fa42260ec41bc0e49541a0212d4980a05",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-DFkNEIim.js": "168334846b1bdd1ff7e14aad37699e58c28fb4b9a61479737b15880f1771e400",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-BkjyD1SO.js": "37df258b83e82275c2f9d3175a5c57bf0c0ff0c9e759ef7adbabd1bec6c0cf25",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd",
+      "/build/assets/Skills-WzAs6oWA.js": "903e83584c8f29e74c529be4cfc385bb1eae255b0976761ab550e954fba19b76",
+      "/build/assets/SkillCatalog.vue_vue_type_script_setup_true_lang-MkTQ147C.js": "9dff9b7120a76ef783381bef26fb0cb484ca01086a503c2d92edae1f0d1ddd0f",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-DYoMoo85.js": "9004ee3bde402d1bbbd9bc17fb61a3c831ae91c3759a0bdec353099483f27222",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-Dj3GkzfD.js": "3a22be738bc885cc122843854610e592d51c0056de65c155ade9aa9d814d7eb2",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-sCoP46L2.js": "9a5a6a22d3caf0775a70ddff8e623df63e1ae4280d9929effbd48c1ad7a20432",
+      "/build/assets/Pagination.vue_vue_type_script_setup_true_lang-ByarskuI.js": "515eecf179a46e3b379bd80e5286916808f562633a636e74082e6c3b075506b3"
+    },
+    "probes": [],
+    "manifest": "03e36fdf9f981893ea58e219298ad5dd0022dda07abf77562f7bed0cace6e096",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast",
+        "th-has-data-cells"
+      ],
+      "tableTargets": [
+        [
+          "section[aria-labelledby=\"hint-ladder\"] > table"
+        ]
+      ]
+    }
+  }
+}
