@@ -15,7 +15,18 @@ return [
         'character_card_id' => 103001,
         'scenario' => 'unity_cup',
         'snapshot_turn' => 67,
-        'goal_turns' => [12, 30, 34, 44, 54, 56, 60, 72],
+        // char_id 1030 in ura-objectives.ead4bbfe.json, linked to race_instances.json.
+        // The shared debut has no details.id. Zero denotes participation.
+        'goals' => [
+            12 => ['title' => 'Junior Make Debut', 'race_id' => null, 'placement' => 0],
+            30 => ['title' => 'Spring Stakes', 'race_id' => 201001, 'placement' => 5],
+            34 => ['title' => 'Tokyo Yushun (Japanese Derby)', 'race_id' => 101001, 'placement' => 5],
+            44 => ['title' => 'Kikuka Sho', 'race_id' => 101501, 'placement' => 3],
+            54 => ['title' => 'Nikkei Sho', 'race_id' => 201101, 'placement' => 3],
+            56 => ['title' => 'Tenno Sho (Spring)', 'race_id' => 100601, 'placement' => 1],
+            60 => ['title' => 'Takarazuka Kinen', 'race_id' => 101201, 'placement' => 3],
+            72 => ['title' => 'Arima Kinen', 'race_id' => 102301, 'placement' => 1],
+        ],
         'cleared_goal_turns' => [54, 56, 60],
         'active_goal_turn' => 72,
         'won_round_turns' => [24, 36, 48, 60],

@@ -1260,29 +1260,16 @@ class TrainingRunController extends Controller
      */
     public function syncSkills(StoreRunSkillRequest $request, TrainingRun $run): RedirectResponse
     {
-        // UX-18a, the server half of P1's planning state. The planner computes and gates its plan
-        // client-side (`SkillsPlanner.vue`'s `plannedSpend`/`canCommit`), but a write that trusts the
-        // client's arithmetic is a gate the client can simply omit; the same refusal the commit
-        // button guards belongs on the write. Priced as the planner prices: the hint-adjusted figure
-        // the Cost column prints (`HintDiscount::price`, floored the same way), summed over the
-        // skills this post marks Acquired. Skipped and Suggested rows cost nothing, because the
-        // client charges nothing for them. The three rule-bearing parts are one method so the
-        // planner's bar, this refusal and any future reader cannot drift apart in three files.
-        $inventory = new RunSkillInventory($run);
-        $refusal = $this->budgetRefusal($request, $run, $inventory);
+        // Re-read the inventory and budget in the same transaction as the pivot and level writes.
+        return DB::transaction(function () use ($request, $run): RedirectResponse {
+            $run->refresh();
+            $inventory = new RunSkillInventory($run);
+            $refusal = $this->budgetRefusal($request, $run, $inventory);
 
-        if ($refusal !== null) {
-            return redirect()
-                ->route('runs.skills.planner', $run)
-                ->withErrors(['skills' => $refusal]);
-        }
+            if ($refusal !== null) {
+                return redirect()->route('runs.skills.planner', $run)->withErrors(['skills' => $refusal]);
+            }
 
-        // A batch of skill rows plus their levels is two tables' worth of writes that have to land
-        // together (PRD NFR-4): a run left holding a pivot row whose level row never arrived reads as
-        // an acquired skill at a level nobody recorded. The refusal above stays outside the
-        // transaction on purpose -- it is a read-and-compare gate, and a refusal must write nothing at
-        // all, not open and roll back a transaction to prove it.
-        DB::transaction(function () use ($request, $run, $inventory): void {
             foreach ($request->validated()['skills'] as $entry) {
                 // The same scope the request rule applies, so the two cannot disagree about which rows
                 // are writable. The request is what refuses an ineligible skill; this is the second
@@ -1317,9 +1304,9 @@ class TrainingRunController extends Controller
                     $run->skillLevels()->where('skill_id', $skill->id)->delete();
                 }
             }
-        });
 
-        return redirect()->route('runs.skills.planner', $run)->with('status', 'Skill status saved.');
+            return redirect()->route('runs.skills.planner', $run)->with('status', 'Skill status saved.');
+        });
     }
 
     /**

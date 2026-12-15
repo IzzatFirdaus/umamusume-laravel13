@@ -15,6 +15,7 @@ use App\Enums\RunMode;
 use App\Enums\RunStatus;
 use App\Enums\SkillAcquisition;
 use App\Models\Legacy\LegacySelectionPayload;
+use App\Models\RaceCatalogSlot;
 use App\Models\RosterMember;
 use App\Models\TrainingRun;
 use App\Services\CareerCalendar;
@@ -241,16 +242,6 @@ class RosyDreamsRiceShowerSeeder extends Seeder
      */
     private const int TURN_MONTH = 10;
 
-    private const int NIKKEI_SHO_SLOT = 264;
-
-    private const int TENNO_SHO_SPRING_SLOT = 280;
-
-    private const int TAKARAZUKA_KINEN_SLOT = 310;
-
-    private const int KYOTO_DAISHOTEN_SLOT = 355;
-
-    private const int ARIMA_KINEN_SLOT = 400;
-
     /**
      * The live stat line (§1.2), the unspent Skill Points, and the mood the client spells GREAT.
      *
@@ -289,14 +280,14 @@ class RosyDreamsRiceShowerSeeder extends Seeder
      * Two of the cleared goals read "top 3" in the report rather than a place, so their placement is
      * an absence; only Tenno Sho (Spring) is stated as 1st (§1.6).
      *
-     * @var list<array{slot: int, status: RaceEntryStatus, placement: int|null}>
+     * @var list<array{race_id: int, turn: int, status: RaceEntryStatus, placement: int|null}>
      */
     private const array RACES = [
-        ['slot' => self::NIKKEI_SHO_SLOT, 'status' => RaceEntryStatus::Completed, 'placement' => null],
-        ['slot' => self::TENNO_SHO_SPRING_SLOT, 'status' => RaceEntryStatus::Completed, 'placement' => 1],
-        ['slot' => self::TAKARAZUKA_KINEN_SLOT, 'status' => RaceEntryStatus::Completed, 'placement' => null],
-        ['slot' => self::KYOTO_DAISHOTEN_SLOT, 'status' => RaceEntryStatus::Scheduled, 'placement' => null],
-        ['slot' => self::ARIMA_KINEN_SLOT, 'status' => RaceEntryStatus::Scheduled, 'placement' => null],
+        ['race_id' => 201101, 'turn' => 6, 'status' => RaceEntryStatus::Completed, 'placement' => null],
+        ['race_id' => 100601, 'turn' => 8, 'status' => RaceEntryStatus::Completed, 'placement' => 1],
+        ['race_id' => 101201, 'turn' => 12, 'status' => RaceEntryStatus::Completed, 'placement' => null],
+        ['race_id' => 202701, 'turn' => 19, 'status' => RaceEntryStatus::Scheduled, 'placement' => null],
+        ['race_id' => 102301, 'turn' => 24, 'status' => RaceEntryStatus::Scheduled, 'placement' => null],
     ];
 
     /**
@@ -533,6 +524,20 @@ class RosyDreamsRiceShowerSeeder extends Seeder
             return;
         }
 
+        // Resolve all five Senior instances before any import writes. Catalogue primary keys
+        // depend on insertion order and several races also occur in Classic.
+        $slots = [];
+        foreach (self::RACES as $race) {
+            $slots[$race['turn']] = RaceCatalogSlot::query()
+                ->whereNull('scenario_key')
+                ->where('race_id', $race['race_id'])
+                ->where('year', RaceCatalogSlot::YEAR_SENIOR)
+                ->where('turn', $race['turn'])
+                ->where('month', intdiv($race['turn'] + 1, 2))
+                ->where('half', $race['turn'] % 2 === 0 ? 'Late' : 'Early')
+                ->sole()->id;
+        }
+
         // The calendar yields a turn index from a position and the position needs that index, so a
         // placeholder turn is passed once to read the real one back; the constructor only bounds it.
         $turn = CareerCalendar::positionToTurnIndex(
@@ -632,7 +637,7 @@ class RosyDreamsRiceShowerSeeder extends Seeder
 
         foreach (self::RACES as $race) {
             $model->raceEntries()->create([
-                'race_catalog_slot_id' => $race['slot'],
+                'race_catalog_slot_id' => $slots[$race['turn']],
                 'status' => $race['status']->value,
                 'placement' => $race['placement'],
             ]);

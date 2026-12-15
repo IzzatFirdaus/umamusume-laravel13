@@ -40,23 +40,24 @@ function importedGoalFixture(): array
     TurnEntry::factory()->create(['training_run_id' => $run->id, 'turn' => 67, 'sp' => 173]);
 
     $schedule = [
-        12 => ['Junior Make Debut', 0],
-        30 => ['Spring Stakes', 5],
-        34 => ['Tokyo Yushun', 5],
-        44 => ['Kikuka Sho', 3],
-        54 => ['Nikkei Sho', 3],
-        56 => ['Tenno Sho (Spring)', 1],
-        60 => ['Takarazuka Kinen', 3],
-        72 => ['Arima Kinen', 1],
+        12 => ['Junior Make Debut', 0, null],
+        30 => ['Spring Stakes', 5, 201001],
+        34 => ['Tokyo Yushun (Japanese Derby)', 5, 101001],
+        44 => ['Kikuka Sho', 3, 101501],
+        54 => ['Nikkei Sho', 3, 201101],
+        56 => ['Tenno Sho (Spring)', 1, 100601],
+        60 => ['Takarazuka Kinen', 3, 101201],
+        72 => ['Arima Kinen', 1, 102301],
     ];
     $goals = [];
     $slots = [];
 
-    foreach ($schedule as $turn => [$title, $placing]) {
+    foreach ($schedule as $turn => [$title, $placing, $raceId]) {
         $year = intdiv($turn - 1, 24) + 1;
         $withinYear = (($turn - 1) % 24) + 1;
         $slot = RaceCatalogSlot::factory()->create([
             'title' => $title,
+            'race_id' => $raceId,
             'year' => $year,
             'turn' => $withinYear,
             'month' => intdiv($withinYear + 1, 2),
@@ -228,4 +229,28 @@ it('preserves the existing import and Trainer edits when the seeder is rerun', f
         ->and($run->turnEntries()->sole()->turn)->toBe(67)
         ->and($run->turnEvents()->sole()->id)->toBe($event->id)
         ->and($run->skills()->sole()->id)->toBe($skill->id);
+});
+
+it('requires the exact linked objective before attributing imported clearance', function (): void {
+    [$run, $goals, $slots] = importedGoalFixture();
+    $goal = $goals[54];
+    expect(CareerGoalEvidence::forGoal($run, $goal)['kind'])->toBe('reported');
+
+    foreach ([
+        ['career_year' => 2],
+        ['turn' => 56],
+        ['required_placement' => 1],
+        ['goal_type' => TraineeGoalType::Participate],
+        ['race_catalog_slot_id' => null],
+    ] as $change) {
+        expect(CareerGoalEvidence::forGoal($run, (clone $goal)->fill($change)))->toBeNull();
+    }
+
+    foreach ([['race_id' => 100601], ['title' => 'Another race'], ['turn' => 7], ['half' => 'Early']] as $change) {
+        $goal->setRelation('raceCatalogSlot', (clone $slots[54])->fill($change));
+        expect(CareerGoalEvidence::forGoal($run, $goal))->toBeNull();
+    }
+
+    $slots[30]->update(['title' => 'Another race']);
+    expect(collect(CareerGoalEvidence::timelineRows($run))->where('turn', 30))->toBeEmpty();
 });

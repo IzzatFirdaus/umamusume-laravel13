@@ -86,7 +86,9 @@ interface RecommendedSection {
     total: number;
     count: number;
     sp: number | null;
+    available: number | null;
     shortfall: number | null;
+    available_shortfall: number | null;
 }
 
 const props = defineProps<{
@@ -100,27 +102,32 @@ const props = defineProps<{
         targets: Record<string, number>;
         save_url: string;
     };
+    quote_url: string;
     coverage: {
+        available: number | null;
         sp: number | null;
         sp_title: string | null;
         state: 'no_priorities' | 'covered' | 'cost' | 'unpriced';
         total: number | null;
         total_title: string | null;
         remaining: number | null;
+        available_remaining: number | null;
         absent: string | null;
         warn: boolean;
         text: string;
     };
 /**
      * A-0.8: the priced skills the run has not acquired, sorted by cost, with the sum and the
-     * shortfall against the run's recorded SP (M-BM-'2.2/M-BM-'2.3).
+     * shortfall against available SP (M-BM-'2.2/M-BM-'2.3).
      */
     purchasable: {
         rows: { id: number; name: string; sp_cost: number; hint_adjusted_cost: number; rarity: number | null; is_gold: boolean; affordable?: boolean }[];
         total: number;
         count: number;
         sp: number | null;
+        available: number | null;
         shortfall: number | null;
+        available_shortfall: number | null;
     };
     /** P4: budget-aware recommendation — covers priorities first, then cheapest remaining skills. */
     recommended: RecommendedSection;
@@ -194,26 +201,88 @@ const plannedRows = computed<PlanRow[]>(() => allRows.value.filter((row) => row.
 /** Planned rows the server did not price. Their presence blocks commitment; null is never zero. */
 const unpricedPlanned = computed<PlanRow[]>(() => plannedRows.value.filter((row) => row.cost === null));
 
-/** Backend whole-plan quote. Null means unknown; zero means a known zero-cost plan. */
-const plannedSpend = computed(() => props.coverage.total);
+interface SelectionQuote {
+    total: number | null;
+    available: number | null;
+    remaining: number | null;
+    refusal: string | null;
+    skill_ids: number[];
+}
 
-/** Backend remaining SP after the whole-plan quote. Null means the balance is unknown. */
-const remaining = computed(() => props.coverage.remaining);
+const selection = ref<SelectionQuote | null>(null);
+const quoteState = ref<'idle' | 'pending' | 'failed'>('idle');
 
-const budgetTitle = computed(() => (props.coverage.sp === null ? 'Spend Skill Points' : `Spend ${props.coverage.sp} Skill Points`));
+// Invalidate immediately, including when Inertia updates the run without changing checked ids.
+watch([planned, () => props.run, () => props.quote_url, () => props.groups, () => props.coverage], async (_, __, onCleanup) => {
+    selection.value = null;
+    quoteState.value = 'idle';
+    if (planned.value.length === 0) {
+        return;
+    }
+
+    const ids = plannedRows.value.map((row) => row.id as number);
+    if (ids.length !== planned.value.length) {
+        quoteState.value = 'failed';
+        return;
+    }
+
+    const controller = new AbortController();
+    onCleanup(() => controller.abort());
+    quoteState.value = 'pending';
+    const query = new URLSearchParams();
+    ids.forEach((id) => query.append('skill_ids[]', String(id)));
+
+    try {
+        const response = await fetch(props.quote_url + '?' + query, {
+            headers: { Accept: 'application/json' },
+            signal: controller.signal,
+            cache: 'no-store',
+        });
+        if (!response.ok) {
+            throw new Error('Quote unavailable');
+        }
+        const quote: SelectionQuote = await response.json();
+        if (controller.signal.aborted) {
+            return;
+        }
+        if (!Array.isArray(quote.skill_ids) || quote.skill_ids.length !== ids.length ||
+            ids.some((id, index) => id !== quote.skill_ids[index]) ||
+            ![quote.total, quote.remaining, quote.available].every((value) => value === null || Number.isSafeInteger(value)) ||
+            (quote.refusal !== null && typeof quote.refusal !== 'string')) {
+            throw new Error('Invalid quote');
+        }
+
+        selection.value = quote;
+        quoteState.value = 'idle';
+    } catch {
+        if (!controller.signal.aborted) {
+            quoteState.value = 'failed';
+        }
+    }
+}, { flush: 'sync', deep: true });
+
+const plannedSpend = computed(() => planned.value.length ? selection.value?.total ?? null : props.coverage.total);
+const remaining = computed(() => planned.value.length ? selection.value?.remaining ?? null : props.coverage.available_remaining);
+const available = computed(() => selection.value ? selection.value.available : props.coverage.available);
+
+const budgetTitle = computed(() => (available.value === null ? 'Spend Skill Points' : `Spend ${available.value} Skill Points`));
 
 const canCommit = computed(
     () =>
         plannedRows.value.length > 0 &&
+        selection.value?.refusal === null &&
+        available.value !== null &&
+        !pickerBusy.value &&
+        !addingRecommendation.value &&
         unpricedPlanned.value.length === 0 &&
-        plannedSpend.value !== null &&
+        plannedSpend.value !== null && plannedSpend.value >= 0 &&
         remaining.value !== null &&
         remaining.value >= 0,
 );
 
 /** Slice 3.1: Gold skill warning — warn when White skills are selected but a Gold skill is within 50 SP of budget. */
 const goldSkillWarning = computed((): number | null => {
-    if (props.coverage.sp === null) {
+    if (available.value === null) {
         return null;
     }
 
@@ -241,7 +310,7 @@ const goldSkillWarning = computed((): number | null => {
     }
 
     const goldCost = cheapestGold.hint_adjusted_cost ?? cheapestGold.sp_cost;
-    const diff = goldCost - props.coverage.sp;
+    const diff = goldCost - available.value;
 
     // Warn if the Gold skill is within 50 SP of current budget
     return diff > 0 && diff <= 50 ? diff : null;
@@ -266,10 +335,10 @@ function commitPlan(): void {
         // `Acquired`, and the Form Request validates against the enum (`SkillAcquisition`).
         status: 'Acquired',
         turn_acquired: null,
-        hint_level: row.recorded?.hint_level ?? null,
+        purchase: true,
     }));
 
-pickerForm.post(props.run.skills_sync_url, {
+    pickerForm.post(props.run.skills_sync_url, {
         preserveScroll: true,
         onSuccess: () => {
             planned.value = [];
@@ -416,7 +485,7 @@ function save(): void {
  */
 const pickedSkillId = ref<number | null>(null);
 
-const pickerForm = useForm<{ skills: { skill_id: number | string; status: string; turn_acquired: number | null; hint_level: number | null }[] }>({
+const pickerForm = useForm<{ skills: { skill_id: number | string; status: string; turn_acquired: number | null; purchase?: true }[] }>({
     skills: [],
 });
 
@@ -455,7 +524,7 @@ function addPickedSkill(): void {
         return;
     }
 
-    pickerForm.skills = [{ skill_id: pickedSkillId.value, status: pickerStatus.value, turn_acquired: null, hint_level: null }];
+    pickerForm.skills = [{ skill_id: pickedSkillId.value, status: pickerStatus.value, turn_acquired: null }];
 
     pickerForm.post(props.run.skills_sync_url, {
         preserveScroll: true,
@@ -483,12 +552,6 @@ function addRecommendation(): void {
     // upserts, so a double submit cannot create a second entry per skill (the guard here is the
     // second line, not the first). The row then renders in Available with its hint selector, and
     // the local `planned` marks it for "Learn planned skills".
-    const hintFor = (id: number): number | null => {
-        const row = allRows.value.find((candidate) => candidate.id === id);
-
-        return row?.recorded?.hint_level ?? null;
-    };
-
     addingRecommendation.value = true;
     planned.value = [...planned.value, ...newIds];
 
@@ -497,7 +560,6 @@ function addRecommendation(): void {
             skill_id: id,
             status: pickerStatus.value,
             turn_acquired: null,
-            hint_level: hintFor(id),
         })),
     }, {
         preserveScroll: true,
@@ -554,6 +616,10 @@ const coverageConstants = computed(() =>
                     <div class="font-mono text-kpi font-extrabold leading-tight text-ink-strong">{{ props.coverage.sp ?? 'N/A' }}</div>
                 </div>
                 <div class="min-w-[180px] flex-1">
+                    <div class="text-xs font-extrabold uppercase tracking-[0.07em] text-ink-muted">Available</div>
+                    <div class="font-mono text-kpi font-extrabold leading-tight text-ink-strong">{{ available ?? 'N/A' }}</div>
+                </div>
+                <div class="min-w-[180px] flex-1">
                     <div class="text-xs font-extrabold uppercase tracking-[0.07em] text-ink-muted">Planned spend</div>
                     <div class="font-mono text-kpi font-extrabold leading-tight text-ink-strong">{{ plannedSpend ?? 'N/A' }}</div>
                     <div v-if="unpricedPlanned.length > 0" class="text-xs text-ink-muted">
@@ -570,16 +636,20 @@ const coverageConstants = computed(() =>
                 </button>
             </div>
             <Note class="mt-2.5">
-                Compare your recorded Skill Points with the quoted cost of the whole plan before learning skills.
+                Skill Points shows the recorded total. Available accounts for existing purchases.
+                {{ planned.length ? 'Planned spend covers the checked skills.' : 'Planned spend shows Build Target priorities until you check a skill.' }}
             </Note>
+            <p v-if="quoteState === 'pending'" role="status">Checking the selected skills…</p>
+            <p v-else-if="quoteState === 'failed'" role="alert">Could not price this selection. Change the selection to try again.</p>
+            <p v-else-if="selection?.refusal" role="alert">{{ selection.refusal }}</p>
             <p
                 v-if="remaining !== null && remaining < 0"
                 role="status"
                 class="mt-2.5 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-ink"
             >
                 <b>Not enough Skill Points.</b>
-                This plan costs <span class="font-mono">{{ plannedSpend }}</span> SP and the run holds
-                <span class="font-mono">{{ props.coverage.sp }}</span>, so it is
+                This plan costs <span class="font-mono">{{ plannedSpend }}</span> SP and the available balance is
+                <span class="font-mono">{{ available }}</span>, so it is
                 <span class="font-mono">{{ -remaining }}</span> SP over. Remove a skill from the plan to continue.
             </p>
         </section>
@@ -788,7 +858,7 @@ const coverageConstants = computed(() =>
                         <section aria-labelledby="skills-coverage-heading" class="mt-4 rounded-md border border-rule bg-panel p-4">
                             <h2 id="skills-coverage-heading" class="flex items-center gap-2 text-lg font-semibold text-ink-strong">
                                 Skill Point coverage
-                                <ProvenanceBadge state="calculated" title="The sum of the base prices of the skills still to learn, against the last recorded Skill Point total." />
+                                <ProvenanceBadge state="calculated" title="The server quote for priority skills still to learn, against the available balance after purchases." />
                             </h2>
                             <!-- The computed line, or the named absence. A bare `N/A` here read as a panel that
                                  could never resolve; the total now prints whenever the catalogue prices every
@@ -801,13 +871,13 @@ const coverageConstants = computed(() =>
                             <p v-else-if="props.coverage.total !== null" class="mt-1 text-sm text-ink">
                                 The skills still to learn cost
                                 <span class="font-mono tabular-nums" :title="props.coverage.total_title ?? undefined">{{ props.coverage.total }}</span>
-                                SP, and the run holds
+                                SP, and the recorded total is
                                 <!-- OD-03 / §5(a): the absence reason becomes visible prose. The
                                      marker stays inline in this sentence, which is the channel the
                                      rule allows where a disclosure cannot go. -->
                                 <span class="font-mono tabular-nums" :title="props.coverage.sp_title ?? undefined">{{ props.coverage.sp ?? 'N/A' }}</span>
-                                SP<template v-if="props.coverage.sp === null">, no SP reading is recorded for this run</template><template v-else-if="props.coverage.remaining !== null">, leaving
-                                    <span class="font-mono tabular-nums">{{ props.coverage.remaining }}</span></template>.
+                                SP<template v-if="props.coverage.sp === null">, no SP reading is recorded for this run</template><template v-else-if="props.coverage.available_remaining !== null">, with {{ props.coverage.available }} available after purchases, leaving
+                                    <span class="font-mono tabular-nums">{{ props.coverage.available_remaining }}</span></template>.
                             </p>
                             <p v-else class="mt-1 text-sm text-ink">{{ props.coverage.absent }}</p>
                 
@@ -845,7 +915,7 @@ const coverageConstants = computed(() =>
                         <section aria-labelledby="skills-purchasable-heading" class="mt-4 rounded-md border border-rule bg-panel p-4">
                             <h2 id="skills-purchasable-heading" class="flex items-center gap-2 text-lg font-semibold text-ink-strong">
                                 Purchasable skills
-                                <ProvenanceBadge state="calculated" title="Every priced skill the run has not acquired, sorted by base SP cost, against the last recorded Skill Point total." />
+                                <ProvenanceBadge state="calculated" title="Every priced skill the run has not acquired, sorted by base SP cost, against the available balance after purchases." />
                             </h2>
                             <p class="mt-1 text-sm text-ink">
                                 <span v-if="props.purchasable.count > props.purchasable.rows.length">Showing the cheapest </span>
@@ -855,10 +925,10 @@ const coverageConstants = computed(() =>
                                 </span>
                                 priced skills not yet acquired cost
                                 <span class="font-mono tabular-nums">{{ props.purchasable.total }}</span> SP in total<template
-                                    v-if="props.purchasable.sp !== null"
-                                >, and the run holds <span class="font-mono tabular-nums">{{ props.purchasable.sp }}</span> SP<template
-                                    v-if="props.purchasable.shortfall !== null && props.purchasable.shortfall > 0"
-                                >, a shortfall of <span class="font-mono tabular-nums">{{ props.purchasable.shortfall }}</span> SP</template></template>.
+                                    v-if="props.purchasable.available !== null"
+                                >, and the available balance is <span class="font-mono tabular-nums">{{ props.purchasable.available }}</span> SP<template
+                                    v-if="props.purchasable.available_shortfall !== null && props.purchasable.available_shortfall > 0"
+                                >, a shortfall of <span class="font-mono tabular-nums">{{ props.purchasable.available_shortfall }}</span> SP</template></template>.
                             </p>
                             <p class="mt-1 text-xs text-ink-muted">
                                 This list reads the full catalogue, not this run's pool.
@@ -922,13 +992,13 @@ const coverageConstants = computed(() =>
                                     </span>
                                     recommended skills cost
                                     <span class="font-mono tabular-nums">{{ props.recommended.total }}</span> SP
-                                    <template v-if="props.recommended.sp !== null">
-                                        , and the run holds <span class="font-mono tabular-nums">{{ props.recommended.sp }}</span> SP
-                                        <template v-if="props.recommended.shortfall !== null && props.recommended.shortfall > 0">
-                                            , a shortfall of <span class="font-mono tabular-nums">{{ props.recommended.shortfall }}</span> SP
+                                    <template v-if="props.recommended.available !== null">
+                                        , and the available balance is <span class="font-mono tabular-nums">{{ props.recommended.available }}</span> SP
+                                        <template v-if="props.recommended.available_shortfall !== null && props.recommended.available_shortfall > 0">
+                                            , a shortfall of <span class="font-mono tabular-nums">{{ props.recommended.available_shortfall }}</span> SP
                                         </template>
                                         <template v-else>
-                                            , leaving <span class="font-mono tabular-nums">{{ props.recommended.sp - props.recommended.total }}</span> SP unspent
+                                            , leaving <span class="font-mono tabular-nums">{{ props.recommended.available - props.recommended.total }}</span> SP unspent
                                         </template>
                                     </template>.
                                 </p>

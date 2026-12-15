@@ -200,18 +200,20 @@ final class RunSkillInventory
      */
     public function budgetRefusal(array $entries, ?int $sp): ?string
     {
-        if ($sp === null) {
-            return null;
-        }
+        return $this->quote($entries, $sp)['refusal'];
+    }
 
-        $selected = [];
-
-        foreach ($this->records as $key => $record) {
-            if ($record['status'] === SkillAcquisition::Acquired->value && ! $this->snapshotOwned($record)) {
-                $selected[$key] = $record;
-            }
-        }
-
+    /**
+     * Apply the complete batch to a private projection before pricing any prerequisites.
+     * Reading an omitted hint from the original inventory matches the pivot write path.
+     *
+     * @param  list<array<string, mixed>>  $entries
+     * @return array{total: ?int, remaining: ?int, refusal: ?string}
+     */
+    public function quote(array $entries, ?int $sp): array
+    {
+        $projected = clone $this;
+        $postedKeys = [];
         $postedSkills = Skill::query()->availableOnGlobal()
             ->whereIn('id', array_column($entries, 'skill_id'))->get()->keyBy('id');
 
@@ -219,16 +221,25 @@ final class RunSkillInventory
             $skill = $postedSkills->get((int) $entry['skill_id']);
 
             if ($skill === null) {
-                continue;
+                return ['total' => null, 'remaining' => null, 'refusal' => 'A selected skill is no longer available. Refresh the planner.'];
             }
 
             $key = $this->key($skill);
             $record = $this->records[$key] ?? $this->record($skill, $skill->export_id, null, false);
-            unset($selected[$key]);
-
-            if ($entry['status'] !== SkillAcquisition::Acquired->value || $this->snapshotOwned($record)) {
-                continue;
+            $existing = $record['skill'];
+            if (isset($postedKeys[$key]) || ($existing !== null && $existing->id !== $skill->id)) {
+                return ['total' => null, 'remaining' => null, 'refusal' => 'The plan contains a duplicate skill. Refresh the planner.'];
             }
+            if (($entry['purchase'] ?? false) && (
+                ! isset($this->records[$key])
+                || $record['status'] === SkillAcquisition::Acquired->value
+                || $entry['status'] !== SkillAcquisition::Acquired->value
+            )) {
+                return ['total' => null, 'remaining' => null, 'refusal' => 'The checked selection has changed. Refresh the planner.'];
+            }
+
+            $postedKeys[$key] = true;
+            $record['status'] = $entry['status'];
 
             if (array_key_exists('hint_level', $entry)) {
                 $record['hint_level'] = $entry['hint_level'] === null ? null : (int) $entry['hint_level'];
@@ -236,25 +247,39 @@ final class RunSkillInventory
                     && $record['hint_level'] !== ($record['evidence']['hint_level'] ?? null);
             }
 
-            $this->records[$key] = $record;
-            $selected[$key] = $record;
+            $projected->records[$key] = $record;
         }
 
         $spend = 0;
-        $included = array_keys($selected);
+        $included = [];
 
-        foreach ($selected as $record) {
-            $cost = $this->cost($record, $included);
+        foreach ($projected->records as $record) {
+            if ($record['status'] !== SkillAcquisition::Acquired->value || $this->snapshotOwned($record)) {
+                continue;
+            }
+
+            $cost = $projected->cost($record, $included);
 
             if ($cost === null) {
-                return 'The plan includes '.$record['name'].', whose cost is not recorded. Confirm its cost before learning it.';
+                return [
+                    'total' => null,
+                    'remaining' => null,
+                    'refusal' => $sp === null ? null : 'The plan includes '.$record['name'].', whose cost is not recorded. Confirm its cost before learning it.',
+                ];
             }
 
             $spend += $cost;
+            if (isset($record['evidence']['prerequisite_export_id'])) {
+                $included[] = 'export:'.$record['evidence']['prerequisite_export_id'];
+            }
         }
 
-        return $spend <= $sp ? null
-            : "The plan exceeds this run's Skill Points: {$spend} planned against {$sp} recorded, counting skills already acquired.";
+        return [
+            'total' => $spend,
+            'remaining' => $sp === null ? null : $sp - $spend,
+            'refusal' => $sp === null || $spend <= $sp ? null
+                : "The plan exceeds this run's Skill Points: {$spend} planned against {$sp} recorded, counting skills already acquired.",
+        ];
     }
 
     /** @param array<string, mixed> $record */
@@ -266,7 +291,7 @@ final class RunSkillInventory
     private function key(Skill $skill): string
     {
         foreach ($this->imported as $exportId => $evidence) {
-            if (($evidence['legacy_seed_export_id'] ?? null) === $skill->export_id) {
+            if (isset($evidence['legacy_seed_export_id']) && $evidence['legacy_seed_export_id'] === $skill->export_id) {
                 return 'export:'.$exportId;
             }
         }

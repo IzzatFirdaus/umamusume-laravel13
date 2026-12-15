@@ -693,7 +693,24 @@ final class CareerSkillsPlannerTest extends TestCase
                 ->where('purchasable.count', 2)
                 ->where('purchasable.total', 130)
                 ->where('purchasable.sp', 120)
-                ->where('purchasable.shortfall', 10));
+                ->where('purchasable.shortfall', 10)
+                ->where('coverage.sp', 120)
+                ->where('coverage.available', 70)
+                ->where('purchasable.available', 70)
+                ->where('purchasable.available_shortfall', 60));
+
+        $url = route('runs.skills.quote', $run);
+        $this->getJson($url.'?'.http_build_query(['skill_ids' => [$cheap->id]]))
+            ->assertOk()->assertExactJson([
+                'skill_ids' => [$cheap->id],
+                'available' => 70, 'total' => 30, 'remaining' => 40, 'refusal' => null,
+            ]);
+        $this->getJson($url.'?'.http_build_query(['skill_ids' => [$mid->id]]))
+            ->assertOk()->assertJsonPath('remaining', -30)->assertJsonPath('total', 100)
+            ->assertJsonPath('refusal', fn ($value): bool => is_string($value) && $value !== '');
+        $this->getJson($url.'?'.http_build_query(['skill_ids' => [$cheap->id, $cheap->id]]))
+            ->assertUnprocessable();
+        $this->assertSame([$learned->id], $run->skills()->pluck('skills.id')->all());
     }
 
     public function test_purchasable_cost_quotes_the_recorded_hint_price(): void

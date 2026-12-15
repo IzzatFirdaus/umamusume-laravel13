@@ -235,3 +235,19 @@ it('accepts an acquisition whose catalogue cost is known to be zero', function (
 
     expect((new RunSkillInventory($run))->budgetRefusal($entries, 0))->toBeNull();
 });
+
+it('rejects a stale checked purchase without clearing the Trainer acquisition', function (): void {
+    $run = inventoryRun();
+    $skill = inventorySkill('Existing Purchase');
+    TurnEntry::factory()->for($run)->create(['turn' => 6, 'sp' => 120]);
+    $run->setSkillStatus($skill, SkillAcquisition::Acquired, 5, 2);
+
+    $this->post(route('runs.skills.sync', $run), ['skills' => [
+        ['skill_id' => $skill->id, 'status' => 'Acquired', 'purchase' => true, 'turn_acquired' => null],
+    ]])->assertSessionHasErrors('skills');
+
+    $pivot = $run->fresh()->skills->sole()->pivot;
+    expect($pivot->status)->toBe('Acquired')
+        ->and($pivot->turn_acquired)->toBe(5)
+        ->and($pivot->hint_level)->toBe(2);
+});

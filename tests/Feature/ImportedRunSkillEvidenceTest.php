@@ -403,3 +403,52 @@ it('uses the same effective Skill Points for the planner and a 172 SP acquisitio
     'same-turn correction reaches threshold' => [171, 172, 172],
     'cleared same-turn reading falls back to an earlier live correction' => [173, null, 172],
 ]);
+
+it('uses the final prerequisite state in either batch order without changing the inventory', function (): void {
+    ['run' => $run, 'skills' => $skills] = importedSkillsFixture();
+    $run->setSkillStatus($skills[200372], SkillAcquisition::Acquired);
+    $inventory = new RunSkillInventory($run->fresh());
+    $before = $inventory->rows();
+    $gold = ['skill_id' => $skills[200371]->id, 'status' => 'Acquired'];
+    $drop = ['skill_id' => $skills[200372]->id, 'status' => 'Skipped'];
+
+    foreach ([[$drop, $gold], [$gold, $drop]] as $entries) {
+        expect($inventory->budgetRefusal($entries, 173))->toContain('323 planned')
+            ->and($inventory->quote($entries, 323))->toBe(['total' => 323, 'remaining' => 0, 'refusal' => null])
+            ->and($inventory->quote($entries, null))->toBe(['total' => 323, 'remaining' => null, 'refusal' => null]);
+        $this->post(route('runs.skills.sync', $run), ['skills' => $entries])->assertSessionHasErrors('skills');
+    }
+
+    expect($inventory->budgetRefusal([$gold + ['hint_level' => 4]], 0))->not->toBeNull()
+        ->and($inventory->rows())->toBe($before)
+        ->and($inventory->quote([$gold], 323)['total'])->toBe(323)
+        ->and($run->skills()->wherePivot('status', 'Acquired')->count())->toBe(12)
+        ->and($run->skills()->wherePivot('status', 'Acquired')->whereKey($skills[200372]->id)->exists())->toBeTrue();
+});
+
+it('does not attach a second catalogue identity for an inherited skill already on the run', function (): void {
+    ['run' => $run, 'skills' => $skills] = importedSkillsFixture();
+    $other = Skill::factory()->create([
+        'export_id' => 900041, 'name' => 'Alternate Inherited Row', 'sp_cost' => 100,
+        'release_status' => ReleaseStatus::GlobalReleased, 'name_is_client' => true,
+    ]);
+
+    $this->post(route('runs.skills.sync', $run), ['skills' => [
+        ['skill_id' => $other->id, 'status' => 'Acquired'],
+    ]])->assertSessionHasErrors('skills');
+
+    expect($run->skills()->whereKey($skills[900041]->id)->exists())->toBeTrue()
+        ->and($run->skills()->whereKey($other->id)->exists())->toBeFalse();
+});
+
+it('prices skills without an export ID independently of the imported evidence', function (): void {
+    ['run' => $run] = importedSkillsFixture();
+    $skill = Skill::factory()->create([
+        'export_id' => null, 'name' => 'Local Skill', 'sp_cost' => 174,
+        'release_status' => ReleaseStatus::GlobalReleased, 'name_is_client' => true,
+    ]);
+    $inventory = new RunSkillInventory($run);
+
+    expect($inventory->forSkill($skill))->toBeNull()
+        ->and($inventory->budgetRefusal([['skill_id' => $skill->id, 'status' => 'Acquired']], 173))->toContain('174 planned');
+});

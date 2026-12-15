@@ -66,14 +66,14 @@ beforeEach(function (): void {
         180 => ['title' => 'Kikuka Sho', 'year' => 2],
         215 => ['title' => 'Arima Kinen', 'year' => 2, 'month' => 12, 'half' => 'Late'],
         375 => ['title' => 'JBC Sprint', 'year' => 3],
-        400 => ['title' => 'Arima Kinen', 'year' => 3, 'month' => 12, 'half' => 'Late'],
+        400 => ['title' => 'Arima Kinen', 'year' => 3, 'month' => 12, 'half' => 'Late', 'turn' => 24, 'race_id' => 102301],
         405 => ['title' => 'URA Finals Qualifier', 'year' => 4],
         406 => ['title' => 'URA Finals Semifinal', 'year' => 4],
         410 => ['title' => 'URA Finals Final (URA)', 'year' => 4],
-        264 => ['title' => 'Nikkei Sho', 'year' => 2],
-        280 => ['title' => 'Tenno Sho (Spring)', 'year' => 2],
-        310 => ['title' => 'Takarazuka Kinen', 'year' => 2],
-        355 => ['title' => 'Kyoto Daishoten', 'year' => 2],
+        264 => ['title' => 'Nikkei Sho', 'year' => 3, 'month' => 3, 'half' => 'Late', 'turn' => 6, 'race_id' => 201101],
+        280 => ['title' => 'Tenno Sho (Spring)', 'year' => 3, 'month' => 4, 'half' => 'Late', 'turn' => 8, 'race_id' => 100601],
+        310 => ['title' => 'Takarazuka Kinen', 'year' => 3, 'month' => 6, 'half' => 'Late', 'turn' => 12, 'race_id' => 101201],
+        355 => ['title' => 'Kyoto Daishoten', 'year' => 3, 'month' => 10, 'half' => 'Early', 'turn' => 19, 'race_id' => 202701],
     ];
 
     foreach (UraFinaleRunsSeeder::RUNS as $label => $run) {
@@ -396,12 +396,12 @@ it('records Rosy\'s scheduled races as Scheduled, not as entries the frames neve
         ->and($run->raceEntries()->where('status', RaceEntryStatus::Entered->value)->count())->toBe(0)
         ->and(RaceEntryStatus::Scheduled->label())->toBe('Scheduled (entry unrecorded)');
 
-    // The re-seed deletes and re-creates Rosy's run and child rows, so the original model no
-    // longer exists: re-query by the stable import_source label, not by the old primary key.
+    // The import source must still resolve to the very same run after a repeat seed.
     $this->seed(RosyDreamsRiceShowerSeeder::class);
 
     $reseeded = TrainingRun::where('import_source', 'docs/[Rosy_Dreams]Rice_Shower_Unity-Cup.md (Run Rosy Dreams Rice Shower)')->sole();
 
-    expect($reseeded->raceEntries()->where('status', RaceEntryStatus::Scheduled->value)->count())->toBe(2)
+    expect($reseeded->id)->toBe($run->id)
+        ->and($reseeded->raceEntries()->where('status', RaceEntryStatus::Scheduled->value)->count())->toBe(2)
         ->and($reseeded->raceEntries()->where('status', RaceEntryStatus::Entered->value)->count())->toBe(0);
 });

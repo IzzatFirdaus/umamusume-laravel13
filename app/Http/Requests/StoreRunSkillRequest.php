@@ -68,6 +68,7 @@ class StoreRunSkillRequest extends FormRequest
                         ->where('name_is_client', true),
                 ),
             ],
+            'skills.*.purchase' => ['sometimes', 'boolean'],
             'skills.*.status' => ['required', Rule::enum(SkillAcquisition::class)],
             'skills.*.turn_acquired' => ['nullable', 'integer', 'min:1'],
             // The hint level a run holds for this skill, 1–5 (Lv Max). NULL = not recorded, so the

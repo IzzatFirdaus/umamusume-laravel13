@@ -9,6 +9,7 @@ use App\Models\SupportCard;
 use App\Models\TrainingRun;
 use App\Models\Umamusume;
 use Database\Seeders\RosyDreamsRiceShowerSeeder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -65,28 +66,44 @@ beforeEach(function (): void {
         DB::table('support_cards')->where('id', $created->id)->update(['id' => $card['card_id']]);
     }
 
-    // The five race slots the Rosy run has entered or completed, Senior (year-3) instances of the
-    // races §1.6 names. Same re-keying: `race_catalog_slots.id` is not fillable either.
+    // Local row IDs deliberately differ from the original installation. Classic repeats
+    // cannot substitute for the Senior races in the report.
     $slots = [
-        264 => 'Nikkei Sho',
-        280 => 'Tenno Sho (Spring)',
-        310 => 'Takarazuka Kinen',
-        355 => 'Kyoto Daishoten',
-        400 => 'Arima Kinen',
+        ['Nikkei Sho', 201101, 6],
+        ['Tenno Sho (Spring)', 100601, 8],
+        ['Takarazuka Kinen', 101201, 12],
+        ['Kyoto Daishoten', 202701, 19],
+        ['Arima Kinen', 102301, 24],
     ];
 
-    foreach ($slots as $slotId => $title) {
-        if (RaceCatalogSlot::find($slotId) !== null) {
-            continue;
-        }
-
-        $created = RaceCatalogSlot::factory()->create([
+    foreach ($slots as [$title, $raceId, $turn]) {
+        RaceCatalogSlot::factory()->create([
             'year' => RaceCatalogSlot::YEAR_SENIOR,
             'title' => $title,
+            'race_id' => $raceId,
+            'turn' => $turn,
+            'month' => intdiv($turn + 1, 2),
+            'half' => $turn % 2 === 0 ? 'Late' : 'Early',
         ]);
-
-        DB::table('race_catalog_slots')->where('id', $created->id)->update(['id' => $slotId]);
     }
+});
+
+it('links the five Senior race instances independently of local keys', function (): void {
+    $arima = RaceCatalogSlot::where('race_id', 102301)->sole();
+    $arima->replicate()->fill(['year' => RaceCatalogSlot::YEAR_CLASSIC, 'external_ref' => 'classic-arima'])->save();
+    $this->seed(RosyDreamsRiceShowerSeeder::class);
+
+    $ids = TrainingRun::query()->sole()->raceEntries()->pluck('race_catalog_slot_id');
+    expect($ids)->toHaveCount(5)
+        ->and(RaceCatalogSlot::whereKey($ids->all())->where('year', 3)->pluck('race_id')->all())
+        ->toEqualCanonicalizing([201101, 100601, 101201, 202701, 102301]);
+});
+
+it('refuses a mismatched Senior date before writing any imported run', function (): void {
+    RaceCatalogSlot::where('race_id', 102301)->sole()->update(['half' => 'Early']);
+
+    expect(fn () => (new RosyDreamsRiceShowerSeeder)->run())->toThrow(ModelNotFoundException::class);
+    expect(TrainingRun::where('import_source', ROSY_SOURCE)->exists())->toBeFalse();
 });
 
 it('seeds the eighteen members the report names', function (): void {
