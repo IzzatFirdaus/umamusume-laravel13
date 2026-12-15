@@ -76,6 +76,9 @@ const props = defineProps<{
      * the deck and not a position.
      */
     error?: string;
+    busy?: boolean;
+    saving?: boolean;
+    saved?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -217,6 +220,7 @@ function focusRow(): void {
                     min="1"
                     :max="levelCeiling"
                     class="min-h-11 w-20 rounded-md border border-rule bg-raised px-2 text-sm text-ink"
+                    :disabled="busy"
                     :value="cardLevel ?? ''"
                     :aria-label="`Level for ${label}`"
                     @input="onLevel"
@@ -241,6 +245,7 @@ function focusRow(): void {
                     <button
                         v-for="option in (['OWNED', 'RENTED'] as const)"
                         :key="option"
+                        :disabled="busy"
                         type="button"
                         class="min-h-11 rounded-md border border-rule px-3 text-xs font-semibold"
                         :class="
@@ -257,6 +262,7 @@ function focusRow(): void {
             </div>
 
             <button
+                :disabled="busy"
                 type="button"
                 class="min-h-11 rounded-pill border border-rule px-3 text-sm font-semibold text-ink hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 transition-colors duration-150 ease-out"
                 :aria-label="card ? `Replace the card in ${label}` : `Choose a card for ${label}`"
@@ -268,6 +274,7 @@ function focusRow(): void {
 
             <button
                 v-if="card"
+                :disabled="busy"
                 type="button"
                 class="min-h-11 rounded-pill border border-rule px-3 text-sm font-semibold text-ink hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 transition-colors duration-150 ease-out"
                 :aria-label="`Set ${label} to not equipped`"
@@ -277,6 +284,10 @@ function focusRow(): void {
             </button>
         </div>
 
+        <p v-if="busy !== undefined" role="status" :class="saving || saved ? 'text-sm text-ink' : 'sr-only'">
+            <template v-if="saving">Saving slot {{ position }}…</template>
+            <template v-else-if="saved">Slot {{ position }} saved.</template>
+        </p>
         <p v-if="error" role="alert" class="w-full text-xs text-risk">{{ error }}</p>
     </li>
 </template>

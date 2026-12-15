@@ -152,6 +152,8 @@ const form = useForm({
 });
 
 /** Which slot the equip buttons write to. Server-seeded, then moved in place so a Replace is one keystroke. */
+const savingSlot = ref<number | null>(null);
+const savedSlot = ref<number | null>(null);
 const filling = ref(props.picker.fillingSlot);
 const picker = ref<InstanceType<typeof CardPicker> | null>(null);
 
@@ -304,6 +306,12 @@ function goToPage(page: number): void {
  * row itself, which is the focusable element).
  */
 function save(slot: number, change: Partial<(typeof form.deck)[number]>): void {
+    // Each PUT contains every slot. A second request could cancel the first and
+    // send its previous ownership or card before confirmation.
+    if (form.processing || savingSlot.value !== null) return;
+    const trigger = document.activeElement;
+    savedSlot.value = null;
+    savingSlot.value = slot;
     // Carry the picker's current query (page, type, name) through the write. The redirect uses it to
     // return to the same page and filter, so equipping a card from page 3 does not send the Trainer
     // back to page 1.
@@ -314,7 +322,16 @@ function save(slot: number, change: Partial<(typeof form.deck)[number]>): void {
         preserveScroll: true,
         onSuccess: () => {
             Object.assign(form.deck[slot], change);
+            savedSlot.value = slot;
             nextTick(() => document.getElementById(`deck-slot-${slot}`)?.focus());
+        },
+        onFinish: () => {
+            savingSlot.value = null;
+            if (savedSlot.value === null && trigger instanceof HTMLElement) {
+                nextTick(() => {
+                    if (document.activeElement === document.body) trigger.focus();
+                });
+            }
         },
     });
     form.transform(data => data);
@@ -327,6 +344,8 @@ function save(slot: number, change: Partial<(typeof form.deck)[number]>): void {
  * follows replaces the whole screen.
  */
 function saveAndContinue(): void {
+    if (form.processing || savingSlot.value !== null) return;
+    savedSlot.value = null;
     form.put(props.action, {
         preserveScroll: true,
         onSuccess: () => {
@@ -461,7 +480,7 @@ function setOwnership(position: number, ownership: 'OWNED' | 'RENTED'): void {
             <button
                 type="button"
                 class="inline-flex min-h-11 items-center justify-center rounded-md border primary-action-border bg-primary-action px-4 text-sm font-semibold text-on-primary-action hover:bg-primary-action/90 disabled:cursor-wait disabled:opacity-60"
-                :disabled="form.processing"
+                :disabled="form.processing || savingSlot !== null"
                 @click="saveAndContinue()"
             >
                 Continue to preflight
@@ -550,10 +569,13 @@ function setOwnership(position: number, ownership: 'OWNED' | 'RENTED'): void {
                         :card-level="form.deck[slot.position].card_level"
                         :filling-slot="filling"
                         :error="errorFor(slot.position)"
+                        :busy="form.processing || savingSlot !== null"
+                        :saving="savingSlot === slot.position"
+                        :saved="savedSlot === slot.position"
                         @replace="replace"
                         @ownership="setOwnership"
                         @clear="clearSlot"
-                        @level="(position, value) => (form.deck[position].card_level = value)"
+                        @level="(position, value) => { savedSlot = null; form.deck[position].card_level = value }"
                     />
                 </ul>
 
@@ -561,6 +583,7 @@ function setOwnership(position: number, ownership: 'OWNED' | 'RENTED'): void {
                     <button
                         type="button"
                         class="inline-flex min-h-11 items-center justify-center rounded-md border border-rule bg-raised px-4 text-sm font-semibold text-ink hover:bg-panel"
+                        :disabled="form.processing || savingSlot !== null"
                         @click="addCard"
                     >
                         Add a card

@@ -742,6 +742,57 @@ async function render(browser, component, mode, width, height, theme = 'light', 
             await expand.press('Enter');
             if (await tier.inputValue() !== '1' || await deck.locator('details[aria-labelledby^="deck-ladder-"][open]').count() !== 2)
                 issues.push('tier lost on reopen');
+            if (process.argv.includes('--slot-overlap')) {
+                const url = routes[component][0];
+                const one = page.locator('#deck-slot-1');
+                const two = page.locator('#deck-slot-2');
+                const remove = two.getByRole('button', { name: /not equipped/ });
+                const rent = one.getByRole('button', { name: 'Rented', exact: true });
+                const own = one.getByRole('button', { name: 'Owned', exact: true });
+                const status = page.locator('[role=status]').filter({hasText:/slot [12]/i});
+                const gate = Promise.withResolvers();
+                const writes = [];
+                const started = Promise.withResolvers();
+                await page.route(origin + url + '**', async route => {
+                    const request = route.request();
+                    if (request.method() !== 'PUT') return route.fallback();
+                    const {deck: body} = request.postDataJSON();
+                    writes.push([body[1], body[2]]);
+                    const props = structuredClone(fixture(component, mode, 'light', null, url));
+                    props.slots[0].ownership = body[1].ownership;
+                    if (!body[2].support_card_id)
+                        Object.assign(props.slots[1], {card:null, selected:'', ownership:null, card_level:null});
+                    started.resolve();
+                    await gate.promise;
+                    await route.fulfill({headers:{'X-Inertia':'true'}, json:{component,props,url,version:'lab'}});
+                });
+                try {
+                    await rent.press('Enter');
+                    await started.promise;
+                    await one.evaluate(el => el.scrollIntoView({block:'center'}));
+                    await page.screenshot({path:output + '/' + name + '-pending.png'});
+                    if (!await remove.isDisabled() || !await own.isDisabled() || !await one.getByRole('spinbutton').isDisabled())
+                        issues.push('conflicting deck edits enabled');
+                    if (!/Saving slot 1/.test((await status.allTextContents()).join(''))) issues.push('missing pending announcement');
+                    await remove.evaluate(button => button.click());
+                    await page.waitForFunction(() => document.readyState === 'complete');
+                } finally { gate.resolve(); }
+                const confirmations = [];
+                for (const [i, id, button] of [[1,1,null],[2,2,remove],[3,1,own]]) {
+                    if (button) await button.tap();
+                    const confirmed = await page.waitForFunction(n => document.activeElement.id === 'deck-slot-' + n,
+                        id, {timeout:2500}).catch(() => null);
+                    if (!confirmed || writes.length !== i) { issues.push('lost slot focus or superseded write ' + i); break; }
+                    confirmations.push((await status.allTextContents()).join(''));
+                    if (!confirmations.at(-1).includes('Slot ' + id + ' saved')) issues.push('missing confirmation ' + i);
+                    const [a,b] = writes.at(-1);
+                    if (Number(a.support_card_id) !== 1 || Number(a.card_level) !== 30 || a.ownership !== (i === 3 ? 'OWNED' : 'RENTED')
+                        || (i === 1 ? Number(b.support_card_id) !== 2 || Number(b.card_level) !== 30 || b.ownership !== 'OWNED'
+                            : b.support_card_id || b.card_level || b.ownership || await remove.count()))
+                        issues.push('incorrect subsequent payload ' + i);
+                }
+                probes.push({writes, confirmations, issues: []});
+            }
             if (process.argv.includes('--slot-writes')) {
                 const url = routes[component][0];
                 const slot = page.locator('#deck-slot-1');
