@@ -116,6 +116,13 @@ function onKeydown(event: KeyboardEvent): void {
         return;
     }
 
+    if (!isOpen.value) {
+        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
+            return;
+        }
+        isOpen.value = true;
+    }
+
     const opts = filteredOptions.value;
     if (!opts.length) {
         return;
@@ -152,6 +159,20 @@ function selectOption(opt: Option): void {
 function onOptionClick(opt: Option): void {
     selectOption(opt);
 }
+
+// A refreshed catalogue must not silently transfer keyboard selection to another skill.
+watch(filteredOptions, (options, previous) => {
+    const index = highlightedIndex.value;
+    if (index >= 0 && options[index]?.id !== previous[index]?.id) {
+        highlightedIndex.value = -1;
+    }
+});
+
+watch(() => props.disabled, (disabled) => {
+    if (disabled) {
+        isOpen.value = false;
+    }
+});
 
 watch(isOpen, (open) => {
     if (!open) {
@@ -213,6 +234,7 @@ function handleClickOutside(event: MouseEvent): void {
                 class="absolute inset-y-0 right-0 flex items-center px-3 text-ink-muted hover:text-ink"
                 aria-hidden="true"
                 tabindex="-1"
+                :disabled="disabled"
                 @click="isOpen = !isOpen"
             >
                 <svg
