@@ -622,7 +622,20 @@ function submit(): void {
         preserveScroll: true,
         onSuccess: (page) => {
             const appearance = readAppearance(page.props.app);
-            if (!committedReceipt(page.props.flash ?? {}, appearance, requestId, expected)) {
+            const flash = page.props.flash ?? {};
+
+            // Advance the baseline to the revision the server actually committed under
+            // (flash.preferencesSavedRevision), falling back to the appearance snapshot when the
+            // server reported no saved revision. This runs before the receipt check so a later
+            // accent save without reload is always compared against the server's current revision,
+            // even when the appearance snapshot is too stale to validate the receipt.
+            const savedRevision = flash.preferencesSavedRevision;
+            baselineRevision.value =
+                savedRevision !== undefined && savedRevision !== null
+                    ? String(savedRevision)
+                    : appearance?.preferencesRevision ?? null;
+
+            if (!committedReceipt(flash, appearance, requestId, expected)) {
                 saveError.value = 'This save could not be confirmed. Your draft is retained. Reload the saved preferences before trying again.';
                 focusErrors();
                 return;
@@ -631,7 +644,6 @@ function submit(): void {
             // If a control changed while the request was in flight, it remains dirty. A later
             // response never adopts those newer, unsent values as the committed baseline.
             baselineDraft.value = JSON.parse(submittedSnapshot);
-            baselineRevision.value = appearance?.preferencesRevision ?? null;
             pristine.value = submittedSnapshot;
         },
         onError: () => focusErrors(true),
