@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AppLayout from '../../../layouts/AppLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
-import { nextTick, ref, watch } from 'vue';
+import { nextTick, ref } from 'vue';
 
 /*
  * The snapshot read-back. This screen exists so a Trainer reads exactly what will be written before
@@ -66,22 +66,51 @@ const form = useForm(props.payload as Record<string, string | number | boolean |
  */
 const alertRef = ref<HTMLDivElement | null>(null);
 
-watch(() => form.hasErrors, (hasErrors) => {
-    if (hasErrors) {
-        void nextTick(() => alertRef.value?.focus());
-    }
-});
+const uncertain = ref(false);
+const focusAlert = () => void nextTick(() => alertRef.value?.focus());
+const interrupted = (): false => {
+    uncertain.value = true;
+    acknowledged.value = false;
+    focusAlert();
+    return false;
+};
 
 const acknowledged = ref(false);
+// An error redirect can read another tab's parked draft. Never submit the old form under new rows.
+const changedDraft = ref(false);
+const originalDraft = JSON.stringify(props.payload);
 
 const submit = (): void => {
     // The commit is final: no undo follows it, so the acknowledgement is part of the gate
     // (AUD-20261102-009 F-01).
-    if (!acknowledged.value || !props.has_draft) {
+    if (form.processing || uncertain.value || changedDraft.value || !acknowledged.value || !props.has_draft) {
         return;
     }
 
-    form.post(props.action);
+    form.clearErrors();
+    form.post(props.action, {
+        onBeforeUpdate: page => {
+            if (page.component === 'Career/Snapshot/Review' &&
+                (!page.props.has_draft || JSON.stringify(page.props.payload) !== originalDraft)) {
+                changedDraft.value = true;
+                acknowledged.value = false;
+            }
+            const run = page.props.run as { id?: number; umamusume_id?: number; scenario?: string } | undefined;
+            if (page.component !== 'Career/Cockpit' || page.props.flash?.error || page.props.flash?.status !== 'Snapshot recorded.'
+                || !Number.isSafeInteger(run?.id) || Number(run?.id) < 1 || Object.keys(page.props.errors ?? {}).length
+                || Number(run?.umamusume_id) !== Number(form.umamusume_id) || run?.scenario !== form.scenario) {
+                page.props.flash = { ...page.props.flash, status: page.component === 'Career/Snapshot/Review'
+                    ? null : 'Recording not confirmed. Check your careers before starting another snapshot.' };
+            }
+        },
+        onSuccess: page => {
+            if (page.component !== 'Career/Cockpit' || page.props.flash?.status !== 'Snapshot recorded.') interrupted();
+        },
+        onError: focusAlert,
+        onCancel: interrupted,
+        onNetworkError: interrupted,
+        onHttpException: interrupted,
+    });
 };
 
 const treatment = (state: string): string => {
@@ -158,13 +187,15 @@ const treatment = (state: string): string => {
         </section>
 
         <div
-            v-if="form.hasErrors"
+            v-if="form.hasErrors || uncertain"
             ref="alertRef"
             role="alert"
             tabindex="-1"
             class="mt-6 max-w-3xl rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk"
         >
-            <p class="font-semibold">The snapshot was not recorded.</p>
+            <p v-if="uncertain">Recording not confirmed. A career may already exist. Check <a class="underline" href="/training-runs">your careers</a> before starting another snapshot.</p>
+            <p v-else-if="changedDraft">The draft changed. Return to setup and check the entries before recording.</p>
+            <p v-else class="font-semibold">The snapshot was not recorded.</p>
             <ul class="mt-1 list-disc pl-4">
                 <li v-for="(message, key) in form.errors" :key="key">{{ message }}</li>
             </ul>
@@ -176,6 +207,7 @@ const treatment = (state: string): string => {
             <input
                 id="snapshot-acknowledged"
                 v-model="acknowledged"
+                :disabled="form.processing || uncertain || changedDraft"
                 type="checkbox"
                 class="mt-0.5"
                 required
@@ -196,7 +228,7 @@ const treatment = (state: string): string => {
         <div class="mt-6 flex flex-wrap items-center gap-3">
             <button
                 type="button"
-                :disabled="form.processing || !props.has_draft || !acknowledged"
+                :disabled="form.processing || uncertain || changedDraft || !props.has_draft || !acknowledged"
                 class="inline-flex min-h-11 items-center rounded-md primary-action-inset-border bg-primary-action px-4 text-sm font-bold text-on-primary-action disabled:opacity-60"
                 @click="submit"
             >

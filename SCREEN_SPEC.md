@@ -3386,6 +3386,8 @@ Read-only. The screen states the position it will enter at; nothing is written u
 
 **Purpose.** Edit the position and current state the entry screen reads, on their own screen, so the entry stays a reading rather than a form.
 
+Review parks a draft. Keep the entries during interruption and allow retry. Only a matching returned draft may proceed to recording.
+
 #### Route / Location
 
 `GET /career/snapshot/setup`, name `career.snapshot.setup` (`SnapshotController::setup`).
@@ -3403,6 +3405,8 @@ Prefilled from the request the setup step carried, and validated by `StoreSnapsh
 ### 4.24 SCR-CAR-027 — Career Snapshot: review
 
 **Purpose.** The last read before the snapshot is stored: the whole position and state in one place, with the commit affordance beside it.
+
+Block repeat activation while recording. Focus refusals. A changed draft requires a fresh review. After uncertain delivery clear acknowledgement and check Careers before recording again.
 
 #### Route / Location
 
@@ -3571,7 +3575,7 @@ rest of §4 (ADR-0007, C-7).
 |---|---|---|---|
 | SCR-CAR-030 Run settings | Read a run's identity before editing it | run found → stored identity values; missing run → 404; invalid write → the shared error path of `runs.update` | `CockpitController::settings` → `Career/RunSettings.vue` |
 | SCR-CAR-031 Confirm delete | Name what a destructive step removes | run found → the cascading children and confirm/cancel pair; missing run → 404; unconfirmed `DELETE` refused by `runs.destroy` | `TrainingRunController::confirmDelete` → `Career/ConfirmDelete.vue` |
-| SCR-CAR-032 Turn correction | Read one recorded turn before correcting it | turn found → stored values; wrong `{turn}` → 404; invalid write → the shared error path of `runs.turns.update` | `TrainingRunController::editTurn` → `Career/TurnEdit.vue` |
+| SCR-CAR-032 Turn correction | Read one recorded turn before correcting it | turn found → stored values; wrong `{turn}` → 404; invalid write → focus the refusal and retain the correction. While pending, after acceptance or if unconfirmed, prevent a second write. Check Career Timeline before correcting again | `TrainingRunController::editTurn` → `Career/TurnEdit.vue` |
 | SCR-REV-002 Review detail | Inspect and resolve one match candidate | candidate found → its fields and resolve/reopen actions; already resolved → the settled state; missing candidate → 404 | `ReviewController::show` → `Review/Detail.vue` |
 | SCR-VET-005 Transfer requests | Read offers made from the Veteran library | offers → the list and complete/withdraw actions; no offers → the named empty state | `TransferRequestController::index` → `Veterans/TransferRequests.vue` |
 | SCR-SYS-013/014/015 Database lists | Reuse the shared catalog list at each area's own address | rows → list; no rows → the area's named empty state; search → filtered rows | `CatalogController::databaseIndex`, `SupportCardController::databaseIndex`, `SkillController::databaseIndex` |

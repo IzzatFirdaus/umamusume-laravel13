@@ -6,7 +6,7 @@ import { BaseButton, BaseCheckbox, BaseInput, BaseSelect, BaseTextarea } from '.
 import Combobox from '../../../components/ui/Combobox.vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { useImeSafeSubmit } from '../../../composables/useImeSafeSubmit';
-import { computed, reactive, ref } from 'vue';
+import { computed, nextTick, reactive, ref } from 'vue';
 
 /*
  * The snapshot form. One pass, not a wizard: a Trainer holding a client partway through a career
@@ -188,12 +188,51 @@ const fieldStates = computed<Record<string, string>>(() => {
     return states;
 });
 
+const alertRef = ref<HTMLElement | null>(null);
+const uncertain = ref(false);
+const focusAlert = () => void nextTick(() => alertRef.value?.focus());
+const interrupted = (): false => {
+    uncertain.value = true;
+    focusAlert();
+    return false;
+};
+
 const submit = (): void => {
+    if (form.processing) return;
+    form.clearErrors();
+    uncertain.value = false;
     // A POST, not a GET: the notes field takes 5000 characters, and a query string would carry them
     // into the address bar, the browser history and every request log between here and the review
     // (AUD-20261102-008 F-01).
+    const submitted = { ...form.data(), field_states: fieldStates.value };
     form.transform((data) => ({ ...data, field_states: fieldStates.value }))
-        .post(props.review, { preserveScroll: true });
+        .post(props.review, {
+            preserveScroll: true,
+            onBeforeUpdate: page => {
+                // Laravel trims text and converts blank fields to null. Zero remains a reading.
+                const normalized = (value: unknown) => String(value ?? '').trim();
+                const returned = page.props.payload as Record<string, unknown> | undefined;
+                const states = returned?.field_states as Record<string, unknown> | undefined;
+                const matches = page.component === 'Career/Snapshot/Review' && page.props.has_draft === true
+                    && !page.props.flash?.error && !Object.keys(page.props.errors ?? {}).length
+                    && Object.entries(submitted).every(([key, value]) => key === 'field_states'
+                        ? Object.entries(submitted.field_states).every(([field, state]) => states?.[field] === state)
+                        : normalized(returned?.[key]) === normalized(value));
+                if (page.component === 'Career/Snapshot/Review' && !matches) page.props.has_draft = false;
+                if (page.component !== 'Career/Snapshot/Setup' && !matches) {
+                    page.props.flash = { ...page.props.flash, status: 'Review not confirmed. Return to setup and check your entries.' };
+                } else if (page.props.flash?.status === 'Snapshot recorded.') {
+                    page.props.flash = { ...page.props.flash, status: null };
+                }
+            },
+            onSuccess: page => {
+                if (page.component !== 'Career/Snapshot/Review' || page.props.has_draft !== true) interrupted();
+            },
+            onError: focusAlert,
+            onCancel: interrupted,
+            onNetworkError: interrupted,
+            onHttpException: interrupted,
+        });
 };
 
 /*
@@ -252,7 +291,15 @@ const positionErrors = computed<string[]>(() => {
             <span class="step is-empty" role="listitem"><span class="n" aria-hidden="true">3</span>Review</span>
         </nav>
 
-        <form id="snapshot-form" ref="setupForm" class="max-w-3xl space-y-6" @submit.prevent="submit">
+        <div v-if="uncertain || form.hasErrors" ref="alertRef" role="alert" tabindex="-1"
+            class="mb-4 max-w-3xl rounded-md border border-risk bg-raised p-3 text-sm text-risk">
+            <p v-if="uncertain">Review not confirmed. Your entries are still here. Check them and choose Review snapshot again.</p>
+            <ul v-else class="list-disc pl-5">
+                <li v-for="(message, key) in form.errors" :key="key">{{ message }}</li>
+            </ul>
+        </div>
+        <p v-if="form.processing" role="status" class="text-sm text-ink-muted">Reading the snapshot back…</p>
+        <form :inert="form.processing" id="snapshot-form" ref="setupForm" class="max-w-3xl space-y-6" @submit.prevent="submit">
             <section aria-labelledby="snapshot-scenario-heading" class="card">
                 <h2 id="snapshot-scenario-heading">Scenario</h2>
                 <BaseSelect
@@ -456,7 +503,6 @@ const positionErrors = computed<string[]>(() => {
             <!-- The submit lives once, in the head band (`DESIGN.md`: one accent per screen);
                  the foot keeps the exit and the write's own status line. -->
             <div class="flex flex-wrap items-center gap-3">
-                <p v-if="form.processing" role="status" class="text-sm text-ink-muted">Reading the snapshot back…</p>
                 <Link
                     href="/career/snapshot"
                     class="inline-flex min-h-11 items-center justify-center rounded-md border border-rule bg-raised px-4 text-sm font-semibold text-ink hover:bg-panel"

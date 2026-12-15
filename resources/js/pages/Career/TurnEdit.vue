@@ -99,7 +99,21 @@ watch(
  * being collapsed by `Number('')`. The five stats are required by the request, so they always
  * travel as numbers; the rest travel as `null` when the Trainer cleared them.
  */
+// A correction appends a revision. The redirect can still display the superseded row.
+const outcome = ref<'editing' | 'uncertain' | 'accepted'>('editing');
+const focusAlert = () => void nextTick(() => alertRef.value?.focus());
+const interrupted = (): false => {
+    outcome.value = 'uncertain';
+    focusAlert();
+    return false;
+};
+
 const submit = (): void => {
+    if (form.processing || outcome.value !== 'editing') return;
+    const run = props.run.id;
+    const { id, turn } = props.turn;
+    const expected = 'Turn ' + turn + ' updated.';
+    form.clearErrors();
     form
         .transform((data) => ({
             ...data,
@@ -111,13 +125,26 @@ const submit = (): void => {
             condition: data.condition === '' ? null : data.condition,
         }))
         .put(props.update_url, {
-            // A refusal is a state change the Trainer did not ask for and must be told about. The
-            // alert is `role="alert"`, but a live region that is inserted does not move the caret —
-            // keyboard and screen-reader users were left at the submit button with no way to reach
-            // the list. Focus lands on the alert instead (AUD-20261102-009 F-02).
-            onError: () => {
-                nextTick(() => alertRef.value?.focus());
+            preserveScroll: true,
+            onBeforeUpdate: page => {
+                const data = page.props as unknown as typeof props;
+                const editor = page.component === 'Career/TurnEdit';
+                const matches = data.run?.id === run && (editor
+                    ? data.turn?.id === id && data.turn?.turn === turn
+                    : page.component === 'Career/Cockpit');
+                if (!matches || page.props.flash?.error || Object.keys(page.props.errors ?? {}).length
+                    || page.props.flash?.status !== expected) {
+                    page.props.flash = { ...page.props.flash, status: editor ? null : 'Correction not confirmed. Check Career Timeline.' };
+                }
             },
+            onSuccess: page => {
+                if (page.props.flash?.status === expected) outcome.value = 'accepted';
+                else interrupted();
+            },
+            onError: focusAlert,
+            onCancel: interrupted,
+            onNetworkError: interrupted,
+            onHttpException: interrupted,
         });
 };
 </script>
@@ -159,19 +186,21 @@ const submit = (): void => {
             </p>
 
             <div
-                v-if="form.hasErrors"
+                v-if="form.hasErrors || outcome === 'uncertain'"
                 ref="alertRef"
                 role="alert"
                 tabindex="-1"
                 class="mt-3 rounded-md border border-risk bg-raised p-3 text-sm text-risk"
             >
-                <p class="font-semibold">The correction was not saved.</p>
+                <p v-if="outcome === 'uncertain'">Correction not confirmed. Check Career Timeline before correcting the latest reading.</p>
+                <p v-else class="font-semibold">The correction was not saved.</p>
                 <ul class="mt-1 list-disc pl-5">
                     <li v-for="(message, key) in form.errors" :key="key">{{ message }}</li>
                 </ul>
             </div>
 
             <form class="mt-3 grid grid-cols-2 gap-3 text-sm @4xl:grid-cols-3" @submit.prevent="submit">
+                <fieldset class="contents" :disabled="form.processing || outcome !== 'editing'">
                 <BaseInput id="turn" v-model="form.turn" type="number" label="Turn" min="1" />
                 <div class="flex flex-col gap-1">
                     <StatBadge stat="speed" variant="plain" />
@@ -211,18 +240,19 @@ const submit = (): void => {
                 />
                 <BaseInput id="condition" v-model="form.condition" label="Condition" />
 
+                </fieldset>
                 <div class="col-span-2 flex flex-wrap items-center gap-3 @4xl:col-span-3">
                     <button
                         type="submit"
                         class="inline-flex min-h-11 items-center rounded-full border-2 border-rule px-4 font-bold text-ink-strong disabled:opacity-60"
-                        :disabled="form.processing"
+                        :disabled="form.processing || outcome !== 'editing'"
                     >
                         {{ form.processing ? 'Saving…' : 'Save correction' }}
                     </button>
                     <LinkButton :href="props.timeline_url" variant="secondary" size="sm">
                         Career Timeline
                     </LinkButton>
-                    <p v-if="form.recentlySuccessful" role="status" class="text-xs text-ink-muted">Saved.</p>
+                    <p v-if="outcome === 'accepted'" role="status" class="text-sm text-ink-muted">Correction accepted. Open Career Timeline for the latest reading before editing again.</p>
                 </div>
             </form>
         </section>

@@ -1,0 +1,2340 @@
+{
+  "r1/Career-TurnEdit-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 109,
+        "width": 293.9375,
+        "height": 33.59375,
+        "top": 109,
+        "right": 581.9375,
+        "bottom": 142.59375,
+        "left": 288
+      }
+    },
+    "checks": [
+      {
+        "step": "first",
+        "requests": 2,
+        "alert": [
+          "The correction was not saved.Check speed first"
+        ]
+      },
+      {
+        "step": "second",
+        "requests": 2,
+        "alert": [
+          "The correction was not saved.Check speed second"
+        ]
+      },
+      {
+        "step": "disconnect",
+        "requests": 2,
+        "alert": []
+      },
+      {
+        "step": "cancel",
+        "requests": 2,
+        "alert": []
+      },
+      {
+        "step": "contradiction",
+        "requests": 2,
+        "alert": []
+      },
+      {
+        "step": "confirmed",
+        "requests": 2,
+        "alert": []
+      }
+    ],
+    "issues": [
+      "first duplicate or wrong verb",
+      "second duplicate or wrong verb",
+      "disconnect duplicate or wrong verb",
+      "disconnect feedback",
+      "disconnect unsafe retry",
+      "cancel duplicate or wrong verb",
+      "cancel feedback",
+      "cancel unsafe retry",
+      "contradiction duplicate or wrong verb",
+      "contradiction feedback",
+      "contradiction unsafe retry",
+      "confirmed duplicate or wrong verb",
+      "unexpected destination or receipt"
+    ],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-Dln4ritJ.css": "89c3a3c8723665349779d69b2eba28a3f68145f2c3e61b5f5f3defde7d7b7b3f",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-Bq1xyXUL.js": "2e2442fa26e67ecf7a7a53a884efa942645d4a06785708e57f2328b2f87f9802",
+      "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-B_oBW80p.js": "2c13703a04482731e7cc28d71414bf28210d7c6de1d852b418796fad178a2bf6",
+      "/build/assets/TurnEdit-P37UCZdS.js": "4f2e403348c28ded8d13950153fd8ed5ecf55dd3007c5fd4f57370d77f58a987",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-BTml6icG.js": "7bb0f104a9fd62a2ebebccea55f5ebe59050dd03416a955c3db0311c044d1019",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-Dxya64jO.js": "9c84ad6fcb8105e83c4f98b5eff36b25409560ecabcd8ce08fbb9b7ca158322a",
+      "/build/assets/StatBadge.vue_vue_type_script_setup_true_lang-CW2Xd4VZ.js": "02ce908784959b9e1b6646b5dd671e181e6b72fd7266969debb7f59d247974b7",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-B9Xciia9.js": "c49bd9e3301f39c88ec2381512ea2b31129fe77ef4572c45a38dc972b85388c8",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-BFO1LtFp.js": "a67dd93d0f7ad6cf7eec61f43e2f316d1d09a27628b209ac9ed157e0e34a9abd",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-Cvh2hDcu.js": "6777e7ad3ba1280d4a852fe233cf2a403da890491b005d815869a4a07110e9a3",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a"
+    },
+    "probes": [],
+    "manifest": "bf5a4ac2bb0791e4dfc50e6855a619468f0600db5ca5d8e5e0347806851a4151",
+    "browser": "156.0.8078.79"
+  },
+  "r1/Career-TurnEdit-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 135.671875,
+        "width": 293.9375,
+        "height": 33.59375,
+        "top": 135.671875,
+        "right": 309.9375,
+        "bottom": 169.265625,
+        "left": 16
+      }
+    },
+    "checks": [
+      {
+        "step": "first",
+        "requests": 2,
+        "alert": [
+          "The correction was not saved.Check speed first"
+        ]
+      },
+      {
+        "step": "second",
+        "requests": 2,
+        "alert": [
+          "The correction was not saved.Check speed second"
+        ]
+      },
+      {
+        "step": "disconnect",
+        "requests": 2,
+        "alert": []
+      },
+      {
+        "step": "cancel",
+        "requests": 2,
+        "alert": []
+      },
+      {
+        "step": "contradiction",
+        "requests": 2,
+        "alert": []
+      },
+      {
+        "step": "confirmed",
+        "requests": 2,
+        "alert": []
+      }
+    ],
+    "issues": [
+      "first duplicate or wrong verb",
+      "second duplicate or wrong verb",
+      "disconnect duplicate or wrong verb",
+      "disconnect feedback",
+      "disconnect unsafe retry",
+      "cancel duplicate or wrong verb",
+      "cancel feedback",
+      "cancel unsafe retry",
+      "contradiction duplicate or wrong verb",
+      "contradiction feedback",
+      "contradiction unsafe retry",
+      "confirmed duplicate or wrong verb",
+      "unexpected destination or receipt"
+    ],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-Dln4ritJ.css": "89c3a3c8723665349779d69b2eba28a3f68145f2c3e61b5f5f3defde7d7b7b3f",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-Bq1xyXUL.js": "2e2442fa26e67ecf7a7a53a884efa942645d4a06785708e57f2328b2f87f9802",
+      "/build/assets/TurnEdit-P37UCZdS.js": "4f2e403348c28ded8d13950153fd8ed5ecf55dd3007c5fd4f57370d77f58a987",
+      "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-B_oBW80p.js": "2c13703a04482731e7cc28d71414bf28210d7c6de1d852b418796fad178a2bf6",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-B9Xciia9.js": "c49bd9e3301f39c88ec2381512ea2b31129fe77ef4572c45a38dc972b85388c8",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-Dxya64jO.js": "9c84ad6fcb8105e83c4f98b5eff36b25409560ecabcd8ce08fbb9b7ca158322a",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-BTml6icG.js": "7bb0f104a9fd62a2ebebccea55f5ebe59050dd03416a955c3db0311c044d1019",
+      "/build/assets/StatBadge.vue_vue_type_script_setup_true_lang-CW2Xd4VZ.js": "02ce908784959b9e1b6646b5dd671e181e6b72fd7266969debb7f59d247974b7",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-BFO1LtFp.js": "a67dd93d0f7ad6cf7eec61f43e2f316d1d09a27628b209ac9ed157e0e34a9abd",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-Cvh2hDcu.js": "6777e7ad3ba1280d4a852fe233cf2a403da890491b005d815869a4a07110e9a3",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd"
+    },
+    "probes": [],
+    "manifest": "bf5a4ac2bb0791e4dfc50e6855a619468f0600db5ca5d8e5e0347806851a4151",
+    "browser": "156.0.8078.79"
+  },
+  "r1/Career-Snapshot-Setup-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 109,
+        "width": 594.875,
+        "height": 33.59375,
+        "top": 109,
+        "right": 882.875,
+        "bottom": 142.59375,
+        "left": 288
+      }
+    },
+    "checks": [
+      {
+        "step": "first",
+        "requests": 2,
+        "alert": []
+      },
+      {
+        "step": "second",
+        "requests": 2,
+        "alert": []
+      },
+      {
+        "step": "disconnect",
+        "requests": 2,
+        "alert": []
+      },
+      {
+        "step": "cancel",
+        "requests": 2,
+        "alert": []
+      },
+      {
+        "step": "contradiction",
+        "requests": 2,
+        "alert": []
+      },
+      {
+        "step": "confirmed",
+        "requests": 2,
+        "alert": []
+      }
+    ],
+    "issues": [
+      "first duplicate or wrong verb",
+      "first feedback",
+      "second duplicate or wrong verb",
+      "second feedback",
+      "disconnect duplicate or wrong verb",
+      "disconnect feedback",
+      "cancel duplicate or wrong verb",
+      "cancel feedback",
+      "contradiction duplicate or wrong verb",
+      "contradiction feedback",
+      "confirmed duplicate or wrong verb"
+    ],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-Dln4ritJ.css": "89c3a3c8723665349779d69b2eba28a3f68145f2c3e61b5f5f3defde7d7b7b3f",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-Bq1xyXUL.js": "2e2442fa26e67ecf7a7a53a884efa942645d4a06785708e57f2328b2f87f9802",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-BFO1LtFp.js": "a67dd93d0f7ad6cf7eec61f43e2f316d1d09a27628b209ac9ed157e0e34a9abd",
+      "/build/assets/Setup-KWwJJQ3j.js": "400a2d97958fcefdcf326c1a4dc7a0a02ff96cf60b5776ce4bf9364205537939",
+      "/build/assets/StatBadge.vue_vue_type_script_setup_true_lang-CW2Xd4VZ.js": "02ce908784959b9e1b6646b5dd671e181e6b72fd7266969debb7f59d247974b7",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-Dxya64jO.js": "9c84ad6fcb8105e83c4f98b5eff36b25409560ecabcd8ce08fbb9b7ca158322a",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-BTml6icG.js": "7bb0f104a9fd62a2ebebccea55f5ebe59050dd03416a955c3db0311c044d1019",
+      "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-JgIHlxb4.js": "080485feee12dcf5df00f20f23f0877c9ea83315b90a9367bed252c52d08264a",
+      "/build/assets/BaseTextarea.vue_vue_type_script_setup_true_lang-BsUbPsdO.js": "47ed0f8848008c667769b6c719f62bd5785c5779242d49dc52e5b37ff39775e1",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-B9Xciia9.js": "c49bd9e3301f39c88ec2381512ea2b31129fe77ef4572c45a38dc972b85388c8",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/useImeSafeSubmit-aZPocqjT.js": "0577847a5b6da6ff1a5ef4817725de0e3dc32628390faa48a6835f3245cf21be",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-DnW7T7ng.js": "46b7f4d07252fb8f6b86d57cb47edabace1bf10214af8cb651559913f5b6eb2e",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/Review-CBzzaqXM.js": "b6f8eaa7ed48d54050249d3008fa3869a9e208efe5503b6035e9f1036647ce21"
+    },
+    "probes": [],
+    "manifest": "bf5a4ac2bb0791e4dfc50e6855a619468f0600db5ca5d8e5e0347806851a4151",
+    "browser": "156.0.8078.79"
+  },
+  "r1/Career-Snapshot-Setup-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 109,
+        "width": 358,
+        "height": 67.1875,
+        "top": 109,
+        "right": 374,
+        "bottom": 176.1875,
+        "left": 16
+      }
+    },
+    "checks": [
+      {
+        "step": "first",
+        "requests": 2,
+        "alert": []
+      },
+      {
+        "step": "second",
+        "requests": 2,
+        "alert": []
+      },
+      {
+        "step": "disconnect",
+        "requests": 2,
+        "alert": []
+      },
+      {
+        "step": "cancel",
+        "requests": 2,
+        "alert": []
+      },
+      {
+        "step": "contradiction",
+        "requests": 2,
+        "alert": []
+      },
+      {
+        "step": "confirmed",
+        "requests": 2,
+        "alert": []
+      }
+    ],
+    "issues": [
+      "first duplicate or wrong verb",
+      "first feedback",
+      "second duplicate or wrong verb",
+      "second feedback",
+      "disconnect duplicate or wrong verb",
+      "disconnect feedback",
+      "cancel duplicate or wrong verb",
+      "cancel feedback",
+      "contradiction duplicate or wrong verb",
+      "contradiction feedback",
+      "confirmed duplicate or wrong verb"
+    ],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-Dln4ritJ.css": "89c3a3c8723665349779d69b2eba28a3f68145f2c3e61b5f5f3defde7d7b7b3f",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-Bq1xyXUL.js": "2e2442fa26e67ecf7a7a53a884efa942645d4a06785708e57f2328b2f87f9802",
+      "/build/assets/Setup-KWwJJQ3j.js": "400a2d97958fcefdcf326c1a4dc7a0a02ff96cf60b5776ce4bf9364205537939",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-BFO1LtFp.js": "a67dd93d0f7ad6cf7eec61f43e2f316d1d09a27628b209ac9ed157e0e34a9abd",
+      "/build/assets/StatBadge.vue_vue_type_script_setup_true_lang-CW2Xd4VZ.js": "02ce908784959b9e1b6646b5dd671e181e6b72fd7266969debb7f59d247974b7",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-Dxya64jO.js": "9c84ad6fcb8105e83c4f98b5eff36b25409560ecabcd8ce08fbb9b7ca158322a",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-B9Xciia9.js": "c49bd9e3301f39c88ec2381512ea2b31129fe77ef4572c45a38dc972b85388c8",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-BTml6icG.js": "7bb0f104a9fd62a2ebebccea55f5ebe59050dd03416a955c3db0311c044d1019",
+      "/build/assets/BaseTextarea.vue_vue_type_script_setup_true_lang-BsUbPsdO.js": "47ed0f8848008c667769b6c719f62bd5785c5779242d49dc52e5b37ff39775e1",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-DnW7T7ng.js": "46b7f4d07252fb8f6b86d57cb47edabace1bf10214af8cb651559913f5b6eb2e",
+      "/build/assets/useImeSafeSubmit-aZPocqjT.js": "0577847a5b6da6ff1a5ef4817725de0e3dc32628390faa48a6835f3245cf21be",
+      "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-JgIHlxb4.js": "080485feee12dcf5df00f20f23f0877c9ea83315b90a9367bed252c52d08264a",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd",
+      "/build/assets/Review-CBzzaqXM.js": "b6f8eaa7ed48d54050249d3008fa3869a9e208efe5503b6035e9f1036647ce21"
+    },
+    "probes": [],
+    "manifest": "bf5a4ac2bb0791e4dfc50e6855a619468f0600db5ca5d8e5e0347806851a4151",
+    "browser": "156.0.8078.79"
+  },
+  "r1/Career-Snapshot-Review-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 86,
+        "width": 1100,
+        "height": 33.59375,
+        "top": 86,
+        "right": 1388,
+        "bottom": 119.59375,
+        "left": 288
+      }
+    },
+    "checks": [
+      {
+        "step": "first",
+        "requests": 1,
+        "alert": [
+          "The snapshot was not recorded.Check speed first"
+        ]
+      },
+      {
+        "step": "second",
+        "requests": 1,
+        "alert": []
+      },
+      {
+        "step": "disconnect",
+        "requests": 1,
+        "alert": []
+      },
+      {
+        "step": "cancel",
+        "requests": 1,
+        "alert": []
+      },
+      {
+        "step": "contradiction",
+        "requests": 1,
+        "alert": []
+      },
+      {
+        "step": "confirmed",
+        "requests": 1,
+        "alert": []
+      }
+    ],
+    "issues": [
+      "second feedback",
+      "disconnect feedback",
+      "disconnect unsafe retry",
+      "cancel feedback",
+      "cancel unsafe retry",
+      "contradiction feedback",
+      "contradiction unsafe retry"
+    ],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-Dln4ritJ.css": "89c3a3c8723665349779d69b2eba28a3f68145f2c3e61b5f5f3defde7d7b7b3f",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-Bq1xyXUL.js": "2e2442fa26e67ecf7a7a53a884efa942645d4a06785708e57f2328b2f87f9802",
+      "/build/assets/Review-CBzzaqXM.js": "b6f8eaa7ed48d54050249d3008fa3869a9e208efe5503b6035e9f1036647ce21",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-B9Xciia9.js": "c49bd9e3301f39c88ec2381512ea2b31129fe77ef4572c45a38dc972b85388c8",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-BEmWWQq4.js": "7a2a78d4a6ff8b2e97b487122619468b9fe1f76f18912f98843f90d02ad82279",
+      "/build/assets/AlertRow.vue_vue_type_script_setup_true_lang-BaH6ZHbr.js": "07d1025abcd633599603313f63e1e08f3c2d5d6ad8c42dbad25d4cd638c01f19",
+      "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-B_oBW80p.js": "2c13703a04482731e7cc28d71414bf28210d7c6de1d852b418796fad178a2bf6",
+      "/build/assets/ProvenanceBadge.vue_vue_type_script_setup_true_lang-Snqdd_T6.js": "0d1d0de0dc30c732faab22aa3d5ae8590f59b7d5fbf1fd0f5eb66162c07607c0",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-DnW7T7ng.js": "46b7f4d07252fb8f6b86d57cb47edabace1bf10214af8cb651559913f5b6eb2e",
+      "/build/assets/Cockpit-Rpqc0o3D.js": "5c18a8a1405335d69d3bf6c64a47fe29e2119e21d4189a2daf2abbe082876df5",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-BFO1LtFp.js": "a67dd93d0f7ad6cf7eec61f43e2f316d1d09a27628b209ac9ed157e0e34a9abd",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-Cvh2hDcu.js": "6777e7ad3ba1280d4a852fe233cf2a403da890491b005d815869a4a07110e9a3"
+    },
+    "probes": [],
+    "manifest": "bf5a4ac2bb0791e4dfc50e6855a619468f0600db5ca5d8e5e0347806851a4151",
+    "browser": "156.0.8078.79"
+  },
+  "r1/Career-Snapshot-Review-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 86,
+        "width": 358,
+        "height": 33.59375,
+        "top": 86,
+        "right": 374,
+        "bottom": 119.59375,
+        "left": 16
+      }
+    },
+    "checks": [
+      {
+        "step": "first",
+        "requests": 1,
+        "alert": [
+          "The snapshot was not recorded.Check speed first"
+        ]
+      },
+      {
+        "step": "second",
+        "requests": 1,
+        "alert": []
+      },
+      {
+        "step": "disconnect",
+        "requests": 1,
+        "alert": []
+      },
+      {
+        "step": "cancel",
+        "requests": 1,
+        "alert": []
+      },
+      {
+        "step": "contradiction",
+        "requests": 1,
+        "alert": []
+      },
+      {
+        "step": "confirmed",
+        "requests": 1,
+        "alert": []
+      }
+    ],
+    "issues": [
+      "second feedback",
+      "disconnect feedback",
+      "disconnect unsafe retry",
+      "cancel feedback",
+      "cancel unsafe retry",
+      "contradiction feedback",
+      "contradiction unsafe retry"
+    ],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-Dln4ritJ.css": "89c3a3c8723665349779d69b2eba28a3f68145f2c3e61b5f5f3defde7d7b7b3f",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-Bq1xyXUL.js": "2e2442fa26e67ecf7a7a53a884efa942645d4a06785708e57f2328b2f87f9802",
+      "/build/assets/Review-CBzzaqXM.js": "b6f8eaa7ed48d54050249d3008fa3869a9e208efe5503b6035e9f1036647ce21",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-B9Xciia9.js": "c49bd9e3301f39c88ec2381512ea2b31129fe77ef4572c45a38dc972b85388c8",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-BEmWWQq4.js": "7a2a78d4a6ff8b2e97b487122619468b9fe1f76f18912f98843f90d02ad82279",
+      "/build/assets/AlertRow.vue_vue_type_script_setup_true_lang-BaH6ZHbr.js": "07d1025abcd633599603313f63e1e08f3c2d5d6ad8c42dbad25d4cd638c01f19",
+      "/build/assets/ProvenanceBadge.vue_vue_type_script_setup_true_lang-Snqdd_T6.js": "0d1d0de0dc30c732faab22aa3d5ae8590f59b7d5fbf1fd0f5eb66162c07607c0",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-DnW7T7ng.js": "46b7f4d07252fb8f6b86d57cb47edabace1bf10214af8cb651559913f5b6eb2e",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-BFO1LtFp.js": "a67dd93d0f7ad6cf7eec61f43e2f316d1d09a27628b209ac9ed157e0e34a9abd",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-Cvh2hDcu.js": "6777e7ad3ba1280d4a852fe233cf2a403da890491b005d815869a4a07110e9a3",
+      "/build/assets/Cockpit-Rpqc0o3D.js": "5c18a8a1405335d69d3bf6c64a47fe29e2119e21d4189a2daf2abbe082876df5",
+      "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-B_oBW80p.js": "2c13703a04482731e7cc28d71414bf28210d7c6de1d852b418796fad178a2bf6"
+    },
+    "probes": [],
+    "manifest": "bf5a4ac2bb0791e4dfc50e6855a619468f0600db5ca5d8e5e0347806851a4151",
+    "browser": "156.0.8078.79"
+  },
+  "axe/Career-TurnEdit-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 109,
+        "width": 293.9375,
+        "height": 33.59375,
+        "top": 109,
+        "right": 581.9375,
+        "bottom": 142.59375,
+        "left": 288
+      }
+    },
+    "checks": [
+      {
+        "step": "first",
+        "writes": [
+          {
+            "method": "PUT",
+            "body": {
+              "turn": "1",
+              "speed": "0",
+              "stamina": "0",
+              "power": "0",
+              "guts": "0",
+              "wit": "0",
+              "sp": 0,
+              "energy": null,
+              "energy_state": "unknown",
+              "energy_band": null,
+              "fans": null,
+              "mood": null,
+              "condition": null
+            }
+          }
+        ],
+        "alert": [
+          "The correction was not saved.Check speed first"
+        ],
+        "flash": 0,
+        "result": "Career/TurnEdit",
+        "cancelled": false
+      },
+      {
+        "step": "second",
+        "writes": [
+          {
+            "method": "PUT",
+            "body": {
+              "turn": "1",
+              "speed": "0",
+              "stamina": "0",
+              "power": "0",
+              "guts": "0",
+              "wit": "0",
+              "sp": 0,
+              "energy": null,
+              "energy_state": "unknown",
+              "energy_band": null,
+              "fans": null,
+              "mood": null,
+              "condition": null
+            }
+          }
+        ],
+        "alert": [
+          "The correction was not saved.Check speed second"
+        ],
+        "flash": 0,
+        "result": "Career/TurnEdit",
+        "cancelled": false
+      },
+      {
+        "step": "disconnect",
+        "writes": [
+          {
+            "method": "PUT",
+            "body": {
+              "turn": "1",
+              "speed": "0",
+              "stamina": "0",
+              "power": "0",
+              "guts": "0",
+              "wit": "0",
+              "sp": 0,
+              "energy": null,
+              "energy_state": "unknown",
+              "energy_band": null,
+              "fans": null,
+              "mood": null,
+              "condition": null
+            }
+          }
+        ],
+        "alert": [
+          "Correction not confirmed. Check Career Timeline before correcting the latest reading."
+        ],
+        "flash": 0,
+        "result": "Career/TurnEdit",
+        "cancelled": false
+      },
+      {
+        "step": "cancel",
+        "writes": [
+          {
+            "method": "PUT",
+            "body": {
+              "turn": "1",
+              "speed": "0",
+              "stamina": "0",
+              "power": "0",
+              "guts": "0",
+              "wit": "0",
+              "sp": 0,
+              "energy": null,
+              "energy_state": "unknown",
+              "energy_band": null,
+              "fans": null,
+              "mood": null,
+              "condition": null
+            }
+          }
+        ],
+        "alert": [
+          "Correction not confirmed. Check Career Timeline before correcting the latest reading."
+        ],
+        "flash": 0,
+        "result": "Career/TurnEdit",
+        "cancelled": true
+      },
+      {
+        "step": "contradiction",
+        "writes": [
+          {
+            "method": "PUT",
+            "body": {
+              "turn": "1",
+              "speed": "0",
+              "stamina": "0",
+              "power": "0",
+              "guts": "0",
+              "wit": "0",
+              "sp": 0,
+              "energy": null,
+              "energy_state": "unknown",
+              "energy_band": null,
+              "fans": null,
+              "mood": null,
+              "condition": null
+            }
+          }
+        ],
+        "alert": [
+          "Correction not confirmed. Check Career Timeline before correcting the latest reading."
+        ],
+        "flash": 0,
+        "result": "Career/TurnEdit",
+        "cancelled": false
+      },
+      {
+        "step": "mismatch",
+        "writes": [
+          {
+            "method": "PUT",
+            "body": {
+              "turn": "1",
+              "speed": "0",
+              "stamina": "0",
+              "power": "0",
+              "guts": "0",
+              "wit": "0",
+              "sp": 0,
+              "energy": null,
+              "energy_state": "unknown",
+              "energy_band": null,
+              "fans": null,
+              "mood": null,
+              "condition": null
+            }
+          }
+        ],
+        "alert": [
+          "Correction not confirmed. Check Career Timeline before correcting the latest reading."
+        ],
+        "flash": 0,
+        "result": "Career/TurnEdit",
+        "cancelled": false
+      },
+      {
+        "step": "confirmed",
+        "writes": [
+          {
+            "method": "PUT",
+            "body": {
+              "turn": "1",
+              "speed": "0",
+              "stamina": "0",
+              "power": "0",
+              "guts": "0",
+              "wit": "0",
+              "sp": 0,
+              "energy": null,
+              "energy_state": "unknown",
+              "energy_band": null,
+              "fans": null,
+              "mood": null,
+              "condition": null
+            }
+          }
+        ],
+        "alert": [],
+        "flash": 1,
+        "result": "Career/TurnEdit",
+        "cancelled": false
+      }
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-CGXHpZN5.js": "9b7157aadb3c8bb7b9b5bec70f86876644df3d3c2df8f61c1a4999f49873b846",
+      "/build/assets/TurnEdit-PIUrs1Xu.js": "42f4e3870e5073ba5c8fe43edc7e9e2c65acc2d9bf36e8d3bb4a72e478cb5c8c",
+      "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-7C9Azh-4.js": "4a4a77572250c2f29ad2538f06cd83fc9ad693150aee93d55d5ca093eee319ad",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-uKoWzYD-.js": "296f89cf6c0859d5b1dccddebcd112a83b83d8275187b524d69868459e3b3aa0",
+      "/build/assets/StatBadge.vue_vue_type_script_setup_true_lang-BAB69SkG.js": "e741f3deeac7a1060ebc9d82fab5e0d06534042f5bdcc4898d489a802da19ae6",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CJj-KuWR.js": "1eaae07f4e2c6667c9797df6c6e1913afe82158b7fef0b8b7efae1b51e511f3f",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-C50PUE7H.js": "de892363b7a43e09bff0d894b2d2cbf19e41bcd9b03a6fabd4a965b43d685ec3",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-H65Hz28n.js": "769b264f5c377469041d030fc8ea1d5233f76d5b474b56d7724b5c937ec2a338",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-nJd4QIPt.js": "cbf2f297051a43e984bf6b055d0ed35b5def2cf9f9c2742315df3648d8fccdf0",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a"
+    },
+    "probes": [],
+    "manifest": "8c6dd870eede539f5fb8dd4c92a5df3ae02486cf418731c03e61b72af0f3c10d",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  },
+  "axe/Career-TurnEdit-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 135.671875,
+        "width": 293.9375,
+        "height": 33.59375,
+        "top": 135.671875,
+        "right": 309.9375,
+        "bottom": 169.265625,
+        "left": 16
+      }
+    },
+    "checks": [
+      {
+        "step": "first",
+        "writes": [
+          {
+            "method": "PUT",
+            "body": {
+              "turn": "1",
+              "speed": "0",
+              "stamina": "0",
+              "power": "0",
+              "guts": "0",
+              "wit": "0",
+              "sp": 0,
+              "energy": null,
+              "energy_state": "unknown",
+              "energy_band": null,
+              "fans": null,
+              "mood": null,
+              "condition": null
+            }
+          }
+        ],
+        "alert": [
+          "The correction was not saved.Check speed first"
+        ],
+        "flash": 0,
+        "result": "Career/TurnEdit",
+        "cancelled": false
+      },
+      {
+        "step": "second",
+        "writes": [
+          {
+            "method": "PUT",
+            "body": {
+              "turn": "1",
+              "speed": "0",
+              "stamina": "0",
+              "power": "0",
+              "guts": "0",
+              "wit": "0",
+              "sp": 0,
+              "energy": null,
+              "energy_state": "unknown",
+              "energy_band": null,
+              "fans": null,
+              "mood": null,
+              "condition": null
+            }
+          }
+        ],
+        "alert": [
+          "The correction was not saved.Check speed second"
+        ],
+        "flash": 0,
+        "result": "Career/TurnEdit",
+        "cancelled": false
+      },
+      {
+        "step": "disconnect",
+        "writes": [
+          {
+            "method": "PUT",
+            "body": {
+              "turn": "1",
+              "speed": "0",
+              "stamina": "0",
+              "power": "0",
+              "guts": "0",
+              "wit": "0",
+              "sp": 0,
+              "energy": null,
+              "energy_state": "unknown",
+              "energy_band": null,
+              "fans": null,
+              "mood": null,
+              "condition": null
+            }
+          }
+        ],
+        "alert": [
+          "Correction not confirmed. Check Career Timeline before correcting the latest reading."
+        ],
+        "flash": 0,
+        "result": "Career/TurnEdit",
+        "cancelled": false
+      },
+      {
+        "step": "cancel",
+        "writes": [
+          {
+            "method": "PUT",
+            "body": {
+              "turn": "1",
+              "speed": "0",
+              "stamina": "0",
+              "power": "0",
+              "guts": "0",
+              "wit": "0",
+              "sp": 0,
+              "energy": null,
+              "energy_state": "unknown",
+              "energy_band": null,
+              "fans": null,
+              "mood": null,
+              "condition": null
+            }
+          }
+        ],
+        "alert": [
+          "Correction not confirmed. Check Career Timeline before correcting the latest reading."
+        ],
+        "flash": 0,
+        "result": "Career/TurnEdit",
+        "cancelled": true
+      },
+      {
+        "step": "contradiction",
+        "writes": [
+          {
+            "method": "PUT",
+            "body": {
+              "turn": "1",
+              "speed": "0",
+              "stamina": "0",
+              "power": "0",
+              "guts": "0",
+              "wit": "0",
+              "sp": 0,
+              "energy": null,
+              "energy_state": "unknown",
+              "energy_band": null,
+              "fans": null,
+              "mood": null,
+              "condition": null
+            }
+          }
+        ],
+        "alert": [
+          "Correction not confirmed. Check Career Timeline before correcting the latest reading."
+        ],
+        "flash": 0,
+        "result": "Career/TurnEdit",
+        "cancelled": false
+      },
+      {
+        "step": "mismatch",
+        "writes": [
+          {
+            "method": "PUT",
+            "body": {
+              "turn": "1",
+              "speed": "0",
+              "stamina": "0",
+              "power": "0",
+              "guts": "0",
+              "wit": "0",
+              "sp": 0,
+              "energy": null,
+              "energy_state": "unknown",
+              "energy_band": null,
+              "fans": null,
+              "mood": null,
+              "condition": null
+            }
+          }
+        ],
+        "alert": [
+          "Correction not confirmed. Check Career Timeline before correcting the latest reading."
+        ],
+        "flash": 0,
+        "result": "Career/TurnEdit",
+        "cancelled": false
+      },
+      {
+        "step": "confirmed",
+        "writes": [
+          {
+            "method": "PUT",
+            "body": {
+              "turn": "1",
+              "speed": "0",
+              "stamina": "0",
+              "power": "0",
+              "guts": "0",
+              "wit": "0",
+              "sp": 0,
+              "energy": null,
+              "energy_state": "unknown",
+              "energy_band": null,
+              "fans": null,
+              "mood": null,
+              "condition": null
+            }
+          }
+        ],
+        "alert": [],
+        "flash": 1,
+        "result": "Career/TurnEdit",
+        "cancelled": false
+      }
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/spa-CGXHpZN5.js": "9b7157aadb3c8bb7b9b5bec70f86876644df3d3c2df8f61c1a4999f49873b846",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/TurnEdit-PIUrs1Xu.js": "42f4e3870e5073ba5c8fe43edc7e9e2c65acc2d9bf36e8d3bb4a72e478cb5c8c",
+      "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-7C9Azh-4.js": "4a4a77572250c2f29ad2538f06cd83fc9ad693150aee93d55d5ca093eee319ad",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-uKoWzYD-.js": "296f89cf6c0859d5b1dccddebcd112a83b83d8275187b524d69868459e3b3aa0",
+      "/build/assets/StatBadge.vue_vue_type_script_setup_true_lang-BAB69SkG.js": "e741f3deeac7a1060ebc9d82fab5e0d06534042f5bdcc4898d489a802da19ae6",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-H65Hz28n.js": "769b264f5c377469041d030fc8ea1d5233f76d5b474b56d7724b5c937ec2a338",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CJj-KuWR.js": "1eaae07f4e2c6667c9797df6c6e1913afe82158b7fef0b8b7efae1b51e511f3f",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-C50PUE7H.js": "de892363b7a43e09bff0d894b2d2cbf19e41bcd9b03a6fabd4a965b43d685ec3",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-nJd4QIPt.js": "cbf2f297051a43e984bf6b055d0ed35b5def2cf9f9c2742315df3648d8fccdf0",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd"
+    },
+    "probes": [],
+    "manifest": "8c6dd870eede539f5fb8dd4c92a5df3ae02486cf418731c03e61b72af0f3c10d",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  },
+  "axe/Career-Snapshot-Setup-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 109,
+        "width": 594.875,
+        "height": 33.59375,
+        "top": 109,
+        "right": 882.875,
+        "bottom": 142.59375,
+        "left": 288
+      }
+    },
+    "checks": [
+      {
+        "step": "first",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": "1",
+              "scenario": "ura_finale",
+              "career_year": "1",
+              "career_month": "7",
+              "career_phase": "Early",
+              "trainee_rarity": "",
+              "potential_level": "",
+              "speed": 0,
+              "stamina": "",
+              "power": "",
+              "guts": "",
+              "wit": "",
+              "energy": "",
+              "fans": "",
+              "skill_points": "",
+              "notes": "Fixture note",
+              "field_states": {
+                "speed": "known",
+                "stamina": "not_provided",
+                "power": "not_provided",
+                "guts": "not_provided",
+                "wit": "unknown",
+                "energy": "not_provided",
+                "fans": "not_provided",
+                "skill_points": "not_provided"
+              }
+            }
+          }
+        ],
+        "alert": [
+          "Check speed first"
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Setup",
+        "cancelled": false
+      },
+      {
+        "step": "second",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": "1",
+              "scenario": "ura_finale",
+              "career_year": "1",
+              "career_month": "7",
+              "career_phase": "Early",
+              "trainee_rarity": "",
+              "potential_level": "",
+              "speed": 0,
+              "stamina": "",
+              "power": "",
+              "guts": "",
+              "wit": "",
+              "energy": "",
+              "fans": "",
+              "skill_points": "",
+              "notes": "Fixture note",
+              "field_states": {
+                "speed": "known",
+                "stamina": "not_provided",
+                "power": "not_provided",
+                "guts": "not_provided",
+                "wit": "unknown",
+                "energy": "not_provided",
+                "fans": "not_provided",
+                "skill_points": "not_provided"
+              }
+            }
+          }
+        ],
+        "alert": [
+          "Check speed second"
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Setup",
+        "cancelled": false
+      },
+      {
+        "step": "disconnect",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": "1",
+              "scenario": "ura_finale",
+              "career_year": "1",
+              "career_month": "7",
+              "career_phase": "Early",
+              "trainee_rarity": "",
+              "potential_level": "",
+              "speed": 0,
+              "stamina": "",
+              "power": "",
+              "guts": "",
+              "wit": "",
+              "energy": "",
+              "fans": "",
+              "skill_points": "",
+              "notes": "Fixture note",
+              "field_states": {
+                "speed": "known",
+                "stamina": "not_provided",
+                "power": "not_provided",
+                "guts": "not_provided",
+                "wit": "unknown",
+                "energy": "not_provided",
+                "fans": "not_provided",
+                "skill_points": "not_provided"
+              }
+            }
+          }
+        ],
+        "alert": [
+          "Review not confirmed. Your entries are still here. Check them and choose Review snapshot again."
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Setup",
+        "cancelled": false
+      },
+      {
+        "step": "cancel",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": "1",
+              "scenario": "ura_finale",
+              "career_year": "1",
+              "career_month": "7",
+              "career_phase": "Early",
+              "trainee_rarity": "",
+              "potential_level": "",
+              "speed": 0,
+              "stamina": "",
+              "power": "",
+              "guts": "",
+              "wit": "",
+              "energy": "",
+              "fans": "",
+              "skill_points": "",
+              "notes": "Fixture note",
+              "field_states": {
+                "speed": "known",
+                "stamina": "not_provided",
+                "power": "not_provided",
+                "guts": "not_provided",
+                "wit": "unknown",
+                "energy": "not_provided",
+                "fans": "not_provided",
+                "skill_points": "not_provided"
+              }
+            }
+          }
+        ],
+        "alert": [
+          "Review not confirmed. Your entries are still here. Check them and choose Review snapshot again."
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Setup",
+        "cancelled": true
+      },
+      {
+        "step": "contradiction",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": "1",
+              "scenario": "ura_finale",
+              "career_year": "1",
+              "career_month": "7",
+              "career_phase": "Early",
+              "trainee_rarity": "",
+              "potential_level": "",
+              "speed": 0,
+              "stamina": "",
+              "power": "",
+              "guts": "",
+              "wit": "",
+              "energy": "",
+              "fans": "",
+              "skill_points": "",
+              "notes": "Fixture note",
+              "field_states": {
+                "speed": "known",
+                "stamina": "not_provided",
+                "power": "not_provided",
+                "guts": "not_provided",
+                "wit": "unknown",
+                "energy": "not_provided",
+                "fans": "not_provided",
+                "skill_points": "not_provided"
+              }
+            }
+          }
+        ],
+        "alert": [
+          "Review not confirmed. Your entries are still here. Check them and choose Review snapshot again."
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Setup",
+        "cancelled": false
+      },
+      {
+        "step": "mismatch",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": "1",
+              "scenario": "ura_finale",
+              "career_year": "1",
+              "career_month": "7",
+              "career_phase": "Early",
+              "trainee_rarity": "",
+              "potential_level": "",
+              "speed": 0,
+              "stamina": "",
+              "power": "",
+              "guts": "",
+              "wit": "",
+              "energy": "",
+              "fans": "",
+              "skill_points": "",
+              "notes": "Fixture note",
+              "field_states": {
+                "speed": "known",
+                "stamina": "not_provided",
+                "power": "not_provided",
+                "guts": "not_provided",
+                "wit": "unknown",
+                "energy": "not_provided",
+                "fans": "not_provided",
+                "skill_points": "not_provided"
+              }
+            }
+          }
+        ],
+        "alert": [],
+        "flash": 0,
+        "result": "Career/Snapshot/Review",
+        "cancelled": false
+      },
+      {
+        "step": "confirmed",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": "1",
+              "scenario": "ura_finale",
+              "career_year": "1",
+              "career_month": "7",
+              "career_phase": "Early",
+              "trainee_rarity": "",
+              "potential_level": "",
+              "speed": 0,
+              "stamina": "",
+              "power": "",
+              "guts": "",
+              "wit": "",
+              "energy": "",
+              "fans": "",
+              "skill_points": "",
+              "notes": "Fixture note",
+              "field_states": {
+                "speed": "known",
+                "stamina": "not_provided",
+                "power": "not_provided",
+                "guts": "not_provided",
+                "wit": "unknown",
+                "energy": "not_provided",
+                "fans": "not_provided",
+                "skill_points": "not_provided"
+              }
+            }
+          }
+        ],
+        "alert": [],
+        "flash": 0,
+        "result": "Career/Snapshot/Review",
+        "cancelled": false
+      }
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-CGXHpZN5.js": "9b7157aadb3c8bb7b9b5bec70f86876644df3d3c2df8f61c1a4999f49873b846",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CJj-KuWR.js": "1eaae07f4e2c6667c9797df6c6e1913afe82158b7fef0b8b7efae1b51e511f3f",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-uKoWzYD-.js": "296f89cf6c0859d5b1dccddebcd112a83b83d8275187b524d69868459e3b3aa0",
+      "/build/assets/StatBadge.vue_vue_type_script_setup_true_lang-BAB69SkG.js": "e741f3deeac7a1060ebc9d82fab5e0d06534042f5bdcc4898d489a802da19ae6",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-nJd4QIPt.js": "cbf2f297051a43e984bf6b055d0ed35b5def2cf9f9c2742315df3648d8fccdf0",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-H65Hz28n.js": "769b264f5c377469041d030fc8ea1d5233f76d5b474b56d7724b5c937ec2a338",
+      "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-BkFkV_xk.js": "7d319dffb1e910d1cd4f5e74f5f8096f61ef62cc305aefa3b45360c60ff4df01",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-Cr3kWML-.js": "ca563e548315c1c8abd94540d6d25e965c148c700309785e5b926cf8d38902b4",
+      "/build/assets/Setup-zuXLPELS.js": "4668930565d6d7bf60d78a7e42b667be61fd2c35a08cfb5c3fa164174f6f354d",
+      "/build/assets/useImeSafeSubmit-Og2PecMD.js": "55ac5b211afdbb3ecdfb65e9863fb515cb51a3de5061d171db245b627a5489a0",
+      "/build/assets/BaseTextarea.vue_vue_type_script_setup_true_lang-CLyi4AUt.js": "b7584204a4c61fcc69923f5958ceaf165aab32447561ef208cc86c393172e2ec",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/Review-CG9sY9fo.js": "97d3af81e70e880abe25cfb5f0bd78a9afc89e4864d610892a1bf0f27361f5a7"
+    },
+    "probes": [],
+    "manifest": "8c6dd870eede539f5fb8dd4c92a5df3ae02486cf418731c03e61b72af0f3c10d",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  },
+  "axe/Career-Snapshot-Setup-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 109,
+        "width": 358,
+        "height": 67.1875,
+        "top": 109,
+        "right": 374,
+        "bottom": 176.1875,
+        "left": 16
+      }
+    },
+    "checks": [
+      {
+        "step": "first",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": "1",
+              "scenario": "ura_finale",
+              "career_year": "1",
+              "career_month": "7",
+              "career_phase": "Early",
+              "trainee_rarity": "",
+              "potential_level": "",
+              "speed": 0,
+              "stamina": "",
+              "power": "",
+              "guts": "",
+              "wit": "",
+              "energy": "",
+              "fans": "",
+              "skill_points": "",
+              "notes": "Fixture note",
+              "field_states": {
+                "speed": "known",
+                "stamina": "not_provided",
+                "power": "not_provided",
+                "guts": "not_provided",
+                "wit": "unknown",
+                "energy": "not_provided",
+                "fans": "not_provided",
+                "skill_points": "not_provided"
+              }
+            }
+          }
+        ],
+        "alert": [
+          "Check speed first"
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Setup",
+        "cancelled": false
+      },
+      {
+        "step": "second",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": "1",
+              "scenario": "ura_finale",
+              "career_year": "1",
+              "career_month": "7",
+              "career_phase": "Early",
+              "trainee_rarity": "",
+              "potential_level": "",
+              "speed": 0,
+              "stamina": "",
+              "power": "",
+              "guts": "",
+              "wit": "",
+              "energy": "",
+              "fans": "",
+              "skill_points": "",
+              "notes": "Fixture note",
+              "field_states": {
+                "speed": "known",
+                "stamina": "not_provided",
+                "power": "not_provided",
+                "guts": "not_provided",
+                "wit": "unknown",
+                "energy": "not_provided",
+                "fans": "not_provided",
+                "skill_points": "not_provided"
+              }
+            }
+          }
+        ],
+        "alert": [
+          "Check speed second"
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Setup",
+        "cancelled": false
+      },
+      {
+        "step": "disconnect",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": "1",
+              "scenario": "ura_finale",
+              "career_year": "1",
+              "career_month": "7",
+              "career_phase": "Early",
+              "trainee_rarity": "",
+              "potential_level": "",
+              "speed": 0,
+              "stamina": "",
+              "power": "",
+              "guts": "",
+              "wit": "",
+              "energy": "",
+              "fans": "",
+              "skill_points": "",
+              "notes": "Fixture note",
+              "field_states": {
+                "speed": "known",
+                "stamina": "not_provided",
+                "power": "not_provided",
+                "guts": "not_provided",
+                "wit": "unknown",
+                "energy": "not_provided",
+                "fans": "not_provided",
+                "skill_points": "not_provided"
+              }
+            }
+          }
+        ],
+        "alert": [
+          "Review not confirmed. Your entries are still here. Check them and choose Review snapshot again."
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Setup",
+        "cancelled": false
+      },
+      {
+        "step": "cancel",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": "1",
+              "scenario": "ura_finale",
+              "career_year": "1",
+              "career_month": "7",
+              "career_phase": "Early",
+              "trainee_rarity": "",
+              "potential_level": "",
+              "speed": 0,
+              "stamina": "",
+              "power": "",
+              "guts": "",
+              "wit": "",
+              "energy": "",
+              "fans": "",
+              "skill_points": "",
+              "notes": "Fixture note",
+              "field_states": {
+                "speed": "known",
+                "stamina": "not_provided",
+                "power": "not_provided",
+                "guts": "not_provided",
+                "wit": "unknown",
+                "energy": "not_provided",
+                "fans": "not_provided",
+                "skill_points": "not_provided"
+              }
+            }
+          }
+        ],
+        "alert": [
+          "Review not confirmed. Your entries are still here. Check them and choose Review snapshot again."
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Setup",
+        "cancelled": true
+      },
+      {
+        "step": "contradiction",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": "1",
+              "scenario": "ura_finale",
+              "career_year": "1",
+              "career_month": "7",
+              "career_phase": "Early",
+              "trainee_rarity": "",
+              "potential_level": "",
+              "speed": 0,
+              "stamina": "",
+              "power": "",
+              "guts": "",
+              "wit": "",
+              "energy": "",
+              "fans": "",
+              "skill_points": "",
+              "notes": "Fixture note",
+              "field_states": {
+                "speed": "known",
+                "stamina": "not_provided",
+                "power": "not_provided",
+                "guts": "not_provided",
+                "wit": "unknown",
+                "energy": "not_provided",
+                "fans": "not_provided",
+                "skill_points": "not_provided"
+              }
+            }
+          }
+        ],
+        "alert": [
+          "Review not confirmed. Your entries are still here. Check them and choose Review snapshot again."
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Setup",
+        "cancelled": false
+      },
+      {
+        "step": "mismatch",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": "1",
+              "scenario": "ura_finale",
+              "career_year": "1",
+              "career_month": "7",
+              "career_phase": "Early",
+              "trainee_rarity": "",
+              "potential_level": "",
+              "speed": 0,
+              "stamina": "",
+              "power": "",
+              "guts": "",
+              "wit": "",
+              "energy": "",
+              "fans": "",
+              "skill_points": "",
+              "notes": "Fixture note",
+              "field_states": {
+                "speed": "known",
+                "stamina": "not_provided",
+                "power": "not_provided",
+                "guts": "not_provided",
+                "wit": "unknown",
+                "energy": "not_provided",
+                "fans": "not_provided",
+                "skill_points": "not_provided"
+              }
+            }
+          }
+        ],
+        "alert": [],
+        "flash": 0,
+        "result": "Career/Snapshot/Review",
+        "cancelled": false
+      },
+      {
+        "step": "confirmed",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": "1",
+              "scenario": "ura_finale",
+              "career_year": "1",
+              "career_month": "7",
+              "career_phase": "Early",
+              "trainee_rarity": "",
+              "potential_level": "",
+              "speed": 0,
+              "stamina": "",
+              "power": "",
+              "guts": "",
+              "wit": "",
+              "energy": "",
+              "fans": "",
+              "skill_points": "",
+              "notes": "Fixture note",
+              "field_states": {
+                "speed": "known",
+                "stamina": "not_provided",
+                "power": "not_provided",
+                "guts": "not_provided",
+                "wit": "unknown",
+                "energy": "not_provided",
+                "fans": "not_provided",
+                "skill_points": "not_provided"
+              }
+            }
+          }
+        ],
+        "alert": [],
+        "flash": 0,
+        "result": "Career/Snapshot/Review",
+        "cancelled": false
+      }
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/spa-CGXHpZN5.js": "9b7157aadb3c8bb7b9b5bec70f86876644df3d3c2df8f61c1a4999f49873b846",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/Setup-zuXLPELS.js": "4668930565d6d7bf60d78a7e42b667be61fd2c35a08cfb5c3fa164174f6f354d",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-nJd4QIPt.js": "cbf2f297051a43e984bf6b055d0ed35b5def2cf9f9c2742315df3648d8fccdf0",
+      "/build/assets/StatBadge.vue_vue_type_script_setup_true_lang-BAB69SkG.js": "e741f3deeac7a1060ebc9d82fab5e0d06534042f5bdcc4898d489a802da19ae6",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-uKoWzYD-.js": "296f89cf6c0859d5b1dccddebcd112a83b83d8275187b524d69868459e3b3aa0",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-H65Hz28n.js": "769b264f5c377469041d030fc8ea1d5233f76d5b474b56d7724b5c937ec2a338",
+      "/build/assets/BaseTextarea.vue_vue_type_script_setup_true_lang-CLyi4AUt.js": "b7584204a4c61fcc69923f5958ceaf165aab32447561ef208cc86c393172e2ec",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-Cr3kWML-.js": "ca563e548315c1c8abd94540d6d25e965c148c700309785e5b926cf8d38902b4",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-BkFkV_xk.js": "7d319dffb1e910d1cd4f5e74f5f8096f61ef62cc305aefa3b45360c60ff4df01",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CJj-KuWR.js": "1eaae07f4e2c6667c9797df6c6e1913afe82158b7fef0b8b7efae1b51e511f3f",
+      "/build/assets/useImeSafeSubmit-Og2PecMD.js": "55ac5b211afdbb3ecdfb65e9863fb515cb51a3de5061d171db245b627a5489a0",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd",
+      "/build/assets/Review-CG9sY9fo.js": "97d3af81e70e880abe25cfb5f0bd78a9afc89e4864d610892a1bf0f27361f5a7"
+    },
+    "probes": [],
+    "manifest": "8c6dd870eede539f5fb8dd4c92a5df3ae02486cf418731c03e61b72af0f3c10d",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  },
+  "axe/Career-Snapshot-Review-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 86,
+        "width": 1100,
+        "height": 33.59375,
+        "top": 86,
+        "right": 1388,
+        "bottom": 119.59375,
+        "left": 288
+      }
+    },
+    "checks": [
+      {
+        "step": "first",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": 1,
+              "scenario": "ura_finale",
+              "career_year": 1,
+              "career_month": 7,
+              "career_phase": "Early",
+              "speed": 0,
+              "field_states": {
+                "speed": "known",
+                "wit": "unknown"
+              },
+              "notes": "Fixture note"
+            }
+          }
+        ],
+        "alert": [
+          "The snapshot was not recorded.Check speed first"
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Review",
+        "cancelled": false
+      },
+      {
+        "step": "second",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": 1,
+              "scenario": "ura_finale",
+              "career_year": 1,
+              "career_month": 7,
+              "career_phase": "Early",
+              "speed": 0,
+              "field_states": {
+                "speed": "known",
+                "wit": "unknown"
+              },
+              "notes": "Fixture note"
+            }
+          }
+        ],
+        "alert": [
+          "The snapshot was not recorded.Check speed second"
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Review",
+        "cancelled": false
+      },
+      {
+        "step": "disconnect",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": 1,
+              "scenario": "ura_finale",
+              "career_year": 1,
+              "career_month": 7,
+              "career_phase": "Early",
+              "speed": 0,
+              "field_states": {
+                "speed": "known",
+                "wit": "unknown"
+              },
+              "notes": "Fixture note"
+            }
+          }
+        ],
+        "alert": [
+          "Recording not confirmed. A career may already exist. Check your careers before starting another snapshot."
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Review",
+        "cancelled": false
+      },
+      {
+        "step": "cancel",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": 1,
+              "scenario": "ura_finale",
+              "career_year": 1,
+              "career_month": 7,
+              "career_phase": "Early",
+              "speed": 0,
+              "field_states": {
+                "speed": "known",
+                "wit": "unknown"
+              },
+              "notes": "Fixture note"
+            }
+          }
+        ],
+        "alert": [
+          "Recording not confirmed. A career may already exist. Check your careers before starting another snapshot."
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Review",
+        "cancelled": true
+      },
+      {
+        "step": "contradiction",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": 1,
+              "scenario": "ura_finale",
+              "career_year": 1,
+              "career_month": 7,
+              "career_phase": "Early",
+              "speed": 0,
+              "field_states": {
+                "speed": "known",
+                "wit": "unknown"
+              },
+              "notes": "Fixture note"
+            }
+          }
+        ],
+        "alert": [
+          "Recording not confirmed. A career may already exist. Check your careers before starting another snapshot."
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Review",
+        "cancelled": false
+      },
+      {
+        "step": "mismatch",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": 1,
+              "scenario": "ura_finale",
+              "career_year": 1,
+              "career_month": 7,
+              "career_phase": "Early",
+              "speed": 0,
+              "field_states": {
+                "speed": "known",
+                "wit": "unknown"
+              },
+              "notes": "Fixture note"
+            }
+          }
+        ],
+        "alert": [],
+        "flash": 0,
+        "result": "Career/Cockpit",
+        "cancelled": false
+      },
+      {
+        "step": "missing",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": 1,
+              "scenario": "ura_finale",
+              "career_year": 1,
+              "career_month": 7,
+              "career_phase": "Early",
+              "speed": 0,
+              "field_states": {
+                "speed": "known",
+                "wit": "unknown"
+              },
+              "notes": "Fixture note"
+            }
+          }
+        ],
+        "alert": [],
+        "flash": 0,
+        "result": "Career/Cockpit",
+        "cancelled": false
+      },
+      {
+        "step": "changed",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": 1,
+              "scenario": "ura_finale",
+              "career_year": 1,
+              "career_month": 7,
+              "career_phase": "Early",
+              "speed": 0,
+              "field_states": {
+                "speed": "known",
+                "wit": "unknown"
+              },
+              "notes": "Fixture note"
+            }
+          }
+        ],
+        "alert": [
+          "The draft changed. Return to setup and check the entries before recording.Check speed"
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Review",
+        "cancelled": false
+      },
+      {
+        "step": "confirmed",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": 1,
+              "scenario": "ura_finale",
+              "career_year": 1,
+              "career_month": 7,
+              "career_phase": "Early",
+              "speed": 0,
+              "field_states": {
+                "speed": "known",
+                "wit": "unknown"
+              },
+              "notes": "Fixture note"
+            }
+          }
+        ],
+        "alert": [],
+        "flash": 1,
+        "result": "Career/Cockpit",
+        "cancelled": false
+      }
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-CGXHpZN5.js": "9b7157aadb3c8bb7b9b5bec70f86876644df3d3c2df8f61c1a4999f49873b846",
+      "/build/assets/Review-CG9sY9fo.js": "97d3af81e70e880abe25cfb5f0bd78a9afc89e4864d610892a1bf0f27361f5a7",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CJj-KuWR.js": "1eaae07f4e2c6667c9797df6c6e1913afe82158b7fef0b8b7efae1b51e511f3f",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-7C9Azh-4.js": "4a4a77572250c2f29ad2538f06cd83fc9ad693150aee93d55d5ca093eee319ad",
+      "/build/assets/ProvenanceBadge.vue_vue_type_script_setup_true_lang-DodEyO5L.js": "7e0069d91e19f7c6f807728fa3757f3ceea04202e657db742f93ec04d479f422",
+      "/build/assets/Cockpit-DX_dP6I1.js": "51e484d521c877d310050380a8996c5215332604dd78e327aeb569cfb6468e9e",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-Cr3kWML-.js": "ca563e548315c1c8abd94540d6d25e965c148c700309785e5b926cf8d38902b4",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-D_0ypGin.js": "56bd1af3739bf59dd28cb356c690f000ae9e10e942014b9d7f5c0a6299b736e0",
+      "/build/assets/AlertRow.vue_vue_type_script_setup_true_lang-BETrWUnk.js": "e17e48926f298494aa7972049cef1a20c4a34f2ccc60fd9de9f360c977c247a4",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-nJd4QIPt.js": "cbf2f297051a43e984bf6b055d0ed35b5def2cf9f9c2742315df3648d8fccdf0",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-C50PUE7H.js": "de892363b7a43e09bff0d894b2d2cbf19e41bcd9b03a6fabd4a965b43d685ec3",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91"
+    },
+    "probes": [],
+    "manifest": "8c6dd870eede539f5fb8dd4c92a5df3ae02486cf418731c03e61b72af0f3c10d",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "aria-valid-attr-value",
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  },
+  "axe/Career-Snapshot-Review-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 86,
+        "width": 358,
+        "height": 33.59375,
+        "top": 86,
+        "right": 374,
+        "bottom": 119.59375,
+        "left": 16
+      }
+    },
+    "checks": [
+      {
+        "step": "first",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": 1,
+              "scenario": "ura_finale",
+              "career_year": 1,
+              "career_month": 7,
+              "career_phase": "Early",
+              "speed": 0,
+              "field_states": {
+                "speed": "known",
+                "wit": "unknown"
+              },
+              "notes": "Fixture note"
+            }
+          }
+        ],
+        "alert": [
+          "The snapshot was not recorded.Check speed first"
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Review",
+        "cancelled": false
+      },
+      {
+        "step": "second",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": 1,
+              "scenario": "ura_finale",
+              "career_year": 1,
+              "career_month": 7,
+              "career_phase": "Early",
+              "speed": 0,
+              "field_states": {
+                "speed": "known",
+                "wit": "unknown"
+              },
+              "notes": "Fixture note"
+            }
+          }
+        ],
+        "alert": [
+          "The snapshot was not recorded.Check speed second"
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Review",
+        "cancelled": false
+      },
+      {
+        "step": "disconnect",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": 1,
+              "scenario": "ura_finale",
+              "career_year": 1,
+              "career_month": 7,
+              "career_phase": "Early",
+              "speed": 0,
+              "field_states": {
+                "speed": "known",
+                "wit": "unknown"
+              },
+              "notes": "Fixture note"
+            }
+          }
+        ],
+        "alert": [
+          "Recording not confirmed. A career may already exist. Check your careers before starting another snapshot."
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Review",
+        "cancelled": false
+      },
+      {
+        "step": "cancel",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": 1,
+              "scenario": "ura_finale",
+              "career_year": 1,
+              "career_month": 7,
+              "career_phase": "Early",
+              "speed": 0,
+              "field_states": {
+                "speed": "known",
+                "wit": "unknown"
+              },
+              "notes": "Fixture note"
+            }
+          }
+        ],
+        "alert": [
+          "Recording not confirmed. A career may already exist. Check your careers before starting another snapshot."
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Review",
+        "cancelled": true
+      },
+      {
+        "step": "contradiction",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": 1,
+              "scenario": "ura_finale",
+              "career_year": 1,
+              "career_month": 7,
+              "career_phase": "Early",
+              "speed": 0,
+              "field_states": {
+                "speed": "known",
+                "wit": "unknown"
+              },
+              "notes": "Fixture note"
+            }
+          }
+        ],
+        "alert": [
+          "Recording not confirmed. A career may already exist. Check your careers before starting another snapshot."
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Review",
+        "cancelled": false
+      },
+      {
+        "step": "mismatch",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": 1,
+              "scenario": "ura_finale",
+              "career_year": 1,
+              "career_month": 7,
+              "career_phase": "Early",
+              "speed": 0,
+              "field_states": {
+                "speed": "known",
+                "wit": "unknown"
+              },
+              "notes": "Fixture note"
+            }
+          }
+        ],
+        "alert": [],
+        "flash": 0,
+        "result": "Career/Cockpit",
+        "cancelled": false
+      },
+      {
+        "step": "missing",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": 1,
+              "scenario": "ura_finale",
+              "career_year": 1,
+              "career_month": 7,
+              "career_phase": "Early",
+              "speed": 0,
+              "field_states": {
+                "speed": "known",
+                "wit": "unknown"
+              },
+              "notes": "Fixture note"
+            }
+          }
+        ],
+        "alert": [],
+        "flash": 0,
+        "result": "Career/Cockpit",
+        "cancelled": false
+      },
+      {
+        "step": "changed",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": 1,
+              "scenario": "ura_finale",
+              "career_year": 1,
+              "career_month": 7,
+              "career_phase": "Early",
+              "speed": 0,
+              "field_states": {
+                "speed": "known",
+                "wit": "unknown"
+              },
+              "notes": "Fixture note"
+            }
+          }
+        ],
+        "alert": [
+          "The draft changed. Return to setup and check the entries before recording.Check speed"
+        ],
+        "flash": 0,
+        "result": "Career/Snapshot/Review",
+        "cancelled": false
+      },
+      {
+        "step": "confirmed",
+        "writes": [
+          {
+            "method": "POST",
+            "body": {
+              "umamusume_id": 1,
+              "scenario": "ura_finale",
+              "career_year": 1,
+              "career_month": 7,
+              "career_phase": "Early",
+              "speed": 0,
+              "field_states": {
+                "speed": "known",
+                "wit": "unknown"
+              },
+              "notes": "Fixture note"
+            }
+          }
+        ],
+        "alert": [],
+        "flash": 1,
+        "result": "Career/Cockpit",
+        "cancelled": false
+      }
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-CGXHpZN5.js": "9b7157aadb3c8bb7b9b5bec70f86876644df3d3c2df8f61c1a4999f49873b846",
+      "/build/assets/Review-CG9sY9fo.js": "97d3af81e70e880abe25cfb5f0bd78a9afc89e4864d610892a1bf0f27361f5a7",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CJj-KuWR.js": "1eaae07f4e2c6667c9797df6c6e1913afe82158b7fef0b8b7efae1b51e511f3f",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd",
+      "/build/assets/Cockpit-DX_dP6I1.js": "51e484d521c877d310050380a8996c5215332604dd78e327aeb569cfb6468e9e",
+      "/build/assets/AlertRow.vue_vue_type_script_setup_true_lang-BETrWUnk.js": "e17e48926f298494aa7972049cef1a20c4a34f2ccc60fd9de9f360c977c247a4",
+      "/build/assets/ProvenanceBadge.vue_vue_type_script_setup_true_lang-DodEyO5L.js": "7e0069d91e19f7c6f807728fa3757f3ceea04202e657db742f93ec04d479f422",
+      "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-7C9Azh-4.js": "4a4a77572250c2f29ad2538f06cd83fc9ad693150aee93d55d5ca093eee319ad",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-D_0ypGin.js": "56bd1af3739bf59dd28cb356c690f000ae9e10e942014b9d7f5c0a6299b736e0",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-Cr3kWML-.js": "ca563e548315c1c8abd94540d6d25e965c148c700309785e5b926cf8d38902b4",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-C50PUE7H.js": "de892363b7a43e09bff0d894b2d2cbf19e41bcd9b03a6fabd4a965b43d685ec3",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-nJd4QIPt.js": "cbf2f297051a43e984bf6b055d0ed35b5def2cf9f9c2742315df3648d8fccdf0"
+    },
+    "probes": [],
+    "manifest": "8c6dd870eede539f5fb8dd4c92a5df3ae02486cf418731c03e61b72af0f3c10d",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "aria-valid-attr-value",
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  }
+}
