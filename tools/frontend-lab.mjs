@@ -61,6 +61,52 @@ function verifyGrid(s) {
 async function exercise(page, component, width, mode, issues, name) {
     page.setDefaultTimeout(3000);
     const checks = [];
+    if (component === 'Career/TeamEdit' && process.argv.includes('--round-state')) {
+        const url = routes[component][0];
+        await page.getByText('Team state form', { exact: true }).click();
+        const round = n => page.locator('#preseason_round_' + n);
+        const values = () => page.locator('select[id^="preseason_round_"]').evaluateAll(es => es.map(e => e.value));
+        const snapshot = async key => {
+            await round(2).evaluate(el => el.scrollIntoView({ block: 'center' }));
+            checks.push({ key, values: await values() });
+            await page.screenshot({ path: output + '/' + name + '-' + key + '.png' });
+        };
+        await snapshot('initial');
+        if ((await values()).join('|') !== 'WIN||UNKNOWN|LOSS') {
+            issues.push('absent and explicitly unknown rounds conflated');
+            return checks;
+        }
+        await round(2).selectOption('WIN');
+        await round(2).selectOption('');
+        const save = page.getByRole('button', { name: 'Save team state' });
+        const team = routes[component][1].team;
+        for (const stage of ['reverted', 'explicit', 'unchanged']) {
+            if (stage === 'explicit') {
+                await round(1).selectOption('UNKNOWN');
+                await round(2).selectOption('UNKNOWN');
+            }
+            await page.locator('#team_motto').fill(stage);
+            await page.route(origin + '/fixture', async route => {
+                const request = route.request();
+                const body = request.postDataJSON();
+                checks.push({ stage, rounds: body.preseason_rounds });
+                const expected = stage === 'explicit' ? { 1: null, 2: null } : {};
+                if (request.method() !== 'PUT' || 'team_rank' in body ||
+                    JSON.stringify(body.preseason_rounds) !== JSON.stringify(expected)) issues.push('round payload ' + stage);
+                if (stage === 'explicit') team.preseason_rounds = [1, 2, 3, 4].map(round =>
+                    ({ round, outcome: round === 4 ? 'LOSS' : null }));
+                const props = fixture(component, mode, 'light', null, url);
+                return route.fulfill({ headers: { 'X-Inertia': 'true' }, json: { component, props, url, version: 'lab' } });
+            }, { times: 1 });
+            await Promise.all([page.waitForResponse(r => r.url() === origin + '/fixture'), save.click()]);
+            await page.waitForFunction(() => document.querySelector('#team_motto').value &&
+                Array.from(document.querySelectorAll('button')).some(el => el.textContent.trim() === 'Save team state' && !el.disabled));
+            await page.getByText('Saved.', { exact: true }).waitFor();
+        }
+        await snapshot('confirmed');
+        if ((await values()).join('|') !== 'UNKNOWN|UNKNOWN|UNKNOWN|LOSS') issues.push('stored outcome drift');
+        return checks;
+    }
     if (component === 'Career/TeamEdit' && process.argv.includes('--team-state')) {
         const url = routes[component][0];
         await page.getByText('Team state form', { exact: true }).click();
@@ -530,6 +576,13 @@ async function exercise(page, component, width, mode, issues, name) {
             await prices.evaluate(el => el.scrollIntoView({ block: 'center' }));
             if (!(await prices.innerText()).includes('270 SP')) issues.push('base cost shown');
             await page.screenshot({ path: output + '/' + name + '-cost.png' });
+            if (!/1 priced skill not yet acquired costs 270 SP/.test((await prices.locator('..').innerText()).replace(/\s+/g, ' ')))
+                issues.push('singular purchasable');
+            const recommended = page.locator('[aria-labelledby="skills-recommended-heading"]');
+            if (!/1 recommended skill costs 270 SP/.test((await recommended.innerText()).replace(/\s+/g, ' ')))
+                issues.push('singular recommendation');
+            await recommended.evaluate(el => el.scrollIntoView({ block: 'center' }));
+            await page.screenshot({ path: output + '/' + name + '-wording.png' });
             const refusal = 'Skill status changed. Refresh before adding it.';
             await page.route(origin + url, async route => {
                 if (!route.request().postDataJSON().skills[0].add_only) issues.push('unguarded add');
@@ -986,6 +1039,15 @@ try {
     } else if (process.argv.includes('--text')) {
         for (const [w,h] of [[320,568],[390,844],[320,210]])
             await render(browser, 'Preferences/Edit', 'standard', w, h, h === 210 ? 'dark' : 'light');
+    } else if (process.argv.includes('--round-state')) {
+        for (const [w,h] of [[320,568],[390,844],[1440,900]]) {
+            const entry = routes['Career/TeamEdit'] = pages()['Career/TeamEdit'];
+            Object.assign(entry[1].run, { scenario_label: 'Unity Cup', umamusume_id: 1 });
+            Object.assign(entry[1].team, { rank: 'B', stored_rank: null, preseason_rounds: [
+                { round: 1, outcome: 'WIN' }, { round: 3, outcome: null }, { round: 4, outcome: 'LOSS' },
+            ] });
+            await render(browser, 'Career/TeamEdit', 'standard', w, h);
+        }
     } else if (process.argv.includes('--team-state')) {
         const entry = routes['Career/TeamEdit'] = pages()['Career/TeamEdit'];
         Object.assign(entry[1].run, { scenario_label: 'Unity Cup', umamusume_id: 1 });

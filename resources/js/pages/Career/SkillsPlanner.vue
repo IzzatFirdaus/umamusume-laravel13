@@ -969,7 +969,7 @@ const coverageConstants = computed(() =>
                                 <span v-if="props.purchasable.count > props.purchasable.rows.length">
                                     of <span class="font-mono tabular-nums">{{ props.purchasable.count }}</span>
                                 </span>
-                                priced skills not yet acquired cost
+                                {{ props.purchasable.count === 1 ? 'priced skill not yet acquired costs' : 'priced skills not yet acquired cost' }}
                                 <span class="font-mono tabular-nums">{{ props.purchasable.total }}</span> SP in total<template
                                     v-if="props.purchasable.available !== null"
                                 >, and the available balance is <span class="font-mono tabular-nums">{{ props.purchasable.available }}</span> SP<template
@@ -1036,7 +1036,7 @@ const coverageConstants = computed(() =>
                                     <span v-if="props.recommended.count > props.recommended.rows.length">
                                         of <span class="font-mono tabular-nums">{{ props.recommended.count }}</span>
                                     </span>
-                                    recommended skills cost
+                                    {{ props.recommended.count === 1 ? 'recommended skill costs' : 'recommended skills cost' }}
                                     <span class="font-mono tabular-nums">{{ props.recommended.total }}</span> SP
                                     <template v-if="props.recommended.available !== null">
                                         , and the available balance is <span class="font-mono tabular-nums">{{ props.recommended.available }}</span> SP

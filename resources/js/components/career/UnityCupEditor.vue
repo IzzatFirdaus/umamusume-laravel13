@@ -37,15 +37,13 @@ const GRADE_OPTIONS = [
     { value: 'S', label: 'S' },
 ];
 
-/**
- * `D-10`'s two recorded outcomes. Null is not a third outcome: a round left blank stays `''` in the
- * form and posts null, which the server stores as an explicit unknown, never as a loss.
- */
+// UNKNOWN is a local select value. Only an explicit null travels to the server.
 const OUTCOME_OPTIONS = [
-    { value: '', label: 'Not recorded' },
+    { value: 'UNKNOWN', label: 'Unknown' },
     { value: 'WIN', label: 'Win' },
     { value: 'LOSS', label: 'Loss' },
 ];
+const NEW_ROUND_OPTIONS = [{ value: '', label: 'Not recorded' }, ...OUTCOME_OPTIONS];
 
 /*
  * ADR-0034's vocabulary, mirrored here so the select states the whole set: `S+` is a letter the
@@ -102,13 +100,12 @@ const props = defineProps<{
 const text = (value: string | null): string => value ?? '';
 const numeric = (value: number | null): string => (value === null ? '' : String(value));
 
-/**
- * The outcome the run stored for a round, as the select's own value. No row and a null outcome both
- * read `Not recorded` on screen, but only the stored value is what "unchanged" is measured against,
- * so a round the Trainer never opened never travels as a write (D-10).
- */
-const seededRound = (round: number): string =>
-    (props.team.preseason_rounds ?? []).find((entry) => entry.round === round)?.outcome ?? '';
+// An absent D-10 row can stay absent. A stored result can be cleared to unknown, never deleted.
+const seededRound = (round: number): string => {
+    const row = props.team.preseason_rounds?.find((entry) => entry.round === round);
+
+    return row ? row.outcome ?? 'UNKNOWN' : '';
+};
 
 const form = useForm({
     umamusume_id: String(props.umamusumeId),
@@ -128,11 +125,8 @@ const form = useForm({
     // `D-10`: one select per round, seeded from the run's own rows. A round with no row seeds
     // `Not recorded`, which is exactly what "no row" means, so opening the form changes nothing.
     preseason_rounds: Object.fromEntries(
-        [1, 2, 3, 4].map((round) => [
-            round,
-            (props.team.preseason_rounds ?? []).find((entry) => entry.round === round)?.outcome ?? '',
-        ]),
-    ) as Record<number, string>,
+        [1, 2, 3, 4].map((round) => [round, seededRound(round)]),
+    ) as Record<number, string | null>,
 });
 
 const save = (): void => {
@@ -162,12 +156,12 @@ const save = (): void => {
                     Object.entries(data.team_stat_grades).map(([stat, grade]) => [stat, grade === '' ? null : grade]),
                 ),
                 // `D-10`: only the rounds the Trainer moved travel, so a save that touched one round
-                // cannot rewrite its three siblings. A blank posts null — a round opened and left
+                // cannot rewrite its three siblings. Unknown posts null — a round opened and left
                 // blank is an explicit unknown, never a loss (D-220), and never a deletion.
                 preseason_rounds: Object.fromEntries(
                     Object.entries(data.preseason_rounds ?? {})
-                        .filter(([round, outcome]) => outcome !== seededRound(Number(round)))
-                        .map(([round, outcome]) => [round, outcome === '' ? null : outcome]),
+                        .filter(([round, outcome]) => outcome && outcome !== seededRound(Number(round)))
+                        .map(([round, outcome]) => [round, outcome === 'UNKNOWN' ? null : outcome]),
                 ),
             };
         })
@@ -311,14 +305,13 @@ const save = (): void => {
                             :id="`preseason_round_${round}`"
                             v-model="form.preseason_rounds[round]"
                             :name="`preseason_rounds[${round}]`"
-                            :options="OUTCOME_OPTIONS"
+                            :options="seededRound(round) ? OUTCOME_OPTIONS : NEW_ROUND_OPTIONS"
                         />
                     </label>
                 </div>
                 <p class="text-xs text-ink-muted">
-                    A round left at <em>Not recorded</em> was not recorded; it is never counted as a
-                    loss. Preseason wins above is the tally you read off the client, not a count of
-                    these rounds.
+                    Keep <em>Not recorded</em> to leave a round empty. Choose <em>Unknown</em> to record a
+                    round without a result. Neither counts as a loss. Enter preseason wins separately.
                 </p>
             </fieldset>
 
