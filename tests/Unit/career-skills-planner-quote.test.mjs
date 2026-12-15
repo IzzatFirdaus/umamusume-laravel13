@@ -42,9 +42,13 @@ export const router = {
 export const posts = [];
 export function useForm(initial = {}) {
     const form = reactive({ ...initial, errors: {}, processing: false, hasErrors: false });
+    form.clearErrors = () => { form.errors = {}; };
     form.post = (url, options) => {
         form.processing = true;
-        posts.push({ url, skills: form.skills, finish() {
+        posts.push({ url, skills: form.skills, refuse() {
+            form.processing = false;
+            form.errors = { 'skills.0.skill_id': 'Rejected purchase' };
+        }, finish() {
             form.processing = false;
             options.onSuccess();
         } });
@@ -430,4 +434,12 @@ test('checked purchases require a fresh matching quote, independent of priority 
     await answer(5, quote);
     learn().props.onClick();
     assert.deepEqual(posts[0].skills, [1, 2].map((skill_id) => ({ skill_id, status: 'Acquired', turn_acquired: null, purchase: true })));
+    posts[0].refuse();
+    await nextTick();
+    const budget = descendants(root).find(node => node.props?.['aria-labelledby'] === 'skills-budget-heading');
+    const alerts = () => descendants(budget).filter(node => node.props?.role === 'alert');
+    assert.deepEqual(alerts().map(ownText), ['Rejected purchase']);
+    assert.equal(learn().props['aria-describedby'], alerts()[0].props.id);
+    await toggle('Second');
+    assert.equal(alerts().length, 0);
 });

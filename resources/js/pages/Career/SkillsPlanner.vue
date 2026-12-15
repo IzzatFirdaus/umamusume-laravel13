@@ -317,7 +317,7 @@ const goldSkillWarning = computed((): number | null => {
 });
 
 function togglePlan(id: number | null): void {
-    if (id === null) {
+    if (id === null || purchasePending.value) {
         return;
     }
 
@@ -329,6 +329,7 @@ function commitPlan(): void {
         return;
     }
 
+    pickerForm.clearErrors();
     pickerForm.skills = plannedRows.value.map((row) => ({
         skill_id: row.id as number,
         // "Learned" is the screen's word; the enum's case for a spent, acquired skill is
@@ -340,6 +341,8 @@ function commitPlan(): void {
 
     pickerForm.post(props.run.skills_sync_url, {
         preserveScroll: true,
+        onNetworkError: purchaseUnconfirmed,
+        onHttpException: purchaseUnconfirmed,
         onSuccess: () => {
             planned.value = [];
         },
@@ -505,6 +508,25 @@ const pickerError = computed(() => {
     return key === undefined ? null : errors[key] ?? null;
 });
 
+// The shared form posts two actions. Keep each refusal beside the action that sent it.
+const purchasing = computed(() => pickerForm.skills[0]?.purchase === true);
+const purchasePending = computed(() => purchasing.value && pickerForm.processing);
+const purchaseAlert = ref<HTMLElement | null>(null);
+
+function purchaseUnconfirmed(): false {
+    // A lost response cannot tell us whether the server committed the purchase.
+    pickerForm.setError('skills', 'Purchase not confirmed. Check your learned skills and available Skill Points before trying again.');
+    return false;
+}
+
+watch(planned, () => {
+    if (purchasing.value) pickerForm.clearErrors();
+}, { deep: true });
+
+watch(purchaseAlert, (alert) => {
+    alert?.scrollIntoView?.({ block: 'nearest' });
+}, { flush: 'post' });
+
 const pickerBusy = computed(() => form.processing || pickerForm.processing);
 const pickedSkill = computed(() => props.picker_skills.find((skill) => skill.id === pickedSkillId.value));
 const canAddSkill = computed(() => !pickerBusy.value && pickedSkill.value !== undefined);
@@ -524,6 +546,7 @@ function addPickedSkill(): void {
         return;
     }
 
+    pickerForm.clearErrors();
     pickerForm.skills = [{ skill_id: pickedSkillId.value, status: pickerStatus.value, turn_acquired: null }];
 
     pickerForm.post(props.run.skills_sync_url, {
@@ -537,7 +560,7 @@ function addPickedSkill(): void {
 const addingRecommendation = ref(false);
 
 function addRecommendation(): void {
-    if (addingRecommendation.value) {
+    if (addingRecommendation.value || purchasePending.value) {
         return;
     }
 
@@ -631,10 +654,17 @@ const coverageConstants = computed(() =>
                     <div class="text-xs font-extrabold uppercase tracking-wider text-ink-muted">Remaining</div>
                     <div class="font-mono text-kpi font-extrabold leading-tight" :class="remaining === null || remaining < 0 ? 'text-risk' : 'text-green-deep'">{{ remaining ?? 'N/A' }}</div>
                 </div>
-                <button type="button" class="btn btn-primary min-h-11" :class="buttonClasses('primary', 'sm')" :disabled="!canCommit || pickerForm.processing" @click="commitPlan">
-                    {{ pickerForm.processing ? 'Learning…' : 'Learn planned skills' }}
+                <button type="button" class="btn btn-primary min-h-11" :class="buttonClasses('primary', 'sm')" :disabled="!canCommit || pickerForm.processing" :aria-describedby="purchasing && pickerError ? 'skills-purchase-error' : undefined" @click="commitPlan">
+                    {{ purchasePending ? 'Learning…' : 'Learn planned skills' }}
                 </button>
             </div>
+            <p
+                v-if="purchasing && pickerError"
+                id="skills-purchase-error"
+                ref="purchaseAlert"
+                role="alert"
+                class="mt-2 ml-auto max-w-prose scroll-mb-44 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-ink wrap-anywhere"
+            >{{ pickerError }}</p>
             <Note class="mt-2.5">
                 Skill Points shows the recorded total. Available accounts for existing purchases.
                 {{ planned.length ? 'Planned spend covers the checked skills.' : 'Planned spend shows Build Target priorities until you check a skill.' }}
@@ -704,7 +734,7 @@ const coverageConstants = computed(() =>
                             <tr v-for="row in visibleRows" :key="row.id ?? row.name" :class="row.id !== null && planned.includes(row.id) ? 'is-current bg-green-tint' : ''" class="border-b border-rule-soft">
                                 <td class="py-2 pr-2">
                                     <label class="inline-flex size-11 cursor-pointer items-center justify-center">
-                                        <input type="checkbox" class="size-5" :aria-label="'Plan ' + row.name" :checked="row.id !== null && planned.includes(row.id)" :disabled="row.id === null" @change="togglePlan(row.id)">
+                                        <input type="checkbox" class="size-5" :aria-label="'Plan ' + row.name" :checked="row.id !== null && planned.includes(row.id)" :disabled="row.id === null || purchasePending" @change="togglePlan(row.id)">
                                     </label>
                                 </td>
                                 <th scope="row" class="py-2 pr-3 font-normal">
@@ -799,9 +829,9 @@ const coverageConstants = computed(() =>
             <span class="dirty" role="status">
                 {{ planned.length === 0 ? 'No skill planned' : planned.length + (planned.length === 1 ? ' skill planned' : ' skills planned') }}
             </span>
-            <button type="button" class="btn min-h-11" :class="buttonClasses('secondary', 'sm')" @click="planned = []">Clear plan</button>
+            <button type="button" class="btn min-h-11" :class="buttonClasses('secondary', 'sm')" :disabled="purchasePending" @click="planned = []">Clear plan</button>
         </div>
-        <p v-if="pickerError" role="alert" class="mt-2 text-sm text-risk">{{ pickerError }}</p>
+        <p v-if="pickerError && !purchasing" role="alert" class="mt-2 text-sm text-risk">{{ pickerError }}</p>
 
         <!-- Slice 10: the add affordance, ON THE OPEN PAGE (plan v2 slice 2.2, F-12): it used to sit
              inside the disclosure below and was unreachable until a summary was clicked. The writes are
@@ -1014,7 +1044,7 @@ const coverageConstants = computed(() =>
                                 <button
                                     type="button"
                                     class="btn btn-primary min-h-11 mt-2" :class="buttonClasses('primary', 'sm')"
-                                    :disabled="planned.some(p => props.recommended.rows.some(r => r.id === p)) || addingRecommendation"
+                                    :disabled="planned.some(p => props.recommended.rows.some(r => r.id === p)) || addingRecommendation || purchasePending"
                                     @click="addRecommendation"
                                 >
                                     {{ addingRecommendation ? 'Adding…' : 'Add recommendation to plan' }}

@@ -489,7 +489,7 @@ async function exercise(page, component, width, mode, issues, name) {
     if (component === 'Career/SkillsPlanner') {
         const columns = await page.getByRole('columnheader').count();
         const rows = await page.getByRole('rowheader').count();
-        if (columns !== 10 || rows !== 6 || await page.getByRole('columnheader', {name:'' ,exact:true}).count())
+        if (columns !== 10 || rows !== 6 || await page.getByRole('columnheader', {name:'' ,exact: true}).count())
             issues.push('table associations');
         checks.push({columns, rows});
         const plan = page.getByRole('checkbox', { name: 'Plan Fixture Skill' });
@@ -510,6 +510,88 @@ async function exercise(page, component, width, mode, issues, name) {
         await budget.getByText('380', { exact: true }).waitFor({ timeout: 5000 });
         if (quotes !== 1 || !await learn.isEnabled() || !await budget.getByText('270', { exact: true }).isVisible())
             issues.push('checked purchase quote');
+        if (process.argv.includes('--purchase')) {
+            const url = routes[component][0];
+            const action = budget.getByRole('button');
+            const message = 'Purchase refused. Remove a skill and check your available Skill Points.';
+            const post = async (refuse) => {
+
+                const release = Promise.withResolvers();
+                await page.route(origin + url, async (route) => {
+                    const request = route.request();
+                    const row = request.postDataJSON().skills[0];
+                    if (request.method() !== 'POST' || row.skill_id !== 1 || row.purchase !== true)
+                        issues.push('wrong purchase');
+                    await release.promise;
+                    const props = fixture(component, mode, 'light', null, url);
+                    if (refuse) props.errors['skills.0.skill_id'] = message;
+                    return route.fulfill({
+                        headers: { 'X-Inertia': 'true' },
+                        json: { component, props, url, version: 'lab' },
+                    });
+                }, { times: 1 });
+                await action.evaluate(el => el.scrollIntoView({ block: 'center' }));
+                try {
+                    await Promise.all([
+                        page.waitForRequest(r => r.url() === origin + url && r.method() === 'POST'),
+                        learn.click(),
+                    ]);
+                    await budget.getByRole('button', { name: 'Learning…' }).waitFor();
+                    if (!await action.isDisabled() || !await plan.isDisabled() ||
+                        !await page.getByRole('button', { name: 'Clear plan' }).isDisabled() ||
+                        await page.locator('button:enabled').filter({ hasText: 'Add recommendation to plan' }).count())
+                        issues.push('editable plan during purchase');
+                } finally {
+                    release.resolve();
+                }
+            };
+            await post(true);
+            const alert = page.getByRole('alert').filter({ hasText: message });
+            await alert.waitFor();
+            await budget.getByText('380', { exact: true }).waitFor();
+            await page.screenshot({ path: output + '/' + name + '-refused.png' });
+            const error = await alert.boundingBox();
+            const button = await action.boundingBox();
+            const height = page.viewportSize().height;
+            checks.push({ button, error, height });
+            if (await page.getByRole('alert').count() !== 1 ||
+                await action.getAttribute('aria-describedby') !== await alert.getAttribute('id') ||
+                !await alert.evaluate(el => {
+                    const r = el.getBoundingClientRect();
+                    return el.contains(document.elementFromPoint(r.x + 8, r.bottom - 6));
+                }) ||
+                await budget.getByRole('alert').filter({ hasText: message }).count() !== 1 ||
+                error.y < button.y + button.height - 1 || error.y - button.y - button.height > 24 ||
+                button.y < 0 || error.y + error.height > height || !await plan.isChecked() ||
+                await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
+                issues.push('purchase refusal outside action context');
+            await post(false);
+            await page.getByText('No skill planned', { exact: true }).waitFor();
+            if (await alert.count() || await plan.isChecked()) issues.push('purchase recovery');
+            // A negative quote disables the action before a purchase can be posted.
+            await page.route(quoteUrl, route => route.fulfill({
+                json: { skill_ids: [1], available: 100, total: 270, remaining: -170, refusal: null },
+            }), { times: 1 });
+            await plan.check();
+            await budget.getByText('Not enough Skill Points.').waitFor();
+            if (!await action.isDisabled()) issues.push('overspend enabled');
+            await plan.uncheck();
+
+            // Never infer a successful debit or a safe retry from a lost response.
+            await plan.check();
+            await budget.getByText('380', { exact: true }).waitFor();
+            await page.route(origin + url, route => route.abort('connectionreset'), { times: 1 });
+            await learn.click();
+            const unknown = budget.getByRole('alert').filter({ hasText: 'Purchase not confirmed' });
+            await unknown.waitFor();
+            await page.screenshot({ path: output + '/' + name + '-network.png' });
+            if (!await plan.isChecked() || await page.getByRole('alert').count() !== 1)
+                issues.push('lost plan or duplicate announcement');
+            await plan.uncheck();
+            if (await unknown.count()) issues.push('obsolete purchase warning');
+            checks.push('insufficient budget, lost response and changed plan');
+            return checks;
+        }
         await plan.uncheck();
         if (await learn.isEnabled() || !await budget.getByText('350', { exact: true }).isVisible())
             issues.push('priority budget restoration');
@@ -783,7 +865,8 @@ async function render(browser, component, mode, width, height, theme = 'light', 
         }
         const checks = await exercise(page, component, width, mode, issues, name);
         await Promise.all(received);
-        if (component === 'Support/Builder' && process.argv.includes('--deck')) {
+        if ((component === 'Support/Builder' && process.argv.includes('--deck')) ||
+            (component === 'Career/SkillsPlanner' && process.argv.includes('--purchase'))) {
             const reset = errors.indexOf('Failed to load resource: net::ERR_CONNECTION_RESET');
             if (reset < 0) issues.push('missing simulated reset');
             else checks.push({ simulatedTransport: errors.splice(reset, 1)[0] });
@@ -824,7 +907,10 @@ async function render(browser, component, mode, width, height, theme = 'light', 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 try {
     const pages = () => JSON.parse(readFileSync(new URL('./frontend-lab-pages.json', import.meta.url)));
-    if (process.argv.includes('--journey')) {
+    if (process.argv.includes('--purchase')) {
+        for (const [w, h] of [[320, 568], [390, 844], [1440, 900]])
+            await render(browser, 'Career/SkillsPlanner', 'standard', w, h);
+    } else if (process.argv.includes('--journey')) {
         for (const width of [320, 1440]) await render(browser, 'Career/ScenarioSelect', 'standard', width, 900);
     } else if (process.argv.includes('--text')) {
         for (const [w,h] of [[320,568],[390,844],[320,210]])
