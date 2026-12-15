@@ -532,7 +532,7 @@ const moreIsCurrent = computed(() =>
                              scenario while `Races` and `Save Veteran` in the same set bold the screen, so
                              the crumb follows the set's dominant rule and bolds its leaf. -->
                         <span
-                            class="min-w-0 max-w-full text-[12.5px] [overflow-wrap:anywhere] [&_b]:font-extrabold"
+                            class="min-w-0 max-w-full text-[12.5px] wrap-anywhere [&_b]:font-extrabold"
                             data-shell-crumb
                         >
                             <template v-if="breadcrumbParts.length">
