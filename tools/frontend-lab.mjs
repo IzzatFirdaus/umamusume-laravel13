@@ -398,7 +398,8 @@ async function exercise(page, component, width, mode, issues, name) {
             const form = page.locator('#training-record-form');
             const save = form.locator('button[type=submit]');
             const url = routes[component][0];
-            for (const field of await form.locator('input:required:not(#turn-turn)').all()) await field.fill('300');
+            const totals = await form.locator('input:required:not(#turn-turn)').all();
+            for (const [i, field] of totals.entries()) await field.fill(String(310 + i));
             const speed = form.locator('#turn-speed');
             let requests = 0;
             for (const [index, step] of ['first', 'second', 'uncertain'].entries()) {
@@ -409,6 +410,7 @@ async function exercise(page, component, width, mode, issues, name) {
                     if (route.request().method() !== 'POST' || Number(posted.speed) !== 300 + index)
                         issues.push('turn payload');
                     await gate.promise;
+                    if (step === 'uncertain' && process.argv.includes('--turn-reset')) return route.abort('connectionreset');
                     if (step === 'uncertain') return route.fulfill({status:503, body:'Fixture unavailable'});
                     const props = fixture(component, mode, width === 320 ? 'dark' : 'light', null, url);
                     props.errors.speed = 'Fixture ' + step;
@@ -434,6 +436,15 @@ async function exercise(page, component, width, mode, issues, name) {
                     !message.includes('Check') || message.includes('Nothing was saved'))) issues.push('unconfirmed write certainty');
                 await page.screenshot({path:output + '/' + name + '-' + step + '.png'});
             }
+            const snapshot = () => form.locator('input[required]').evaluateAll(fields =>
+                fields.map(el => [el.id, el.value]));
+            const before = await snapshot();
+            await page.reload();
+            await form.waitFor();
+            const after = await snapshot();
+            checks.push({before, after});
+            if (before.length !== 6 || new Set(before.map(([, value]) => value)).size !== 6 || JSON.stringify(before) !== JSON.stringify(after) ||
+                await speed.inputValue() !== '302' || requests !== 3) issues.push('draft totals on reload');
         }
     }
     if (component === 'Preferences/Edit') {
@@ -1048,6 +1059,10 @@ async function render(browser, component, mode, width, height, theme = 'light', 
                         return value;
                     }, proposal);
                     await bar.screenshot({ path: stem + '-proposal.png', animations: 'disabled' });
+                    // Optional comparison tolerating a one-code adverse shift on both sides.
+                    const margin = { 'special-week': '#8C2471', 'gold-ship': '#991F39' }[accent];
+                    await bar.evaluate((el, colour) => { el.style.borderBottomColor = colour; }, margin);
+                    await bar.screenshot({ path: stem + '-margin.png', animations: 'disabled' });
                     await bar.evaluate((el, value) => { el.style.borderBottomColor = value; }, previous);
                 }
             } else {
@@ -1099,8 +1114,10 @@ async function render(browser, component, mode, width, height, theme = 'light', 
             else checks.push({ simulatedTransport: errors.splice(reset, 1)[0] });
         }
         if (process.argv.includes('--turn-recovery') && component === 'Career/TrainingDetail') {
-            const unavailable = errors.indexOf('Failed to load resource: the server responded with a status of 503 (Service Unavailable)');
-            if (unavailable < 0) issues.push('missing simulated 503');
+            const expected = process.argv.includes('--turn-reset') ? 'net::ERR_CONNECTION_RESET'
+                : 'the server responded with a status of 503 (Service Unavailable)';
+            const unavailable = errors.indexOf('Failed to load resource: ' + expected);
+            if (unavailable < 0) issues.push('missing simulated failure ' + expected);
             else checks.push({simulatedTransport: errors.splice(unavailable, 1)[0]});
         }
         for (const path of css) if (!responses[path]) issues.push('missing stylesheet ' + path);
