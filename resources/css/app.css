@@ -2571,8 +2571,6 @@ table.t tr.is-current td {
 
 /* .savebar: ported from shell.css; resolves to house tokens. */
 .savebar {
-    position:sticky;
-    bottom:0;
     display:flex;
     align-items:center;
     gap:10px;
@@ -2581,20 +2579,18 @@ table.t tr.is-current td {
     border:1px solid var(--color-rule);
     border-radius:var(--radius-md);
     background:var(--color-raised);
-    box-shadow:var(--shadow-overlay);
     flex-wrap:wrap;
 }
 
-/* The training rail is shorter than its neighbouring list. A sticky bar covers
-   the recorded totals while the Trainer is still filling them in. */
-.savebar.training-actions {
-    position: static;
-    box-shadow: none;
-}
+/* Keep the training rail in flow so the bar cannot cover the recorded totals.
+   Other bars clear the same mobile navigation as the shell's scroll padding. */
+.savebar:not(.training-actions) {
+    position:sticky;
+    bottom:0;
+    box-shadow:var(--shadow-overlay);
 
-@media (max-width: 767px) {
-    .savebar {
-        bottom: 4rem;
+    @variant max-md {
+        @apply bottom-16;
     }
 }
 
