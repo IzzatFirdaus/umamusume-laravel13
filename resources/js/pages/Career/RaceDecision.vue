@@ -510,7 +510,7 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
                     <span v-for="(message, key) in enterForm.errors" :key="key" class="block">{{ message }}</span>
                 </p>
 
-                <div class="savebar">
+                <div class="savebar race-actions" :class="{ 'has-refusal': enterForm.hasErrors }">
                     <span class="dirty" role="status">
                         {{ selected !== null ? selected.title + ' selected' : 'No race chosen' }}
                     </span>
@@ -573,3 +573,16 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
         <p v-if="manualForm.hasErrors || enterForm.hasErrors" class="sr-only" role="alert">The race write was refused.</p>
     </CareerLayout>
 </template>
+
+<style scoped>
+/* A wrapped sticky bar can cover both the focused refusal and the calendar at high zoom. */
+.savebar.race-actions.has-refusal {
+    position: static;
+}
+
+@media (max-height: 28rem) {
+    .savebar.race-actions {
+        position: static;
+    }
+}
+</style>
