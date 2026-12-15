@@ -29,7 +29,7 @@
  */
 import AbsenceValue from '../AbsenceValue.vue';
 import SupportTypeMark from './SupportTypeMark.vue';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { breakTier, BREAK_TIER_LABELS } from '../../services/career/breakTier';
 import BaseSelect from '../Form/BaseSelect.vue';
 
@@ -137,6 +137,16 @@ function ladderRows(card: SlotCard): { key: number; name: string; cells: (string
 
 /** Per-card selected tier index for the tier toggle filter. Empty string = show all tiers. */
 const selectedTier = ref<Record<number, string>>({});
+
+// Keep disclosures with their slot, but a tier index belongs to a specific card.
+watch(
+    () => new Map(props.slots.map(slot => [slot.position, slot.card?.id])),
+    (cards, previous) => {
+        for (const [position, id] of previous) {
+            if (cards.get(position) !== id) delete selectedTier.value[position];
+        }
+    },
+);
 
 // Read the native disclosures directly so individual toggles never leave a stale bulk state.
 const ladders = ref<HTMLDetailsElement[]>([]);

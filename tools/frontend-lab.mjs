@@ -706,7 +706,7 @@ async function render(browser, component, mode, width, height, theme = 'light', 
             await summary.evaluate(el => el.scrollIntoView({ block: 'start' }));
             const expand = deck.getByRole('button', { name: 'Expand all card sections' });
             const collapse = deck.getByRole('button', { name: 'Collapse all card sections' });
-            const cards = deck.locator('details');
+            const cards = deck.locator('details[aria-labelledby^="deck-ladder-"]');
             const controls = await Promise.all([expand.boundingBox(), collapse.boundingBox()]);
             probes.push({ controls, issues: [] });
             if (controls.some(box => !box || box.width < 44 || box.height < 44))
@@ -714,7 +714,7 @@ async function render(browser, component, mode, width, height, theme = 'light', 
             if (await deck.locator('summary :is(button,select)').count()) issues.push('nested controls');
             await page.screenshot({ path: output + '/' + name + '-summary.png' });
             await expand.click();
-            if (await deck.locator('details[open]').count() !== 2) issues.push('expand both');
+            if (await deck.locator('details[aria-labelledby^="deck-ladder-"][open]').count() !== 2) issues.push('expand both');
             await page.screenshot({ path: output + '/' + name + '-expanded.png' });
             if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
                 issues.push('expanded ladder overflow');
@@ -730,18 +730,75 @@ async function render(browser, component, mode, width, height, theme = 'light', 
             if (await first.locator('thead th:visible').count() !== 2) issues.push('tier selection');
             await first.locator('summary').first().press('Enter');
             await expand.press('Space');
-            if (await deck.locator('details[open]').count() !== 2) issues.push('restore after manual close');
+            if (await deck.locator('details[aria-labelledby^="deck-ladder-"][open]').count() !== 2) issues.push('restore after manual close');
             await collapse.tap();
-            if (await deck.locator('details[open]').count()) issues.push('touch collapse');
+            if (await deck.locator('details[aria-labelledby^="deck-ladder-"][open]').count()) issues.push('touch collapse');
             await expand.tap();
-            if (await deck.locator('details[open]').count() !== 2) issues.push('touch expand');
+            if (await deck.locator('details[aria-labelledby^="deck-ladder-"][open]').count() !== 2) issues.push('touch expand');
             await collapse.press('Enter');
-            if (await deck.locator('details[open]').count() || !await collapse.evaluate(el =>
+            if (await deck.locator('details[aria-labelledby^="deck-ladder-"][open]').count() || !await collapse.evaluate(el =>
                 el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none'))
                 issues.push('keyboard collapse or focus');
             await expand.press('Enter');
-            if (await tier.inputValue() !== '1' || await deck.locator('details[open]').count() !== 2)
+            if (await tier.inputValue() !== '1' || await deck.locator('details[aria-labelledby^="deck-ladder-"][open]').count() !== 2)
                 issues.push('tier lost on reopen');
+            if (process.argv.includes('--replace-card')) {
+                const url = routes[component][0];
+                const row = page.locator('#deck-slot-1');
+                const other = cards.nth(1).getByRole('combobox');
+                await other.selectOption('2');
+                const replace = row.getByRole('button', { name: /Replace/ });
+                for (const refuse of [true, false]) {
+                    const gate = Promise.withResolvers();
+                    await page.route(origin + url + '**', async route => {
+                        const request = route.request();
+                        const props = structuredClone(fixture(component, mode, 'light', null, url));
+                        if (request.method() === 'PUT') {
+                            const pick = request.postDataJSON().deck[1];
+                            if (Number(pick.support_card_id) !== 3 || pick.card_level) issues.push('wrong replacement');
+                            await gate.promise;
+                            if (refuse) props.errors['deck.1.support_card_id'] = 'Fixture rejection';
+                            else {
+                                const slot = props.slots[0];
+                                Object.assign(slot.card, { id: 3, name: 'Replacement', ladder: slot.card.ladder.slice(0, 1) });
+                                Object.assign(slot, { selected: '3', card_level: null });
+                            }
+                        }
+                        return route.fulfill({headers:{'X-Inertia':'true'}, json:{component,props,url,version:'lab'}});
+                    }, { times: 2 });
+                    const response = method => page.waitForResponse(r => r.url().startsWith(origin + url) && r.request().method() === method);
+                    await Promise.all([response('GET'), refuse ? replace.press('Enter') : replace.tap()]);
+                    const equip = page.getByRole('dialog').getByRole('button', { name: 'Equip', exact: true });
+                    const done = response('PUT');
+                    try {
+                        await Promise.all([page.waitForRequest(r => r.method() === 'PUT'), refuse ? equip.press('Enter') : equip.tap()]);
+                        if (await row.getByRole('spinbutton').inputValue() !== '30' || await tier.inputValue() !== '1' || !(await first.textContent()).includes('Fixture Card 1'))
+                            issues.push('pending identity');
+                    } finally { gate.resolve(); }
+                    await done;
+                    if (refuse) {
+                        await row.getByRole('alert').waitFor();
+                        await row.evaluate(el => el.scrollIntoView({block:'center'}));
+                        await page.screenshot({path: output + '/' + name + '-rejected.png'});
+                        if (await tier.inputValue() !== '1' || await row.getByRole('spinbutton').inputValue() !== '30')
+                            issues.push('refusal lost slot');
+                    } else {
+                        await row.getByText('Replacement', {exact:true}).first().waitFor();
+                        const focus = await page.evaluate(() => document.activeElement.id);
+                        const value = await tier.inputValue();
+                        const headers = await first.locator('thead th:visible').count();
+                        probes.push({focus, value, headers, issues:[]});
+                        if (focus !== 'deck-slot-1' || value !== '' || headers !== 2 || !await tier.isDisabled())
+                            issues.push('stale tier or focus');
+                        await first.evaluate(el => el.scrollIntoView({block:'center'}));
+                        await page.screenshot({path: output + '/' + name + '-replacement.png'});
+                    }
+                    if (await other.inputValue() !== '2' || await deck.locator('details[aria-labelledby^="deck-ladder-"][open]').count() !== 2 ||
+                        await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
+                        issues.push('sibling, disclosure or reflow');
+                }
+            }
+
         }
         if (process.argv.includes('--axe')) {
             await page.evaluate(readFileSync('node_modules/axe-core/axe.min.js', 'utf8'));
@@ -958,6 +1015,12 @@ try {
         }
     } else if (process.argv.includes('--summary')) {
         const slots = routes['Career/DeckSelect'][1].slots;
+        if (process.argv.includes('--replace-card')) {
+            const option = { id: 3, name: 'Replacement', label: 'Replacement', name_ja: null, type: 'speed',
+                type_label: 'Speed', artworkURL: null, rarity_word: 'SSR', ownership_group: 'OWNED',
+                in_deck_position: null, type_match: true, slot_type: null };
+            Object.assign(routes['Career/DeckSelect'][1].picker, { options: [option], from: 1, to: 1, total: 1 });
+        }
         for (const id of [1, 2]) {
             const card = {
                 id, name: 'Fixture Card ' + id, type: 'speed', type_label: 'Speed', url: '/card', artworkURL: null,

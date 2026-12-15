@@ -303,18 +303,25 @@ function goToPage(page: number): void {
  * control, and the focus lands back on the slot row that changed (`SupportSlot.vue` puts the `id` on the
  * row itself, which is the focusable element).
  */
-function save(after?: number): void {
+function save(after?: number, replacement?: (typeof form.deck)[number]): void {
     const slot = after ?? filling.value;
 
     // Carry the picker's current query (page, type, name) through the write. The redirect uses it to
     // return to the same page and filter, so equipping a card from page 3 does not send the Trainer
     // back to page 1.
+    // Send the proposed card only in this request. A refusal must leave the
+    // current slot, its live level and any later full-deck save intact.
+    if (replacement) {
+        form.transform(data => ({ ...data, deck: { ...data.deck, [slot]: replacement } }));
+    }
     form.put(`${props.action}${window.location.search}`, {
         preserveScroll: true,
         onSuccess: () => {
+            if (replacement) form.deck[slot] = replacement;
             nextTick(() => document.getElementById(`deck-slot-${slot}`)?.focus());
         },
     });
+    if (replacement) form.transform(data => data);
 }
 
 /**
@@ -343,8 +350,7 @@ function saveAndContinue(): void {
 function equipCard(cardId: number): void {
     const ownership = form.deck[filling.value]?.ownership || 'OWNED';
 
-    form.deck[filling.value] = { support_card_id: String(cardId), ownership, card_level: '' };
-    save();
+    save(filling.value, { support_card_id: String(cardId), ownership, card_level: '' });
 }
 
 /** Apply the dialog's filter through the page's one navigation, so the URL states it like the panel did. */
