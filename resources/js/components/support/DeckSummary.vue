@@ -138,8 +138,12 @@ function ladderRows(card: SlotCard): { key: number; name: string; cells: (string
 /** Per-card selected tier index for the tier toggle filter. Empty string = show all tiers. */
 const selectedTier = ref<Record<number, string>>({});
 
-/** Expand/collapse all state for the card sections. */
-const expandSignal = ref<'expanded' | 'collapsed' | null>(null);
+// Read the native disclosures directly so individual toggles never leave a stale bulk state.
+const ladders = ref<HTMLDetailsElement[]>([]);
+
+function setLadders(open: boolean): void {
+    for (const ladder of ladders.value) ladder.open = open;
+}
 
 /** Get the tier index implied by the card's current level. */
 function impliedTierIndex(entry: { level: number | null; card: SlotCard }): number | null {
@@ -167,30 +171,10 @@ function impliedTierIndex(entry: { level: number | null; card: SlotCard }): numb
              the state, so every visit to the step starts from the preview rather than from wherever the
              last one left off. -->
         <summary class="min-h-11 cursor-pointer">
-            <h2 id="deck-summary-heading">
+            <h2 id="deck-summary-heading" class="inline font-semibold">
                 Deck summary
                 <span class="text-xs font-semibold text-ink-muted">{{ entries.length }} assigned</span>
             </h2>
-            <div class="flex items-center gap-2 ml-auto">
-                <button
-                    type="button"
-                    class="text-xs text-ink-muted hover:text-ink underline"
-                    @click="expandSignal = 'expanded'"
-                    :disabled="expandSignal === 'expanded'"
-                    aria-label="Expand all card sections"
-                >
-                    Expand all
-                </button>
-                <button
-                    type="button"
-                    class="text-xs text-ink-muted hover:text-ink underline"
-                    @click="expandSignal = 'collapsed'"
-                    :disabled="expandSignal === 'collapsed'"
-                    aria-label="Collapse all card sections"
-                >
-                    Collapse all
-                </button>
-            </div>
         </summary>
 
         <p class="mt-1 text-xs text-ink-muted">
@@ -205,6 +189,25 @@ function impliedTierIndex(entry: { level: number | null; card: SlotCard }): numb
         </p>
 
         <template v-else>
+            <div class="flex flex-wrap items-center gap-2">
+                <button
+                    type="button"
+                    class="min-h-11 rounded-md border border-rule bg-raised px-3 text-sm font-semibold text-ink hover:underline"
+                    @click="setLadders(true)"
+                    aria-label="Expand all card sections"
+                >
+                    Expand all
+                </button>
+                <button
+                    type="button"
+                    class="min-h-11 rounded-md border border-rule bg-raised px-3 text-sm font-semibold text-ink hover:underline"
+                    @click="setLadders(false)"
+                    aria-label="Collapse all card sections"
+                >
+                    Collapse all
+                </button>
+            </div>
+
             <!-- Seven columns of card facts will not fit 320 px, and the client's own table is the
                  canonical two-dimensional exemption — the failure was that its width escaped the page.
                  The region scrolls, the page does not. `tabindex="0"` with a name is `DataTable.vue`'s
@@ -305,35 +308,40 @@ function impliedTierIndex(entry: { level: number | null; card: SlotCard }): numb
             <section
                 v-for="entry in entries"
                 :key="`ladder-${entry.position}`"
+                :aria-labelledby="`deck-ladder-${entry.position}`"
                 class="mt-4"
             >
                 <details
-                    :open="expandSignal === 'expanded'"
+                    ref="ladders"
                     class="card"
                     :aria-labelledby="`deck-ladder-${entry.position}`"
                 >
-                    <summary class="min-h-11 cursor-pointer flex items-center justify-between gap-2">
-                        <h3 :id="`deck-ladder-${entry.position}`" class="text-sm font-semibold text-ink-strong">
+                    <summary class="min-h-11 cursor-pointer">
+                        <h3 :id="`deck-ladder-${entry.position}`" class="inline text-sm font-semibold text-ink-strong">
                             {{ entry.card.name }}
                             <span class="font-mono text-xs text-ink-muted">{{ entry.card.rarity_word }}</span>
                         </h3>
-                        <!-- Tier toggle: filters the ladder to one tier's row (D9, C20) -->
-                        <div class="flex items-center gap-2">
-                            <BaseSelect
-                                v-model="selectedTier[entry.position]"
-                                :options="[
-                                    { value: '', label: 'All tiers' },
-                                    ...entry.card.ladder.map((tier, idx) => ({ value: String(idx), label: BREAK_TIER_LABELS[tier.breaks] ?? (tier.is_maximum ? 'Max Limit Break' : `${tier.breaks} break${tier.breaks === 1 ? '' : 's'}`) }))
-                                ]"
-                                :disabled="entry.level === null"
-                                aria-label="Filter ladder to tier"
-                                class="w-40"
-                            />
-                            <span v-if="entry.level === null" class="text-xs text-ink-muted">Not recorded</span>
-                        </div>
                     </summary>
-
-                    <div class="mt-2">
+                    <!-- Tier toggle: filters the ladder to one tier's row (D9, C20) -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <BaseSelect
+                            v-model="selectedTier[entry.position]"
+                            :options="[
+                                { value: '', label: 'All tiers' },
+                                ...entry.card.ladder.map((tier, idx) => ({ value: String(idx), label: BREAK_TIER_LABELS[tier.breaks] ?? (tier.is_maximum ? 'Max Limit Break' : `${tier.breaks} break${tier.breaks === 1 ? '' : 's'}`) }))
+                            ]"
+                            :disabled="entry.level === null"
+                            :aria-label="`Filter ${entry.card.name} ladder to tier`"
+                            class="w-40"
+                        />
+                        <span v-if="entry.level === null" class="text-xs text-ink-muted">Not recorded</span>
+                    </div>
+                    <div
+                        role="region"
+                        tabindex="0"
+                        :aria-label="`${entry.card.name} values by level, scrollable`"
+                        class="mt-2 contain-paint overflow-x-auto p-2 scroll-p-2 focus:outline-2 focus:outline-offset-2"
+                    >
                 <table class="w-full text-sm">
                     <caption class="sr-only">
                         {{ entry.card.name }} at each level from unbroken to Max Limit Break

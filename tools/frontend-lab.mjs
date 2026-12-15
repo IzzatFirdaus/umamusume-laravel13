@@ -525,6 +525,7 @@ async function render(browser, component, mode, width, height, theme = 'light', 
     const url = routes[component][0];
     const context = await browser.newContext({
         viewport: { width, height },
+        hasTouch: process.argv.includes('--summary'),
         serviceWorkers: 'block',
         colorScheme: 'dark',
         reducedMotion: 'reduce',
@@ -698,6 +699,50 @@ async function render(browser, component, mode, width, height, theme = 'light', 
                 issues.push('constrained wizard heading');
         }
 
+        if (component === 'Career/DeckSelect' && process.argv.includes('--summary')) {
+            const deck = page.locator('details[aria-labelledby="deck-summary-heading"]');
+            const summary = deck.locator(':scope > summary');
+            await summary.press('Enter');
+            await summary.evaluate(el => el.scrollIntoView({ block: 'start' }));
+            const expand = deck.getByRole('button', { name: 'Expand all card sections' });
+            const collapse = deck.getByRole('button', { name: 'Collapse all card sections' });
+            const cards = deck.locator('details');
+            const controls = await Promise.all([expand.boundingBox(), collapse.boundingBox()]);
+            probes.push({ controls, issues: [] });
+            if (controls.some(box => !box || box.width < 44 || box.height < 44))
+                issues.push('small disclosure control');
+            if (await deck.locator('summary :is(button,select)').count()) issues.push('nested controls');
+            await page.screenshot({ path: output + '/' + name + '-summary.png' });
+            await expand.click();
+            if (await deck.locator('details[open]').count() !== 2) issues.push('expand both');
+            await page.screenshot({ path: output + '/' + name + '-expanded.png' });
+            if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
+                issues.push('expanded ladder overflow');
+            const first = cards.first();
+            const region = first.getByRole('region', { name: /values by level, scrollable/ });
+            if (width === 320) {
+                await region.press('ArrowRight');
+                await page.waitForFunction(() => document.querySelector('[aria-label$="values by level, scrollable"]').scrollLeft > 0);
+                if (await page.evaluate(() => scrollX !== 0)) issues.push('page scrolled with ladder');
+            }
+            const tier = first.getByRole('combobox');
+            await tier.selectOption('1');
+            if (await first.locator('thead th:visible').count() !== 2) issues.push('tier selection');
+            await first.locator('summary').first().press('Enter');
+            await expand.press('Space');
+            if (await deck.locator('details[open]').count() !== 2) issues.push('restore after manual close');
+            await collapse.tap();
+            if (await deck.locator('details[open]').count()) issues.push('touch collapse');
+            await expand.tap();
+            if (await deck.locator('details[open]').count() !== 2) issues.push('touch expand');
+            await collapse.press('Enter');
+            if (await deck.locator('details[open]').count() || !await collapse.evaluate(el =>
+                el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none'))
+                issues.push('keyboard collapse or focus');
+            await expand.press('Enter');
+            if (await tier.inputValue() !== '1' || await deck.locator('details[open]').count() !== 2)
+                issues.push('tier lost on reopen');
+        }
         if (process.argv.includes('--axe')) {
             await page.evaluate(readFileSync('node_modules/axe-core/axe.min.js', 'utf8'));
             const audit = await page.evaluate(async () => {
@@ -855,7 +900,21 @@ async function render(browser, component, mode, width, height, theme = 'light', 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 try {
     const pages = () => JSON.parse(readFileSync(new URL('./frontend-lab-pages.json', import.meta.url)));
-    if (process.argv.includes('--edges')) {
+    if (process.argv.includes('--summary')) {
+        const slots = routes['Career/DeckSelect'][1].slots;
+        for (const id of [1, 2]) {
+            const card = {
+                id, name: 'Fixture Card ' + id, type: 'speed', type_label: 'Speed', url: '/card', artworkURL: null,
+                rarity_word: 'SSR', scenario_link: 'unknown', effects: [], events: { covered: false, recorded_deck: true, items: [] },
+                ladder: [30, 35, 40, 45, 50].map((level, breaks) => ({
+                    level, breaks, is_maximum: breaks === 4, effects: [{ effect_id: 1, name: 'Fixture effect', display: String(level) }],
+                })),
+            };
+            Object.assign(slots[id - 1], { selected: String(id), card, ownership: 'OWNED', card_level: 30 });
+        }
+        for (const [w, h] of [[320, 568], [390, 900], [768, 1024], [1440, 900]])
+            await render(browser, 'Career/DeckSelect', 'standard', w, h);
+    } else if (process.argv.includes('--edges')) {
         routes['Career/RaceDecision'] = pages()['Career/RaceDecision'];
         for (const component of ['Career/RaceDecision', 'Veterans/Index'])
             await render(browser, component, 'standard', 1440, 900, 'dark');

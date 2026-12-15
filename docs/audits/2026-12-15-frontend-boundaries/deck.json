@@ -1,0 +1,338 @@
+{
+  "wiz0": {
+    "Career-DeckSelect-standard-1440-light-open": {
+      "manifest": "344c94c655f9730cde54c7411d129d972fc144264373539b3945d3f2b6fcd180",
+      "issues": [
+        "axe"
+      ],
+      "errors": [],
+      "probes": [],
+      "axe": {
+        "violations": [
+          [
+            "nested-interactive",
+            [
+              [
+                "details[aria-labelledby=\"deck-summary-heading\"] > summary"
+              ]
+            ]
+          ],
+          [
+            "target-size",
+            [
+              [
+                "button[aria-label=\"Expand all card sections\"]"
+              ],
+              [
+                "button[aria-label=\"Collapse all card sections\"]"
+              ]
+            ]
+          ]
+        ],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "tableTargets": []
+      }
+    },
+    "Career-DeckSelect-standard-390-light-open": {
+      "manifest": "344c94c655f9730cde54c7411d129d972fc144264373539b3945d3f2b6fcd180",
+      "issues": [
+        "axe"
+      ],
+      "errors": [],
+      "probes": [],
+      "axe": {
+        "violations": [
+          [
+            "nested-interactive",
+            [
+              [
+                "details[aria-labelledby=\"deck-summary-heading\"] > summary"
+              ]
+            ]
+          ],
+          [
+            "target-size",
+            [
+              [
+                "button[aria-label=\"Expand all card sections\"]"
+              ],
+              [
+                "button[aria-label=\"Collapse all card sections\"]"
+              ]
+            ]
+          ]
+        ],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "tableTargets": []
+      }
+    }
+  },
+  "wiza": {
+    "Career-DeckSelect-standard-1440-light-open": {
+      "manifest": "ed9fc7756eba5aa9c59f856bd4b05f2d290d3e713fa802f6de295da6deb942aa",
+      "issues": [],
+      "errors": [],
+      "probes": [],
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "tableTargets": []
+      }
+    },
+    "Career-DeckSelect-standard-390-light-open": {
+      "manifest": "ed9fc7756eba5aa9c59f856bd4b05f2d290d3e713fa802f6de295da6deb942aa",
+      "issues": [],
+      "errors": [],
+      "probes": [],
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "tableTargets": []
+      }
+    }
+  },
+  "deck5": {
+    "Career-DeckSelect-standard-768-light-open": {
+      "manifest": "344c94c655f9730cde54c7411d129d972fc144264373539b3945d3f2b6fcd180",
+      "issues": [
+        "small disclosure control",
+        "nested controls"
+      ],
+      "errors": [],
+      "probes": [
+        {
+          "controls": [
+            {
+              "x": 281,
+              "y": 219.15625,
+              "width": 57.984375,
+              "height": 16
+            },
+            {
+              "x": 346.984375,
+              "y": 219.15625,
+              "width": 63.71875,
+              "height": 16
+            }
+          ],
+          "issues": []
+        }
+      ]
+    },
+    "Career-DeckSelect-standard-1440-light-open": {
+      "manifest": "344c94c655f9730cde54c7411d129d972fc144264373539b3945d3f2b6fcd180",
+      "issues": [
+        "small disclosure control",
+        "nested controls"
+      ],
+      "errors": [],
+      "probes": [
+        {
+          "controls": [
+            {
+              "x": 307,
+              "y": 263.71875,
+              "width": 57.984375,
+              "height": 16
+            },
+            {
+              "x": 372.984375,
+              "y": 263.71875,
+              "width": 63.71875,
+              "height": 16
+            }
+          ],
+          "issues": []
+        }
+      ]
+    },
+    "Career-DeckSelect-standard-390-light-open": {
+      "manifest": "344c94c655f9730cde54c7411d129d972fc144264373539b3945d3f2b6fcd180",
+      "issues": [
+        "small disclosure control",
+        "nested controls"
+      ],
+      "errors": [],
+      "probes": [
+        {
+          "controls": [
+            {
+              "x": 35,
+              "y": 48.4375,
+              "width": 57.984375,
+              "height": 16
+            },
+            {
+              "x": 100.984375,
+              "y": 48.4375,
+              "width": 63.71875,
+              "height": 16
+            }
+          ],
+          "issues": []
+        }
+      ]
+    },
+    "Career-DeckSelect-standard-320-light-open": {
+      "manifest": "344c94c655f9730cde54c7411d129d972fc144264373539b3945d3f2b6fcd180",
+      "issues": [
+        "small disclosure control",
+        "nested controls"
+      ],
+      "errors": [],
+      "probes": [
+        {
+          "controls": [
+            {
+              "x": 35,
+              "y": 48.484375,
+              "width": 57.984375,
+              "height": 16
+            },
+            {
+              "x": 100.984375,
+              "y": 48.484375,
+              "width": 63.71875,
+              "height": 16
+            }
+          ],
+          "issues": []
+        }
+      ]
+    }
+  },
+  "deckfinal": {
+    "Career-DeckSelect-standard-768-light-open": {
+      "manifest": "ed9fc7756eba5aa9c59f856bd4b05f2d290d3e713fa802f6de295da6deb942aa",
+      "issues": [],
+      "errors": [],
+      "probes": [
+        {
+          "controls": [
+            {
+              "x": 281,
+              "y": 267.15625,
+              "width": 97.953125,
+              "height": 44
+            },
+            {
+              "x": 386.953125,
+              "y": 267.15625,
+              "width": 105.3125,
+              "height": 44
+            }
+          ],
+          "issues": []
+        }
+      ],
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "tableTargets": []
+      }
+    },
+    "Career-DeckSelect-standard-1440-light-open": {
+      "manifest": "ed9fc7756eba5aa9c59f856bd4b05f2d290d3e713fa802f6de295da6deb942aa",
+      "issues": [],
+      "errors": [],
+      "probes": [
+        {
+          "controls": [
+            {
+              "x": 307,
+              "y": 279.71875,
+              "width": 97.953125,
+              "height": 44
+            },
+            {
+              "x": 412.953125,
+              "y": 279.71875,
+              "width": 105.3125,
+              "height": 44
+            }
+          ],
+          "issues": []
+        }
+      ],
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "tableTargets": []
+      }
+    },
+    "Career-DeckSelect-standard-390-light-open": {
+      "manifest": "ed9fc7756eba5aa9c59f856bd4b05f2d290d3e713fa802f6de295da6deb942aa",
+      "issues": [],
+      "errors": [],
+      "probes": [
+        {
+          "controls": [
+            {
+              "x": 35,
+              "y": 128.4375,
+              "width": 97.953125,
+              "height": 44
+            },
+            {
+              "x": 140.953125,
+              "y": 128.4375,
+              "width": 105.3125,
+              "height": 44
+            }
+          ],
+          "issues": []
+        }
+      ],
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "tableTargets": []
+      }
+    },
+    "Career-DeckSelect-standard-320-light-open": {
+      "manifest": "ed9fc7756eba5aa9c59f856bd4b05f2d290d3e713fa802f6de295da6deb942aa",
+      "issues": [],
+      "errors": [],
+      "probes": [
+        {
+          "controls": [
+            {
+              "x": 35,
+              "y": 160.484375,
+              "width": 97.953125,
+              "height": 44
+            },
+            {
+              "x": 140.953125,
+              "y": 160.484375,
+              "width": 105.3125,
+              "height": 44
+            }
+          ],
+          "issues": []
+        }
+      ],
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "tableTargets": []
+      }
+    }
+  }
+}
