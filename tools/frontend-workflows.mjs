@@ -12,7 +12,7 @@ export function prepare(pages) {
     if (lifecycle.includes(task)) return prepareLifecycle(task,pages);
     if (reviews.includes(task)) return prepareReview(pages,task);
     if (Object.hasOwn(references,task)) return prepareReference(pages,task);
-    if(task==='builder') {
+    if(task==='builder'||task==='builder-clear') {
         const key='Legacy/Builder';
         routes[key]=pages[key];
         const props=routes[key][1];
@@ -58,8 +58,8 @@ export function prepare(pages) {
         }));
         routes['Veterans/Compare']=['/veterans/compare',pages['Veterans/Compare'][1]];
         props.compare_max=6;
-        props.totalCount=data.length;
-        props.veterans={...props.veterans,data,total:data.length,from:1,to:data.length};
+        props.totalCount=data.length+1;
+        props.veterans={...props.veterans,data,total:data.length+1,from:1,to:data.length,current_page:1,last_page:2,per_page:data.length};
         return key;
     }
     if (Object.hasOwn(corrections,task)) {
@@ -109,7 +109,7 @@ export async function probe({page,component,mode,theme,url,origin,issues,output,
     if (lifecycle.includes(task)) return lifecycleProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if (reviews.includes(task)) return reviewProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if (Object.hasOwn(references,task)) return referenceProbe({page,component,mode,theme,origin,issues,name,output});
-    if(task==='builder') return builderProbe(page,issues,output,name,origin);
+    if(task==='builder'||task==='builder-clear') return builderProbe(page,issues,output,name,origin);
     if (task==='legacy'||task==='veterans') return comparisonProbe({page,component,mode,theme,url,origin,issues,output,name});
     if (Object.hasOwn(corrections,task)) return correctionProbe({page,component,mode,theme,url,origin,issues,output,name,errors});
     const checks = [];
@@ -371,9 +371,16 @@ async function comparisonProbe({page,component,mode,theme,url,origin,issues,outp
             props.order=u.searchParams.get('order');
             if(props.filters.search==='Fixture 22') {
                 props.veterans.data=props.veterans.data.filter(v=>v.id===22);
-                props.veterans.total=props.veterans.to=1;
+                props.veterans.last_page=props.veterans.total=props.veterans.to=1;
             }
             if(props.order==='oldest') props.veterans.data.reverse();
+            if(u.searchParams.has('page')) {
+                if(props.order!=='oldest'||props.filters.search!=='Fixture')issues.push('pager dropped query');
+                if(u.searchParams.get('page')==='2')Object.assign(props.veterans,{
+                    current_page:2,from:8,to:8,data:[{...props.veterans.data[0],id:28,run_id:128,
+                        label:'Career 28',trainee:'Fixture 28',veteran_url:'/veterans/28'}],
+                });
+            }
             checks.push({query:u.search});
             if(!['Fixture','Fixture 22'].includes(props.filters.search)) issues.push('lost search');
             await route.fulfill({headers:{'X-Inertia':'true'},json:{component,props,url:u.pathname+u.search,version:'lab'}});
@@ -397,6 +404,14 @@ async function comparisonProbe({page,component,mode,theme,url,origin,issues,outp
             await selection(name,[22,23,24,25,26,27]);
             if(name==='Oldest first' && await page.locator('input[id^=compare-]').first().getAttribute('id')!=='compare-27') issues.push('sort order');
         }
+        await page.getByRole('button',{name:'Next',exact:true}).press('Enter');
+        await box(28).waitFor();
+        if(!await box(28).isDisabled())issues.push('lost off-page limit');
+        await selection('second page',[]);
+        await page.screenshot({path:output+'/'+name+'-second.png'});
+        await page.getByRole('button',{name:'Previous',exact:true}).press('Enter');
+        await box(22).waitFor();
+        await selection('returned',[22,23,24,25,26,27]);
     }
     let attempts=0;
     const target=legacy?'Legacy/Index':'Veterans/Index';
@@ -534,6 +549,11 @@ async function builderProbe(page,issues,output,name,origin) {
         writes.push({method:req.method(),legacies:req.postDataJSON().legacies});
         await route.fulfill({status:204});
     });
+    if(task==='builder-clear') {
+        await select.selectOption('');
+        await second.selectOption('');
+        await check('','Not chosen');
+    }
     await select.evaluate(el=>el.form.requestSubmit());
     await page.waitForFunction(()=>document.querySelector('dialog[open]') || !document.querySelector('form[aria-busy=true]'));
     if(!await page.getByRole('dialog').isVisible()) {
@@ -548,6 +568,11 @@ async function builderProbe(page,issues,output,name,origin) {
     await page.waitForFunction(()=>!document.querySelector('dialog[open]'));
     checks.push({writes});
     const [a,b]=writes[0].legacies;
+    if(task==='builder-clear') {
+        if(writes.length!==1||writes[0].method!=='PUT'||[a,b].some(p=>p.legacy_id!==null||p.name!=null)
+            ||a.sparks[a.pick]?.target!=='Power')issues.push('cleared parent or Spark payload');
+        return checks;
+    }
     if(writes.length!==1 || writes[0].method!=='PUT' || a.legacy_id!==72 || a.name!=null ||
         a.sparks[a.pick]?.target!=='Power' || b.legacy_id!==null || b.name!=='Archived candidate') issues.push('parent or Spark payload');
     return checks;
