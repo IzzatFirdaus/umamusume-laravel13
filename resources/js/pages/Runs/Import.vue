@@ -4,7 +4,7 @@ import PageHeader from '../../components/ui/PageHeader.vue';
 import Card from '../../components/ui/Card.vue';
 import { BaseInput, BaseSelect, BaseTextarea, BaseButton, LinkButton } from '../../components/Form';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useImeSafeSubmit } from '../../composables/useImeSafeSubmit';
 
 interface Trainee {
@@ -375,9 +375,25 @@ function fieldState(key: string): { found: boolean; required: boolean; missing: 
 }
 
 const submitting = ref(false);
+const uncertain = ref(false);
+const failure = ref<HTMLElement | null>(null);
+const warning = 'Import not confirmed. Check all careers before trying again.';
+function focusFailure() {
+    void nextTick(() => failure.value?.focus());
+}
+function interrupt(): false {
+    uncertain.value = true;
+    focusFailure();
+    return false;
+}
+
+function previewImport() {
+    if (uncertain.value || form.processing || submitting.value || props.preview) return;
+    form.post('/training-runs/import/preview', { forceFormData: true, onError: focusFailure });
+}
 
 function confirmImport(): void {
-    if (props.preview === null || submitting.value) {
+    if (props.preview === null || submitting.value || uncertain.value) {
         return;
     }
 
@@ -388,6 +404,12 @@ function confirmImport(): void {
     // is ignored instead of writing the run twice. The run half is the edited copy, so a correction made
     // on the preview is the value the second validation reads.
     submitting.value = true;
+    const sent = { ...runEdits.value };
+    const count = props.preview.turns.length;
+    const source = props.preview.source;
+    // A refused commit returns to the original useForm instance with no preview.
+    Object.assign(form, sent);
+    form.clearErrors();
 
     /*
      * `router.post`'s payload is `Record<string, FormDataConvertible>`, and `PreviewRow` is not one: its
@@ -404,6 +426,30 @@ function confirmImport(): void {
         // under the same reading the preview showed instead of failing the strict header check.
         mapping: props.preview.mapping,
     }, {
+        onBeforeUpdate: page => {
+            const refused = Object.keys(page.props.errors ?? {}).length > 0;
+            if (page.component === 'Runs/Import') {
+                if (!refused || page.props.flash?.status) interrupt();
+                page.props.flash = { ...page.props.flash, status: null };
+                return;
+            }
+            // runs.show redirects again. The original flash may have expired by the Cockpit.
+            const run = page.props.run as { id: number; umamusume_id: number; scenario: string | null; status: string; import_label: string | null; notes: string | null } | undefined;
+            const status = page.props.flash?.status;
+            const matches = page.component === 'Career/Cockpit' && run && run.import_label
+                && Number.isSafeInteger(run.id) && run.id > 0 && page.url.endsWith('/training-runs/' + run.id + '/cockpit')
+                && run.umamusume_id === Number(sent.umamusume_id) && (run.scenario ?? '') === sent.scenario
+                && (page.props.header as { logged_turns?: number } | undefined)?.logged_turns === count
+                && (run.notes ?? '').trim() === sent.notes.trim()
+                && (!/^pasted CSV \([a-f0-9]{8}\)$/.test(source) || run.import_label.endsWith(' from ' + source))
+                && run.status === sent.status && !refused && !page.props.flash?.error
+                && (!status || status === 'Imported ' + count + ' turns.');
+            if (!matches) page.props.flash = { ...page.props.flash, status: warning };
+        },
+        onError: focusFailure,
+        onNetworkError: interrupt,
+        onHttpException: interrupt,
+        onCancel: interrupt,
         onFinish: () => {
             submitting.value = false;
         },
@@ -441,6 +487,11 @@ const breadcrumb = computed(() =>
             />
         </template>
 
+        <div v-if="uncertain || Object.keys(errors).length" ref="failure" role="alert" tabindex="-1"
+            class="my-3 rounded-md border border-risk bg-raised p-3 text-sm text-ink-strong">
+            <p v-if="uncertain">{{ warning }} <a href="/training-runs" class="inline-flex min-h-11 items-center underline">All careers</a></p>
+            <p v-else>{{ Object.values(errors)[0] }}</p>
+        </div>
         <template v-if="preview !== null">
             <Head title="Import preview" />
 
@@ -677,8 +728,8 @@ const breadcrumb = computed(() =>
                     <Card>
                         <h2>Confirm the import</h2>
                         <div class="flex flex-wrap gap-3">
-                            <BaseButton type="submit" variant="primary" :disabled="submitting" :loading="submitting">
-                                {{ submitting ? 'Importing…' : `Import ${preview.turns.length} turns` }}
+                            <BaseButton type="submit" variant="primary" :disabled="uncertain || submitting" :loading="submitting">
+                                {{ submitting ? 'Importing…' : `Import ${preview.turns.length} turn${preview.turns.length === 1 ? '' : 's'}` }}
                             </BaseButton>
                             <LinkButton href="/training-runs/import" variant="secondary">Start over</LinkButton>
                         </div>
@@ -699,7 +750,7 @@ const breadcrumb = computed(() =>
                 enctype="multipart/form-data"
                 class="grid items-start gap-4 xl:grid-cols-3"
                 :aria-busy="form.processing"
-                @submit.prevent="form.post('/training-runs/import/preview', { forceFormData: true })"
+                @submit.prevent="previewImport"
             >
                 <div class="min-w-0 xl:col-span-2">
                     <Card padding="lg">
@@ -738,7 +789,6 @@ const breadcrumb = computed(() =>
                             :rows="10"
                             :placeholder="headers.join(',')"
                             :error="errors.csv || errors.turns || rowErrors.length ? (errors.csv ?? errors.turns ?? rowErrors[0] ?? 'Validation error') : undefined"
-                            :aria-describedby="errors.csv || errors.turns || rowErrors.length ? 'import-csv-errors' : undefined"
                             class="font-mono text-xs"
                             @update:model-value="(v: string | number) => (form.csv = String(v))"
                         />
@@ -791,52 +841,61 @@ const breadcrumb = computed(() =>
                         </div>
 
                         <div class="mt-4 grid gap-4 g-2">
-                            <BaseSelect
-                                :model-value="form.umamusume_id"
-                                id="import-umamusume_id"
-                                name="umamusume_id"
-                                label="Trainee *"
-                                :options="importTraineeOptions"
-                                required
-                                :error="errors.umamusume_id"
-                                @update:model-value="(v: string | number | string[] | null) => (form.umamusume_id = String(v ?? ''))"
-                            />
+                            <div class="min-w-0">
+                                <BaseSelect
+                                    :model-value="form.umamusume_id"
+                                    id="import-umamusume_id"
+                                    name="umamusume_id"
+                                    label="Trainee *"
+                                    :options="importTraineeOptions"
+                                    required
+                                    :error="errors.umamusume_id"
+                                    @update:model-value="(v: string | number | string[] | null) => (form.umamusume_id = String(v ?? ''))"
+                                />
+                            </div>
                             <!-- A plain select rather than the create page's combobox: an import names a trainee you
                                  already ran, and the costume-card gate the combobox exists to enforce has no field here. -->
 
-                            <BaseSelect
-                                :model-value="form.scenario"
-                                id="import-scenario"
-                                name="scenario"
-                                label="Scenario (optional)"
-                                :options="importScenarioOptions"
-                                :error="errors.scenario"
-                                @update:model-value="(v: string | number | string[] | null) => (form.scenario = String(v ?? ''))"
-                            />
+                            <div class="min-w-0">
+                                <BaseSelect
+                                    :model-value="form.scenario"
+                                    id="import-scenario"
+                                    name="scenario"
+                                    label="Scenario (optional)"
+                                    :options="importScenarioOptions"
+                                    :error="errors.scenario"
+                                    @update:model-value="(v: string | number | string[] | null) => (form.scenario = String(v ?? ''))"
+                                />
+                            </div>
 
-                            <BaseSelect
-                                :model-value="form.status"
-                                id="import-status"
-                                name="status"
-                                label="Status *"
-                                :options="importStatusOptions"
-                                required
-                                :error="errors.status"
-                                @update:model-value="(v: string | number | string[] | null) => (form.status = String(v ?? ''))"
-                            />
+                            <div class="min-w-0">
+                                <BaseSelect
+                                    :model-value="form.status"
+                                    id="import-status"
+                                    name="status"
+                                    label="Status *"
+                                    :options="importStatusOptions"
+                                    required
+                                    :error="errors.status"
+                                    @update:model-value="(v: string | number | string[] | null) => (form.status = String(v ?? ''))"
+                                />
+                            </div>
 
-                            <BaseTextarea
-                                :model-value="form.notes"
-                                id="import-notes"
-                                name="notes"
-                                label="Notes (optional)"
-                                :rows="2"
-                                @update:model-value="(v: string | number) => (form.notes = String(v))"
-                            />
+                            <div class="min-w-0">
+                                <BaseTextarea
+                                    :model-value="form.notes"
+                                    id="import-notes"
+                                    :error="errors.notes"
+                                    name="notes"
+                                    label="Notes (optional)"
+                                    :rows="2"
+                                    @update:model-value="(v: string | number) => (form.notes = String(v))"
+                                />
+                            </div>
                         </div>
 
                         <div class="mt-5 flex flex-wrap gap-3">
-                            <BaseButton type="submit" variant="primary" :disabled="form.processing" :loading="form.processing">
+                            <BaseButton type="submit" variant="primary" :disabled="uncertain || form.processing" :loading="form.processing">
                                 {{ form.processing ? 'Reading the file…' : 'Preview import' }}
                             </BaseButton>
                             <LinkButton href="/training-runs" variant="secondary">Cancel</LinkButton>

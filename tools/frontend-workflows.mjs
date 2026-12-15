@@ -1,3 +1,4 @@
+import {creation,prepareCreation,creationProbe} from "./frontend-creation.mjs";
 import { transfers, prepareTransfers, transferProbe } from './frontend-transfers.mjs';
 import { lifecycle, prepareLifecycle, lifecycleProbe } from './frontend-lifecycle.mjs';
 import { prepareReview, reviewProbe, reviews } from './frontend-review.mjs';
@@ -10,6 +11,7 @@ import { prepareReference, referenceProbe, references } from './frontend-referen
 
 const corrections = {turn:'Career/TurnEdit',setup:'Career/Snapshot/Setup',confirm:'Career/Snapshot/Review'};
 export function prepare(pages) {
+    if (creation.includes(task)) return prepareCreation(task,pages);
     if (transfers.includes(task)) return prepareTransfers(task,pages);
     if (lifecycle.includes(task)) return prepareLifecycle(task,pages);
     if (reviews.includes(task)) return prepareReview(pages,task);
@@ -108,6 +110,7 @@ export function prepare(pages) {
 }
 
 export async function probe({page,component,mode,theme,url,origin,issues,output,name,errors}) {
+    if (creation.includes(task)) return creationProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if (transfers.includes(task)) return transferProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if (lifecycle.includes(task)) return lifecycleProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if (reviews.includes(task)) return reviewProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});

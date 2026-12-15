@@ -524,8 +524,17 @@ const removePrioritySkill = (id: number): void => {
     prioritySkills.value = prioritySkills.value.filter((held) => held !== id);
 };
 
+const uncertain = ref(false);
+const warning = 'Creation not confirmed. Check all careers before trying again.';
+function interrupt(): false {
+    uncertain.value = true;
+    void nextTick(() => alert.value?.focus());
+    return false;
+}
+
 const start = (): void => {
-    if (form.processing || !acknowledged.value) {
+    const { trainee, scenario } = props.contract.build;
+    if (uncertain.value || !trainee || !scenario || form.processing || !acknowledged.value) {
         return;
     }
 
@@ -536,7 +545,26 @@ const start = (): void => {
     form.policy = independent.value ? policy.value : null;
     form.priority_skills = independent.value ? prioritySkills.value : [];
 
-    form.put(props.startAction);
+    form.put(props.startAction, {
+        onBeforeUpdate: page => {
+            const run = page.props.run as { id: number; umamusume_id: number; scenario: string; status: string; trainee: string } | undefined;
+            const refused = Object.keys(page.props.errors ?? {}).length > 0;
+            const valid = page.component === 'Career/Cockpit' && run && Number.isSafeInteger(run.id) && run.id > 0
+                && page.url.endsWith('/training-runs/' + run.id + '/cockpit')
+                && run.umamusume_id === trainee.id && run.trainee === trainee.name && run.scenario === scenario.key
+                && run.status === 'Active' && !refused && !page.props.flash?.error
+                && page.props.flash?.status === 'Career started for ' + trainee.name + ', run #' + run.id + '.';
+            if (valid) return;
+            if (page.component === 'Career/Preflight') {
+                if (!refused || page.props.flash?.status) interrupt();
+                page.props.flash = { ...page.props.flash, status: null };
+            } else page.props.flash = { ...page.props.flash, status: warning };
+        },
+        onError: () => { void nextTick(() => alert.value?.focus()); },
+        onNetworkError: interrupt,
+        onHttpException: interrupt,
+        onCancel: interrupt,
+    });
 };
 
 /*
@@ -678,7 +706,7 @@ const CAREER_TURNS = props.careerTurns;
             <button
                 type="button"
                 class="inline-flex min-h-11 items-center justify-center rounded-md border primary-action-border bg-primary-action px-4 text-sm font-semibold text-on-primary-action hover:bg-primary-action/90 disabled:opacity-60"
-                :disabled="!canStart || form.processing || !acknowledged"
+                :disabled="uncertain || !canStart || form.processing || !acknowledged"
                 @click="start"
             >
                 {{ form.processing ? 'Starting…' : 'Create the run' }}
@@ -688,13 +716,14 @@ const CAREER_TURNS = props.careerTurns;
         <!-- The refusal, when the server finds a section that no longer validates. Nothing below blocks;
              this does, and it names the section so the next action is the step that owns it. -->
         <div
-            v-if="form.hasErrors"
+            v-if="uncertain || form.hasErrors"
             ref="alert"
             role="alert"
             tabindex="-1"
             class="mt-4 rounded-md border border-risk bg-raised p-3 text-sm text-risk"
         >
-            <p class="font-semibold">The career was not created.</p>
+            <p v-if="uncertain">{{ warning }} <a href="/training-runs" class="inline-flex min-h-11 items-center underline">All careers</a></p>
+            <p v-else class="font-semibold">The career was not created.</p>
             <ul class="mt-1 list-disc pl-5">
                 <li v-for="(message, key) in form.errors" :key="key">{{ message }}</li>
             </ul>
@@ -938,7 +967,7 @@ const CAREER_TURNS = props.careerTurns;
                                         <span v-for="(gate, index) in asks.fan_gates" :key="gate.label">
                                             <template v-if="index > 0">; </template>
                                             {{ gate.label }}<template v-if="gate.turf !== null">
-                                                {{ gate.turf.toLocaleString() }} turf</template><template
+                                                {{ " " + gate.turf.toLocaleString() }} turf</template><template
                                                 v-if="gate.dirt !== null">, {{ gate.dirt.toLocaleString() }} dirt</template>
                                         </span>
                                     </template>
