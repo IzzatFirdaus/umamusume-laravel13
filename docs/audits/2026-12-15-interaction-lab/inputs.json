@@ -1,0 +1,9 @@
+{
+  "tools/frontend-lab-pages.json": "d9e5e93f4b2de1d667297748cd852bf6dc8b4538b078649c076bce9230fdcf95",
+  "tools/frontend-lab-setup.mjs": "0ef540b8c83374896f58988c03ce92d7ba439240a67ee875cc0db3bef419f42a",
+  "tools/frontend-lab.mjs": "ae625018962503d3bddd80b36a33201338f95963c1e075355f50b681dd0f4d2f",
+  "tools/frontend-lab-career.mjs": "10289edf386bbf9e5590a1e6801b29e57b95f997aff9b70b983ea12cc28f55f5",
+  "tools/frontend-lab-fixtures.mjs": "0151e82dc34d0db8f90f9458549495993e9f07ab4a2bc070d690c951bde31f2d",
+  "tools/preferences-evidence.mjs": "680e5f5c3ddc82fed7ac75fd317f976b97b11480cb6bb343da346230addfb624",
+  "package-lock.json": "2f075950186b8a17505ecbe8204edf8225f8fad50d75b4fd58b809f46c093a11"
+}

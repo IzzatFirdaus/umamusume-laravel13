@@ -32,6 +32,7 @@ This directory holds session reports and handoffs. Consolidated workstream repor
 | [`SITREP-RESEARCH-ATTRIBUTION-2026-11-27.md`](SITREP-RESEARCH-ATTRIBUTION-2026-11-27.md) | Research attribution correction (#101–#110 = docs, not deep-research), `ux` identity, three undelivered Advisor artifacts | 2026-11-27 |
 | [`SITREP-RESEARCH-COORDINATION-2026-12-09.md`](SITREP-RESEARCH-COORDINATION-2026-12-09.md) | Deep Research coordination round: TECH-013/014 per-prop adoption trail, cross-agent correction chain (F08 evaluator, forwardUrl split, team_race_countdown twin reopen, Combobox visible-label), artifact fingerprint registry, restart record | 2026-12-08 → 2026-12-09 |
 | [Career and product UI evidence](sitrep-2026-12-15-career-visual.md) | Isolated Career decisions, setup, Preferences, accessibility and 58-target matrix. HOLD. | 2026-12-15 |
+| [Interaction quality and reflow](sitrep-2026-12-15-interaction-quality.md) | Career, Deck, scenario panels, native zoom and updated coverage. HOLD. | 2026-12-15 |
 | [`2026-12-15-d2-skill-search-handoff.md`](2026-12-15-d2-skill-search-handoff.md) | D-2 normalized skill search implementation handoff: shared TS key mirroring `NameNormalizer`, picker + planner consumers, parity/component tests, preimages, restart record | 2026-12-15 |
 
 ---
