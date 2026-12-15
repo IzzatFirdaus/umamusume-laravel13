@@ -148,6 +148,13 @@ namespace {
     verify($inventory->budgetRefusal([['skill_id' => 3, 'status' => 'Acquired']], null) === null, 'manual recording');
     $edit = ['skill_id' => 1, 'status' => 'Suggested', 'hint_only' => true, 'previous_hint' => null, 'hint_level' => 2];
     verify($inventory->budgetRefusal([$edit], 0) === null, 'existing suggested hint');
+    // A projected change to the prerequisite reprices the gold skill once in either order.
+    // 170 at hint 2 costs 136. Its dependent unit costs 153.
+    foreach ([[$edit, $buy(2)], [$buy(2), $edit]] as $batch) {
+        verify($inventory->quote($batch, 289) === ['total' => 289, 'remaining' => 0, 'refusal' => null], 'prerequisite hint');
+        verify($inventory->budgetRefusal($batch, 288) !== null, 'prerequisite hint shortfall');
+        verify($inventory->quote([$buy(2)], 323)['total'] === 323, 'no hint mutation');
+    }
     $changed = $records;
     $changed['export:1']['hint_level'] = 1;
     $set($changed);

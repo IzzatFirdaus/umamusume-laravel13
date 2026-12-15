@@ -20,6 +20,7 @@ use App\Models\RosterMember;
 use App\Models\TrainingRun;
 use App\Services\CareerCalendar;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Imports the one mid-career Unity Cup run recorded in the committed client-frame report
@@ -514,6 +515,15 @@ class RosyDreamsRiceShowerSeeder extends Seeder
     ];
 
     public function run(): void
+    {
+        // ImportHistoricalRun commits its own rows. A later child failure must not leave
+        // a partial career that the preservation check would skip on every retry.
+        DB::transaction(function (): void {
+            $this->importCareer();
+        });
+    }
+
+    private function importCareer(): void
     {
         $source = self::SOURCE_FILE.' (Run '.self::RUN_LABEL.')';
 

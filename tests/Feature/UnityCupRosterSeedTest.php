@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Enums\RaceEntryStatus;
 use App\Models\CharacterCard;
 use App\Models\RaceCatalogSlot;
+use App\Models\RosterMember;
 use App\Models\Skill;
 use App\Models\SupportCard;
 use App\Models\TrainingRun;
@@ -76,7 +78,7 @@ beforeEach(function (): void {
         ['Arima Kinen', 102301, 24],
     ];
 
-    foreach ($slots as [$title, $raceId, $turn]) {
+    foreach (array_reverse($slots) as [$title, $raceId, $turn]) {
         RaceCatalogSlot::factory()->create([
             'year' => RaceCatalogSlot::YEAR_SENIOR,
             'title' => $title,
@@ -197,4 +199,44 @@ it('leaves the roster at eighteen on a second seed', function (): void {
     expect($before)->toBe(18)
         ->and($reseeded->rosterMembers()->count())->toBe(18)
         ->and($reseeded->rosterMembers()->where('position', 1)->sole()->name)->toBe('Haru Urara');
+});
+
+it('rolls back the career on a late roster failure and permits a complete retry', function (): void {
+    $attempts = 0;
+    RosterMember::creating(function () use (&$attempts): void {
+        if (++$attempts === 2) {
+            throw new RuntimeException('Synthetic second roster row failure');
+        }
+    });
+
+    expect(fn () => (new RosyDreamsRiceShowerSeeder)->run())
+        ->toThrow(RuntimeException::class, 'Synthetic second roster row failure');
+    expect($attempts)->toBe(2)
+        ->and(TrainingRun::where('import_source', ROSY_SOURCE)->exists())->toBeFalse()
+        ->and(RosterMember::query()->count())->toBe(0);
+
+    $this->seed(RosyDreamsRiceShowerSeeder::class);
+    expect(TrainingRun::where('import_source', ROSY_SOURCE)->sole()->rosterMembers()->count())->toBe(18);
+});
+
+it('retains Trainer edits and the two scheduled Senior identities across two reseeds', function (): void {
+    $this->seed(RosyDreamsRiceShowerSeeder::class);
+    $run = TrainingRun::where('import_source', ROSY_SOURCE)->sole();
+    $run->update(['team_motto' => 'Synthetic edit']);
+    $member = $run->rosterMembers()->where('position', 1)->sole();
+    $member->update(['name' => 'Edited member']);
+    $scheduled = $run->raceEntries()->where('status', RaceEntryStatus::Scheduled->value)
+        ->pluck('race_catalog_slot_id', 'id')->all();
+    expect(RaceCatalogSlot::whereKey(array_values($scheduled))->pluck('race_id')->all())
+        ->toEqualCanonicalizing([202701, 102301]);
+
+    foreach ([1, 2] as $attempt) {
+        $this->seed(RosyDreamsRiceShowerSeeder::class);
+        $saved = TrainingRun::where('import_source', ROSY_SOURCE)->sole();
+        expect($saved->id)->toBe($run->id)
+            ->and($saved->team_motto)->toBe('Synthetic edit')
+            ->and($saved->rosterMembers()->whereKey($member->id)->sole()->name)->toBe('Edited member')
+            ->and($saved->raceEntries()->where('status', RaceEntryStatus::Scheduled->value)
+                ->pluck('race_catalog_slot_id', 'id')->all())->toEqual($scheduled);
+    }
 });
