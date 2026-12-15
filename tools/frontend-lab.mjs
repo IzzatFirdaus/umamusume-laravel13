@@ -394,6 +394,47 @@ async function exercise(page, component, width, mode, issues, name) {
         const invalid = await page.evaluate(() => document.activeElement.matches('input:invalid'));
         checks.push({invalid});
         if (!invalid) issues.push('shortcut bypassed required fields');
+        if (process.argv.includes('--turn-recovery')) {
+            const form = page.locator('#training-record-form');
+            const save = form.locator('button[type=submit]');
+            const url = routes[component][0];
+            for (const field of await form.locator('input:required:not(#turn-turn)').all()) await field.fill('300');
+            const speed = form.locator('#turn-speed');
+            let requests = 0;
+            for (const [index, step] of ['first', 'second', 'uncertain'].entries()) {
+                const gate = Promise.withResolvers();
+                await page.route(origin + training.write.action, async route => {
+                    requests++;
+                    const posted = route.request().postDataJSON();
+                    if (route.request().method() !== 'POST' || Number(posted.speed) !== 300 + index)
+                        issues.push('turn payload');
+                    await gate.promise;
+                    if (step === 'uncertain') return route.fulfill({status:503, body:'Fixture unavailable'});
+                    const props = fixture(component, mode, width === 320 ? 'dark' : 'light', null, url);
+                    props.errors.speed = 'Fixture ' + step;
+                    return route.fulfill({headers:{'X-Inertia':'true'},json:{component,props,url,version:'lab'}});
+                }, {times:1});
+                await speed.fill(String(300 + index));
+                try {
+                    await Promise.all([page.waitForRequest(r => r.method() === 'POST'), save.click()]);
+                    if (await save.isEnabled()) issues.push('recording not guarded');
+                } finally { gate.resolve(); }
+                const notice = step === 'uncertain' ? page.locator('main [role=alert]').first()
+                    : form.locator('[role=alert][tabindex]').filter({hasText:'Fixture ' + step});
+                await page.waitForFunction(() => !document.querySelector('#training-record-form button[type=submit]').disabled);
+                await notice.waitFor();
+                const focused = await notice.evaluate(el => el === document.activeElement);
+                const message = await notice.innerText();
+                const description = await speed.evaluate(el => document.getElementById(el.getAttribute('aria-describedby'))?.textContent);
+                checks.push({step, focused, message, requests, description});
+                if (step !== 'uncertain' && description !== 'Fixture ' + step) issues.push('missing field association');
+                if (!focused || await speed.inputValue() !== String(300 + index) || requests !== index + 1)
+                    issues.push(step + ' focus or retention');
+                if (step === 'uncertain' && (await page.locator('main [role=alert]').count() !== 1 ||
+                    !message.includes('Check') || message.includes('Nothing was saved'))) issues.push('unconfirmed write certainty');
+                await page.screenshot({path:output + '/' + name + '-' + step + '.png'});
+            }
+        }
     }
     if (component === 'Preferences/Edit') {
         await page.locator('[data-prefs-section=layout] input:checked').focus();
@@ -1057,6 +1098,11 @@ async function render(browser, component, mode, width, height, theme = 'light', 
             if (reset < 0) issues.push('missing simulated reset');
             else checks.push({ simulatedTransport: errors.splice(reset, 1)[0] });
         }
+        if (process.argv.includes('--turn-recovery') && component === 'Career/TrainingDetail') {
+            const unavailable = errors.indexOf('Failed to load resource: the server responded with a status of 503 (Service Unavailable)');
+            if (unavailable < 0) issues.push('missing simulated 503');
+            else checks.push({simulatedTransport: errors.splice(unavailable, 1)[0]});
+        }
         for (const path of css) if (!responses[path]) issues.push('missing stylesheet ' + path);
         for (const probe of probes)
             if (probe.issues.length)
@@ -1194,6 +1240,10 @@ try {
         }
     } else if (process.argv.includes('--recovery')) {
         for (const width of [320, 390, 1440]) await render(browser, 'Preferences/Edit', 'standard', width, 900);
+    } else if (process.argv.includes('--turn-recovery')) {
+        routes['Career/TrainingDetail'] = [training.run.training_url, training];
+        for (const width of [320, 390, 1440])
+            await render(browser, 'Career/TrainingDetail', 'standard', width, 900, width === 320 ? 'dark' : 'light');
     } else if (process.argv.includes('--career')) {
         routes['Career/EventDecision'] = ['/training-runs/1/events', pages()['Career/EventDecision'][1]];
         routes['Career/TrainingDetail'] = [training.run.training_url, training];

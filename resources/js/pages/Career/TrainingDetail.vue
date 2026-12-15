@@ -382,19 +382,18 @@ const bandWord = computed(() =>
 
 const alert = ref<HTMLElement | null>(null);
 
-// A refused write comes back with the field's message, and the refusal is the whole answer to the
-// press, so focus moves to it rather than being left for the Trainer to find (WCAG 2.2 SC 3.3.1).
-watch(
-    () => form.hasErrors,
-    async (hasErrors: boolean) => {
-        if (!hasErrors) {
-            return;
-        }
+// A second rejection can leave hasErrors true. Focus once per response,
+// including when the same field is rejected again.
+const unconfirmed = ref(false);
+function focusRefusal(): void {
+    nextTick(() => alert.value?.focus());
+}
 
-        await nextTick();
-        alert.value?.focus();
-    },
-);
+function missingReceipt(): false {
+    unconfirmed.value = true;
+    focusRefusal();
+    return false;
+}
 
 // The record panel's heading. A press that cannot complete puts focus on the panel that holds what is
 // missing rather than firing a write the request is certain to refuse (WCAG 2.4.3).
@@ -431,6 +430,13 @@ const recordTurn = (): void => {
         .post(props.write.action, {
             preserveScroll: true,
             preserveState: true,
+            onStart: () => {
+                form.clearErrors();
+                unconfirmed.value = false;
+            },
+            onError: focusRefusal,
+            onHttpException: missingReceipt,
+            onNetworkError: missingReceipt,
             onSuccess: () => draftStore.clear(),
         });
 };
@@ -732,7 +738,7 @@ const energyBandNote = computed(() =>
 
         <p v-if="visiting" role="status" class="mb-3 text-sm text-ink-muted">Loading…</p>
         <p v-if="visitFailed" role="alert" class="mb-3 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
-            That turn did not go through. Nothing was saved; try again.
+            The screen could not be loaded. Check the cockpit before recording another turn.
         </p>
 
         <form ref="recordForm" id="training-record-form" @submit.prevent="recordTurn">
@@ -884,9 +890,10 @@ const energyBandNote = computed(() =>
                         </Note>
                     </section>
 
-                    <div v-if="form.hasErrors" ref="alert" role="alert" tabindex="-1" class="rounded-md border border-risk bg-raised p-3 text-sm text-risk">
-                        <p class="font-semibold">The turn was not recorded.</p>
-                        <ul class="mt-1 list-disc pl-5">
+                    <div v-if="form.hasErrors || unconfirmed" ref="alert" role="alert" tabindex="-1" class="rounded-md border border-risk bg-raised p-3 text-sm text-risk">
+                        <p v-if="unconfirmed">Turn not confirmed. Your entries are still here. Check the cockpit before trying again.</p>
+                        <p v-else class="font-semibold">The turn was not recorded.</p>
+                        <ul v-if="form.hasErrors" class="mt-1 list-disc pl-5">
                             <li v-for="(message, key) in form.errors" :key="key">{{ message }}</li>
                         </ul>
                     </div>
