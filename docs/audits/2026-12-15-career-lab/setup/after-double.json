@@ -1,0 +1,225 @@
+{
+  "width": 1440,
+  "mode": "standard",
+  "theme": "light",
+  "manifest": "986123d19c12c02d2e2df30f831104db89d8ffeebd8fef2961c070f89143a72e",
+  "responses": {
+    "/build/assets/app-D8QG1SAX.css": "49714566703b538b83fc396aa64d5cc5469c37c9eb916406dafac06f17b75462",
+    "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+    "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+    "/build/assets/spa-BcnVX1gr.js": "06f9694cdac7eccc012b232f6e1157575d0b0aef434d7db6e7723e1571e7a6b7",
+    "/build/assets/SetupLayout.vue_vue_type_script_setup_true_lang-D4wHLWfy.js": "3a1c4d321cf1b3cbf2824dc035880503b13a20b83c3c2d28d9c0086dfa6207b4",
+    "/build/assets/ScenarioSelect-8i4vDcH0.js": "b1cdf6951a5a466648bcc22d1e481e9f8f6ee2e852e1266c6425b62d369d76eb",
+    "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-qS6VUIj3.js": "608da00121165084d16e51675ad28ede6b88b978095c27e6ce8e887af6aa22c0",
+    "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-BNEW4bB-.js": "11394ed92e3ba64df4268f3610000df1ae6f3b244e9e4e674792cd6e6cb434fb",
+    "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-DO6OaWy7.js": "c8170fc06741757aaf694705b0e9f8c87f87513d8d4cb2921e29ae7c7f7d4f01",
+    "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+    "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-jrsV79wj.js": "59d995039429248162bc182f92824930fafa53578050becab35e327a30d248b4",
+    "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+    "/build/assets/TraineeSelect-Bc2TLGpi.js": "77cf02caf14bf47edb1bb063ea68192097920edcda74e60e440cb7e232b18799",
+    "/build/assets/ReferenceDataNotice.vue_vue_type_script_setup_true_lang-9A8xHT51.js": "7c7b8ae25af5678bf880679ca47b61a1e885c3ea658b69feaa38becf40e088c0",
+    "/build/assets/ArtworkSlot.vue_vue_type_script_setup_true_lang-C2yC4ZHH.js": "f9b8af71057d371ae0d8542643e9362603e795f130d0729443e7eebc0c02292e",
+    "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-BEuR5330.js": "838c5baf63e7a79a9af769427b9ee25257623b49e5a22101482ae57bd5951a7e",
+    "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-CkaaMwnR.js": "899429ae84c45bfc898b3122421eea0907e492105dc916783995f2ad45685052"
+  },
+  "events": [
+    [
+      "PUT",
+      "/career/setup/scenario",
+      {
+        "scenario": "A"
+      },
+      "Career/ScenarioSelect",
+      {
+        "scenario": "Fixture refusal. Choose again."
+      }
+    ],
+    [
+      "PUT",
+      "/career/setup/scenario",
+      {
+        "scenario": "A"
+      },
+      "Career/ScenarioSelect",
+      {}
+    ],
+    [
+      "PUT",
+      "/career/setup/scenario",
+      {
+        "scenario": "B"
+      },
+      "Career/ScenarioSelect",
+      {}
+    ],
+    [
+      "GET",
+      "/career/setup/trainee",
+      {},
+      "Career/TraineeSelect",
+      {}
+    ],
+    [
+      "PUT",
+      "/career/setup/trainee",
+      {
+        "umamusume_id": 1,
+        "character_card_id": null,
+        "search": "",
+        "sortBy": "name",
+        "direction": "asc"
+      },
+      "Career/TraineeSelect",
+      {}
+    ]
+  ],
+  "frames": {
+    "start": {
+      "title": "Which scenario is this run?",
+      "current": "1\nScenario",
+      "overflow": 0,
+      "disabled": [
+        "Continue to trainee"
+      ],
+      "radio": [
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ]
+      ],
+      "focus": {
+        "id": "",
+        "tag": "H1",
+        "text": "Which scenario is this run?"
+      }
+    },
+    "refusal": {
+      "title": "Which scenario is this run?",
+      "current": "1\nScenario",
+      "overflow": 0,
+      "disabled": [
+        "Continue to trainee"
+      ],
+      "radio": [
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ]
+      ],
+      "focus": {
+        "id": "scenario-radio-A",
+        "tag": "INPUT",
+        "text": ""
+      }
+    },
+    "retry": {
+      "title": "Which scenario is this run?",
+      "current": "1\nScenario",
+      "overflow": 0,
+      "disabled": [],
+      "radio": [
+        [
+          true,
+          "true"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ]
+      ],
+      "focus": {
+        "id": "scenario-radio-A",
+        "tag": "INPUT",
+        "text": ""
+      }
+    },
+    "arrow": {
+      "title": "Which scenario is this run?",
+      "current": "1\nScenario",
+      "overflow": 0,
+      "disabled": [],
+      "radio": [
+        [
+          false,
+          "false"
+        ],
+        [
+          true,
+          "true"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ]
+      ],
+      "focus": {
+        "id": "scenario-radio-B",
+        "tag": "INPUT",
+        "text": ""
+      }
+    },
+    "roster": {
+      "title": "Who are you training?",
+      "current": "2\nTrainee",
+      "overflow": 0,
+      "disabled": [
+        "Select a trainee to continue"
+      ],
+      "radio": [],
+      "focus": {
+        "id": "",
+        "tag": "H1",
+        "text": "Who are you training?"
+      }
+    },
+    "picked": {
+      "title": "Who are you training?",
+      "current": "2\nTrainee",
+      "overflow": 0,
+      "disabled": [],
+      "radio": [],
+      "focus": {
+        "id": "trainee-1",
+        "tag": "BUTTON",
+        "text": "Chosen · clear"
+      }
+    }
+  },
+  "errors": []
+}

@@ -1,0 +1,28 @@
+✔ an Advisor request survives prefetch and can be retried after real navigation (77.25251ms)
+✔ all ten accents resolve in both ordinary bases and remain retained in both standalone bases (0.756742ms)
+✔ an incomplete response is never treated as an explicit null reset (0.306182ms)
+✔ history prefetch and delayed snapshots cannot regress a confirmed revision (0.29181ms)
+✔ revision parsing is exact and supports counters beyond Number precision (0.274554ms)
+✔ inconsistent effective/requested pairs and unknown IDs are refused (0.624312ms)
+✔ accent-only changes send the exact sparse set and reset bodies (3.221882ms)
+✔ ordinary changes omit an unchanged accent and include only an intentional accent change (0.273924ms)
+✔ only the exact dispatch receipt and immediate revision successor confirm a save (0.420805ms)
+✔ legacy receipts require an explicit null revision rather than a missing field (0.148383ms)
+✔ the real composable reacts to OS changes at an unchanged revision, owns one listener and disposes it (3.075691ms)
+✔ the resolver safely tolerates a server environment without browser APIs (0.375737ms)
+✔ SkillsPlanner renders the server whole-plan quote instead of recomputing it on the client (316.895214ms)
+✔ SkillsPlanner only posts a current selection once while adding a skill (413.439378ms)
+✔ committed Wide falls back, then gains tracks without sacrificing the tile floor (1.661707ms)
+✔ detects shifted cards, incorrect second row and overflow (0.976023ms)
+✔ distinguishes absent resources, mismatched filenames and a development client (0.25861ms)
+✔ the client search key is byte-for-byte equivalent to NameNormalizer on shared fixtures (200.598294ms)
+✔ the shared picker filters on the normalized key and keeps its select payload (161.308894ms)
+✔ the shared picker keeps its keyboard selection bound to a visible enabled option (386.992912ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1721.112959

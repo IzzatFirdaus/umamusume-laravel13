@@ -1,0 +1,27 @@
+--- a/tools/frontend-lab.mjs
++++ b/tools/frontend-lab.mjs
+@@ -71,7 +71,7 @@
+         if (await save.isEnabled()) issues.push('pristine save');
+         await layout.press('ArrowRight');
+         const draft = await layout.inputValue();
+-        for (const [index, failure] of ['validation', 'stale', 'retry'].entries()) {
++        for (const [index, failure] of ['disconnect', 'retry'].entries()) {
+             let release;
+             const gate = new Promise(resolve => { release = resolve; });
+             await page.route(origin + url, async route => {
+@@ -90,6 +90,7 @@
+                     appearanceReadId: headers['x-trainerdesk-preferences-request'],
+                 };
+                 await gate;
++                if (failure === 'disconnect') return route.abort('connectionreset');
+                 return route.fulfill({
+                     headers: { 'X-Inertia': 'true' },
+                     json: {component, props, url, version:'lab', clearHistory:false, encryptHistory:false},
+@@ -114,6 +115,7 @@
+             if (requests !== index + 1 || retained !== draft) issues.push('request count or draft');
+             if (failure === 'validation' && (!message.includes('Fixture refusal') || focus !== 'field-settings_dashboard_layout_standard')) issues.push('missing field error');
+             if (failure === 'stale' && (!message.includes('could not be confirmed') || focus !== 'preferences-errors')) issues.push('stale receipt');
++            if (failure === 'disconnect' && (!message.includes('connection ended') || focus !== 'preferences-errors')) issues.push('lost draft alert');
+             if (failure === 'retry' && (message || await save.isEnabled())) issues.push('retry not acknowledged');
+             await page.screenshot({path: output + '/' + name + '-' + failure + '.png'});
+         }

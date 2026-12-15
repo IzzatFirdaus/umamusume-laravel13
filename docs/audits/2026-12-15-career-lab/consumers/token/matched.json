@@ -1,0 +1,190 @@
+[
+  {
+    "name": "Career-EventDecision-standard-1440-light-open-bar.png",
+    "prior": "1bf0e751a2b864acd25e6493b1da9e6fdc55c9c3811a6ed86c6fd2dea3e68027",
+    "candidate": "1bf0e751a2b864acd25e6493b1da9e6fdc55c9c3811a6ed86c6fd2dea3e68027",
+    "differenceBounds": null
+  },
+  {
+    "name": "Career-EventDecision-standard-1440-light-open-choice.png",
+    "prior": "5ab08e38b3213d996f90295830ab758f95d932aaedf6c87b77ba45a3ef3aadbf",
+    "candidate": "ec2e5e1a585a7c38308a1e4af9f0b881a75d99eef97763e54f9356cdecd0dba5",
+    "differenceBounds": [
+      317,
+      671,
+      678,
+      674
+    ]
+  },
+  {
+    "name": "Career-EventDecision-standard-1440-light-open-focus.png",
+    "prior": "928390e0423996c0fde06bbf7f418f7ad4f3295187d5b494c37e826f0f3ce3a4",
+    "candidate": "cdb432982a3d61da5a8565614d14e32c6d12d69c7ce7cd4a63f8f4c86f33f7b7",
+    "differenceBounds": [
+      330,
+      144,
+      336,
+      147
+    ]
+  },
+  {
+    "name": "Career-EventDecision-standard-1440-light-open-renamed.png",
+    "prior": "607ed8a6090d067ac9775ebf6eca25fe06fec12691c9dc88855b57e83b812691",
+    "candidate": "607ed8a6090d067ac9775ebf6eca25fe06fec12691c9dc88855b57e83b812691",
+    "differenceBounds": null
+  },
+  {
+    "name": "Career-EventDecision-standard-1440-light-open.png",
+    "prior": "e9276a7d9c00694a86b1f7e4ed14921f9eb3885f003a1940de652a3d2ef6f801",
+    "candidate": "e9276a7d9c00694a86b1f7e4ed14921f9eb3885f003a1940de652a3d2ef6f801",
+    "differenceBounds": null
+  },
+  {
+    "name": "Career-EventDecision-standard-320-light-open-bar.png",
+    "prior": "7946547c929f3c541862348045f98e80e95ec91129b9cab2c49587ca8834d90d",
+    "candidate": "7946547c929f3c541862348045f98e80e95ec91129b9cab2c49587ca8834d90d",
+    "differenceBounds": null
+  },
+  {
+    "name": "Career-EventDecision-standard-320-light-open-choice.png",
+    "prior": "9e4b80056014a19b625ed0907bb1b43d031d4e9af68709584d8546e1e379913b",
+    "candidate": "26ef61bca948b73a759d7fe44df3a3e715495a552b2fc93c4ecb599539520f43",
+    "differenceBounds": [
+      29,
+      771,
+      291,
+      849
+    ]
+  },
+  {
+    "name": "Career-EventDecision-standard-320-light-open-focus.png",
+    "prior": "0f77472378f62c1639392ae6bdffcc4c8725f148b7ba032cc3fd6e56cffb0e42",
+    "candidate": "ccf4c4fea576d48f4356ffb34de453f358d7809d45fa171c254ce23b4456ae78",
+    "differenceBounds": [
+      25,
+      796,
+      28,
+      797
+    ]
+  },
+  {
+    "name": "Career-EventDecision-standard-320-light-open-renamed.png",
+    "prior": "e7495055d8ecfc281f271de513c0236cdc42f8f6c3dc5067ef4b40eddcc7f441",
+    "candidate": "e7495055d8ecfc281f271de513c0236cdc42f8f6c3dc5067ef4b40eddcc7f441",
+    "differenceBounds": null
+  },
+  {
+    "name": "Career-EventDecision-standard-320-light-open.png",
+    "prior": "48fc4857d0f99f823a758615db3c6791e86a2505ec255aaf44f9ec24008463d7",
+    "candidate": "48fc4857d0f99f823a758615db3c6791e86a2505ec255aaf44f9ec24008463d7",
+    "differenceBounds": null
+  },
+  {
+    "name": "Career-InheritanceEvent-standard-1440-light-open-bar.png",
+    "prior": "36af92d2ff0dd9820912ccaac5e47f0dace7902b02cdf2b50fbf6e5da08b1058",
+    "candidate": "36af92d2ff0dd9820912ccaac5e47f0dace7902b02cdf2b50fbf6e5da08b1058",
+    "differenceBounds": null
+  },
+  {
+    "name": "Career-InheritanceEvent-standard-1440-light-open.png",
+    "prior": "f83c0b403602a462a2845f1627dbd59fa1e7117ed380f18f8892ec8750825ab8",
+    "candidate": "f83c0b403602a462a2845f1627dbd59fa1e7117ed380f18f8892ec8750825ab8",
+    "differenceBounds": null
+  },
+  {
+    "name": "Career-InheritanceEvent-standard-320-light-open-bar.png",
+    "prior": "30ebb50385f1f3c0de1e6374bc1540df9d319944e5253647b89fd448bc9c3b68",
+    "candidate": "30ebb50385f1f3c0de1e6374bc1540df9d319944e5253647b89fd448bc9c3b68",
+    "differenceBounds": null
+  },
+  {
+    "name": "Career-InheritanceEvent-standard-320-light-open.png",
+    "prior": "e98d8e81548624de65b0f77563d1d4cad5999608eb0c17f051aa3094abeddedb",
+    "candidate": "e98d8e81548624de65b0f77563d1d4cad5999608eb0c17f051aa3094abeddedb",
+    "differenceBounds": null
+  },
+  {
+    "name": "Career-RaceDecision-standard-1440-light-open-bar.png",
+    "prior": "a420206de5967720297243da1998d1db96565f85d994dbe15dfe45520c210a73",
+    "candidate": "a420206de5967720297243da1998d1db96565f85d994dbe15dfe45520c210a73",
+    "differenceBounds": null
+  },
+  {
+    "name": "Career-RaceDecision-standard-1440-light-open.png",
+    "prior": "9ba73a35930fb272e53c819ea656ef2f1a53cfae63e0b8d8ade41c57b3f94e2e",
+    "candidate": "9ba73a35930fb272e53c819ea656ef2f1a53cfae63e0b8d8ade41c57b3f94e2e",
+    "differenceBounds": null
+  },
+  {
+    "name": "Career-RaceDecision-standard-320-light-open-bar.png",
+    "prior": "26a493e5010569bf12a40add36a301c9efa1a1f8ad0efbd0656b4231a3668079",
+    "candidate": "26a493e5010569bf12a40add36a301c9efa1a1f8ad0efbd0656b4231a3668079",
+    "differenceBounds": null
+  },
+  {
+    "name": "Career-RaceDecision-standard-320-light-open.png",
+    "prior": "67a955c27ae8a48b4e1297c2bc413182f37b28362a99eba4f9ebbaf02c0badb5",
+    "candidate": "67a955c27ae8a48b4e1297c2bc413182f37b28362a99eba4f9ebbaf02c0badb5",
+    "differenceBounds": null
+  },
+  {
+    "name": "Career-TeamEdit-standard-1440-light-open.png",
+    "prior": "18b0ab2d615ec9e4c66c7aad85792dbcf8fa00b1f57b9c23ff1f8979bf7963a3",
+    "candidate": "18b0ab2d615ec9e4c66c7aad85792dbcf8fa00b1f57b9c23ff1f8979bf7963a3",
+    "differenceBounds": null
+  },
+  {
+    "name": "Career-TeamEdit-standard-320-light-open.png",
+    "prior": "b52aece4f1e33e37e2ce9897fa7a983e27d1488734536f8bcd01faf40bf00927",
+    "candidate": "b52aece4f1e33e37e2ce9897fa7a983e27d1488734536f8bcd01faf40bf00927",
+    "differenceBounds": null
+  },
+  {
+    "name": "Legacy-Builder-standard-1440-light-open-bar.png",
+    "prior": "b275f84ad345402baab5ae0c7013a3a80dd149a10bdcc459521eb65340201826",
+    "candidate": "b275f84ad345402baab5ae0c7013a3a80dd149a10bdcc459521eb65340201826",
+    "differenceBounds": null
+  },
+  {
+    "name": "Legacy-Builder-standard-1440-light-open.png",
+    "prior": "ab1f569cd007d2b4d70f597f866ca3c33668a39e363b70011dd9d4c37d867b8c",
+    "candidate": "ab1f569cd007d2b4d70f597f866ca3c33668a39e363b70011dd9d4c37d867b8c",
+    "differenceBounds": null
+  },
+  {
+    "name": "Legacy-Builder-standard-320-light-open-bar.png",
+    "prior": "eeef7479522370ae8c39cc194b834ed6c80a5bcf7f97979f5cac3439f3e8c0ad",
+    "candidate": "eeef7479522370ae8c39cc194b834ed6c80a5bcf7f97979f5cac3439f3e8c0ad",
+    "differenceBounds": null
+  },
+  {
+    "name": "Legacy-Builder-standard-320-light-open.png",
+    "prior": "7e6b8157f467453ed5841504f062cbac34f94f2ef062983fc8f4d22e6d65eb95",
+    "candidate": "7e6b8157f467453ed5841504f062cbac34f94f2ef062983fc8f4d22e6d65eb95",
+    "differenceBounds": null
+  },
+  {
+    "name": "Support-Builder-standard-1440-light-open-bar.png",
+    "prior": "3788e366df9215be52bda4f8958989c6f6b81d6047d658f30fa7675efe3b16aa",
+    "candidate": "3788e366df9215be52bda4f8958989c6f6b81d6047d658f30fa7675efe3b16aa",
+    "differenceBounds": null
+  },
+  {
+    "name": "Support-Builder-standard-1440-light-open.png",
+    "prior": "44233beb8adbc3e67bd08d8d59e716c4379ed63bdd4a6aa6db7e5e2a23b21866",
+    "candidate": "44233beb8adbc3e67bd08d8d59e716c4379ed63bdd4a6aa6db7e5e2a23b21866",
+    "differenceBounds": null
+  },
+  {
+    "name": "Support-Builder-standard-320-light-open-bar.png",
+    "prior": "3a71e65b52fe68a9ab4904ba7a4aa7ff0b149b4298b99689e8b05bfb890895ee",
+    "candidate": "3a71e65b52fe68a9ab4904ba7a4aa7ff0b149b4298b99689e8b05bfb890895ee",
+    "differenceBounds": null
+  },
+  {
+    "name": "Support-Builder-standard-320-light-open.png",
+    "prior": "786f6004db7272c79e41d9a51a1199a9f8d115acf4f876578bd6cb02f6adb254",
+    "candidate": "786f6004db7272c79e41d9a51a1199a9f8d115acf4f876578bd6cb02f6adb254",
+    "differenceBounds": null
+  }
+]

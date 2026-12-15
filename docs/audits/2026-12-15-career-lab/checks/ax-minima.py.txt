@@ -1,0 +1,26 @@
+import glob,json,sys
+from PIL import Image
+def lum(rgb):
+ def f(x):
+  x=x/255
+  return x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4
+ return sum(f(x)*w for x,w in zip(rgb,[.2126,.7152,.0722]))
+for file in sorted(glob.glob(sys.argv[1]+'/*.json')):
+ j=json.load(open(file)); im=Image.open(file[:-5]+'-bg.png')
+ if "ring" in j:
+  r=j["ring"]["rect"]; x=round(r["left"]+r["width"]/2);y=round(r["top"]);
+  fg=im.getpixel((x,y-3));bg=im.getpixel((x,y-5));low,high=sorted([lum(bg),lum(fg)]);j["ring"].update(fg=fg,bg=bg,ratio=(high+.05)/(low+.05))
+ for row in j['samples']:
+  bg=im.getpixel((row['x'],row['y']))[:3]
+  a=row['opacity']*row['fg'][3]/255
+  fg=[a*f+(1-a)*b for f,b in zip(row['fg'],bg)]
+  low,high=sorted([lum(bg),lum(fg)])
+  row.update(bg=bg,ratio=(high+.05)/(low+.05))
+ rank=sorted(j.pop("samples"),key=lambda x:x["ratio"])
+ samples={}
+ for s in rank:
+  if s["disabled"]:continue
+  group="selected" if s["selected"] else "placeholder" if s["text"].startswith(("Skill name","Search and add")) else "muted" if "text-ink-muted" in str(s["cls"]) else "badge" if "pill" in str(s["cls"]) else "remaining"
+  samples.setdefault(group,s)
+ j['minima']=samples
+ print(json.dumps(j,separators=(',',':')))

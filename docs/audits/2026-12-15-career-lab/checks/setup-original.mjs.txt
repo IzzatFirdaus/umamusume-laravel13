@@ -1,0 +1,199 @@
+// Run from a private checkout after npm run build. No web server, PHP, or Playwright test config.
+import { fixture, routes, status } from './frontend-lab-fixtures.mjs';
+import { chromium } from 'playwright';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, mkdirSync, writeFileSync, realpathSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { checkPreferences, compareEntries } from './preferences-evidence.mjs';
+
+const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const origin = 'http://127.0.0.1:4179';
+const build = resolve('public/build');
+if (realpathSync(build) !== build) throw Error('Shared build path');
+const bytes = readFileSync(build + '/manifest.json');
+const manifest = JSON.parse(bytes);
+const entry = (key) => '/build/' + manifest[key].file;
+const css = [
+    entry('resources/css/app.css'),
+    ...(manifest['resources/js/spa.ts'].css ?? []).map((x) => '/build/' + x),
+];
+const output = resolve('.scratch-uma/lab', 'run-' + Date.now());
+mkdirSync(output, { recursive: true });
+console.log(output);
+function html(component, mode, theme, accent, url) {
+    const props = fixture(component, mode, theme, accent, url);
+    const payload = JSON.stringify({
+        component,
+        props,
+        url,
+        version: 'lab',
+        clearHistory: false,
+        encryptHistory: false,
+    }).replaceAll('<', '\\u003c');
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    ${css.map((path) => `<link rel="stylesheet" href="${path}">`).join('')}
+    <script type="module" src="${entry('resources/js/spa.ts')}"></script></head>
+    <body class="app-backdrop min-h-screen bg-page text-ink"><script type="application/json" data-page="app">${payload}</script>
+    <div id="app"></div></body></html>`;
+}
+async function render(browser, component, mode, width, height, theme = 'light', collapsed = false, accent = null) {
+    const url = routes[component][0];
+    const context = await browser.newContext({
+        viewport: { width, height },
+        serviceWorkers: 'block',
+        colorScheme: 'dark',
+        reducedMotion: 'reduce',
+    });
+    try {
+        let picked=null,scenario=null,attempts=0,scenarioAttempts=0,events=[],frames={};
+        const errors = [],
+            assets = {},
+            responses = {},
+            received = [];
+        await context.routeWebSocket('**/*', (ws) => {
+            errors.push('socket');
+            ws.close();
+        });
+        await context.route('**/*', async (route) => {
+            const req = route.request();
+            const u = new URL(req.url());
+            const path = u.pathname;
+            const side = Object.keys(routes).filter(k=>k.startsWith('Career/')).find(k=>routes[k][0]===path);
+            if (u.origin===origin && side && req.headers()['x-inertia']) {
+                const body=req.postDataJSON()??{};
+                let next=side, errors={};
+                if(req.method()==='PUT'){
+                    if(path.endsWith('scenario')){
+                        if(!scenarioAttempts++) errors.scenario='Fixture refusal. Choose again.';
+                        else scenario=body.scenario;
+                    }
+                    if(path.endsWith('trainee')){
+                        if(body.next==='target') next='Career/BuildTarget';
+                        else picked=body.umamusume_id;
+                    }
+                    if(path.endsWith('target')){
+                        if(!attempts++) errors['targets.Speed']='Fixture refusal. Check Speed.';
+                        else next='Career/LegacySelect';
+                    }
+                    if(path.endsWith('legacy') && body.next==='deck') next='Career/DeckSelect';
+                }
+                const url=routes[next][0], props=fixture(next,mode,theme,accent,url);
+                const step=['ScenarioSelect','TraineeSelect','BuildTarget','LegacySelect','DeckSelect','Preflight'].indexOf(next.split('/')[1])+1 || 2;
+                props.visited=Array.from({length:step},(_,i)=>i+1);
+                props.saved=[...(scenario?[1]:[]),...(picked?[2]:[])];
+                props.errors=errors;
+                if(scenario){
+                    props.scenarioPending=false;
+                    props.scenarioLabel='Scenario '+scenario;
+                    if(step===1) props.selected=scenario;
+                }
+                if(step===2 && picked){
+                    props.selected=picked; props.selectedTrainee=row;props.selectedName=row.name;props.profileUrl='/career/setup/trainee/1';
+                }
+                console.log(req.method(),path,body.next,next,errors);
+                events.push([req.method(),path,body,next,errors]);
+                await new Promise(r=>setTimeout(r,250));
+                return route.fulfill({headers:{'X-Inertia':'true'},json:{component:next,props,url,version:'lab',clearHistory:false,encryptHistory:false}});
+            }
+            if (u.origin === origin && req.method() === 'GET') {
+                if (path === url && req.isNavigationRequest())
+                    return route.fulfill({
+                        contentType: 'text/html',
+                        body: html(component, mode, theme, accent, url),
+                        headers: {
+                            'Content-Security-Policy':
+                                "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'",
+                        },
+                    });
+                if (path === '/api/v1/telemetry/status') return route.fulfill({ json: status });
+                if (/^\/build\/assets\/[\w.-]+\.(js|css|webp|png|woff2)$/.test(path)) {
+                    const file = resolve('public' + path);
+                    if (existsSync(file) && realpathSync(file) === file) {
+                        assets[path] = hash(readFileSync(file));
+                        return route.fulfill({
+                            path: file,
+                            ...(path.endsWith('.css') ? { contentType: 'text/css; charset=utf-8' } : {}),
+                        });
+                    }
+                }
+            }
+            errors.push('blocked ' + path);
+            return route.abort();
+        });
+        const page = await context.newPage();
+        page.on('pageerror', (e) => errors.push(e.message));
+        page.on('console', (m) => {
+            if (m.type() === 'error') errors.push(m.text());
+        });
+        page.on('response', (r) => {
+            const path = new URL(r.url()).pathname;
+            if (assets[path])
+                received.push(
+                    r.body().then((b) => {
+                        responses[path] = hash(b);
+                        if (responses[path] !== assets[path]) errors.push('bytes ' + path);
+                    }),
+                );
+        });
+        if (collapsed) await page.addInitScript(() => localStorage.setItem('trainer-desk.nav-rail', 'compact'));
+        await page.goto(origin + url);
+        await page.waitForSelector('h1', { timeout: 6000 }).catch(async (e) => {
+            console.log(errors, Object.keys(assets), await page.locator('body').innerText());
+            throw e;
+        });
+        await page.evaluate(() => document.fonts.ready);
+        page.setDefaultTimeout(2400);
+        const focus=()=>page.evaluate(()=>({id:document.activeElement.id,tag:document.activeElement.tagName,text:document.activeElement.innerText?.slice(0,40)}));
+        async function record(key){
+            const state=await page.evaluate(()=>({title:document.querySelector('h1').innerText,current:document.querySelector('[aria-current=step]')?.innerText,overflow:document.documentElement.scrollWidth-innerWidth,disabled:[...document.querySelectorAll('button:disabled')].map(b=>b.innerText),radio:[...document.querySelectorAll('[name=scenario]')].map(r=>[r.checked,r.getAttribute('aria-checked')])}));
+            state.focus=await focus();
+            console.log(key,state,errors);
+            frames[key]=state;
+            await page.screenshot({path:output+'/'+width+'-'+key+'.png'});
+        }
+        const pause=()=>page.waitForTimeout(550);
+        const btn=(name)=>page.getByRole('button',{name,exact:true});
+        async function press(loc,key='Enter'){
+            await loc.focus();
+            await page.keyboard.press(key);
+            await pause();
+        }
+        await record('start');
+        const first=page.locator('#scenario-radio-A');
+        await press(first,'Space');
+        await record('refusal');
+        await press(first,'Space');
+        await record('retry');
+        await press(first,'ArrowRight');
+        await record('arrow');
+        await press(btn('Continue to trainee'));
+        await record('roster');
+        await press(page.locator('#trainee-1'));
+        await record('picked');
+        await press(page.getByRole('link',{name:/Review .*aptitudes/}));
+        await record('profile');
+        await press(btn('Continue to build target'));
+        await record('target');
+        await press(btn('Continue to legacy'));
+        await record('validation');
+        await press(btn('Continue to legacy'));
+        await record('legacy');
+        await press(btn('Continue to deck'));
+        await record('deck');
+        await btn('Continue to preflight').focus();
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(100);
+        await record('saving');
+        await pause();await pause();
+        await record('preflight');
+        await Promise.all(received);
+        writeFileSync(output+'/'+width+'.json',JSON.stringify({width,mode,theme,manifest:hash(bytes),responses,events,frames,errors},null,2));
+    }finally{await context.close();}
+}
+const row={id:1,slug:'fixture',name:'Extended Synthetic Trainee Name For Layout Checks',name_ja:null,release_status_label:'Fixture',form_count:0,form_count_label:'No forms',artworkURL:null,aptitudes:null,forms:[]};
+const roster=routes['Career/TraineeSelect'][1];
+Object.assign(roster,{catalogueTotal:1,catalogueLoaded:true});
+Object.assign(roster.trainees,{data:[row],total:1,from:1,to:1,prev_page_url:null,next_page_url:null});
+routes['Career/TraineeProfile'][1].trainee=row;
+const browser=await chromium.launch({executablePath:'/usr/bin/chromium'});
+try{for(const width of [320,1440])await render(browser,'Career/ScenarioSelect','standard',width,900);}finally{await browser.close();}

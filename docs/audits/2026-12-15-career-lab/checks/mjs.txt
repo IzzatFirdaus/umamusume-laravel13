@@ -1,0 +1,14 @@
+
+> test:mjs
+> node --test tests/Unit/career-skills-planner-quote.test.mjs tests/Unit/preferences-evidence.test.mjs
+
+✔ tests/Unit/career-skills-planner-quote.test.mjs (744.382571ms)
+✔ tests/Unit/preferences-evidence.test.mjs (98.429347ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 759.903208

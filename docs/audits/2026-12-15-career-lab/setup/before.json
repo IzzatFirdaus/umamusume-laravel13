@@ -1,0 +1,496 @@
+{
+  "width": 1440,
+  "mode": "standard",
+  "theme": "light",
+  "manifest": "bc1a2034432a3231de992a230f626379a09bce77d7f2fd10b3babde4ee1170b0",
+  "responses": {
+    "/build/assets/app-CWKkNshI.css": "0dd0f1067e889ab7f2bdc9e4e67c3e411e3d254d92a4ca701bfbd2359de3966d",
+    "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+    "/build/assets/spa-DwHGplyj.js": "fe6f1d6b27b2619a75aa86bde9de76c168d3e6c1b09091ab9cc9091dbfff7410",
+    "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+    "/build/assets/ScenarioSelect-CaRe9MPQ.js": "4d6ff41d812af98e4f8c49a79d94b5edfd1329d0eb6f8b2df73bb6ce594684ab",
+    "/build/assets/SetupLayout.vue_vue_type_script_setup_true_lang-BpY9-Abc.js": "24c1f5efc55fb61d6f648f6a8a5d1ce110c00ae873afbcfc1ceede8b234e2919",
+    "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-D4Uuskig.js": "b5dec7b3a57f025cb7025932f0c424aa6b326f582058f6bf50274ba780ccd231",
+    "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+    "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-CSUqKsNX.js": "942a667c9211b08791dca5c4860667958d975bea3379fa77229807275a85bdfb",
+    "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-DX_VejES.js": "c4de414d38b3d609501c1cdd08e222dc688229ba5e057ec4c7fecc9f54b5e645",
+    "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-BgBrnzpo.js": "1ce6e93d318c2daf220bddfaeb577c01b6ed86a619b7efd5a023848ee32c4fbf",
+    "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+    "/build/assets/TraineeSelect-CQhpV1Mg.js": "5cbbb29fc1dc8d1ecd7c1e06d5c95fbc00ca8fa3da5ac7f878c4cb303ab9a6e0",
+    "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-BPwXDSEa.js": "dd7326fa03f5a211c42e89c2bc33fc3b36cf866fe5d3da8337b1c52b78e8f150",
+    "/build/assets/ArtworkSlot.vue_vue_type_script_setup_true_lang-1V3eJJjW.js": "5a3a2938bde909542ee2729bcb016253a3841b3fb2469668116d156631c0e6a9",
+    "/build/assets/ReferenceDataNotice.vue_vue_type_script_setup_true_lang-BE1SoWZk.js": "5b66adf67f78883173b9d1be0271fde1eb04e5476ff9ae01c90f860e79ceafca",
+    "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-WY_OoeBg.js": "f62efb90abaf48eaf37644a6b011f9769300a8f1cd8e6451c7ee3ab4e7ba2f85",
+    "/build/assets/TraineeProfile-CXZcHCZ7.js": "6204ac9c61208d454288f97b35737da6028245f935b20b3e759870f12a4e46fc",
+    "/build/assets/RarityChip.vue_vue_type_script_setup_true_lang-DVyafZzv.js": "8f6563651eeb0759e1297bc81c4baf097ed3d375450c926bdf204e66bd668418",
+    "/build/assets/SkillRow.vue_vue_type_script_setup_true_lang-BEQdb9Vq.js": "4aa7edae3b8571cf2f253baae2321f3ca116b64512f17bee128b0b0a7e580823",
+    "/build/assets/BuildTarget-CvmE4rFu.js": "4106af1cd580367c80a1d1024ba4affb73bd574a591e1e1a71b7c473121fa5f6",
+    "/build/assets/SearchableSkillPicker.vue_vue_type_script_setup_true_lang-D7hz9Jav.js": "24e57ed5f8c79e9543796cf624523eb14127b77c6e9ff72a32682ce07f70a770",
+    "/build/assets/LegacySelect-BzzhW0Ur.js": "b8e34f886f619c0bac72a844ed212ded3f43268a1db425cb0ec4ffeb402119a4",
+    "/build/assets/AncestorEditor.vue_vue_type_script_setup_true_lang-B1-GgGhj.js": "66250664d0a6c5d3e84e4176f4a99bd7cb46f077e3838ec3a31d9734030ecf64",
+    "/build/assets/SupportSlot.vue_vue_type_script_setup_true_lang-BPg5QCRL.js": "31df1821d887b6b2b8eb2b7e5a1138feb0839313f209541343f2b70956f3f296",
+    "/build/assets/DeckSelect-CU4yFh5Y.js": "7b282d68cd5415840070d19a0a6d69e582d1e10fa3c2472e61c1a451e17ab240",
+    "/build/assets/SupportTypeMark.vue_vue_type_script_setup_true_lang-B1LKFUh8.js": "cb584c76a94670d4d5e2b90c253b19056554b1db115b89475a0a7a55899ab1fa",
+    "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-DJqpZI8k.js": "038de4073bcd35af89ff3fcf21925425404801e96883aa05873bf4f8762082ff",
+    "/build/assets/Pagination.vue_vue_type_script_setup_true_lang-ChFBhBK4.js": "e83f97e53b4053f38428ce4dd748c4217005685d75b9ca74da5b7381cfb6496f",
+    "/build/assets/useDialogLightDismiss-D_gem5N3.js": "260a17847230194382e6a012a627d5b3a8fc6f419dbee5c7e794cea32ea61f84",
+    "/build/assets/Preflight-DNKbvLDy.js": "199b66a1a648553828d112b7b8679caba099be3e94899549935c616bf73c1fc1"
+  },
+  "events": [
+    [
+      "PUT",
+      "/career/setup/scenario",
+      {
+        "scenario": "A"
+      },
+      "Career/ScenarioSelect",
+      {
+        "scenario": "Fixture refusal. Choose again."
+      }
+    ],
+    [
+      "PUT",
+      "/career/setup/scenario",
+      {
+        "scenario": "A"
+      },
+      "Career/ScenarioSelect",
+      {}
+    ],
+    [
+      "GET",
+      "/career/setup/trainee",
+      {},
+      "Career/TraineeSelect",
+      {}
+    ],
+    [
+      "PUT",
+      "/career/setup/trainee",
+      {
+        "umamusume_id": 1,
+        "character_card_id": null,
+        "search": "",
+        "sortBy": "name",
+        "direction": "asc"
+      },
+      "Career/TraineeSelect",
+      {}
+    ],
+    [
+      "GET",
+      "/career/setup/trainee/1",
+      {},
+      "Career/TraineeProfile",
+      {}
+    ],
+    [
+      "PUT",
+      "/career/setup/trainee",
+      {
+        "umamusume_id": 1,
+        "character_card_id": null,
+        "next": "target"
+      },
+      "Career/BuildTarget",
+      {}
+    ],
+    [
+      "PUT",
+      "/career/setup/target",
+      {
+        "purpose": "",
+        "distance": "",
+        "surface": "",
+        "style": "",
+        "targets": {
+          "Speed": "",
+          "Stamina": "",
+          "Power": "",
+          "Guts": "",
+          "Wit": ""
+        },
+        "skill_priorities": [],
+        "cap_speed": "",
+        "cap_stamina": "",
+        "cap_power": "",
+        "cap_guts": ""
+      },
+      "Career/BuildTarget",
+      {
+        "targets.Speed": "Fixture refusal. Check Speed."
+      }
+    ],
+    [
+      "PUT",
+      "/career/setup/target",
+      {
+        "purpose": "",
+        "distance": "",
+        "surface": "",
+        "style": "",
+        "targets": {
+          "Speed": "",
+          "Stamina": "",
+          "Power": "",
+          "Guts": "",
+          "Wit": ""
+        },
+        "skill_priorities": [],
+        "cap_speed": "",
+        "cap_stamina": "",
+        "cap_power": "",
+        "cap_guts": ""
+      },
+      "Career/LegacySelect",
+      {}
+    ],
+    [
+      "PUT",
+      "/career/setup/legacy",
+      {
+        "next": "deck",
+        "affinity": null,
+        "legacies": [
+          {
+            "legacy_id": null,
+            "name": null,
+            "rank": null,
+            "rank_letter": null,
+            "is_guest": false,
+            "ancestors": [
+              "",
+              ""
+            ],
+            "ancestors_labels": [
+              null,
+              null
+            ],
+            "ancestors_rank_letters": [],
+            "ancestors_rank": [],
+            "ancestors_sparks": [
+              [],
+              []
+            ],
+            "sparks": []
+          },
+          {
+            "legacy_id": null,
+            "name": null,
+            "rank": null,
+            "rank_letter": null,
+            "is_guest": false,
+            "ancestors": [
+              "",
+              ""
+            ],
+            "ancestors_labels": [
+              null,
+              null
+            ],
+            "ancestors_rank_letters": [],
+            "ancestors_rank": [],
+            "ancestors_sparks": [
+              [],
+              []
+            ],
+            "sparks": []
+          }
+        ]
+      },
+      "Career/DeckSelect",
+      {}
+    ],
+    [
+      "PUT",
+      "/career/setup/deck",
+      {
+        "deck": {
+          "1": {
+            "support_card_id": "",
+            "ownership": "",
+            "card_level": ""
+          },
+          "2": {
+            "support_card_id": "",
+            "ownership": "",
+            "card_level": ""
+          },
+          "3": {
+            "support_card_id": "",
+            "ownership": "",
+            "card_level": ""
+          },
+          "4": {
+            "support_card_id": "",
+            "ownership": "",
+            "card_level": ""
+          },
+          "5": {
+            "support_card_id": "",
+            "ownership": "",
+            "card_level": ""
+          },
+          "6": {
+            "support_card_id": "",
+            "ownership": "",
+            "card_level": ""
+          }
+        },
+        "deck_slot": 1
+      },
+      "Career/DeckSelect",
+      {}
+    ],
+    [
+      "GET",
+      "/career/setup/preflight",
+      {},
+      "Career/Preflight",
+      {}
+    ]
+  ],
+  "frames": {
+    "start": {
+      "title": "Which scenario is this run?",
+      "current": "1\nScenario",
+      "overflow": 0,
+      "disabled": [
+        "Continue to trainee"
+      ],
+      "radio": [
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ]
+      ],
+      "focus": {
+        "id": "",
+        "tag": "H1",
+        "text": "Which scenario is this run?"
+      }
+    },
+    "refusal": {
+      "title": "Which scenario is this run?",
+      "current": "1\nScenario",
+      "overflow": 0,
+      "disabled": [
+        "Continue to trainee"
+      ],
+      "radio": [
+        [
+          true,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ]
+      ],
+      "focus": {
+        "id": "scenario-radio-A",
+        "tag": "INPUT",
+        "text": ""
+      }
+    },
+    "retry": {
+      "title": "Which scenario is this run?",
+      "current": "1\nScenario",
+      "overflow": 0,
+      "disabled": [
+        "Continue to trainee"
+      ],
+      "radio": [
+        [
+          true,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ]
+      ],
+      "focus": {
+        "id": "scenario-radio-A",
+        "tag": "INPUT",
+        "text": ""
+      }
+    },
+    "arrow": {
+      "title": "Which scenario is this run?",
+      "current": "1\nScenario",
+      "overflow": 0,
+      "disabled": [],
+      "radio": [
+        [
+          true,
+          "true"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ]
+      ],
+      "focus": {
+        "id": "scenario-radio-A",
+        "tag": "INPUT",
+        "text": ""
+      }
+    },
+    "roster": {
+      "title": "Who are you training?",
+      "current": "2\nTrainee",
+      "overflow": 0,
+      "disabled": [
+        "Select a trainee to continue"
+      ],
+      "radio": [],
+      "focus": {
+        "id": "",
+        "tag": "H1",
+        "text": "Who are you training?"
+      }
+    },
+    "picked": {
+      "title": "Who are you training?",
+      "current": "2\nTrainee",
+      "overflow": 0,
+      "disabled": [],
+      "radio": [],
+      "focus": {
+        "id": "",
+        "tag": "BODY",
+        "text": "Skip to content\nTRAINER DESK\nCollapse na"
+      }
+    },
+    "profile": {
+      "title": "Extended Synthetic Trainee Name For Layout Checks",
+      "current": "2\nTrainee",
+      "overflow": 0,
+      "disabled": [],
+      "radio": [],
+      "focus": {
+        "id": "",
+        "tag": "H1",
+        "text": "Extended Synthetic Trainee Name For Layo"
+      }
+    },
+    "target": {
+      "title": "What are you building toward?",
+      "current": "3\nBuild target",
+      "overflow": 0,
+      "disabled": [
+        "Use saved defaults"
+      ],
+      "radio": [],
+      "focus": {
+        "id": "",
+        "tag": "H1",
+        "text": "What are you building toward?"
+      }
+    },
+    "validation": {
+      "title": "What are you building toward?",
+      "current": "3\nBuild target",
+      "overflow": 0,
+      "disabled": [
+        "Use saved defaults"
+      ],
+      "radio": [],
+      "focus": {
+        "id": "targets_Speed",
+        "tag": "INPUT",
+        "text": ""
+      }
+    },
+    "legacy": {
+      "title": "Inherit from two parents",
+      "current": "4\nLegacy",
+      "overflow": 0,
+      "disabled": [],
+      "radio": [],
+      "focus": {
+        "id": "",
+        "tag": "H1",
+        "text": "Inherit from two parents"
+      }
+    },
+    "deck": {
+      "title": "Build the six-card deck",
+      "current": "5\nDeck",
+      "overflow": 0,
+      "disabled": [],
+      "radio": [],
+      "focus": {
+        "id": "",
+        "tag": "H1",
+        "text": "Build the six-card deck"
+      }
+    },
+    "saving": {
+      "title": "Build the six-card deck",
+      "current": "5\nDeck",
+      "overflow": 0,
+      "disabled": [
+        "Continue to preflight"
+      ],
+      "radio": [],
+      "focus": {
+        "id": "",
+        "tag": "BODY",
+        "text": "Skip to content\nTRAINER DESK\nCollapse na"
+      }
+    },
+    "preflight": {
+      "title": "Before the first turn",
+      "current": "6\nPreflight",
+      "overflow": 0,
+      "disabled": [
+        "Create the run"
+      ],
+      "radio": [],
+      "focus": {
+        "id": "",
+        "tag": "H1",
+        "text": "Before the first turn"
+      }
+    }
+  },
+  "errors": []
+}

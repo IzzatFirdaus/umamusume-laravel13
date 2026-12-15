@@ -1,0 +1,5 @@
+# CSS token follow-up
+
+Reviewer /root/coverage. Isolated Chromium Standard light, no accent, mobile navigation 320×900 and desktop expanded rail 1440×900. Matched manifest 2c291401c32b2dd835e05de6ea61f5b4a8c6f84842430fe4f6a832b4c7238fa0 (left) against cc2245f0587d6d11c4437a6fc568ab7899c5a858c9fe7b3580dc038d598360f7 (right). Same coverage pages.json, lab patch, commands and interaction positions as preceding independent consumer review. Applied to f22d7cb7 lab with candidate assets.
+
+All 12 measurements and interaction results identical across the six consumers. No viewport overflow or browser errors. Each of 24 measured actions retained 44px height and a direct center hit after scrolling the savebar into view. All ten positioned savebar PNGs matched byte for byte. The paired mobile crops show Event, Inheritance, Race, Legacy, Deck. Of 28 paired PNGs total, 24 matched exactly. Four Event choice and focus captures changed at most 55 pixels each, largest channel difference 4/255. No meaningful visual regression in these samples. TeamEdit included in reflow checks. Training is outside this six-consumer receipt. No submissions or integrated acceptance.

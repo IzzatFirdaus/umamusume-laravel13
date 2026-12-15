@@ -1,0 +1,231 @@
+{
+  "width": 1440,
+  "mode": "standard",
+  "theme": "light",
+  "manifest": "bc1a2034432a3231de992a230f626379a09bce77d7f2fd10b3babde4ee1170b0",
+  "responses": {
+    "/build/assets/app-CWKkNshI.css": "0dd0f1067e889ab7f2bdc9e4e67c3e411e3d254d92a4ca701bfbd2359de3966d",
+    "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+    "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+    "/build/assets/spa-DwHGplyj.js": "fe6f1d6b27b2619a75aa86bde9de76c168d3e6c1b09091ab9cc9091dbfff7410",
+    "/build/assets/SetupLayout.vue_vue_type_script_setup_true_lang-BpY9-Abc.js": "24c1f5efc55fb61d6f648f6a8a5d1ce110c00ae873afbcfc1ceede8b234e2919",
+    "/build/assets/ScenarioSelect-CaRe9MPQ.js": "4d6ff41d812af98e4f8c49a79d94b5edfd1329d0eb6f8b2df73bb6ce594684ab",
+    "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-DX_VejES.js": "c4de414d38b3d609501c1cdd08e222dc688229ba5e057ec4c7fecc9f54b5e645",
+    "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+    "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-BgBrnzpo.js": "1ce6e93d318c2daf220bddfaeb577c01b6ed86a619b7efd5a023848ee32c4fbf",
+    "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-CSUqKsNX.js": "942a667c9211b08791dca5c4860667958d975bea3379fa77229807275a85bdfb",
+    "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-D4Uuskig.js": "b5dec7b3a57f025cb7025932f0c424aa6b326f582058f6bf50274ba780ccd231",
+    "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+    "/build/assets/TraineeSelect-CQhpV1Mg.js": "5cbbb29fc1dc8d1ecd7c1e06d5c95fbc00ca8fa3da5ac7f878c4cb303ab9a6e0",
+    "/build/assets/ArtworkSlot.vue_vue_type_script_setup_true_lang-1V3eJJjW.js": "5a3a2938bde909542ee2729bcb016253a3841b3fb2469668116d156631c0e6a9",
+    "/build/assets/ReferenceDataNotice.vue_vue_type_script_setup_true_lang-BE1SoWZk.js": "5b66adf67f78883173b9d1be0271fde1eb04e5476ff9ae01c90f860e79ceafca",
+    "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-BPwXDSEa.js": "dd7326fa03f5a211c42e89c2bc33fc3b36cf866fe5d3da8337b1c52b78e8f150",
+    "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-WY_OoeBg.js": "f62efb90abaf48eaf37644a6b011f9769300a8f1cd8e6451c7ee3ab4e7ba2f85"
+  },
+  "events": [
+    [
+      "PUT",
+      "/career/setup/scenario",
+      {
+        "scenario": "A"
+      },
+      "Career/ScenarioSelect",
+      {
+        "scenario": "Fixture refusal. Choose again."
+      }
+    ],
+    [
+      "PUT",
+      "/career/setup/scenario",
+      {
+        "scenario": "A"
+      },
+      "Career/ScenarioSelect",
+      {}
+    ],
+    [
+      "GET",
+      "/career/setup/trainee",
+      {},
+      "Career/TraineeSelect",
+      {}
+    ],
+    [
+      "PUT",
+      "/career/setup/trainee",
+      {
+        "umamusume_id": 1,
+        "character_card_id": null,
+        "search": "",
+        "sortBy": "name",
+        "direction": "asc"
+      },
+      "Career/TraineeSelect",
+      {}
+    ],
+    [
+      "PUT",
+      "/career/setup/trainee",
+      {
+        "umamusume_id": 1,
+        "character_card_id": null,
+        "search": "",
+        "sortBy": "name",
+        "direction": "asc"
+      },
+      "Career/TraineeSelect",
+      {}
+    ]
+  ],
+  "frames": {
+    "start": {
+      "title": "Which scenario is this run?",
+      "current": "1\nScenario",
+      "overflow": 0,
+      "disabled": [
+        "Continue to trainee"
+      ],
+      "radio": [
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ]
+      ],
+      "focus": {
+        "id": "",
+        "tag": "H1",
+        "text": "Which scenario is this run?"
+      }
+    },
+    "refusal": {
+      "title": "Which scenario is this run?",
+      "current": "1\nScenario",
+      "overflow": 0,
+      "disabled": [
+        "Continue to trainee"
+      ],
+      "radio": [
+        [
+          true,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ]
+      ],
+      "focus": {
+        "id": "scenario-radio-A",
+        "tag": "INPUT",
+        "text": ""
+      }
+    },
+    "retry": {
+      "title": "Which scenario is this run?",
+      "current": "1\nScenario",
+      "overflow": 0,
+      "disabled": [
+        "Continue to trainee"
+      ],
+      "radio": [
+        [
+          true,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ]
+      ],
+      "focus": {
+        "id": "scenario-radio-A",
+        "tag": "INPUT",
+        "text": ""
+      }
+    },
+    "arrow": {
+      "title": "Which scenario is this run?",
+      "current": "1\nScenario",
+      "overflow": 0,
+      "disabled": [],
+      "radio": [
+        [
+          true,
+          "true"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ],
+        [
+          false,
+          "false"
+        ]
+      ],
+      "focus": {
+        "id": "scenario-radio-A",
+        "tag": "INPUT",
+        "text": ""
+      }
+    },
+    "roster": {
+      "title": "Who are you training?",
+      "current": "2\nTrainee",
+      "overflow": 0,
+      "disabled": [
+        "Select a trainee to continue"
+      ],
+      "radio": [],
+      "focus": {
+        "id": "",
+        "tag": "H1",
+        "text": "Who are you training?"
+      }
+    },
+    "picked": {
+      "title": "Who are you training?",
+      "current": "2\nTrainee",
+      "overflow": 0,
+      "disabled": [],
+      "radio": [],
+      "focus": {
+        "id": "",
+        "tag": "BODY",
+        "text": "Skip to content\nTRAINER DESK\nCollapse na"
+      }
+    }
+  },
+  "errors": []
+}

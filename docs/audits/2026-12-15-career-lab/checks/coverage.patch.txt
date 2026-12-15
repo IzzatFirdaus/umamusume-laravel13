@@ -1,0 +1,124 @@
+--- a/tools/frontend-lab.mjs
++++ b/tools/frontend-lab.mjs
+@@ -58,6 +58,28 @@
+ async function exercise(page, component, width, mode, issues, name) {
+     page.setDefaultTimeout(3000);
+     const checks = [];
++    if(component==='Career/EventDecision'){
++        await page.locator('summary').filter({hasText:'Where this event'}).press('Enter')
++        await page.locator('select[name=event_type]').selectOption('support')
++        await page.locator('input[name=source_name]').fill('Fixture event')
++        const radios=page.locator('[name=known_choice]')
++        await radios.first().focus()
++        await page.keyboard.press('Space')
++        await page.keyboard.press('ArrowDown')
++        const choice=await page.locator('input[name=choice_label]').inputValue()
++        if(choice!=='Second option'||!await radios.last().isChecked())issues.push('choice')
++        checks.push({choice,radioCount:await radios.count()})
++        await page.screenshot({path:output+'/'+name+'-choice.png'})
++        await page.locator('input[name=source_name]').fill('New event')
++        await page.locator('input[name=source_name]').evaluate(e=>e.scrollIntoView({block:'center'}))
++        await page.screenshot({path:output+'/'+name+'-renamed.png'})
++        checks.push({retained:await page.locator('input[name=choice_label]').inputValue(),radioCount:await radios.count(),submit:await page.locator('button[type=submit]').first().isEnabled()})
++        await page.locator('input[name=choice_label]').fill('Manual option')
++        await page.locator('button[type=submit]').first().focus()
++        await page.waitForTimeout(350)
++        checks.push(await page.evaluate(()=>{const e=document.activeElement,b=e.getBoundingClientRect();return {label:e.innerText,top:b.top,bottom:b.bottom,hit:document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.innerText}}))
++        await page.screenshot({path:output+'/'+name+'-focus.png'})
++    }
+     if (component === 'Preferences/Edit') {
+         await page.locator('[data-prefs-section=layout] input:checked').focus();
+         await page.keyboard.press('ArrowRight');
+@@ -242,12 +264,12 @@
+         });
+         if (collapsed) await page.addInitScript(() => localStorage.setItem('trainer-desk.nav-rail', 'compact'));
+         await page.goto(origin + url);
+-        await page.waitForSelector('h1', { timeout: 6000 }).catch(async (e) => {
+-            console.log(errors, Object.keys(assets), await page.locator('body').innerText());
++        await page.waitForSelector('h1', { timeout: 2000 }).catch(async (e) => {
++            console.log(component,errors);
+             throw e;
+         });
+         await page.evaluate(() => document.fonts.ready);
+-        const name = [component.replace('/', '-'), mode, width, theme || 'os', collapsed ? 'rail' : 'open'].join(
++        const name = [component.replaceAll('/', '-'), mode, width, theme || 'os', collapsed ? 'rail' : 'open'].join(
+             '-',
+         );
+         const inspect = () =>
+@@ -263,6 +285,7 @@
+                 const common = {
+                     viewport: [innerWidth, innerHeight],
+                     overflow: over(document.documentElement),
++                    documentWidth:document.documentElement.scrollWidth, protrudes:[...document.querySelectorAll("main *")].filter(e=>box(e).right>innerWidth).map(e=>[e.tagName,e.className,Math.round(box(e).right)]).slice(0,20),
+                     appearance: { ...document.documentElement.dataset },
+                     heading: box(document.querySelector('h1')),
+                 };
+@@ -451,63 +474,8 @@
+     }
+ }
+ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
+-try {
+-    if (process.argv.includes('--boundary')) {
+-        await render(browser, 'Preferences/Edit', 'wide', 1920, 1080);
+-    } else if (process.argv.includes('--spot')) {
+-        await render(browser, 'Preferences/Edit', 'compact', 1280, 720, 'eva01', false, 'symboli-rudolf');
+-        await render(browser, 'Career/BuildTarget', 'standard', 1440, 900);
+-        await render(browser, 'Career/BuildTarget', 'standard', 390, 900);
+-        await render(browser, 'Help', 'standard', 390, 900);
+-        for (const w of [1440, 390]) await render(browser, 'Career/SkillsPlanner', 'standard', w, 900);
+-    } else if (process.argv.includes('--screens') || process.argv.includes('--wizard')) {
+-        for (const component of Object.keys(routes)
+-            .filter((k) => !['Dashboard', 'Preferences/Edit'].includes(k))
+-            .filter((k) => !process.argv.includes('--wizard') || routes[k][0].startsWith('/career/setup'))) {
+-            for (const width of [1440, 390]) {
+-                try {
+-                    await render(browser, component, 'standard', width, 900);
+-                } catch (e) {
+-                    console.error(component, e.message);
+-                    process.exitCode = 1;
+-                }
+-            }
+-        }
+-    } else {
+-        for (const mode of ['wide', 'standard', 'compact']) {
+-            for (const component of ['Preferences/Edit', 'Dashboard'])
+-                await render(browser, component, mode, 1920, 1080);
+-        }
+-        for (const [w, h] of [
+-            [1536, 864],
+-            [1440, 900],
+-            [1280, 720],
+-            [1024, 768],
+-            [768, 1024],
+-            [390, 844],
+-            [320, 800],
+-        ]) {
+-            for (const mode of ['wide', 'standard', 'compact'])
+-                await render(
+-                    browser,
+-                    'Preferences/Edit',
+-                    mode,
+-                    w,
+-                    h,
+-                    {
+-                        1536: 'dark',
+-                        1440: 'dreamers-dawn',
+-                        1280: 'eva01',
+-                        1024: null,
+-                        768: 'light',
+-                        390: 'dark',
+-                        320: 'light',
+-                    }[w],
+-                    w === 1440 || w === 1024,
+-                    'symboli-rudolf',
+-                );
+-        }
+-    }
+-} finally {
+-    await browser.close();
+-}
++const pages=JSON.parse(readFileSync('pages.json'))
++Object.assign(routes,pages)
++try{for(const component of Object.keys(pages).filter(k=>k.match(process.argv[2]||'')))for(let w of (process.argv[3]||'1440').split(',')){
++ try{await render(browser,component,'standard',Number(w),900)}catch(e){console.error(component,e.message.slice(0,80));process.exitCode=1}
++}}finally{await browser.close()}
