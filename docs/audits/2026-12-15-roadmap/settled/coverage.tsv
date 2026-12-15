@@ -1,0 +1,59 @@
+target	direct mounts	CSS widths	visual sample	interaction	refusal or interruption	keyboard or focus probe	initial axe scans	manual accessibility sample	independent sample on this build	integrated
+Career/BuildTarget	2	390,1440	0	pick and remove	0	0	0	-	0	0
+Career/Cockpit	6	320,390,768,1024,1280,1440	0	-	0	0	0	-	0	0
+Career/ConfirmDelete	6	320,390,1440	1	delete confirmation	1	1	4	visual feedback	0	0
+Career/DeckSelect	2	390,1440	0	-	0	0	0	-	0	0
+Career/EventDecision	4	320,1440	0	change source and manual option	0	1	0	-	0	0
+Career/InheritanceEvent	2	320,1440	0	-	0	0	0	-	0	0
+Career/LegacySelect	2	390,1440	0	-	0	0	0	-	0	0
+Career/Preflight	2	390,1440	0	-	0	0	0	-	0	0
+Career/RaceDecision	2	320,1440	0	-	0	0	0	-	0	0
+Career/RacePlanner	2	320,1440	0	-	0	0	0	-	0	0
+Career/Result	2	320,1440	0	-	0	0	0	-	0	0
+Career/RunSettings	4	320,390,1440	1	status, period, identity, scenario	1	1	2	visual feedback	1	0
+Career/SaveVeteran	6	320,390,1440	1	overwrite and tags	1	1	4	visual feedback	0	0
+Career/ScenarioDetail	2	320,1440	0	-	0	0	0	-	0	0
+Career/ScenarioSelect	2	390,1440	0	-	0	0	0	-	0	0
+Career/SkillsPlanner	2	390,1440	0	selection and invalidation	0	0	0	-	0	0
+Career/Snapshot/Entry	2	320,1440	0	-	0	0	0	-	0	0
+Career/Snapshot/Review	2	320,1440	0	-	0	0	0	-	0	0
+Career/Snapshot/Setup	2	320,1440	0	-	0	0	0	-	0	0
+Career/TeamEdit	2	320,1440	0	-	0	0	0	-	0	0
+Career/Timeline	2	320,1440	0	-	0	0	0	-	0	0
+Career/TraineeProfile	2	390,1440	0	-	0	0	0	-	0	0
+Career/TraineeSelect	2	390,1440	0	-	0	0	0	-	0	0
+Career/TrainingDetail	3	320,390,1440	1	keyboard selection and cancellation	0	1	0	-	0	0
+Career/TurnEdit	2	320,1440	0	-	0	0	0	-	0	0
+Catalog/Index	2	320,1440	0	-	0	0	0	-	0	0
+Catalog/Show	2	320,1440	0	-	0	0	0	-	0	0
+Dashboard	3	1920	0	rail toggle	0	0	0	-	0	0
+Database/Events	2	320,1440	0	-	0	0	0	-	0	0
+Database/Index	2	390,1440	0	-	0	0	0	-	0	0
+Database/RaceDetail	2	320,1440	0	-	0	0	0	-	0	0
+Database/Races	2	320,1440	0	-	0	0	0	-	0	0
+Database/Scenarios	2	320,1440	0	-	0	0	0	-	0	0
+Database/ShopItems	2	320,1440	0	-	0	0	0	-	0	0
+Database/Skills	2	320,1440	0	-	0	0	0	-	0	0
+Database/Sources	2	320,1440	0	-	0	0	0	-	0	0
+Database/Sparks	2	320,1440	0	-	0	0	0	-	0	0
+Database/Supports	2	320,1440	0	-	0	0	0	-	0	0
+Database/Trainees	2	320,1440	0	-	0	0	0	-	0	0
+Help	2	390,1440	0	mobile More and Escape	0	1	0	-	0	0
+Legacy/Builder	6	320,390,1440	1	confirmation and cleared PUT	0	1	4	-	1	0
+Legacy/Compare	2	320,1440	0	-	0	0	0	-	0	0
+Legacy/Index	2	390,1440	0	-	0	0	0	-	0	0
+Preferences/Edit	29	320,390,640,768,1024,1280,1440,1536,1600,1920	1	draft, Tab and appearance	0	1	0	hint contrast, focus and label	1	0
+Review/Detail	14	320,390,1440	1	decision and reopening	1	1	12	visual feedback	0	0
+Review/Index	16	390,1440	1	bulk selection and paging	1	1	14	visual feedback	0	0
+Runs/Create	2	320,1440	0	-	0	0	0	-	0	0
+Runs/Import	2	320,1440	0	-	0	0	0	-	0	0
+Runs/Index	2	390,1440	0	-	0	0	0	-	0	0
+Skills/Index	2	390,1440	0	-	0	0	0	-	0	0
+Skills/Show	2	320,1440	0	-	0	0	0	-	0	0
+Support/Builder	2	320,1440	0	-	0	0	0	-	0	0
+SupportCards/Index	2	320,1440	0	-	0	0	0	-	0	0
+SupportCards/Show	2	320,1440	0	-	0	0	0	-	0	0
+Veterans/Compare	2	320,1440	1	redirect only, column and navigation checks	0	0	0	-	1	0
+Veterans/Index	4	390,1440	1	paging and comparison	1	1	2	visual feedback	1	0
+Veterans/Show	2	320,1440	0	-	0	0	0	-	0	0
+Veterans/TransferRequests	2	320,1440	0	-	0	0	0	-	0	0
