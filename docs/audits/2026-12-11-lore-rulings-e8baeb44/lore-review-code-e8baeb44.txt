@@ -1,0 +1,451 @@
+0001 R1 | resources/js/components/career/AdvisorAnalysisPanel.vue:11 | mount |  * things (14-api-contract.md §2). Nothing is fired on mount.
+0002 R2 | resources/js/components/career/TeamRoster.vue:48 | horse |  * Japanese horse girls — a composing Enter while typing カタカナ would add or save the member before
+0003 R3 | resources/js/components/career/UnityCupEditor.vue:22 | horse |  * IME-safe submission. The team name and motto are free text on a game about Japanese horse girls, so
+0004 R4 | resources/js/components/scenario/cards/GoalGroupCard.vue:9 | mount |  * own mount point (`ScenarioCardGrid`).
+0005 R5 | resources/js/components/support/CardPicker.vue:13 | mount |  * the opener element is stored when the dialog opens rather than bound once at mount.
+0006 R6 | resources/js/components/support/CardPicker.vue:151 | mount |  * Opening without a click event, for the mount path where the URL already names a slot and a filter:
+0007 R7 | resources/js/composables/useAdvisorAnalysis.ts:40 | mount |  * nothing fires on mount. That is the "Trainer voluntarily requests analysis" line: the server's
+0008 R8 | resources/js/composables/useAppearance.ts:34 | mount |     // on every mount. The deep watcher still fires once the real props arrive.
+0009 R9 | resources/js/composables/useDialogLightDismiss.ts:12 | mount |  * component that owns the dialog ref; the listener is bound once on mount and removed on unmount.
+0010 R10 | resources/js/composables/useDialogLightDismiss.ts:41 | mount |      * Watched rather than read once at mount, for the same reason the IME guard is: a `<dialog>` that
+0011 R11 | resources/js/composables/useImeSafeSubmit.ts:114 | mount |      * The ref is watched, not read once at mount.
+0012 R12 | resources/js/composables/useImeSafeSubmit.ts:117 | mount |      * renders and wrong for the seven of the twelve wired instances that can be absent at mount,
+0013 R13 | resources/js/composables/useImeSafeSubmit.ts:130 | mount |      * At mount every one of those refs resolved to `null`, the guard returned early, and the
+0014 R14 | resources/js/composables/useTheme.ts:11 | mount |  * mirrors the shared prop onto the same attribute the shell writes, on mount and on every visit.
+0015 R15 | resources/js/layouts/AppLayout.vue:162 | mount |      * `hover` rather than `mount`: prefetching all ten on every page load would put ten server visits
+0016 R16 | resources/js/layouts/CareerLayout.vue:147 | mount |                  the component's permissive default, because seven of the eight pages that mount this
+0017 R17 | resources/js/layouts/SetupLayout.vue:141 | mount |  * this component's own mount.
+0018 R18 | resources/js/layouts/SetupLayout.vue:163 | mount |     // this layout's step label ("Scenario"). A first version overwrote it on mount and the two
+0019 R19 | resources/js/pages/Career/TrainingDetail.vue:326 | mount |  * The snapshot is taken once, at mount, so "dirty" means "differs from how the form opened" rather
+0020 R20 | resources/js/pages/Career/TrainingDetail.vue:425 | mount |         // cleared here rather than by the mount path. A 422 writes nothing to the server and must not
+0021 R21 | resources/js/pages/Career/TrainingDetail.vue:607 | mount |  * Restore on mount, before anything else can read the form. `props.write.turn` and the facility ladder
+0022 R22 | resources/js/pages/Catalog/Index.vue:5 | mount |  * This file is the shell: the head band, the Database strip, and the mount. The list body - the
+0023 R23 | resources/js/pages/Support/Builder.vue:167 | mount |  * above keeps its mount-time values. Without this sync, "Confirm deck" posted the deck as it stood
+0024 R24 | resources/js/pages/Support/Builder.vue:265 | mount |  *  `preserveState: true`, so the component never remounts and a DOM grab on mount would be stale. */
+0025 R25 | resources/js/spa.ts:31 | mount |  * by focusing its own `h1` on mount (`SetupLayout.vue:128-169`); this is the same policy for the
+0026 R26 | resources/js/spa.ts:87 | mount |             .mount(el);
+0027 R27 | tests/Feature/DialogLightDismissWiringTest.php:47 | mount |      * mounted lazily or swapped on re-render has a null ref when `onMounted` runs, so a mount-only
+0028 R28 | tests/Feature/SaveVeteranTest.php:341 | mount |  * seven entries whose form is behind a `v-if` that is false at mount — `Runs/Import`'s confirm form
+0029 R29 | tests/Feature/SaveVeteranTest.php:346 | mount |  * census above while never attaching a single listener: the ref was `null` at mount, the guard
+0030 R30 | tests/Feature/SaveVeteranTest.php:363 | mount |         // Immediate, so a form present at mount is still bound without waiting for a change.
+0031 R31 | tests/Feature/SaveVeteranTest.php:366 | mount |     // And the one-shot mount hook must not come back alongside it: two attach paths would bind a
+0032 R32 | tests/Feature/VeteranLibraryScreenTest.php:303 | mare |     $parent = Umamusume::factory()->create(['name' => 'Ancestral Mare']);
+0033 R33 | tests/Feature/VeteranLibraryScreenTest.php:315 | sire |     $otherParent = Umamusume::factory()->create(['name' => 'Unrelated Sire']);
+0034 R34 | tests/Feature/VeteranLibraryScreenTest.php:335 | mare |     $parent = Umamusume::factory()->create(['name' => 'Unbred Mare']);
+0035 R35 | tests/Feature/VeteranLibraryScreenTest.php:346 | mare |     $parent = Umamusume::factory()->create(['name' => 'Second Parent Mare']);
+0036 R36 | tests/Feature/VeteranLibraryScreenTest.php:372 | mare |     $parent = Umamusume::factory()->create(['name' => 'Indexed Mare']);
+0037 R37 | tests/Feature/VeteranLibraryScreenTest.php:390 | sire |     $unrelated = Umamusume::factory()->create(['name' => 'Unrelated Sire']);
+0038 R38 | tests/Feature/VeteranLibraryScreenTest.php:406 | mare |     $parent = Umamusume::factory()->create(['name' => 'Both Columns Mare']);
+0039 R39 | tests/Feature/VeteranLibraryScreenTest.php:426 | mare |     $parent = Umamusume::factory()->create(['name' => 'Unused Mare']);
+0040 R40 | tests/Feature/VeteranLibraryScreenTest.php:437 | mare |     $parent = Umamusume::factory()->create(['name' => 'Twice Filed Mare']);
+0041 R41 | tests/Unit/advisor-navigation.test.mjs:69 | mount |     app.mount({});
+0042 R42 | tests/browser/base-select.spec.ts:54 | mount |     await expect(page.locator('#select-mount select')).toHaveCount(4);
+0043 R43 | tests/browser/card-section.spec.ts:50 | mount |  * keeps the first assertion off an empty mount point and stays honest when the cache warms.
+0044 R44 | tests/browser/card-section.spec.ts:55 | mount |     // A mount that produced nothing would otherwise fail later as a "missing heading" and read
+0045 R45 | tests/browser/card-section.spec.ts:57 | mount |     await expect(page.locator('#card-section-mount > main')).toHaveCount(1);
+0046 R46 | tests/browser/career-cockpit-advisor-ai.spec.ts:233 | mount |  * the Trainer's decision, not the page's: nothing fires on mount, and the one click is the only
+0047 R47 | tests/browser/career-cockpit-advisor-ai.spec.ts:236 | mount | test('fires on the Trainer click, not on mount, and renders the 200 answer', async ({ page }) => {
+0048 R48 | tests/browser/career-cockpit-advisor-ai.spec.ts:242 | mount |     // Mount fired nothing: no request was in flight and the button was on screen.
+0049 R49 | tests/browser/career-cockpit.spec.ts:1022 | mount |     // live anchor with an href. Both mount `CareerSectionNav` through `CareerLayout`; the cockpit passes
+0050 R50 | tests/browser/career-cockpit.spec.ts:1046 | mount |     // The seven pages that mount `CareerLayout` without passing `:status`, plus the cockpit which does.
+0051 R51 | tests/browser/career-training-draft-persistence.spec.ts:11 | mount |  * performance refs that live outside `useForm`. It restores automatically on mount when the
+0052 R52 | tests/browser/career-training-draft-persistence.spec.ts:310 | mount |         // Restoration is automatic — no prompt, no click. Poll, because it seeds on mount.
+0053 R53 | tests/browser/fixtures/absence-note.html:8 | mount |         <div id="absence-note-mount"></div>
+0054 R54 | tests/browser/fixtures/absence-note.ts:20 | mount | }).mount('#absence-note-mount');
+0055 R55 | tests/browser/fixtures/ancestry-node-picker.html:8 | mount |         <div id="node-mount"></div>
+0056 R56 | tests/browser/fixtures/ancestry-node-picker.ts:48 | mount | }).mount('#node-mount');
+0057 R57 | tests/browser/fixtures/base-select.html:8 | mount |         <div id="select-mount"></div>
+0058 R58 | tests/browser/fixtures/base-select.ts:61 | mount | }).mount('#select-mount');
+0059 R59 | tests/browser/fixtures/card-section.html:8 | mount |         <div id="card-section-mount"></div>
+0060 R60 | tests/browser/fixtures/card-section.ts:27 | mount | }).mount('#card-section-mount');
+0061 R61 | tests/browser/fixtures/combobox.html:8 | mount |         <div id="combobox-mount"></div>
+0062 R62 | tests/browser/fixtures/combobox.ts:30 | mount | }).mount('#combobox-mount');
+0063 R63 | tests/browser/fixtures/data-table.html:8 | mount |         <div id="data-table-mount"></div>
+0064 R64 | tests/browser/fixtures/data-table.ts:82 | mount | }).mount('#data-table-mount');
+0065 R65 | tests/browser/fixtures/form-field.html:8 | mount |         <div id="form-field-mount"></div>
+0066 R66 | tests/browser/fixtures/form-field.ts:124 | mount | }).mount('#form-field-mount');
+0067 R67 | tests/browser/fixtures/ime-enter.html:8 | mount |         <div id="ime-enter-mount"></div>
+0068 R68 | tests/browser/fixtures/ime-enter.ts:85 | mount | }).mount('#ime-enter-mount');
+0069 R69 | tests/browser/fixtures/provenance-badge.html:8 | mount |         <div id="badge-mount"></div>
+0070 R70 | tests/browser/fixtures/provenance-badge.ts:6 | mount |  * The KI-62 regression fixture: mount the real SFC once and let the spec flip its `state` prop on the
+0071 R71 | tests/browser/fixtures/provenance-badge.ts:16 | mount |  * than mount a component that silently renders nothing.
+0072 R72 | tests/browser/fixtures/provenance-badge.ts:24 | mount | createApp({ render: () => h(ProvenanceBadge, { state: state.value }) }).mount('#badge-mount');
+0073 R73 | tests/browser/fixtures/provenance-mark.html:8 | mount |         <div id="provenance-mark-mount"></div>
+0074 R74 | tests/browser/fixtures/provenance-mark.ts:31 | mount | }).mount('#provenance-mark-mount');
+0075 R75 | tests/browser/fixtures/section.html:8 | mount |         <div id="section-mount"></div>
+0076 R76 | tests/browser/fixtures/section.ts:28 | mount | }).mount('#section-mount');
+0077 R77 | tests/browser/fixtures/stat-badge.html:10 | mount |     <div id="stat-badge-mount"></div>
+0078 R78 | tests/browser/fixtures/stat-badge.ts:31 | mount | }).mount('#stat-badge-mount');
+0079 R79 | tests/browser/fixtures/stat-visuals.html:8 | mount |         <div id="stat-visuals-mount"></div>
+0080 R80 | tests/browser/fixtures/stat-visuals.ts:26 | mount | }).mount('#stat-visuals-mount');
+0081 R81 | tests/browser/fixtures/status-badge.html:8 | mount |         <div id="status-badge-mount"></div>
+0082 R82 | tests/browser/fixtures/status-badge.ts:24 | mount | }).mount('#status-badge-mount');
+0083 R83 | tests/browser/fixtures/sticky-footer.html:79 | mount |         <div id="sticky-footer-mount"></div>
+0084 R84 | tests/browser/fixtures/sticky-footer.ts:33 | mount | }).mount('#sticky-footer-mount');
+0085 R85 | tests/browser/fixtures/sub-cell.html:8 | mount |         <div id="sub-cell-mount"></div>
+0086 R86 | tests/browser/fixtures/sub-cell.ts:26 | mount | }).mount('#sub-cell-mount');
+0087 R87 | tests/browser/fixtures/team-race-facility-panel.html:9 | mount |             <div id="facility-panel-mount"></div>
+0088 R88 | tests/browser/fixtures/team-race-facility-panel.ts:16 | mount | }).mount('#facility-panel-mount');
+0089 R89 | tests/browser/fixtures/text-input.html:8 | mount |         <div id="text-input-mount"></div>
+0090 R90 | tests/browser/fixtures/text-input.ts:55 | mount | }).mount('#text-input-mount');
+0091 R91 | tests/browser/fixtures/wizard-screenshots.ts:64 | mount |  * The app side waits on the Inertia mount (`#app > *`) before the shot, so a screenshot is never
+0092 R92 | tests/browser/fixtures/wizard-verify.ts:71 | mount |     // The app waits on the Inertia mount, so the snapshot is never taken against the empty shell. The
+0093 R93 | tests/browser/fixtures/wizard-verify.ts:72 | mount |     // wireframe is static markup and needs no mount.
+0094 R94 | tests/browser/provenance-badge.spec.ts:57 | mount |     const badge = page.locator('#badge-mount [role="img"]');
+0095 R95 | tests/browser/provenance-badge.spec.ts:85 | mount |     await expect(page.locator('#badge-mount [role="img"]')).toHaveCount(0);
+0096 R96 | tests/browser/provenance-badge.spec.ts:88 | mount |     // reaching the render rather than a value frozen at the first mount, which is what KI-62 was.
+0097 R97 | tests/browser/provenance-badge.spec.ts:90 | mount |     await expect(page.locator('#badge-mount [role="img"]')).toHaveAttribute('aria-label', 'Unknown');
+0098 R98 | tests/browser/setup-shell.spec.ts:35 | mount |         // it at mount rather than shipping it in the markup.
+0099 R99 | tests/browser/team-race-facility-panel.spec.ts:78 | mount | test('passes the axe scan on the isolated mount', async ({ page }) => {
+0100 R100 | app/Http/Controllers/Career/AdvisorAnalysisController.php:30 | stable |  * message can carry a provider token, and the client is owed a stable code it can branch on.
+0101 R101 | app/Http/Controllers/Career/CockpitController.php:702 | account |                 .'account for the Guts extra and nothing else, so this panel shows the inputs without '
+0102 R102 | app/Http/Controllers/Career/DeckSelectController.php:84 | friend |                     // correction 1): position six is the friend slot whatever card sits there.
+0103 R103 | app/Http/Controllers/Career/DeckSelectController.php:320 | friend |         // Slot 1 = Speed, 2 = Stamina, 3 = Power, 4 = Guts, 5 = Wit, 6 = Friend
+0104 R104 | app/Http/Controllers/Career/DeckSelectController.php:327 | friend |             6 => 'friend',
+0105 R105 | app/Http/Controllers/Career/InheritanceEventController.php:27 | factor |  * "expected inheritance" / factor outlook is NOT computed: it renders `N/A` with a `title` citing
+0106 R106 | app/Http/Controllers/Career/PreflightController.php:499 | friend |                     // The role belongs to the position: slot six is the friend slot whatever card sits
+0107 R107 | app/Http/Controllers/Career/ResultController.php:32 | factor |  * aggregates the corpus cannot price, and the fourth is `SCREEN-020`'s Factor Analysis, which
+0108 R108 | app/Http/Controllers/Career/ResultController.php:40 | factor |  * factor quality assessment and a best-use recommendation; both are `ADR-0020` §3's held
+0109 R109 | app/Http/Controllers/Career/SaveVeteranController.php:29 | factor |  * screen to a Factor Analysis workflow that prints a legacy value and a best-use recommendation, in the form
+0110 R110 | app/Http/Controllers/Career/SaveVeteranController.php:115 | factor |                     'title' => 'Factor analysis is a held computation: the library stores and searches what the Trainer entered, and no table in this repository prices a Spark.',
+0111 R111 | app/Http/Controllers/Career/SaveVeteranController.php:172 | factor |                 'label' => 'Factor analysis, a legacy value, a best use',
+0112 R112 | app/Http/Controllers/DatabaseController.php:112 | factor |                 ['label' => 'Sparks', 'url' => route('database.sparks'), 'source' => 'Transcribed', 'count' => null, 'tag' => 'Inheritance', 'description' => 'Blue, pink and white factor families and their grades.'],
+0113 R113 | app/Http/Controllers/DatabaseController.php:800 | strength |      * The row's source-strength state, or the unknown fallback.
+0114 R114 | app/Http/Controllers/ReviewController.php:319 | stable |      * Suggested cases first, then newest fetch first, with a stable tie-break for one fetch batch.
+0115 R115 | app/Http/Controllers/SupportCardController.php:583 | friend |      * Pal rather than `intelligence` and `friend` (`SupportCard::typeWord()`).
+0116 R116 | app/Http/Controllers/SupportCardController.php:860 | friend |             'friend' => 5,
+0117 R117 | app/Http/Controllers/VeteranController.php:248 | factor |      * compatibility calculation and a factor comparison. `ADR-0020` §3 keeps those out of the record screens
+0118 R118 | app/Http/Controllers/VeteranController.php:330 | factor |                 'label' => 'A factor comparison',
+0119 R119 | app/Http/Controllers/VeteranController.php:331 | factor |                 'reason' => 'The factor inventory is the recorded Spark set. Two careers can be shown side by side and read, and no sourced table grades one against the other.',
+0120 R120 | app/Http/Controllers/VeteranController.php:358 | factor |                 // Corrected at R3. The previous reason ("the factor inventory is the Spark set, which
+0121 R121 | app/Http/Controllers/VeteranController.php:364 | factor |                 // entered; it does not derive an outcome." A per-factor grade is derived from stored
+0122 R122 | app/Http/Controllers/VeteranController.php:367 | factor |                 'reason' => 'A factor grade would be derived from the stored sparks, and this library only records and searches what the Trainer entered: it does not derive an outcome. The record carries spark counts, not a graded inventory.',
+0123 R123 | app/Http/Requests/LegacySearchRequest.php:16 | factor |  * style, skills, race history, scenario factor, Affinity) and C3 answers none of them, so none of them
+0124 R124 | app/Http/Requests/StoreLegacySelectionRequest.php:96 | friend |             // it. `UMAMUSUME_REFERENCE.md` §1.5.4 is the case - a parent may be a friend's finished
+0125 R125 | app/Http/Requests/StoreLegacySelectionRequest.php:97 | friend |             // Umamusume, rented from the friend list, and never a local row. The library id wins when
+0126 R126 | app/Models/DeckSlot.php:18 | friend |  * Position 6 is the friend slot. The role belongs to the slot, never to the card: the deck editor
+0127 R127 | app/Models/Legacy/LegacySelectionPayload.php:241 | friend |         // friend's finished Umamusume, rented from the friend list, and never a local row.
+0128 R128 | app/Models/SupportCard.php:26 | friend |  * `intelligence` renders as `Wit` and `friend` renders as `Pal` (UMAMUSUME_REFERENCE.md §1.4.1).
+0129 R129 | app/Models/SupportCard.php:60 | friend |     public const TYPES = ['speed', 'stamina', 'power', 'guts', 'intelligence', 'friend', 'group'];
+0130 R130 | app/Models/SupportCard.php:119 | friend |      * The client's word for the export's type key. `intelligence` is Wit and `friend` is Pal; neither
+0131 R131 | app/Models/SupportCard.php:127 | friend |             'friend' => 'Pal',
+0132 R132 | app/Models/SupportCard.php:139 | friend |         return $this->type === 'friend';
+0133 R133 | app/Services/Advisor/AdvisorExplainer.php:317 | factor,luck |             'luck factor',
+0134 R134 | app/Services/Advisor/CandidateActions.php:154 | stable |      * A stable option id a provider can echo back and this application can recognise.
+0135 R135 | app/Services/Advisor/ClefDecisionProvider.php:28 | account |  * **Every failure returns null.** A closed switch, a missing key, a 403 from an account without the
+0136 R136 | app/Services/Advisor/CloudflareDecisionProvider.php:57 | account |             Log::info('Advisor: no Cloudflare account id configured; using the deterministic recommendation.');
+0137 R137 | app/Services/Advisor/CloudflareEmbeddingProvider.php:47 | account |             Log::info('Advisor: no Cloudflare key or account id configured for embeddings; returning null.');
+0138 R138 | app/Services/Advisor/CloudflareExplanationProvider.php:294 | factor,luck |             'luck factor',
+0139 R139 | app/Services/Career/RaceStripBuilder.php:92 | planned |          * the race planner planned turn 19.
+0140 R140 | app/Services/Career/RunSkillInventory.php:257 | planned |             : "The plan exceeds this run's Skill Points: {$spend} planned against {$sp} recorded, counting skills already acquired.";
+0141 R141 | app/Services/Career/SetupDraft.php:44 | stable |      * `legacySelection()`, `legacyParents()` and `deck()`, each with its own stable default, so the
+0142 R142 | app/Services/Career/TrackblazerPanelBuilder.php:630 | planned |      * **No projected cost.** Nothing writes a planned purchase, so a cost projection would be invented;
+0143 R143 | app/Services/Career/TrackblazerPanelBuilder.php:682 | planned |         $planned = $run->raceEntries
+0144 R144 | app/Services/Career/TrackblazerPanelBuilder.php:692 | planned |             'inflow' => $planned === 0 ? null : number_format($planned * $coinWin),
+0145 R145 | app/Services/Career/TrackblazerPanelBuilder.php:693 | planned |             'inflow_badge' => $planned === 0 ? null : 'calculated',
+0146 R146 | app/Services/Career/TrackblazerPanelBuilder.php:694 | planned |             'inflow_title' => $planned === 0
+0147 R147 | app/Services/DataPipeline/Parsers/GametoraRaceParser.php:34 | factor |             $factor = is_array($row['factor'] ?? null) ? $row['factor'] : [];
+0148 R148 | app/Services/DataPipeline/Parsers/GametoraRaceParser.php:44 | factor |                 'factor_effect_1' => $factor['effect_1'] ?? null,
+0149 R149 | app/Services/DataPipeline/Parsers/GametoraRaceParser.php:45 | factor |                 'factor_effect_2' => $factor['effect_2'] ?? null,
+0150 R150 | app/Services/DataPipeline/Parsers/GametoraSupportCardParser.php:17 | friend |  * stamina 97 / intelligence 99 / friend 23 / group 5, rarity 1 → 146, 2 → 101, 3 → 312, and 251
+0151 R151 | app/Services/Legacy/StartingCapProjection.php:20 | factor |  * a forecast: `:420` prices the raise at +16 per ★3 basic-ability factor, and `ScenarioCaps::capRaise()`
+0152 R152 | app/Services/Legacy/StartingCapProjection.php:25 | factor |  * `TOG-3`). A unique-skill factor also raises caps "in proportion to the donor's growth rates" with no
+0153 R153 | app/Services/Legacy/StartingCapProjection.php:84 | factor |         return 'This tool\'s arithmetic on a JP-sourced cap-raise table (Game8, 2025-11-21, marked stale), not a client reading. Only the ★3 tier is stated in the reference (+16 per ★3 Blue factor), so a ★1 or ★2 factor adds nothing to this ceiling.';
+0154 R154 | app/Services/Legacy/VeteranRow.php:22 | factor |  * **It reads; it derives nothing** (PRD FR-G-4, `ADR-0020` §3). No factor analysis, no legacy value, no
+0155 R155 | app/Services/ScenarioCaps.php:103 | factor |      * The cap raise one inherited basic-ability factor contributes at career start.
+0156 R156 | app/Services/ScenarioCaps.php:105 | factor |      * `UMAMUSUME_REFERENCE.md` §1.3.4 (`:663`): "+16 to that stat's cap per ★3 basic-ability factor
+0157 R157 | config/advisor_ai.php:126 | account |     | Logfare account
+0158 R158 | config/advisor_ai.php:130 | account |     | gated on an account-level training opt-in that this application must not
+0159 R159 | config/database-safety.php:108 | factor |      * canonical development database. The second factor prevents automated
+0160 R160 | config/langfuse.php:9 | account |     | Langfuse Telemetry (Trainer's personal account: GitHub IzzatFirdaus)
+0161 R161 | config/latitude.php:9 | account |     | Latitude Telemetry (Trainer's personal account: GitHub IzzatFirdaus)
+0162 R162 | config/queue.php:60 | account |             'prefix' => env('SQS_PREFIX', 'https://sqs.us-east-1.amazonaws.com/your-account-id'),
+0163 R163 | config/scenarios.php:870 | luck |             | One item name trips the `lore-code` gate: "Good-Luck Charm" contains
+0164 R164 | config/scenarios.php:871 | luck |             | "Luck", which is banned because the JP wikis use it for a stat the
+0165 R165 | config/scenarios.php:892 | luck |                 ['name' => 'Good-Luck Charm', 'cost' => 40, 'effect' => 'Training failure rate 0% for 1 turn'],
+0166 R166 | config/scenarios.php:929 | luck |                 'Good-Luck Charm' => 'Must Buy',
+0167 R167 | database/factories/DeckSlotFactory.php:56 | friend |      * The friend slot, position six. The role belongs to the position and not to the card placed in
+0168 R168 | database/factories/SupportCardFactory.php:92 | friend |     public function friend(): static
+0169 R169 | database/factories/SupportCardFactory.php:95 | friend |             'type' => 'friend',
+0170 R170 | database/migrations/2026_09_30_142618_create_support_cards_and_support_effects_tables.php:43 | friend |             $table->string('type')->check("type IN ('speed', 'stamina', 'power', 'guts', 'intelligence', 'friend', 'group')");
+0171 R171 | database/migrations/2026_09_30_151945_correct_support_card_schema_and_constraints.php:229 | friend |                     check ("type" in ('speed','stamina','power','guts','intelligence','friend','group')),
+0172 R172 | database/migrations/2026_10_09_120000_add_ownership_to_deck_slots_table.php:12 | account |  * audit found the consequence: a card borrowed from another account became indistinguishable from an
+0173 R173 | database/migrations/2026_10_13_120000_create_trainee_goals_table.php:26 | stable |  * They are the only stable identity a re-fetch can re-derive a row from, and the six rows whose
+0174 R174 | database/migrations/2026_11_24_120000_create_roster_members_table.php:42 | stable |  * SQL at all. `position` gives the roster a stable order for the Team tab's columns.
+0175 R175 | database/seeders/RosyDreamsRiceShowerSeeder.php:97 | account |      * 50/50 card in the deck is the one borrowed from another account. Client levels are per §1.4's
+0176 R176 | resources/css/app.css:129 | grass |      * pink #FF3276, success/active the mockups' deep grass green #5D8F03 (screen-a-trainers-
+0177 R177 | resources/css/app.css:203 | grass |        2026-10-24 (synthesis): status-positive carries the mockups' deep grass green #5D8F03
+0178 R178 | resources/css/app.css:370 | friend |     --color-type-friend: #FCAE35;
+0179 R179 | resources/css/app.css:544 | grass |      * disabled #38383A. Brand chrome shifts to the bright grass green #83B503
+0180 R180 | resources/css/app.css:1042 | friend |     --color-type-friend: #FCAE35;
+0181 R181 | [binary] |  | [BINARY] Binary file resources/img/backdrop-dreamers-dawn.png matches
+0182 R182 | resources/js/components/Form/BaseSelect.vue:20 | stable |      * that omits both still needs a stable id for its label, so `name` is the fallback and `id` is
+0183 R183 | resources/js/components/ProvenanceMark.vue:62 | stable | // Stable per-instance id so each mark's tooltip pairs one-to-one with its trigger through interestfor.
+0184 R184 | resources/js/components/legacy/AncestryNode.vue:104 | friend |             <span v-if="isGuest">Rented from a friend</span>
+0185 R185 | resources/js/components/scenario/UraPreFinalReview.vue:26 | strength |  * views' citation-strength axis, which is not this surface.
+0186 R186 | resources/js/components/support/DeckSummary.vue:6 | friend |  * holds and whether each one is a copy this Trainer owns or one rented from a friend, and what a card of
+0187 R187 | resources/js/components/support/DeckSummary.vue:197 | friend |             Every card the deck holds, whether this Trainer owns it or rented it from a friend, and what a
+0188 R188 | resources/js/components/support/SupportCardCatalog.vue:454 | friend |         <code>intelligence</code> and for Pal is <code>friend</code>.
+0189 R189 | resources/js/components/support/SupportSlot.vue:197 | friend |                 <p v-if="card.type === 'friend'" class="text-xs text-ink-muted">
+0190 R190 | resources/js/components/support/SupportTypeMark.vue:102 | friend |     // Pal (the export's `friend`): a smiling figure on an amber tile.
+0191 R191 | resources/js/components/support/SupportTypeMark.vue:103 | friend |     friend: {
+0192 R192 | resources/js/components/support/SupportTypeMark.vue:104 | friend |         tile: 'var(--color-type-friend)',
+0193 R193 | resources/js/components/ui/Section.vue:45 | stable | // instance its own id and keeps it stable across re-renders and hydration (Vue 3.5).
+0194 R194 | resources/js/pages/Career/BuildTarget.vue:644 | planned |                     either way as long as the skill gate it is planned against uses the same reading.
+0195 R195 | resources/js/pages/Career/Cockpit.vue:187 | friend |         rows: { slot: number; name: string | null; friend: boolean; ownership: string | null }[];
+0196 R196 | resources/js/pages/Career/DeckSelect.vue:13 | friend |  * screen's own `SupportSlot.vue`, so the friend role, the Scenario Link's three states and the at-cap
+0197 R197 | resources/js/pages/Career/DeckSelect.vue:15 | friend |  * friend slot whatever card sits in it (`ADR-0014` correction 1), so the label comes from the server and the
+0198 R198 | resources/js/pages/Career/DeckSelect.vue:193 | friend |  * friend card carries none, which is exactly why that row prints the absence instead of a blank.
+0199 R199 | resources/js/pages/Career/DeckSelect.vue:212 | friend | const statTypes = computed(() => props.types.filter((type) => !['friend', 'group'].includes(type.key)));
+0200 R200 | resources/js/pages/Career/DeckSelect.vue:698 | friend |                                     <SupportTypeMark type="friend" :label="typeLabel('friend')" />
+0201 R201 | resources/js/pages/Career/LegacySelect.vue:380 | friend |     // A parent who is not a saved Veteran: a friend's finished Umamusume, rented from the friend
+0202 R202 | resources/js/pages/Career/LegacySelect.vue:529 | friend |                           §1.5.4 states that one parent may be a friend's finished Umamusume, rented from
+0203 R203 | resources/js/pages/Career/LegacySelect.vue:530 | friend |                           the friend list, and such a run is never a local row. The datalist is a spelling
+0204 R204 | resources/js/pages/Career/LegacySelect.vue:536 | friend |                             not in it is still storable, because a friend's finished run is never a local row.
+0205 R205 | resources/js/pages/Career/LegacySelect.vue:836 | factor |           The wireframe draws Blue, Pink and the unique-skill factor. The reference names five kinds,
+0206 R206 | resources/js/pages/Career/RacePlanner.vue:262 | planned |                     <template v-else>No turn is being planned.</template>
+0207 R207 | resources/js/pages/Career/Result.vue:184 | factor |     { factor: 'Basic ability · Speed', title: 'Grade held on ADR-0020 §3: no column records a factor grade at bank time.' },
+0208 R208 | resources/js/pages/Career/Result.vue:185 | factor |     { factor: 'Aptitude · Turf', title: 'Grade held on ADR-0020 §3: the aptitude letter is recorded, its factor grade is not.' },
+0209 R209 | resources/js/pages/Career/Result.vue:186 | factor |     { factor: 'Unique skill', title: 'Grade held on ADR-0020 §3: the unique skill is recorded, its factor grade is not.' },
+0210 R210 | resources/js/pages/Career/Result.vue:445 | factor |                             <tr v-for="row in bankable" :key="row.factor" class="border-b border-rule-soft">
+0211 R211 | resources/js/pages/Career/Result.vue:446 | factor |                                 <td class="py-2 pr-3">{{ row.factor }}</td>
+0212 R212 | resources/js/pages/Career/SkillsPlanner.vue:137 | planned |  * savebar. Planning is local until "Learn planned skills" posts the checked rows through the
+0213 R213 | resources/js/pages/Career/SkillsPlanner.vue:141 | planned | const planned = ref<number[]>([]);
+0214 R214 | resources/js/pages/Career/SkillsPlanner.vue:192 | planned | const plannedRows = computed<PlanRow[]>(() => allRows.value.filter((row) => row.id !== null && planned.value.includes(row.id)));
+0215 R215 | resources/js/pages/Career/SkillsPlanner.vue:194 | planned | /** Planned rows the server did not price. Their presence blocks commitment; null is never zero. */
+0216 R216 | resources/js/pages/Career/SkillsPlanner.vue:220 | planned |     // Check if any White skill is selected (planned)
+0217 R217 | resources/js/pages/Career/SkillsPlanner.vue:255 | planned |     planned.value = planned.value.includes(id) ? planned.value.filter((chosen) => chosen !== id) : [...planned.value, id];
+0218 R218 | resources/js/pages/Career/SkillsPlanner.vue:275 | planned |             planned.value = [];
+0219 R219 | resources/js/pages/Career/SkillsPlanner.vue:466 | planned |     const newIds = recommendedIds.filter((id) => !planned.value.includes(id));
+0220 R220 | resources/js/pages/Career/SkillsPlanner.vue:475 | planned |     // the local `planned` marks it for "Learn planned skills".
+0221 R221 | resources/js/pages/Career/SkillsPlanner.vue:483 | planned |     planned.value = [...planned.value, ...newIds];
+0222 R222 | resources/js/pages/Career/SkillsPlanner.vue:547 | planned |                     <div class="text-xs font-extrabold uppercase tracking-[0.07em] text-ink-muted">Planned spend</div>
+0223 R223 | resources/js/pages/Career/SkillsPlanner.vue:559 | planned |                     {{ pickerForm.processing ? 'Learning…' : 'Learn planned skills' }}
+0224 R224 | resources/js/pages/Career/SkillsPlanner.vue:625 | planned |                             <tr v-for="row in visibleRows" :key="row.id ?? row.name" :class="row.id !== null && planned.includes(row.id) ? 'is-current bg-green-tint' : ''" class="border-b border-rule-soft">
+0225 R225 | resources/js/pages/Career/SkillsPlanner.vue:627 | planned |                                     <input type="checkbox" :aria-label="'Plan ' + row.name" :checked="row.id !== null && planned.includes(row.id)" :disabled="row.id === null" @change="togglePlan(row.id)">
+0226 R226 | resources/js/pages/Career/SkillsPlanner.vue:669 | planned |                                     <span v-else-if="row.id !== null && planned.includes(row.id) && remaining !== null && remaining < 0" class="pill pill-caution">Too expensive</span>
+0227 R227 | resources/js/pages/Career/SkillsPlanner.vue:670 | planned |                                     <span v-else-if="row.id !== null && planned.includes(row.id)" class="pill pill-caution">Planned</span>
+0228 R228 | resources/js/pages/Career/SkillsPlanner.vue:672 | planned |                                     <span v-else class="text-xs text-ink-muted">Not planned</span>
+0229 R229 | resources/js/pages/Career/SkillsPlanner.vue:708 | planned |              `skills-planner.html` draws no savebar at all: its one primary is "Learn planned skills",
+0230 R230 | resources/js/pages/Career/SkillsPlanner.vue:719 | planned |                 {{ planned.length === 0 ? 'No skill planned' : planned.length + (planned.length === 1 ? ' skill planned' : ' skills planned') }}
+0231 R231 | resources/js/pages/Career/SkillsPlanner.vue:721 | planned |             <button type="button" class="btn min-h-11" @click="planned = []">Clear plan</button>
+0232 R232 | resources/js/pages/Career/SkillsPlanner.vue:931 | planned |                                     :disabled="planned.some(p => props.recommended.rows.some(r => r.id === p)) || addingRecommendation"
+0233 R233 | resources/js/pages/Database/RaceDetail.vue:370 | factor |                     Track name, entries, direction, course, season, factor effects and rewards are read
+0234 R234 | resources/js/pages/Database/Sparks.vue:115 | factor |  * `:655`), and the +16 is the breakthrough's cap raise per inherited ★3 factor with no published ★2 or
+0235 R235 | resources/js/pages/Database/Sparks.vue:159 | factor |     { step: '2', what: 'Bank the factor grade into a veteran record.' },
+0236 R236 | resources/js/pages/Database/Sparks.vue:286 | factor |                     The loop repeats at every inheritance moment. Because the ★3 factor raises the
+0237 R237 | resources/js/pages/Legacy/Builder.vue:29 | factor |  * `UMAMUSUME_REFERENCE.md:1062` has every recorded factor fire at career start, so the field is not a
+0238 R238 | resources/js/pages/Legacy/Builder.vue:368 | factor |  * 10 to 18 = +4" and does not settle whether those numbers count one factor or the ancestry in total,
+0239 R239 | resources/js/pages/Legacy/Builder.vue:634 | friend |                                     label="Rented from a friend"
+0240 R240 | resources/js/pages/Legacy/Builder.vue:635 | friend |                                     :aria-label="`Rented from a friend, ${parent.label}`"
+0241 R241 | resources/js/pages/Legacy/Builder.vue:829 | factor |                                         N/A <span class="text-xs">· no recorded ★3 Blue factor raises this stat</span>
+0242 R242 | resources/js/pages/Legacy/Builder.vue:860 | factor |                             settle whether those count one factor or the ancestry in total, so no summed grade
+0243 R243 | resources/js/pages/Legacy/Compare.vue:244 | friend |             property: 'Rented from a friend',
+0244 R244 | resources/js/pages/Legacy/Compare.vue:547 | friend |                                 Rented from a friend
+0245 R245 | resources/js/pages/Legacy/Compare.vue:564 | friend |                                 <span :class="verdictPill(verdictBy['Rented from a friend'])">{{ verdictBy['Rented from a friend'] }}</span>
+0246 R246 | resources/js/pages/Preferences/Edit.vue:250 | stable |  * allowlist (Preference::CHARACTER_ACCENTS), or None for no character. The value is a stable
+0247 R247 | resources/js/pages/Preferences/Edit.vue:257 | stable |  * stable surface across themes, and a swatch that changed meaning with the theme would make two
+0248 R248 | resources/js/pages/Support/Builder.vue:384 | friend |                     A deck is six cards. Position six is the friend slot, and that role belongs to the
+0249 R249 | resources/js/pages/SupportCards/Index.vue:156 | friend | const isPal = (card: Card): boolean => card.type === 'friend';
+0250 R250 | resources/js/pages/SupportCards/Index.vue:436 | friend |             is intelligence and for Pal is friend.
+0251 R251 | resources/js/pages/Veterans/Compare.vue:14 | factor |  * `SCREEN-022`'s correction row wants inheritance usefulness, a compatibility calculation and a factor
+0252 R252 | resources/js/pages/Veterans/Compare.vue:138 | factor |  * derived factor analysis out of the record screens.
+0253 R253 | resources/js/pages/Veterans/Compare.vue:224 | factor |         { property: 'Blue factor', verdict: verdictOf(of((column) => (column.hasSelection ? column.blue : null))) },
+0254 R254 | resources/js/pages/Veterans/Compare.vue:225 | factor |         { property: 'Pink factor', verdict: verdictOf(of((column) => (column.hasSelection ? column.pink : null))) },
+0255 R255 | resources/js/pages/Veterans/Compare.vue:226 | factor |         { property: 'Unique factor', verdict: verdictOf(of((column) => (column.hasSelection ? column.unique : null))) },
+0256 R256 | resources/js/pages/Veterans/Compare.vue:228 | factor |             property: 'Total factor grades',
+0257 R257 | resources/js/pages/Veterans/Compare.vue:517 | factor |                             <th scope="row" class="comparison-row-head p-2 text-left font-semibold text-ink-strong">Blue factor</th>
+0258 R258 | resources/js/pages/Veterans/Compare.vue:528 | factor |                                 <span :class="verdictPill(verdictBy['Blue factor'])">{{ verdictBy['Blue factor'] }}</span>
+0259 R259 | resources/js/pages/Veterans/Compare.vue:532 | factor |                             <th scope="row" class="comparison-row-head p-2 text-left font-semibold text-ink-strong">Pink factor</th>
+0260 R260 | resources/js/pages/Veterans/Compare.vue:543 | factor |                                 <span :class="verdictPill(verdictBy['Pink factor'])">{{ verdictBy['Pink factor'] }}</span>
+0261 R261 | resources/js/pages/Veterans/Compare.vue:547 | factor |                             <th scope="row" class="comparison-row-head p-2 text-left font-medium text-ink-muted">Unique factor</th>
+0262 R262 | resources/js/pages/Veterans/Compare.vue:558 | factor |                                 <span :class="verdictPill(verdictBy['Unique factor'])">{{ verdictBy['Unique factor'] }}</span>
+0263 R263 | resources/js/pages/Veterans/Compare.vue:562 | factor |                             <th scope="row" class="comparison-row-head p-2 text-left font-medium text-ink-muted">Total factor grades</th>
+0264 R264 | resources/js/pages/Veterans/Compare.vue:573 | factor |                                 <span :class="verdictPill(verdictBy['Total factor grades'])">{{ verdictBy['Total factor grades'] }}</span>
+0265 R265 | resources/js/pages/Veterans/Compare.vue:753 | factor |                 The factor rows count the Sparks a career recorded; they do not say which stat each one
+0266 R266 | resources/js/pages/Veterans/Index.vue:8 | factor |  * the Legacy builder and the compare picker. Two cards under the table carry the published factor
+0267 R267 | resources/js/pages/Veterans/Index.vue:22 | factor |  * a factor grade is derived from stored sparks, which is the derivation that clause forbids.
+0268 R268 | resources/js/pages/Veterans/Index.vue:219 | factor | /** The four factor families the reference card names, with the published grade arithmetic (UMAMUSUME_REFERENCE.md §1.5.2). */
+0269 R269 | resources/js/pages/Veterans/Show.vue:332 | factor |                      states when the factors were banked; this build holds no factor inventory to date,
+0270 R270 | resources/views/errors/419.blade.php:10 | login |     This tool has no login (ARCHITECTURE §8), so a 419 does not mean "sign in again": it
+0271 R271 | tests/Feature/AdvisorAiPipelineTest.php:32 | account |  *   guarantee does not depend on Logfare being reachable or the account being Premium.
+0272 R272 | tests/Feature/AdvisorAiPipelineTest.php:74 | stable | it('reads a snapshot with a stable revision that changes when a turn is logged', function (): void {
+0273 R273 | tests/Feature/AdvisorAiPipelineTest.php:843 | account |     Config::set('advisor_ai.cloudflare.account_id', 'test-account');
+0274 R274 | tests/Feature/AdvisorAnalysisRouteTest.php:64 | stable | it('answers 503 with a stable code when the analysis throws, without leaking the failure', function (): void {
+0275 R275 | tests/Feature/AdvisorRevisionParityTest.php:101 | stable |     // Unchanged state: the revision is a pure function of the run, so it is stable.
+0276 R276 | tests/Feature/AdvisorRevisionTest.php:61 | stable | it('keeps the revision stable while nothing decision-relevant changes', function (): void {
+0277 R277 | tests/Feature/AgentSessionIsolationTest.php:482 | stable | it('canonical inventory is stable across the whole boundary suite', function () {
+0278 R278 | tests/Feature/ApiV1SupportCardTest.php:33 | stable | it('orders the list by support_id so paging is stable', function (): void {
+0279 R279 | tests/Feature/ApiV1SupportCardTest.php:86 | friend |     // `friend` so a consumer has one spelling to key on, matching how mood and status are emitted as
+0280 R280 | tests/Feature/ApiV1SupportCardTest.php:108 | friend |     $card = SupportCard::factory()->friend()->create();
+0281 R281 | tests/Feature/ApiV1SupportCardTest.php:114 | friend |         ->assertJsonPath('data.type', 'friend');
+0282 R282 | tests/Feature/ApiV1SupportCardTest.php:128 | friend | it('shows a run deck ordered by slot position with the friend slot flagged', function (): void {
+0283 R283 | tests/Feature/ApiV1SupportCardTest.php:130 | friend |     $friend = SupportCard::factory()->friend()->create();
+0284 R284 | tests/Feature/ApiV1SupportCardTest.php:133 | friend |     DeckSlot::factory()->atPosition(6)->create(['training_run_id' => $run->id, 'support_card_id' => $friend->id]);
+0285 R285 | tests/Feature/Career/BuildTargetHintLevelTest.php:155 | grass |                     ['rank' => 3, 'is_guest' => false, 'ancestors' => ['Grass Wonder', 'Mill Raptor'], 'sparks' => [['kind' => 'blue', 'target' => 'Speed', 'stars' => 2]]],
+0286 R286 | tests/Feature/Career/DeckSelectScenarioHintsTest.php:112 | grass |                     ['rank' => 3, 'is_guest' => false, 'ancestors' => ['Grass Wonder', 'Mill Raptor'], 'sparks' => [['kind' => 'blue', 'target' => 'Speed', 'stars' => 2]]],
+0287 R287 | tests/Feature/CareerDeckSummaryTest.php:33 | friend |  * @param  'ssr'|'sr'|'friend'|null  $state
+0288 R288 | tests/Feature/CareerInheritanceEventTest.php:68 | grass |                 'ancestors' => ['Special Week', 'Grass Wonder'],
+0289 R289 | tests/Feature/CareerLegacyDeckStepsTest.php:39 | grass |                 'ancestors' => ['Grass Wonder', 'Mill Raptor'],
+0290 R290 | tests/Feature/CareerLegacyDeckStepsTest.php:138 | grass |                 'ancestors' => ['Grass Wonder', 'Mill Raptor'],
+0291 R291 | tests/Feature/CareerLegacyDeckStepsTest.php:156 | grass |         ->and($payload->legacies[0]['ancestors'])->toBe(['Grass Wonder', 'Mill Raptor'])
+0292 R292 | tests/Feature/CareerLegacyDeckStepsTest.php:211 | grass |                 'ancestors' => ['Grass Wonder', 'Mill Raptor'],
+0293 R293 | tests/Feature/CareerLegacyDeckStepsTest.php:534 | grass |             ->where('payload.legacies.0.ancestors.0', 'Grass Wonder')
+0294 R294 | tests/Feature/CareerLegacyDeckStepsTest.php:596 | grass |             ['slot' => 'Grandparent A1', 'name' => 'Grass Wonder', 'label' => null, 'rank' => null, 'rank_letter' => null, 'rank_label' => 'Rank not recorded', 'sparks' => [], 'sparks_label' => 'No sparks recorded'],
+0295 R295 | tests/Feature/CareerLegacyDeckStepsTest.php:626 | friend |         // list: `friend` and `intelligence` are export keys that appear in ordinary prose here and in the
+0296 R296 | tests/Feature/CareerLegacyDeckStepsTest.php:627 | friend |         // slot copy `ADR-0014` fixes ("the friend slot"), and a sweep that flagged them would be a sweep a
+0297 R297 | tests/Feature/CareerPreflightTest.php:70 | grass |                 ['rank' => 3, 'is_guest' => false, 'ancestors' => ['Grass Wonder', 'Mill Raptor'], 'sparks' => [['kind' => 'blue', 'target' => 'Speed', 'stars' => 2]]],
+0298 R298 | tests/Feature/CareerPreflightTest.php:347 | friend |     // The audit's case: the friend card in slot six is borrowed, and the flag was lost the moment the
+0299 R299 | tests/Feature/CareerSkillsPlannerSpendParityTest.php:167 | planned |         $this->assertStringContainsString("{$eligibleTotal} planned", (string) $refusal);
+0300 R300 | tests/Feature/CareerSkillsPlannerSpendParityTest.php:183 | planned |         return preg_match('/(\d+) planned/', (string) $refusal, $matches) === 1 ? (int) $matches[1] : null;
+0301 R301 | tests/Feature/CareerSkillsPlannerTest.php:770 | planned |         // A planned skill has no reached level.
+0302 R302 | tests/Feature/CareerSkillsPlannerTest.php:837 | planned |         // `conditionsLine()` feeds `requiredRows()` -- the run's planned skills -- not the purchasable
+0303 R303 | tests/Feature/DatabaseTest.php:345 | stable |     // any per-route link derive from the same list the backend owns. Every record carries a stable id
+0304 R304 | tests/Feature/EnrichRacesGuardTest.php:52 | factor |                 'entries' => 18, 'factor' => ['effect_1' => 'speed', 'effect_2' => 'guts'], 'track' => 10008],
+0305 R305 | tests/Feature/GametoraRaceParserTest.php:14 | factor |         ['id' => 9, 'name_en' => 'Arima Kinen', 'name_ja' => '有馬記念', 'course' => 1, 'direction' => 2, 'season' => 3, 'entries' => 16, 'factor' => ['effect_1' => 'a', 'effect_2' => 'b'], 'track' => 4],
+0306 R306 | tests/Feature/GametoraSupportCardParserTest.php:71 | friend |     // Measured on the body. `friend` and `group` are the two the export adds to the five stat colours,
+0307 R307 | tests/Feature/GametoraSupportCardParserTest.php:79 | friend |         'friend' => 23,
+0308 R308 | tests/Feature/GametoraSupportCardParserTest.php:103 | gacha |     // is a numeric hint economy with no surface and no readable code (D-20), `obtained` is the gacha path,
+0309 R309 | tests/Feature/GuestParentAccessibleNameTest.php:10 | friend |  * The defect, as filed: Legacy/Builder.vue rendered "Rented from a friend" as the visible label on
+0310 R310 | tests/Feature/GuestParentAccessibleNameTest.php:59 | friend |     expect($builder)->toContain('Rented from a friend, ${parent.label}');
+0311 R311 | tests/Feature/GuestParentAccessibleNameTest.php:62 | friend |      * WCAG 2.5.3 (Label in Name): "Rented from a friend" must remain a substring of the accessible
+0312 R312 | tests/Feature/GuestParentAccessibleNameTest.php:66 | friend |     expect($builder)->toContain('label="Rented from a friend"');
+0313 R313 | tests/Feature/ImportedRunSkillEvidenceTest.php:176 | planned |     expect($errors->getBag('default')->first('skills'))->toContain('323 planned against 173');
+0314 R314 | tests/Feature/ImportedRunSkillEvidenceTest.php:187 | planned |         ->and((new RunSkillInventory($run))->budgetRefusal($entries, 322))->toContain('323 planned');
+0315 R315 | tests/Feature/ImportedRunSkillEvidenceTest.php:318 | planned |     expect(session('errors')->first('skills'))->toContain('91 planned against 90 recorded')
+0316 R316 | tests/Feature/ImportedRunSkillEvidenceTest.php:358 | planned |     expect(session('errors')->first('skills'))->toContain('91 planned against 0 recorded')
+0317 R317 | tests/Feature/ImportedRunSkillEvidenceTest.php:391 | planned |         expect(session('errors')->first('skills'))->toContain('172 planned against 171 recorded')
+0318 R318 | tests/Feature/InvariantSelfCheckTest.php:377 | stable |         $this->assertStringContainsString('data-differs', $show, 'the marker must carry a stable hook');
+0319 R319 | tests/Feature/LegacyLabPageTest.php:54 | grass |                 'ancestors' => ['Grass Wonder', 'El Condor Pasa'],
+0320 R320 | tests/Feature/LegacyLabPageTest.php:171 | grass |             ->where('graph.parents.0.ancestors.0.name', 'Grass Wonder')
+0321 R321 | tests/Feature/LegacyLabPageTest.php:271 | factor |     // arithmetic rather than copied: two parents each carrying a ★3 Blue Speed factor at +16
+0322 R322 | tests/Feature/LegacyLabPageTest.php:299 | factor |             // The other four stats carry no Blue factor here, so the projection does not inflate them.
+0323 R323 | tests/Feature/LegacyLabPageTest.php:305 | factor |     // factor and no ★1/★2 figure, so capRaise returns 16 only for stars === 3. A ★3/★2 pair projects
+0324 R324 | tests/Feature/LegacyLabPageTest.php:370 | planned | it('refuses a write to a run that is no longer being planned', function (RunStatus $status): void {
+0325 R325 | tests/Feature/LegacyLabPageTest.php:394 | grass |                 'ancestors' => ['Grass Wonder', 'El Condor Pasa'],
+0326 R326 | tests/Feature/LegacyLabPageTest.php:421 | grass |                 'ancestors' => ['Grass Wonder', 'El Condor Pasa'],
+0327 R327 | tests/Feature/LegacyLabPageTest.php:486 | grass |                 'ancestors' => ['Grass Wonder', 'El Condor Pasa'],
+0328 R328 | tests/Feature/LegacyLabPageTest.php:515 | grass |             'ancestors' => ['Grass Wonder', 'El Condor Pasa'],
+0329 R329 | tests/Feature/LegacySelectionSchemaTest.php:205 | friend |     // The rented-parent case the reference names: a friend's finished Umamusume, marked as rented.
+0330 R330 | tests/Feature/PreferenceControlsTest.php:354 | account |     // account for.
+0331 R331 | tests/Feature/ProviderContractTest.php:20 | account |     Config::set('advisor_ai.cloudflare.account_id', 'test-account');
+0332 R332 | tests/Feature/ProviderContractTest.php:34 | account |     Http::assertSent(fn ($request): bool => $request->url() === 'https://api.cloudflare.com/client/v4/accounts/test-account/ai/run/@cf/google/embeddinggemma-2'
+0333 R333 | tests/Feature/ProviderContractTest.php:42 | account |     Config::set('advisor_ai.cloudflare.account_id', 'test-account');
+0334 R334 | tests/Feature/RunSkillInventoryTest.php:161 | planned |         // the number the Trainer reads is not just this post's total. Without the words, "100 planned"
+0335 R335 | tests/Feature/RunSkillInventoryTest.php:163 | planned |         ->toBe("The plan exceeds this run's Skill Points: 100 planned against 99 recorded, counting skills already acquired.");
+0336 R336 | tests/Feature/RunSkillInventoryTest.php:186 | planned |     $skill = inventorySkill('Planned Only Skill');
+0337 R337 | tests/Feature/SaveVeteranTest.php:17 | factor |  * **What this screen may not say.** No factor analysis, no legacy value and no best-use recommendation.
+0338 R338 | tests/Feature/SaveVeteranTest.php:76 | grass |                 ['rank' => 3, 'is_guest' => false, 'ancestors' => ['Grass Wonder', 'Mill Raptor'], 'sparks' => [['kind' => 'blue', 'target' => 'Speed', 'stars' => 2]]],
+0339 R339 | tests/Feature/ScheduledRaceStatusTest.php:194 | planned |     $slot = scheduledFixtureSlot('A Planned Race', RaceCatalogSlot::YEAR_CLASSIC, 20);
+0340 R340 | tests/Feature/SeededProvenanceNoteRefreshTest.php:400 | stable |     // longer exists: re-query by the stable import_source label, not by the old primary key.
+0341 R341 | tests/Feature/ShopPurchasePayloadTest.php:41 | luck |         ->and($names)->toContain('Good-Luck Charm')
+0342 R342 | tests/Feature/SnapshotOwnedSkillsTest.php:16 | planned |  * (`SkillsPlanner.vue:255`), so an added skill reads as owned rather than planned; and a level recorded
+0343 R343 | tests/Feature/SnapshotOwnedSkillsTest.php:85 | planned |             // A run's own inventory, not a plan: nothing was left in the planned/suggested buckets.
+0344 R344 | tests/Feature/SparkTargetValidationTest.php:94 | factor |     // a parent with a headline factor she does not carry, which is why the boundary refuses it
+0345 R345 | tests/Feature/SupportCardFetchTest.php:54 | friend |             'name_jp' => '早川タズナ', 'rarity' => 3, 'type' => 'friend', 'release' => '2026-06-29',
+0346 R346 | tests/Feature/SupportCardPageTest.php:58 | friend |     $tazuna = SupportCard::factory()->friend()->create(['title_en' => '[Pal]']);
+0347 R347 | tests/Feature/SupportCardPageTest.php:842 | friend |     SupportCard::factory()->friend()->create();
+0348 R348 | tests/Feature/SupportCardPageTest.php:998 | friend |     SupportCard::factory()->friend()->create(['char_name' => 'Aaa Pal', 'effects' => []]);
+0349 R349 | tests/Feature/SupportCardPageTest.php:1004 | friend |             ->where('cards.data.0.type', 'friend')
+0350 R350 | tests/Feature/SupportCardTest.php:90 | friend |     // `intelligence` is the stat name the export keeps; `Wit` is what the client prints. `friend`
+0351 R351 | tests/Feature/SupportCardTest.php:94 | friend |         ->and(SupportCard::factory()->friend()->create()->typeLabel())->toBe('Pal')
+0352 R352 | tests/Feature/SupportCardTest.php:99 | friend | it('separates friend and group type from one another', function (): void {
+0353 R353 | tests/Feature/SupportCardTest.php:100 | friend |     $friend = SupportCard::factory()->friend()->create();
+0354 R354 | tests/Feature/SupportCardTest.php:103 | friend |     expect($friend->isFriendType())->toBeTrue()
+0355 R355 | tests/Feature/SupportCardTest.php:104 | friend |         ->and($friend->isGroupType())->toBeFalse()
+0356 R356 | tests/Feature/SupportCardTest.php:160 | friend |     $card = SupportCard::factory()->friend()->create();
+0357 R357 | tests/Feature/SupportCardTest.php:263 | friend | it('identifies the friend slot by position alone', function (): void {
+0358 R358 | tests/Feature/SupportDeckBuilderTest.php:58 | friend |     $friend = SupportCard::factory()->create();
+0359 R359 | tests/Feature/SupportDeckBuilderTest.php:61 | friend |         'support_card_id' => $friend->id,
+0360 R360 | tests/Feature/SupportDeckBuilderTest.php:148 | friend |     // `intelligence` and `friend` are the export's keys; the Global client prints Wit and Pal.
+0361 R361 | tests/Feature/SupportDeckBuilderTest.php:158 | friend |             ->where('types.5.key', 'friend')
+0362 R362 | tests/Feature/SupportDeckBuilderTest.php:493 | strength |     // Bonus and nothing else, so one category has a strength and the other five are weaknesses.
+0363 R363 | tests/Feature/TrackblazerCockpitTest.php:83 | luck |     g6Buy($run, 'Good-Luck Charm', 40, 'Training failure rate 0% for 1 turn', 11);
+0364 R364 | tests/Feature/TrackblazerCockpitTest.php:92 | luck |             ->where('scenario.shop.ledger.items.1.name', 'Good-Luck Charm')
+0365 R365 | tests/Feature/TrackblazerCockpitTest.php:225 | gacha,jewel,strength |     foreach (['recommended purchase', 'best value', 'we recommend', 'strength', 'gacha', 'jewel'] as $word) {
+0366 R366 | tests/Feature/TrackblazerPlanningTest.php:405 | gacha,jewel,strength |     foreach (['win probability', 'expected outcome', 'predict', 'projection', 'chance of win', 'strength', 'gacha', 'jewel'] as $word) {
+0367 R367 | tests/Feature/UnityCupTeamRaceSlotTest.php:132 | stable | it('seeds the same five stable slot identities on a repeat run', function (): void {
+0368 R368 | tests/Feature/UraFinaleSurfacesTest.php:304 | archived |         // Phase 7A.1: UraPanel was archived; its extracted panels are checked individually above.
+0369 R369 | tests/Feature/UraFinaleSurfacesTest.php:377 | strength |     // citation-strength mark for an available row, which `config/reference.php` still carries.
+0370 R370 | tests/Feature/UraFinaleSurfacesTest.php:387 | strength |         // The reference axis keeps its one unverified row: citation strength on an available result
+0371 R371 | tests/Fixtures/gametora-skills.sample.json:65 | sand |     "enname": "Sand Expert",
+0372 R372 | tests/Unit/Advisor/CloudflareDecisionProviderTest.php:32 | account |                 'account_id' => 'test-account',
+0373 R373 | tests/Unit/Advisor/CloudflareDecisionProviderTest.php:119 | account |             'api.cloudflare.com/client/v4/accounts/test-account/ai/run/*' => Http::response([
+0374 R374 | tests/Unit/Advisor/CloudflareDecisionProviderTest.php:146 | account |             'api.cloudflare.com/client/v4/accounts/test-account/ai/run/*' => Http::response([
+0375 R375 | tests/Unit/Advisor/CloudflareDecisionProviderTest.php:169 | account |             'api.cloudflare.com/client/v4/accounts/test-account/ai/run/*' => Http::response(
+0376 R376 | tests/Unit/Advisor/CloudflareDecisionProviderTest.php:186 | account |             'api.cloudflare.com/client/v4/accounts/test-account/ai/run/*' => Http::response(
+0377 R377 | tests/Unit/Advisor/CloudflareDecisionProviderTest.php:202 | account |             'api.cloudflare.com/client/v4/accounts/test-account/ai/run/*' => Http::response([
+0378 R378 | tests/Unit/Advisor/CloudflareDecisionProviderTest.php:217 | account |             'api.cloudflare.com/client/v4/accounts/test-account/ai/run/*' => Http::response([
+0379 R379 | tests/Unit/Advisor/CloudflareExplanationProviderTest.php:29 | account |                 'account_id' => 'test-account',
+0380 R380 | tests/Unit/Advisor/CloudflareExplanationProviderTest.php:100 | account |             'api.cloudflare.com/client/v4/accounts/test-account/ai/run/*' => Http::response(
+0381 R381 | tests/Unit/Advisor/CloudflareExplanationProviderTest.php:121 | account |             'api.cloudflare.com/client/v4/accounts/test-account/ai/run/*' => Http::response(
+0382 R382 | tests/Unit/Advisor/CloudflareExplanationProviderTest.php:142 | account |             'api.cloudflare.com/client/v4/accounts/test-account/ai/run/*' => Http::response([
+0383 R383 | tests/Unit/Advisor/CloudflareExplanationProviderTest.php:167 | account |             'api.cloudflare.com/client/v4/accounts/test-account/ai/run/*' => Http::response([
+0384 R384 | tests/Unit/Advisor/CloudflareExplanationProviderTest.php:191 | account |             'api.cloudflare.com/client/v4/accounts/test-account/ai/run/*' => Http::response([
+0385 R385 | tests/Unit/LoreSnippetTest.php:16 | dam | $dam = 'd'.'am';
+0386 R386 | tests/Unit/LoreSnippetTest.php:17 | stable | $stable = 'sta'.'ble';
+0387 R387 | tests/Unit/LoreSnippetTest.php:103 | dam | it('honours whole-word semantics when a substring match comes first', function () use ($dam): void {
+0388 R388 | tests/Unit/LoreSnippetTest.php:104 | dam |     $line = 'docs/capture.json:1:'.str_repeat('a', 3000).'damaged'.str_repeat('b', 3000).' '.$dam.' '.str_repeat('c', 3000);
+0389 R389 | tests/Unit/LoreSnippetTest.php:106 | dam |     [$substring] = lore_snippet($line, $dam);
+0390 R390 | tests/Unit/LoreSnippetTest.php:107 | dam |     [$wholeWord] = lore_snippet($line, $dam, true);
+0391 R391 | tests/Unit/LoreSnippetTest.php:110 | dam |         ->and($wholeWord)->toContain(' '.$dam.' ')
+0392 R392 | tests/Unit/LoreSnippetTest.php:139 | stable | it('leaves a binary-match line alone, since it has no path:line: shape', function () use ($stable): void {
+0393 R393 | tests/Unit/LoreSnippetTest.php:142 | stable |     expect(lore_snippet($line, $stable))->toBe([$line, false]);
+0394 R394 | tests/browser/career-cockpit.spec.ts:780 | stable |     // The other two titles are DYNAMIC, so the stable invariant is the structural shape: the section
+0395 R395 | tests/browser/career-legacy-deck-steps.spec.ts:120 | factor |         // ('Unique-skill factor') is gone: inheriting a unique skill IS the Green Spark, so the two rows
+0396 R396 | tests/browser/career-legacy-deck-steps.spec.ts:139 | factor |         // `factor` is not in shipped copy: the client's word is Spark, and `lang/en/uma.php:90` is the
+0397 R397 | tests/browser/career-legacy-deck-steps.spec.ts:141 | factor |         await expect(mechanism.getByText(/factor/i)).toHaveCount(0);
+0398 R398 | tests/browser/career-race-decision.spec.ts:70 | stable |     // is the stable assertion and the aptitude pill appears only where an axis exists.
+0399 R399 | tests/browser/career-skills-planner.spec.ts:10 | planned |  * planned-spend consequence, the hint-ladder card and the savebar. The build target, coverage,
+0400 R400 | tests/browser/career-skills-planner.spec.ts:83 | planned |     await expect(page.getByText('Planned spend', { exact: true })).toBeVisible();
+0401 R401 | tests/browser/career-skills-planner.spec.ts:95 | planned |     await expect(budget).toContainText(/planned spend/i);
+0402 R402 | tests/browser/career-skills-planner.spec.ts:106 | planned |      * whole text cannot tell `Planned spend0` from `Planned spend140`. Each is read from its own value
+0403 R403 | tests/browser/career-skills-planner.spec.ts:113 | planned |     const planned = figure(/^Planned spend$/i);
+0404 R404 | tests/browser/career-skills-planner.spec.ts:117 | planned |      * The row's own cost is the expected delta. It is read from the row that is about to be planned
+0405 R405 | tests/browser/career-skills-planner.spec.ts:132 | planned |     expect(rowCost, 'the planned row does not state a numeric cost').toBeGreaterThan(0);
+0406 R406 | tests/browser/career-skills-planner.spec.ts:134 | planned |     // Before: nothing planned, nothing spent, remaining equals the run's whole SP.
+0407 R407 | tests/browser/career-skills-planner.spec.ts:135 | planned |     const spendBefore = Number.parseInt((await planned.innerText()).trim(), 10);
+0408 R408 | tests/browser/career-skills-planner.spec.ts:144 | planned |      * F-13's claim, held to the rendered figures. The walk reported that `PLANNED SPEND` stayed 0 and
+0409 R409 | tests/browser/career-skills-planner.spec.ts:151 | planned |     await expect(planned, 'the planned spend still reads zero after a row was planned').toHaveText(
+0410 R410 | tests/browser/career-skills-planner.spec.ts:155 | planned |     const spendAfter = Number.parseInt((await planned.innerText()).trim(), 10);
+0411 R411 | tests/browser/career-skills-planner.spec.ts:158 | planned |     expect(spendAfter, 'planning a row did not move the planned spend').toBeGreaterThan(0);
+0412 R412 | tests/browser/career-skills-planner.spec.ts:161 | planned |         'the planned spend does not equal the cost of the one row planned',
+0413 R413 | tests/browser/career-skills-planner.spec.ts:165 | planned |         'the remaining figure did not fall by the amount that was planned',
+0414 R414 | tests/browser/career-skills-planner.spec.ts:168 | planned |     await expect(page.locator('.savebar')).toContainText('1 skill planned');
+0415 R415 | tests/browser/career-skills-planner.spec.ts:174 | planned |     await expect(planned, 'the planned spend did not return to zero on uncheck').toHaveText('0');
+0416 R416 | tests/browser/career-skills-planner.spec.ts:182 | planned |     await expect(page.locator('.savebar')).toContainText('1 skill planned');
+0417 R417 | tests/browser/career-skills-planner.spec.ts:183 | planned |     await expect(page.getByRole('button', { name: 'Learn planned skills' }).first()).toBeDisabled();
+0418 R418 | tests/browser/career-skills-planner.spec.ts:188 | planned |     await expect(page.locator('.savebar')).toContainText('No skill planned');
+0419 R419 | tests/browser/career-skills-planner.spec.ts:191 | planned |     // text regex over the whole bar cannot tell `Planned spend0` from `Planned spend140`.
+0420 R420 | tests/browser/career-skills-planner.spec.ts:193 | planned |         .locator('text=/^Planned spend$/i')
+0421 R421 | tests/browser/career-skills-planner.spec.ts:197 | planned |     expect(spendValue.trim(), 'the planned spend survived Clear plan').toBe('0');
+0422 R422 | tests/browser/career-skills-planner.spec.ts:314 | planned |     // A double click must land two plan entries, not four: the handler filters ids already planned
+0423 R423 | tests/browser/career-skills-planner.spec.ts:318 | planned |     await expect(page.locator('.savebar')).toContainText('2 skills planned');
+0424 R424 | tests/browser/career-skills-planner.spec.ts:328 | planned |     await expect(page.locator('.savebar')).toContainText('2 skills planned');
+0425 R425 | tests/browser/career-skills-planner.spec.ts:331 | planned |     await expect(page.locator('.savebar')).toContainText('1 skill planned');
+0426 R426 | tests/browser/career-skills-planner.spec.ts:400 | planned |  * The bar's spend figure is the sum of planned rows, so it is the cheapest observable proof that
+0427 R427 | tests/browser/career-skills-planner.spec.ts:409 | planned |     // The plan starts empty — the fixture's priorities are *listed* as candidates, not planned.
+0428 R428 | tests/browser/career-skills-planner.spec.ts:410 | planned |     await expect(savebar).toContainText('No skill planned');
+0429 R429 | tests/browser/career-skills-planner.spec.ts:417 | planned |     await expect(savebar).toContainText('1 skill planned');
+0430 R430 | tests/browser/career-skills-planner.spec.ts:421 | planned |     await expect(savebar).toContainText('2 skills planned');
+0431 R431 | tests/browser/career-skills-planner.spec.ts:425 | planned |     await expect(savebar).toContainText('1 skill planned');
+0432 R432 | tests/browser/career-skills-planner.spec.ts:429 | planned |     await expect(savebar).toContainText('No skill planned');
+0433 R433 | tests/browser/character-accent-appearance.spec.ts:79 | stable |  * would then also match the hint text of a neighbour. The id is the stable handle.
+0434 R434 | tests/browser/dashboard.spec.ts:229 | stable |     // name comes from its heading, and the bound attribute is the stable hook across hydration.
+0435 R435 | tests/browser/database-parity.spec.ts:209 | factor |                 // The loop's own note says which factor raises the ceiling, because the mock's says
+0436 R436 | tests/browser/fixtures/riceShowerUnityCup.fixture.ts:47 | stable |     /** Stable primary key in the seeded catalogue (determined from `database/seeders/data/support-cards.json`). */
+0437 R437 | tests/browser/fixtures/riceShowerUnityCup.fixture.ts:49 | friend |     /** Source: report §1.4 — whether the card is the borrowed friend card. */
+0438 R438 | tests/browser/fixtures/riceShowerUnityCup.fixture.ts:58 | stable |     /** Stable primary key in the seeded catalogue. */
+0439 R439 | tests/browser/layout-width.spec.ts:9 | stable |  * Since all layouts render through AppLayout's `<main>`, `#main` is the stable container across every
+0440 R440 | tests/browser/legacy.spec.ts:212 | grass |         await ancestorA1.fill('Grass Wonder');
+0441 R441 | tests/browser/legacy.spec.ts:213 | grass |         await expect(ancestorA1).toHaveValue('Grass Wonder');
+0442 R442 | tests/browser/pages/DeckBuilderPage.ts:39 | friend |         // Locate the card's own row and its Equip button. Slot labels differ ("Slot 2", the friend
+0443 R443 | tests/browser/preferences.spec.ts:46 | stable |     // Seven sections, each tagged with a stable identifier so the composition never depends on
+0444 R444 | tests/browser/skill-detail.spec.ts:30 | endurance |     await expect(panel).toContainText('Recover endurance mid-race.');
+0445 R445 | tests/browser/skills.spec.ts:533 | endurance |  * "Gourmand" has a description that says "Recover endurance"; searching "recover" must find it even
+0446 R446 | tests/browser/skills.spec.ts:544 | endurance |     // Gourmand's description begins "Recover endurance mid-race." and its name contains no "recover".
+0447 R447 | tests/browser/support-deck.spec.ts:64 | friend |     // The six positions, in order, with the friend slot named as the position rather than as the card
+0448 R448 | tests/browser/support-deck.spec.ts:94 | friend |     // export's `intelligence` and `friend` keys.
+0449 R449 | tests/browser/support/nativephp-test.ts:203 | account |         throw new Error('Windows account differs from the provisioned disposable account');
+0450 R450 | tests/browser/support/server-identity.ts:14 | stable |  * that are stable for one invocation: the repository root, the session port
+0451 R451 | tests/browser/veterans.spec.ts:267 | stable |      * The row is a `<tr>` (`veterans.html:83-113`); `[data-veteran-row]` is the stable hook both the

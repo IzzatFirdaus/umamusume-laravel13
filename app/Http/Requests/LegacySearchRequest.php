@@ -58,7 +58,7 @@ class LegacySearchRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'scenario.in' => 'That is not one of the four Global scenarios.',
+            'scenario.in' => 'That is not one of the Global scenarios this tool composes.',
         ];
     }
 

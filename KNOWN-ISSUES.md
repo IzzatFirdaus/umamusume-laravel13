@@ -5711,3 +5711,7 @@ plan checkbox on `row.id === null` alone, but `in_pool` is still consumed at
 `in_pool` is "no longer what `SkillsPlanner.vue` binds" is itself too strong. `id` and `in_pool` are
 independent fields (`SkillsPlannerController.php:592-593`: `id` from the catalogue lookup, `in_pool`
 from `$effective['available']`). Settling it needs the database and a spec run, not a further reading.]**
+
+**[2026-12-10 Docs correction (C1, Audit review of `18ae031f`): the span `592-593` above is imprecise.
+Measured: `id` is at `SkillsPlannerController.php:568`, `in_pool` at `:592`. The substance is unchanged
+(they are independent fields); only the citation is corrected.]**

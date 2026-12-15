@@ -1,25 +1,35 @@
 {
   "mcpServers": {
     "laravel-boost": {
-      "command": "php",
+      "command": "C:\\Users\\exatf\\AppData\\Local\\Programs\\PHP\\current\\php.exe",
       "args": [
-        "artisan",
+        "D:\\Projects\\umamusume-laravel13\\artisan",
         "boost:mcp"
+      ],
+      "includeTools": [
+        "application-info",
+        "browser-logs",
+        "database-connections",
+        "database-schema",
+        "get-absolute-url",
+        "last-error",
+        "read-log-entries",
+        "search-docs"
       ]
     },
     "trainerdesk-chat": {
       "type": "stdio",
-      "command": "${TRAINERDESK_CHAT_PYTHON}",
+      "command": "C:\\Program Files\\Python312\\python.exe",
       "args": [
         "-I",
         "-B",
         "-X",
         "utf8",
-        "${TRAINERDESK_CHAT_SERVER}",
+        "C:\\Users\\exatf\\TrainerDesk-Messaging\\server.py",
         "chat"
       ],
       "env": {
-        "AGENT_CHAT_DB": "${TRAINERDESK_CHAT_DB}"
+        "AGENT_CHAT_DB": "C:\\Users\\exatf\\TrainerDesk-Messaging\\messages.sqlite3"
       }
     },
     "playwright": {
@@ -29,17 +39,6 @@
         "@playwright/mcp@0.0.86"
       ],
       "env": {
-        "MCP_SERVER_REQUEST_TIMEOUT": "120000"
-      }
-    },
-    "firecrawl": {
-      "command": "node",
-      "args": [
-        "tools/mcp/launch-mcp.cjs",
-        "firecrawl-mcp"
-      ],
-      "env": {
-        "FIRECRAWL_API_KEY": "${FIRECRAWL_API_KEY}",
         "MCP_SERVER_REQUEST_TIMEOUT": "120000"
       }
     }

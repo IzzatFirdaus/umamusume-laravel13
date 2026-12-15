@@ -1,0 +1,1 @@
+0388 R388 | tests/Unit/LoreSnippetTest.php:104 | dam |     $line = 'docs/capture.json:1:'.str_repeat('a', 3000).'damaged'.str_repeat('b', 3000).' '.$dam.' '.str_repeat('c', 3000);

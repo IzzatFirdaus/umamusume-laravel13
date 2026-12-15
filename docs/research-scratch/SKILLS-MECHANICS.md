@@ -1163,9 +1163,7 @@ extracted, so the name is all this repo has.
 
 #### 4.3 Other scenarios
 
-`07-grand-concert.md` is a Known-Gap Stub and `08-grand-masters-jp-only.md` is `[JP-Only]`; per
-`docs/research-scratch/GOVERNANCE.md` §4.1 the latter must not be imported into app data, config, or UI copy. Neither may
-be used to fill a skill surface.
+`07-grand-concert.md` is a Known-Gap Stub. `docs/scenarios/08-grand-masters.md` is the reconciled `[Global]` scenario reference, but guide-reported rows are not client observations and unresolved rows remain barred from app data, config, or UI copy. Neither file may fill an unresolved skill surface.
 
 **Status of the first file changed 2026-10-05, and the second half of that sentence is why it matters here.**
 `07` was refilled from a primary read and is no longer a stub (`docs/UMAMUSUME_REFERENCE.md` §2.8). For a skill

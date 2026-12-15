@@ -1,0 +1,7 @@
+0009 R9 | resources/js/composables/useDialogLightDismiss.ts:12 | mount |  * component that owns the dialog ref; the listener is bound once on mount and removed on unmount.
+0020 R20 | resources/js/pages/Career/TrainingDetail.vue:425 | mount |         // cleared here rather than by the mount path. A 422 writes nothing to the server and must not
+0031 R31 | tests/Feature/SaveVeteranTest.php:366 | mount |     // And the one-shot mount hook must not come back alongside it: two attach paths would bind a
+0158 R158 | config/advisor_ai.php:130 | account |     | gated on an account-level training opt-in that this application must not
+0163 R163 | config/scenarios.php:870 | luck |             | One item name trips the `lore-code` gate: "Good-Luck Charm" contains
+0164 R164 | config/scenarios.php:871 | luck |             | "Luck", which is banned because the JP wikis use it for a stat the
+0194 R194 | resources/js/pages/Career/BuildTarget.vue:644 | planned |                     either way as long as the skill gate it is planned against uses the same reading.

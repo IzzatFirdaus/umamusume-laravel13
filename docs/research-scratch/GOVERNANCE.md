@@ -204,11 +204,11 @@ The banned list governs **player-facing copy and character framing only**. It do
 
 ### 4. Scenario Registry & Supersedence Rules
 
-The five `[Global]` scenarios, in order, with their stat caps (base 1200 + bonus) and hard caps:
+The five published `[Global]` game scenarios, in order, with their stat caps (base 1200 + bonus) and hard caps. Scenario status in this registry describes game and reference availability, not Trainer Desk delivery. Trainer Desk currently supports URA Finale, Unity Cup, Trackblazer and Our Grand Concert through `config/scenarios.php`; Grandmasters has no config row and is not exposed as a Trainer Desk Career scenario:
 
 > **Superseded 2026-12-11:** Earlier text read "The four `[Global]` scenarios" and listed only
 > URA Finale, Unity Cup, Trackblazer and Our Grand Concert. Grandmasters is now an Active
-> `[Global]` scenario.
+> `[Global]` game scenario. This does not imply Trainer Desk delivery.
 
 | #     | Scenario (Global)                       | Speed      | Stamina     | Power     | Guts     | Wit     | Hard Cap     | Status           |
 | ----- | --------------------------------------- | ---------- | ----------- | --------- | -------- | ------- | ------------ | ---------------- |

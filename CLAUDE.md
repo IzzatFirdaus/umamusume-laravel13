@@ -76,14 +76,13 @@ rendered checks, and the repo's own Playwright suite is `@playwright/test` with
 `playwright.config.ts` and specs under `tests/browser/` (`npm run test:browser`,
 session-private per `AGENTS.md` §9 "Testing and validation"). `.mcp.json` registers `laravel-boost`, `trainerdesk-chat`, `playwright` and `firecrawl` (the server set verified 2026-12-07; `filesystem` and `context7` are not registered, and no inline secrets remain). `playwright` is pinned to `@playwright/mcp@0.0.86` and starts through the repo-local launcher `tools/mcp/launch-mcp.cjs`; see `MCP_SETUP.md` section "MiniMax Code (MCode) environment notes".
 
-**Hooks**: `.claude/settings.local.json` (host-local, not in `git ls-files`) registers an
-impeccable design check after every `Edit`/`Write` and a deeper pass at `Stop`. The check
-is active on this host: the script resolves to a user-level installation outside the
-repository, so it runs here but not for anyone who clones. Do not edit that file as part
-of a feature change. The hook adapters under `.claude/hooks/` and the `.tooling/` policy
-layer are committed files, not local scaffolding: `git ls-files .claude .tooling` lists 30
-of them, so they travel to a fresh clone. Measured 2026-11-19; the earlier "gitignored
-local" claim did not hold.
+**Hooks**: project `.claude/settings.json` owns UI-filtered Impeccable PostToolUse/Stop shims,
+shell policy, delegation depth controls, delegation logging, and Headroom session initialization.
+The earlier duplicate user-level Impeccable hooks in
+`C:\Users\exatf\.claude\settings.local.json` were removed. Hook adapters under
+`.claude/hooks/` and `.tooling/` are committed controls, not local scaffolding:
+`git ls-files .claude .tooling` lists 30 of them. Synthetic hook tests prove the adapters,
+not live dispatch in every host.
 
 **Skills** in `.claude/skills/`: `laravel-best-practices`, `pest-testing`,
 `testing-best-practices`, `running-tests`, `tailwindcss-development`, `creating-models`,

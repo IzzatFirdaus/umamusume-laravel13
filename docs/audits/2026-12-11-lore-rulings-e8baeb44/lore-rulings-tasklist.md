@@ -1,0 +1,8 @@
+[x] 1. Inspect repository rules, C-4 authority, lore gate, and candidate identity (activeForm: Inspecting repository rules and candidate identity)
+[x] 2. Parse candidate reports and map every docs/code hit position (activeForm: Parsing candidate reports and mapping hit positions)
+[-] 3. Classify every docs hit under allowed C-4 classes (activeForm: Auditing strict class evidence)
+[ ] 4. Classify every code hit under allowed C-4 classes (activeForm: Classifying every code hit)
+[ ] 5. Write complete deterministic JSONL ledger (activeForm: Writing complete deterministic JSONL ledger)
+[ ] 6. Write human-readable Markdown summary and per-hit ledger (activeForm: Writing human-readable Markdown summary)
+[ ] 7. Write and run machine validation evidence (activeForm: Writing and running machine validation evidence)
+[ ] 8. Verify tracked tree unchanged from pre-task state and finalize handoff (activeForm: Verifying tracked tree unchanged and finalizing handoff)

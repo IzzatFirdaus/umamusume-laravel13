@@ -8710,6 +8710,12 @@ Blocker:
 Next safe action:
 - Await main agent for D2 integration window; Hermes independent acceptance retained outstanding.
 
+**[2026-12-10 Docs correction (C3, Audit review of `18ae031f`): this BE-R09 record is a PRODUCER
+record, not an independently accepted documentation correction. Its own text above says the Hermes
+gate is retained and outstanding, so grouping it with the independently accepted corrections in
+`18ae031f` overstates what it establishes. Status remains VERIFIED (coverage) by the producer;
+independent acceptance is not claimed.]**
+
 ## 28. Dispatch — Step 0 audits, Phase 3 slices 3.5/3.6, ratchet outcome, 2026-10-19
 
 ### Step 0 — Evidence close-out (paste, not assert)
@@ -21690,3 +21696,51 @@ phase5:          5.1 = CI exists, QWEN.md stale; 5.2 QWEN.md edited, untracked
 phases 4, 6:     gated
 real index:      clean at f737bc2b (repaired for the four touched paths only)
 ```
+
+### 70. Accepted CSS substitutions integration (2026-12-11)
+
+**Acceptance classification: source-level only.** This record establishes candidate identity, exact
+file scope, content equivalence, and passing source contracts. It does not establish rendered behavior,
+contrast, perceptibility, focus containment, or accessibility conformance.
+
+- Accepted candidate tree: `47d89abbc6cdddcd9075aefb774783bd208cc71d`.
+- Master base before integration: `e473ac51`.
+- Integration commit: `fad67ee8 apply accepted CSS substitutions (source-level acceptance)`.
+- Master tree after integration: `07b6fc5c06d57e8bcd772fe6f3cf355eebe4006d`.
+- Exact integrated path: `resources/css/app.css`.
+- Integrated delta: `4` additions and `4` deletions.
+- Candidate-to-master file comparison: empty diff.
+
+```text
+COMMAND: git diff --numstat e473ac51 HEAD -- resources/css/app.css
+4	4	resources/css/app.css
+
+COMMAND: git diff 47d89abbc6cdddcd9075aefb774783bd208cc71d HEAD -- resources/css/app.css
+(no output; exit 0)
+
+COMMAND: php artisan test tests/Feature/DesignTokensTest.php --filter="resolves every var\(\) reference in app.css to a declared custom property|keeps one global focus ring, seeded at rest, resolving per theme"
+PASS Tests\Feature\DesignTokensTest
++ it resolves every var() reference in app.css to a declared custom property
++ it keeps one global focus ring, seeded at rest, resolving per theme
+Tests: 2 passed (7 assertions)
+Duration: 6.51s
+
+COMMAND: composer lore
+lore-docs: 695 hit(s), 72 exempt line(s), 218 bounded line(s)
+
+COMMAND: composer lore-code
+lore-code: 448 hit(s)
+```
+
+**Lore ruling.** The recorded baseline in `AGENTS.md` §9 is 478 docs hits + 75 exempt lines and
+182 code hits at `5ed45d67`. Current deltas are +217 docs hits, -3 exempt lines, and +266 code
+hits. The clean integration worktree at `fad67ee8` measured the same counts as the primary checkout,
+and this section plus the integrated CSS path add zero lore hits. Every reported hit belongs to the
+pre-existing repository corpus and remains under the repository rulings already recorded for that
+corpus; this integration introduces no lore hit. The exempt-line change is corpus drift since the
+baseline, not an exemption removed by the CSS integration.
+
+Integration used the dedicated integration worktree and `git merge --ff-only`; no merge commit, push,
+tag, publication, visibility change, database access, containment authorization, or history rewrite was
+performed. The SkillsPlanner frontend pricing fix remains unaccepted and unintegrated pending an
+acceptance artifact naming its commit or tree.

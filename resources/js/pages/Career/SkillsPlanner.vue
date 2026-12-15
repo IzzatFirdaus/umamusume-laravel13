@@ -24,6 +24,7 @@ import ProvenanceBadge from '../../components/ProvenanceBadge.vue';
 import AcquisitionStatusEditor from '../../components/career/AcquisitionStatusEditor.vue';
 import { BaseButton, BaseSelect } from '../../components/Form';
 import SearchableSkillPicker from '../../components/Form/SearchableSkillPicker.vue';
+import { skillMatches } from '../../lib/skillSearchKey';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { computed, nextTick, ref, watch } from 'vue';
 import { useVisitState } from '../../composables/useVisitState';
@@ -162,10 +163,8 @@ const canFilterType = computed<boolean>(() => typeOptions.value.length >= 2);
 const canFilterHints = computed<boolean>(() => allRows.value.some((row) => row.hint_level !== null));
 
 const filteredRows = computed<PlanRow[]>(() => {
-    const needle = search.value.trim().toLowerCase();
-
     return allRows.value.filter((row) => {
-        if (needle !== '' && !row.name.toLowerCase().includes(needle)) {
+        if (!skillMatches(search.value, row.name)) {
             return false;
         }
 

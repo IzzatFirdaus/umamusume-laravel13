@@ -1,0 +1,473 @@
+# P0 evidence snapshot — root-file wipe
+
+- captured: 2026-12-09T09:31:06.693Z
+- HEAD: 8022234287c47cbafbb46b9b8c9288695da3a222 | 2026-12-09T12:52:45+08:00 | docs(sitrep): frontend resume handoff, provenance-tagged
+- git index mtime: 2026-12-09T04:52:45.517Z
+- deleted tracked paths (48):
+  - .actionlint.yml
+  - .agentrules
+  - .agents.example.json
+  - .editorconfig
+  - .env.example
+  - .gitattributes
+  - .indexcommit
+  - .markdownlint-cli2.jsonc
+  - .markdownlint.json
+  - .markdownlintignore
+  - .mcp.example.json
+  - .mcp.json
+  - AGENTS.md
+  - ARCHITECTURE-ESSENTIALS.md
+  - ARCHITECTURE.md
+  - CHANGELOG.md
+  - CLAUDE.md
+  - CONTRIBUTING.md
+  - DESIGN.md
+  - EXPERT-OPERATING-MODEL.md
+  - KNOWN-ISSUES.md
+  - MCP_SETUP.md
+  - Makefile
+  - PRD.md
+  - PRODUCT.md
+  - QWEN.md
+  - README.md
+  - SCREEN_SPEC.md
+  - SKILL.md
+  - VERSION.md
+  - _AGENTS_DO_NOT_CREATE_FOLDERS_OR_FILES_IN_THIS_DIRECTORY.txt
+  - artisan
+  - compose.yaml
+  - composer.json
+  - composer.lock
+  - docs/research-scratch/DOCUMENTATION-INVENTORY-2026-09-30.md
+  - docs/research-scratch/trainee-classification.csv
+  - package-lock.json
+  - package.json
+  - phpstan.neon
+  - phpunit.xml
+  - pint.json
+  - playwright.config.ts
+  - playwright.nativephp.config.ts
+  - project-status.md
+  - tsconfig.json
+  - tsconfig.vue.json
+  - vite.config.js
+
+- staged deletions: 0
+- working-tree status census:
+  - 1  D .actionlint.yml
+  - 1  D .agentrules
+  - 1  D .agents.example.json
+  - 1  D .editorconfig
+  - 1  D .env.example
+  - 1  D .gitattributes
+  - 1  D .indexcommit
+  - 1  D .markdownlint-cli2.jsonc
+  - 1  D .markdownlint.json
+  - 1  D .markdownlintignore
+  - 1  D .mcp.example.json
+  - 1  D .mcp.json
+  - 1  D AGENTS.md
+  - 1  D ARCHITECTURE-ESSENTIALS.md
+  - 1  D ARCHITECTURE.md
+  - 1  D CHANGELOG.md
+  - 1  D CLAUDE.md
+  - 1  D CONTRIBUTING.md
+  - 1  D DESIGN.md
+  - 1  D EXPERT-OPERATING-MODEL.md
+  - 1  D KNOWN-ISSUES.md
+  - 1  D MCP_SETUP.md
+  - 1  D Makefile
+  - 1  D PRD.md
+  - 1  D PRODUCT.md
+  - 1  D QWEN.md
+  - 1  D README.md
+  - 1  D SCREEN_SPEC.md
+  - 1  D SKILL.md
+  - 1  D VERSION.md
+  - 1  D _AGENTS_DO_NOT_CREATE_FOLDERS_OR_FILES_IN_THIS_DIRECTORY.txt
+  - 1  D artisan
+  - 1  D compose.yaml
+  - 1  D composer.json
+  - 1  D composer.lock
+  - 1  D docs/research-scratch/DOCUMENTATION-INVENTORY-2026-09-30.md
+  - 1  D docs/research-scratch/trainee-classification.csv
+  - 1  D package-lock.json
+  - 1  D package.json
+  - 1  D phpstan.neon
+  - 1  D phpunit.xml
+  - 1  D pint.json
+  - 1  D playwright.config.ts
+  - 1  D playwright.nativephp.config.ts
+  - 1  D project-status.md
+  - 1  D tsconfig.json
+  - 1  D tsconfig.vue.json
+  - 1  D vite.config.js
+  - 1  M .claude/hooks/delegation-log.mjs
+  - 1  M .gitignore
+  - 1  M .qoder/settings.json
+  - 1  M .tooling/hooks-preflight.mjs
+  - 1  M .tooling/hooks.test.mjs
+  - 1  M .tooling/host-targets.json
+  - 1  M .tooling/scripts/bootstrap-host.mjs
+  - 1  M docs/audits/AUD-20261208-AUD-001.md
+  - 1  M docs/audits/INDEX.md
+  - 1  M docs/audits/SCR-SYS-002-PREFERENCES-RESEARCH-LEDGER.md
+  - 1  M docs/research-scratch/SLICE-RECORDS.md
+  - 1  M docs/research/flows-preferences.md
+  - 1  M tests/Feature/AgentSessionIsolationTest.php
+  - 1  M tests/Unit/IsolatedDatabasePolicyTest.php
+  - 1  M tests/browser/browser-isolation-contract.spec.ts
+  - 1  M tools/agent-run.php
+  - 1 ?? "docs/design-research/Career_ Rice Shower.png"
+  - 1 ?? "docs/design-research/Career_ Vodka.png"
+  - 1 ?? "docs/design-research/Run_ Rice Shower.png"
+  - 1 ?? .agents/
+  - 1 ?? .claude/hooks/qwenwork-lifecycle.mjs
+  - 1 ?? .claude/hooks/qwenwork-pretooluse.mjs
+  - 1 ?? .claude/logs/
+  - 1 ?? .claude/settings.local.json
+  - 1 ?? .claude/skills/creating-models/
+  - 1 ?? .claude/skills/deploying-to-cloud/
+  - 1 ?? .claude/skills/fetch-pipeline/
+  - 1 ?? .claude/skills/inertia-vue-development/
+  - 1 ?? .claude/skills/infer-conventions/
+  - 1 ?? .claude/skills/modern-web-guidance/
+  - 1 ?? .claude/skills/playwright-cli/
+  - 1 ?? .claude/skills/running-tests/
+  - 1 ?? .claude/skills/testing-best-practices/
+  - 1 ?? .claude/state/
+  - 1 ?? .codex/
+  - 1 ?? .cursor/
+  - 1 ?? .gemini/
+  - 1 ?? .github/agents/
+  - 1 ?? .github/copilot-instructions.md
+  - 1 ?? .github/copilot-memories.jsonl
+  - 1 ?? .github/prompts/
+  - 1 ?? .github/skills/
+  - 1 ?? .headroom/
+  - 1 ?? .hermes/
+  - 1 ?? .kiro/
+  - 1 ?? .opencode/
+  - 1 ?? .playwright-cli/
+  - 1 ?? .playwright-mcp/
+  - 1 ?? .qoder-input-files/
+  - 1 ?? .qoder/.scratch-sites/
+  - 1 ?? .qoder/dist/
+  - 1 ?? .qoder/repowiki/
+  - 1 ?? .qoder/rules/
+  - 1 ?? .qoder/settings.local.json
+  - 1 ?? .qoder/skills-scaffold-backup-20261001.tar.gz
+  - 1 ?? .qoder/skills/
+  - 1 ?? .scratch-audit/
+  - 1 ?? .scratch-frontend/
+  - 1 ?? .scratch-gates/
+  - 1 ?? .scratch-uma/
+  - 1 ?? .superpowers/
+  - 1 ?? .tooling/logs/
+  - 1 ?? .tooling/scripts/check-qwenwork-hooks.mjs
+  - 1 ?? .tooling/suite-lore.log
+  - 1 ?? .workbuddy-ai/
+  - 1 ?? .worktrees/
+  - 1 ?? docs/DISPOSITION-TD07-FRONTEND-2026-12-08.md
+  - 1 ?? docs/DOCUMENTATION-INVENTORY-2026-09-30.md
+  - 1 ?? docs/audits/2026-12-09-agent-environment-audit/
+  - 1 ?? docs/audits/RS-UC-2026-11/
+  - 1 ?? docs/audits/RS-UC-2026-13/
+  - 1 ?? docs/audits/RS-UC-SCENARIO-DETAIL-2026-11-09/
+  - 1 ?? docs/audits/browser-observation-2026-11-14/screenshots/
+  - 1 ?? docs/audits/browser-observation-2026-11-15-followup/screenshots/
+  - 1 ?? docs/audits/browser-observation-2026-11-15/screenshots/
+  - 1 ?? docs/audits/grey-parity/screenshots/
+  - 1 ?? docs/audits/trainer-desk-v3-ux-retest/
+  - 1 ?? docs/audits/trainer-desk-v3-ux/screenshots/
+  - 1 ?? docs/audits/uiux-comprehensive-walk-2026-11-18/screenshots/
+  - 1 ?? docs/design-research/APP_FAVICON_IMAGE.png
+  - 1 ?? docs/design-research/APP_LOGO_IMAGE.png
+  - 1 ?? docs/design-research/Dashboard.png
+  - 1 ?? docs/design-research/_scratch/analysis/color/cs_bigclusters_1of1.png
+  - 1 ?? docs/design-research/_scratch/analysis/color/cs_wide_1of2.png
+  - 1 ?? docs/design-research/_scratch/analysis/color/cs_wide_2of2.png
+  - 1 ?? docs/design-research/_scratch/analysis/components/
+  - 1 ?? docs/design-research/_scratch/analysis/scenarios/scenario_chips.png
+  - 1 ?? docs/design-research/_scratch/references/
+  - 1 ?? docs/design-research/bg-dark.png
+  - 1 ?? docs/design-research/bg-dark_chatgpt.png
+  - 1 ?? docs/design-research/bg-dark_qwen.png
+  - 1 ?? docs/design-research/bg-dark_uma_chatgpt.png
+  - 1 ?? docs/design-research/bg-eva01.png
+  - 1 ?? docs/design-research/bg-eva01_chatgpt.png
+  - 1 ?? docs/design-research/bg-eva01_qwen.png
+  - 1 ?? docs/design-research/bg-eva01_uma_chatgpt.png
+  - 1 ?? docs/design-research/bg-light-dark_draft_uma_chatgpt.png
+  - 1 ?? docs/design-research/bg-light.png
+  - 1 ?? docs/design-research/bg-light_chatgpt.png
+  - 1 ?? docs/design-research/bg-light_qwen.png
+  - 1 ?? docs/design-research/bg-light_uma_chatgpt.png
+  - 1 ?? docs/design-research/frontend-v2-wireframes/_probe5.log
+  - 1 ?? docs/design-research/icons_svg/source/
+  - 1 ?? docs/design-research/lighthouse.png
+  - 1 ?? docs/design-research/scenario-detail-hfw-2026-11-09/rendered-dark-764.png
+  - 1 ?? docs/design-research/scenario-detail-hfw-2026-11-09/rendered-light-1280-mid.png
+  - 1 ?? docs/design-research/scenario-detail-hfw-2026-11-09/rendered-light-1280.png
+  - 1 ?? docs/design-research/scenario-detail-hfw-2026-11-09/rendered-light-764.png
+  - 1 ?? docs/design-research/scenario-detail-hfw-2026-11-09/rendered-light-bands.png
+  - 1 ?? docs/design-research/scenario-detail-hfw-2026-11-09/rendered-light-caps.png
+  - 1 ?? docs/design-research/scenario-detail-hfw-2026-11-09/rendered-light-goals.png
+  - 1 ?? docs/design-research/scenario-detail-hfw-2026-11-09/rendered-light-goals2.png
+  - 1 ?? docs/design-research/scenario-detail-hfw-2026-11-09/rendered-light-mid.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.deck-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.deck-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.deck-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.deck-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.legacy-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.legacy-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.legacy-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.legacy-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.preflight-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.preflight-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.preflight-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.preflight-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.scenario-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.scenario-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.scenario-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.scenario-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.snapshot-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.snapshot-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.snapshot-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.snapshot-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.snapshot.review-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.snapshot.review-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.snapshot.review-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.snapshot.review-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.snapshot.setup-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.snapshot.setup-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.snapshot.setup-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.snapshot.setup-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.target-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.target-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.target-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.target-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.trainee-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.trainee-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.trainee-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/career.trainee-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/catalog.index-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/catalog.index-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/catalog.index-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/catalog.index-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/catalog.show-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/catalog.show-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/catalog.show-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/catalog.show-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.events-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.events-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.events-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.events-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.index-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.index-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.index-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.index-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.races-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.races-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.races-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.races-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.scenarios-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.scenarios-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.scenarios-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.scenarios-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.shop-items-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.shop-items-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.shop-items-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.shop-items-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.skills-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.skills-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.skills-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.skills-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.sources-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.sources-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.sources-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.sources-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.sparks-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.sparks-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.sparks-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.sparks-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.supports-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.supports-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.supports-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.supports-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.trainees-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.trainees-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.trainees-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/database.trainees-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/home-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/home-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/home-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/home-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/legacy.builder-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/legacy.builder-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/legacy.builder-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/legacy.builder-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/legacy.compare-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/legacy.compare-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/legacy.compare-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/legacy.compare-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/legacy.index-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/legacy.index-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/legacy.index-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/legacy.index-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/preferences.edit-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/preferences.edit-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/preferences.edit-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/preferences.edit-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/review.index-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/review.index-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/review.index-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/review.index-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.cockpit-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.cockpit-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.cockpit-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.cockpit-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.create-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.create-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.create-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.create-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.deck-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.deck-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.deck-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.deck-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.events.decision-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.events.decision-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.events.decision-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.events.decision-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.import-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.import-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.import-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.import-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.index-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.index-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.index-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.index-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.inheritance-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.inheritance-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.inheritance-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.inheritance-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.races.decision-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.races.decision-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.races.decision-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.races.decision-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.races.planner-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.races.planner-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.races.planner-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.races.planner-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.result-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.result-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.result-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.result-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.skills.planner-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.skills.planner-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.skills.planner-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.skills.planner-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.timeline-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.timeline-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.timeline-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.timeline-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.training-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.training-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.training-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.training-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.veteran-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.veteran-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.veteran-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/runs.veteran-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/scenario-after.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/skills.index-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/skills.index-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/skills.index-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/skills.index-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/skills.show-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/skills.show-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/skills.show-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/skills.show-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/support-cards.index-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/support-cards.index-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/support-cards.index-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/support-cards.index-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/support-cards.show-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/support-cards.show-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/support-cards.show-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/support-cards.show-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/veterans.compare-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/veterans.compare-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/veterans.compare-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/veterans.compare-tablet.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/veterans.index-desktop-wide.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/veterans.index-desktop.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/veterans.index-mobile.png
+  - 1 ?? docs/design-research/screenshots-lavender-green-eva01/veterans.index-tablet.png
+  - 1 ?? docs/design-research/visual-palette/
+  - 1 ?? docs/game-screenshots/
+  - 1 ?? docs/sitrep/SITREP-BACKEND-RECONCILIATION-HANDOFF-2026-12-09.md
+  - 1 ?? docs/sitrep/SITREP-MAVIS-AUDIT-HANDOFF-2026-12-09.md
+  - 1 ?? docs/sitrep/SITREP-UX-RESUME-2026-12-09.md
+  - 1 ?? docs/trainee-classification.csv
+  - 1 ?? public/build/
+  - 1 ?? storage/framework/lsp-3f254b84aa890432.php
+  - 1 ?? storage/framework/lsp-4c8d372e774195c7.php
+  - 1 ?? storage/framework/lsp-4d74ac042290faf3.php
+  - 1 ?? storage/framework/lsp-6ec58dd7e069ea71.php
+  - 1 ?? storage/framework/lsp-72f521183be8bcbc.php
+  - 1 ?? storage/framework/lsp-987a720f56e17daa.php
+  - 1 ?? storage/framework/lsp-abdd4ffbfc3b09e1.php
+  - 1 ?? storage/framework/lsp-ca8e52651fdec4a9.php
+  - 1 ?? storage/framework/lsp-f1920cfca6534976.php
+  - 1 ?? storage/scheduler.log
+  - 1 ?? storage/scheduler.pid
+  - 1 ?? storage/sqlite_test.php
+  - 1 ?? test-results/
+  - 1 ?? tests/Feature/ListItemParentageTest.php
+  - 1 ?? tools/__pycache__/
+  - 1 ?? tools/rebuild-db.php
+  - 1 ?? tools/rebuild-db.py
+  - 1 ?? tools/verify-canonical-untouched.php
+  - 1 ?? vendor/
+  - 1 ?? win-unpacked/
+- recovery sources verified:
+  - HEAD holds every deleted blob (git cat-file -e HEAD:<path> per path)
+  - preservation checkpoint 65d48703 (2026-12-09T14:43:38+0800, committer Hermes Agent, parent = HEAD 80222342) holds the pre/post-wipe tracked state: 2802 files, composer.json present
+  - full HEAD-tree extraction exists at .scratch-uma/agent-env-audit-2/boost-wt/ (Phase 2)
+- deletion vs checkpoint 65d48703: 46 paths identical to the current deleted set except the 2 docs/research-scratch files, which survive as untracked copies in docs/ (moved, not destroyed)
+- .gitignore anomaly: working copy replaced by a single line (node_modules) — peer partial restore or wipe artifact; HEAD version intact
+- actor attribution: none (no mailbox claim through id 1348; no sitrep; commits only by the shared Hermes Agent identity used by every session)
+
+---
+
+## Closure addendum (Phase-4 final reconciliation, 2026-12-09 ~18:4x +0800)
+
+### Recovery completeness vs backup/master-20261209 (6d01def0)
+
+- **All 49 restored tracked paths verified byte-identical to HEAD** (`git rev-parse HEAD:<p>` == `git hash-object <p>`; 13-file sample + full `git ls-files --deleted` → 0).
+- **Every specialist contribution preserved in the backup is byte-identical on disk** (blob-level compare vs `6d01def0`): `.claude/hooks/qwenwork-lifecycle.mjs` (b11fb798), `.claude/hooks/qwenwork-pretooluse.mjs` (1ded1977), `.tooling/scripts/check-qwenwork-hooks.mjs` (da38f628), `docs/DISPOSITION-TD07-FRONTEND-2026-12-08.md` (b0ec2fc9), the three 2026-12-09 sitreps (65f1b7fe / 17384673 / 29371610), `tests/Feature/ListItemParentageTest.php` (d02b440f), `tools/verify-canonical-untouched.php` (dcf528bb). **No displaced specialist contribution remains — nothing needs routing to Main for recovery.**
+- **Pre-incident uncommitted amendments survived the wipe intact**: `KNOWN-ISSUES.md` disk == backup blob (`fd98c7e79054`) and `SCREEN_SPEC.md` disk == backup blob (`b4d64e158ae3`); both differ from HEAD exactly as the pre-incident modifications did. No backup restoration needed or performed for them.
+- All other peer-modified files (host-targets.json, bootstrap-host.mjs, AUD-20261208-AUD-001, SCR-SYS-002 ledger, SLICE-RECORDS, flows-preferences, the two isolation tests, browser-isolation spec, tools/agent-run.php): working tree **identical to backup** — zero drift.
+
+### Inventory reconciliation (49 vs 48)
+
+- Restored set: 49 = 47 root tracked paths + 2 `docs/research-scratch/` paths (both since restored; their `docs/`-root duplicates confirmed byte-identical via blob hash: `0cb900150235` / `e479403034b0`).
+- The earlier "48 missing tracked files" inventory differs by one path; most consistent explanation is `.gitignore`, which a peer had already rewritten to a 1-line stub before the deletion inventory was taken, so some snapshots classified it M (modified) rather than D (deleted). The restore treated it as deleted (it was `D` in `git ls-files --deleted`) and HEAD's version is back in place.
+- Backup-only untracked files: 3 owner scratch notes (`project-status - 021226.md`, `project-status_051226.md`, `project-status_071226.md`) exist in the backup but not on disk — preserved in git at `backup/master-20261209`, recoverable on owner request; not specialist work, not restored (untracked-scratch disposition). `node.cmd`/`d3-rows.json`/`listfiles.txt` were never in the backup either (lost ephemera).
+
+### Reconstructed .env disposition (ratification record)
+
+- **Not a byte-identical recovery of the original** — a verified operational replacement. Provenance: `.worktrees/backend/.env` (peer worktree copy of the shared main-tree template; `APP_KEY` fingerprint identical across both worktrees, matching the key the dev DB's existing encrypted rows use — no regeneration performed).
+- Confirmed configuration: `APP_URL=http://127.0.0.1:8000`; `DB_CONNECTION=sqlite`, `DB_DATABASE=database/database.sqlite` (the shared dev DB, loopback-only per AGENTS.md §10); `SESSION_DRIVER=database`, `CACHE_STORE=database` (per AGENTS.md §10 browser-serving note); `APP_ENV=local`; `INERTIA_SSR_ENABLED=false`. Provider policies: `LANGFUSE_ENABLED=false`, `LATITUDE_TRACING_ENABLED=true` (matches the pre-incident main `.env` state recorded by SITREP-MAVIS-AUDIT-2026-12-09: "config defaults false, .env overrides to true"). 62 keys total; **no credential values displayed or changed**.
+- **Owner ratification requested for the 4 overrides**: (1) `APP_URL=http://127.0.0.1:8000`, (2) `DB_DATABASE=database/database.sqlite`, (3) `SESSION_DRIVER=database`, (4) `CACHE_STORE=database`. Optional-provider activation (`LANGFUSE_ENABLED`, etc.) deliberately untouched.
+
+### Post-addendum gate outcomes (actual, this session)
+
+- Fresh-session MCP verification: **Laravel Boost live in-session** — `application-info` succeeded via the session MCP layer (PHP 8.5, Laravel 13.44.1, sqlite; laravel/boost 2.10.3 in the roster), **8 tools, record-rule excluded**; **trainerdesk-chat live in-session** — the connector resolved the shared mailbox (list_messages returned 1349–1350; handback posted as 1351). Playwright 0.0.38 disposition stands (disabled).
+- Preflight re-run (current tree): **21/22 config-health** — the latency check failed at 3417 ms (machine-load tail; threshold retained), down from 22/22 in the quiet run — and **10/12 operational** (the two stale-consent FAILs unchanged). TOTAL 31/34. Readiness remains **BLOCKED solely on the Hermes consent re-approval**.
+- Hermes `hooks doctor` re-run: both controls allowlisted and executing clean (3.6 s / 0.1 s), both still "modified since approval" (2026-12-07 edits vs 2026-11-30 approvals). **Owner guide:** run `hermes hooks revoke` for each control, then re-run the hook-generating command and approve interactively when Hermes prompts (or start Hermes with `HERMES_ACCEPT_HOOKS=1` once, deliberately). No bypass implemented.
+- Incident attribution: **UNKNOWN** (unchanged; no direct evidence has emerged).
+- Maintained, not claimed: P0 containment, S1, Hold #234, gate #294; no B1 containment, D2 qualification, or v3.0.0 release acceptance claimed.
+

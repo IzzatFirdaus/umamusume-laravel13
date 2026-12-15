@@ -1,0 +1,274 @@
+
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mworktrees\mainintegration20261211\tests\Feature\PreseasonRoundTest[22m [90m>[39m it persi… [41;1m BindingResolutionException [49;22m  
+[39;1m  Target class [config] does not exist.[39;22m
+
+  at [32mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39m:[32m1151[39m
+    1147▕             }
+    1148▕         }
+    1149▕ 
+    1150▕         try {
+  ➜ 1151▕             $reflector = new ReflectionClass($concrete);
+    1152▕         } catch (ReflectionException $e) {
+    1153▕             throw new BindingResolutionException("Target class [$concrete] does not exist.", 0, $e);
+    1154▕         }
+    1155▕
+
+  [33m1   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m1151[39;22m
+  [33m2   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m939[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mworktrees\mainintegration20261211\tests\Feature\PreseasonRoundTest[22m [90m>[39m it persi… [41;1m BindingResolutionException [49;22m  
+[39;1m  Target class [config] does not exist.[39;22m
+
+  at [32mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39m:[32m1151[39m
+    1147▕             }
+    1148▕         }
+    1149▕ 
+    1150▕         try {
+  ➜ 1151▕             $reflector = new ReflectionClass($concrete);
+    1152▕         } catch (ReflectionException $e) {
+    1153▕             throw new BindingResolutionException("Target class [$concrete] does not exist.", 0, $e);
+    1154▕         }
+    1155▕
+
+  [33m1   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m1151[39;22m
+  [33m2   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m939[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mworktrees\mainintegration20261211\tests\Feature\PreseasonRoundTest[22m [90m>[39m it corre… [41;1m BindingResolutionException [49;22m  
+[39;1m  Target class [config] does not exist.[39;22m
+
+  at [32mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39m:[32m1151[39m
+    1147▕             }
+    1148▕         }
+    1149▕ 
+    1150▕         try {
+  ➜ 1151▕             $reflector = new ReflectionClass($concrete);
+    1152▕         } catch (ReflectionException $e) {
+    1153▕             throw new BindingResolutionException("Target class [$concrete] does not exist.", 0, $e);
+    1154▕         }
+    1155▕
+
+  [33m1   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m1151[39;22m
+  [33m2   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m939[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mworktrees\mainintegration20261211\tests\Feature\PreseasonRoundTest[22m [90m>[39m it clear… [41;1m BindingResolutionException [49;22m  
+[39;1m  Target class [config] does not exist.[39;22m
+
+  at [32mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39m:[32m1151[39m
+    1147▕             }
+    1148▕         }
+    1149▕ 
+    1150▕         try {
+  ➜ 1151▕             $reflector = new ReflectionClass($concrete);
+    1152▕         } catch (ReflectionException $e) {
+    1153▕             throw new BindingResolutionException("Target class [$concrete] does not exist.", 0, $e);
+    1154▕         }
+    1155▕
+
+  [33m1   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m1151[39;22m
+  [33m2   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m939[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mworktrees\mainintegration20261211\tests\Feature\PreseasonRoundTest[22m [90m>[39m it rejec… [41;1m BindingResolutionException [49;22m  
+[39;1m  Target class [config] does not exist.[39;22m
+
+  at [32mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39m:[32m1151[39m
+    1147▕             }
+    1148▕         }
+    1149▕ 
+    1150▕         try {
+  ➜ 1151▕             $reflector = new ReflectionClass($concrete);
+    1152▕         } catch (ReflectionException $e) {
+    1153▕             throw new BindingResolutionException("Target class [$concrete] does not exist.", 0, $e);
+    1154▕         }
+    1155▕
+
+  [33m1   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m1151[39;22m
+  [33m2   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m939[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mworktrees\mainintegration20261211\tests\Feature\PreseasonRoundTest[22m [90m>[39m it rejects a round outside 1..4 at t…   
+[39;1m  Failed asserting that exception of type "Illuminate\Contracts\Container\BindingResolutionException" matches expected exception "InvalidArgumentException". Message was: "Target class [config] does not exist." at
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php:1151
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php:939
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Foundation\Application.php:1086
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php:867
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Foundation\Application.php:1066
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php:1850
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Database\DatabaseManager.php:395
+D:\Projects\umamusume-laravel13\app\Database\SafeDatabaseManager.php:48
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2331
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2297
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:2032
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1935
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php:1971
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:380
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php:275
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:378
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:334
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:600
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Collections\Arr.php:868
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Collections\Collection.php:845
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:592
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:546
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:530
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Concerns\GuardsAttributes.php:189
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:529
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:442
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:331
+D:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Factories\Factory.php:328
+D:\Projects\umamusume-laravel13\.worktrees\main-integration-20261211\tests\Feature\PreseasonRoundTest.php:118
+.[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mworktrees\mainintegration20261211\tests\Feature\PreseasonRoundTest[22m [90m>[39m it leave… [41;1m BindingResolutionException [49;22m  
+[39;1m  Target class [config] does not exist.[39;22m
+
+  at [32mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39m:[32m1151[39m
+    1147▕             }
+    1148▕         }
+    1149▕ 
+    1150▕         try {
+  ➜ 1151▕             $reflector = new ReflectionClass($concrete);
+    1152▕         } catch (ReflectionException $e) {
+    1153▕             throw new BindingResolutionException("Target class [$concrete] does not exist.", 0, $e);
+    1154▕         }
+    1155▕
+
+  [33m1   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m1151[39;22m
+  [33m2   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m939[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mworktrees\mainintegration20261211\tests\Feature\PreseasonRoundTest[22m [90m>[39m it delet… [41;1m BindingResolutionException [49;22m  
+[39;1m  Target class [config] does not exist.[39;22m
+
+  at [32mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39m:[32m1151[39m
+    1147▕             }
+    1148▕         }
+    1149▕ 
+    1150▕         try {
+  ➜ 1151▕             $reflector = new ReflectionClass($concrete);
+    1152▕         } catch (ReflectionException $e) {
+    1153▕             throw new BindingResolutionException("Target class [$concrete] does not exist.", 0, $e);
+    1154▕         }
+    1155▕
+
+  [33m1   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m1151[39;22m
+  [33m2   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m939[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mworktrees\mainintegration20261211\tests\Feature\PreseasonRoundTest[22m [90m>[39m it keeps… [41;1m BindingResolutionException [49;22m  
+[39;1m  Target class [config] does not exist.[39;22m
+
+  at [32mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39m:[32m1151[39m
+    1147▕             }
+    1148▕         }
+    1149▕ 
+    1150▕         try {
+  ➜ 1151▕             $reflector = new ReflectionClass($concrete);
+    1152▕         } catch (ReflectionException $e) {
+    1153▕             throw new BindingResolutionException("Target class [$concrete] does not exist.", 0, $e);
+    1154▕         }
+    1155▕
+
+  [33m1   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m1151[39;22m
+  [33m2   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m939[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mworktrees\mainintegration20261211\tests\Feature\PreseasonRoundTest[22m [90m>[39m it leave… [41;1m BindingResolutionException [49;22m  
+[39;1m  Target class [config] does not exist.[39;22m
+
+  at [32mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39m:[32m1151[39m
+    1147▕             }
+    1148▕         }
+    1149▕ 
+    1150▕         try {
+  ➜ 1151▕             $reflector = new ReflectionClass($concrete);
+    1152▕         } catch (ReflectionException $e) {
+    1153▕             throw new BindingResolutionException("Target class [$concrete] does not exist.", 0, $e);
+    1154▕         }
+    1155▕
+
+  [33m1   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m1151[39;22m
+  [33m2   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m939[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mworktrees\mainintegration20261211\tests\Feature\PreseasonRoundTest[22m [90m>[39m it moves… [41;1m BindingResolutionException [49;22m  
+[39;1m  Target class [config] does not exist.[39;22m
+
+  at [32mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39m:[32m1151[39m
+    1147▕             }
+    1148▕         }
+    1149▕ 
+    1150▕         try {
+  ➜ 1151▕             $reflector = new ReflectionClass($concrete);
+    1152▕         } catch (ReflectionException $e) {
+    1153▕             throw new BindingResolutionException("Target class [$concrete] does not exist.", 0, $e);
+    1154▕         }
+    1155▕
+
+  [33m1   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m1151[39;22m
+  [33m2   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m939[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mworktrees\mainintegration20261211\tests\Feature\PreseasonRoundTest[22m [90m>[39m it rejec… [41;1m BindingResolutionException [49;22m  
+[39;1m  Target class [config] does not exist.[39;22m
+
+  at [32mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39m:[32m1151[39m
+    1147▕             }
+    1148▕         }
+    1149▕ 
+    1150▕         try {
+  ➜ 1151▕             $reflector = new ReflectionClass($concrete);
+    1152▕         } catch (ReflectionException $e) {
+    1153▕             throw new BindingResolutionException("Target class [$concrete] does not exist.", 0, $e);
+    1154▕         }
+    1155▕
+
+  [33m1   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m1151[39;22m
+  [33m2   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m939[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mworktrees\mainintegration20261211\tests\Feature\PreseasonRoundTest[22m [90m>[39m it refus… [41;1m BindingResolutionException [49;22m  
+[39;1m  Target class [config] does not exist.[39;22m
+
+  at [32mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39m:[32m1151[39m
+    1147▕             }
+    1148▕         }
+    1149▕ 
+    1150▕         try {
+  ➜ 1151▕             $reflector = new ReflectionClass($concrete);
+    1152▕         } catch (ReflectionException $e) {
+    1153▕             throw new BindingResolutionException("Target class [$concrete] does not exist.", 0, $e);
+    1154▕         }
+    1155▕
+
+  [33m1   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m1151[39;22m
+  [33m2   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m939[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mworktrees\mainintegration20261211\tests\Feature\PreseasonRoundTest[22m [90m>[39m it recon… [41;1m BindingResolutionException [49;22m  
+[39;1m  Target class [config] does not exist.[39;22m
+
+  at [32mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39m:[32m1151[39m
+    1147▕             }
+    1148▕         }
+    1149▕ 
+    1150▕         try {
+  ➜ 1151▕             $reflector = new ReflectionClass($concrete);
+    1152▕         } catch (ReflectionException $e) {
+    1153▕             throw new BindingResolutionException("Target class [$concrete] does not exist.", 0, $e);
+    1154▕         }
+    1155▕
+
+  [33m1   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m1151[39;22m
+  [33m2   [39m[39;1mD:\Projects\umamusume-laravel13\vendor\laravel\framework\src\Illuminate\Container\Container.php[39;22m:[39;1m939[39;22m
+
+
+  [90mTests:[39m    [31;1m14 failed[39;22m[90m,[39m[39m [39m[32;1m13 passed[39;22m[90m (91 assertions)[39m
+  [90mDuration:[39m [39m8.68s[39m
+

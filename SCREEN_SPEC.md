@@ -3394,6 +3394,8 @@ Read-only. The screen states the position it will enter at; nothing is written u
 
 Prefilled from the request the setup step carried, and validated by `StoreSnapshotRequest` — the same Form Request the review and store steps use, so the three screens cannot disagree about what a valid snapshot is.
 
+**Setup position readout (source-level correspondence, added 2026-12-10).** This screen renders a readable position summary beneath the position controls: `Setup.vue:149` reads `props.position_labels[`${career_year}:${career_month}:${career_phase}`] ?? null` from `position_labels`, declared at `:55` and shipped by `SnapshotController.php:107` from `CareerCalendar::turnIndexFor` and `CareerPositionLabel::forTurn`. The derivation stays server-side; no turn formula is computed in the frontend. An incomplete selection renders absence, never a guessed turn. _Rendered acceptance is OUTSTANDING, gated on #294; this row records source-level correspondence only, and no visual behaviour is accepted._
+
 #### Tests
 
 `tests/browser/career-snapshot.spec.ts`.
@@ -3409,6 +3411,8 @@ Prefilled from the request the setup step carried, and validated by `StoreSnapsh
 #### States
 
 Complete and refused. A refusal re-renders this screen with the stacked error list, and no run is created.
+
+**Scenario full-label subtitle (source-level correspondence, added 2026-12-10).** The screen renders the scenario's full label as a subtitle under the heading: `Review.vue:142-143` prints `props.scenario_full_label` inside a `v-if`, carrying `data-scenario-full-label`; the prop is declared at `:39` as `string | null` and shipped by `SnapshotController.php`. A null label renders nothing rather than an empty subtitle. _Rendered acceptance is OUTSTANDING, gated on #294; this row records source-level correspondence only, and no visual behaviour is accepted._
 
 #### Tests
 

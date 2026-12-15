@@ -113,7 +113,7 @@ class TurnEvent extends Model
             return null;
         }
 
-        return TeamRankPayload::fromArray($deltas);
+        return TeamRankPayload::fromArray($deltas, $this->trainingRun);
     }
 
     /**
@@ -180,7 +180,7 @@ class TurnEvent extends Model
             }
 
             if (TeamRankPayload::matches($deltas)) {
-                $event->deltas = TeamRankPayload::fromArray($deltas)->toArray();
+                $event->deltas = TeamRankPayload::fromArray($deltas, $event->trainingRun)->toArray();
 
                 return;
             }

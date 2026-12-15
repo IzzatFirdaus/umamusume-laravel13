@@ -192,7 +192,7 @@ it('filters the library by the three facets the query answers', function (): voi
 it('refuses a scenario the config does not declare and sends the Trainer back to the library', function (): void {
     // An unknown facet is a refusal, not an ignored key: a list that looked filtered and was filtered by
     // nothing they typed is the defect `ADR-0018` closes for the catalog too.
-    test()->get(route('veterans.index', ['scenario' => 'grand_masters']))
+    test()->get(route('veterans.index', ['scenario' => 'no_such_scenario']))
         ->assertRedirect(route('veterans.index'))
         ->assertSessionHasErrors('scenario');
 });

@@ -300,7 +300,13 @@ function sessionOwnsScratch(string $scratch, string $sessionKey, ?string $source
     $identity = scratchIdentity($scratch);
     $anchor = scratchIdentity($scratch.'.anchor');
 
-    return ($data['scratchPath'] ?? null) === $scratch
+    // Compare separators-normalised: on Windows base_path() mixes \\ and / in the
+    // same string, and the receipt is written from a different mix, so a raw
+    // === refused an owned scratch forever (measured 2026-12-08: recorded
+    // D:\\.../.scratch-uma/... vs computed D:\\...\\.scratch-uma/...).
+    $normalize = static fn (mixed $path): mixed => is_string($path) ? str_replace('\\', '/', $path) : $path;
+
+    return $normalize($data['scratchPath'] ?? null) === $normalize($scratch)
         && $identity !== null
         && $identity === $anchor
         && $identity === ($data['identity'] ?? null);

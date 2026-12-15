@@ -219,6 +219,27 @@ Prior assignments in this session's record, each marked exactly one:
 
 No conflict between the current assignment and a historical criterion was found, so nothing was escalated.
 
+## 7. Dated continuation — 2026-12-10 (TD-RESEARCH-TARGETED-20261210): one actionable KI-15 finding, everything else blocked
+
+Scope: targeted only. C5 rendered half remains BLOCKED on gate #294; KI-15 was checked against the cached publisher bodies already in this repository and one precedence conflict was found.
+
+### Finding R-1 (KI-15 open object (a): limited-turf precedence) — routes to Backend + Fullstack
+
+- Code predicate: `app/Services/Career/TrackblazerVariant.php:242-254` classifies a turf-dominant sprint-only trainee as `limited_turf_range` (`:246-251`), and `config/scenarios.php:771` prices that track at Junior 60 / Classic 200 / Senior 300.
+- Cached publisher text: `docs/research-scratch-source/data/html/umaguide-trackblazer.html:51` prints only Turf and Dirt columns (Turf 60/300/300; Dirt 30/200/300) and states in its INFO block: "Sprint Umas with poor Aptitudes in other Distances also follow the Dirt Grade Point Requirements."
+- Conflict: for a turf-sprint trainee with weak mile/medium/long, the cached uma.guide sentence points at the Dirt figures (30/200/300), while the implementation applies the limited-turf figures (60/200/300). The earlier record already notes the source dispute (GameTora 60/200/300 vs uma.guide 30/200/300 for limited-turf) at `docs/research-scratch/RESEARCH-LEDGER-2026-12-08.md:27,85`.
+- Status: NOT a defect proven. The F1 selector and the B boundary are owner-derived (`3ec0dee9`, STRONG='B'); which publisher governs precedence is exactly KI-15's remaining open object and needs an owner ruling, not a code edit by me.
+- Requested action for the owner: rule whether uma.guide's "sprint follows Dirt" sentence governs, or whether GameTora's separate limited-turf track does. Until ruled, the implementation follows GameTora and KI-15 stays open.
+- Distinct from publisher facts: the three track figures are publisher-sourced; the B threshold and predicate order are owner-derived. Do not merge the two classes when ruling.
+
+### Checked and NOT actionable (no finding)
+
+- Shop rotation: `config/scenarios.php:849` `rotation_turns => 6` agrees with `wiki-trackblazer.txt:1` ("Once every 6 turns"). No drift.
+- Shop coin and grade-point placement tables (`config/scenarios.php:791`, `:807`) agree with the cached uma.guide tables read at `:51`.
+- C5 W-1/W-2 and Grand Concert→URA rendered control: BLOCKED on gate #294 (no rendered evidence permitted), already recorded in §1 and §5; nothing new can be asserted this pass.
+
+
 
 **Owed to other agents (routed via room trainerdesk):** Coordinator — PARTIAL verdict for its SITREP correspondence register, plus the confirmed contract fingerprint; Frontend/UX — C5 W-1/W-2 rendered receipts and AC-16 capture remain blocked on gate #294, no action available until containment is accepted; Audit/Main/others — nothing requiring independent review from this source-only pass.
+- **2026-12-10 owner disposition on KI-15 (final, not relitigated):** RETAIN the GameTora-based limited-turf implementation PROVISIONALLY; PRESERVE the conflicting uma.guide evidence; LEAVE KI-15 OPEN pending direct Global client evidence; do NOT make it an additional C5 or release gate without an explicit owner ruling. R-1 above stands on the record; the conflict stays preserved rather than resolved. No further work on it from this session.
 

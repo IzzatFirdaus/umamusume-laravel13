@@ -1,0 +1,1168 @@
+# Candidate-bound lore ruling ledger
+
+- Candidate commit: `e8baeb4431c59f02c7689bbf03f10f5886132d9a`
+- Candidate tree: `c335250d9701794f717a6865035b6e8d9f16d6d0`
+- Scope: exact lore-gate report rows; duplicate rows preserved; one ruling per row.
+- Ruling boundary: only evidence-backed C-4 classes 1–4 are ruled. Unsupported hits remain UNEXPLAINED.
+- Binary boundary: compressed-byte collisions are evidence-classified but remain UNEXPLAINED.
+
+## Counts
+
+| Mode | Rows | Class 1 | Class 2 | Class 3 | Class 4 | UNEXPLAINED | Binary |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| docs | 695 | 31 | 216 | 14 | 6 | 428 | 14 |
+| code | 451 | 3 | 65 | 9 | 0 | 374 | 1 |
+
+## Per-hit rulings
+
+### docs
+
+- `docs-000001` | `DESIGN.md:1357` | `horse` | Class 1: the rules, registry, product, design, or ADR line names prohibited vocabulary to forbid or govern it.
+- `docs-000002` | `DESIGN.md:1358` | `🏇` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000003` | `DESIGN.md:1365` | `dam,sire` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000004` | `PRD.md:438` | `breeding,dam,pairing,sire` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000005` | `docs/SESSION_HANDOFF.md:106` | `sire` | Class 2: the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000006` | `docs/UMAMUSUME_REFERENCE.md:70` | `sire` | Class 2: the proper noun “Red Desire” contains “sire”; the quoted proper name “La dama perfetta” contains “dam”; the substring “dam” occurs inside “damaged”; the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000007` | `docs/UMAMUSUME_REFERENCE.md:255` | `sire` | Class 2: the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”; the substring “tail” occurs inside “detail”.
+- `docs-000008` | `docs/UMAMUSUME_REFERENCE.md:1407` | `sire` | Class 2: the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000009` | `docs/UMAMUSUME_REFERENCE.md:2760` | `sire` | Class 2: the proper noun “Red Desire” contains “sire”; the substring “sire” occurs inside “desire”.
+- `docs-000010` | `docs/UMAMUSUME_REFERENCE.md:4640` | `sire` | Class 2: the proper noun “Red Desire” contains “sire”; the quoted proper name “La dama perfetta” contains “dam”; the substring “dam” occurs inside “damaged”; the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000011` | `docs/UMAMUSUME_REFERENCE.md:4753` | `sire` | Class 2: the proper noun “Red Desire” contains “sire”; the quoted proper name “La dama perfetta” contains “dam”; the substring “dam” occurs inside “damaged”; the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000012` | `docs/audits/2026-11-28-trainerdesk-m4-002/audit-runtime-handoff.md:55` | `sire` | Class 2: the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000013` | `docs/audits/mwg-audit/mwg-audit-report.md:21` | `sire` | Class 2: the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000014` | `docs/design-research/frontend-v2-wireframes/assets/data/skills.js:415` | `horse` | Class 3: the hit is in captured client/source data, where the term is data rather than authored framing.
+- `docs-000015` | `docs/design-research/frontend-v2-wireframes/assets/data/skills.js:416` | `horse` | Class 3: the hit is in captured client/source data, where the term is data rather than authored framing.
+- `docs-000016` | `docs/design-research/frontend-v2-wireframes/assets/data/skills.js:459` | `sire` | Class 2: the substring “sire” occurs inside “desire”.
+- `docs-000017` | `docs/design-research/frontend-v2-wireframes/assets/data/skills.js:482` | `sire` | Class 2: the substring “sire” occurs inside “desire”.
+- `docs-000018` | `docs/design-research/frontend-v2-wireframes/assets/data/skills.js:483` | `sire` | Class 2: the substring “sire” occurs inside “desire”.
+- `docs-000019` | `docs/design-research/frontend-v2-wireframes/assets/data/skills.js:634` | `sire` | Class 2: the substring “sire” occurs inside “desire”.
+- `docs-000020` | `docs/design-research/frontend-v2-wireframes/assets/data/skills.js:1003` | `horse` | Class 3: the hit is in captured client/source data, where the term is data rather than authored framing.
+- `docs-000021` | `docs/design-research/frontend-v2-wireframes/assets/data/skills.js:1123` | `sire` | Class 2: the substring “sire” occurs inside “desire”.
+- `docs-000022` | `docs/design-research/frontend-v2-wireframes/assets/data/skills.js:1619` | `sire` | Class 2: the substring “sire” occurs inside “desire”; the substring “tail” occurs inside “detail”.
+- `docs-000023` | `docs/design-research/frontend-v2-wireframes/assets/data/skills.js:1807` | `horse` | Class 3: the hit is in captured client/source data, where the term is data rather than authored framing.
+- `docs-000024` | `docs/design-research/frontend-v2-wireframes/assets/data/support-cards.js:181` | `sire` | Class 2: the proper noun “Red Desire” contains “sire”; the substring “sire” occurs inside “desire”.
+- `docs-000025` | `docs/design-research/frontend-v2-wireframes/assets/data/support-cards.js:282` | `sire` | Class 2: the proper noun “Red Desire” contains “sire”; the substring “sire” occurs inside “desire”.
+- `docs-000026` | `docs/design-research/frontend-v2-wireframes/assets/data/support-cards.js:328` | `sire` | Class 2: the substring “sire” occurs inside “desire”.
+- `docs-000027` | `docs/design-research/frontend-v2-wireframes/assets/data/support-cards.js:593` | `sire` | Class 2: the proper noun “Red Desire” contains “sire”; the substring “sire” occurs inside “desire”.
+- `docs-000028` | `docs/framework-ui-ux/shneiderman-golden-rules-2026-10-21.md:85` | `sire` | Class 2: the substring “sire” occurs inside “desire”.
+- `docs-000029` | `docs/framework-ui-ux/shneiderman-golden-rules-2026-10-21.md:88` | `sire` | Class 2: the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000030` | `docs/framework-ui-ux/shneiderman-golden-rules-2026-10-21.md:91` | `sire` | Class 2: the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000031` | `docs/research-scratch-source/link-report.txt:301` | `sire` | Class 2: the substring “sire” occurs inside “desire”.
+- `docs-000032` | `docs/research-scratch-source/reference-integration-report-2026-10-15.md:121` | `sire` | Class 2: the proper noun “Red Desire” contains “sire”; the substring “dam” occurs inside “damaged”; the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000033` | `docs/research-scratch-source/reference-integration-report-2026-10-15.md:124` | `sire` | Class 2: the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000034` | `docs/research-scratch-source/scripts/final_measure.py:6` | `breeding,dam,filly,foal,horse,mare,sire,stallion,🏇` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000035` | `docs/research-scratch-source/scripts/gates.py:64` | `breeding,dam,filly,foal,horse,mare,sire,stallion,🏇` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000036` | `docs/research-scratch-source/scripts/gates.py:73` | `breeding,dam,foal,horse,mare,sire` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000037` | `docs/research-scratch/CONSOLIDATION-LOG.md:358` | `sire` | Class 2: the proper noun “Red Desire” contains “sire”; the substring “sire” occurs inside “desire”.
+- `docs-000038` | `docs/research-scratch/GOVERNANCE.md:1531` | `dam,foal,horse,mare,sire,🏇` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000039` | `docs/research-scratch/GOVERNANCE.md:1538` | `dam,horse,stable` | Class 2: the substring “dam” occurs inside “damaged”; “stable” is used as an ordinary adjective or technical property.
+- `docs-000040` | `docs/research-scratch/PLANS-AND-BRIEFS.md:7863` | `sire` | Class 2: the proper noun “Red Desire” contains “sire”; the substring “sire” occurs inside “desire”.
+- `docs-000041` | `docs/research-scratch/RACE-AND-SLICE-RESEARCH.md:759` | `sire` | Class 2: the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000042` | `docs/research-scratch/RACE-AND-SLICE-RESEARCH.md:1575` | `horse` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000043` | `docs/research-scratch/RACE-AND-SLICE-RESEARCH.md:1581` | `equine,horse` | Class 3: the line explicitly quotes a verbatim source string; the term is source data rather than authored framing.
+- `docs-000044` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:60` | `sire` | Class 2: the proper noun “Red Desire” contains “sire”; the quoted proper name “La dama perfetta” contains “dam”; the substring “dam” occurs inside “damaged”; the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000045` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:189` | `sire` | Class 2: the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”; the substring “tail” occurs inside “detail”.
+- `docs-000046` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:434` | `sire` | Class 2: the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000047` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:1728` | `sire` | Class 2: the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”; the substring “tail” occurs inside “detail”.
+- `docs-000048` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:2253` | `sire` | Class 2: the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000049` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:2515` | `sire` | Class 2: the proper noun “Red Desire” contains “sire”; the substring “sire” occurs inside “desire”.
+- `docs-000050` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:3163` | `sire` | Class 2: the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”; the substring “tail” occurs inside “detail”.
+- `docs-000051` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:3688` | `sire` | Class 2: the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000052` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:3950` | `sire` | Class 2: the proper noun “Red Desire” contains “sire”; the substring “sire” occurs inside “desire”.
+- `docs-000053` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:4598` | `sire` | Class 2: the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”; the substring “tail” occurs inside “detail”.
+- `docs-000054` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:5123` | `sire` | Class 2: the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000055` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:5385` | `sire` | Class 2: the proper noun “Red Desire” contains “sire”; the substring “sire” occurs inside “desire”.
+- `docs-000056` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:6058` | `sire` | Class 2: the proper noun “Red Desire” contains “sire”; the quoted proper name “La dama perfetta” contains “dam”; the substring “dam” occurs inside “damaged”; the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000057` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:6117` | `sire` | Class 2: the proper noun “Red Desire” contains “sire”; the quoted proper name “La dama perfetta” contains “dam”; the substring “dam” occurs inside “damaged”; the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000058` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:6228` | `breeding,dam,foal,hoof,horse,mare,sire,stable,🏇` | Class 2: the proper noun “Red Desire” contains “sire”; the quoted proper name “La dama perfetta” contains “dam”; the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000059` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:6229` | `equine,horse` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000060` | `docs/research-scratch/SCENARIO-PUBLISHER-REFERENCES.md:1175` | `sire` | Class 2: the substring “sire” occurs inside “desire”.
+- `docs-000061` | `docs/research-scratch/SCENARIO-PUBLISHER-REFERENCES.md:1530` | `sire` | Class 2: the substring “sire” occurs inside “desire”.
+- `docs-000062` | `docs/research-scratch/SKILLS-MECHANICS.md:81` | `horse` | Class 2: the substring “tail” occurs inside “detail”.
+- `docs-000063` | `docs/research-scratch/SKILLS-MECHANICS.md:469` | `horse` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000064` | `docs/research-scratch/SKILLS-MECHANICS.md:470` | `horse` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000065` | `docs/research-scratch/SKILLS-MECHANICS.md:1782` | `dam,foal,horse,mare,sire` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000066` | `docs/research-scratch/SKILLS-MECHANICS.md:1783` | `breeding,horse,stable,🏇` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000067` | `docs/research-scratch/SKILLS-MECHANICS.md:2341` | `dam,horse,mare,sire` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000068` | `docs/research-scratch/SKILLS-MECHANICS.md:2342` | `breeding,foal,horse,stable,🏇` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000069` | `docs/research-scratch/SLICE-RECORDS.md:21315` | `mare,sire` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000070` | `docs/research-scratch/UX-DELIVERABLES.md:1430` | `sire` | Class 2: the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000071` | `docs/research-scratch/UX-DELIVERABLES.md:1482` | `sire` | Class 2: the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000072` | `docs/research-scratch/UX-DELIVERABLES.md:2109` | `sire` | Class 2: the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000073` | `nativephp/electron/php.js:45` | `sire` | Class 2: the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000074` | `resources/js/components/career/TeamRoster.vue:48` | `horse` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000075` | `resources/js/components/career/UnityCupEditor.vue:22` | `horse` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000076` | `tests/Feature/VeteranLibraryScreenTest.php:315` | `sire` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000077` | `tests/Feature/VeteranLibraryScreenTest.php:390` | `sire` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000078` | `tools/gate.py:27` | `foal,horse,sire` | Class 4: the line is part of the lore gate’s own banned-pattern source list.
+- `docs-000079` | `tools/gate.py:35` | `sire` | Class 4: the line is part of the lore gate’s own banned-pattern source list.
+- `docs-000080` | `tools/lore.php:82` | `filly,foal,hoof,horse,mane,mare,sire` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000081` | `tools/lore.php:87` | `foal,horse,sire,🏇` | Class 4: the line is part of the lore gate’s own banned-pattern source list.
+- `docs-000082` | `AGENTS.md:500` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000083` | `DESIGN.md:1097` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000084` | `DESIGN.md:1365` | `dam,sire` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000085` | `MCP_SETUP.md:349` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000086` | `PRD.md:404` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000087` | `PRD.md:438` | `breeding,dam,pairing,sire` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000088` | `SCREEN_SPEC.md:1035` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000089` | `SCREEN_SPEC.md:2313` | `stable` | Class 2: the substring “tail” occurs inside “detail”; “stable” is used as an ordinary adjective or technical property.
+- `docs-000090` | `VERSION.md:49` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000091` | `app/Http/Controllers/Career/AdvisorAnalysisController.php:30` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000092` | `app/Http/Controllers/ReviewController.php:319` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000093` | `app/Services/Advisor/CandidateActions.php:154` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000094` | `app/Services/Career/SetupDraft.php:44` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000095` | `composer.json:119` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000096` | `composer.lock:2519` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000097` | `composer.lock:2520` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000098` | `composer.lock:2590` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000099` | `composer.lock:2591` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000100` | `composer.lock:12076` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000101` | `database/migrations/2026_10_13_120000_create_trainee_goals_table.php:26` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000102` | `database/migrations/2026_11_24_120000_create_roster_members_table.php:42` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000103` | `docs/RESTART-CHECKPOINT-BACKEND-2026-12-08.md:12` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000104` | `docs/SESSION_HANDOFF-V2.1-2026-11-26.md:266` | `stable` | Class 2: the substring “tail” occurs inside “detail”; “stable” is used as an ordinary adjective or technical property.
+- `docs-000105` | `docs/SESSION_HANDOFF-V2.1-2026-11-26.md:310` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000106` | `docs/SESSION_HANDOFF-V2.1-2026-11-26.md:374` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000107` | `docs/SESSION_HANDOFF-V2.1-2026-11-26.md:389` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000108` | `docs/SESSION_HANDOFF.md:146` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000109` | `docs/SESSION_HANDOFF.md:271` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000110` | `docs/SESSION_HANDOFF.md:633` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000111` | `docs/TRAINERDESK_REMAINING_WORK_ROADMAP_2026-11-26.md:51` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000112` | `docs/TRAINERDESK_REMAINING_WORK_ROADMAP_2026-11-26.md:71` | `stable` | Class 2: the substring “sire” occurs inside “surprise”; the substring “tail” occurs inside “detail”.
+- `docs-000113` | `docs/UMAMUSUME_REFERENCE.md:85` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000114` | `docs/UMAMUSUME_REFERENCE.md:238` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000115` | `docs/UMAMUSUME_REFERENCE.md:3326` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000116` | `docs/UMAMUSUME_REFERENCE.md:3512` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000117` | `docs/UMAMUSUME_REFERENCE.md:3545` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000118` | `docs/[Rosy_Dreams]Rice_Shower_Unity-Cup.md:10` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000119` | `docs/adr/0019-semver-label-tag-and-release-branch.md:20` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000120` | `docs/adr/0023-deck-slot-ownership.md:37` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000121` | `docs/adr/0039-unity-cup-roster-recorded-sub-model.md:48` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000001` | `docs/archive/HLF_reference/FireShot Capture 003 - Trainer Desk · New Career - [ui-improvement-suggestions.v0.build].png` | `dam` | UNEXPLAINED: Guardian ruling required: compressed-byte collision: 'dam' at 0x319aa; provenance is project v0.build reference-site capture; not game/client source data and not gate source; no C-4 class 1–4 evidence.
+- `docs-000002` | `docs/archive/HLF_reference/screencapture-ui-improvement-suggestions-v0-build-2026-10-14-22_33_42.png` | `dam` | UNEXPLAINED: Guardian ruling required: compressed-byte collision: 'dam' at 0x630db; provenance is project v0.build reference-site capture; not game/client source data and not gate source; no C-4 class 1–4 evidence.
+- `docs-000124` | `docs/archive/adr/0005-support-card-entities.md:93` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000003` | `docs/archive/mockups/screen-a-unity-cup-strategy-v8.png` | `dam` | UNEXPLAINED: Guardian ruling required: compressed-byte collision: 'dam' at 0x77943, 0x7edb5, 0xc1a14; provenance is project pre-alpha mockup; not game/client source data and not gate source; no C-4 class 1–4 evidence.
+- `docs-000004` | `docs/archive/mockups/screen-b-guided-strategy-v8.png` | `dam` | UNEXPLAINED: Guardian ruling required: compressed-byte collision: 'dam' at 0x11ed02; provenance is project pre-alpha mockup; not game/client source data and not gate source; no C-4 class 1–4 evidence.
+- `docs-000005` | `docs/archive/mockups/screen-b-guided-turn-variant-1-inline-preview-v1.png` | `dam` | UNEXPLAINED: Guardian ruling required: compressed-byte collision: 'dam' at 0x83760; provenance is project pre-alpha mockup; not game/client source data and not gate source; no C-4 class 1–4 evidence.
+- `docs-000006` | `docs/archive/mockups/screen-b-race-step-goal-v6.png` | `dam` | UNEXPLAINED: Guardian ruling required: compressed-byte collision: 'dam' at 0x84d15; provenance is project pre-alpha mockup; not game/client source data and not gate source; no C-4 class 1–4 evidence.
+- `docs-000007` | `docs/archive/mockups/screen-e-run-list-v1.png` | `dam` | UNEXPLAINED: Guardian ruling required: compressed-byte collision: 'dam' at 0x1062a5; provenance is project pre-alpha mockup; not game/client source data and not gate source; no C-4 class 1–4 evidence.
+- `docs-000130` | `docs/audits/2026-11-21-frontend-browser-review/02-plan-reconciliation.md:106` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000131` | `docs/audits/2026-11-22-advisor-ai-audit/16-findings-register.md:107` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000132` | `docs/audits/2026-11-22-advisor-ai-audit/advisor-api-contract.json:159` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000133` | `docs/audits/2026-11-22-frontend-browser-review/00-coverage.md:170` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000134` | `docs/audits/2026-11-22-frontend-browser-review/02-plan-reconciliation.md:106` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000135` | `docs/audits/2026-11-28-technical-review/README.md:17` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000136` | `docs/audits/2026-11-28-technical-review/README.md:254` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000137` | `docs/audits/2026-11-28-technical-review/coverage-and-method.md:63` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000138` | `docs/audits/2026-11-28-technical-review/findings-register.md:269` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000139` | `docs/audits/2026-11-28-technical-review/findings-register.md:274` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000008` | `docs/audits/2026-11-28-trainerdesk-m4-002/evidence/b03-render/S-025.png` | `dam` | UNEXPLAINED: Guardian ruling required: compressed-byte collision: 'dam' at 0xc082; provenance is local app/audit render; not game/client source data and not gate source; no C-4 class 1–4 evidence.
+- `docs-000141` | `docs/audits/2026-11-28-trainerdesk-m4-002/findings-register.md:16` | `stable` | Class 2: the substring “tail” occurs inside “detail”; “stable” is used as an ordinary adjective or technical property.
+- `docs-000142` | `docs/audits/2026-11-28-trainerdesk-m4-002/rendered-audit-resumption-plan.md:7` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000143` | `docs/audits/2026-11-30-v26-combined-reconciliation/README.md:35` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000009` | `docs/audits/RS-UC-2026-10/screens/S07-deck-empty.png` | `dam` | UNEXPLAINED: Guardian ruling required: compressed-byte collision: 'dam' at 0xa236; provenance is local app/audit render; not game/client source data and not gate source; no C-4 class 1–4 evidence.
+- `docs-000010` | `docs/audits/RS-UC-2026-12/screens/S07e-deck-source.png` | `dam` | UNEXPLAINED: Guardian ruling required: compressed-byte collision: 'dam' at 0x5c97; provenance is local app/audit render; not game/client source data and not gate source; no C-4 class 1–4 evidence.
+- `docs-000146` | `docs/audits/browser-observation-2026-11-14/00-coverage.md:21` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000147` | `docs/audits/browser-observation-2026-11-15/00-coverage.md:33` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000148` | `docs/audits/browser-observation-2026-11-15/04-excluded-findings.md:12` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000149` | `docs/audits/grey-parity/09-game-screenshot-corpus-review.md:75` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000150` | `docs/audits/ux-walkthroughs/rice-shower-unity-cup-ux-walk-2.md:135` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000151` | `docs/audits/ux-walkthroughs/rice-shower-unity-cup-ux-walk-2.md:290` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000152` | `docs/audits/ux-walkthroughs/rice-shower-unity-cup-ux-walk-7.md:1445` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000153` | `docs/audits/ux-walkthroughs/rice-shower-unity-cup-ux-walk-resolutions.md:25` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000011` | `docs/deprecated/Uma Musume Career Tracker System Documentation.pdf` | `dam` | UNEXPLAINED: Guardian ruling required: compressed-byte collision: 'dam' at 0x147bbb; provenance is legacy career-tracker documentation; not game/client source data and not gate source; no C-4 class 1–4 evidence.
+- `docs-000155` | `docs/design-research/frontend-v2-wireframes/primitive-reconciliation.md:773` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000156` | `docs/framework-ui-ux/gestalt-principles-2026-10-21.md:95` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000157` | `docs/framework-ui-ux/tognazzini-first-principles-2026-10-21.md:100` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000158` | `docs/framework-ui-ux/tognazzini-first-principles-2026-10-21.md:124` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000159` | `docs/handoffs/fullstack-integration-baseline-2026-11-26.md:92` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000160` | `docs/plan/PLAN-V3-RELEASE-QUALIFICATION-2026-12-05.md:50` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000161` | `docs/plan/PLAN-V3-RELEASE-QUALIFICATION-2026-12-05.md:65` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000162` | `docs/plan/frontend-colour-update-2026-11-14.md:102` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000163` | `docs/plan/implementation-plan-2026-11-20.md:76` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000164` | `docs/plan/implementation-plan-2026-11-20.md:281` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000165` | `docs/plan/implementation-plan-2026-11-20.md:1091` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000166` | `docs/plan/legacy-spark-target-entry-2026-11-20.md:88` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000167` | `docs/plan/trainerdesk-complete-uiux-implementation-plan-2026-11-20.md:143` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000168` | `docs/plan/trainerdesk-complete-uiux-implementation-plan-2026-11-20.md:348` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000169` | `docs/plan/trainerdesk-complete-uiux-implementation-plan-2026-11-20.md:1174` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000170` | `docs/plan/trainerdesk-complete-uiux-implementation-plan-2026-11-20.md:1211` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000171` | `docs/plan/trainerdesk-complete-uiux-implementation-plan-2026-11-20.md:1273` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000172` | `docs/plan/trainerdesk-complete-uiux-implementation-plan-2026-11-20.md:1337` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000173` | `docs/plan/trainerdesk-complete-uiux-implementation-plan-2026-11-20.md:1361` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000174` | `docs/plan/trainerdesk-complete-uiux-implementation-plan-2026-11-20.md:1652` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000175` | `docs/plan/trainerdesk-four-screen-ux-review-2026-11-19.md:121` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000176` | `docs/proposals/CONVENTIONS.md:115` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000177` | `docs/proposals/Our-Grand-Concert-plan.md:860` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000178` | `docs/research-scratch-source/scripts/final_measure.py:6` | `breeding,dam,filly,foal,horse,mare,sire,stallion,🏇` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000179` | `docs/research-scratch-source/scripts/gates.py:64` | `breeding,dam,filly,foal,horse,mare,sire,stallion,🏇` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000180` | `docs/research-scratch-source/scripts/gates.py:73` | `breeding,dam,foal,horse,mare,sire` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000181` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:836` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000182` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:5184` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000183` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:5582` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000184` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:6920` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000185` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:7075` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000186` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:7756` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000187` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:9121` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000188` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:11255` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000189` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:12631` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000190` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:15998` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000191` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:24207` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000192` | `docs/research-scratch/CATALOG-ROSTER-WORKSTREAM.md:4045` | `dam,mare,stable,tail` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000193` | `docs/research-scratch/CONSOLIDATION-LOG.md:356` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000194` | `docs/research-scratch/CONSOLIDATION-LOG.md:441` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000195` | `docs/research-scratch/DESIGN-AND-MECHANICS-REQUESTS.md:161` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000196` | `docs/research-scratch/DESIGN-AND-MECHANICS-REQUESTS.md:167` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000197` | `docs/research-scratch/DESIGN-CORPUS.md:1206` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000198` | `docs/research-scratch/DOCUMENTATION-INVENTORY-2026-09-30.md:586` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000199` | `docs/research-scratch/GOVERNANCE.md:1531` | `dam,foal,horse,mare,sire,🏇` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000200` | `docs/research-scratch/GOVERNANCE.md:1533` | `dam,stable` | Class 2: the substring “dam” occurs inside “damaged”.
+- `docs-000201` | `docs/research-scratch/GOVERNANCE.md:1538` | `dam,horse,stable` | Class 2: the substring “dam” occurs inside “damaged”; “stable” is used as an ordinary adjective or technical property.
+- `docs-000202` | `docs/research-scratch/PLANS-AND-BRIEFS.md:1970` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000203` | `docs/research-scratch/PLANS-AND-BRIEFS.md:2868` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000204` | `docs/research-scratch/PLANS-AND-BRIEFS.md:5803` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000205` | `docs/research-scratch/PLANS-AND-BRIEFS.md:7610` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000206` | `docs/research-scratch/PLANS-AND-BRIEFS.md:9017` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000207` | `docs/research-scratch/PLANS-AND-BRIEFS.md:9448` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000208` | `docs/research-scratch/PROCESS-PLANS.md:1897` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000209` | `docs/research-scratch/PROCESS-PLANS.md:1898` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000210` | `docs/research-scratch/PROCESS-PLANS.md:2080` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000211` | `docs/research-scratch/PROCESS-PLANS.md:5609` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000212` | `docs/research-scratch/PROCESS-PLANS.md:6092` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000213` | `docs/research-scratch/PROCESS-PLANS.md:6291` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000214` | `docs/research-scratch/PROCESS-PLANS.md:6842` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000215` | `docs/research-scratch/PROCESS-PLANS.md:7076` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000216` | `docs/research-scratch/PROCESS-PLANS.md:7165` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000217` | `docs/research-scratch/PROCESS-PLANS.md:7499` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000218` | `docs/research-scratch/PROCESS-PLANS.md:8867` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000219` | `docs/research-scratch/PROCESS-PLANS.md:12650` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000220` | `docs/research-scratch/PROCESS-PLANS.md:14511` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000221` | `docs/research-scratch/RACE-AND-SLICE-RESEARCH.md:1467` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000222` | `docs/research-scratch/RACE-AND-SLICE-RESEARCH.md:1475` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000223` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:6228` | `breeding,dam,foal,hoof,horse,mare,sire,stable,🏇` | Class 2: the proper noun “Red Desire” contains “sire”; the quoted proper name “La dama perfetta” contains “dam”; the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000224` | `docs/research-scratch/SKILLS-MECHANICS.md:1782` | `dam,foal,horse,mare,sire` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000225` | `docs/research-scratch/SKILLS-MECHANICS.md:1783` | `breeding,horse,stable,🏇` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000226` | `docs/research-scratch/SKILLS-MECHANICS.md:2289` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000227` | `docs/research-scratch/SKILLS-MECHANICS.md:2341` | `dam,horse,mare,sire` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000228` | `docs/research-scratch/SKILLS-MECHANICS.md:2342` | `breeding,foal,horse,stable,🏇` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000229` | `docs/research-scratch/SKILLS-MECHANICS.md:2348` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000230` | `docs/research-scratch/SKILLS-MECHANICS.md:2359` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000231` | `docs/research-scratch/SKILLS-MECHANICS.md:2360` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000232` | `docs/research-scratch/SLICE-RECORDS.md:8697` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000233` | `docs/research-scratch/SLICE-RECORDS.md:9309` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000234` | `docs/research-scratch/SLICE-RECORDS.md:10821` | `pairing,stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000235` | `docs/research-scratch/SLICE-RECORDS.md:14044` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000236` | `docs/research-scratch/SLICE-RECORDS.md:14329` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000237` | `docs/research-scratch/SLICE-RECORDS.md:14330` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000238` | `docs/research-scratch/SLICE-RECORDS.md:14349` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000239` | `docs/research-scratch/SLICE-RECORDS.md:15643` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000240` | `docs/research-scratch/SLICE-RECORDS.md:15644` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000241` | `docs/research-scratch/SLICE-RECORDS.md:18000` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000242` | `docs/research-scratch/SLICE-RECORDS.md:18032` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000243` | `docs/research-scratch/SLICE-RECORDS.md:19040` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000244` | `docs/research-scratch/SLICE-RECORDS.md:21314` | `mare` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000245` | `docs/research-scratch/SLICE-RECORDS.md:21315` | `mare,sire` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000012` | `docs/research-scratch/hfw-parity/s9/database-sources-390x844.png` | `dam` | UNEXPLAINED: Guardian ruling required: compressed-byte collision: 'dam' at 0xfeec; provenance is local app/parity screenshot; not game/client source data and not gate source; no C-4 class 1–4 evidence.
+- `docs-000247` | `docs/research-scratch/screenshot-registry/README.md:27` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000248` | `docs/research-scratch/screenshot-registry/tools/screenshots_e2e_test.py:158` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000249` | `docs/research-scratch/screenshot-registry/tools/screenshots_selftest.py:180` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000250` | `docs/roadmap/FRONTEND-AND-UX-ROADMAP.md:262` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000251` | `docs/roadmap/MASTER-IMPLEMENTATION-ROADMAP-2026-11-18.md:883` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000252` | `docs/sitrep/archive/2026-11-16/sitrep-roadmap-remediation-2026-11-16-session2.md:59` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000253` | `docs/sitrep/archive/2026-11-16/sitrep-roadmap-remediation-2026-11-16-session2.md:77` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000254` | `docs/sitrep/archive/2026-11-17/sitrep-2026-11-17-phase-a-register-closeout.md:95` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000255` | `docs/sitrep/archive/2026-11-18/sitrep-2026-11-18-hermes-mwg-recovery-session.md:305` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000256` | `docs/sitrep/archive/2026-11-21/sitrep-2026-11-21-frontend-uiux-session-handoff.md:209` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000257` | `docs/sitrep/archive/2026-11-23/sitrep-advisor-fullstack-2026-11-23.md:44` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000258` | `docs/sitrep/archive/2026-11-23/sitrep-hermes-advisor-ai-integration-2026-11-23.md:20` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000259` | `docs/sitrep/archive/2026-11-23/sitrep-hermes-advisor-ai-integration-2026-11-23.md:81` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000260` | `docs/sitrep/archive/2026-11-23/sitrep-hermes-backend-verification-2026-11-23.md:9` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000261` | `docs/sitrep/sitrep-2026-11-17-phase-a-register-closeout.md:95` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000262` | `docs/sitrep/sitrep-2026-11-18-hermes-mwg-recovery-session.md:305` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000263` | `docs/sitrep/sitrep-roadmap-remediation-2026-11-16-session2.md:59` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000264` | `docs/sitrep/sitrep-roadmap-remediation-2026-11-16-session2.md:77` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000265` | `nativephp/electron/electron-plugin/src/server/pdfPageSize.ts:23` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000266` | `nativephp/electron/package-lock.json:4536` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000267` | `nativephp/electron/package-lock.json:7041` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000268` | `nativephp/electron/package-lock.json:7556` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000269` | `nativephp/electron/package-lock.json:7558` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000270` | `nativephp/electron/package-lock.json:9039` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000271` | `nativephp/electron/package-lock.json:9041` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000272` | `project-status.md:245` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000273` | `project-status.md:308` | `stable` | Class 2: the substring “tail” occurs inside “detail”.
+- `docs-000274` | `project-status.md:319` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000275` | `project-status.md:329` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000276` | `resources/js/components/Form/BaseSelect.vue:20` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000277` | `resources/js/components/ProvenanceMark.vue:62` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000278` | `resources/js/components/ui/Section.vue:45` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000279` | `resources/js/pages/Preferences/Edit.vue:250` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000280` | `resources/js/pages/Preferences/Edit.vue:257` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000281` | `tests/Feature/AdvisorAiPipelineTest.php:74` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000282` | `tests/Feature/AdvisorAnalysisRouteTest.php:64` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000283` | `tests/Feature/AdvisorRevisionParityTest.php:101` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000284` | `tests/Feature/AdvisorRevisionTest.php:61` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000285` | `tests/Feature/AgentSessionIsolationTest.php:482` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000286` | `tests/Feature/ApiV1SupportCardTest.php:33` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000287` | `tests/Feature/DatabaseTest.php:345` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000288` | `tests/Feature/InvariantSelfCheckTest.php:377` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000289` | `tests/Feature/SeededProvenanceNoteRefreshTest.php:400` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000290` | `tests/Feature/UnityCupTeamRaceSlotTest.php:132` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000291` | `tests/Feature/VeteranLibraryScreenTest.php:303` | `mare` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000292` | `tests/Feature/VeteranLibraryScreenTest.php:335` | `mare` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000293` | `tests/Feature/VeteranLibraryScreenTest.php:346` | `mare` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000294` | `tests/Feature/VeteranLibraryScreenTest.php:372` | `mare` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000295` | `tests/Feature/VeteranLibraryScreenTest.php:406` | `mare` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000296` | `tests/Feature/VeteranLibraryScreenTest.php:426` | `mare` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000297` | `tests/Feature/VeteranLibraryScreenTest.php:437` | `mare` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000298` | `tests/Unit/LoreSnippetTest.php:16` | `dam` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000299` | `tests/Unit/LoreSnippetTest.php:17` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000300` | `tests/Unit/LoreSnippetTest.php:103` | `dam` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000301` | `tests/Unit/LoreSnippetTest.php:104` | `dam` | Class 2: the substring “dam” occurs inside “damaged”.
+- `docs-000302` | `tests/Unit/LoreSnippetTest.php:106` | `dam` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000303` | `tests/Unit/LoreSnippetTest.php:107` | `dam` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000304` | `tests/Unit/LoreSnippetTest.php:110` | `dam` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000305` | `tests/Unit/LoreSnippetTest.php:139` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000306` | `tests/Unit/LoreSnippetTest.php:142` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000307` | `tests/browser/career-cockpit.spec.ts:780` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000308` | `tests/browser/career-race-decision.spec.ts:70` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000309` | `tests/browser/character-accent-appearance.spec.ts:79` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000310` | `tests/browser/dashboard.spec.ts:229` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000311` | `tests/browser/fixtures/riceShowerUnityCup.fixture.ts:47` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000312` | `tests/browser/fixtures/riceShowerUnityCup.fixture.ts:58` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000313` | `tests/browser/layout-width.spec.ts:9` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000314` | `tests/browser/preferences.spec.ts:46` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000315` | `tests/browser/support/server-identity.ts:14` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000316` | `tests/browser/veterans.spec.ts:267` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000317` | `tools/agent-run.php:324` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000318` | `tools/gate.py:36` | `stable` | Class 4: the line is part of the lore gate’s own banned-pattern source list.
+- `docs-000319` | `tools/lore.php:82` | `filly,foal,hoof,horse,mane,mare,sire` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000320` | `tools/lore.php:83` | `dam,stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000321` | `tools/lore.php:88` | `dam,mare,stable` | Class 4: the line is part of the lore gate’s own banned-pattern source list.
+- `docs-000322` | `tools/ui-data-check.mjs:6` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000323` | `.tooling/REVIEW-LOG.md:89` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000324` | `.tooling/host-targets.json:198` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000325` | `.tooling/policy.json:7` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000326` | `.tooling/policy.test.mjs:248` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000327` | `CHANGELOG.md:263` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000328` | `CHANGELOG.md:265` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000329` | `CONTRIBUTING.md:5` | `equine` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000330` | `DESIGN.md:1352` | `equine` | Class 1: the rules, registry, product, design, or ADR line names prohibited vocabulary to forbid or govern it.
+- `docs-000331` | `DESIGN.md:1864` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000332` | `KNOWN-ISSUES.md:79` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000333` | `KNOWN-ISSUES.md:308` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000334` | `KNOWN-ISSUES.md:1539` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000335` | `KNOWN-ISSUES.md:3004` | `pairing` | Class 2: the substring “tail” occurs inside “detail”.
+- `docs-000336` | `KNOWN-ISSUES.md:3438` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000337` | `KNOWN-ISSUES.md:4627` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000338` | `PRD.md:83` | `equine` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000339` | `PRD.md:353` | `equine` | Class 1: the rules, registry, product, design, or ADR line names prohibited vocabulary to forbid or govern it.
+- `docs-000340` | `PRD.md:438` | `breeding,dam,pairing,sire` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000341` | `PRODUCT.md:42` | `equine` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000342` | `PRODUCT.md:189` | `breeding,pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000343` | `PRODUCT.md:313` | `equine` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000344` | `SCREEN_SPEC.md:20` | `equine` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000345` | `SCREEN_SPEC.md:106` | `pairing` | Class 2: the substring “tail” occurs inside “detail”.
+- `docs-000346` | `SCREEN_SPEC.md:107` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000347` | `SCREEN_SPEC.md:108` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000348` | `SCREEN_SPEC.md:109` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000349` | `SCREEN_SPEC.md:110` | `pairing` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000350` | `SCREEN_SPEC.md:3543` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000351` | `app/Http/Controllers/SupportCardController.php:196` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000352` | `app/Services/Advisor/AdvisorExplainer.php:116` | `breeding` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000353` | `app/Services/Advisor/CloudflareExplanationProvider.php:51` | `breeding` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000354` | `app/Services/Career/TeamPanelBuilder.php:1033` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000355` | `app/Services/Legacy/AncestryGraph.php:39` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000356` | `composer.lock:8858` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000357` | `config/scenarios.php:905` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000358` | `database/seeders/UraFinaleRunsSeeder.php:39` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000359` | `database/seeders/UraFinaleRunsSeeder.php:426` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000360` | `database/seeders/UraFinaleRunsSeeder.php:656` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000361` | `docs/RESTART-CHECKPOINT-FRONTEND-2026-12-08.md:52` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000362` | `docs/SESSION_HANDOFF.md:439` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000363` | `docs/UMAMUSUME_REFERENCE.md:65` | `equine,lineage` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000364` | `docs/UMAMUSUME_REFERENCE.md:995` | `pairing` | Class 2: “pairing” is used as an ordinary mechanics/documentation sense.
+- `docs-000365` | `docs/UMAMUSUME_REFERENCE.md:1417` | `equine` | Class 3: the line records an explicit client/source-data quotation rather than authored framing.
+- `docs-000366` | `docs/UMAMUSUME_REFERENCE.md:2428` | `bloodline` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000367` | `docs/UMAMUSUME_REFERENCE.md:2453` | `equine` | Class 3: the line records an explicit client/source-data quotation rather than authored framing.
+- `docs-000368` | `docs/UMAMUSUME_REFERENCE.md:2454` | `breeding` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000369` | `docs/UMAMUSUME_REFERENCE.md:2456` | `bloodline` | Class 3: the line records an explicit client/source-data quotation rather than authored framing.
+- `docs-000370` | `docs/UMAMUSUME_REFERENCE.md:2458` | `equine,pairing` | Class 2: “pairing” is used as an ordinary mechanics/documentation sense.
+- `docs-000371` | `docs/UMAMUSUME_REFERENCE.md:2735` | `bloodline` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000372` | `docs/UMAMUSUME_REFERENCE.md:2928` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000373` | `docs/UMAMUSUME_REFERENCE.md:3140` | `equine` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000374` | `docs/UMAMUSUME_REFERENCE.md:4125` | `equine` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000375` | `docs/UMAMUSUME_REFERENCE.md:4326` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000376` | `docs/UMAMUSUME_REFERENCE.md:4335` | `equine` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000377` | `docs/UMAMUSUME_REFERENCE.md:4646` | `equine` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000378` | `docs/adr/0010-legacy-selection-payload.md:17` | `breeding,pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000013` | `docs/archive/mockups/screen-e-run-completion-v1.png` | `pony` | UNEXPLAINED: Guardian ruling required: compressed-byte collision: 'pony' at 0xb1ba; provenance is project pre-alpha mockup; not game/client source data and not gate source; no C-4 class 1–4 evidence.
+- `docs-000014` | `docs/archive/vibe_images/screen-e-run-completion-v1_1790492552556_2e5eecca.png` | `pony` | UNEXPLAINED: Guardian ruling required: compressed-byte collision: 'pony' at 0xb1ba; provenance is byte-identical project mockup re-upload; not game/client source data and not gate source; no C-4 class 1–4 evidence.
+- `docs-000381` | `docs/audits/2026-11-21-frontend-browser-review/00-coverage.md:92` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000382` | `docs/audits/2026-11-21-frontend-browser-review/01-findings.md:62` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000383` | `docs/audits/2026-11-21-frontend-browser-review/02-plan-reconciliation.md:75` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000384` | `docs/audits/2026-11-22-advisor-ai-audit/15-implementation-roadmap-f1-f6.md:43` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000385` | `docs/audits/2026-11-22-frontend-browser-review/01-findings.md:62` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000386` | `docs/audits/2026-11-22-frontend-browser-review/02-plan-reconciliation.md:75` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000387` | `docs/audits/2026-11-28-technical-review/README.md:221` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000388` | `docs/audits/2026-11-30-v26-combined-reconciliation/README.md:38` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000389` | `docs/audits/2026-11-30-v26-combined-reconciliation/README.md:75` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000390` | `docs/audits/AUD-20261208-BRANCH-RECONCILIATION-002.md:34` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000391` | `docs/audits/AUD-20261208-DOCS-BRANCH-ROUTING-003.md:26` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000392` | `docs/audits/AUD-20261208-UX-001.md:16` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000393` | `docs/audits/AUD-20261208-UX-001.md:576` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000394` | `docs/audits/reconciliation-rounds/rice-shower-unity-cup-round2-reconciliation.md:1235` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000395` | `docs/audits/reconciliation-rounds/rice-shower-unity-cup-round7-reconciliation.md:762` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000396` | `docs/audits/reconciliation-rounds/rice-shower-unity-cup-round7-reconciliation.md:764` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000397` | `docs/audits/reconciliation-rounds/rice-shower-unity-cup-round7-reconciliation.md:765` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000398` | `docs/audits/reconciliation-rounds/rice-shower-unity-cup-round7-reconciliation.md:769` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000399` | `docs/audits/reconciliation-rounds/rice-shower-unity-cup-round7-reconciliation.md:995` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000400` | `docs/audits/reconciliation-rounds/rice-shower-unity-cup-round7-reconciliation.md:996` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000401` | `docs/audits/reconciliation-rounds/scenario-flow-surface-s18-handoff.md:323` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000402` | `docs/audits/reconciliation-rounds/scenario-flow-surface-s18-handoff.md:460` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000403` | `docs/audits/ux-walkthroughs/rice-shower-unity-cup-ux-walk-4.md:751` | `pairing` | Class 2: “pairing” is used as an ordinary mechanics/documentation sense.
+- `docs-000404` | `docs/decision-packets/area-k-phase-n7-0007.txt:14` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000405` | `docs/decision-packets/area-k-phase-n7-0007.txt:18` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000406` | `docs/decision-packets/area-k-phase-n7-0008.txt:1` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000407` | `docs/decision-packets/area-k-phase-n7-0008.txt:5` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000408` | `docs/decision-packets/area-k-phase-n7-0008.txt:12` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000409` | `docs/decision-packets/area-k-phase-n7-0008.txt:17` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000410` | `docs/decision-packets/area-k-phase-n7-0008.txt:22` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000411` | `docs/decision-packets/area-k-phase-n7-0008.txt:24` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000412` | `docs/decision-packets/area-k-phase-n7-0008.txt:25` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000413` | `docs/decision-packets/area-k-phase-n7-0008.txt:35` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000414` | `docs/decision-packets/area-k-phase-n7-0008.txt:53` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000415` | `docs/decision-packets/area-k-phase-n7-0008.txt:57` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000416` | `docs/deprecated/REVIEW-2026-09-30.md:9` | `equine` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000417` | `docs/deprecated/REVIEW-2026-09-30.md:183` | `equine` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000418` | `docs/deprecated/REVIEW-2026-09-30.md:184` | `equine` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000419` | `docs/deprecated/REVIEW-2026-09-30.md:186` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000420` | `docs/deprecated/REVIEW-2026-09-30.md:317` | `tail` | Class 3: the line explicitly identifies the quoted client skill name as source data.
+- `docs-000421` | `docs/deprecated/REVIEW-2026-09-30.md:448` | `equine` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000422` | `docs/deprecated/REVIEW-2026-09-30.md:454` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000423` | `docs/design-research/_scratch/scripts/patch/patch_d185.py:12` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000424` | `docs/design-research/_scratch/scripts/patch/patch_screenshot_corrections.py:27` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000425` | `docs/design-research/_scratch/scripts/patch/patch_screenshot_corrections.py:32` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000426` | `docs/design-research/frontend-v2-wireframes/README.md:85` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000427` | `docs/design-research/frontend-v2-wireframes/assets/data/skills.js:413` | `tail` | Class 3: the hit is in captured client/source data, where the term is data rather than authored framing.
+- `docs-000428` | `docs/design-research/frontend-v2-wireframes/assets/data/skills.js:478` | `tail` | Class 3: the hit is in captured client/source data, where the term is data rather than authored framing.
+- `docs-000429` | `docs/design-research/frontend-v2-wireframes/assets/data/skills.js:781` | `tail` | Class 3: the hit is in captured client/source data, where the term is data rather than authored framing.
+- `docs-000430` | `docs/design-research/frontend-v2-wireframes/assets/data/skills.js:1384` | `bloodline` | Class 3: the hit is in captured client/source data, where the term is data rather than authored framing.
+- `docs-000431` | `docs/design-research/frontend-v2-wireframes/framework-check.mjs:30` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000432` | `docs/design-research/frontend-v2-wireframes/index.html:305` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000433` | `docs/design-research/scenario-detail-hfw-2026-11-09/VERIFICATION.md:20` | `pairing` | Class 2: “pairing” is used as an ordinary mechanics/documentation sense.
+- `docs-000434` | `docs/imports/Umamusume_Progress_Tracker_Runs.md:1396` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000435` | `docs/imports/Umamusume_Progress_Tracker_Runs.md:2338` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000436` | `docs/plan/PLAN-V3-RELEASE-QUALIFICATION-2026-12-05.md:38` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000437` | `docs/plan/TRAINERDESK-INTEGRATION-PLAN-2026-11-24.md:69` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000438` | `docs/plan/hermes-execution-plan-2026-11-17.md:151` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000439` | `docs/plan/hermes-execution-plan-2026-11-17.md:270` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000440` | `docs/plan/hermes-execution-plan-2026-11-17.md:437` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000441` | `docs/plan/hermes-execution-plan-2026-11-17.md:450` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000442` | `docs/plan/hermes-execution-plan-2026-11-17.md:458` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000443` | `docs/plan/hermes-execution-plan-2026-11-17.md:459` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000444` | `docs/plan/implementation-plan-2026-11-20.md:146` | `breeding` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000445` | `docs/plan/implementation-plan-2026-11-20.md:264` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000446` | `docs/plan/implementation-plan-2026-11-20.md:274` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000447` | `docs/plan/implementation-plan-2026-11-20.md:739` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000448` | `docs/plan/implementation-plan-2026-11-20.md:741` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000449` | `docs/plan/implementation-plan-2026-11-20.md:742` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000450` | `docs/plan/implementation-roadmap-v3.0.0.md:78` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000451` | `docs/plan/implementation-roadmap-v3.0.0.md:113` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000452` | `docs/plan/implementation-roadmap-v3.0.0.md:319` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000453` | `docs/plan/nativephp-windows-ci-repair-2026-11-21.md:124` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000454` | `docs/plan/nativephp-windows-ci-repair-2026-11-21.md:158` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000455` | `docs/plan/project-plan-2026-11-16.md:78` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000456` | `docs/plan/trainerdesk-complete-uiux-implementation-plan-2026-11-20.md:213` | `breeding` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000457` | `docs/plan/trainerdesk-complete-uiux-implementation-plan-2026-11-20.md:331` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000458` | `docs/plan/trainerdesk-complete-uiux-implementation-plan-2026-11-20.md:341` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000459` | `docs/plan/trainerdesk-complete-uiux-implementation-plan-2026-11-20.md:808` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000460` | `docs/plan/trainerdesk-complete-uiux-implementation-plan-2026-11-20.md:810` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000461` | `docs/plan/trainerdesk-complete-uiux-implementation-plan-2026-11-20.md:811` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000462` | `docs/plan/trainerdesk-complete-uiux-implementation-plan-2026-11-20.md:1248` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000463` | `docs/research-scratch-source/reference-integration-report-2026-10-15.md:116` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000464` | `docs/research-scratch-source/scripts/final_measure.py:6` | `breeding,dam,filly,foal,horse,mare,sire,stallion,🏇` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000465` | `docs/research-scratch-source/scripts/gates.py:64` | `breeding,dam,filly,foal,horse,mare,sire,stallion,🏇` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000466` | `docs/research-scratch-source/scripts/gates.py:73` | `breeding,dam,foal,horse,mare,sire` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000467` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:282` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000468` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:778` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000469` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:784` | `equine,lineage,tail` | Class 2: the substring “tail” occurs inside “detail”.
+- `docs-000470` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:800` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000471` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:887` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000472` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:1286` | `equine` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000473` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:1694` | `equine` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000474` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:1717` | `withers` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000475` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:5740` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000476` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:8995` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000477` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:10019` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000478` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:10108` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000479` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:10919` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000480` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:10968` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000481` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:11378` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000482` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:11530` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000483` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:13532` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000484` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:16590` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000485` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:16633` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000486` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:20438` | `tail` | Class 2: the substring “tail” occurs inside “detail”.
+- `docs-000487` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:20601` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000488` | `docs/research-scratch/AUDIT-AND-VERIFICATION.md:20738` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000489` | `docs/research-scratch/CATALOG-ROSTER-WORKSTREAM.md:4045` | `dam,mare,stable,tail` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000490` | `docs/research-scratch/CHARACTERS-SOURCE.md:145` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000491` | `docs/research-scratch/CHARACTERS-SOURCE.md:184` | `pedigree` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000492` | `docs/research-scratch/CHARACTERS-SOURCE.md:185` | `pedigree` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000493` | `docs/research-scratch/CONSOLIDATION-LOG.md:373` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000494` | `docs/research-scratch/DESIGN-AND-MECHANICS-REQUESTS.md:168` | `equine` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000495` | `docs/research-scratch/DESIGN-CORPUS.md:980` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000496` | `docs/research-scratch/DESIGN-CORPUS.md:989` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000497` | `docs/research-scratch/DESIGN-CORPUS.md:1285` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000498` | `docs/research-scratch/DESIGN-CORPUS.md:1632` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000499` | `docs/research-scratch/DESIGN-CORPUS.md:2241` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000500` | `docs/research-scratch/DESIGN-CORPUS.md:2561` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000501` | `docs/research-scratch/DESIGN-CORPUS.md:3329` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000502` | `docs/research-scratch/DESIGN-CORPUS.md:5396` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000503` | `docs/research-scratch/DOCUMENTATION-INVENTORY-2026-09-30.md:27` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000504` | `docs/research-scratch/DOCUMENTATION-INVENTORY-2026-09-30.md:528` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000505` | `docs/research-scratch/DOCUMENTATION-INVENTORY-2026-09-30.md:534` | `equine,lineage,tail` | Class 2: the substring “tail” occurs inside “detail”.
+- `docs-000506` | `docs/research-scratch/DOCUMENTATION-INVENTORY-2026-09-30.md:550` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000507` | `docs/research-scratch/DOCUMENTATION-INVENTORY-2026-09-30.md:637` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000508` | `docs/research-scratch/GOVERNANCE.md:1548` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000509` | `docs/research-scratch/PLANS-AND-BRIEFS.md:597` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000510` | `docs/research-scratch/PLANS-AND-BRIEFS.md:6233` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000511` | `docs/research-scratch/PROCESS-PLANS.md:147` | `equine` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000512` | `docs/research-scratch/PROCESS-PLANS.md:225` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000513` | `docs/research-scratch/PROCESS-PLANS.md:506` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000514` | `docs/research-scratch/PROCESS-PLANS.md:1173` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000515` | `docs/research-scratch/PROCESS-PLANS.md:1324` | `equine` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000516` | `docs/research-scratch/PROCESS-PLANS.md:8092` | `equine` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000517` | `docs/research-scratch/PROCESS-PLANS.md:9294` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000518` | `docs/research-scratch/PROCESS-PLANS.md:9931` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000519` | `docs/research-scratch/PROCESS-PLANS.md:10509` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000520` | `docs/research-scratch/PROCESS-PLANS.md:10530` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000521` | `docs/research-scratch/PROCESS-PLANS.md:10699` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000522` | `docs/research-scratch/PROCESS-PLANS.md:10700` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000523` | `docs/research-scratch/PROCESS-PLANS.md:10701` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000524` | `docs/research-scratch/PROCESS-PLANS.md:10702` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000525` | `docs/research-scratch/PROCESS-PLANS.md:11365` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000526` | `docs/research-scratch/PROCESS-PLANS.md:15563` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000527` | `docs/research-scratch/PROCESS-PLANS.md:17108` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000528` | `docs/research-scratch/PROCESS-PLANS.md:18030` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000529` | `docs/research-scratch/PROCESS-PLANS.md:19031` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000530` | `docs/research-scratch/PROCESS-PLANS.md:21747` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000531` | `docs/research-scratch/PROCESS-PLANS.md:22914` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000532` | `docs/research-scratch/PROCESS-PLANS.md:23836` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000533` | `docs/research-scratch/RACE-AND-SLICE-RESEARCH.md:1338` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000534` | `docs/research-scratch/RACE-AND-SLICE-RESEARCH.md:1413` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000535` | `docs/research-scratch/RACE-AND-SLICE-RESEARCH.md:1581` | `equine,horse` | Class 3: the line explicitly quotes a verbatim source string; the term is source data rather than authored framing.
+- `docs-000536` | `docs/research-scratch/RACE-AND-SLICE-RESEARCH.md:1615` | `pairing` | Class 2: “pairing” is used as an ordinary mechanics/documentation sense.
+- `docs-000537` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:55` | `equine,lineage` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000538` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:341` | `equine` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000539` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:451` | `equine` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000540` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:973` | `bloodline` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000541` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:1136` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000542` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:1140` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000543` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:1146` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000544` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:1187` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000545` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:1310` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000546` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:1342` | `equine` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000547` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:1664` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000548` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:2136` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000549` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:2140` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000550` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:2146` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000551` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:2270` | `equine` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000552` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:2490` | `bloodline` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000553` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:2680` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000554` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:2744` | `equine` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000555` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:3099` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000556` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:3571` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000557` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:3575` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000558` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:3581` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000559` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:3705` | `equine` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000560` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:3925` | `bloodline` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000561` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:4115` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000562` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:4179` | `equine` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000563` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:4534` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000564` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:5006` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000565` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:5010` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000566` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:5016` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000567` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:5140` | `equine` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000568` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:5360` | `bloodline` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000569` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:5550` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000570` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:5614` | `equine` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000571` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:5969` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000572` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:6059` | `equine` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000573` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:6228` | `breeding,dam,foal,hoof,horse,mare,sire,stable,🏇` | Class 2: the proper noun “Red Desire” contains “sire”; the quoted proper name “La dama perfetta” contains “dam”; the substring “sire” occurs inside “desired”; the substring “sire” occurs inside “desire”.
+- `docs-000574` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:6229` | `equine,horse` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000575` | `docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md:6239` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000576` | `docs/research-scratch/SCENARIO-PUBLISHER-REFERENCES.md:1594` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000577` | `docs/research-scratch/SCENARIO-PUBLISHER-REFERENCES.md:1629` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000578` | `docs/research-scratch/SKILLS-MECHANICS.md:37` | `pairing` | Class 2: “pairing” is used as an ordinary mechanics/documentation sense.
+- `docs-000579` | `docs/research-scratch/SKILLS-MECHANICS.md:467` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000580` | `docs/research-scratch/SKILLS-MECHANICS.md:534` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000581` | `docs/research-scratch/SKILLS-MECHANICS.md:1783` | `breeding,horse,stable,🏇` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000582` | `docs/research-scratch/SKILLS-MECHANICS.md:2342` | `breeding,foal,horse,stable,🏇` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000583` | `docs/research-scratch/SKILLS-MECHANICS.md:2366` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000584` | `docs/research-scratch/SLICE-RECORDS.md:4998` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000585` | `docs/research-scratch/SLICE-RECORDS.md:5061` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000586` | `docs/research-scratch/SLICE-RECORDS.md:6493` | `pairing,tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000587` | `docs/research-scratch/SLICE-RECORDS.md:6556` | `pairing,tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000588` | `docs/research-scratch/SLICE-RECORDS.md:7495` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000589` | `docs/research-scratch/SLICE-RECORDS.md:8599` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000590` | `docs/research-scratch/SLICE-RECORDS.md:10708` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000591` | `docs/research-scratch/SLICE-RECORDS.md:10773` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000592` | `docs/research-scratch/SLICE-RECORDS.md:10774` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000593` | `docs/research-scratch/SLICE-RECORDS.md:10821` | `pairing,stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `docs-000594` | `docs/research-scratch/SLICE-RECORDS.md:11183` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000595` | `docs/research-scratch/SLICE-RECORDS.md:13337` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000596` | `docs/research-scratch/SLICE-RECORDS.md:13398` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000597` | `docs/research-scratch/SLICE-RECORDS.md:13608` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000598` | `docs/research-scratch/SLICE-RECORDS.md:13639` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000599` | `docs/research-scratch/SLICE-RECORDS.md:17194` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000600` | `docs/research-scratch/SLICE-RECORDS.md:17499` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000601` | `docs/research-scratch/SLICE-RECORDS.md:17849` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000602` | `docs/research-scratch/SLICE-RECORDS.md:18380` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000603` | `docs/research-scratch/SLICE-RECORDS.md:20931` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000604` | `docs/research-scratch/SLICE-RECORDS.md:21038` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000605` | `docs/research-scratch/SLICE-RECORDS.md:21074` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000606` | `docs/research-scratch/SLICE-RECORDS.md:21359` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000607` | `docs/research-scratch/SLICE-RECORDS.md:21425` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000608` | `docs/research-scratch/SLICE-RECORDS.md:21429` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000609` | `docs/research-scratch/TRAINING-RUN-IMPORTS.md:1416` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000610` | `docs/research-scratch/TRAINING-RUN-IMPORTS.md:2358` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000611` | `docs/research-scratch/UX-DELIVERABLES.md:789` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000612` | `docs/research-scratch/UX-DELIVERABLES.md:810` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000613` | `docs/research-scratch/UX-DELIVERABLES.md:2338` | `equine` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000614` | `docs/research-scratch/UX-DELIVERABLES.md:2782` | `equine` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000615` | `docs/research-scratch/screenshot-notes/02-career-progression-screenshots.md:115` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000616` | `docs/research-scratch/screenshot-notes/PHASE-B-REPORT.md:153` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000617` | `docs/research-scratch/screenshot-notes/PHASE-B-REPORT.md:190` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000618` | `docs/roadmap/V3-RELEASE-ROADMAP-2026-12-05.md:46` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000619` | `docs/roadmap/archive/FRONTEND-RENDERED-VERIFICATION-ROADMAP-2026-11-22.md:76` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000620` | `docs/roadmap/implementation-roadmap-hermes-2026-11-16.md:29` | `breeding` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000621` | `docs/roadmap/v3.0.0-implementation-roadmap-2026-11-16.md:31` | `breeding,pairing` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `docs-000622` | `docs/sitrep/SITREP-FRONTEND-RESUME-HANDOFF-2026-12-09.md:4` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000623` | `docs/sitrep/SITREP-RESEARCH-COORDINATION-2026-12-09.md:84` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000624` | `docs/sitrep/archive/2026-11-16/sitrep-visual-overhaul-2026-11-16.md:129` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000625` | `docs/sitrep/archive/2026-11-16/sitrep-visual-overhaul-2026-11-16.md:136` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000626` | `docs/sitrep/archive/2026-11-17/sitrep-2026-11-17-s1-s2-wrap.md:267` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000627` | `docs/sitrep/archive/2026-11-17/sitrep-2026-11-17-s1-s2-wrap.md:293` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000628` | `docs/sitrep/archive/2026-11-18/sitrep-2026-11-18-hermes-mwg-recovery-session.md:354` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000629` | `docs/sitrep/archive/2026-11-18/sitrep-2026-11-18-mwg-phase3-roadmap-forensics.md:12` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000630` | `docs/sitrep/archive/2026-11-18/sitrep-2026-11-18-mwg-phase3-roadmap-forensics.md:49` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000631` | `docs/sitrep/archive/2026-11-18/sitrep-2026-11-18-mwg-phase3-roadmap-forensics.md:194` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000632` | `docs/sitrep/archive/2026-11-18/sitrep-2026-11-18-mwg-phase3-roadmap-forensics.md:198` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000633` | `docs/sitrep/archive/2026-11-18/sitrep-2026-11-18-mwg-phase3-roadmap-forensics.md:202` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000634` | `docs/sitrep/archive/2026-11-18/sitrep-2026-11-18-mwg-phase3-roadmap-forensics.md:203` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000635` | `docs/sitrep/archive/2026-11-18/sitrep-2026-11-18-mwg-phase3-roadmap-forensics.md:206` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000636` | `docs/sitrep/archive/2026-11-18/sitrep-2026-11-18-mwg-phase3-roadmap-forensics.md:258` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000637` | `docs/sitrep/archive/2026-11-18/sitrep-2026-11-18-remaining-work-instruction-set.md:176` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000638` | `docs/sitrep/archive/2026-11-18/sitrep-2026-11-18-sweep-reconciliation-and-patch-forensics.md:54` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000639` | `docs/sitrep/archive/2026-11-18/sitrep-2026-11-18-sweep-reconciliation-and-patch-forensics.md:56` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000640` | `docs/sitrep/archive/2026-11-18/sitrep-2026-11-18-sweep-reconciliation-and-patch-forensics.md:210` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000641` | `docs/sitrep/archive/2026-11-21/sitrep-frontend-completion-2026-11-21.md:324` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000642` | `docs/sitrep/archive/2026-11-21/sitrep-frontend-completion-2026-11-21.md:387` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000643` | `docs/sitrep/archive/2026-11-22/sitrep-frontend-rendered-verification-2026-11-22.md:128` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000644` | `docs/sitrep/consolidated/mwg-roadmap-recovery.md:76` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000645` | `docs/sitrep/consolidated/mwg-roadmap-recovery.md:84` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000646` | `docs/sitrep/sitrep-2026-11-17-s1-s2-wrap.md:267` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000647` | `docs/sitrep/sitrep-2026-11-17-s1-s2-wrap.md:293` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000648` | `docs/sitrep/sitrep-2026-11-18-hermes-mwg-recovery-session.md:354` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000649` | `docs/sitrep/sitrep-2026-11-18-mwg-phase3-roadmap-forensics.md:12` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000650` | `docs/sitrep/sitrep-2026-11-18-mwg-phase3-roadmap-forensics.md:49` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000651` | `docs/sitrep/sitrep-2026-11-18-mwg-phase3-roadmap-forensics.md:194` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000652` | `docs/sitrep/sitrep-2026-11-18-mwg-phase3-roadmap-forensics.md:198` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000653` | `docs/sitrep/sitrep-2026-11-18-mwg-phase3-roadmap-forensics.md:202` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000654` | `docs/sitrep/sitrep-2026-11-18-mwg-phase3-roadmap-forensics.md:203` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000655` | `docs/sitrep/sitrep-2026-11-18-mwg-phase3-roadmap-forensics.md:206` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000656` | `docs/sitrep/sitrep-2026-11-18-mwg-phase3-roadmap-forensics.md:258` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000657` | `docs/sitrep/sitrep-2026-11-18-remaining-work-instruction-set.md:176` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000658` | `docs/sitrep/sitrep-2026-11-18-sweep-reconciliation-and-patch-forensics.md:54` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000659` | `docs/sitrep/sitrep-2026-11-18-sweep-reconciliation-and-patch-forensics.md:56` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000660` | `docs/sitrep/sitrep-2026-11-18-sweep-reconciliation-and-patch-forensics.md:210` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000661` | `docs/sitrep/sitrep-visual-overhaul-2026-11-16.md:129` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000662` | `docs/sitrep/sitrep-visual-overhaul-2026-11-16.md:136` | `tail` | Class 2: “tail” is used as an ordinary technical/documentation sense.
+- `docs-000663` | `project-status.md:92` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000664` | `project-status.md:422` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000665` | `project-status.md:434` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000666` | `project-status.md:497` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000667` | `project-status.md:508` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000668` | `project-status.md:513` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000669` | `project-status.md:519` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000670` | `project-status.md:550` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000671` | `project-status.md:558` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000672` | `resources/js/components/legacy/AncestryNode.vue:41` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000673` | `resources/js/pages/Database/Events.vue:118` | `pairing` | Class 2: “pairing” is used as an ordinary mechanics/documentation sense.
+- `docs-000674` | `storage/full_bg_out.txt:980` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000675` | `storage/full_bg_out.txt:981` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000676` | `tests/Feature/Career/SpiritBurstCountdownTest.php:191` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000677` | `tests/Feature/SeededProvenanceNoteRefreshTest.php:140` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000678` | `tests/Feature/SeededProvenanceNoteRefreshTest.php:157` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000679` | `tests/Feature/SeededProvenanceNoteRefreshTest.php:206` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000680` | `tests/Feature/SeededProvenanceNoteRefreshTest.php:357` | `lineage` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000681` | `tests/Feature/UiHygieneTest.php:324` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000682` | `tests/Feature/UiHygieneTest.php:326` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000683` | `tests/browser/career-preflight.spec.ts:164` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000684` | `tests/browser/career-section-nav.spec.ts:135` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000685` | `tests/browser/database-parity.spec.ts:76` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000686` | `tests/browser/fixtures/visual-diff.ts:291` | `pairing` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000687` | `tests/browser/support-deck.spec.ts:351` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000688` | `tests/utils/recorded-races.ts:26` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000689` | `tests/utils/recorded-races.ts:36` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000690` | `tools/audit_status_register.py:92` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000691` | `tools/audit_status_register.py:93` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000692` | `tools/doc_census.py:234` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000693` | `tools/lore.php:82` | `filly,foal,hoof,horse,mane,mare,sire` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `docs-000694` | `tools/lore.php:89` | `bloodline,breeding,colt,equine,filly,gelding,hoof,lineage,mane,pairing,pedigree,pony,stallion,tail,thoroughbred,withers` | Class 4: the line is part of the lore gate’s own banned-pattern source list.
+- `docs-000695` | `tools/skills-inventory.php:289` | `tail` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+
+### code
+
+- `code-000001` | `resources/js/components/career/AdvisorAnalysisPanel.vue:11` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000002` | `resources/js/components/career/TeamRoster.vue:48` | `horse` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000003` | `resources/js/components/career/UnityCupEditor.vue:22` | `horse` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000004` | `resources/js/components/scenario/cards/GoalGroupCard.vue:9` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000005` | `resources/js/components/support/CardPicker.vue:13` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000006` | `resources/js/components/support/CardPicker.vue:151` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000007` | `resources/js/composables/useAdvisorAnalysis.ts:40` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000008` | `resources/js/composables/useAppearance.ts:34` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000009` | `resources/js/composables/useDialogLightDismiss.ts:12` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000010` | `resources/js/composables/useDialogLightDismiss.ts:41` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000011` | `resources/js/composables/useImeSafeSubmit.ts:114` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000012` | `resources/js/composables/useImeSafeSubmit.ts:117` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000013` | `resources/js/composables/useImeSafeSubmit.ts:130` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000014` | `resources/js/composables/useTheme.ts:11` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000015` | `resources/js/layouts/AppLayout.vue:162` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000016` | `resources/js/layouts/CareerLayout.vue:147` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000017` | `resources/js/layouts/SetupLayout.vue:141` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000018` | `resources/js/layouts/SetupLayout.vue:163` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000019` | `resources/js/pages/Career/TrainingDetail.vue:326` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000020` | `resources/js/pages/Career/TrainingDetail.vue:425` | `mount` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `code-000021` | `resources/js/pages/Career/TrainingDetail.vue:607` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000022` | `resources/js/pages/Catalog/Index.vue:5` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000023` | `resources/js/pages/Support/Builder.vue:167` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000024` | `resources/js/pages/Support/Builder.vue:265` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000025` | `resources/js/spa.ts:31` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000026` | `resources/js/spa.ts:87` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000027` | `tests/Feature/DialogLightDismissWiringTest.php:47` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000028` | `tests/Feature/SaveVeteranTest.php:341` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000029` | `tests/Feature/SaveVeteranTest.php:346` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000030` | `tests/Feature/SaveVeteranTest.php:363` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000031` | `tests/Feature/SaveVeteranTest.php:366` | `mount` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `code-000032` | `tests/Feature/VeteranLibraryScreenTest.php:303` | `mare` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000033` | `tests/Feature/VeteranLibraryScreenTest.php:315` | `sire` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000034` | `tests/Feature/VeteranLibraryScreenTest.php:335` | `mare` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000035` | `tests/Feature/VeteranLibraryScreenTest.php:346` | `mare` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000036` | `tests/Feature/VeteranLibraryScreenTest.php:372` | `mare` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000037` | `tests/Feature/VeteranLibraryScreenTest.php:390` | `sire` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000038` | `tests/Feature/VeteranLibraryScreenTest.php:406` | `mare` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000039` | `tests/Feature/VeteranLibraryScreenTest.php:426` | `mare` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000040` | `tests/Feature/VeteranLibraryScreenTest.php:437` | `mare` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000041` | `tests/Unit/advisor-navigation.test.mjs:69` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000042` | `tests/browser/base-select.spec.ts:54` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000043` | `tests/browser/card-section.spec.ts:50` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000044` | `tests/browser/card-section.spec.ts:55` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000045` | `tests/browser/card-section.spec.ts:57` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000046` | `tests/browser/career-cockpit-advisor-ai.spec.ts:233` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000047` | `tests/browser/career-cockpit-advisor-ai.spec.ts:236` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000048` | `tests/browser/career-cockpit-advisor-ai.spec.ts:242` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000049` | `tests/browser/career-cockpit.spec.ts:1022` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000050` | `tests/browser/career-cockpit.spec.ts:1046` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000051` | `tests/browser/career-training-draft-persistence.spec.ts:11` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000052` | `tests/browser/career-training-draft-persistence.spec.ts:310` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000053` | `tests/browser/fixtures/absence-note.html:8` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000054` | `tests/browser/fixtures/absence-note.ts:20` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000055` | `tests/browser/fixtures/ancestry-node-picker.html:8` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000056` | `tests/browser/fixtures/ancestry-node-picker.ts:48` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000057` | `tests/browser/fixtures/base-select.html:8` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000058` | `tests/browser/fixtures/base-select.ts:61` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000059` | `tests/browser/fixtures/card-section.html:8` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000060` | `tests/browser/fixtures/card-section.ts:27` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000061` | `tests/browser/fixtures/combobox.html:8` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000062` | `tests/browser/fixtures/combobox.ts:30` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000063` | `tests/browser/fixtures/data-table.html:8` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000064` | `tests/browser/fixtures/data-table.ts:82` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000065` | `tests/browser/fixtures/form-field.html:8` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000066` | `tests/browser/fixtures/form-field.ts:124` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000067` | `tests/browser/fixtures/ime-enter.html:8` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000068` | `tests/browser/fixtures/ime-enter.ts:85` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000069` | `tests/browser/fixtures/provenance-badge.html:8` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000070` | `tests/browser/fixtures/provenance-badge.ts:6` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000071` | `tests/browser/fixtures/provenance-badge.ts:16` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000072` | `tests/browser/fixtures/provenance-badge.ts:24` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000073` | `tests/browser/fixtures/provenance-mark.html:8` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000074` | `tests/browser/fixtures/provenance-mark.ts:31` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000075` | `tests/browser/fixtures/section.html:8` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000076` | `tests/browser/fixtures/section.ts:28` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000077` | `tests/browser/fixtures/stat-badge.html:10` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000078` | `tests/browser/fixtures/stat-badge.ts:31` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000079` | `tests/browser/fixtures/stat-visuals.html:8` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000080` | `tests/browser/fixtures/stat-visuals.ts:26` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000081` | `tests/browser/fixtures/status-badge.html:8` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000082` | `tests/browser/fixtures/status-badge.ts:24` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000083` | `tests/browser/fixtures/sticky-footer.html:79` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000084` | `tests/browser/fixtures/sticky-footer.ts:33` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000085` | `tests/browser/fixtures/sub-cell.html:8` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000086` | `tests/browser/fixtures/sub-cell.ts:26` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000087` | `tests/browser/fixtures/team-race-facility-panel.html:9` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000088` | `tests/browser/fixtures/team-race-facility-panel.ts:16` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000089` | `tests/browser/fixtures/text-input.html:8` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000090` | `tests/browser/fixtures/text-input.ts:55` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000091` | `tests/browser/fixtures/wizard-screenshots.ts:64` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000092` | `tests/browser/fixtures/wizard-verify.ts:71` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000093` | `tests/browser/fixtures/wizard-verify.ts:72` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000094` | `tests/browser/provenance-badge.spec.ts:57` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000095` | `tests/browser/provenance-badge.spec.ts:85` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000096` | `tests/browser/provenance-badge.spec.ts:88` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000097` | `tests/browser/provenance-badge.spec.ts:90` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000098` | `tests/browser/setup-shell.spec.ts:35` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000099` | `tests/browser/team-race-facility-panel.spec.ts:78` | `mount` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000100` | `app/Http/Controllers/Career/AdvisorAnalysisController.php:30` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000101` | `app/Http/Controllers/Career/CockpitController.php:702` | `account` | Class 2: the term is an ordinary technical/account sense, not character framing.
+- `code-000102` | `app/Http/Controllers/Career/DeckSelectController.php:84` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000103` | `app/Http/Controllers/Career/DeckSelectController.php:320` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000104` | `app/Http/Controllers/Career/DeckSelectController.php:327` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000105` | `app/Http/Controllers/Career/InheritanceEventController.php:27` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000106` | `app/Http/Controllers/Career/PreflightController.php:499` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000107` | `app/Http/Controllers/Career/ResultController.php:32` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000108` | `app/Http/Controllers/Career/ResultController.php:40` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000109` | `app/Http/Controllers/Career/SaveVeteranController.php:29` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000110` | `app/Http/Controllers/Career/SaveVeteranController.php:115` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000111` | `app/Http/Controllers/Career/SaveVeteranController.php:172` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000112` | `app/Http/Controllers/DatabaseController.php:112` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000113` | `app/Http/Controllers/DatabaseController.php:800` | `strength` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000114` | `app/Http/Controllers/ReviewController.php:319` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000115` | `app/Http/Controllers/SupportCardController.php:583` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000116` | `app/Http/Controllers/SupportCardController.php:860` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000117` | `app/Http/Controllers/VeteranController.php:248` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000118` | `app/Http/Controllers/VeteranController.php:330` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000119` | `app/Http/Controllers/VeteranController.php:331` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000120` | `app/Http/Controllers/VeteranController.php:358` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000121` | `app/Http/Controllers/VeteranController.php:364` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000122` | `app/Http/Controllers/VeteranController.php:367` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000123` | `app/Http/Requests/LegacySearchRequest.php:16` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000124` | `app/Http/Requests/StoreLegacySelectionRequest.php:96` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000125` | `app/Http/Requests/StoreLegacySelectionRequest.php:97` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000126` | `app/Models/DeckSlot.php:18` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000127` | `app/Models/Legacy/LegacySelectionPayload.php:241` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000128` | `app/Models/SupportCard.php:26` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000129` | `app/Models/SupportCard.php:60` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000130` | `app/Models/SupportCard.php:119` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000131` | `app/Models/SupportCard.php:127` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000132` | `app/Models/SupportCard.php:139` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000133` | `app/Services/Advisor/AdvisorExplainer.php:317` | `factor,luck` | Class 2: the term is an ordinary mechanics label, not character framing.
+- `code-000134` | `app/Services/Advisor/CandidateActions.php:154` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000135` | `app/Services/Advisor/ClefDecisionProvider.php:28` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000136` | `app/Services/Advisor/CloudflareDecisionProvider.php:57` | `account` | Class 2: the term is an ordinary technical/account sense, not character framing.
+- `code-000137` | `app/Services/Advisor/CloudflareEmbeddingProvider.php:47` | `account` | Class 2: the term is an ordinary technical/account sense, not character framing.
+- `code-000138` | `app/Services/Advisor/CloudflareExplanationProvider.php:294` | `factor,luck` | Class 2: the term is an ordinary mechanics label, not character framing.
+- `code-000139` | `app/Services/Career/RaceStripBuilder.php:92` | `planned` | Class 2: the term is an ordinary mechanics/adjective sense, not character framing.
+- `code-000140` | `app/Services/Career/RunSkillInventory.php:257` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000141` | `app/Services/Career/SetupDraft.php:44` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000142` | `app/Services/Career/TrackblazerPanelBuilder.php:630` | `planned` | Class 2: the term is an ordinary mechanics/adjective sense, not character framing.
+- `code-000143` | `app/Services/Career/TrackblazerPanelBuilder.php:682` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000144` | `app/Services/Career/TrackblazerPanelBuilder.php:692` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000145` | `app/Services/Career/TrackblazerPanelBuilder.php:693` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000146` | `app/Services/Career/TrackblazerPanelBuilder.php:694` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000147` | `app/Services/DataPipeline/Parsers/GametoraRaceParser.php:34` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000148` | `app/Services/DataPipeline/Parsers/GametoraRaceParser.php:44` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000149` | `app/Services/DataPipeline/Parsers/GametoraRaceParser.php:45` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000150` | `app/Services/DataPipeline/Parsers/GametoraSupportCardParser.php:17` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000151` | `app/Services/Legacy/StartingCapProjection.php:20` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000152` | `app/Services/Legacy/StartingCapProjection.php:25` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000153` | `app/Services/Legacy/StartingCapProjection.php:84` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000154` | `app/Services/Legacy/VeteranRow.php:22` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000155` | `app/Services/ScenarioCaps.php:103` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000156` | `app/Services/ScenarioCaps.php:105` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000157` | `config/advisor_ai.php:126` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000158` | `config/advisor_ai.php:130` | `account` | Class 2: the term is an ordinary technical/account sense, not character framing.
+- `code-000159` | `config/database-safety.php:108` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000160` | `config/langfuse.php:9` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000161` | `config/latitude.php:9` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000162` | `config/queue.php:60` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000163` | `config/scenarios.php:870` | `luck` | Class 3: the configured item title is explicitly documented as verbatim client source data.
+- `code-000164` | `config/scenarios.php:871` | `luck` | Class 1: the line explicitly names prohibited vocabulary to forbid or govern it.
+- `code-000165` | `config/scenarios.php:892` | `luck` | Class 3: the configured item title is explicitly documented as verbatim client source data.
+- `code-000166` | `config/scenarios.php:929` | `luck` | Class 3: the configured item title is explicitly documented as verbatim client source data.
+- `code-000167` | `database/factories/DeckSlotFactory.php:56` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000168` | `database/factories/SupportCardFactory.php:92` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000169` | `database/factories/SupportCardFactory.php:95` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000170` | `database/migrations/2026_09_30_142618_create_support_cards_and_support_effects_tables.php:43` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000171` | `database/migrations/2026_09_30_151945_correct_support_card_schema_and_constraints.php:229` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000172` | `database/migrations/2026_10_09_120000_add_ownership_to_deck_slots_table.php:12` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000173` | `database/migrations/2026_10_13_120000_create_trainee_goals_table.php:26` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000174` | `database/migrations/2026_11_24_120000_create_roster_members_table.php:42` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000175` | `database/seeders/RosyDreamsRiceShowerSeeder.php:97` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000176` | `resources/css/app.css:129` | `grass` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000177` | `resources/css/app.css:203` | `grass` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000178` | `resources/css/app.css:370` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000179` | `resources/css/app.css:544` | `grass` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000180` | `resources/css/app.css:1042` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000001` | `resources/img/backdrop-dreamers-dawn.png` | `luck` | UNEXPLAINED: Guardian ruling required: compressed-byte collision: 'luck' at 0x27d21; provenance is commissioned original artwork; not game/client source data and not gate source; no C-4 class 1–4 evidence.
+- `code-000182` | `resources/js/components/Form/BaseSelect.vue:20` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000183` | `resources/js/components/ProvenanceMark.vue:62` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000184` | `resources/js/components/legacy/AncestryNode.vue:104` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000185` | `resources/js/components/scenario/UraPreFinalReview.vue:26` | `strength` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000186` | `resources/js/components/support/DeckSummary.vue:6` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000187` | `resources/js/components/support/DeckSummary.vue:197` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000188` | `resources/js/components/support/SupportCardCatalog.vue:454` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000189` | `resources/js/components/support/SupportSlot.vue:197` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000190` | `resources/js/components/support/SupportTypeMark.vue:102` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000191` | `resources/js/components/support/SupportTypeMark.vue:103` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000192` | `resources/js/components/support/SupportTypeMark.vue:104` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000193` | `resources/js/components/ui/Section.vue:45` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000194` | `resources/js/pages/Career/BuildTarget.vue:644` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000195` | `resources/js/pages/Career/Cockpit.vue:187` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000196` | `resources/js/pages/Career/DeckSelect.vue:13` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000197` | `resources/js/pages/Career/DeckSelect.vue:15` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000198` | `resources/js/pages/Career/DeckSelect.vue:193` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000199` | `resources/js/pages/Career/DeckSelect.vue:212` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000200` | `resources/js/pages/Career/DeckSelect.vue:698` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000201` | `resources/js/pages/Career/LegacySelect.vue:380` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000202` | `resources/js/pages/Career/LegacySelect.vue:529` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000203` | `resources/js/pages/Career/LegacySelect.vue:530` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000204` | `resources/js/pages/Career/LegacySelect.vue:536` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000205` | `resources/js/pages/Career/LegacySelect.vue:836` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000206` | `resources/js/pages/Career/RacePlanner.vue:262` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000207` | `resources/js/pages/Career/Result.vue:184` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000208` | `resources/js/pages/Career/Result.vue:185` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000209` | `resources/js/pages/Career/Result.vue:186` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000210` | `resources/js/pages/Career/Result.vue:445` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000211` | `resources/js/pages/Career/Result.vue:446` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000212` | `resources/js/pages/Career/SkillsPlanner.vue:137` | `planned` | Class 2: the term is an ordinary mechanics/adjective sense, not character framing.
+- `code-000213` | `resources/js/pages/Career/SkillsPlanner.vue:141` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000214` | `resources/js/pages/Career/SkillsPlanner.vue:192` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000215` | `resources/js/pages/Career/SkillsPlanner.vue:194` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000216` | `resources/js/pages/Career/SkillsPlanner.vue:220` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000217` | `resources/js/pages/Career/SkillsPlanner.vue:255` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000218` | `resources/js/pages/Career/SkillsPlanner.vue:275` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000219` | `resources/js/pages/Career/SkillsPlanner.vue:466` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000220` | `resources/js/pages/Career/SkillsPlanner.vue:475` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000221` | `resources/js/pages/Career/SkillsPlanner.vue:483` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000222` | `resources/js/pages/Career/SkillsPlanner.vue:547` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000223` | `resources/js/pages/Career/SkillsPlanner.vue:559` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000224` | `resources/js/pages/Career/SkillsPlanner.vue:625` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000225` | `resources/js/pages/Career/SkillsPlanner.vue:627` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000226` | `resources/js/pages/Career/SkillsPlanner.vue:669` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000227` | `resources/js/pages/Career/SkillsPlanner.vue:670` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000228` | `resources/js/pages/Career/SkillsPlanner.vue:672` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000229` | `resources/js/pages/Career/SkillsPlanner.vue:708` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000230` | `resources/js/pages/Career/SkillsPlanner.vue:719` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000231` | `resources/js/pages/Career/SkillsPlanner.vue:721` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000232` | `resources/js/pages/Career/SkillsPlanner.vue:931` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000233` | `resources/js/pages/Database/RaceDetail.vue:370` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000234` | `resources/js/pages/Database/Sparks.vue:115` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000235` | `resources/js/pages/Database/Sparks.vue:159` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000236` | `resources/js/pages/Database/Sparks.vue:286` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000237` | `resources/js/pages/Legacy/Builder.vue:29` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000238` | `resources/js/pages/Legacy/Builder.vue:368` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000239` | `resources/js/pages/Legacy/Builder.vue:634` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000240` | `resources/js/pages/Legacy/Builder.vue:635` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000241` | `resources/js/pages/Legacy/Builder.vue:829` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000242` | `resources/js/pages/Legacy/Builder.vue:860` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000243` | `resources/js/pages/Legacy/Compare.vue:244` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000244` | `resources/js/pages/Legacy/Compare.vue:547` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000245` | `resources/js/pages/Legacy/Compare.vue:564` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000246` | `resources/js/pages/Preferences/Edit.vue:250` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000247` | `resources/js/pages/Preferences/Edit.vue:257` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000248` | `resources/js/pages/Support/Builder.vue:384` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000249` | `resources/js/pages/SupportCards/Index.vue:156` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000250` | `resources/js/pages/SupportCards/Index.vue:436` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000251` | `resources/js/pages/Veterans/Compare.vue:14` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000252` | `resources/js/pages/Veterans/Compare.vue:138` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000253` | `resources/js/pages/Veterans/Compare.vue:224` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000254` | `resources/js/pages/Veterans/Compare.vue:225` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000255` | `resources/js/pages/Veterans/Compare.vue:226` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000256` | `resources/js/pages/Veterans/Compare.vue:228` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000257` | `resources/js/pages/Veterans/Compare.vue:517` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000258` | `resources/js/pages/Veterans/Compare.vue:528` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000259` | `resources/js/pages/Veterans/Compare.vue:532` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000260` | `resources/js/pages/Veterans/Compare.vue:543` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000261` | `resources/js/pages/Veterans/Compare.vue:547` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000262` | `resources/js/pages/Veterans/Compare.vue:558` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000263` | `resources/js/pages/Veterans/Compare.vue:562` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000264` | `resources/js/pages/Veterans/Compare.vue:573` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000265` | `resources/js/pages/Veterans/Compare.vue:753` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000266` | `resources/js/pages/Veterans/Index.vue:8` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000267` | `resources/js/pages/Veterans/Index.vue:22` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000268` | `resources/js/pages/Veterans/Index.vue:219` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000269` | `resources/js/pages/Veterans/Show.vue:332` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000270` | `resources/views/errors/419.blade.php:10` | `login` | Class 2: the term is an ordinary authentication-boundary sense, not character framing.
+- `code-000271` | `tests/Feature/AdvisorAiPipelineTest.php:32` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000272` | `tests/Feature/AdvisorAiPipelineTest.php:74` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000273` | `tests/Feature/AdvisorAiPipelineTest.php:843` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000274` | `tests/Feature/AdvisorAnalysisRouteTest.php:64` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000275` | `tests/Feature/AdvisorRevisionParityTest.php:101` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000276` | `tests/Feature/AdvisorRevisionTest.php:61` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000277` | `tests/Feature/AgentSessionIsolationTest.php:482` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000278` | `tests/Feature/ApiV1SupportCardTest.php:33` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000279` | `tests/Feature/ApiV1SupportCardTest.php:86` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000280` | `tests/Feature/ApiV1SupportCardTest.php:108` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000281` | `tests/Feature/ApiV1SupportCardTest.php:114` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000282` | `tests/Feature/ApiV1SupportCardTest.php:128` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000283` | `tests/Feature/ApiV1SupportCardTest.php:130` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000284` | `tests/Feature/ApiV1SupportCardTest.php:133` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000285` | `tests/Feature/Career/BuildTargetHintLevelTest.php:155` | `grass` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000286` | `tests/Feature/Career/DeckSelectScenarioHintsTest.php:112` | `grass` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000287` | `tests/Feature/CareerDeckSummaryTest.php:33` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000288` | `tests/Feature/CareerInheritanceEventTest.php:68` | `grass` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000289` | `tests/Feature/CareerLegacyDeckStepsTest.php:39` | `grass` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000290` | `tests/Feature/CareerLegacyDeckStepsTest.php:138` | `grass` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000291` | `tests/Feature/CareerLegacyDeckStepsTest.php:156` | `grass` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000292` | `tests/Feature/CareerLegacyDeckStepsTest.php:211` | `grass` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000293` | `tests/Feature/CareerLegacyDeckStepsTest.php:534` | `grass` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000294` | `tests/Feature/CareerLegacyDeckStepsTest.php:596` | `grass` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000295` | `tests/Feature/CareerLegacyDeckStepsTest.php:626` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000296` | `tests/Feature/CareerLegacyDeckStepsTest.php:627` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000297` | `tests/Feature/CareerPreflightTest.php:70` | `grass` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000298` | `tests/Feature/CareerPreflightTest.php:347` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000299` | `tests/Feature/CareerSkillsPlannerSpendParityTest.php:167` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000300` | `tests/Feature/CareerSkillsPlannerSpendParityTest.php:183` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000301` | `tests/Feature/CareerSkillsPlannerTest.php:770` | `planned` | Class 2: the term is an ordinary mechanics/adjective sense, not character framing.
+- `code-000302` | `tests/Feature/CareerSkillsPlannerTest.php:837` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000303` | `tests/Feature/DatabaseTest.php:345` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000304` | `tests/Feature/EnrichRacesGuardTest.php:52` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000305` | `tests/Feature/GametoraRaceParserTest.php:14` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000306` | `tests/Feature/GametoraSupportCardParserTest.php:71` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000307` | `tests/Feature/GametoraSupportCardParserTest.php:79` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000308` | `tests/Feature/GametoraSupportCardParserTest.php:103` | `gacha` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000309` | `tests/Feature/GuestParentAccessibleNameTest.php:10` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000310` | `tests/Feature/GuestParentAccessibleNameTest.php:59` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000311` | `tests/Feature/GuestParentAccessibleNameTest.php:62` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000312` | `tests/Feature/GuestParentAccessibleNameTest.php:66` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000313` | `tests/Feature/ImportedRunSkillEvidenceTest.php:176` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000314` | `tests/Feature/ImportedRunSkillEvidenceTest.php:187` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000315` | `tests/Feature/ImportedRunSkillEvidenceTest.php:318` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000316` | `tests/Feature/ImportedRunSkillEvidenceTest.php:358` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000317` | `tests/Feature/ImportedRunSkillEvidenceTest.php:391` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000318` | `tests/Feature/InvariantSelfCheckTest.php:377` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000319` | `tests/Feature/LegacyLabPageTest.php:54` | `grass` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000320` | `tests/Feature/LegacyLabPageTest.php:171` | `grass` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000321` | `tests/Feature/LegacyLabPageTest.php:271` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000322` | `tests/Feature/LegacyLabPageTest.php:299` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000323` | `tests/Feature/LegacyLabPageTest.php:305` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000324` | `tests/Feature/LegacyLabPageTest.php:370` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000325` | `tests/Feature/LegacyLabPageTest.php:394` | `grass` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000326` | `tests/Feature/LegacyLabPageTest.php:421` | `grass` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000327` | `tests/Feature/LegacyLabPageTest.php:486` | `grass` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000328` | `tests/Feature/LegacyLabPageTest.php:515` | `grass` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000329` | `tests/Feature/LegacySelectionSchemaTest.php:205` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000330` | `tests/Feature/PreferenceControlsTest.php:354` | `account` | Class 2: the term is an ordinary technical/account sense, not character framing.
+- `code-000331` | `tests/Feature/ProviderContractTest.php:20` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000332` | `tests/Feature/ProviderContractTest.php:34` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000333` | `tests/Feature/ProviderContractTest.php:42` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000334` | `tests/Feature/RunSkillInventoryTest.php:161` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000335` | `tests/Feature/RunSkillInventoryTest.php:163` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000336` | `tests/Feature/RunSkillInventoryTest.php:186` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000337` | `tests/Feature/SaveVeteranTest.php:17` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000338` | `tests/Feature/SaveVeteranTest.php:76` | `grass` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000339` | `tests/Feature/ScheduledRaceStatusTest.php:194` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000340` | `tests/Feature/SeededProvenanceNoteRefreshTest.php:400` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000341` | `tests/Feature/ShopPurchasePayloadTest.php:41` | `luck` | Class 3: the test asserts the configured verbatim client item title rather than authored framing.
+- `code-000342` | `tests/Feature/SnapshotOwnedSkillsTest.php:16` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000343` | `tests/Feature/SnapshotOwnedSkillsTest.php:85` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000344` | `tests/Feature/SparkTargetValidationTest.php:94` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000345` | `tests/Feature/SupportCardFetchTest.php:54` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000346` | `tests/Feature/SupportCardPageTest.php:58` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000347` | `tests/Feature/SupportCardPageTest.php:842` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000348` | `tests/Feature/SupportCardPageTest.php:998` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000349` | `tests/Feature/SupportCardPageTest.php:1004` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000350` | `tests/Feature/SupportCardTest.php:90` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000351` | `tests/Feature/SupportCardTest.php:94` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000352` | `tests/Feature/SupportCardTest.php:99` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000353` | `tests/Feature/SupportCardTest.php:100` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000354` | `tests/Feature/SupportCardTest.php:103` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000355` | `tests/Feature/SupportCardTest.php:104` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000356` | `tests/Feature/SupportCardTest.php:160` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000357` | `tests/Feature/SupportCardTest.php:263` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000358` | `tests/Feature/SupportDeckBuilderTest.php:58` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000359` | `tests/Feature/SupportDeckBuilderTest.php:61` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000360` | `tests/Feature/SupportDeckBuilderTest.php:148` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000361` | `tests/Feature/SupportDeckBuilderTest.php:158` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000362` | `tests/Feature/SupportDeckBuilderTest.php:493` | `strength` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000363` | `tests/Feature/TrackblazerCockpitTest.php:83` | `luck` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000364` | `tests/Feature/TrackblazerCockpitTest.php:92` | `luck` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000365` | `tests/Feature/TrackblazerCockpitTest.php:225` | `gacha,jewel,strength` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000366` | `tests/Feature/TrackblazerPlanningTest.php:405` | `gacha,jewel,strength` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000367` | `tests/Feature/UnityCupTeamRaceSlotTest.php:132` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000368` | `tests/Feature/UraFinaleSurfacesTest.php:304` | `archived` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000369` | `tests/Feature/UraFinaleSurfacesTest.php:377` | `strength` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000370` | `tests/Feature/UraFinaleSurfacesTest.php:387` | `strength` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000371` | `tests/Fixtures/gametora-skills.sample.json:65` | `sand` | Class 3: the fixture stores captured client skill data; the term is data rather than authored framing.
+- `code-000372` | `tests/Unit/Advisor/CloudflareDecisionProviderTest.php:32` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000373` | `tests/Unit/Advisor/CloudflareDecisionProviderTest.php:119` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000374` | `tests/Unit/Advisor/CloudflareDecisionProviderTest.php:146` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000375` | `tests/Unit/Advisor/CloudflareDecisionProviderTest.php:169` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000376` | `tests/Unit/Advisor/CloudflareDecisionProviderTest.php:186` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000377` | `tests/Unit/Advisor/CloudflareDecisionProviderTest.php:202` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000378` | `tests/Unit/Advisor/CloudflareDecisionProviderTest.php:217` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000379` | `tests/Unit/Advisor/CloudflareExplanationProviderTest.php:29` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000380` | `tests/Unit/Advisor/CloudflareExplanationProviderTest.php:100` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000381` | `tests/Unit/Advisor/CloudflareExplanationProviderTest.php:121` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000382` | `tests/Unit/Advisor/CloudflareExplanationProviderTest.php:142` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000383` | `tests/Unit/Advisor/CloudflareExplanationProviderTest.php:167` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000384` | `tests/Unit/Advisor/CloudflareExplanationProviderTest.php:191` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000385` | `tests/Unit/LoreSnippetTest.php:16` | `dam` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000386` | `tests/Unit/LoreSnippetTest.php:17` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000387` | `tests/Unit/LoreSnippetTest.php:103` | `dam` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000388` | `tests/Unit/LoreSnippetTest.php:104` | `dam` | Class 2: the substring “dam” occurs inside “damaged”.
+- `code-000389` | `tests/Unit/LoreSnippetTest.php:106` | `dam` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000390` | `tests/Unit/LoreSnippetTest.php:107` | `dam` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000391` | `tests/Unit/LoreSnippetTest.php:110` | `dam` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000392` | `tests/Unit/LoreSnippetTest.php:139` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000393` | `tests/Unit/LoreSnippetTest.php:142` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000394` | `tests/browser/career-cockpit.spec.ts:780` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000395` | `tests/browser/career-legacy-deck-steps.spec.ts:120` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000396` | `tests/browser/career-legacy-deck-steps.spec.ts:139` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000397` | `tests/browser/career-legacy-deck-steps.spec.ts:141` | `factor` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000398` | `tests/browser/career-race-decision.spec.ts:70` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000399` | `tests/browser/career-skills-planner.spec.ts:10` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000400` | `tests/browser/career-skills-planner.spec.ts:83` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000401` | `tests/browser/career-skills-planner.spec.ts:95` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000402` | `tests/browser/career-skills-planner.spec.ts:106` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000403` | `tests/browser/career-skills-planner.spec.ts:113` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000404` | `tests/browser/career-skills-planner.spec.ts:117` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000405` | `tests/browser/career-skills-planner.spec.ts:132` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000406` | `tests/browser/career-skills-planner.spec.ts:134` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000407` | `tests/browser/career-skills-planner.spec.ts:135` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000408` | `tests/browser/career-skills-planner.spec.ts:144` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000409` | `tests/browser/career-skills-planner.spec.ts:151` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000410` | `tests/browser/career-skills-planner.spec.ts:155` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000411` | `tests/browser/career-skills-planner.spec.ts:158` | `planned` | Class 2: the term is an ordinary mechanics/adjective sense, not character framing.
+- `code-000412` | `tests/browser/career-skills-planner.spec.ts:161` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000413` | `tests/browser/career-skills-planner.spec.ts:165` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000414` | `tests/browser/career-skills-planner.spec.ts:168` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000415` | `tests/browser/career-skills-planner.spec.ts:174` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000416` | `tests/browser/career-skills-planner.spec.ts:182` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000417` | `tests/browser/career-skills-planner.spec.ts:183` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000418` | `tests/browser/career-skills-planner.spec.ts:188` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000419` | `tests/browser/career-skills-planner.spec.ts:191` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000420` | `tests/browser/career-skills-planner.spec.ts:193` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000421` | `tests/browser/career-skills-planner.spec.ts:197` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000422` | `tests/browser/career-skills-planner.spec.ts:314` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000423` | `tests/browser/career-skills-planner.spec.ts:318` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000424` | `tests/browser/career-skills-planner.spec.ts:328` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000425` | `tests/browser/career-skills-planner.spec.ts:331` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000426` | `tests/browser/career-skills-planner.spec.ts:400` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000427` | `tests/browser/career-skills-planner.spec.ts:409` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000428` | `tests/browser/career-skills-planner.spec.ts:410` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000429` | `tests/browser/career-skills-planner.spec.ts:417` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000430` | `tests/browser/career-skills-planner.spec.ts:421` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000431` | `tests/browser/career-skills-planner.spec.ts:425` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000432` | `tests/browser/career-skills-planner.spec.ts:429` | `planned` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000433` | `tests/browser/character-accent-appearance.spec.ts:79` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000434` | `tests/browser/dashboard.spec.ts:229` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000435` | `tests/browser/database-parity.spec.ts:209` | `factor` | Class 2: the term is an ordinary mechanics/property label, not character framing.
+- `code-000436` | `tests/browser/fixtures/riceShowerUnityCup.fixture.ts:47` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000437` | `tests/browser/fixtures/riceShowerUnityCup.fixture.ts:49` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000438` | `tests/browser/fixtures/riceShowerUnityCup.fixture.ts:58` | `stable` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000439` | `tests/browser/layout-width.spec.ts:9` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000440` | `tests/browser/legacy.spec.ts:212` | `grass` | Class 3: the test uses the verbatim client character name as source data.
+- `code-000441` | `tests/browser/legacy.spec.ts:213` | `grass` | Class 3: the test uses the verbatim client character name as source data.
+- `code-000442` | `tests/browser/pages/DeckBuilderPage.ts:39` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000443` | `tests/browser/preferences.spec.ts:46` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000444` | `tests/browser/skill-detail.spec.ts:30` | `endurance` | Class 3: the test uses the verbatim client skill description from the source export.
+- `code-000445` | `tests/browser/skills.spec.ts:533` | `endurance` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000446` | `tests/browser/skills.spec.ts:544` | `endurance` | Class 3: the test uses the verbatim client skill description from the source export.
+- `code-000447` | `tests/browser/support-deck.spec.ts:64` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000448` | `tests/browser/support-deck.spec.ts:94` | `friend` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000449` | `tests/browser/support/nativephp-test.ts:203` | `account` | UNEXPLAINED: Guardian ruling required: evidence establishes no allowed C-4 class for this hit.
+- `code-000450` | `tests/browser/support/server-identity.ts:14` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.
+- `code-000451` | `tests/browser/veterans.spec.ts:267` | `stable` | Class 2: “stable” is used as an ordinary adjective or technical property.

@@ -711,15 +711,15 @@ Baseline per-stat cap
 - Applies to: every stat before breakthroughs. **Two different past-1200 effects are recorded here and they are not the same claim.** (a) *Training axis:* gains past 1200 are halved — `[Global]` Game8 EN pages, "always halved" (see 1.3.4 note below and `docs/adr/0002` amendment 1; the exact reduction is prose-only, no dataset field carries it). (b) *Race axis:* points earned past 1200 exist but have a reduced effect on the Umamusume during the race — the two JP guides cited here. A UI sentence must name which axis it is quoting.
 - Source: [Game8 (2025-11-21, ⚠️ STALE)](https://game8.jp/umamusume/475668), [Kamigame (2024-02-19, ⚠️ STALE)](https://kamigame.jp/umamusume/page/225422194069532204.html) — race axis; training axis from `[Global]` Game8 EN, dated 2026-07-07 / 2026-08-25 in the rework note
 
-Scenario caps, Speed / Stamina / Power / Guts / Wit
+Published game scenario caps (not Trainer Desk cap support), Speed / Stamina / Power / Guts / Wit
 
 - Value: URA 1400 / 1400 / 1400 / 1400 / 1400; Unity Cup 1300 / 1300 / 1300 / 1300 / 1800; Climax (Global: Trackblazer) 1200 / 1900 / 1200 / 1200 / 1500; Our Grand Concert 1600 / 1300 / 1300 / 1500 / 1300; Grandmasters 1500 / 1400 / 1500 / 1300 / 1300
-- Applies to: the training run you are in
+- Applies to: the published `[Global]` game Career scenario; Trainer Desk derives supported scenario caps from `config/scenarios.php`, which currently has no Grandmasters row
 - Source: [Game8 (2025-11-21, ⚠️ STALE)](https://game8.jp/umamusume/475668) for the first four scenarios; [Kamigame (2024-02-19, ⚠️ STALE)](https://kamigame.jp/umamusume/page/225422194069532204.html) for all five. **Climax row corrected 2026-09-27:** this cell previously read `1200 / 1900 / 1200 / 1500 / 1200`, with Guts and Wit transposed; `scenarios.json` and 1.6's Trackblazer row both give `… / 1200 / 1500`. The diagnosis is in `docs/research-scratch/DESIGN-CORPUS.md` ("The trap that produced the wrong Trackblazer row"). Any artifact that copied the pre-correction figure is reproducing this row, not an independent source. Grandmasters added 2026-12-11: [Uma Musume Hub Grandmasters guide, read 2026-12-11](https://mihonostudios.com/scenarios/grandmasters) and [GameTora Grandmasters guide, Global-language revision indexed December 2026](https://gametora.com/umamusume/grand-masters); the older export bonus matches all five caps (§2.1).
 
 Extended scenario caps
 
-- Value: L'Arc 1600 / 1600 / 1500 / 1500 / 1300 (`[JP-Only]` for this Global-focused pass). Grandmasters is now in the live scenario cap list above.
+- Value: L'Arc 1600 / 1600 / 1500 / 1500 / 1300 (`[JP-Only]` for this Global-focused pass). Grandmasters is listed in the published game scenario caps above; Trainer Desk does not currently expose it through `config/scenarios.php`.
 - Applies to: L'Arc stays single-source on Kamigame alone. Grandmasters was previously corroborated by three older JP guides (GameWith 2023-07-17, Game8 2026-04-13, Kamigame 2024-04-08; ⚠️ STALE); it now also has Global-facing corroboration (§2.1). Caps are scenario base limits before inherited or other cap modifiers, not initial stats or the absolute engine ceiling.
 - Source: [Kamigame (2024-02-19, ⚠️ STALE)](https://kamigame.jp/umamusume/page/225422194069532204.html); [GameWith (2023-07-17, ⚠️ STALE)](https://gamewith.jp/uma-musume/article/show/388788); [Game8 (2026-04-13, ⚠️ STALE)](https://game8.jp/umamusume/510269)
 

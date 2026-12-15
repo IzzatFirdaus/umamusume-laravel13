@@ -1,0 +1,75 @@
+{
+  "docs": {
+    "rows": 695,
+    "binary": 14,
+    "unique_positions": 655,
+    "duplicate_positions": 18,
+    "duplicate_rows": 44,
+    "mismatch_rows": 0,
+    "source_missing_rows": 0,
+    "pass_counts": {
+      "1": 105,
+      "2": 253,
+      "3": 391
+    },
+    "term_counts": {
+      "horse": 46,
+      "🏇": 19,
+      "sire": 81,
+      "dam": 36,
+      "breeding": 31,
+      "pairing": 76,
+      "foal": 24,
+      "mare": 34,
+      "stallion": 7,
+      "filly": 10,
+      "stable": 214,
+      "equine": 45,
+      "hoof": 7,
+      "mane": 4,
+      "tail": 134,
+      "lineage": 110,
+      "bloodline": 9,
+      "withers": 2,
+      "pedigree": 3,
+      "colt": 1,
+      "gelding": 1,
+      "pony": 1,
+      "thoroughbred": 1
+    }
+  },
+  "code": {
+    "rows": 451,
+    "binary": 1,
+    "unique_positions": 450,
+    "duplicate_positions": 0,
+    "duplicate_rows": 0,
+    "mismatch_rows": 0,
+    "source_missing_rows": 0,
+    "pass_counts": {
+      "1": 99,
+      "2": 351
+    },
+    "term_counts": {
+      "mount": 88,
+      "horse": 2,
+      "mare": 7,
+      "sire": 2,
+      "stable": 34,
+      "account": 31,
+      "friend": 87,
+      "factor": 70,
+      "strength": 7,
+      "luck": 9,
+      "planned": 80,
+      "grass": 22,
+      "login": 1,
+      "gacha": 3,
+      "jewel": 2,
+      "archived": 1,
+      "sand": 1,
+      "dam": 6,
+      "endurance": 3
+    }
+  }
+}

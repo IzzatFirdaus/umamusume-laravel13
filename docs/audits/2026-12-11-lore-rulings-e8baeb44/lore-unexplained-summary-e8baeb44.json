@@ -1,0 +1,2154 @@
+{
+  "docs": {
+    "unexplained": 281,
+    "by_path": {
+      "docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md": 30,
+      "docs/research-scratch/SLICE-RECORDS.md": 22,
+      "<binary>": 14,
+      "docs/research-scratch/AUDIT-AND-VERIFICATION.md": 12,
+      "docs/research-scratch/PROCESS-PLANS.md": 12,
+      "tests/Feature/VeteranLibraryScreenTest.php": 9,
+      "docs/decision-packets/area-k-phase-n7-0008.txt": 9,
+      "docs/UMAMUSUME_REFERENCE.md": 8,
+      "docs/research-scratch/DESIGN-CORPUS.md": 8,
+      "docs/research-scratch/SKILLS-MECHANICS.md": 6,
+      "docs/audits/reconciliation-rounds/rice-shower-unity-cup-round7-reconciliation.md": 6,
+      "docs/sitrep/archive/2026-11-18/sitrep-2026-11-18-mwg-phase3-roadmap-forensics.md": 6,
+      "docs/sitrep/sitrep-2026-11-18-mwg-phase3-roadmap-forensics.md": 6,
+      "tests/Unit/LoreSnippetTest.php": 5,
+      "docs/plan/hermes-execution-plan-2026-11-17.md": 5,
+      "KNOWN-ISSUES.md": 4,
+      "docs/plan/trainerdesk-complete-uiux-implementation-plan-2026-11-20.md": 4,
+      "tests/Feature/SeededProvenanceNoteRefreshTest.php": 4,
+      "tools/lore.php": 3,
+      "database/seeders/UraFinaleRunsSeeder.php": 3,
+      "docs/plan/implementation-plan-2026-11-20.md": 3,
+      "docs/research-scratch/DOCUMENTATION-INVENTORY-2026-09-30.md": 3,
+      "project-status.md": 3,
+      "CHANGELOG.md": 2,
+      "docs/audits/reconciliation-rounds/scenario-flow-surface-s18-handoff.md": 2,
+      "docs/decision-packets/area-k-phase-n7-0007.txt": 2,
+      "docs/deprecated/REVIEW-2026-09-30.md": 2,
+      "docs/design-research/_scratch/scripts/patch/patch_screenshot_corrections.py": 2,
+      "docs/imports/Umamusume_Progress_Tracker_Runs.md": 2,
+      "docs/plan/implementation-roadmap-v3.0.0.md": 2,
+      "docs/plan/nativephp-windows-ci-repair-2026-11-21.md": 2,
+      "docs/research-scratch/PLANS-AND-BRIEFS.md": 2,
+      "docs/research-scratch/TRAINING-RUN-IMPORTS.md": 2,
+      "docs/research-scratch/UX-DELIVERABLES.md": 2,
+      "docs/sitrep/archive/2026-11-17/sitrep-2026-11-17-s1-s2-wrap.md": 2,
+      "docs/sitrep/archive/2026-11-18/sitrep-2026-11-18-sweep-reconciliation-and-patch-forensics.md": 2,
+      "docs/sitrep/archive/2026-11-21/sitrep-frontend-completion-2026-11-21.md": 2,
+      "docs/sitrep/consolidated/mwg-roadmap-recovery.md": 2,
+      "docs/sitrep/sitrep-2026-11-17-s1-s2-wrap.md": 2,
+      "docs/sitrep/sitrep-2026-11-18-sweep-reconciliation-and-patch-forensics.md": 2,
+      "tests/Feature/UiHygieneTest.php": 2,
+      "tests/utils/recorded-races.ts": 2,
+      "tools/audit_status_register.py": 2,
+      "resources/js/components/career/TeamRoster.vue": 1,
+      "resources/js/components/career/UnityCupEditor.vue": 1,
+      ".tooling/policy.json": 1,
+      ".tooling/policy.test.mjs": 1,
+      "PRODUCT.md": 1,
+      "SCREEN_SPEC.md": 1,
+      "app/Http/Controllers/SupportCardController.php": 1,
+      "app/Services/Advisor/AdvisorExplainer.php": 1,
+      "app/Services/Advisor/CloudflareExplanationProvider.php": 1,
+      "app/Services/Career/TeamPanelBuilder.php": 1,
+      "app/Services/Legacy/AncestryGraph.php": 1,
+      "composer.lock": 1,
+      "config/scenarios.php": 1,
+      "docs/RESTART-CHECKPOINT-FRONTEND-2026-12-08.md": 1,
+      "docs/audits/2026-11-21-frontend-browser-review/00-coverage.md": 1,
+      "docs/audits/2026-11-21-frontend-browser-review/01-findings.md": 1,
+      "docs/audits/2026-11-21-frontend-browser-review/02-plan-reconciliation.md": 1,
+      "docs/audits/2026-11-22-frontend-browser-review/01-findings.md": 1,
+      "docs/audits/2026-11-22-frontend-browser-review/02-plan-reconciliation.md": 1,
+      "docs/audits/2026-11-28-technical-review/README.md": 1,
+      "docs/audits/AUD-20261208-BRANCH-RECONCILIATION-002.md": 1,
+      "docs/audits/AUD-20261208-DOCS-BRANCH-ROUTING-003.md": 1,
+      "docs/audits/AUD-20261208-UX-001.md": 1,
+      "docs/audits/reconciliation-rounds/rice-shower-unity-cup-round2-reconciliation.md": 1,
+      "docs/design-research/_scratch/scripts/patch/patch_d185.py": 1,
+      "docs/design-research/frontend-v2-wireframes/README.md": 1,
+      "docs/design-research/frontend-v2-wireframes/framework-check.mjs": 1,
+      "docs/design-research/frontend-v2-wireframes/index.html": 1,
+      "docs/design-research/scenario-detail-hfw-2026-11-09/VERIFICATION.md": 1,
+      "docs/plan/PLAN-V3-RELEASE-QUALIFICATION-2026-12-05.md": 1,
+      "docs/plan/TRAINERDESK-INTEGRATION-PLAN-2026-11-24.md": 1,
+      "docs/plan/project-plan-2026-11-16.md": 1,
+      "docs/research-scratch-source/reference-integration-report-2026-10-15.md": 1,
+      "docs/research-scratch/CHARACTERS-SOURCE.md": 1,
+      "docs/research-scratch/CONSOLIDATION-LOG.md": 1,
+      "docs/research-scratch/SCENARIO-PUBLISHER-REFERENCES.md": 1,
+      "docs/research-scratch/screenshot-notes/PHASE-B-REPORT.md": 1,
+      "docs/roadmap/V3-RELEASE-ROADMAP-2026-12-05.md": 1,
+      "docs/roadmap/archive/FRONTEND-RENDERED-VERIFICATION-ROADMAP-2026-11-22.md": 1,
+      "docs/sitrep/SITREP-FRONTEND-RESUME-HANDOFF-2026-12-09.md": 1,
+      "docs/sitrep/archive/2026-11-16/sitrep-visual-overhaul-2026-11-16.md": 1,
+      "docs/sitrep/archive/2026-11-18/sitrep-2026-11-18-hermes-mwg-recovery-session.md": 1,
+      "docs/sitrep/archive/2026-11-22/sitrep-frontend-rendered-verification-2026-11-22.md": 1,
+      "docs/sitrep/sitrep-2026-11-18-hermes-mwg-recovery-session.md": 1,
+      "docs/sitrep/sitrep-visual-overhaul-2026-11-16.md": 1,
+      "resources/js/components/legacy/AncestryNode.vue": 1,
+      "resources/js/pages/Database/Events.vue": 1,
+      "storage/full_bg_out.txt": 1,
+      "tests/Feature/Career/SpiritBurstCountdownTest.php": 1,
+      "tests/browser/career-preflight.spec.ts": 1,
+      "tests/browser/career-section-nav.spec.ts": 1,
+      "tests/browser/database-parity.spec.ts": 1,
+      "tests/browser/fixtures/visual-diff.ts": 1,
+      "tests/browser/support-deck.spec.ts": 1,
+      "tools/doc_census.py": 1,
+      "tools/skills-inventory.php": 1
+    },
+    "by_term": {
+      "tail": 94,
+      "lineage": 76,
+      "pairing": 50,
+      "equine": 15,
+      "mare": 12,
+      "horse": 7,
+      "sire": 7,
+      "bloodline": 6,
+      "dam": 5,
+      "filly": 3,
+      "foal": 3,
+      "hoof": 3,
+      "mane": 3,
+      "breeding": 2,
+      "withers": 1
+    },
+    "by_path_term": {
+      ".tooling/policy.json :: tail": {
+        "count": 1,
+        "example": "      \"pattern\": \"^\\\\s*(cat|Get-Content|type|head|tail|more|less)\\\\b\",",
+        "example_line": 7,
+        "report_line": 326
+      },
+      ".tooling/policy.test.mjs :: tail": {
+        "count": 1,
+        "example": "  const { exitCode, stdout } = runGuard(payload('npx playwright test tests/browser/dashboard.spec.ts --workers=1 2>&1 | tail -25'));",
+        "example_line": 248,
+        "report_line": 327
+      },
+      "<binary> :: ": {
+        "count": 14,
+        "example": null,
+        "example_line": null,
+        "report_line": 122
+      },
+      "CHANGELOG.md :: pairing": {
+        "count": 2,
+        "example": "  code wins) for the stale generated-file rule. The pairing named there is real: `.agents/skills.json`",
+        "example_line": 263,
+        "report_line": 328
+      },
+      "KNOWN-ISSUES.md :: lineage": {
+        "count": 2,
+        "example": "KI-128 CLOSED — Delete moved to its own footer door /training-runs/{run}/delete (C6b.3 lineage, peer landing); delete flow green in this session's cockpit-forms walk",
+        "example_line": 79,
+        "report_line": 333
+      },
+      "KNOWN-ISSUES.md :: pairing": {
+        "count": 1,
+        "example": "  landed), KI-99 (the Legacy builder's rank drop and the per-ancestor pairing, fixed in the working tree",
+        "example_line": 308,
+        "report_line": 334
+      },
+      "KNOWN-ISSUES.md :: tail": {
+        "count": 1,
+        "example": "**Evidence.** The six-spec run's tail: `1 failed [chromium] › tests\\browser\\wizard-parity.spec.ts:85:9 › setup wizard",
+        "example_line": 4627,
+        "report_line": 338
+      },
+      "PRODUCT.md :: equine": {
+        "count": 1,
+        "example": "The Umamusume are a humanoid race; nothing in this product refers to them with equine vocabulary",
+        "example_line": 42,
+        "report_line": 342
+      },
+      "SCREEN_SPEC.md :: pairing": {
+        "count": 1,
+        "example": "and `(copy: rules note)` — and `tests/browser/database-parity.spec.ts` pins the pairing against",
+        "example_line": 3543,
+        "report_line": 351
+      },
+      "app/Http/Controllers/SupportCardController.php :: pairing": {
+        "count": 1,
+        "example": "     * \"Friendship Bonus\" on every committed body, and a test pins that pairing.",
+        "example_line": 196,
+        "report_line": 352
+      },
+      "app/Services/Advisor/AdvisorExplainer.php :: breeding": {
+        "count": 1,
+        "example": "            .'animal, livestock or breeding vocabulary. Answer with the sentence only, under 240 '",
+        "example_line": 116,
+        "report_line": 353
+      },
+      "app/Services/Advisor/CloudflareExplanationProvider.php :: breeding": {
+        "count": 1,
+        "example": "            .'animal, livestock or breeding vocabulary. Answer with the sentence only, under 240 '",
+        "example_line": 51,
+        "report_line": 354
+      },
+      "app/Services/Career/TeamPanelBuilder.php :: tail": {
+        "count": 1,
+        "example": "            // secured under a settled rule. The normal-only reading stays visible in the sentence tail.",
+        "example_line": 1033,
+        "report_line": 355
+      },
+      "app/Services/Legacy/AncestryGraph.php :: pairing": {
+        "count": 1,
+        "example": "     * that pairing: a surface that re-typed them would drift from the payload's vocabulary silently.",
+        "example_line": 39,
+        "report_line": 356
+      },
+      "composer.lock :: tail": {
+        "count": 1,
+        "example": "                \"tail\"",
+        "example_line": 8858,
+        "report_line": 357
+      },
+      "config/scenarios.php :: pairing": {
+        "count": 1,
+        "example": "            | match a publisher row exactly, so the pairing is forced rather than inferred: a rating",
+        "example_line": 905,
+        "report_line": 358
+      },
+      "database/seeders/UraFinaleRunsSeeder.php :: lineage": {
+        "count": 1,
+        "example": "    private const string TRACKER_EVIDENCE_LIMIT = 'This imported career preserves one tracker snapshot plus explicitly recorded results: unrecorded turns, deck selection, support-card events, full Legacy lineage, Spark activations, skill acquisition timing, and choices remain unknown.';",
+        "example_line": 39,
+        "report_line": 359
+      },
+      "database/seeders/UraFinaleRunsSeeder.php :: tail": {
+        "count": 2,
+        "example": "                [365, SkillAcquisition::Acquired], // Tail Held High",
+        "example_line": 426,
+        "report_line": 360
+      },
+      "docs/RESTART-CHECKPOINT-FRONTEND-2026-12-08.md :: lineage": {
+        "count": 1,
+        "example": "Frontend checkpoint in this session lineage naming the same four owned files.",
+        "example_line": 52,
+        "report_line": 362
+      },
+      "docs/UMAMUSUME_REFERENCE.md :: bloodline": {
+        "count": 2,
+        "example": "  when choosing this scenario for farming. (\"bloodline\" appeared here until 2026-09-27; it is a",
+        "example_line": 2428,
+        "report_line": 367
+      },
+      "docs/UMAMUSUME_REFERENCE.md :: equine": {
+        "count": 3,
+        "example": "**Key Rewards:** Champions Meeting ranking and league rewards, plus an event-exclusive title granted to every trainer who reaches the final round regardless of group or placing. The official Japanese title string is deliberately not reproduced here because it contains equine vocabulary that fails this document's lore gate.",
+        "example_line": 3140,
+        "report_line": 374
+      },
+      "docs/UMAMUSUME_REFERENCE.md :: pairing": {
+        "count": 3,
+        "example": "**Support card type glyphs, fixed by the client and distinct from the stat-band icons.** The deck editor's legend row carries seven chips, and six cards in the frame identify five of them by pairing the chip with the export's `type` value: `[Dream Big!]`, `[Even the Littlest Bud]` and `[Double Carrot Punch!]` are all `speed` and all wear the blue boot; `[Urara's Day Off!]` and `[Just Keep Going]` are both `guts` and both wear the pink flame; `[Piece of Mind]` is `stamina` and wears the red heart. The remaining chips in the same row are the brown flexed arm (`power`), the dark-green graduation cap (`intelligence`, which the client calls Wit) and two figure marks — a single olive figure (`friend`) and a pair of green figures (`group`). `[Global]`",
+        "example_line": 995,
+        "report_line": 365
+      },
+      "docs/audits/2026-11-21-frontend-browser-review/00-coverage.md :: lineage": {
+        "count": 1,
+        "example": "| `/veterans/{veteran}` | Reviewed | 320 22:07:28, 1280 21:58:14 | `/veterans/8`, `/veterans/compare`, `/veterans/transfers`. Veteran 8 with separate career and Veteran statuses, final stats, notes, lineage, provenance and transfer explanation. | [routes/web.php:289](https://github.com/IzzatFirdaus/umamusume-laravel13/blob/1b987cecd52db460d8f78417fb41f87fdcd70a7b/routes/web.php#L289) |",
+        "example_line": 92,
+        "report_line": 382
+      },
+      "docs/audits/2026-11-21-frontend-browser-review/01-findings.md :: lineage": {
+        "count": 1,
+        "example": "**Observed and reproduce safely** Open Dashboard, go to “Recent veterans”, and follow the first Vodka “Open”. The browser lands at `/training-runs/22/cockpit`, titled “Career: Vodka”, showing “This run is complete.” The separate Veteran Library links to `/veterans/8`, which shows the banked record, lineage and Veteran actions. The other two Dashboard row hrefs also used the Cockpit address pattern.",
+        "example_line": 62,
+        "report_line": 383
+      },
+      "docs/audits/2026-11-21-frontend-browser-review/02-plan-reconciliation.md :: lineage": {
+        "count": 1,
+        "example": "| N3.38 | Partially complete | Trainer notes and lineage headings were visible on Veteran 8. The view also showed a descendant career. All empty and populated ancestry presentations and the visual grouping remain unverified. |",
+        "example_line": 75,
+        "report_line": 384
+      },
+      "docs/audits/2026-11-22-frontend-browser-review/01-findings.md :: lineage": {
+        "count": 1,
+        "example": "**Observed and reproduce safely** Open Dashboard, go to “Recent veterans”, and follow the first Vodka “Open”. The browser lands at `/training-runs/22/cockpit`, titled “Career: Vodka”, showing “This run is complete.” The separate Veteran Library links to `/veterans/8`, which shows the banked record, lineage and Veteran actions. The other two Dashboard row hrefs also used the Cockpit address pattern.",
+        "example_line": 62,
+        "report_line": 386
+      },
+      "docs/audits/2026-11-22-frontend-browser-review/02-plan-reconciliation.md :: lineage": {
+        "count": 1,
+        "example": "| N3.38 | Partially complete | Trainer notes and lineage headings were visible on Veteran 8. The view also showed a descendant career. All empty and populated ancestry presentations and the visual grouping remain unverified. |",
+        "example_line": 75,
+        "report_line": 387
+      },
+      "docs/audits/2026-11-28-technical-review/README.md :: pairing": {
+        "count": 1,
+        "example": "| QA / Test owner | G1, G2 in §7 | axe assertions; producer-consumer pairing |",
+        "example_line": 221,
+        "report_line": 388
+      },
+      "docs/audits/AUD-20261208-BRANCH-RECONCILIATION-002.md :: lineage": {
+        "count": 1,
+        "example": "- `docs/PROJECT-STATUS-LINEAGE-RECONCILIATION-2026-12-01.md`",
+        "example_line": 34,
+        "report_line": 391
+      },
+      "docs/audits/AUD-20261208-DOCS-BRANCH-ROUTING-003.md :: lineage": {
+        "count": 1,
+        "example": "| 8 | `docs/PROJECT-STATUS-LINEAGE-RECONCILIATION-2026-12-01.md` | `0f029996` | 7114 | **RESTORE** | Unique project-status identity table with UNVERIFIABLE verdicts (see sitrep §17). Master status has the later narrative but not this table. |",
+        "example_line": 26,
+        "report_line": 392
+      },
+      "docs/audits/AUD-20261208-UX-001.md :: lineage": {
+        "count": 1,
+        "example": "| Published `origin/master` | `09797c11a4484bc8dbaaf8fd563e598359e44d79` (\"merge: integrate verified v5 appearance and containment delivery into master lineage\") | `git rev-parse origin/master` |",
+        "example_line": 16,
+        "report_line": 393
+      },
+      "docs/audits/reconciliation-rounds/rice-shower-unity-cup-round2-reconciliation.md :: tail": {
+        "count": 1,
+        "example": "installed nothing, and because the invocation ended in `| tail -20` the reported exit code was **0** - the",
+        "example_line": 1235,
+        "report_line": 395
+      },
+      "docs/audits/reconciliation-rounds/rice-shower-unity-cup-round7-reconciliation.md :: tail": {
+        "count": 6,
+        "example": "- **The summary line, not the tail** — a test runner's final count lives on its **summary line** and in",
+        "example_line": 762,
+        "report_line": 396
+      },
+      "docs/audits/reconciliation-rounds/scenario-flow-surface-s18-handoff.md :: lineage": {
+        "count": 1,
+        "example": "### 10.3 The full PHP checkpoint is green, and the earlier red was this session's own lineage",
+        "example_line": 323,
+        "report_line": 402
+      },
+      "docs/audits/reconciliation-rounds/scenario-flow-surface-s18-handoff.md :: tail": {
+        "count": 1,
+        "example": "**same class** of defect as KI-147's open tail and is not caused by `NextDecision`, `RaceStripBuilder` or",
+        "example_line": 460,
+        "report_line": 403
+      },
+      "docs/decision-packets/area-k-phase-n7-0007.txt :: lineage": {
+        "count": 2,
+        "example": "**Records/selection semantics**: Selection semantics for veteran comparison and lineage relationships documented.",
+        "example_line": 14,
+        "report_line": 405
+      },
+      "docs/decision-packets/area-k-phase-n7-0008.txt :: lineage": {
+        "count": 9,
+        "example": "# Decision Packet — Area K: N7.8: Legacy Comparison and Lineage Relationships",
+        "example_line": 1,
+        "report_line": 407
+      },
+      "docs/deprecated/REVIEW-2026-09-30.md :: equine": {
+        "count": 1,
+        "example": "referenced as `[equine term]` or described, never reproduced as live vocabulary.",
+        "example_line": 9,
+        "report_line": 417
+      },
+      "docs/deprecated/REVIEW-2026-09-30.md :: pairing": {
+        "count": 1,
+        "example": "| 2237   | `pairing`                                                                                 | SUBSTRING FALSE POSITIVE   | \"Font pairing\", an allowed design sense.                                                                                                                   |",
+        "example_line": 186,
+        "report_line": 420
+      },
+      "docs/design-research/_scratch/scripts/patch/patch_d185.py :: tail": {
+        "count": 1,
+        "example": "**D-186. The Energy fill sweeps the full gauge spectrum.** Cyan through green and lime into yellow, amber and red toward the right end. Colour encodes **position on the track**, not the current level. An earlier spec said \"cyan to lime\", which was a measurement artefact: the probe only covered the filled portion of a partly-drained bar, so the amber and red tail sat behind the dark unfilled track and went unmeasured.",
+        "example_line": 12,
+        "report_line": 424
+      },
+      "docs/design-research/_scratch/scripts/patch/patch_screenshot_corrections.py :: tail": {
+        "count": 2,
+        "example": "new2 = \"\"\"| Fill | **segmented, sweeping the full gauge spectrum**: cyan `#57C6EC` through green `#51E39C` and lime `#87E440` into yellow-green `#B7E23A`, then amber and red toward the right end. Measured as a hue sweep 207 to 75 across the filled portion of `194819`; the montage of partially-filled bars shows the orange and red tail on fuller gauges. The colour encodes **position on the bar**, not the current level |\"\"\"",
+        "example_line": 27,
+        "report_line": 425
+      },
+      "docs/design-research/frontend-v2-wireframes/README.md :: tail": {
+        "count": 1,
+        "example": "| **Pareto Principle (22)** | lawsofux | The few facts that drive the decision sit first; the long tail is behind a link. |",
+        "example_line": 85,
+        "report_line": 427
+      },
+      "docs/design-research/frontend-v2-wireframes/framework-check.mjs :: tail": {
+        "count": 1,
+        "example": " * also matches the TAIL of `.rail.is-collapsed .glyph{display:inline-flex`, which is a rule that is",
+        "example_line": 30,
+        "report_line": 432
+      },
+      "docs/design-research/frontend-v2-wireframes/index.html :: tail": {
+        "count": 1,
+        "example": "                  <li><b>Heuristic coverage.</b> H8. One primary action and a dashboard of what changed, with the long tail behind links.</li>",
+        "example_line": 305,
+        "report_line": 433
+      },
+      "docs/design-research/scenario-detail-hfw-2026-11-09/VERIFICATION.md :: pairing": {
+        "count": 1,
+        "example": "| 5 | Facility ladder G/F→1, D/E→2, B/C→3, A→4, S→5 | §2.2.2 (2026-10-25 block): \"F/G → 1, D/E → 2, B/C → 3, A → 4, S → 5\" — same pairing the app prints | **Holds** (the pairing is the source's, not a sort bug) |",
+        "example_line": 20,
+        "report_line": 434
+      },
+      "docs/imports/Umamusume_Progress_Tracker_Runs.md :: tail": {
+        "count": 2,
+        "example": "     Tail Held High                90               ❌",
+        "example_line": 1396,
+        "report_line": 435
+      },
+      "docs/plan/PLAN-V3-RELEASE-QUALIFICATION-2026-12-05.md :: lineage": {
+        "count": 1,
+        "example": "| B1 | Owner-gated verification / Infrastructure + Backend / L | Record the approved boundary, disposable identities and independent witness. Use synthetic fixtures and the eight cases in the status lineage. Capture expected and actual target/role, parent and child behavior, refusal or success, and proof the synthetic controls distinguish the authorization states. The earlier 13/13 evaluator at `43cc2533` remains historical. The formal matrix starts at 0/8. Completion requires all eight rows and independently accepted containment. |",
+        "example_line": 38,
+        "report_line": 437
+      },
+      "docs/plan/TRAINERDESK-INTEGRATION-PLAN-2026-11-24.md :: lineage": {
+        "count": 1,
+        "example": "| U6 | `app/Services/Career/VeteranPortfolio.php` | backend/veterans | INCLUDE_AFTER_OWNER_REVIEW | Veteran portfolio / lineage service. |",
+        "example_line": 69,
+        "report_line": 438
+      },
+      "docs/plan/hermes-execution-plan-2026-11-17.md :: tail": {
+        "count": 5,
+        "example": "| `cat` / `head` / `tail` / `curl` | `file-read`, `network-fetch` | **BLOCKED** — use `read_file` and `web_extract` |",
+        "example_line": 151,
+        "report_line": 439
+      },
+      "docs/plan/implementation-plan-2026-11-20.md :: lineage": {
+        "count": 1,
+        "example": "- Objective: career summary vs metadata separated; notes own section; lineage visually grouped; ancestry empty state leads with the fact.",
+        "example_line": 739,
+        "report_line": 448
+      },
+      "docs/plan/implementation-plan-2026-11-20.md :: tail": {
+        "count": 2,
+        "example": "- Verify: quoted census tail + test output.",
+        "example_line": 264,
+        "report_line": 446
+      },
+      "docs/plan/implementation-roadmap-v3.0.0.md :: lineage": {
+        "count": 2,
+        "example": "### 0.4 — `e712598c` / `5b8e1a83` lineage",
+        "example_line": 78,
+        "report_line": 451
+      },
+      "docs/plan/nativephp-windows-ci-repair-2026-11-21.md :: lineage": {
+        "count": 2,
+        "example": "**Accept:** only the verified installer passes the packaged spec, with same-run and cross-run lineage distinguishable. Local release-layout checks reject invalid payloads before publication. A non-tag caller executes both prerequisites and does not execute publish. Publish being skipped here is the expected permission boundary, not release evidence.",
+        "example_line": 124,
+        "report_line": 454
+      },
+      "docs/plan/project-plan-2026-11-16.md :: tail": {
+        "count": 1,
+        "example": "npm run lint:ui 2>&1 | tail -20                                              # KI-145",
+        "example_line": 78,
+        "report_line": 456
+      },
+      "docs/plan/trainerdesk-complete-uiux-implementation-plan-2026-11-20.md :: lineage": {
+        "count": 2,
+        "example": "- Objective: career summary vs metadata separated; notes own section; lineage visually grouped; ancestry empty state leads with the fact.",
+        "example_line": 808,
+        "report_line": 460
+      },
+      "docs/plan/trainerdesk-complete-uiux-implementation-plan-2026-11-20.md :: tail": {
+        "count": 2,
+        "example": "- Verify: quoted census tail + test output.",
+        "example_line": 331,
+        "report_line": 458
+      },
+      "docs/research-scratch-source/reference-integration-report-2026-10-15.md :: tail": {
+        "count": 1,
+        "example": "**Output (tail):** `lore-docs: 444 hit(s), 75 exempt line(s)`",
+        "example_line": 116,
+        "report_line": 464
+      },
+      "docs/research-scratch/AUDIT-AND-VERIFICATION.md :: equine": {
+        "count": 1,
+        "example": "copy it is an equine proper noun standing in for a trainee and the Lore Guardian should rule. Recorded",
+        "example_line": 1286,
+        "report_line": 473
+      },
+      "docs/research-scratch/AUDIT-AND-VERIFICATION.md :: pairing": {
+        "count": 3,
+        "example": "absence prose under a raised row) and on `bg-panel` (every panel's own sub-copy). Neither pairing",
+        "example_line": 8995,
+        "report_line": 477
+      },
+      "docs/research-scratch/AUDIT-AND-VERIFICATION.md :: tail": {
+        "count": 7,
+        "example": "They are also untracked by accident. `git check-ignore -v docs/vibe_images/` answers with `.gitignore:102`, and line 102 is not the rule anyone meant to write. `cat -A` on lines 98 to 103 shows the file's tail is partly UTF-16LE: line 102 reads `.^@s^@c^@r^@a^@t^@c^@h^@-^@u^@m^@a^@/^@^M^@$`, which is `.scratch-uma/` with a NUL between every character and a CRLF at the end. The intended `/vibe_images/` rule sits at line 100 and is root-anchored, so it cannot match `docs/vibe_images/`. Git therefore reports the dead UTF-16 line as the match, matches nothing, and leaves 13 MB of PNGs in every `git status`. The same encoding damage explains why `grep` called `.gitignore` a binary file earlier in this pass.",
+        "example_line": 778,
+        "report_line": 469
+      },
+      "docs/research-scratch/AUDIT-AND-VERIFICATION.md :: withers": {
+        "count": 1,
+        "example": "the runner, and dropping `withers` from the script is what proves the guard bites. One side",
+        "example_line": 1717,
+        "report_line": 475
+      },
+      "docs/research-scratch/CHARACTERS-SOURCE.md :: tail": {
+        "count": 1,
+        "example": "(`class, dorm, ears, family, secrets, self_intro, shoes, strong, tagline, tail, weak, weight`), and",
+        "example_line": 145,
+        "report_line": 491
+      },
+      "docs/research-scratch/CONSOLIDATION-LOG.md :: tail": {
+        "count": 1,
+        "example": "    head of the line but left the old-path tail",
+        "example_line": 373,
+        "report_line": 494
+      },
+      "docs/research-scratch/DESIGN-CORPUS.md :: lineage": {
+        "count": 1,
+        "example": "| §6.1 \"two ancestors, each brings two of theirs, six-character lineage\"            | **Corroborated** by the Legacy Select frames: two large portraits, each with two smaller ones.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |",
+        "example_line": 3329,
+        "report_line": 502
+      },
+      "docs/research-scratch/DESIGN-CORPUS.md :: pairing": {
+        "count": 4,
+        "example": "would reasonably guess it goes, is wrong and would imply it is a property of one pairing.",
+        "example_line": 1285,
+        "report_line": 498
+      },
+      "docs/research-scratch/DESIGN-CORPUS.md :: tail": {
+        "count": 3,
+        "example": "| Fill             | **segmented, sweeping the full gauge spectrum**: cyan `#57C6EC` through green `#51E39C` and lime `#87E440` into yellow-green `#B7E23A`, then amber and red toward the right end. Measured as a hue sweep 207 to 75 across the filled portion of `194819`; the montage of partially-filled bars shows the orange and red tail on fuller gauges. The colour encodes **position on the bar**, not the current level   |",
+        "example_line": 980,
+        "report_line": 496
+      },
+      "docs/research-scratch/DOCUMENTATION-INVENTORY-2026-09-30.md :: tail": {
+        "count": 3,
+        "example": "They are also untracked by accident. `git check-ignore -v docs/vibe_images/` answers with `.gitignore:102`, and line 102 is not the rule anyone meant to write. `cat -A` on lines 98 to 103 shows the file's tail is partly UTF-16LE: line 102 reads `.^@s^@c^@r^@a^@t^@c^@h^@-^@u^@m^@a^@/^@^M^@$`, which is `.scratch-uma/` with a NUL between every character and a CRLF at the end. The intended `/vibe_images/` rule sits at line 100 and is root-anchored, so it cannot match `docs/vibe_images/`. Git therefore reports the dead UTF-16 line as the match, matches nothing, and leaves 13 MB of PNGs in every `git status`. The same encoding damage explains why `grep` called `.gitignore` a binary file earlier in this pass.",
+        "example_line": 528,
+        "report_line": 505
+      },
+      "docs/research-scratch/PLANS-AND-BRIEFS.md :: tail": {
+        "count": 2,
+        "example": "| `.gitignore` tail         | UTF-16 dead line, `/vibe_images/` pointing nowhere                | The file is ASCII end to end (`file .gitignore`), and line 102 is `docs/vibe_images/`, confirmed by `git check-ignore -v docs/vibe_images/`                                                                                                                                                                                                                                                          |",
+        "example_line": 597,
+        "report_line": 510
+      },
+      "docs/research-scratch/PROCESS-PLANS.md :: lineage": {
+        "count": 2,
+        "example": "- **Trainee profile fields** (voice actor, birthday, height, three sizes): the master-lineage implementation landed at `555b0cb`; the §3.1 lineage pick in `SESSION-CONSOLIDATION-2026-09-30.md` remains the owner's open decision and gates the alternate chain, not this plan's pages",
+        "example_line": 1173,
+        "report_line": 515
+      },
+      "docs/research-scratch/PROCESS-PLANS.md :: pairing": {
+        "count": 1,
+        "example": "- Career setup wizard F-02, F-03: `LANDED (source-only)` in `c60af3a1` — disclosure copy and `aria-describedby` pairing.",
+        "example_line": 15563,
+        "report_line": 527
+      },
+      "docs/research-scratch/PROCESS-PLANS.md :: tail": {
+        "count": 9,
+        "example": "Expected: `.gitignore:87:/research-scratch/` and `.gitignore:88:/.scratch-uma/`. The tail of `.gitignore` carries the UTF-16/NUL defect in inventory §10 item 9, so trust `check-ignore` over reading the file.",
+        "example_line": 225,
+        "report_line": 513
+      },
+      "docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md :: bloodline": {
+        "count": 4,
+        "example": "  bonuses on successful inheritance, which is the mechanic a `[Global]` bloodline planner cares about",
+        "example_line": 973,
+        "report_line": 541
+      },
+      "docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md :: equine": {
+        "count": 9,
+        "example": "| Card shop amulet                   | 虹の蹄鉄 / 金 / 銀 (fan English exports render this name with an equine noun) | \"Rainbow Cleat\", \"Gold Cleat\", \"Silver Cleat\"                                                                                     | Same concept; do not key on the fan English string                                                                                                                                                                                           | `items.json` ids 48, 49, 50                                                                                                             |",
+        "example_line": 451,
+        "report_line": 540
+      },
+      "docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md :: lineage": {
+        "count": 8,
+        "example": "Duplicates deeper in the diagram are allowed but cost compatibility: if the trainee appears among her own grandparents, that link contributes a compatibility value of 0, which makes the top grade much harder to reach, and the same zeroing applies to other repeated ancestors `[Both]`. The recursion limit stated in English is that a character may appear anywhere in a lineage as long as she is not her own direct ancestor `[Global]`.",
+        "example_line": 1136,
+        "report_line": 542
+      },
+      "docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md :: pairing": {
+        "count": 8,
+        "example": "Decisive evidence: on the rendered GameTora unit page each letter is an image adjacent to its own label in the accessibility tree (`img \"A\"` next to `Turf`, `img \"G\"` next to `Dirt`, and so on), so the pairing is not inferred from array position. The Japanese order printed by kamigame.jp, 芝 / ダート / 短距離 / マイル / 中距離 / 長距離 / 逃げ / 先行 / 差し / 追込, is the same sequence slot for slot, so the strategy block (Front, Pace, Late, End) is confirmed against a source that does not share GameTora's data pipeline.",
+        "example_line": 1187,
+        "report_line": 545
+      },
+      "docs/research-scratch/REFERENCE-GUIDE-BUILD-CHAIN.md :: tail": {
+        "count": 1,
+        "example": "* **Order:** rows are in the source's own DOM order (roughly gojūn, with variant cards immediately after their base card and a few unordered tail entries such as `ローズキングダム`), not alphabetically normalized.",
+        "example_line": 1310,
+        "report_line": 546
+      },
+      "docs/research-scratch/SCENARIO-PUBLISHER-REFERENCES.md :: pairing": {
+        "count": 1,
+        "example": "| Scenario Link, scenario-linked Support, Scenario Link Bonus                                                                                                                                                                                                                                                                                                                                                      | the character-pairing bonus layer that upgrades event values and sparks                                            |",
+        "example_line": 1594,
+        "report_line": 577
+      },
+      "docs/research-scratch/SKILLS-MECHANICS.md :: horse": {
+        "count": 2,
+        "example": "| 201631    | Sympathy                              | nac                            | 70        | 1        | 110502                                                                                                                                                                           | not style gated                    | cond: same_skill_horse_count>=5 / pre: (none) / effects: type 1 value 400000 / base_time: -1                                                                                                                                                                                                                                                                              |",
+        "example_line": 469,
+        "report_line": 63
+      },
+      "docs/research-scratch/SKILLS-MECHANICS.md :: pairing": {
+        "count": 2,
+        "example": "Format chosen: **Markdown, one table row per skill**, not JSON. Reason: the owner has to read this before Phase B2 can be scoped, and the value is the pairing of a client string with its activation predicate, which reads well in a table and badly as nested objects. The identifiers a machine would need (`id`, `name_en`, `rarity`, `cost`, `char`) are plain columns, so a JSON view can be generated from this file mechanically. The reverse loses the reading.",
+        "example_line": 37,
+        "report_line": 579
+      },
+      "docs/research-scratch/SKILLS-MECHANICS.md :: tail": {
+        "count": 2,
+        "example": "| 201611    | Tail Held High                        | nac                            | 100       | 1        | 100102, 102001, 102101, 103401, 102102, 107601, 100202, 100303, 110701, 108901, 106803, 108502, 107202                                                                           | not style gated                    | cond: activate_count_middle>=3 / pre: (none) / effects: type 27 value 1500 / base_time: 30000                                                                                                                                                                                                                                                                             |",
+        "example_line": 467,
+        "report_line": 580
+      },
+      "docs/research-scratch/SLICE-RECORDS.md :: lineage": {
+        "count": 2,
+        "example": "#### 0.4 — `e712598c` / `5b8e1a83` lineage: PRESENT",
+        "example_line": 21425,
+        "report_line": 609
+      },
+      "docs/research-scratch/SLICE-RECORDS.md :: mare,sire": {
+        "count": 2,
+        "example": "a second \"Unrelated Sire\" - the same class as the three \"...Mare\" fixtures 606ddba9 already",
+        "example_line": 21315,
+        "report_line": 69
+      },
+      "docs/research-scratch/SLICE-RECORDS.md :: pairing": {
+        "count": 8,
+        "example": "through the GET; and `pairing` in a user-visible reason string, reworded to \"parent combination\" because",
+        "example_line": 4998,
+        "report_line": 585
+      },
+      "docs/research-scratch/SLICE-RECORDS.md :: tail": {
+        "count": 10,
+        "example": "| `composer lore` / `composer lore-code` | exit **0** / **0**. Hits are the four allowed classes: `friend` as a data key or slot label, `tail` as a substring, `Grass Wonder` as source data, and the gate's own pattern source. |",
+        "example_line": 7495,
+        "report_line": 589
+      },
+      "docs/research-scratch/TRAINING-RUN-IMPORTS.md :: tail": {
+        "count": 2,
+        "example": "     Tail Held High                90               ❌",
+        "example_line": 1416,
+        "report_line": 611
+      },
+      "docs/research-scratch/UX-DELIVERABLES.md :: lineage": {
+        "count": 2,
+        "example": "**Purpose:** Visual representation of the six-member inheritance lineage.",
+        "example_line": 789,
+        "report_line": 613
+      },
+      "docs/research-scratch/screenshot-notes/PHASE-B-REPORT.md :: pairing": {
+        "count": 1,
+        "example": "4. **The expansion changed what the canonical set could claim about the Learn surface.** Before it, both canonical Learn notes paired with the Log, so the set could not show Learn beside the calendar without reaching outside itself to `233324`. The three new notes establish that pairing inside the set. This is the concrete return on the owner's decision to expand rather than waive.",
+        "example_line": 153,
+        "report_line": 618
+      },
+      "docs/roadmap/V3-RELEASE-ROADMAP-2026-12-05.md :: lineage": {
+        "count": 1,
+        "example": "| Dependency adoption | Evaluate the smallest compatible update on the selected lineage and obtain the applicable approval. The audit-only alternate lock is evidence for an option. Validate the adopted lock and rerun affected gates. |",
+        "example_line": 46,
+        "report_line": 620
+      },
+      "docs/roadmap/archive/FRONTEND-RENDERED-VERIFICATION-ROADMAP-2026-11-22.md :: tail": {
+        "count": 1,
+        "example": "| Defect | A `.card` inside `.card` — a 3px left rail nested in a 3px left rail — so the rail read as two stacked panels. The \"OBLIGATIONS\" label sat 0px under the paragraph above it and read as that sentence's tail. |",
+        "example_line": 76,
+        "report_line": 621
+      },
+      "docs/sitrep/SITREP-FRONTEND-RESUME-HANDOFF-2026-12-09.md :: lineage": {
+        "count": 1,
+        "example": "**Author:** Frontend session lineage recorded in `docs/RESTART-CHECKPOINT-FRONTEND-2026-12-08.md`",
+        "example_line": 4,
+        "report_line": 624
+      },
+      "docs/sitrep/archive/2026-11-16/sitrep-visual-overhaul-2026-11-16.md :: tail": {
+        "count": 1,
+        "example": "identifiable from the preserved log tail, and each was re-measured green on the same tree:",
+        "example_line": 129,
+        "report_line": 626
+      },
+      "docs/sitrep/archive/2026-11-17/sitrep-2026-11-17-s1-s2-wrap.md :: pairing": {
+        "count": 2,
+        "example": "So the failure is **order-dependent, not pair-dependent**, and it does not reproduce under any pairing. Attribution remains **peer-attributed, causality not proven by revert**: the peer diff rewrites `'position_label' => $this->positionLabel($turn)` into `$this->positionLabel($position->turnIndex)` with a new `careerPosition()` owner, which is precisely the field that fails. The peer files are still in the tree:",
+        "example_line": 267,
+        "report_line": 628
+      },
+      "docs/sitrep/archive/2026-11-18/sitrep-2026-11-18-hermes-mwg-recovery-session.md :: lineage": {
+        "count": 1,
+        "example": "6. **`recover/phase1` looks like a recovery base and is not.** It is 21+ commits behind and carries a ledger lineage",
+        "example_line": 354,
+        "report_line": 630
+      },
+      "docs/sitrep/archive/2026-11-18/sitrep-2026-11-18-mwg-phase3-roadmap-forensics.md :: lineage": {
+        "count": 6,
+        "example": "**Scope note.** A sibling SITREP for this session lineage already exists at",
+        "example_line": 12,
+        "report_line": 631
+      },
+      "docs/sitrep/archive/2026-11-18/sitrep-2026-11-18-sweep-reconciliation-and-patch-forensics.md :: tail": {
+        "count": 2,
+        "example": "**The reconciliation result:** `816` in the run's tail output was the *pass count*, never the *case count*. The case count is `876`. The figure `884`, which the directive asked to be reconciled, **matches nothing measurable in this tree** and should be dropped rather than chased. 125 distinct spec files are represented.",
+        "example_line": 54,
+        "report_line": 640
+      },
+      "docs/sitrep/archive/2026-11-21/sitrep-frontend-completion-2026-11-21.md :: lineage": {
+        "count": 2,
+        "example": "   \"Built from\" + \"Used as parent in\" under one lineage heading, and lead the ancestry empty state with",
+        "example_line": 324,
+        "report_line": 643
+      },
+      "docs/sitrep/archive/2026-11-22/sitrep-frontend-rendered-verification-2026-11-22.md :: tail": {
+        "count": 1,
+        "example": "paragraph above it and read as that sentence's tail.",
+        "example_line": 128,
+        "report_line": 645
+      },
+      "docs/sitrep/consolidated/mwg-roadmap-recovery.md :: lineage": {
+        "count": 2,
+        "example": "### 2.6 Commits attributed to this lineage (C1)",
+        "example_line": 76,
+        "report_line": 646
+      },
+      "docs/sitrep/sitrep-2026-11-17-s1-s2-wrap.md :: pairing": {
+        "count": 2,
+        "example": "So the failure is **order-dependent, not pair-dependent**, and it does not reproduce under any pairing. Attribution remains **peer-attributed, causality not proven by revert**: the peer diff rewrites `'position_label' => $this->positionLabel($turn)` into `$this->positionLabel($position->turnIndex)` with a new `careerPosition()` owner, which is precisely the field that fails. The peer files are still in the tree:",
+        "example_line": 267,
+        "report_line": 648
+      },
+      "docs/sitrep/sitrep-2026-11-18-hermes-mwg-recovery-session.md :: lineage": {
+        "count": 1,
+        "example": "6. **`recover/phase1` looks like a recovery base and is not.** It is 21+ commits behind and carries a ledger lineage",
+        "example_line": 354,
+        "report_line": 650
+      },
+      "docs/sitrep/sitrep-2026-11-18-mwg-phase3-roadmap-forensics.md :: lineage": {
+        "count": 6,
+        "example": "**Scope note.** A sibling SITREP for this session lineage already exists at",
+        "example_line": 12,
+        "report_line": 651
+      },
+      "docs/sitrep/sitrep-2026-11-18-sweep-reconciliation-and-patch-forensics.md :: tail": {
+        "count": 2,
+        "example": "**The reconciliation result:** `816` in the run's tail output was the *pass count*, never the *case count*. The case count is `876`. The figure `884`, which the directive asked to be reconciled, **matches nothing measurable in this tree** and should be dropped rather than chased. 125 distinct spec files are represented.",
+        "example_line": 54,
+        "report_line": 660
+      },
+      "docs/sitrep/sitrep-visual-overhaul-2026-11-16.md :: tail": {
+        "count": 1,
+        "example": "identifiable from the preserved log tail, and each was re-measured green on the same tree:",
+        "example_line": 129,
+        "report_line": 663
+      },
+      "project-status.md :: lineage": {
+        "count": 3,
+        "example": "| Frontend synchronization | `b1eedd38` (MEASURED via `git worktree list`); preserve `186eb10b` and later legitimate changes | Local `frontend` worktree HEAD is `b1eedd38` (measured). The earlier `130e998e` pin is **superseded history**. Rendered acceptance still OPEN; producer 34/271 is not rendered proof. Fix `9ee3c5d4` is ancestor of `b1eedd38` but NOT master; owner lineage ruling required |",
+        "example_line": 92,
+        "report_line": 665
+      },
+      "resources/js/components/career/TeamRoster.vue :: horse": {
+        "count": 1,
+        "example": " * Japanese horse girls — a composing Enter while typing カタカナ would add or save the member before",
+        "example_line": 48,
+        "report_line": 74
+      },
+      "resources/js/components/career/UnityCupEditor.vue :: horse": {
+        "count": 1,
+        "example": " * IME-safe submission. The team name and motto are free text on a game about Japanese horse girls, so",
+        "example_line": 22,
+        "report_line": 75
+      },
+      "resources/js/components/legacy/AncestryNode.vue :: pairing": {
+        "count": 1,
+        "example": " * `Blue`: the five `[Global]` display words are the capitalised storage keys, which is the pairing",
+        "example_line": 41,
+        "report_line": 674
+      },
+      "resources/js/pages/Database/Events.vue :: pairing": {
+        "count": 1,
+        "example": "                 every descendant's selector by one, which would stop the parity harness pairing the",
+        "example_line": 118,
+        "report_line": 675
+      },
+      "storage/full_bg_out.txt :: lineage": {
+        "count": 1,
+        "example": "-'Completed run, URA Finale won 1st in every slot (Qualifier, Semifinal, Final). Goals panel records Junior Make Debut 1st, Asahi Hai F.S. 1st, Spring S. 1st, Satsuki Sho 1st, Japanese Derby 4th, Arima Kinen 12th, Osaka Hai 1st, Yasuda Kinen 1st, Tenno Sho (Autumn) 1st. Growth: Speed +10, Wit +20. Aptitudes: Turf A, Dirt D, Sprint B, Mile A, Medium A, Long C, Front A, Pace E, Late F, End G. This imported career preserves one tracker snapshot plus explicitly recorded results: unrecorded turns, deck selection, support-card events, full Legacy lineage, Spark activations, skill acquisition timing, and choices remain unknown.'",
+        "example_line": 980,
+        "report_line": 676
+      },
+      "tests/Feature/Career/SpiritBurstCountdownTest.php :: tail": {
+        "count": 1,
+        "example": "        // deficit is priced in the tail.",
+        "example_line": 191,
+        "report_line": 678
+      },
+      "tests/Feature/SeededProvenanceNoteRefreshTest.php :: lineage": {
+        "count": 4,
+        "example": "        .'unrecorded turns, deck selection, support-card events, full Legacy lineage, Spark '",
+        "example_line": 140,
+        "report_line": 679
+      },
+      "tests/Feature/UiHygieneTest.php :: tail": {
+        "count": 2,
+        "example": "            $tail = implode(\"\\n\", array_slice($lines, $index, 25));",
+        "example_line": 324,
+        "report_line": 683
+      },
+      "tests/Feature/VeteranLibraryScreenTest.php :: mare": {
+        "count": 7,
+        "example": "    $parent = Umamusume::factory()->create(['name' => 'Ancestral Mare']);",
+        "example_line": 303,
+        "report_line": 292
+      },
+      "tests/Feature/VeteranLibraryScreenTest.php :: sire": {
+        "count": 2,
+        "example": "    $otherParent = Umamusume::factory()->create(['name' => 'Unrelated Sire']);",
+        "example_line": 315,
+        "report_line": 76
+      },
+      "tests/Unit/LoreSnippetTest.php :: dam": {
+        "count": 5,
+        "example": "$dam = 'd'.'am';",
+        "example_line": 16,
+        "report_line": 299
+      },
+      "tests/browser/career-preflight.spec.ts :: pairing": {
+        "count": 1,
+        "example": "    // it. Walk 6 recorded exactly that pairing.",
+        "example_line": 164,
+        "report_line": 685
+      },
+      "tests/browser/career-section-nav.spec.ts :: tail": {
+        "count": 1,
+        "example": "    // run-scoped tail because Inertia v2 renders the `Link` href absolute.",
+        "example_line": 135,
+        "report_line": 686
+      },
+      "tests/browser/database-parity.spec.ts :: pairing": {
+        "count": 1,
+        "example": " * The wireframe's own top-level blocks; if one of these is missing the page stopped pairing and the run",
+        "example_line": 76,
+        "report_line": 687
+      },
+      "tests/browser/fixtures/visual-diff.ts :: pairing": {
+        "count": 1,
+        "example": "    // Pairing is three passes, most evidence first.",
+        "example_line": 291,
+        "report_line": 688
+      },
+      "tests/browser/support-deck.spec.ts :: tail": {
+        "count": 1,
+        "example": "    // route() renders an absolute URL; the guard matches its run-scoped tail.",
+        "example_line": 351,
+        "report_line": 689
+      },
+      "tests/utils/recorded-races.ts :: tail": {
+        "count": 2,
+        "example": " * bound - which is the last one, since the strip keeps the tail.",
+        "example_line": 26,
+        "report_line": 690
+      },
+      "tools/audit_status_register.py :: tail": {
+        "count": 2,
+        "example": "            tail = '\\n'.join(lines[start + 1 + offset + 1:end])",
+        "example_line": 92,
+        "report_line": 692
+      },
+      "tools/doc_census.py :: tail": {
+        "count": 1,
+        "example": "    `## CONSTRAINTS.md`; both count, so the pattern allows a parenthetical tail.",
+        "example_line": 234,
+        "report_line": 694
+      },
+      "tools/lore.php :: filly,foal,hoof,horse,mane,mare,sire": {
+        "count": 3,
+        "example": "        ['-inwE', 'horse|horses|sire|sires|foal|foals|mare|mares|filly|jockey|saddle|bridle|hoof|hooves|mane|paddock|tack|reins|herd|mount', array_merge($appPaths, $appExcluded), true, true],",
+        "example_line": 82,
+        "report_line": 80
+      },
+      "tools/skills-inventory.php :: tail": {
+        "count": 1,
+        "example": "// Machine-readable tail, one line, for commit-message citation.",
+        "example_line": 289,
+        "report_line": 697
+      }
+    }
+  },
+  "code": {
+    "unexplained": 390,
+    "by_path": {
+      "tests/browser/career-skills-planner.spec.ts": 31,
+      "resources/js/pages/Career/SkillsPlanner.vue": 19,
+      "resources/js/pages/Veterans/Compare.vue": 15,
+      "tests/Feature/VeteranLibraryScreenTest.php": 9,
+      "tests/Feature/LegacyLabPageTest.php": 8,
+      "tests/Feature/SupportCardTest.php": 8,
+      "tests/Feature/CareerLegacyDeckStepsTest.php": 7,
+      "tests/Unit/Advisor/CloudflareDecisionProviderTest.php": 7,
+      "tests/Feature/ApiV1SupportCardTest.php": 6,
+      "tests/Unit/Advisor/CloudflareExplanationProviderTest.php": 6,
+      "tests/Feature/SaveVeteranTest.php": 5,
+      "app/Http/Controllers/VeteranController.php": 5,
+      "app/Models/SupportCard.php": 5,
+      "resources/css/app.css": 5,
+      "resources/js/pages/Career/DeckSelect.vue": 5,
+      "resources/js/pages/Career/LegacySelect.vue": 5,
+      "tests/Feature/ImportedRunSkillEvidenceTest.php": 5,
+      "tests/Feature/SupportDeckBuilderTest.php": 5,
+      "tests/Unit/LoreSnippetTest.php": 5,
+      "tests/browser/provenance-badge.spec.ts": 4,
+      "app/Services/Career/TrackblazerPanelBuilder.php": 4,
+      "config/scenarios.php": 4,
+      "resources/js/pages/Career/Result.vue": 4,
+      "resources/js/pages/Legacy/Builder.vue": 4,
+      "tests/Feature/GuestParentAccessibleNameTest.php": 4,
+      "tests/Feature/SupportCardPageTest.php": 4,
+      "resources/js/composables/useImeSafeSubmit.ts": 3,
+      "resources/js/pages/Career/TrainingDetail.vue": 3,
+      "resources/js/pages/Support/Builder.vue": 3,
+      "tests/browser/card-section.spec.ts": 3,
+      "tests/browser/career-cockpit-advisor-ai.spec.ts": 3,
+      "tests/browser/fixtures/provenance-badge.ts": 3,
+      "app/Http/Controllers/Career/DeckSelectController.php": 3,
+      "app/Services/DataPipeline/Parsers/GametoraRaceParser.php": 3,
+      "app/Services/Legacy/StartingCapProjection.php": 3,
+      "resources/js/components/support/SupportTypeMark.vue": 3,
+      "resources/js/pages/Legacy/Compare.vue": 3,
+      "resources/js/pages/Veterans/Index.vue": 3,
+      "tests/Feature/ProviderContractTest.php": 3,
+      "tests/Feature/RunSkillInventoryTest.php": 3,
+      "tests/Feature/TrackblazerCockpitTest.php": 3,
+      "tests/Feature/UraFinaleSurfacesTest.php": 3,
+      "tests/browser/career-legacy-deck-steps.spec.ts": 3,
+      "resources/js/components/support/CardPicker.vue": 2,
+      "resources/js/composables/useDialogLightDismiss.ts": 2,
+      "resources/js/layouts/SetupLayout.vue": 2,
+      "resources/js/spa.ts": 2,
+      "tests/browser/career-cockpit.spec.ts": 2,
+      "tests/browser/career-training-draft-persistence.spec.ts": 2,
+      "tests/browser/fixtures/wizard-verify.ts": 2,
+      "app/Http/Controllers/Career/ResultController.php": 2,
+      "app/Http/Controllers/Career/SaveVeteranController.php": 2,
+      "app/Http/Controllers/DatabaseController.php": 2,
+      "app/Http/Controllers/SupportCardController.php": 2,
+      "app/Http/Requests/StoreLegacySelectionRequest.php": 2,
+      "app/Services/ScenarioCaps.php": 2,
+      "database/factories/SupportCardFactory.php": 2,
+      "resources/js/components/support/DeckSummary.vue": 2,
+      "resources/js/pages/Database/Sparks.vue": 2,
+      "resources/js/pages/SupportCards/Index.vue": 2,
+      "tests/Feature/AdvisorAiPipelineTest.php": 2,
+      "tests/Feature/CareerPreflightTest.php": 2,
+      "tests/Feature/CareerSkillsPlannerSpendParityTest.php": 2,
+      "tests/Feature/GametoraSupportCardParserTest.php": 2,
+      "tests/Feature/SnapshotOwnedSkillsTest.php": 2,
+      "tests/browser/legacy.spec.ts": 2,
+      "tests/browser/skills.spec.ts": 2,
+      "tests/browser/support-deck.spec.ts": 2,
+      "resources/js/components/career/AdvisorAnalysisPanel.vue": 1,
+      "resources/js/components/career/TeamRoster.vue": 1,
+      "resources/js/components/career/UnityCupEditor.vue": 1,
+      "resources/js/components/scenario/cards/GoalGroupCard.vue": 1,
+      "resources/js/composables/useAdvisorAnalysis.ts": 1,
+      "resources/js/composables/useAppearance.ts": 1,
+      "resources/js/composables/useTheme.ts": 1,
+      "resources/js/layouts/AppLayout.vue": 1,
+      "resources/js/layouts/CareerLayout.vue": 1,
+      "resources/js/pages/Catalog/Index.vue": 1,
+      "tests/Feature/DialogLightDismissWiringTest.php": 1,
+      "tests/Unit/advisor-navigation.test.mjs": 1,
+      "tests/browser/base-select.spec.ts": 1,
+      "tests/browser/fixtures/absence-note.html": 1,
+      "tests/browser/fixtures/absence-note.ts": 1,
+      "tests/browser/fixtures/ancestry-node-picker.html": 1,
+      "tests/browser/fixtures/ancestry-node-picker.ts": 1,
+      "tests/browser/fixtures/base-select.html": 1,
+      "tests/browser/fixtures/base-select.ts": 1,
+      "tests/browser/fixtures/card-section.html": 1,
+      "tests/browser/fixtures/card-section.ts": 1,
+      "tests/browser/fixtures/combobox.html": 1,
+      "tests/browser/fixtures/combobox.ts": 1,
+      "tests/browser/fixtures/data-table.html": 1,
+      "tests/browser/fixtures/data-table.ts": 1,
+      "tests/browser/fixtures/form-field.html": 1,
+      "tests/browser/fixtures/form-field.ts": 1,
+      "tests/browser/fixtures/ime-enter.html": 1,
+      "tests/browser/fixtures/ime-enter.ts": 1,
+      "tests/browser/fixtures/provenance-badge.html": 1,
+      "tests/browser/fixtures/provenance-mark.html": 1,
+      "tests/browser/fixtures/provenance-mark.ts": 1,
+      "tests/browser/fixtures/section.html": 1,
+      "tests/browser/fixtures/section.ts": 1,
+      "tests/browser/fixtures/stat-badge.html": 1,
+      "tests/browser/fixtures/stat-badge.ts": 1,
+      "tests/browser/fixtures/stat-visuals.html": 1,
+      "tests/browser/fixtures/stat-visuals.ts": 1,
+      "tests/browser/fixtures/status-badge.html": 1,
+      "tests/browser/fixtures/status-badge.ts": 1,
+      "tests/browser/fixtures/sticky-footer.html": 1,
+      "tests/browser/fixtures/sticky-footer.ts": 1,
+      "tests/browser/fixtures/sub-cell.html": 1,
+      "tests/browser/fixtures/sub-cell.ts": 1,
+      "tests/browser/fixtures/team-race-facility-panel.html": 1,
+      "tests/browser/fixtures/team-race-facility-panel.ts": 1,
+      "tests/browser/fixtures/text-input.html": 1,
+      "tests/browser/fixtures/text-input.ts": 1,
+      "tests/browser/fixtures/wizard-screenshots.ts": 1,
+      "tests/browser/setup-shell.spec.ts": 1,
+      "tests/browser/team-race-facility-panel.spec.ts": 1,
+      "app/Http/Controllers/Career/CockpitController.php": 1,
+      "app/Http/Controllers/Career/InheritanceEventController.php": 1,
+      "app/Http/Controllers/Career/PreflightController.php": 1,
+      "app/Http/Requests/LegacySearchRequest.php": 1,
+      "app/Models/DeckSlot.php": 1,
+      "app/Models/Legacy/LegacySelectionPayload.php": 1,
+      "app/Services/Advisor/AdvisorExplainer.php": 1,
+      "app/Services/Advisor/ClefDecisionProvider.php": 1,
+      "app/Services/Advisor/CloudflareExplanationProvider.php": 1,
+      "app/Services/Career/RaceStripBuilder.php": 1,
+      "app/Services/Career/RunSkillInventory.php": 1,
+      "app/Services/DataPipeline/Parsers/GametoraSupportCardParser.php": 1,
+      "config/advisor_ai.php": 1,
+      "config/database-safety.php": 1,
+      "config/langfuse.php": 1,
+      "config/latitude.php": 1,
+      "config/queue.php": 1,
+      "database/factories/DeckSlotFactory.php": 1,
+      "database/migrations/2026_09_30_142618_create_support_cards_and_support_effects_tables.php": 1,
+      "database/migrations/2026_09_30_151945_correct_support_card_schema_and_constraints.php": 1,
+      "database/migrations/2026_10_09_120000_add_ownership_to_deck_slots_table.php": 1,
+      "database/seeders/RosyDreamsRiceShowerSeeder.php": 1,
+      "<binary>": 1,
+      "resources/js/components/legacy/AncestryNode.vue": 1,
+      "resources/js/components/scenario/UraPreFinalReview.vue": 1,
+      "resources/js/components/support/SupportCardCatalog.vue": 1,
+      "resources/js/components/support/SupportSlot.vue": 1,
+      "resources/js/pages/Career/BuildTarget.vue": 1,
+      "resources/js/pages/Career/Cockpit.vue": 1,
+      "resources/js/pages/Database/RaceDetail.vue": 1,
+      "tests/Feature/Career/BuildTargetHintLevelTest.php": 1,
+      "tests/Feature/Career/DeckSelectScenarioHintsTest.php": 1,
+      "tests/Feature/CareerDeckSummaryTest.php": 1,
+      "tests/Feature/CareerInheritanceEventTest.php": 1,
+      "tests/Feature/CareerSkillsPlannerTest.php": 1,
+      "tests/Feature/EnrichRacesGuardTest.php": 1,
+      "tests/Feature/GametoraRaceParserTest.php": 1,
+      "tests/Feature/LegacySelectionSchemaTest.php": 1,
+      "tests/Feature/PreferenceControlsTest.php": 1,
+      "tests/Feature/ScheduledRaceStatusTest.php": 1,
+      "tests/Feature/ShopPurchasePayloadTest.php": 1,
+      "tests/Feature/SparkTargetValidationTest.php": 1,
+      "tests/Feature/SupportCardFetchTest.php": 1,
+      "tests/Feature/TrackblazerPlanningTest.php": 1,
+      "tests/browser/database-parity.spec.ts": 1,
+      "tests/browser/fixtures/riceShowerUnityCup.fixture.ts": 1,
+      "tests/browser/pages/DeckBuilderPage.ts": 1,
+      "tests/browser/skill-detail.spec.ts": 1,
+      "tests/browser/support/nativephp-test.ts": 1
+    },
+    "by_term": {
+      "mount": 88,
+      "friend": 87,
+      "planned": 71,
+      "factor": 60,
+      "account": 28,
+      "grass": 21,
+      "luck": 9,
+      "mare": 7,
+      "strength": 7,
+      "dam": 5,
+      "endurance": 3,
+      "horse": 2,
+      "sire": 2,
+      "gacha": 2,
+      "jewel": 2,
+      "archived": 1
+    },
+    "by_path_term": {
+      "<binary> :: ": {
+        "count": 1,
+        "example": null,
+        "example_line": null,
+        "report_line": 181
+      },
+      "app/Http/Controllers/Career/CockpitController.php :: account": {
+        "count": 1,
+        "example": "                .'account for the Guts extra and nothing else, so this panel shows the inputs without '",
+        "example_line": 702,
+        "report_line": 101
+      },
+      "app/Http/Controllers/Career/DeckSelectController.php :: friend": {
+        "count": 3,
+        "example": "                    // correction 1): position six is the friend slot whatever card sits there.",
+        "example_line": 84,
+        "report_line": 102
+      },
+      "app/Http/Controllers/Career/InheritanceEventController.php :: factor": {
+        "count": 1,
+        "example": " * \"expected inheritance\" / factor outlook is NOT computed: it renders `N/A` with a `title` citing",
+        "example_line": 27,
+        "report_line": 105
+      },
+      "app/Http/Controllers/Career/PreflightController.php :: friend": {
+        "count": 1,
+        "example": "                    // The role belongs to the position: slot six is the friend slot whatever card sits",
+        "example_line": 499,
+        "report_line": 106
+      },
+      "app/Http/Controllers/Career/ResultController.php :: factor": {
+        "count": 2,
+        "example": " * aggregates the corpus cannot price, and the fourth is `SCREEN-020`'s Factor Analysis, which",
+        "example_line": 32,
+        "report_line": 107
+      },
+      "app/Http/Controllers/Career/SaveVeteranController.php :: factor": {
+        "count": 2,
+        "example": " * screen to a Factor Analysis workflow that prints a legacy value and a best-use recommendation, in the form",
+        "example_line": 29,
+        "report_line": 109
+      },
+      "app/Http/Controllers/DatabaseController.php :: factor": {
+        "count": 1,
+        "example": "                ['label' => 'Sparks', 'url' => route('database.sparks'), 'source' => 'Transcribed', 'count' => null, 'tag' => 'Inheritance', 'description' => 'Blue, pink and white factor families and their grades.'],",
+        "example_line": 112,
+        "report_line": 112
+      },
+      "app/Http/Controllers/DatabaseController.php :: strength": {
+        "count": 1,
+        "example": "     * The row's source-strength state, or the unknown fallback.",
+        "example_line": 800,
+        "report_line": 113
+      },
+      "app/Http/Controllers/SupportCardController.php :: friend": {
+        "count": 2,
+        "example": "     * Pal rather than `intelligence` and `friend` (`SupportCard::typeWord()`).",
+        "example_line": 583,
+        "report_line": 115
+      },
+      "app/Http/Controllers/VeteranController.php :: factor": {
+        "count": 5,
+        "example": "     * compatibility calculation and a factor comparison. `ADR-0020` §3 keeps those out of the record screens",
+        "example_line": 248,
+        "report_line": 117
+      },
+      "app/Http/Requests/LegacySearchRequest.php :: factor": {
+        "count": 1,
+        "example": " * style, skills, race history, scenario factor, Affinity) and C3 answers none of them, so none of them",
+        "example_line": 16,
+        "report_line": 123
+      },
+      "app/Http/Requests/StoreLegacySelectionRequest.php :: friend": {
+        "count": 2,
+        "example": "            // it. `UMAMUSUME_REFERENCE.md` §1.5.4 is the case - a parent may be a friend's finished",
+        "example_line": 96,
+        "report_line": 124
+      },
+      "app/Models/DeckSlot.php :: friend": {
+        "count": 1,
+        "example": " * Position 6 is the friend slot. The role belongs to the slot, never to the card: the deck editor",
+        "example_line": 18,
+        "report_line": 126
+      },
+      "app/Models/Legacy/LegacySelectionPayload.php :: friend": {
+        "count": 1,
+        "example": "        // friend's finished Umamusume, rented from the friend list, and never a local row.",
+        "example_line": 241,
+        "report_line": 127
+      },
+      "app/Models/SupportCard.php :: friend": {
+        "count": 5,
+        "example": " * `intelligence` renders as `Wit` and `friend` renders as `Pal` (UMAMUSUME_REFERENCE.md §1.4.1).",
+        "example_line": 26,
+        "report_line": 128
+      },
+      "app/Services/Advisor/AdvisorExplainer.php :: factor,luck": {
+        "count": 1,
+        "example": "            'luck factor',",
+        "example_line": 317,
+        "report_line": 133
+      },
+      "app/Services/Advisor/ClefDecisionProvider.php :: account": {
+        "count": 1,
+        "example": " * **Every failure returns null.** A closed switch, a missing key, a 403 from an account without the",
+        "example_line": 28,
+        "report_line": 135
+      },
+      "app/Services/Advisor/CloudflareExplanationProvider.php :: factor,luck": {
+        "count": 1,
+        "example": "            'luck factor',",
+        "example_line": 294,
+        "report_line": 138
+      },
+      "app/Services/Career/RaceStripBuilder.php :: planned": {
+        "count": 1,
+        "example": "         * the race planner planned turn 19.",
+        "example_line": 92,
+        "report_line": 139
+      },
+      "app/Services/Career/RunSkillInventory.php :: planned": {
+        "count": 1,
+        "example": "            : \"The plan exceeds this run's Skill Points: {$spend} planned against {$sp} recorded, counting skills already acquired.\";",
+        "example_line": 257,
+        "report_line": 140
+      },
+      "app/Services/Career/TrackblazerPanelBuilder.php :: planned": {
+        "count": 4,
+        "example": "        $planned = $run->raceEntries",
+        "example_line": 682,
+        "report_line": 143
+      },
+      "app/Services/DataPipeline/Parsers/GametoraRaceParser.php :: factor": {
+        "count": 3,
+        "example": "            $factor = is_array($row['factor'] ?? null) ? $row['factor'] : [];",
+        "example_line": 34,
+        "report_line": 147
+      },
+      "app/Services/DataPipeline/Parsers/GametoraSupportCardParser.php :: friend": {
+        "count": 1,
+        "example": " * stamina 97 / intelligence 99 / friend 23 / group 5, rarity 1 → 146, 2 → 101, 3 → 312, and 251",
+        "example_line": 17,
+        "report_line": 150
+      },
+      "app/Services/Legacy/StartingCapProjection.php :: factor": {
+        "count": 3,
+        "example": " * a forecast: `:420` prices the raise at +16 per ★3 basic-ability factor, and `ScenarioCaps::capRaise()`",
+        "example_line": 20,
+        "report_line": 151
+      },
+      "app/Services/ScenarioCaps.php :: factor": {
+        "count": 2,
+        "example": "     * The cap raise one inherited basic-ability factor contributes at career start.",
+        "example_line": 103,
+        "report_line": 155
+      },
+      "config/advisor_ai.php :: account": {
+        "count": 1,
+        "example": "    | Logfare account",
+        "example_line": 126,
+        "report_line": 157
+      },
+      "config/database-safety.php :: factor": {
+        "count": 1,
+        "example": "     * canonical development database. The second factor prevents automated",
+        "example_line": 108,
+        "report_line": 159
+      },
+      "config/langfuse.php :: account": {
+        "count": 1,
+        "example": "    | Langfuse Telemetry (Trainer's personal account: GitHub IzzatFirdaus)",
+        "example_line": 9,
+        "report_line": 160
+      },
+      "config/latitude.php :: account": {
+        "count": 1,
+        "example": "    | Latitude Telemetry (Trainer's personal account: GitHub IzzatFirdaus)",
+        "example_line": 9,
+        "report_line": 161
+      },
+      "config/queue.php :: account": {
+        "count": 1,
+        "example": "            'prefix' => env('SQS_PREFIX', 'https://sqs.us-east-1.amazonaws.com/your-account-id'),",
+        "example_line": 60,
+        "report_line": 162
+      },
+      "config/scenarios.php :: luck": {
+        "count": 4,
+        "example": "            | One item name trips the `lore-code` gate: \"Good-Luck Charm\" contains",
+        "example_line": 870,
+        "report_line": 163
+      },
+      "database/factories/DeckSlotFactory.php :: friend": {
+        "count": 1,
+        "example": "     * The friend slot, position six. The role belongs to the position and not to the card placed in",
+        "example_line": 56,
+        "report_line": 167
+      },
+      "database/factories/SupportCardFactory.php :: friend": {
+        "count": 2,
+        "example": "    public function friend(): static",
+        "example_line": 92,
+        "report_line": 168
+      },
+      "database/migrations/2026_09_30_142618_create_support_cards_and_support_effects_tables.php :: friend": {
+        "count": 1,
+        "example": "            $table->string('type')->check(\"type IN ('speed', 'stamina', 'power', 'guts', 'intelligence', 'friend', 'group')\");",
+        "example_line": 43,
+        "report_line": 170
+      },
+      "database/migrations/2026_09_30_151945_correct_support_card_schema_and_constraints.php :: friend": {
+        "count": 1,
+        "example": "                    check (\"type\" in ('speed','stamina','power','guts','intelligence','friend','group')),",
+        "example_line": 229,
+        "report_line": 171
+      },
+      "database/migrations/2026_10_09_120000_add_ownership_to_deck_slots_table.php :: account": {
+        "count": 1,
+        "example": " * audit found the consequence: a card borrowed from another account became indistinguishable from an",
+        "example_line": 12,
+        "report_line": 172
+      },
+      "database/seeders/RosyDreamsRiceShowerSeeder.php :: account": {
+        "count": 1,
+        "example": "     * 50/50 card in the deck is the one borrowed from another account. Client levels are per §1.4's",
+        "example_line": 97,
+        "report_line": 175
+      },
+      "resources/css/app.css :: friend": {
+        "count": 2,
+        "example": "    --color-type-friend: #FCAE35;",
+        "example_line": 370,
+        "report_line": 178
+      },
+      "resources/css/app.css :: grass": {
+        "count": 3,
+        "example": "     * pink #FF3276, success/active the mockups' deep grass green #5D8F03 (screen-a-trainers-",
+        "example_line": 129,
+        "report_line": 176
+      },
+      "resources/js/components/career/AdvisorAnalysisPanel.vue :: mount": {
+        "count": 1,
+        "example": " * things (14-api-contract.md §2). Nothing is fired on mount.",
+        "example_line": 11,
+        "report_line": 1
+      },
+      "resources/js/components/career/TeamRoster.vue :: horse": {
+        "count": 1,
+        "example": " * Japanese horse girls — a composing Enter while typing カタカナ would add or save the member before",
+        "example_line": 48,
+        "report_line": 2
+      },
+      "resources/js/components/career/UnityCupEditor.vue :: horse": {
+        "count": 1,
+        "example": " * IME-safe submission. The team name and motto are free text on a game about Japanese horse girls, so",
+        "example_line": 22,
+        "report_line": 3
+      },
+      "resources/js/components/legacy/AncestryNode.vue :: friend": {
+        "count": 1,
+        "example": "            <span v-if=\"isGuest\">Rented from a friend</span>",
+        "example_line": 104,
+        "report_line": 184
+      },
+      "resources/js/components/scenario/UraPreFinalReview.vue :: strength": {
+        "count": 1,
+        "example": " * views' citation-strength axis, which is not this surface.",
+        "example_line": 26,
+        "report_line": 185
+      },
+      "resources/js/components/scenario/cards/GoalGroupCard.vue :: mount": {
+        "count": 1,
+        "example": " * own mount point (`ScenarioCardGrid`).",
+        "example_line": 9,
+        "report_line": 4
+      },
+      "resources/js/components/support/CardPicker.vue :: mount": {
+        "count": 2,
+        "example": " * the opener element is stored when the dialog opens rather than bound once at mount.",
+        "example_line": 13,
+        "report_line": 5
+      },
+      "resources/js/components/support/DeckSummary.vue :: friend": {
+        "count": 2,
+        "example": " * holds and whether each one is a copy this Trainer owns or one rented from a friend, and what a card of",
+        "example_line": 6,
+        "report_line": 186
+      },
+      "resources/js/components/support/SupportCardCatalog.vue :: friend": {
+        "count": 1,
+        "example": "        <code>intelligence</code> and for Pal is <code>friend</code>.",
+        "example_line": 454,
+        "report_line": 188
+      },
+      "resources/js/components/support/SupportSlot.vue :: friend": {
+        "count": 1,
+        "example": "                <p v-if=\"card.type === 'friend'\" class=\"text-xs text-ink-muted\">",
+        "example_line": 197,
+        "report_line": 189
+      },
+      "resources/js/components/support/SupportTypeMark.vue :: friend": {
+        "count": 3,
+        "example": "    // Pal (the export's `friend`): a smiling figure on an amber tile.",
+        "example_line": 102,
+        "report_line": 190
+      },
+      "resources/js/composables/useAdvisorAnalysis.ts :: mount": {
+        "count": 1,
+        "example": " * nothing fires on mount. That is the \"Trainer voluntarily requests analysis\" line: the server's",
+        "example_line": 40,
+        "report_line": 7
+      },
+      "resources/js/composables/useAppearance.ts :: mount": {
+        "count": 1,
+        "example": "    // on every mount. The deep watcher still fires once the real props arrive.",
+        "example_line": 34,
+        "report_line": 8
+      },
+      "resources/js/composables/useDialogLightDismiss.ts :: mount": {
+        "count": 2,
+        "example": " * component that owns the dialog ref; the listener is bound once on mount and removed on unmount.",
+        "example_line": 12,
+        "report_line": 9
+      },
+      "resources/js/composables/useImeSafeSubmit.ts :: mount": {
+        "count": 3,
+        "example": "     * The ref is watched, not read once at mount.",
+        "example_line": 114,
+        "report_line": 11
+      },
+      "resources/js/composables/useTheme.ts :: mount": {
+        "count": 1,
+        "example": " * mirrors the shared prop onto the same attribute the shell writes, on mount and on every visit.",
+        "example_line": 11,
+        "report_line": 14
+      },
+      "resources/js/layouts/AppLayout.vue :: mount": {
+        "count": 1,
+        "example": "     * `hover` rather than `mount`: prefetching all ten on every page load would put ten server visits",
+        "example_line": 162,
+        "report_line": 15
+      },
+      "resources/js/layouts/CareerLayout.vue :: mount": {
+        "count": 1,
+        "example": "                 the component's permissive default, because seven of the eight pages that mount this",
+        "example_line": 147,
+        "report_line": 16
+      },
+      "resources/js/layouts/SetupLayout.vue :: mount": {
+        "count": 2,
+        "example": " * this component's own mount.",
+        "example_line": 141,
+        "report_line": 17
+      },
+      "resources/js/pages/Career/BuildTarget.vue :: planned": {
+        "count": 1,
+        "example": "                    either way as long as the skill gate it is planned against uses the same reading.",
+        "example_line": 644,
+        "report_line": 194
+      },
+      "resources/js/pages/Career/Cockpit.vue :: friend": {
+        "count": 1,
+        "example": "        rows: { slot: number; name: string | null; friend: boolean; ownership: string | null }[];",
+        "example_line": 187,
+        "report_line": 195
+      },
+      "resources/js/pages/Career/DeckSelect.vue :: friend": {
+        "count": 5,
+        "example": " * screen's own `SupportSlot.vue`, so the friend role, the Scenario Link's three states and the at-cap",
+        "example_line": 13,
+        "report_line": 196
+      },
+      "resources/js/pages/Career/LegacySelect.vue :: factor": {
+        "count": 1,
+        "example": "          The wireframe draws Blue, Pink and the unique-skill factor. The reference names five kinds,",
+        "example_line": 836,
+        "report_line": 205
+      },
+      "resources/js/pages/Career/LegacySelect.vue :: friend": {
+        "count": 4,
+        "example": "    // A parent who is not a saved Veteran: a friend's finished Umamusume, rented from the friend",
+        "example_line": 380,
+        "report_line": 201
+      },
+      "resources/js/pages/Career/Result.vue :: factor": {
+        "count": 4,
+        "example": "    { factor: 'Aptitude · Turf', title: 'Grade held on ADR-0020 §3: the aptitude letter is recorded, its factor grade is not.' },",
+        "example_line": 185,
+        "report_line": 208
+      },
+      "resources/js/pages/Career/SkillsPlanner.vue :: planned": {
+        "count": 19,
+        "example": " * savebar. Planning is local until \"Learn planned skills\" posts the checked rows through the",
+        "example_line": 137,
+        "report_line": 212
+      },
+      "resources/js/pages/Career/TrainingDetail.vue :: mount": {
+        "count": 3,
+        "example": " * The snapshot is taken once, at mount, so \"dirty\" means \"differs from how the form opened\" rather",
+        "example_line": 326,
+        "report_line": 19
+      },
+      "resources/js/pages/Catalog/Index.vue :: mount": {
+        "count": 1,
+        "example": " * This file is the shell: the head band, the Database strip, and the mount. The list body - the",
+        "example_line": 5,
+        "report_line": 22
+      },
+      "resources/js/pages/Database/RaceDetail.vue :: factor": {
+        "count": 1,
+        "example": "                    Track name, entries, direction, course, season, factor effects and rewards are read",
+        "example_line": 370,
+        "report_line": 233
+      },
+      "resources/js/pages/Database/Sparks.vue :: factor": {
+        "count": 2,
+        "example": "    { step: '2', what: 'Bank the factor grade into a veteran record.' },",
+        "example_line": 159,
+        "report_line": 235
+      },
+      "resources/js/pages/Legacy/Builder.vue :: factor": {
+        "count": 2,
+        "example": " * `UMAMUSUME_REFERENCE.md:1062` has every recorded factor fire at career start, so the field is not a",
+        "example_line": 29,
+        "report_line": 237
+      },
+      "resources/js/pages/Legacy/Builder.vue :: friend": {
+        "count": 2,
+        "example": "                                    label=\"Rented from a friend\"",
+        "example_line": 634,
+        "report_line": 239
+      },
+      "resources/js/pages/Legacy/Compare.vue :: friend": {
+        "count": 3,
+        "example": "            property: 'Rented from a friend',",
+        "example_line": 244,
+        "report_line": 243
+      },
+      "resources/js/pages/Support/Builder.vue :: friend": {
+        "count": 1,
+        "example": "                    A deck is six cards. Position six is the friend slot, and that role belongs to the",
+        "example_line": 384,
+        "report_line": 248
+      },
+      "resources/js/pages/Support/Builder.vue :: mount": {
+        "count": 2,
+        "example": " * above keeps its mount-time values. Without this sync, \"Confirm deck\" posted the deck as it stood",
+        "example_line": 167,
+        "report_line": 23
+      },
+      "resources/js/pages/SupportCards/Index.vue :: friend": {
+        "count": 2,
+        "example": "const isPal = (card: Card): boolean => card.type === 'friend';",
+        "example_line": 156,
+        "report_line": 249
+      },
+      "resources/js/pages/Veterans/Compare.vue :: factor": {
+        "count": 15,
+        "example": " * `SCREEN-022`'s correction row wants inheritance usefulness, a compatibility calculation and a factor",
+        "example_line": 14,
+        "report_line": 251
+      },
+      "resources/js/pages/Veterans/Index.vue :: factor": {
+        "count": 3,
+        "example": " * the Legacy builder and the compare picker. Two cards under the table carry the published factor",
+        "example_line": 8,
+        "report_line": 266
+      },
+      "resources/js/spa.ts :: mount": {
+        "count": 2,
+        "example": " * by focusing its own `h1` on mount (`SetupLayout.vue:128-169`); this is the same policy for the",
+        "example_line": 31,
+        "report_line": 25
+      },
+      "tests/Feature/AdvisorAiPipelineTest.php :: account": {
+        "count": 2,
+        "example": " *   guarantee does not depend on Logfare being reachable or the account being Premium.",
+        "example_line": 32,
+        "report_line": 271
+      },
+      "tests/Feature/ApiV1SupportCardTest.php :: friend": {
+        "count": 6,
+        "example": "    // `friend` so a consumer has one spelling to key on, matching how mood and status are emitted as",
+        "example_line": 86,
+        "report_line": 279
+      },
+      "tests/Feature/Career/BuildTargetHintLevelTest.php :: grass": {
+        "count": 1,
+        "example": "                    ['rank' => 3, 'is_guest' => false, 'ancestors' => ['Grass Wonder', 'Mill Raptor'], 'sparks' => [['kind' => 'blue', 'target' => 'Speed', 'stars' => 2]]],",
+        "example_line": 155,
+        "report_line": 285
+      },
+      "tests/Feature/Career/DeckSelectScenarioHintsTest.php :: grass": {
+        "count": 1,
+        "example": "                    ['rank' => 3, 'is_guest' => false, 'ancestors' => ['Grass Wonder', 'Mill Raptor'], 'sparks' => [['kind' => 'blue', 'target' => 'Speed', 'stars' => 2]]],",
+        "example_line": 112,
+        "report_line": 286
+      },
+      "tests/Feature/CareerDeckSummaryTest.php :: friend": {
+        "count": 1,
+        "example": " * @param  'ssr'|'sr'|'friend'|null  $state",
+        "example_line": 33,
+        "report_line": 287
+      },
+      "tests/Feature/CareerInheritanceEventTest.php :: grass": {
+        "count": 1,
+        "example": "                'ancestors' => ['Special Week', 'Grass Wonder'],",
+        "example_line": 68,
+        "report_line": 288
+      },
+      "tests/Feature/CareerLegacyDeckStepsTest.php :: friend": {
+        "count": 2,
+        "example": "        // list: `friend` and `intelligence` are export keys that appear in ordinary prose here and in the",
+        "example_line": 626,
+        "report_line": 295
+      },
+      "tests/Feature/CareerLegacyDeckStepsTest.php :: grass": {
+        "count": 5,
+        "example": "                'ancestors' => ['Grass Wonder', 'Mill Raptor'],",
+        "example_line": 39,
+        "report_line": 289
+      },
+      "tests/Feature/CareerPreflightTest.php :: friend": {
+        "count": 1,
+        "example": "    // The audit's case: the friend card in slot six is borrowed, and the flag was lost the moment the",
+        "example_line": 347,
+        "report_line": 298
+      },
+      "tests/Feature/CareerPreflightTest.php :: grass": {
+        "count": 1,
+        "example": "                ['rank' => 3, 'is_guest' => false, 'ancestors' => ['Grass Wonder', 'Mill Raptor'], 'sparks' => [['kind' => 'blue', 'target' => 'Speed', 'stars' => 2]]],",
+        "example_line": 70,
+        "report_line": 297
+      },
+      "tests/Feature/CareerSkillsPlannerSpendParityTest.php :: planned": {
+        "count": 2,
+        "example": "        $this->assertStringContainsString(\"{$eligibleTotal} planned\", (string) $refusal);",
+        "example_line": 167,
+        "report_line": 299
+      },
+      "tests/Feature/CareerSkillsPlannerTest.php :: planned": {
+        "count": 1,
+        "example": "        // `conditionsLine()` feeds `requiredRows()` -- the run's planned skills -- not the purchasable",
+        "example_line": 837,
+        "report_line": 302
+      },
+      "tests/Feature/DialogLightDismissWiringTest.php :: mount": {
+        "count": 1,
+        "example": "     * mounted lazily or swapped on re-render has a null ref when `onMounted` runs, so a mount-only",
+        "example_line": 47,
+        "report_line": 27
+      },
+      "tests/Feature/EnrichRacesGuardTest.php :: factor": {
+        "count": 1,
+        "example": "                'entries' => 18, 'factor' => ['effect_1' => 'speed', 'effect_2' => 'guts'], 'track' => 10008],",
+        "example_line": 52,
+        "report_line": 304
+      },
+      "tests/Feature/GametoraRaceParserTest.php :: factor": {
+        "count": 1,
+        "example": "        ['id' => 9, 'name_en' => 'Arima Kinen', 'name_ja' => '有馬記念', 'course' => 1, 'direction' => 2, 'season' => 3, 'entries' => 16, 'factor' => ['effect_1' => 'a', 'effect_2' => 'b'], 'track' => 4],",
+        "example_line": 14,
+        "report_line": 305
+      },
+      "tests/Feature/GametoraSupportCardParserTest.php :: friend": {
+        "count": 2,
+        "example": "    // Measured on the body. `friend` and `group` are the two the export adds to the five stat colours,",
+        "example_line": 71,
+        "report_line": 306
+      },
+      "tests/Feature/GuestParentAccessibleNameTest.php :: friend": {
+        "count": 4,
+        "example": " * The defect, as filed: Legacy/Builder.vue rendered \"Rented from a friend\" as the visible label on",
+        "example_line": 10,
+        "report_line": 309
+      },
+      "tests/Feature/ImportedRunSkillEvidenceTest.php :: planned": {
+        "count": 5,
+        "example": "    expect($errors->getBag('default')->first('skills'))->toContain('323 planned against 173');",
+        "example_line": 176,
+        "report_line": 313
+      },
+      "tests/Feature/LegacyLabPageTest.php :: factor": {
+        "count": 2,
+        "example": "    // arithmetic rather than copied: two parents each carrying a ★3 Blue Speed factor at +16",
+        "example_line": 271,
+        "report_line": 321
+      },
+      "tests/Feature/LegacyLabPageTest.php :: grass": {
+        "count": 6,
+        "example": "                'ancestors' => ['Grass Wonder', 'El Condor Pasa'],",
+        "example_line": 54,
+        "report_line": 319
+      },
+      "tests/Feature/LegacySelectionSchemaTest.php :: friend": {
+        "count": 1,
+        "example": "    // The rented-parent case the reference names: a friend's finished Umamusume, marked as rented.",
+        "example_line": 205,
+        "report_line": 329
+      },
+      "tests/Feature/PreferenceControlsTest.php :: account": {
+        "count": 1,
+        "example": "    // account for.",
+        "example_line": 354,
+        "report_line": 330
+      },
+      "tests/Feature/ProviderContractTest.php :: account": {
+        "count": 3,
+        "example": "    Config::set('advisor_ai.cloudflare.account_id', 'test-account');",
+        "example_line": 20,
+        "report_line": 331
+      },
+      "tests/Feature/RunSkillInventoryTest.php :: planned": {
+        "count": 3,
+        "example": "        // the number the Trainer reads is not just this post's total. Without the words, \"100 planned\"",
+        "example_line": 161,
+        "report_line": 334
+      },
+      "tests/Feature/SaveVeteranTest.php :: grass": {
+        "count": 1,
+        "example": "                ['rank' => 3, 'is_guest' => false, 'ancestors' => ['Grass Wonder', 'Mill Raptor'], 'sparks' => [['kind' => 'blue', 'target' => 'Speed', 'stars' => 2]]],",
+        "example_line": 76,
+        "report_line": 338
+      },
+      "tests/Feature/SaveVeteranTest.php :: mount": {
+        "count": 4,
+        "example": " * seven entries whose form is behind a `v-if` that is false at mount — `Runs/Import`'s confirm form",
+        "example_line": 341,
+        "report_line": 28
+      },
+      "tests/Feature/ScheduledRaceStatusTest.php :: planned": {
+        "count": 1,
+        "example": "    $slot = scheduledFixtureSlot('A Planned Race', RaceCatalogSlot::YEAR_CLASSIC, 20);",
+        "example_line": 194,
+        "report_line": 339
+      },
+      "tests/Feature/ShopPurchasePayloadTest.php :: luck": {
+        "count": 1,
+        "example": "        ->and($names)->toContain('Good-Luck Charm')",
+        "example_line": 41,
+        "report_line": 341
+      },
+      "tests/Feature/SnapshotOwnedSkillsTest.php :: planned": {
+        "count": 2,
+        "example": " * (`SkillsPlanner.vue:255`), so an added skill reads as owned rather than planned; and a level recorded",
+        "example_line": 16,
+        "report_line": 342
+      },
+      "tests/Feature/SparkTargetValidationTest.php :: factor": {
+        "count": 1,
+        "example": "    // a parent with a headline factor she does not carry, which is why the boundary refuses it",
+        "example_line": 94,
+        "report_line": 344
+      },
+      "tests/Feature/SupportCardFetchTest.php :: friend": {
+        "count": 1,
+        "example": "            'name_jp' => '早川タズナ', 'rarity' => 3, 'type' => 'friend', 'release' => '2026-06-29',",
+        "example_line": 54,
+        "report_line": 345
+      },
+      "tests/Feature/SupportCardPageTest.php :: friend": {
+        "count": 4,
+        "example": "    $tazuna = SupportCard::factory()->friend()->create(['title_en' => '[Pal]']);",
+        "example_line": 58,
+        "report_line": 346
+      },
+      "tests/Feature/SupportCardTest.php :: friend": {
+        "count": 8,
+        "example": "    // `intelligence` is the stat name the export keeps; `Wit` is what the client prints. `friend`",
+        "example_line": 90,
+        "report_line": 350
+      },
+      "tests/Feature/SupportDeckBuilderTest.php :: friend": {
+        "count": 4,
+        "example": "    $friend = SupportCard::factory()->create();",
+        "example_line": 58,
+        "report_line": 358
+      },
+      "tests/Feature/SupportDeckBuilderTest.php :: strength": {
+        "count": 1,
+        "example": "    // Bonus and nothing else, so one category has a strength and the other five are weaknesses.",
+        "example_line": 493,
+        "report_line": 362
+      },
+      "tests/Feature/TrackblazerCockpitTest.php :: gacha,jewel,strength": {
+        "count": 1,
+        "example": "    foreach (['recommended purchase', 'best value', 'we recommend', 'strength', 'gacha', 'jewel'] as $word) {",
+        "example_line": 225,
+        "report_line": 365
+      },
+      "tests/Feature/TrackblazerCockpitTest.php :: luck": {
+        "count": 2,
+        "example": "    g6Buy($run, 'Good-Luck Charm', 40, 'Training failure rate 0% for 1 turn', 11);",
+        "example_line": 83,
+        "report_line": 363
+      },
+      "tests/Feature/TrackblazerPlanningTest.php :: gacha,jewel,strength": {
+        "count": 1,
+        "example": "    foreach (['win probability', 'expected outcome', 'predict', 'projection', 'chance of win', 'strength', 'gacha', 'jewel'] as $word) {",
+        "example_line": 405,
+        "report_line": 366
+      },
+      "tests/Feature/UraFinaleSurfacesTest.php :: archived": {
+        "count": 1,
+        "example": "        // Phase 7A.1: UraPanel was archived; its extracted panels are checked individually above.",
+        "example_line": 304,
+        "report_line": 368
+      },
+      "tests/Feature/UraFinaleSurfacesTest.php :: strength": {
+        "count": 2,
+        "example": "    // citation-strength mark for an available row, which `config/reference.php` still carries.",
+        "example_line": 377,
+        "report_line": 369
+      },
+      "tests/Feature/VeteranLibraryScreenTest.php :: mare": {
+        "count": 7,
+        "example": "    $parent = Umamusume::factory()->create(['name' => 'Ancestral Mare']);",
+        "example_line": 303,
+        "report_line": 32
+      },
+      "tests/Feature/VeteranLibraryScreenTest.php :: sire": {
+        "count": 2,
+        "example": "    $otherParent = Umamusume::factory()->create(['name' => 'Unrelated Sire']);",
+        "example_line": 315,
+        "report_line": 33
+      },
+      "tests/Unit/Advisor/CloudflareDecisionProviderTest.php :: account": {
+        "count": 7,
+        "example": "                'account_id' => 'test-account',",
+        "example_line": 32,
+        "report_line": 372
+      },
+      "tests/Unit/Advisor/CloudflareExplanationProviderTest.php :: account": {
+        "count": 6,
+        "example": "                'account_id' => 'test-account',",
+        "example_line": 29,
+        "report_line": 379
+      },
+      "tests/Unit/LoreSnippetTest.php :: dam": {
+        "count": 5,
+        "example": "$dam = 'd'.'am';",
+        "example_line": 16,
+        "report_line": 385
+      },
+      "tests/Unit/advisor-navigation.test.mjs :: mount": {
+        "count": 1,
+        "example": "    app.mount({});",
+        "example_line": 69,
+        "report_line": 41
+      },
+      "tests/browser/base-select.spec.ts :: mount": {
+        "count": 1,
+        "example": "    await expect(page.locator('#select-mount select')).toHaveCount(4);",
+        "example_line": 54,
+        "report_line": 42
+      },
+      "tests/browser/card-section.spec.ts :: mount": {
+        "count": 3,
+        "example": " * keeps the first assertion off an empty mount point and stays honest when the cache warms.",
+        "example_line": 50,
+        "report_line": 43
+      },
+      "tests/browser/career-cockpit-advisor-ai.spec.ts :: mount": {
+        "count": 3,
+        "example": " * the Trainer's decision, not the page's: nothing fires on mount, and the one click is the only",
+        "example_line": 233,
+        "report_line": 46
+      },
+      "tests/browser/career-cockpit.spec.ts :: mount": {
+        "count": 2,
+        "example": "    // live anchor with an href. Both mount `CareerSectionNav` through `CareerLayout`; the cockpit passes",
+        "example_line": 1022,
+        "report_line": 49
+      },
+      "tests/browser/career-legacy-deck-steps.spec.ts :: factor": {
+        "count": 3,
+        "example": "        // ('Unique-skill factor') is gone: inheriting a unique skill IS the Green Spark, so the two rows",
+        "example_line": 120,
+        "report_line": 395
+      },
+      "tests/browser/career-skills-planner.spec.ts :: planned": {
+        "count": 31,
+        "example": " * planned-spend consequence, the hint-ladder card and the savebar. The build target, coverage,",
+        "example_line": 10,
+        "report_line": 399
+      },
+      "tests/browser/career-training-draft-persistence.spec.ts :: mount": {
+        "count": 2,
+        "example": " * performance refs that live outside `useForm`. It restores automatically on mount when the",
+        "example_line": 11,
+        "report_line": 51
+      },
+      "tests/browser/database-parity.spec.ts :: factor": {
+        "count": 1,
+        "example": "                // The loop's own note says which factor raises the ceiling, because the mock's says",
+        "example_line": 209,
+        "report_line": 435
+      },
+      "tests/browser/fixtures/absence-note.html :: mount": {
+        "count": 1,
+        "example": "        <div id=\"absence-note-mount\"></div>",
+        "example_line": 8,
+        "report_line": 53
+      },
+      "tests/browser/fixtures/absence-note.ts :: mount": {
+        "count": 1,
+        "example": "}).mount('#absence-note-mount');",
+        "example_line": 20,
+        "report_line": 54
+      },
+      "tests/browser/fixtures/ancestry-node-picker.html :: mount": {
+        "count": 1,
+        "example": "        <div id=\"node-mount\"></div>",
+        "example_line": 8,
+        "report_line": 55
+      },
+      "tests/browser/fixtures/ancestry-node-picker.ts :: mount": {
+        "count": 1,
+        "example": "}).mount('#node-mount');",
+        "example_line": 48,
+        "report_line": 56
+      },
+      "tests/browser/fixtures/base-select.html :: mount": {
+        "count": 1,
+        "example": "        <div id=\"select-mount\"></div>",
+        "example_line": 8,
+        "report_line": 57
+      },
+      "tests/browser/fixtures/base-select.ts :: mount": {
+        "count": 1,
+        "example": "}).mount('#select-mount');",
+        "example_line": 61,
+        "report_line": 58
+      },
+      "tests/browser/fixtures/card-section.html :: mount": {
+        "count": 1,
+        "example": "        <div id=\"card-section-mount\"></div>",
+        "example_line": 8,
+        "report_line": 59
+      },
+      "tests/browser/fixtures/card-section.ts :: mount": {
+        "count": 1,
+        "example": "}).mount('#card-section-mount');",
+        "example_line": 27,
+        "report_line": 60
+      },
+      "tests/browser/fixtures/combobox.html :: mount": {
+        "count": 1,
+        "example": "        <div id=\"combobox-mount\"></div>",
+        "example_line": 8,
+        "report_line": 61
+      },
+      "tests/browser/fixtures/combobox.ts :: mount": {
+        "count": 1,
+        "example": "}).mount('#combobox-mount');",
+        "example_line": 30,
+        "report_line": 62
+      },
+      "tests/browser/fixtures/data-table.html :: mount": {
+        "count": 1,
+        "example": "        <div id=\"data-table-mount\"></div>",
+        "example_line": 8,
+        "report_line": 63
+      },
+      "tests/browser/fixtures/data-table.ts :: mount": {
+        "count": 1,
+        "example": "}).mount('#data-table-mount');",
+        "example_line": 82,
+        "report_line": 64
+      },
+      "tests/browser/fixtures/form-field.html :: mount": {
+        "count": 1,
+        "example": "        <div id=\"form-field-mount\"></div>",
+        "example_line": 8,
+        "report_line": 65
+      },
+      "tests/browser/fixtures/form-field.ts :: mount": {
+        "count": 1,
+        "example": "}).mount('#form-field-mount');",
+        "example_line": 124,
+        "report_line": 66
+      },
+      "tests/browser/fixtures/ime-enter.html :: mount": {
+        "count": 1,
+        "example": "        <div id=\"ime-enter-mount\"></div>",
+        "example_line": 8,
+        "report_line": 67
+      },
+      "tests/browser/fixtures/ime-enter.ts :: mount": {
+        "count": 1,
+        "example": "}).mount('#ime-enter-mount');",
+        "example_line": 85,
+        "report_line": 68
+      },
+      "tests/browser/fixtures/provenance-badge.html :: mount": {
+        "count": 1,
+        "example": "        <div id=\"badge-mount\"></div>",
+        "example_line": 8,
+        "report_line": 69
+      },
+      "tests/browser/fixtures/provenance-badge.ts :: mount": {
+        "count": 3,
+        "example": " * The KI-62 regression fixture: mount the real SFC once and let the spec flip its `state` prop on the",
+        "example_line": 6,
+        "report_line": 70
+      },
+      "tests/browser/fixtures/provenance-mark.html :: mount": {
+        "count": 1,
+        "example": "        <div id=\"provenance-mark-mount\"></div>",
+        "example_line": 8,
+        "report_line": 73
+      },
+      "tests/browser/fixtures/provenance-mark.ts :: mount": {
+        "count": 1,
+        "example": "}).mount('#provenance-mark-mount');",
+        "example_line": 31,
+        "report_line": 74
+      },
+      "tests/browser/fixtures/riceShowerUnityCup.fixture.ts :: friend": {
+        "count": 1,
+        "example": "    /** Source: report §1.4 — whether the card is the borrowed friend card. */",
+        "example_line": 49,
+        "report_line": 437
+      },
+      "tests/browser/fixtures/section.html :: mount": {
+        "count": 1,
+        "example": "        <div id=\"section-mount\"></div>",
+        "example_line": 8,
+        "report_line": 75
+      },
+      "tests/browser/fixtures/section.ts :: mount": {
+        "count": 1,
+        "example": "}).mount('#section-mount');",
+        "example_line": 28,
+        "report_line": 76
+      },
+      "tests/browser/fixtures/stat-badge.html :: mount": {
+        "count": 1,
+        "example": "    <div id=\"stat-badge-mount\"></div>",
+        "example_line": 10,
+        "report_line": 77
+      },
+      "tests/browser/fixtures/stat-badge.ts :: mount": {
+        "count": 1,
+        "example": "}).mount('#stat-badge-mount');",
+        "example_line": 31,
+        "report_line": 78
+      },
+      "tests/browser/fixtures/stat-visuals.html :: mount": {
+        "count": 1,
+        "example": "        <div id=\"stat-visuals-mount\"></div>",
+        "example_line": 8,
+        "report_line": 79
+      },
+      "tests/browser/fixtures/stat-visuals.ts :: mount": {
+        "count": 1,
+        "example": "}).mount('#stat-visuals-mount');",
+        "example_line": 26,
+        "report_line": 80
+      },
+      "tests/browser/fixtures/status-badge.html :: mount": {
+        "count": 1,
+        "example": "        <div id=\"status-badge-mount\"></div>",
+        "example_line": 8,
+        "report_line": 81
+      },
+      "tests/browser/fixtures/status-badge.ts :: mount": {
+        "count": 1,
+        "example": "}).mount('#status-badge-mount');",
+        "example_line": 24,
+        "report_line": 82
+      },
+      "tests/browser/fixtures/sticky-footer.html :: mount": {
+        "count": 1,
+        "example": "        <div id=\"sticky-footer-mount\"></div>",
+        "example_line": 79,
+        "report_line": 83
+      },
+      "tests/browser/fixtures/sticky-footer.ts :: mount": {
+        "count": 1,
+        "example": "}).mount('#sticky-footer-mount');",
+        "example_line": 33,
+        "report_line": 84
+      },
+      "tests/browser/fixtures/sub-cell.html :: mount": {
+        "count": 1,
+        "example": "        <div id=\"sub-cell-mount\"></div>",
+        "example_line": 8,
+        "report_line": 85
+      },
+      "tests/browser/fixtures/sub-cell.ts :: mount": {
+        "count": 1,
+        "example": "}).mount('#sub-cell-mount');",
+        "example_line": 26,
+        "report_line": 86
+      },
+      "tests/browser/fixtures/team-race-facility-panel.html :: mount": {
+        "count": 1,
+        "example": "            <div id=\"facility-panel-mount\"></div>",
+        "example_line": 9,
+        "report_line": 87
+      },
+      "tests/browser/fixtures/team-race-facility-panel.ts :: mount": {
+        "count": 1,
+        "example": "}).mount('#facility-panel-mount');",
+        "example_line": 16,
+        "report_line": 88
+      },
+      "tests/browser/fixtures/text-input.html :: mount": {
+        "count": 1,
+        "example": "        <div id=\"text-input-mount\"></div>",
+        "example_line": 8,
+        "report_line": 89
+      },
+      "tests/browser/fixtures/text-input.ts :: mount": {
+        "count": 1,
+        "example": "}).mount('#text-input-mount');",
+        "example_line": 55,
+        "report_line": 90
+      },
+      "tests/browser/fixtures/wizard-screenshots.ts :: mount": {
+        "count": 1,
+        "example": " * The app side waits on the Inertia mount (`#app > *`) before the shot, so a screenshot is never",
+        "example_line": 64,
+        "report_line": 91
+      },
+      "tests/browser/fixtures/wizard-verify.ts :: mount": {
+        "count": 2,
+        "example": "    // The app waits on the Inertia mount, so the snapshot is never taken against the empty shell. The",
+        "example_line": 71,
+        "report_line": 92
+      },
+      "tests/browser/legacy.spec.ts :: grass": {
+        "count": 2,
+        "example": "        await ancestorA1.fill('Grass Wonder');",
+        "example_line": 212,
+        "report_line": 440
+      },
+      "tests/browser/pages/DeckBuilderPage.ts :: friend": {
+        "count": 1,
+        "example": "        // Locate the card's own row and its Equip button. Slot labels differ (\"Slot 2\", the friend",
+        "example_line": 39,
+        "report_line": 442
+      },
+      "tests/browser/provenance-badge.spec.ts :: mount": {
+        "count": 4,
+        "example": "    const badge = page.locator('#badge-mount [role=\"img\"]');",
+        "example_line": 57,
+        "report_line": 94
+      },
+      "tests/browser/setup-shell.spec.ts :: mount": {
+        "count": 1,
+        "example": "        // it at mount rather than shipping it in the markup.",
+        "example_line": 35,
+        "report_line": 98
+      },
+      "tests/browser/skill-detail.spec.ts :: endurance": {
+        "count": 1,
+        "example": "    await expect(panel).toContainText('Recover endurance mid-race.');",
+        "example_line": 30,
+        "report_line": 444
+      },
+      "tests/browser/skills.spec.ts :: endurance": {
+        "count": 2,
+        "example": " * \"Gourmand\" has a description that says \"Recover endurance\"; searching \"recover\" must find it even",
+        "example_line": 533,
+        "report_line": 445
+      },
+      "tests/browser/support-deck.spec.ts :: friend": {
+        "count": 2,
+        "example": "    // The six positions, in order, with the friend slot named as the position rather than as the card",
+        "example_line": 64,
+        "report_line": 447
+      },
+      "tests/browser/support/nativephp-test.ts :: account": {
+        "count": 1,
+        "example": "        throw new Error('Windows account differs from the provisioned disposable account');",
+        "example_line": 203,
+        "report_line": 449
+      },
+      "tests/browser/team-race-facility-panel.spec.ts :: mount": {
+        "count": 1,
+        "example": "test('passes the axe scan on the isolated mount', async ({ page }) => {",
+        "example_line": 78,
+        "report_line": 99
+      }
+    }
+  }
+}

@@ -216,7 +216,10 @@ final class ScenarioSectionBuilder
         $caps = ScenarioCaps::scenarioCaps($run);
         /** @var array<string, mixed> $bonus */
         $bonus = (array) config('scenarios.scenarios.'.$run->scenarioKey().'.cap_bonus', []);
-        $verifiedAt = (string) config('scenarios.verified_at');
+        // A scenario read on a later date than its neighbours carries its own date; printing the shared
+        // one beside its caps would state a check that did not happen that day.
+        $verifiedAt = (string) (config('scenarios.scenarios.'.$run->scenarioKey().'.verified_at')
+            ?? config('scenarios.verified_at'));
 
         $rows = [];
 

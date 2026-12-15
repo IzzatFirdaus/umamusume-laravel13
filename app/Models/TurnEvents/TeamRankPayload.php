@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models\TurnEvents;
 
+use App\Models\TrainingRun;
+
 /**
  * The Team Rank the Trainer reads off the Unity Cup league board on a turn (US-10,
  * ADR-0003, D-222).
@@ -50,9 +52,16 @@ final readonly class TeamRankPayload
     }
 
     /**
+     * Validate the shape and the scenario's right to carry it, then build.
+     *
+     * The ladder is a panel, not a fact every scenario has: URA Finale, Trackblazer, Our
+     * Grand Concert and Grand Masters compose none of it, so a rank event on one of those
+     * runs would be a row the cockpit can never draw and the facility level never reads.
+     * The composition matrix decides, as it already does for the shop (D-240, D-256).
+     *
      * @param  array<string, mixed>  $deltas
      */
-    public static function fromArray(array $deltas): self
+    public static function fromArray(array $deltas, TrainingRun $run): self
     {
         $keys = array_keys($deltas);
         sort($keys);
@@ -67,6 +76,12 @@ final readonly class TeamRankPayload
 
         if (! is_string($deltas['rank'])) {
             throw new \InvalidArgumentException('A team rank payload needs a string rank.');
+        }
+
+        if (! $run->composesPanel('team_rank_ladder')) {
+            throw new \InvalidArgumentException(
+                "Scenario [{$run->scenarioKey()}] composes no team rank ladder, so it cannot record a rank.",
+            );
         }
 
         return self::make($deltas['rank']);

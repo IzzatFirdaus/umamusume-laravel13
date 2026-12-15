@@ -606,7 +606,7 @@ it('refuses a scenario the matrix does not have', function (): void {
 
     $this->put(route('runs.update', $run), [
         'umamusume_id' => $run->umamusume_id,
-        'scenario' => 'grand_masters',
+        'scenario' => 'no_such_scenario',
         'status' => RunStatus::Active->value,
     ])->assertSessionHasErrors('scenario');
 
@@ -637,7 +637,7 @@ it('renders the scenario error on the Cockpit form that refused it', function ()
     $this->withHeader('referer', route('runs.cockpit', $run))
         ->put(route('runs.update', $run), [
             'umamusume_id' => $run->umamusume_id,
-            'scenario' => 'grand_masters',
+            'scenario' => 'no_such_scenario',
             'status' => RunStatus::Active->value,
         ])->assertRedirect(route('runs.cockpit', $run));
 

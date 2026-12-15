@@ -1,7 +1,7 @@
 # Grand Masters — `Grandmasters: Legacies Immortal` reference
 
 **Server:** `[Global]` (released); `[JP]` launch history retained where relevant
-**Status:** Active on `[Global]`
+**Status:** Released and active in the `[Global]` game; not currently available in Trainer Desk
 **Last verified:** 2026-12-11 (source reconciliation; no owner-captured client frames)
 **Superseded by:** none. This document was reconciled row by row against
 `docs/UMAMUSUME_REFERENCE.md` §2.2.5. Rows marked **guide-reported** are not client measurements.
@@ -17,6 +17,10 @@ The Satono Group training technology introduces three support AIs: Darley Arabia
 and Byerley Turk. The trainee keeps her own Career objectives and ultimately races the three
 goddesses.
 
+Game release does not establish Trainer Desk delivery. Trainer Desk currently exposes no
+Grandmasters scenario through `config/scenarios.php`, cap support, seeded slot rows, cockpit UI,
+scenario selection or matching.
+
 Evidence classes:
 
 - Reproduced Cygames notice: release boundary, official title, named core systems.
@@ -26,8 +30,8 @@ Evidence classes:
   guide-reported. The old pre-December screenshot corpus and Rice Shower Unity Cup report are not
   Grandmasters evidence.
 
-This closes availability. It does not close every mechanic, probability, exact English label or UI
-state.
+This closes game-release availability only. It does not close Trainer Desk delivery, every
+mechanic, probability, exact English label or UI state.
 
 ## Lore framing
 

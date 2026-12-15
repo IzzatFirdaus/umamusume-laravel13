@@ -15,6 +15,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import BaseInput from './BaseInput.vue';
+import { skillMatches } from '../../lib/skillSearchKey';
 
 interface Option {
     id: number;
@@ -74,15 +75,9 @@ function blurInput(): void {
     }
 }
 
-const filteredOptions = computed(() => {
-    const q = search.value.toLowerCase().trim();
-    if (!q) {
-        return props.options;
-    }
-    return props.options.filter(
-        (opt) => opt.name.toLowerCase().includes(q) || (opt.type ?? '').toLowerCase().includes(q),
-    );
-});
+const filteredOptions = computed(() =>
+    props.options.filter((opt) => skillMatches(search.value, opt.name, opt.type ?? '')),
+);
 
 function onModelValue(value: string | number | File | null): void {
     search.value = value === null ? '' : String(value);

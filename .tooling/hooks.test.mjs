@@ -33,6 +33,15 @@ function run(hook, payload) {
   }
 }
 
+function readFileSyncSafe(p) {
+  try { return readFileSync(p, 'utf8'); } catch { return ''; }
+}
+
+function readNewRows(file, before) {
+  const after = readFileSyncSafe(file);
+  return after.startsWith(before) ? after.slice(before.length).trim().split('\n').filter(Boolean) : after.trim().split('\n').filter(Boolean);
+}
+
 const cwd = REPO;
 const pre = (tool, input) => ({ hook_event_name: 'PreToolUse', tool_name: tool, tool_input: input, cwd });
 
@@ -78,9 +87,73 @@ assert.strictEqual(run(CAP, spawn).code, 2, 'spawn 3 denied by depth cap');
 assert.strictEqual(run(RELEASE, spawn).code, 0, 'release must exit 0');
 assert.strictEqual(run(CAP, spawn).code, 0, 'spawn after release allowed');
 
-// 8. Delegation log always exits 0 and never blocks.
-assert.strictEqual(run(LOG, { session_id: 's', agent_name: 'x' }).code, 0, 'delegation-log must exit 0');
-assert.strictEqual(run(LOG, 'not json').code, 0, 'delegation-log must tolerate malformed input');
+// 8. Delegation log always exits 0 and never blocks. Fixture rows are
+// redirected to a scratch file (DELEGATION_LOG_FILE) so the production
+// ledger .tooling/logs/delegation.jsonl holds only real dispatches
+// (regression: the suite itself wrote the historical s/unknown/x rows).
+const LOG_TMP = join(REPO, '.scratch-uma', `delegation-log-test-${Date.now()}.jsonl`);
+const runLog = (payload, extraEnv = {}) => {
+  try {
+    const stdout = execFileSync(process.execPath, [LOG], {
+      input: typeof payload === 'string' ? payload : JSON.stringify(payload),
+      encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'],
+      env: { ...process.env, DELEGATION_LOG_FILE: LOG_TMP, ...extraEnv },
+    });
+    return { code: 0, stdout: stdout ?? '' };
+  } catch (err) {
+    return { code: err.status ?? 1, stdout: String(err.stdout ?? '') };
+  }
+};
+assert.strictEqual(runLog({ session_id: 's', agent_name: 'x' }).code, 0, 'delegation-log must exit 0');
+assert.strictEqual(runLog('not json').code, 0, 'delegation-log must tolerate malformed input');
+
+// 8a. Qoder Desktop SubagentStart shape (captured live 2026-12-09, Phase 2):
+// schema 2 records session_id as the parent SESSION (never labelled an agent
+// identity), child_id from agent_id, and unavailable fields explicitly null.
+{
+  const before = readFileSyncSafe(LOG_TMP);
+  runLog({
+    session_id: 'sess-qoder', agent_id: 'agent-q1', agent_type: 'Explore',
+    cwd: REPO, hook_event_name: 'SubagentStart',
+  });
+  const rows = readNewRows(LOG_TMP, before);
+  assert.strictEqual(rows.length, 1, 'Qoder SubagentStart must append one row');
+  const e = JSON.parse(rows[0]);
+  assert.strictEqual(e.schema, 2, 'schema must be 2');
+  assert.strictEqual(e.session_id, 'sess-qoder', 'session_id holds the parent session');
+  assert.strictEqual(e.child_id, 'agent-q1');
+  assert.strictEqual(e.agent_type, 'Explore');
+  assert.strictEqual(e.task, '', 'Qoder payload has no prompt; task must not be fabricated');
+  assert.strictEqual(e.parent_id, undefined, 'schema v2 removed parent_id');
+  assert.strictEqual(e.source, 'qoder-subagentstart');
+}
+
+// 8a-ii. Missing identity fields are explicit nulls, never fabricated values.
+{
+  const before = readFileSyncSafe(LOG_TMP);
+  runLog({ hook_event_name: 'SubagentStart', cwd: REPO });
+  const rows = readNewRows(LOG_TMP, before);
+  const e = JSON.parse(rows[0]);
+  assert.strictEqual(e.session_id, null, 'absent session_id records null');
+  assert.strictEqual(e.child_id, null, 'absent agent_id records null');
+  assert.strictEqual(e.agent_type, null, 'absent agent_type records null');
+}
+
+// 8b. Claude/Copilot PreToolUse(Task) shape still records the prompt excerpt.
+{
+  const before = readFileSyncSafe(LOG_TMP);
+  runLog({
+    hook_event_name: 'PreToolUse', tool_name: 'Task', session_id: 'sess-cl',
+    tool_input: { prompt: 'Investigate the flaky spec', subagent_type: 'Explore' }, cwd,
+  });
+  const rows = readNewRows(LOG_TMP, before);
+  assert.strictEqual(rows.length, 1, 'PreToolUse Task must append one row');
+  const e = JSON.parse(rows[0]);
+  assert.strictEqual(e.session_id, 'sess-cl');
+  assert.strictEqual(e.agent_type, 'Explore');
+  assert.ok(e.task.startsWith('Investigate the flaky spec'), `task excerpt wrong: ${e.task}`);
+  assert.strictEqual(e.source, 'claude-pretooluse-task');
+}
 
 // 9. Impeccable shim skips non-frontend files (the check costs ~3.7s).
 const phpEdit = run(IMPECCABLE, pre('Edit', { file_path: 'app/Models/Foo.php' }));

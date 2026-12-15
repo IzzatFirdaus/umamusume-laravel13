@@ -1,0 +1,34 @@
+0100 R100 | app/Http/Controllers/Career/AdvisorAnalysisController.php:30 | stable |  * message can carry a provider token, and the client is owed a stable code it can branch on.
+0114 R114 | app/Http/Controllers/ReviewController.php:319 | stable |      * Suggested cases first, then newest fetch first, with a stable tie-break for one fetch batch.
+0134 R134 | app/Services/Advisor/CandidateActions.php:154 | stable |      * A stable option id a provider can echo back and this application can recognise.
+0141 R141 | app/Services/Career/SetupDraft.php:44 | stable |      * `legacySelection()`, `legacyParents()` and `deck()`, each with its own stable default, so the
+0173 R173 | database/migrations/2026_10_13_120000_create_trainee_goals_table.php:26 | stable |  * They are the only stable identity a re-fetch can re-derive a row from, and the six rows whose
+0174 R174 | database/migrations/2026_11_24_120000_create_roster_members_table.php:42 | stable |  * SQL at all. `position` gives the roster a stable order for the Team tab's columns.
+0182 R182 | resources/js/components/Form/BaseSelect.vue:20 | stable |      * that omits both still needs a stable id for its label, so `name` is the fallback and `id` is
+0183 R183 | resources/js/components/ProvenanceMark.vue:62 | stable | // Stable per-instance id so each mark's tooltip pairs one-to-one with its trigger through interestfor.
+0193 R193 | resources/js/components/ui/Section.vue:45 | stable | // instance its own id and keeps it stable across re-renders and hydration (Vue 3.5).
+0246 R246 | resources/js/pages/Preferences/Edit.vue:250 | stable |  * allowlist (Preference::CHARACTER_ACCENTS), or None for no character. The value is a stable
+0247 R247 | resources/js/pages/Preferences/Edit.vue:257 | stable |  * stable surface across themes, and a swatch that changed meaning with the theme would make two
+0272 R272 | tests/Feature/AdvisorAiPipelineTest.php:74 | stable | it('reads a snapshot with a stable revision that changes when a turn is logged', function (): void {
+0274 R274 | tests/Feature/AdvisorAnalysisRouteTest.php:64 | stable | it('answers 503 with a stable code when the analysis throws, without leaking the failure', function (): void {
+0275 R275 | tests/Feature/AdvisorRevisionParityTest.php:101 | stable |     // Unchanged state: the revision is a pure function of the run, so it is stable.
+0276 R276 | tests/Feature/AdvisorRevisionTest.php:61 | stable | it('keeps the revision stable while nothing decision-relevant changes', function (): void {
+0277 R277 | tests/Feature/AgentSessionIsolationTest.php:482 | stable | it('canonical inventory is stable across the whole boundary suite', function () {
+0278 R278 | tests/Feature/ApiV1SupportCardTest.php:33 | stable | it('orders the list by support_id so paging is stable', function (): void {
+0303 R303 | tests/Feature/DatabaseTest.php:345 | stable |     // any per-route link derive from the same list the backend owns. Every record carries a stable id
+0318 R318 | tests/Feature/InvariantSelfCheckTest.php:377 | stable |         $this->assertStringContainsString('data-differs', $show, 'the marker must carry a stable hook');
+0340 R340 | tests/Feature/SeededProvenanceNoteRefreshTest.php:400 | stable |     // longer exists: re-query by the stable import_source label, not by the old primary key.
+0367 R367 | tests/Feature/UnityCupTeamRaceSlotTest.php:132 | stable | it('seeds the same five stable slot identities on a repeat run', function (): void {
+0386 R386 | tests/Unit/LoreSnippetTest.php:17 | stable | $stable = 'sta'.'ble';
+0392 R392 | tests/Unit/LoreSnippetTest.php:139 | stable | it('leaves a binary-match line alone, since it has no path:line: shape', function () use ($stable): void {
+0393 R393 | tests/Unit/LoreSnippetTest.php:142 | stable |     expect(lore_snippet($line, $stable))->toBe([$line, false]);
+0394 R394 | tests/browser/career-cockpit.spec.ts:780 | stable |     // The other two titles are DYNAMIC, so the stable invariant is the structural shape: the section
+0398 R398 | tests/browser/career-race-decision.spec.ts:70 | stable |     // is the stable assertion and the aptitude pill appears only where an axis exists.
+0433 R433 | tests/browser/character-accent-appearance.spec.ts:79 | stable |  * would then also match the hint text of a neighbour. The id is the stable handle.
+0434 R434 | tests/browser/dashboard.spec.ts:229 | stable |     // name comes from its heading, and the bound attribute is the stable hook across hydration.
+0436 R436 | tests/browser/fixtures/riceShowerUnityCup.fixture.ts:47 | stable |     /** Stable primary key in the seeded catalogue (determined from `database/seeders/data/support-cards.json`). */
+0438 R438 | tests/browser/fixtures/riceShowerUnityCup.fixture.ts:58 | stable |     /** Stable primary key in the seeded catalogue. */
+0439 R439 | tests/browser/layout-width.spec.ts:9 | stable |  * Since all layouts render through AppLayout's `<main>`, `#main` is the stable container across every
+0443 R443 | tests/browser/preferences.spec.ts:46 | stable |     // Seven sections, each tagged with a stable identifier so the composition never depends on
+0450 R450 | tests/browser/support/server-identity.ts:14 | stable |  * that are stable for one invocation: the repository root, the session port
+0451 R451 | tests/browser/veterans.spec.ts:267 | stable |      * The row is a `<tr>` (`veterans.html:83-113`); `[data-veteran-row]` is the stable hook both the

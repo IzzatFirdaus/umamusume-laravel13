@@ -1,0 +1,14 @@
+0122 R122 | [binary] |  | [BINARY] Binary file "docs/archive/HLF_reference/FireShot Capture 003 - Trainer Desk \302\267 New Career - [ui-improvement-suggestions.v0.build].png" matches
+0123 R123 | [binary] |  | [BINARY] Binary file docs/archive/HLF_reference/screencapture-ui-improvement-suggestions-v0-build-2026-10-14-22_33_42.png matches
+0125 R125 | [binary] |  | [BINARY] Binary file docs/archive/mockups/screen-a-unity-cup-strategy-v8.png matches
+0126 R126 | [binary] |  | [BINARY] Binary file docs/archive/mockups/screen-b-guided-strategy-v8.png matches
+0127 R127 | [binary] |  | [BINARY] Binary file docs/archive/mockups/screen-b-guided-turn-variant-1-inline-preview-v1.png matches
+0128 R128 | [binary] |  | [BINARY] Binary file docs/archive/mockups/screen-b-race-step-goal-v6.png matches
+0129 R129 | [binary] |  | [BINARY] Binary file docs/archive/mockups/screen-e-run-list-v1.png matches
+0140 R140 | [binary] |  | [BINARY] Binary file docs/audits/2026-11-28-trainerdesk-m4-002/evidence/b03-render/S-025.png matches
+0144 R144 | [binary] |  | [BINARY] Binary file docs/audits/RS-UC-2026-10/screens/S07-deck-empty.png matches
+0145 R145 | [binary] |  | [BINARY] Binary file docs/audits/RS-UC-2026-12/screens/S07e-deck-source.png matches
+0154 R154 | [binary] |  | [BINARY] Binary file docs/deprecated/Uma Musume Career Tracker System Documentation.pdf matches
+0246 R247 | [binary] |  | [BINARY] Binary file docs/research-scratch/hfw-parity/s9/database-sources-390x844.png matches
+0379 R380 | [binary] |  | [BINARY] Binary file docs/archive/mockups/screen-e-run-completion-v1.png matches
+0380 R381 | [binary] |  | [BINARY] Binary file docs/archive/vibe_images/screen-e-run-completion-v1_1790492552556_2e5eecca.png matches

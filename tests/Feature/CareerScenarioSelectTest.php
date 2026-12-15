@@ -173,7 +173,7 @@ it('carries the chosen scenario across navigation to another screen and back', f
 });
 
 it('refuses a scenario the matrix does not compose and leaves the draft untouched', function (): void {
-    $this->put('/career/setup/scenario', ['scenario' => 'grand_masters'])
+    $this->put('/career/setup/scenario', ['scenario' => 'no_such_scenario'])
         ->assertSessionHasErrors('scenario');
 
     expect(SetupDraft::read()['scenario'])->toBeNull();
@@ -274,17 +274,21 @@ it('adds a fifth scenario with one config entry and no component edit', function
         'notes' => 'A test fixture, not a shipped scenario.',
     ]]);
 
+    // The append index follows the matrix rather than a hard-coded four: registering a scenario
+    // must not silently retarget which card this test claims to read.
+    $appended = count($matrix);
+
     $this->get('/career/setup/scenario')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->has('scenarios', count($matrix) + 1)
-            ->where('scenarios.4.key', 'fifth_scenario')
-            ->where('scenarios.4.label', 'Fifth Scenario')
-            ->where('scenarios.4.optimizes.stats', ['Power'])
-            ->where('scenarios.4.optimizes.bonus', 500)
-            ->where('scenarios.4.systems', ['Pro Shop'])
-            ->where('scenarios.4.resources', ['Shop Coins'])
-            ->where('scenarios.4.documented', null));
+            ->has('scenarios', $appended + 1)
+            ->where("scenarios.{$appended}.key", 'fifth_scenario')
+            ->where("scenarios.{$appended}.label", 'Fifth Scenario')
+            ->where("scenarios.{$appended}.optimizes.stats", ['Power'])
+            ->where("scenarios.{$appended}.optimizes.bonus", 500)
+            ->where("scenarios.{$appended}.systems", ['Pro Shop'])
+            ->where("scenarios.{$appended}.resources", ['Shop Coins'])
+            ->where("scenarios.{$appended}.documented", null));
 
     config(['scenarios.scenarios' => $matrix]);
 });
@@ -302,12 +306,14 @@ it('word-forms a rule family the display map does not already name', function ()
         'facility_level_source' => 'some_new_value',
     ]]);
 
+    $appended = count($matrix);
+
     $this->get('/career/setup/scenario')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->has('scenarios', count($matrix) + 1)
-            ->where('scenarios.4.key', 'unseen_family')
-            ->where('scenarios.4.rule_family', 'Some New Value'));
+            ->has('scenarios', $appended + 1)
+            ->where("scenarios.{$appended}.key", 'unseen_family')
+            ->where("scenarios.{$appended}.rule_family", 'Some New Value'));
 
     config(['scenarios.scenarios' => $matrix]);
 });

@@ -133,10 +133,15 @@ Homestead.yaml
 /.github/
 
 # Local-only artifacts (this app is never deployed; PRD NFR-1)
+/storage/lore-scope.txt
+/test-write.md
 /research-scratch/
 /.scratch-uma/
 /.local-browsers/
 /.scratch-merge-preserve/
+# Scratch gate evidence (0 tracked files). Ignoring is NOT preserving: the bytes live on this disk only;
+# durability depends on the owner-gated second backup, still outstanding.
+/.scratch-gates/**
 # Backend recovery agent scratch artifacts (recovery workspace state, not project state)
 /.scratch-be-approved.txt
 /.scratch-be-index2

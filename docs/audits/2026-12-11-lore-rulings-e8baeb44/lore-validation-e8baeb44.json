@@ -1,0 +1,313 @@
+{
+  "validation_status": "passed",
+  "candidate": {
+    "commit": "e8baeb4431c59f02c7689bbf03f10f5886132d9a",
+    "tree": "c335250d9701794f717a6865035b6e8d9f16d6d0",
+    "parent": "e64f0a154adc886c3feb9caf4e2c093e9b1a1284",
+    "origin_master": "70d44337659e0f27e5fe66bf9e26121c20221dc6",
+    "worktree": "D:\\Projects\\umamusume-laravel13\\.worktrees\\main-integration-20261211",
+    "tracked_status": "",
+    "commit_paths": [
+      "tests/Feature/PreseasonRoundTest.php",
+      "tests/Feature/RosterMemberTest.php"
+    ]
+  },
+  "fresh_gate_evidence": {
+    "docs_exit": 0,
+    "code_exit": 0,
+    "docs_hits": 695,
+    "docs_exempt_lines": 72,
+    "docs_bounded_lines": 218,
+    "code_hits": 451,
+    "docs_report_sha256": "91d19f3c674b0856620708c8fcf14503da56f25116de6afd9151010744449b73",
+    "code_report_sha256": "e054dab42ad480d8ef60826d5f7291d1d29bf7dfa52d60b4dea66cdd388c7e6d"
+  },
+  "baseline_delta": {
+    "baseline_commit": "5ed45d67",
+    "baseline_evidence": "AGENTS.md §9 recorded figure, historical",
+    "docs_hits": {
+      "baseline": 478,
+      "current": 695,
+      "delta": 217
+    },
+    "docs_exempt_lines": {
+      "baseline": 75,
+      "current": 72,
+      "delta": -3
+    },
+    "code_hits": {
+      "baseline": 182,
+      "current": 451,
+      "delta": 269
+    },
+    "docs_bounded_lines": {
+      "current": 218
+    }
+  },
+  "historical_candidate_delta": {
+    "historical_candidate": "fad67ee8dd0f10e743a8eb12ff720433baec8099",
+    "evidence_class": "reconstructed from clean candidate Git tree; original historical report artifact inaccessible",
+    "docs_hits": {
+      "historical": 695,
+      "current": 695,
+      "delta": 0
+    },
+    "code_hits": {
+      "historical": 448,
+      "current": 451,
+      "delta": 3
+    },
+    "added_rows": [
+      {
+        "path": "resources/js/pages/Career/SkillsPlanner.vue",
+        "line": 194,
+        "term": "planned",
+        "source": "/** Planned rows the server did not price. Their presence blocks commitment; null is never zero. */"
+      },
+      {
+        "path": "tests/Feature/CareerSkillsPlannerSpendParityTest.php",
+        "line": 167,
+        "term": "planned",
+        "source": "$this->assertStringContainsString(\"{$eligibleTotal} planned\", (string) $refusal);"
+      },
+      {
+        "path": "tests/Feature/CareerSkillsPlannerSpendParityTest.php",
+        "line": 183,
+        "term": "planned",
+        "source": "return preg_match('/(\\d+) planned/', (string) $refusal, $matches) === 1 ? (int) $matches[1] : null;"
+      }
+    ]
+  },
+  "ledger": {
+    "combined_rows": 1146,
+    "class_counts": {
+      "docs": {
+        "1": 31,
+        "2": 216,
+        "3": 14,
+        "4": 6,
+        "None": 428
+      },
+      "code": {
+        "1": 3,
+        "2": 65,
+        "3": 9,
+        "None": 374
+      }
+    },
+    "evidence_classes": {
+      "docs": {
+        "direct-byte-and-provenance-observation": 14,
+        "direct-candidate-source-line": 681
+      },
+      "code": {
+        "direct-byte-and-provenance-observation": 1,
+        "direct-candidate-source-line": 450
+      }
+    },
+    "binary_rows": {
+      "docs": 14,
+      "code": 1
+    },
+    "all_rows_have_one_line_ruling": true,
+    "unexplained_rule": "UNEXPLAINED: Guardian ruling required"
+  },
+  "checks": [
+    {
+      "name": "docs ledger row count",
+      "passed": true,
+      "detail": "ledger=695 expected=695"
+    },
+    {
+      "name": "docs analysis row count",
+      "passed": true,
+      "detail": "analysis=695 expected=695"
+    },
+    {
+      "name": "docs nonbinary row alignment count",
+      "passed": true,
+      "detail": "records=681 analysis=681"
+    },
+    {
+      "name": "docs nonbinary order, path, line, report line, and term alignment",
+      "passed": true,
+      "detail": "mismatches=0 sample=[]"
+    },
+    {
+      "name": "docs binary row count",
+      "passed": true,
+      "detail": "binary=14 expected=14"
+    },
+    {
+      "name": "docs binary rows remain unexplained",
+      "passed": true,
+      "detail": "unexplained_binary=14"
+    },
+    {
+      "name": "docs every row has one non-empty single-line ruling",
+      "passed": true,
+      "detail": "rows=695"
+    },
+    {
+      "name": "docs class values restricted to C-4 classes or unexplained",
+      "passed": true,
+      "detail": "class_values=['1', '2', '3', '4', 'None']"
+    },
+    {
+      "name": "code ledger row count",
+      "passed": true,
+      "detail": "ledger=451 expected=451"
+    },
+    {
+      "name": "code analysis row count",
+      "passed": true,
+      "detail": "analysis=451 expected=451"
+    },
+    {
+      "name": "code nonbinary row alignment count",
+      "passed": true,
+      "detail": "records=450 analysis=450"
+    },
+    {
+      "name": "code nonbinary order, path, line, report line, and term alignment",
+      "passed": true,
+      "detail": "mismatches=0 sample=[]"
+    },
+    {
+      "name": "code binary row count",
+      "passed": true,
+      "detail": "binary=1 expected=1"
+    },
+    {
+      "name": "code binary rows remain unexplained",
+      "passed": true,
+      "detail": "unexplained_binary=1"
+    },
+    {
+      "name": "code every row has one non-empty single-line ruling",
+      "passed": true,
+      "detail": "rows=451"
+    },
+    {
+      "name": "code class values restricted to C-4 classes or unexplained",
+      "passed": true,
+      "detail": "class_values=['1', '2', '3', 'None']"
+    },
+    {
+      "name": "candidate commit",
+      "passed": true,
+      "detail": "e8baeb4431c59f02c7689bbf03f10f5886132d9a"
+    },
+    {
+      "name": "candidate tree",
+      "passed": true,
+      "detail": "c335250d9701794f717a6865035b6e8d9f16d6d0"
+    },
+    {
+      "name": "candidate direct parent",
+      "passed": true,
+      "detail": "e64f0a154adc886c3feb9caf4e2c093e9b1a1284"
+    },
+    {
+      "name": "origin/master unchanged",
+      "passed": true,
+      "detail": "70d44337659e0f27e5fe66bf9e26121c20221dc6"
+    },
+    {
+      "name": "integration worktree tracked tree clean",
+      "passed": true,
+      "detail": "<empty>"
+    },
+    {
+      "name": "commit lists exactly two target paths",
+      "passed": true,
+      "detail": [
+        "tests/Feature/PreseasonRoundTest.php",
+        "tests/Feature/RosterMemberTest.php"
+      ]
+    },
+    {
+      "name": "base is candidate ancestor",
+      "passed": true,
+      "detail": "exit=0"
+    },
+    {
+      "name": "candidate is one commit past base",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "name": "docs fresh gate output identical to candidate capture",
+      "passed": true,
+      "detail": "old=91d19f3c674b0856620708c8fcf14503da56f25116de6afd9151010744449b73 fresh=91d19f3c674b0856620708c8fcf14503da56f25116de6afd9151010744449b73"
+    },
+    {
+      "name": "docs fresh gate summary exact",
+      "passed": true,
+      "detail": "lore-docs: 695 hit\\(s\\), 72 exempt line\\(s\\), 218 bounded line\\(s\\)"
+    },
+    {
+      "name": "code fresh gate output identical to candidate capture",
+      "passed": true,
+      "detail": "old=e054dab42ad480d8ef60826d5f7291d1d29bf7dfa52d60b4dea66cdd388c7e6d fresh=e054dab42ad480d8ef60826d5f7291d1d29bf7dfa52d60b4dea66cdd388c7e6d"
+    },
+    {
+      "name": "code fresh gate summary exact",
+      "passed": true,
+      "detail": "lore-code: 451 hit\\(s\\)"
+    },
+    {
+      "name": "acceptance artifact binds candidate commit and tree",
+      "passed": true,
+      "detail": "commit=True tree=True"
+    },
+    {
+      "name": "acceptance artifact names both accepted source-level items",
+      "passed": true,
+      "detail": [
+        "tests/Feature/PreseasonRoundTest.php",
+        "tests/Feature/RosterMemberTest.php"
+      ]
+    },
+    {
+      "name": "docs summary file matches ledger",
+      "passed": true,
+      "detail": {
+        "rows": 695,
+        "class_counts": {
+          "None": 428,
+          "1": 31,
+          "2": 216,
+          "3": 14,
+          "4": 6
+        },
+        "unexplained": 428,
+        "binary_rows": 14,
+        "evidence_classes": {
+          "direct-candidate-source-line": 681,
+          "direct-byte-and-provenance-observation": 14
+        }
+      }
+    },
+    {
+      "name": "code summary file matches ledger",
+      "passed": true,
+      "detail": {
+        "rows": 451,
+        "class_counts": {
+          "None": 374,
+          "1": 3,
+          "2": 65,
+          "3": 9
+        },
+        "unexplained": 374,
+        "binary_rows": 1,
+        "evidence_classes": {
+          "direct-candidate-source-line": 450,
+          "direct-byte-and-provenance-observation": 1
+        }
+      }
+    }
+  ],
+  "failures": []
+}

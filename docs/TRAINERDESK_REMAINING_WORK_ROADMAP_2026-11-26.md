@@ -109,6 +109,28 @@ Independent parallel starts after A1: C1 CI dependency, C0 Advisor integration r
 - **Respect durable DB constraints**: never `migrate:fresh` the canonical file, delete scratch files without authorization, or make an agent self-authorize destructive operations. Scratch DBs and per-agent worktrees are mandatory.
 - **Do not force a screenshot review into accepted requirement**: nine design revision areas and ND-1..ND-16 owner-gated decisions are different registers. Approved EVA-01 outcome policy and backdrop/forced-colors/print policy do apply.
 
+### 5.1 Deferred optional items (recorded once, 2026-12-10)
+
+These are DEFERRED, not BLOCKED and not OUTSTANDING: each is an optional improvement with no established
+immediate release necessity. They are not part of the v3.0.0 release bar and are not authorised work.
+They stay recorded here once; do not raise them again as unresolved questions unless new evidence
+supplies a release necessity.
+
+| ID | Item | Disposition | Reason / revisit trigger |
+|---|---|---|---|
+| DEF-01 | additional Tinker launcher restriction | DEFERRED — optional improvement with no established immediate release necessity | Not a block to v3.0.0 qualification; revisit only under a new approved scope with proof of need. |
+| DEF-02 | extensive hook latency optimisation | DEFERRED — optional improvement with no established immediate release necessity | Not a block to v3.0.0 qualification; revisit only under a new approved scope with proof of need. |
+| DEF-03 | new Git integration-authority enforcement | DEFERRED — optional improvement with no established immediate release necessity | Not a block to v3.0.0 qualification; revisit only under a new approved scope with proof of need. |
+| DEF-04 | custom MCP filtering proxies | DEFERRED — optional improvement with no established immediate release necessity | Not a block to v3.0.0 qualification; revisit only under a new approved scope with proof of need. |
+| DEF-05 | observability platforms | DEFERRED — optional improvement with no established immediate release necessity | Not a block to v3.0.0 qualification; revisit only under a new approved scope with proof of need. |
+| DEF-06 | agent-communication redesign | DEFERRED — optional improvement with no established immediate release necessity | Not a block to v3.0.0 qualification; revisit only under a new approved scope with proof of need. |
+| DEF-07 | agent-management frameworks | DEFERRED — optional improvement with no established immediate release necessity | Not a block to v3.0.0 qualification; revisit only under a new approved scope with proof of need. |
+| DEF-08 | host configuration normalisation | DEFERRED — optional improvement with no established immediate release necessity | Not a block to v3.0.0 qualification; revisit only under a new approved scope with proof of need. |
+| DEF-09 | new dependencies or administrative tooling | DEFERRED — optional improvement with no established immediate release necessity | Not a block to v3.0.0 qualification; revisit only under a new approved scope with proof of need. |
+
+**Mandatory gates remain separate and still in force** (not deferred, not discharged by this list):
+Hold #234, gate #294, formal B1 at 0/8, D2 UNAUTHORISED, and release NOT QUALIFIED.
+
 ## 6. Final verification/report contract for implementing agents
 
 Each slice closes with the exact SHA, changed paths, test commands and exit codes, before/after behavior, DB identity, regression status, and recorded approval where needed. `DONE` requires current source **and** executed relevant verification; `IMPLEMENTED/UNVERIFIED`, `BLOCKED`, `OWNER-GATED`, and `TERMINAL` are distinct. Release sign-off must link the entire seven-condition matrix, eight database-safety checks, both Windows workflow outcomes, full Pest and Playwright sweeps, clean clone, and owner tag authorization. Nothing in this planning document grants authority to perform the changes itself.
