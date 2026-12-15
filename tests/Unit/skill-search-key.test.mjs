@@ -258,13 +258,14 @@ test('the shared picker keeps its keyboard selection bound to a visible enabled 
     context.after(() => rm(directory, { recursive: true, force: true }));
     const restore = installPickerGlobals();
     const selected = [];
+    let edits = 0;
     const props = reactive({
         label: 'Skill priority',
         disabled: false,
         options: [{ id: 7, name: 'Café', type: null }, { id: 8, name: 'Up-Tempo', type: null }],
     });
     const app = renderer().createApp({
-        render: () => h(Picker, { ...props, onSelect: (value) => selected.push(value) }),
+        render: () => h(Picker, { ...props, onSearchChange: () => edits++, onSelect: (value) => selected.push(value) }),
     });
     const root = element('#root');
     app.mount(root);
@@ -287,6 +288,7 @@ test('the shared picker keeps its keyboard selection bound to a visible enabled 
     assert.deepEqual(selected, [{ id: 7, name: 'Café' }]);
     assert.equal(input.props['aria-expanded'], false);
     assert.equal(input.props.value, '');
+    assert.equal(edits, 1, 'only user input signals a query change');
 
     input.props.onFocus({});
     await nextTick();

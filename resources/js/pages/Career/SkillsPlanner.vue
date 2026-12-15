@@ -435,12 +435,22 @@ const pickerError = computed(() => {
     return key === undefined ? null : errors[key] ?? null;
 });
 
+const pickerBusy = computed(() => form.processing || pickerForm.processing);
+const canAddSkill = computed(() => !pickerBusy.value
+    && props.picker_skills.some((skill) => skill.id === pickedSkillId.value));
+
+watch(() => props.picker_skills.map((skill) => skill.id), (ids) => {
+    if (pickedSkillId.value !== null && !ids.includes(pickedSkillId.value)) {
+        pickedSkillId.value = null;
+    }
+});
+
 function onSkillPicked(payload: { id: number; name: string }): void {
     pickedSkillId.value = payload.id;
 }
 
 function addPickedSkill(): void {
-    if (pickedSkillId.value === null) {
+    if (!canAddSkill.value || pickedSkillId.value === null) {
         return;
     }
 
@@ -735,9 +745,11 @@ const coverageConstants = computed(() =>
                     label="Skill to add"
                     placeholder="Search and add a skill…"
                     hint="Pick a skill by name; type to filter. The selected skill is added to the run."
+                    :disabled="pickerBusy"
+                    @search-change="pickedSkillId = null"
                     @select="onSkillPicked"
                 />
-                <BaseButton type="submit" variant="secondary" size="md" :disabled="!pickedSkillId || form.processing">
+                <BaseButton type="submit" variant="secondary" size="md" :disabled="!canAddSkill">
                     Add to run
                 </BaseButton>
             </form>

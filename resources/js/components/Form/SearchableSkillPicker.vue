@@ -41,6 +41,7 @@ interface Props {
 const props = defineProps<Props>();
 
 const emit = defineEmits<{
+    searchChange: [];
     select: [payload: { id: number; name: string }];
 }>();
 
@@ -80,6 +81,7 @@ const filteredOptions = computed(() =>
 );
 
 function onModelValue(value: string | number | File | null): void {
+    emit('searchChange');
     search.value = value === null ? '' : String(value);
     isOpen.value = true;
     highlightedIndex.value = -1;

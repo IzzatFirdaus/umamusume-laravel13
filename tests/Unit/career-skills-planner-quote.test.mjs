@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import { parse, compileScript } from '@vue/compiler-sfc';
-import { createRenderer, nextTick } from 'vue';
+import { createRenderer, h, nextTick, reactive } from 'vue';
 
 const ROOT = process.cwd();
 const COMPONENT = resolve(ROOT, 'resources/js/pages/Career/SkillsPlanner.vue');
@@ -39,9 +39,16 @@ export const router = {
     on() { return () => {}; },
 };
 
+export const posts = [];
 export function useForm(initial = {}) {
     const form = reactive({ ...initial, errors: {}, processing: false, hasErrors: false });
-    form.post = () => {};
+    form.post = (url, options) => {
+        form.processing = true;
+        posts.push({ url, skills: form.skills, finish() {
+            form.processing = false;
+            options.onSuccess();
+        } });
+    };
     form.put = () => {};
     return form;
 }
@@ -197,7 +204,7 @@ function renderer() {
             const index = parent.childNodes.indexOf(node);
             return parent.childNodes[index + 1] ?? null;
         },
-        patchProp() {},
+        patchProp(node, key, _old, value) { (node.props ??= {})[key] = value; },
         querySelector: () => null,
         setScopeId() {},
         cloneNode: (node) => node,
@@ -241,7 +248,7 @@ function valueAfterLabel(root, label) {
     return valueNode ? ownText(valueNode) : null;
 }
 
-test('SkillsPlanner renders the server whole-plan quote instead of recomputing it on the client', async (context) => {
+async function loadPlanner(context) {
     await mkdir('.scratch-uma', { recursive: true });
     const directory = await mkdtemp(resolve('.scratch-uma/skills-planner-quote-'));
     context.after(() => rm(directory, { recursive: true, force: true }));
@@ -286,13 +293,17 @@ test('SkillsPlanner renders the server whole-plan quote instead of recomputing i
                     const id = createHash('sha256').update(filename).digest('hex').slice(0, 8);
                     const script = compileScript(descriptor, { id, inlineTemplate: true });
 
-                    return { contents: script.content, loader: 'ts', resolveDir: dirname(filename) };
+                    return { contents: script.content + "\nexport { posts } from '@inertiajs/vue3';", loader: 'ts', resolveDir: dirname(filename) };
                 });
             },
         }],
     });
 
-    const { default: SkillsPlanner } = await import(pathToFileURL(output).href);
+    return import(pathToFileURL(output).href);
+}
+
+test('SkillsPlanner renders the server whole-plan quote instead of recomputing it on the client', async (context) => {
+    const { default: SkillsPlanner } = await loadPlanner(context);
     const app = renderer().createApp(SkillsPlanner, fixture());
     const root = element('#root');
     app.mount(root);
@@ -310,4 +321,46 @@ test('SkillsPlanner renders the server whole-plan quote instead of recomputing i
         '269',
         'remaining Skill Points must render the server-provided whole-plan balance',
     );
+});
+
+test('SkillsPlanner only posts a current selection once while adding a skill', async (context) => {
+    const { default: Planner, posts } = await loadPlanner(context);
+    const props = reactive(fixture());
+    const skill = { id: 42, name: 'Café' };
+    props.picker_skills = [skill];
+    const root = element('#root');
+    const app = renderer().createApp({ render: () => h(Planner, { ...props }) });
+    app.mount(root);
+    context.after(() => app.unmount());
+
+    const picker = () => descendants(root).find((node) => node.props?.label === 'Skill to add');
+    const submit = () => picker().parentNode.props.onSubmit({ preventDefault() {} });
+    const button = () => picker().parentNode.childNodes.find((node) => node.props?.type === 'submit');
+    picker().props.onSelect(skill);
+    await nextTick();
+    assert.equal(button().props.disabled, false);
+    submit();
+    await nextTick();
+    submit();
+    assert.equal(posts.length, 1, 'repeat submit while pending');
+    assert.equal(button().props.disabled, true);
+    assert.equal(picker().props.disabled, true);
+    assert.equal(posts[0].url, props.run.skills_sync_url);
+    assert.deepEqual(posts[0].skills, [{ skill_id: 42, status: 'Suggested', turn_acquired: null, hint_level: null }]);
+    posts[0].finish();
+    await nextTick();
+    assert.equal(button().props.disabled, true);
+    picker().props.onSelect(skill);
+    props.picker_skills = [{ id: 43, name: 'Other' }];
+    await nextTick();
+    submit();
+    assert.equal(posts.length, 1, 'removed option');
+    picker().props.onSelect(skill);
+    submit();
+    assert.equal(posts.length, 1, 'late selection from the previous catalogue');
+    picker().props.onSelect(props.picker_skills[0]);
+    picker().props.onSearchChange();
+    await nextTick();
+    submit();
+    assert.equal(posts.length, 1, 'editing the query invalidates the old selection');
 });
