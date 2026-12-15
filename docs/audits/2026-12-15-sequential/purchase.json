@@ -1,0 +1,438 @@
+{
+  "pb": {
+    "390": {
+      "state": {
+        "viewport": [
+          390,
+          844
+        ],
+        "overflow": false,
+        "appearance": {
+          "theme": "light"
+        },
+        "heading": {
+          "x": 16,
+          "y": 135.671875,
+          "width": 358,
+          "height": 33.59375,
+          "top": 135.671875,
+          "right": 374,
+          "bottom": 169.265625,
+          "left": 16
+        }
+      },
+      "checks": [
+        {
+          "columns": 10,
+          "rows": 6
+        },
+        {
+          "button": {
+            "x": 35,
+            "y": 368.265625,
+            "width": 174,
+            "height": 44
+          },
+          "error": {
+            "x": 16,
+            "y": 1438.34375,
+            "width": 358,
+            "height": 40
+          },
+          "height": 844
+        }
+      ],
+      "issues": [
+        "purchase refusal outside action context"
+      ],
+      "errors": [],
+      "assets": {
+        "/build/assets/app-CBvATo1N.css": "f1889d0ccc494ab5f58cb5a3e7dcc283f9b906663cbe5b56928a20dabd275ad0",
+        "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+        "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+        "/build/assets/spa-BQUnGCI1.js": "34cab924598c05bea4ec513a525162b8451ddfbc091d20e18a192e3246e44bae",
+        "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+        "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-BW8XP-yY.js": "02c70a66fcfa69e165a3595c711d94298ededbfe041ca74fcf1f2dc90b887ff4",
+        "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-D8kc0QWx.js": "02f6a074ca3778c0d6076e08743bcf9e9af4198b2b9958576f892e40ab8e1f6b",
+        "/build/assets/SkillsPlanner-tcQXL-gs.js": "7a03d265baf3047ddb8dc3b4ae050be472e4434ae6030473aa680c289b46e3ec",
+        "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js": "cb85b0f263dbe24e857338301c0627076592e9f1f1a5662929f86d2c126444aa",
+        "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CGMEp4IP.js": "ac346d269bda2921a5a25d49a406a2ab846a37b710de52cb3b64422eb3b46a0c",
+        "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+        "/build/assets/Note-DNhVCJiU.js": "fed100eeeaf35380e5a4c05c696d28b417c6f660756e40990a06590a5c01ae30",
+        "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-DnK81t_S.js": "28fcce018ed8b60ecb24683f216ea14ba009d5f08f6cac561006203891805183",
+        "/build/assets/ProvenanceBadge.vue_vue_type_script_setup_true_lang-T1qkzdJr.js": "df1de1ccdc3c8701bb760d281d718e8053e669e5746f2bd619616239d833b88b",
+        "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-DmOLU0fr.js": "1a1a97daf8fb3ed06d861fd4c051331178607232949e7c015b981c4852ed782d",
+        "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-BHllEyqi.js": "a3fd9e2401cc991a12afe41dae84127d0b33ec9b4af0f5f6fbd6146c2ae81c53",
+        "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-BOBuaHqh.js": "d27265364e99da19ad94f41f7d89d5a08f4538010c9e1d63368f4412a2a1d49d",
+        "/build/assets/SearchableSkillPicker.vue_vue_type_script_setup_true_lang-Bd3om4s6.js": "1c05b781922164b801ec4b48f466d574e1dc7b9405327b8eaa5dd0129084c13d",
+        "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a"
+      },
+      "probes": [],
+      "manifest": "2bf2e734d179d8cb54ed12f6fea080f2cf1f826045979fa7c7ce0082f3272424",
+      "browser": "156.0.8078.79"
+    },
+    "320": {
+      "state": {
+        "viewport": [
+          320,
+          568
+        ],
+        "overflow": false,
+        "appearance": {
+          "theme": "light"
+        },
+        "heading": {
+          "x": 16,
+          "y": 131.75,
+          "width": 288,
+          "height": 67.1875,
+          "top": 131.75,
+          "right": 304,
+          "bottom": 198.9375,
+          "left": 16
+        }
+      },
+      "checks": [
+        {
+          "columns": 10,
+          "rows": 6
+        },
+        {
+          "button": {
+            "x": 35,
+            "y": 229.9375,
+            "width": 174,
+            "height": 44
+          },
+          "error": {
+            "x": 16,
+            "y": 1468.921875,
+            "width": 288,
+            "height": 40
+          },
+          "height": 568
+        }
+      ],
+      "issues": [
+        "purchase refusal outside action context"
+      ],
+      "errors": [],
+      "assets": {
+        "/build/assets/app-CBvATo1N.css": "f1889d0ccc494ab5f58cb5a3e7dcc283f9b906663cbe5b56928a20dabd275ad0",
+        "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+        "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+        "/build/assets/spa-BQUnGCI1.js": "34cab924598c05bea4ec513a525162b8451ddfbc091d20e18a192e3246e44bae",
+        "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+        "/build/assets/SkillsPlanner-tcQXL-gs.js": "7a03d265baf3047ddb8dc3b4ae050be472e4434ae6030473aa680c289b46e3ec",
+        "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-BW8XP-yY.js": "02c70a66fcfa69e165a3595c711d94298ededbfe041ca74fcf1f2dc90b887ff4",
+        "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-DnK81t_S.js": "28fcce018ed8b60ecb24683f216ea14ba009d5f08f6cac561006203891805183",
+        "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+        "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js": "cb85b0f263dbe24e857338301c0627076592e9f1f1a5662929f86d2c126444aa",
+        "/build/assets/ProvenanceBadge.vue_vue_type_script_setup_true_lang-T1qkzdJr.js": "df1de1ccdc3c8701bb760d281d718e8053e669e5746f2bd619616239d833b88b",
+        "/build/assets/Note-DNhVCJiU.js": "fed100eeeaf35380e5a4c05c696d28b417c6f660756e40990a06590a5c01ae30",
+        "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-DmOLU0fr.js": "1a1a97daf8fb3ed06d861fd4c051331178607232949e7c015b981c4852ed782d",
+        "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CGMEp4IP.js": "ac346d269bda2921a5a25d49a406a2ab846a37b710de52cb3b64422eb3b46a0c",
+        "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-D8kc0QWx.js": "02f6a074ca3778c0d6076e08743bcf9e9af4198b2b9958576f892e40ab8e1f6b",
+        "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-BOBuaHqh.js": "d27265364e99da19ad94f41f7d89d5a08f4538010c9e1d63368f4412a2a1d49d",
+        "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-BHllEyqi.js": "a3fd9e2401cc991a12afe41dae84127d0b33ec9b4af0f5f6fbd6146c2ae81c53",
+        "/build/assets/SearchableSkillPicker.vue_vue_type_script_setup_true_lang-Bd3om4s6.js": "1c05b781922164b801ec4b48f466d574e1dc7b9405327b8eaa5dd0129084c13d",
+        "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a"
+      },
+      "probes": [],
+      "manifest": "2bf2e734d179d8cb54ed12f6fea080f2cf1f826045979fa7c7ce0082f3272424",
+      "browser": "156.0.8078.79"
+    },
+    "1440": {
+      "state": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "appearance": {
+          "theme": "light"
+        },
+        "heading": {
+          "x": 288,
+          "y": 109,
+          "width": 594.875,
+          "height": 33.59375,
+          "top": 109,
+          "right": 882.875,
+          "bottom": 142.59375,
+          "left": 288
+        }
+      },
+      "checks": [
+        {
+          "columns": 10,
+          "rows": 6
+        },
+        {
+          "button": {
+            "x": 1197,
+            "y": 313.09375,
+            "width": 174,
+            "height": 44
+          },
+          "error": {
+            "x": 288,
+            "y": 1177.9375,
+            "width": 1100,
+            "height": 20
+          },
+          "height": 900
+        }
+      ],
+      "issues": [
+        "purchase refusal outside action context"
+      ],
+      "errors": [],
+      "assets": {
+        "/build/assets/app-CBvATo1N.css": "f1889d0ccc494ab5f58cb5a3e7dcc283f9b906663cbe5b56928a20dabd275ad0",
+        "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+        "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+        "/build/assets/spa-BQUnGCI1.js": "34cab924598c05bea4ec513a525162b8451ddfbc091d20e18a192e3246e44bae",
+        "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+        "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-BW8XP-yY.js": "02c70a66fcfa69e165a3595c711d94298ededbfe041ca74fcf1f2dc90b887ff4",
+        "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-D8kc0QWx.js": "02f6a074ca3778c0d6076e08743bcf9e9af4198b2b9958576f892e40ab8e1f6b",
+        "/build/assets/SkillsPlanner-tcQXL-gs.js": "7a03d265baf3047ddb8dc3b4ae050be472e4434ae6030473aa680c289b46e3ec",
+        "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CGMEp4IP.js": "ac346d269bda2921a5a25d49a406a2ab846a37b710de52cb3b64422eb3b46a0c",
+        "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-DnK81t_S.js": "28fcce018ed8b60ecb24683f216ea14ba009d5f08f6cac561006203891805183",
+        "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+        "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js": "cb85b0f263dbe24e857338301c0627076592e9f1f1a5662929f86d2c126444aa",
+        "/build/assets/Note-DNhVCJiU.js": "fed100eeeaf35380e5a4c05c696d28b417c6f660756e40990a06590a5c01ae30",
+        "/build/assets/ProvenanceBadge.vue_vue_type_script_setup_true_lang-T1qkzdJr.js": "df1de1ccdc3c8701bb760d281d718e8053e669e5746f2bd619616239d833b88b",
+        "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-BHllEyqi.js": "a3fd9e2401cc991a12afe41dae84127d0b33ec9b4af0f5f6fbd6146c2ae81c53",
+        "/build/assets/SearchableSkillPicker.vue_vue_type_script_setup_true_lang-Bd3om4s6.js": "1c05b781922164b801ec4b48f466d574e1dc7b9405327b8eaa5dd0129084c13d",
+        "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-BOBuaHqh.js": "d27265364e99da19ad94f41f7d89d5a08f4538010c9e1d63368f4412a2a1d49d",
+        "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-DmOLU0fr.js": "1a1a97daf8fb3ed06d861fd4c051331178607232949e7c015b981c4852ed782d",
+        "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a"
+      },
+      "probes": [],
+      "manifest": "2bf2e734d179d8cb54ed12f6fea080f2cf1f826045979fa7c7ce0082f3272424",
+      "browser": "156.0.8078.79"
+    }
+  },
+  "pa3": {
+    "390": {
+      "state": {
+        "viewport": [
+          390,
+          844
+        ],
+        "overflow": false,
+        "appearance": {
+          "theme": "light"
+        },
+        "heading": {
+          "x": 16,
+          "y": 135.671875,
+          "width": 358,
+          "height": 33.59375,
+          "top": 135.671875,
+          "right": 374,
+          "bottom": 169.265625,
+          "left": 16
+        }
+      },
+      "checks": [
+        {
+          "columns": 10,
+          "rows": 6
+        },
+        {
+          "button": {
+            "x": 35,
+            "y": 368.265625,
+            "width": 174,
+            "height": 44
+          },
+          "error": {
+            "x": 35,
+            "y": 420.265625,
+            "width": 322,
+            "height": 58
+          },
+          "height": 844
+        },
+        "insufficient budget, lost response and changed plan",
+        {
+          "simulatedTransport": "Failed to load resource: net::ERR_CONNECTION_RESET"
+        }
+      ],
+      "issues": [],
+      "errors": [],
+      "assets": {
+        "/build/assets/app-DbUQgoFu.css": "4e742b350ceab4ecb4e5374c8a9b5154e5e8e9e048e0fdac8b77dff95fec27ce",
+        "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+        "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+        "/build/assets/spa-DHEtqkgo.js": "623fd5ec2b4076bfba22ec2068e5f0721f269704c8eb796d8f3276e264d5acae",
+        "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+        "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-L7PttNbw.js": "4129fb462237010b992721b895306e2595fc026b20fa9575d393cf535b23a9c6",
+        "/build/assets/SkillsPlanner-BcOi5Okq.js": "cc3f55e79beca6662d8c134f06d1afd08b101dbb458294c8b63d6ed877a0e876",
+        "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CIpOoPkM.js": "e70430f9853abea76b058aea1dec9c09bc2fca0e7c7bd605786c7a478e5b7129",
+        "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js": "cb85b0f263dbe24e857338301c0627076592e9f1f1a5662929f86d2c126444aa",
+        "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+        "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-BLFc25kD.js": "813f135b457a46256daaf9f9e6ad506f8d1414e8776641b02b09db63cda7db72",
+        "/build/assets/ProvenanceBadge.vue_vue_type_script_setup_true_lang-DZoXyG4F.js": "773000d8b8f628c5a6ecdc32e93fac01b39b46a9c9d2ff49dc8f3cf7d4f27dcb",
+        "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-4HJFhChb.js": "1f258836398eef104630f9b10af71a6874a127070dec861f14b8a64360391168",
+        "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-CNhKBO4W.js": "7039543bb1a170e1e26a5a20222546a76b20e651d35609a6a6c4304b9ef9aed3",
+        "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-CLoOMr3A.js": "b96f5ac37a5fd0b889546d5130ce509cf3b59e07ba5f40209091c691092b9d1a",
+        "/build/assets/SearchableSkillPicker.vue_vue_type_script_setup_true_lang-CZW3WeKd.js": "d4fc2f6476da791ccdf2bbc6d11259a6972021ccfb04b7173527745bb79d1a1d",
+        "/build/assets/Note-DeGIrAv-.js": "3b2de408f554a4490c2d5ae6118322d71acbed51d81602e981c0a2cbf7136a32",
+        "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-D4Ncsp8a.js": "416510bde657c8bcb0b3ea44441d154c15537536df7dc8cca73a3570f4b150b9",
+        "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a"
+      },
+      "probes": [],
+      "manifest": "920b08ece8e449923479d9590fff39d2e233949796ca3ad2672a3baa5fa036fe",
+      "browser": "156.0.8078.79"
+    },
+    "320": {
+      "state": {
+        "viewport": [
+          320,
+          568
+        ],
+        "overflow": false,
+        "appearance": {
+          "theme": "light"
+        },
+        "heading": {
+          "x": 16,
+          "y": 131.75,
+          "width": 288,
+          "height": 67.1875,
+          "top": 131.75,
+          "right": 304,
+          "bottom": 198.9375,
+          "left": 16
+        }
+      },
+      "checks": [
+        {
+          "columns": 10,
+          "rows": 6
+        },
+        {
+          "button": {
+            "x": 35,
+            "y": 197.9375,
+            "width": 174,
+            "height": 44
+          },
+          "error": {
+            "x": 35,
+            "y": 249.9375,
+            "width": 252,
+            "height": 78
+          },
+          "height": 568
+        },
+        "insufficient budget, lost response and changed plan",
+        {
+          "simulatedTransport": "Failed to load resource: net::ERR_CONNECTION_RESET"
+        }
+      ],
+      "issues": [],
+      "errors": [],
+      "assets": {
+        "/build/assets/app-DbUQgoFu.css": "4e742b350ceab4ecb4e5374c8a9b5154e5e8e9e048e0fdac8b77dff95fec27ce",
+        "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+        "/build/assets/spa-DHEtqkgo.js": "623fd5ec2b4076bfba22ec2068e5f0721f269704c8eb796d8f3276e264d5acae",
+        "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+        "/build/assets/SkillsPlanner-BcOi5Okq.js": "cc3f55e79beca6662d8c134f06d1afd08b101dbb458294c8b63d6ed877a0e876",
+        "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+        "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-D4Ncsp8a.js": "416510bde657c8bcb0b3ea44441d154c15537536df7dc8cca73a3570f4b150b9",
+        "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-BLFc25kD.js": "813f135b457a46256daaf9f9e6ad506f8d1414e8776641b02b09db63cda7db72",
+        "/build/assets/Note-DeGIrAv-.js": "3b2de408f554a4490c2d5ae6118322d71acbed51d81602e981c0a2cbf7136a32",
+        "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js": "cb85b0f263dbe24e857338301c0627076592e9f1f1a5662929f86d2c126444aa",
+        "/build/assets/ProvenanceBadge.vue_vue_type_script_setup_true_lang-DZoXyG4F.js": "773000d8b8f628c5a6ecdc32e93fac01b39b46a9c9d2ff49dc8f3cf7d4f27dcb",
+        "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-4HJFhChb.js": "1f258836398eef104630f9b10af71a6874a127070dec861f14b8a64360391168",
+        "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-CNhKBO4W.js": "7039543bb1a170e1e26a5a20222546a76b20e651d35609a6a6c4304b9ef9aed3",
+        "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-CLoOMr3A.js": "b96f5ac37a5fd0b889546d5130ce509cf3b59e07ba5f40209091c691092b9d1a",
+        "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-L7PttNbw.js": "4129fb462237010b992721b895306e2595fc026b20fa9575d393cf535b23a9c6",
+        "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+        "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CIpOoPkM.js": "e70430f9853abea76b058aea1dec9c09bc2fca0e7c7bd605786c7a478e5b7129",
+        "/build/assets/SearchableSkillPicker.vue_vue_type_script_setup_true_lang-CZW3WeKd.js": "d4fc2f6476da791ccdf2bbc6d11259a6972021ccfb04b7173527745bb79d1a1d",
+        "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a"
+      },
+      "probes": [],
+      "manifest": "920b08ece8e449923479d9590fff39d2e233949796ca3ad2672a3baa5fa036fe",
+      "browser": "156.0.8078.79"
+    },
+    "1440": {
+      "state": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "appearance": {
+          "theme": "light"
+        },
+        "heading": {
+          "x": 288,
+          "y": 109,
+          "width": 594.875,
+          "height": 33.59375,
+          "top": 109,
+          "right": 882.875,
+          "bottom": 142.59375,
+          "left": 288
+        }
+      },
+      "checks": [
+        {
+          "columns": 10,
+          "rows": 6
+        },
+        {
+          "button": {
+            "x": 1197,
+            "y": 313.09375,
+            "width": 174,
+            "height": 44
+          },
+          "error": {
+            "x": 850.484375,
+            "y": 368.59375,
+            "width": 520.515625,
+            "height": 38
+          },
+          "height": 900
+        },
+        "insufficient budget, lost response and changed plan",
+        {
+          "simulatedTransport": "Failed to load resource: net::ERR_CONNECTION_RESET"
+        }
+      ],
+      "issues": [],
+      "errors": [],
+      "assets": {
+        "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+        "/build/assets/app-DbUQgoFu.css": "4e742b350ceab4ecb4e5374c8a9b5154e5e8e9e048e0fdac8b77dff95fec27ce",
+        "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+        "/build/assets/spa-DHEtqkgo.js": "623fd5ec2b4076bfba22ec2068e5f0721f269704c8eb796d8f3276e264d5acae",
+        "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+        "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+        "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-BLFc25kD.js": "813f135b457a46256daaf9f9e6ad506f8d1414e8776641b02b09db63cda7db72",
+        "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js": "cb85b0f263dbe24e857338301c0627076592e9f1f1a5662929f86d2c126444aa",
+        "/build/assets/ProvenanceBadge.vue_vue_type_script_setup_true_lang-DZoXyG4F.js": "773000d8b8f628c5a6ecdc32e93fac01b39b46a9c9d2ff49dc8f3cf7d4f27dcb",
+        "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-4HJFhChb.js": "1f258836398eef104630f9b10af71a6874a127070dec861f14b8a64360391168",
+        "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-CNhKBO4W.js": "7039543bb1a170e1e26a5a20222546a76b20e651d35609a6a6c4304b9ef9aed3",
+        "/build/assets/Note-DeGIrAv-.js": "3b2de408f554a4490c2d5ae6118322d71acbed51d81602e981c0a2cbf7136a32",
+        "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-CLoOMr3A.js": "b96f5ac37a5fd0b889546d5130ce509cf3b59e07ba5f40209091c691092b9d1a",
+        "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CIpOoPkM.js": "e70430f9853abea76b058aea1dec9c09bc2fca0e7c7bd605786c7a478e5b7129",
+        "/build/assets/SearchableSkillPicker.vue_vue_type_script_setup_true_lang-CZW3WeKd.js": "d4fc2f6476da791ccdf2bbc6d11259a6972021ccfb04b7173527745bb79d1a1d",
+        "/build/assets/SkillsPlanner-BcOi5Okq.js": "cc3f55e79beca6662d8c134f06d1afd08b101dbb458294c8b63d6ed877a0e876",
+        "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-L7PttNbw.js": "4129fb462237010b992721b895306e2595fc026b20fa9575d393cf535b23a9c6",
+        "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-D4Ncsp8a.js": "416510bde657c8bcb0b3ea44441d154c15537536df7dc8cca73a3570f4b150b9",
+        "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a"
+      },
+      "probes": [],
+      "manifest": "920b08ece8e449923479d9590fff39d2e233949796ca3ad2672a3baa5fa036fe",
+      "browser": "156.0.8078.79"
+    }
+  }
+}
