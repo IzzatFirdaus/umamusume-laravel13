@@ -1360,48 +1360,70 @@ html[data-theme='dark'][data-character-accent='gold-ship'] {
     }
 }
 
+/* Keep the diagram beside the option name and leave the full line for its hint. */
+.prefs-bento [data-prefs-section='layout'] label > span:has([data-radio-schematic]) {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr min(30%, 4rem);
+    align-items: center;
+    column-gap: 0.5rem;
+}
+
+.prefs-bento [data-radio-schematic] {
+    margin-top: 0;
+}
+
+.prefs-bento [data-radio-schematic] + span {
+    grid-column: 1 / -1;
+}
+
+/* The checkbox has a visually hidden name. Keep its whole hit area and focus ring visible. */
+.prefs-bento [data-prefs-section='dashboard'] label {
+    min-width: 2.75rem;
+    justify-content: center;
+}
+
+.prefs-bento :is(input, select, button, a) {
+    scroll-margin-block: 0.75rem;
+}
+
+/* Keep the note marker with its explanation even when the sentence wraps. */
+.prefs-bento .note {
+    flex-wrap: nowrap;
+}
+
 /*
- * Character accent tiles: the tile floor is 13.75rem (220px) with tracks allowed to shrink, then the
- * composition-specific maximum column count is enforced by explicit rules. auto-fit alone would let
- * four columns appear in a cell too narrow for it.
+ * Auto-fit measures the radio grid inside the card. The minimum is the larger of the
+ * readable tile floor and an equal share of this row (including gaps), limited to the
+ * available width for a lone tile. Wide inherits Standard's cap until the outer grid changes.
  */
 .prefs-bento [data-prefs-section='accents'] { container-type: inline-size; }
 
 .prefs-bento [data-prefs-section='accents'] > [role='radiogroup'] {
+    --columns: 3;
+    --tile-gap: 0.625rem;
+    --share: calc((100% + var(--tile-gap)) / var(--columns) - var(--tile-gap));
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(13.75rem, 100%), 1fr));
-    gap: 0.625rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(13.75rem, var(--share))), 1fr));
+    gap: var(--tile-gap);
 }
 
-/*
- * Order matters below. The narrow stack must beat every composition cap, so it is written LAST and
- * with matching specificity: a lower-specificity max-width rule loses to the compact cap and
- * silently never applies, which is exactly the defect the independent review found.
- */
 .prefs-bento[data-prefs-layout='compact'] [data-prefs-section='accents'] > [role='radiogroup'] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-@container (max-width: 30rem) {
-    .prefs-bento[data-prefs-layout='compact'] [data-prefs-section='accents'] > [role='radiogroup'],
-    .prefs-bento[data-prefs-layout='standard'] [data-prefs-section='accents'] > [role='radiogroup'],
-    .prefs-bento[data-prefs-layout='wide'] [data-prefs-section='accents'] > [role='radiogroup'] {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
-
-@container prefs (min-width: 760px) {
-    .prefs-bento[data-prefs-layout='standard'] [data-prefs-section='accents'] > [role='radiogroup'] {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+    --columns: 2;
 }
 
 @container prefs (min-width: 1280px) {
     .prefs-bento[data-prefs-layout='wide'] [data-prefs-section='accents'] > [role='radiogroup'] {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        --columns: 4;
     }
 }
 
+/* Caps only set a variable. None can override this narrow-card template. */
+@container (max-width: 30rem) {
+    .prefs-bento [data-prefs-section='accents'] > [role='radiogroup'] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
 
 /*
  * The one overlay elevation (Track 2-B amendment, DESIGN.md §2.3). `drop-shadow`, never

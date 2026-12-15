@@ -310,13 +310,13 @@ const LAYOUT_OPTIONS: ReadonlyArray<{ value: string; label: string; hint: string
     {
         value: 'standard',
         label: 'Standard',
-        hint: 'Bento composition. Grouped cards at the default shell width (1152px).',
+        hint: 'Grouped cards at the default width (1152px).',
         schematic: 'standard',
     },
     {
         value: 'wide',
         label: 'Wide',
-        hint: 'Wide bento composition. The same grouping at the wider cap (1536px).',
+        hint: 'More room for tables and grids (1536px).',
         schematic: 'wide',
     },
     {
@@ -708,8 +708,7 @@ function runBackup(): void {
                 <section class="card" data-prefs-section="layout" aria-labelledby="pref-layout-heading">
                     <h2 id="pref-layout-heading">Layout width</h2>
                     <p class="sub">
-                        How much horizontal space pages use. Compact is best for forms; Wide is best for
-                        tables and grids.
+                        Choose how much space pages can use.
                     </p>
 
                     <!-- The three options are cards, not bare radios: the wireframe states each
@@ -735,9 +734,7 @@ function runBackup(): void {
                     <p v-if="!props.wideBentoEnabled" class="mt-1 text-xs text-ink-muted">Wide is held behind DL.14 in this build and is unavailable until that ships.</p>
 
                     <Note class="mt-2.5">
-                        The widths are the ratified ones: 768 / 1152 / 1536. A wide page takes the
-                        widest cap; below that the shell narrows, so a smaller window gets the
-                        narrower composition while your choice is kept for when there is room again.
+                        Maximum widths: 768 / 1152 / 1536px. Pages adapt to smaller windows without changing your choice.
                     </Note>
                 </section>
 
@@ -793,7 +790,7 @@ function runBackup(): void {
                         tell a Trainer their new choice was already live while the page still rendered the
                         old one. `baselineDraft` is advanced only on a confirmed save.
                     -->
-                    <p class="mt-2 text-xs text-ink-muted" data-accent-state>
+                    <p class="my-2 text-xs text-ink-muted" data-accent-state>
                         <template v-if="appliedTheme === 'eva01' || appliedTheme === 'dreamers-dawn'">
                             No accent is applied: this standalone appearance carries none. Your selection below is stored and returns when you save an ordinary theme.
                         </template>
