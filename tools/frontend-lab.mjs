@@ -119,6 +119,81 @@ async function exercise(page, component, width, mode, issues, name) {
         }
         return checks;
     }
+    if (component === 'Support/Builder' && process.argv.includes('--deck')) {
+        const level = page.getByLabel('Level for Slot 1');
+        const save = page.getByRole('button', { name: 'Save and exit' });
+        const equip = page.getByRole('button', { name: /Equip to.*Two/ });
+        await level.fill('35');
+        await page.locator('summary').filter({hasText:'Choose a card'}).press('Enter');
+        const url = routes[component][0];
+        for (const attempt of ['failure', 'retry']) {
+            let release;
+            const gate = new Promise(resolve => { release = resolve; });
+            await page.route(origin + url + '?*', async route => {
+                const request = route.request();
+                const target = new URL(request.url());
+                if (request.method() !== 'GET' || target.searchParams.get('deck[1]') !== '2')
+                    issues.push('replacement request');
+                await gate;
+                if (attempt === 'failure') return route.abort('connectionreset');
+                const props = structuredClone(fixture(component, mode, 'light', null, url));
+                Object.assign(props.slots[0], { selected: '2', card: props.picker.page.data[1], card_level: null });
+                return route.fulfill({
+                    headers: { 'X-Inertia': 'true' },
+                    json: { component, props, url: url + target.search, version: 'lab', clearHistory: false, encryptHistory: false },
+                });
+            }, { times: 1 });
+            await equip.press('Enter');
+            try {
+                await page.getByText('Loading cards…').waitFor();
+                checks.push({attempt, pending: await level.inputValue(), disabled: await save.isDisabled()});
+                if (await save.isEnabled() || await level.inputValue() !== '35') issues.push('pending replacement');
+            } finally {
+                release();
+            }
+            await page.getByText('Loading cards…').waitFor({state: 'hidden'});
+            await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+            const alert = await page.locator('[role=alert]').allInnerTexts();
+            const focus = await page.evaluate(() => document.activeElement.id);
+            const value = await level.inputValue();
+            checks.push({attempt, value, alert, focus});
+            if (attempt === 'failure' && (value !== '35' || !alert.length || focus !== 'deck-visit-error'))
+                issues.push('lost level or error');
+            if (attempt === 'retry' && (value || alert.length || focus !== 'deck-slot-1' || !await save.isEnabled()))
+                issues.push('retry');
+            await page.screenshot({path: output + '/' + name + '-' + attempt + '.png', fullPage:true});
+        }
+        // Keep the target visit outstanding while Equip supersedes it.
+        let releaseTarget;
+        const waitTarget = new Promise(resolve => { releaseTarget = resolve; });
+        await page.route(origin + url + '?*', async route => {
+            const target = new URL(route.request().url());
+            if (!target.searchParams.has('deck[2]')) {
+                await waitTarget;
+                return route.abort();
+            }
+            const props = structuredClone(fixture(component, mode, 'light', null, url));
+            Object.assign(props.slots[0], { selected:'2', card:props.picker.page.data[1], card_level:null });
+            Object.assign(props.slots[1], { selected:'1', card:props.picker.page.data[0] });
+            props.picker.fillingSlot = 2;
+            if (target.searchParams.get('deck[2]') !== '1' || target.searchParams.get('deck[1]') !== '2')
+                issues.push('lost slot identity');
+            return route.fulfill({
+                headers: { 'X-Inertia': 'true' },
+                json: { component, props, url:url + target.search, version:'lab', clearHistory:false, encryptHistory:false },
+            });
+        });
+        try {
+            await page.getByRole('button', {name:'Choose a card for Slot 2'}).press('Enter');
+            await page.getByText('Loading cards…').waitFor();
+            await page.getByRole('button', {name:/Equip to Slot 2.*One/}).press('Enter');
+            await page.waitForFunction(() => document.activeElement.id === 'deck-slot-2');
+            checks.push({ immediateEquip: await page.locator('#deck-slot-2').innerText() });
+            if (!checks.at(-1).immediateEquip.includes('Fixture Card One')) issues.push('rapid replacement');
+        } finally {
+            releaseTarget();
+        }
+    }
     if (component === 'Career/EventDecision') {
         await page.locator('summary').filter({ hasText: 'Where this event' }).press('Enter');
         await page.locator('select[name=event_type]').selectOption('support');
@@ -583,6 +658,11 @@ async function render(browser, component, mode, width, height, theme = 'light', 
         }
         const checks = await exercise(page, component, width, mode, issues, name);
         await Promise.all(received);
+        if (component === 'Support/Builder' && process.argv.includes('--deck')) {
+            const reset = errors.indexOf('Failed to load resource: net::ERR_CONNECTION_RESET');
+            if (reset < 0) issues.push('missing simulated reset');
+            else checks.push({ simulatedTransport: errors.splice(reset, 1)[0] });
+        }
         for (const path of css) if (!responses[path]) issues.push('missing stylesheet ' + path);
         for (const probe of probes)
             if (probe.issues.length)
@@ -621,6 +701,17 @@ try {
     const pages = () => JSON.parse(readFileSync(new URL('./frontend-lab-pages.json', import.meta.url)));
     if (process.argv.includes('--journey')) {
         for (const width of [320, 1440]) await render(browser, 'Career/ScenarioSelect', 'standard', width, 900);
+    } else if (process.argv.includes('--deck')) {
+        const data = pages()['Support/Builder'][1];
+        const card = {
+            id: 1, name: 'Fixture Card One', type: 'speed', type_label: 'Speed', url: '/card', artworkURL: null,
+            rarity_word: 'SSR', scenario_link: 'unknown', effects: [], events: { covered:false, recorded_deck:true, items:[] },
+        };
+        Object.assign(data.slots[0], {selected:'1', card, ownership:'OWNED', card_level:32});
+        Object.assign(data.picker, {fillingSlot:1, offered:2});
+        Object.assign(data.picker.page, {data:[card, {...card, id:2, name:'Fixture Card Two'}], total:2});
+        routes['Support/Builder'] = ['/training-runs/1/deck', data];
+        for (const width of [320, 1440]) await render(browser, 'Support/Builder', 'standard', width, 900);
     } else if (process.argv.includes('--remaining')) {
         const remaining = pages();
         Object.assign(routes, remaining);
