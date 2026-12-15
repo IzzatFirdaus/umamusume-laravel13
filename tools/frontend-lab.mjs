@@ -622,6 +622,7 @@ async function render(browser, component, mode, width, height, theme = 'light', 
                     viewport: [innerWidth, innerHeight],
                     overflow: over(document.documentElement),
                     appearance: { ...document.documentElement.dataset },
+                    mode: document.querySelector('[data-dashboard-root]')?.dataset.layout,
                     heading: box(document.querySelector('h1')),
                 };
                 const wizard = document.querySelector('.wizard-hrow');
@@ -668,7 +669,7 @@ async function render(browser, component, mode, width, height, theme = 'light', 
         const issues = pref ? verifyGrid(state) : [];
         const probes = [];
         if (
-            pref &&
+            (pref || (component === 'Dashboard' && process.argv.includes('--matched'))) &&
             (state.mode !== mode ||
                 state.appearance.theme !== (theme ?? 'dark') ||
                 (state.appearance.characterAccent ?? null) !==
