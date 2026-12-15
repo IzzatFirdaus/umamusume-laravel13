@@ -359,7 +359,7 @@ test('SkillsPlanner only posts a current selection once while adding a skill', a
     assert.equal(button().props.disabled, true);
     assert.equal(picker().props.disabled, true);
     assert.equal(posts[0].url, props.run.skills_sync_url);
-    assert.deepEqual(posts[0].skills, [{ skill_id: 42, status: 'Suggested', turn_acquired: null }]);
+    assert.deepEqual(posts[0].skills, [{ skill_id: 42, status: 'Suggested', add_only: true, turn_acquired: null }]);
     posts[0].finish();
     await nextTick();
     assert.equal(button().props.disabled, true);

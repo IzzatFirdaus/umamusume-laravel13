@@ -487,6 +487,34 @@ async function exercise(page, component, width, mode, issues, name) {
         if (await remove.count()) issues.push('remove skill');
     }
     if (component === 'Career/SkillsPlanner') {
+        if (process.argv.includes('--eligibility')) {
+            const eligible = page.getByRole('checkbox', { name: 'Plan Fixture Skill' });
+            if (!await eligible.isEnabled()) issues.push('available blocked');
+            for (const status of ['Suggested', 'Acquired']) {
+                const control = page.getByRole('checkbox', { name: 'Plan ' + status + ' fixture' });
+                if (!await control.isDisabled()) issues.push(status + ' selectable');
+            }
+            await eligible.evaluate(el => el.scrollIntoView({ block: 'center' }));
+            await page.screenshot({ path: output + '/' + name + '-eligibility.png' });
+            await page.getByText('Build target and recorded skills', { exact: true }).click();
+            const url = routes[component][0];
+            const refusal = 'Skill status changed. Refresh before adding it.';
+            await page.route(origin + url, async route => {
+                if (!route.request().postDataJSON().skills[0].add_only) issues.push('unguarded add');
+                const props = fixture(component, mode, 'light', null, url);
+                props.errors['skills.0.skill_id'] = refusal;
+                await route.fulfill({ headers: { 'X-Inertia': 'true' }, json: { component, props, url, version: 'lab' } });
+            }, { times: 1 });
+            const add = page.getByRole('button', { name: 'Add recommendation to plan' });
+            await Promise.all([page.waitForResponse(r => r.url() === origin + url), add.click()]);
+            await page.waitForFunction(() => !document.body.innerText.includes('Adding…'));
+            const panel = page.locator('[aria-labelledby="skills-recommended-heading"]');
+            if (await eligible.isChecked() || !await panel.getByRole('alert').filter({ hasText: refusal }).count())
+                issues.push('refused recommendation');
+            await add.evaluate(el => el.scrollIntoView({ block: 'center' }));
+            await page.screenshot({ path: output + '/' + name + '-recommend.png' });
+            return checks;
+        }
         const columns = await page.getByRole('columnheader').count();
         const rows = await page.getByRole('rowheader').count();
         if (columns !== 10 || rows !== 6 || await page.getByRole('columnheader', {name:'' ,exact: true}).count())
@@ -907,7 +935,15 @@ async function render(browser, component, mode, width, height, theme = 'light', 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 try {
     const pages = () => JSON.parse(readFileSync(new URL('./frontend-lab-pages.json', import.meta.url)));
-    if (process.argv.includes('--purchase')) {
+    if (process.argv.includes('--eligibility')) {
+        const rows = routes['Career/SkillsPlanner'][1].groups[0].rows;
+        Object.assign(routes['Career/SkillsPlanner'][1].recommended, { rows: [rows[0]], count: 1, total: 300 });
+        for (const [id, status] of [[3, 'Suggested'], [4, 'Acquired']])
+            rows.push({ ...rows[0], id, name: status + ' fixture', in_pool: id === 4,
+                recorded: { status, turn: null, current_level: null, hint_level: null } });
+        for (const [w, h] of [[320, 568], [390, 844], [1440, 900]])
+            await render(browser, 'Career/SkillsPlanner', 'standard', w, h);
+    } else if (process.argv.includes('--purchase')) {
         for (const [w, h] of [[320, 568], [390, 844], [1440, 900]])
             await render(browser, 'Career/SkillsPlanner', 'standard', w, h);
     } else if (process.argv.includes('--journey')) {

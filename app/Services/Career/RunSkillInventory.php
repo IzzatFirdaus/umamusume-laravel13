@@ -230,8 +230,20 @@ final class RunSkillInventory
             if (isset($postedKeys[$key]) || ($existing !== null && $existing->id !== $skill->id)) {
                 return ['total' => null, 'remaining' => null, 'refusal' => 'The plan contains a duplicate skill. Refresh the planner.'];
             }
+            // A suggestion from a stale picker must never reverse a recorded outcome.
+            if (($entry['add_only'] ?? false) && ($entry['status'] !== SkillAcquisition::Suggested->value
+                || in_array($record['status'], [SkillAcquisition::Acquired->value, SkillAcquisition::Skipped->value], true))) {
+                return ['total' => null, 'remaining' => null, 'refusal' => 'The skill status changed. Refresh the planner before adding it.'];
+            }
+            // Historical outcome entry is allowed without a budget. A purchase requires both
+            // a confirmed source and a recorded balance, priced with the existing hint.
+            if (($entry['purchase'] ?? false) && $sp === null) {
+                return ['total' => null, 'remaining' => null, 'refusal' => 'Record Skill Points before learning planned skills.'];
+            }
             if (($entry['purchase'] ?? false) && (
                 ! isset($this->records[$key])
+                || ! $record['available']
+                || array_key_exists('hint_level', $entry)
                 || $record['status'] === SkillAcquisition::Acquired->value
                 || $entry['status'] !== SkillAcquisition::Acquired->value
             )) {

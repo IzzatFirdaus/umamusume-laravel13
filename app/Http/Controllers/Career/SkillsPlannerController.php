@@ -233,8 +233,14 @@ final class SkillsPlannerController extends Controller
             ];
         }
 
-        // Get pool skill IDs for this run
-        $poolSkillIds = $this->poolSkillIds($run);
+        // Do not suggest changing a recorded decision through an add-only action.
+        $excluded = [];
+        foreach ($this->inventory->rows() as $record) {
+            if ($record['skill'] !== null && in_array($record['status'], [SkillAcquisition::Acquired->value, SkillAcquisition::Skipped->value], true)) {
+                $excluded[$record['skill']->id] = true;
+            }
+        }
+        $required = array_filter($required, static fn (array $row): bool => $row['id'] !== null && $row['in_pool'] && ! isset($excluded[$row['id']]));
 
         // Step 1: Build a map of required skills with their hint-adjusted costs
         $requiredCosts = [];
@@ -261,7 +267,7 @@ final class SkillsPlannerController extends Controller
 
         // Step 3: Fill with cheapest remaining skills from the pool
         $fillCandidates = collect($this->purchasableSection($run)['rows'])
-            ->filter(static fn (array $row): bool => $row['id'] !== null && ! in_array($row['id'], $requiredIds, true))
+            ->filter(static fn (array $row): bool => $row['id'] !== null && ! isset($excluded[$row['id']]) && ! in_array($row['id'], $requiredIds, true))
             ->values()->all();
 
         $fillRows = [];

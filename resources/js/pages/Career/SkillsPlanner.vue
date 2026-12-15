@@ -270,6 +270,7 @@ const budgetTitle = computed(() => (available.value === null ? 'Spend Skill Poin
 const canCommit = computed(
     () =>
         plannedRows.value.length > 0 &&
+        plannedRows.value.every(row => !planRestriction(row)) &&
         selection.value?.refusal === null &&
         available.value !== null &&
         !pickerBusy.value &&
@@ -315,6 +316,12 @@ const goldSkillWarning = computed((): number | null => {
     // Warn if the Gold skill is within 50 SP of current budget
     return diff > 0 && diff <= 50 ? diff : null;
 });
+
+function planRestriction(row: PlanRow): string | null {
+    if (row.recorded?.status === 'Acquired') return 'Already learned';
+    if (row.id === null) return 'No linked skill';
+    return row.in_pool ? null : 'Availability unconfirmed';
+}
 
 function togglePlan(id: number | null): void {
     if (id === null || purchasePending.value) {
@@ -488,7 +495,7 @@ function save(): void {
  */
 const pickedSkillId = ref<number | null>(null);
 
-const pickerForm = useForm<{ skills: { skill_id: number | string; status: string; turn_acquired: number | null; purchase?: true }[] }>({
+const pickerForm = useForm<{ skills: { skill_id: number | string; status: string; turn_acquired: number | null; purchase?: true; add_only?: true }[] }>({
     skills: [],
 });
 
@@ -547,7 +554,7 @@ function addPickedSkill(): void {
     }
 
     pickerForm.clearErrors();
-    pickerForm.skills = [{ skill_id: pickedSkillId.value, status: pickerStatus.value, turn_acquired: null }];
+    pickerForm.skills = [{ skill_id: pickedSkillId.value, status: pickerStatus.value, add_only: true, turn_acquired: null }];
 
     pickerForm.post(props.run.skills_sync_url, {
         preserveScroll: true,
@@ -558,6 +565,7 @@ function addPickedSkill(): void {
 }
 
 const addingRecommendation = ref(false);
+const recommendationError = ref<string | null>(null);
 
 function addRecommendation(): void {
     if (addingRecommendation.value || purchasePending.value) {
@@ -576,16 +584,23 @@ function addRecommendation(): void {
     // second line, not the first). The row then renders in Available with its hint selector, and
     // the local `planned` marks it for "Learn planned skills".
     addingRecommendation.value = true;
-    planned.value = [...planned.value, ...newIds];
+    recommendationError.value = null;
 
     router.post(props.run.skills_sync_url, {
         skills: newIds.map((id) => ({
             skill_id: id,
             status: pickerStatus.value,
+            add_only: true,
             turn_acquired: null,
         })),
     }, {
         preserveScroll: true,
+        onSuccess: () => {
+            planned.value = [...new Set([...planned.value, ...newIds])];
+        },
+        onError: (errors) => {
+            recommendationError.value = Object.values(errors)[0] || 'Could not add the recommendation.';
+        },
         onFinish: () => {
             addingRecommendation.value = false;
         },
@@ -734,11 +749,12 @@ const coverageConstants = computed(() =>
                             <tr v-for="row in visibleRows" :key="row.id ?? row.name" :class="row.id !== null && planned.includes(row.id) ? 'is-current bg-green-tint' : ''" class="border-b border-rule-soft">
                                 <td class="py-2 pr-2">
                                     <label class="inline-flex size-11 cursor-pointer items-center justify-center">
-                                        <input type="checkbox" class="size-5" :aria-label="'Plan ' + row.name" :checked="row.id !== null && planned.includes(row.id)" :disabled="row.id === null || purchasePending" @change="togglePlan(row.id)">
+                                        <input type="checkbox" class="size-5" :aria-label="'Plan ' + row.name" :checked="row.id !== null && planned.includes(row.id)" :disabled="purchasePending || (!!planRestriction(row) && (row.id === null || !planned.includes(row.id)))" :aria-describedby="planRestriction(row) && row.id !== null ? 'plan-reason-' + row.id : undefined" @change="togglePlan(row.id)">
                                     </label>
                                 </td>
                                 <th scope="row" class="py-2 pr-3 font-normal">
                                     <b>{{ row.name }}</b>
+                                    <span v-if="planRestriction(row)" :id="row.id === null ? undefined : 'plan-reason-' + row.id" class="block text-xs font-semibold text-ink">{{ planRestriction(row) }}</span>
                                     <span class="block text-xs text-ink-muted">{{ row.conditions ?? 'conditions not recorded' }}</span>
                                 </th>
                                 <td class="py-2 pr-3">{{ row.is_unique ? 'Unique' : 'Standard' }}</td>
@@ -1051,8 +1067,9 @@ const coverageConstants = computed(() =>
                                 </button>
                             </div>
                             <p v-else class="mt-1 text-sm text-ink-muted">
-                                No recommendation can be generated: the run has no recorded SP, or all skills are already acquired.
+                                No recommendation is available for the recorded balance and eligible skills.
                             </p>
+                            <p v-if="recommendationError" role="alert" class="mt-2 text-sm font-semibold">{{ recommendationError }}</p>
                         </section>
 
                         <!-- UMAMUSUME_REFERENCE.md §1.1.4: the hint discount ladder, read off the client Learn screen. -->
