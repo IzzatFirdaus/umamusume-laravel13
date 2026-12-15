@@ -303,25 +303,21 @@ function goToPage(page: number): void {
  * control, and the focus lands back on the slot row that changed (`SupportSlot.vue` puts the `id` on the
  * row itself, which is the focusable element).
  */
-function save(after?: number, replacement?: (typeof form.deck)[number]): void {
-    const slot = after ?? filling.value;
-
+function save(slot: number, change: Partial<(typeof form.deck)[number]>): void {
     // Carry the picker's current query (page, type, name) through the write. The redirect uses it to
     // return to the same page and filter, so equipping a card from page 3 does not send the Trainer
     // back to page 1.
-    // Send the proposed card only in this request. A refusal must leave the
-    // current slot, its live level and any later full-deck save intact.
-    if (replacement) {
-        form.transform(data => ({ ...data, deck: { ...data.deck, [slot]: replacement } }));
-    }
+    // Only the request carries the proposed removal, ownership or replacement.
+    // A refused write must not leak into the next full-deck submission.
+    form.transform(data => ({ ...data, deck: { ...data.deck, [slot]: { ...data.deck[slot], ...change } } }));
     form.put(`${props.action}${window.location.search}`, {
         preserveScroll: true,
         onSuccess: () => {
-            if (replacement) form.deck[slot] = replacement;
+            Object.assign(form.deck[slot], change);
             nextTick(() => document.getElementById(`deck-slot-${slot}`)?.focus());
         },
     });
-    if (replacement) form.transform(data => data);
+    form.transform(data => data);
 }
 
 /**
@@ -384,8 +380,7 @@ onMounted(() => {
 function clearSlot(position: number): void {
     filling.value = position;
     form.deck_slot = position;
-    form.deck[position] = { support_card_id: '', ownership: '', card_level: '' };
-    save(position);
+    save(position, { support_card_id: '', ownership: '', card_level: '' });
 }
 
 /**
@@ -426,8 +421,7 @@ function replace(position: number, opener: Event): void {
 }
 
 function setOwnership(position: number, ownership: 'OWNED' | 'RENTED'): void {
-    form.deck[position] = { ...form.deck[position], ownership };
-    save(position);
+    save(position, { ownership });
 }
 </script>
 

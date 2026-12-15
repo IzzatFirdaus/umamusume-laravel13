@@ -742,6 +742,50 @@ async function render(browser, component, mode, width, height, theme = 'light', 
             await expand.press('Enter');
             if (await tier.inputValue() !== '1' || await deck.locator('details[aria-labelledby^="deck-ladder-"][open]').count() !== 2)
                 issues.push('tier lost on reopen');
+            if (process.argv.includes('--slot-writes')) {
+                const url = routes[component][0];
+                const slot = page.locator('#deck-slot-1');
+                const level = slot.getByRole('spinbutton');
+                const owned = slot.getByRole('button', { name: 'Owned', exact: true });
+                const rented = slot.getByRole('button', { name: 'Rented', exact: true });
+                const remove = slot.getByRole('button', { name: /not equipped/ });
+                const sibling = page.locator('#deck-slot-2').getByRole('button', { name: 'Owned', exact: true });
+                for (const step of ['rent-refused', 'sibling', 'remove-refused', 'rent', 'remove']) {
+                    const clearing = step.startsWith('remove');
+                    const refuse = step.endsWith('refused');
+                    const control = clearing ? remove : step === 'sibling' ? sibling : rented;
+                    const gate = Promise.withResolvers();
+                    await page.route(origin + url + '**', async route => {
+                        const request = route.request();
+                        const pick = request.postDataJSON().deck[1];
+                        if (request.method() !== 'PUT' || (clearing
+                            ? pick.support_card_id || pick.card_level || pick.ownership
+                            : Number(pick.support_card_id) !== 1 || Number(pick.card_level) !== 30 ||
+                              pick.ownership !== (step === 'sibling' ? 'OWNED' : 'RENTED')))
+                            issues.push(step + ' submitted state');
+                        const props = structuredClone(fixture(component, mode, 'light', null, url));
+                        if (refuse) props.errors['deck.1.' + (clearing ? 'support_card_id' : 'ownership')] = 'Fixture ' + step;
+                        if (step === 'rent') props.slots[0].ownership = 'RENTED';
+                        if (step === 'remove') Object.assign(props.slots[0], { card: null, selected: '', card_level: null, ownership: null });
+                        await gate.promise;
+                        await route.fulfill({headers:{'X-Inertia':'true'}, json:{component,props,url,version:'lab'}});
+                    }, { times: 1 });
+                    const done = page.waitForResponse(r => r.request().method() === 'PUT');
+                    try {
+                        await Promise.all([page.waitForRequest(r => r.method() === 'PUT'), refuse ? control.press('Enter') : control.tap()]);
+                        if (await level.inputValue() !== '30') issues.push(step + ' pending level');
+                    } finally { gate.resolve(); }
+                    await done;
+                    if (refuse) await slot.getByText('Fixture ' + step).waitFor();
+                    else await page.waitForFunction(id => document.activeElement.id === id, step === 'sibling' ? 'deck-slot-2' : 'deck-slot-1');
+                    if (step === 'remove') {
+                        if (await level.count() || await remove.count()) issues.push('removal not confirmed');
+                    } else if (await level.inputValue() !== '30' || await owned.getAttribute('aria-pressed') !== String(step !== 'rent')
+                        || await rented.getAttribute('aria-pressed') !== String(step === 'rent')) issues.push(step + ' result');
+                    await slot.evaluate(el => el.scrollIntoView({block:'center'}));
+                    await page.screenshot({path: output + '/' + name + '-' + step + '.png'});
+                }
+            }
             if (process.argv.includes('--replace-card')) {
                 const url = routes[component][0];
                 const row = page.locator('#deck-slot-1');
