@@ -611,24 +611,24 @@ const coverageConstants = computed(() =>
         <section class="card" aria-labelledby="skills-budget-heading">
             <h2 id="skills-budget-heading" class="sr-only">Skill Point budget</h2>
             <div class="flex flex-wrap items-center gap-4">
-                <div class="min-w-[180px] flex-1">
-                    <div class="text-xs font-extrabold uppercase tracking-[0.07em] text-ink-muted">Skill Points</div>
+                <div class="min-w-45 flex-1">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-ink-muted">Skill Points</div>
                     <div class="font-mono text-kpi font-extrabold leading-tight text-ink-strong">{{ props.coverage.sp ?? 'N/A' }}</div>
                 </div>
-                <div class="min-w-[180px] flex-1">
-                    <div class="text-xs font-extrabold uppercase tracking-[0.07em] text-ink-muted">Available</div>
+                <div class="min-w-45 flex-1">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-ink-muted">Available</div>
                     <div class="font-mono text-kpi font-extrabold leading-tight text-ink-strong">{{ available ?? 'N/A' }}</div>
                 </div>
-                <div class="min-w-[180px] flex-1">
-                    <div class="text-xs font-extrabold uppercase tracking-[0.07em] text-ink-muted">Planned spend</div>
+                <div class="min-w-45 flex-1">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-ink-muted">Planned spend</div>
                     <div class="font-mono text-kpi font-extrabold leading-tight text-ink-strong">{{ plannedSpend ?? 'N/A' }}</div>
                     <div v-if="unpricedPlanned.length > 0" class="text-xs text-ink-muted">
                         {{ unpricedPlanned.map((row) => row.name).join(', ') }}
                         {{ unpricedPlanned.length === 1 ? 'has' : 'have' }} no quoted price, so the plan's total is unknown.
                     </div>
                 </div>
-                <div class="min-w-[180px] flex-1">
-                    <div class="text-xs font-extrabold uppercase tracking-[0.07em] text-ink-muted">Remaining</div>
+                <div class="min-w-45 flex-1">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-ink-muted">Remaining</div>
                     <div class="font-mono text-kpi font-extrabold leading-tight" :class="remaining === null || remaining < 0 ? 'text-risk' : 'text-green-deep'">{{ remaining ?? 'N/A' }}</div>
                 </div>
                 <button type="button" class="btn btn-primary min-h-11" :class="buttonClasses('primary', 'sm')" :disabled="!canCommit || pickerForm.processing" @click="commitPlan">

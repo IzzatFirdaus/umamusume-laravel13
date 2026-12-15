@@ -492,6 +492,28 @@ async function exercise(page, component, width, mode, issues, name) {
         if (columns !== 10 || rows !== 6 || await page.getByRole('columnheader', {name:'' ,exact:true}).count())
             issues.push('table associations');
         checks.push({columns, rows});
+        const plan = page.getByRole('checkbox', { name: 'Plan Fixture Skill' });
+        const learn = page.getByRole('button', { name: 'Learn planned skills' });
+        const budget = page.locator('section[aria-labelledby="skills-budget-heading"]');
+        const quoteUrl = origin + '/training-runs/7/skills/quote?*';
+        let quotes = 0;
+        await page.route(quoteUrl, async (route) => {
+            const request = route.request();
+            if (request.method() !== 'GET' || new URL(request.url()).searchParams.getAll('skill_ids[]').join() !== '1') {
+                issues.push('incorrect checked selection');
+                return route.abort();
+            }
+            quotes++;
+            return route.fulfill({ json: { skill_ids: [1], available: 650, total: 270, remaining: 380, refusal: null } });
+        });
+        await plan.check();
+        await budget.getByText('380', { exact: true }).waitFor({ timeout: 5000 });
+        if (quotes !== 1 || !await learn.isEnabled() || !await budget.getByText('270', { exact: true }).isVisible())
+            issues.push('checked purchase quote');
+        await plan.uncheck();
+        if (await learn.isEnabled() || !await budget.getByText('350', { exact: true }).isVisible())
+            issues.push('priority budget restoration');
+        checks.push({ quotes });
         const picker = page.getByPlaceholder('Search and add a skill…');
         await picker.fill('Second');
         const option = page.getByRole('option').filter({ hasText: 'Second Skill' }).first();

@@ -114,9 +114,12 @@ final class CareerSkillsPlannerTest extends TestCase
                 // The learned skill is excluded: the money is spent, the sum covers what is left.
                 ->where('coverage.total', 360)
                 ->where('coverage.sp', 300)
+                ->where('coverage.available', 200)
+                ->where('coverage.available_remaining', -160)
                 ->where('coverage.warn', true)
                 ->where('coverage.text', fn (string $text): bool => str_contains($text, '360')
-                    && str_contains($text, '300')));
+                    && str_contains($text, '300 recorded SP')
+                    && str_contains($text, '200 SP remain available')));
     }
 
     public function test_does_not_warn_while_the_recorded_skill_points_cover_the_base_prices(): void

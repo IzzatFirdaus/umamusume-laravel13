@@ -242,8 +242,11 @@ export const routes = {
                 skills_sync_url: '/training-runs/7/skills',
             },
             target: null,
+            quote_url: '/training-runs/7/skills/quote',
             coverage: {
                 sp: 700,
+                available: 650,
+                available_remaining: 350,
                 sp_title: 'Skill Points',
                 state: 'cost',
                 total: 300,
@@ -253,8 +256,8 @@ export const routes = {
                 warn: false,
                 text: 'Fixture plan',
             },
-            purchasable: { rows: [skill], total: 300, count: 1, sp: 700, shortfall: 0 },
-            recommended: { rows: [], total: 0, count: 0, sp: 700, shortfall: 0 },
+            purchasable: { rows: [skill], total: 300, count: 1, sp: 700, available: 650, available_shortfall: 0, shortfall: 0 },
+            recommended: { rows: [], total: 0, count: 0, sp: 700, available: 650, available_shortfall: 0, shortfall: 0 },
             groups: [
                 {
                     key: 'available',

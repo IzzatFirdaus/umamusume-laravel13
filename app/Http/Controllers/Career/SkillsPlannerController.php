@@ -410,7 +410,7 @@ final class SkillsPlannerController extends Controller
                 ." ({$names}), so the total cannot be stated.";
             $absent = "Cost not recorded for: {$names}.";
         } elseif ($coverage !== null && $sp !== null) {
-            $text = "The skills still to learn cost {$coverage['total_cost']} SP and {$sp} SP remain available.";
+            $text = "The skills still to learn cost {$coverage['total_cost']} SP. Of {$this->recorded} recorded SP, {$sp} SP remain available.";
         }
 
         return [
