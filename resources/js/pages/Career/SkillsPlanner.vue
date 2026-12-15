@@ -634,7 +634,7 @@ const coverageConstants = computed(() =>
                             <tr v-for="row in visibleRows" :key="row.id ?? row.name" :class="row.id !== null && planned.includes(row.id) ? 'is-current bg-green-tint' : ''" class="border-b border-rule-soft">
                                 <td class="py-2 pr-2">
                                     <label class="inline-flex size-11 cursor-pointer items-center justify-center">
-                                        <input type="checkbox" :aria-label="'Plan ' + row.name" :checked="row.id !== null && planned.includes(row.id)" :disabled="row.id === null" @change="togglePlan(row.id)">
+                                        <input type="checkbox" class="size-5" :aria-label="'Plan ' + row.name" :checked="row.id !== null && planned.includes(row.id)" :disabled="row.id === null" @change="togglePlan(row.id)">
                                     </label>
                                 </td>
                                 <th scope="row" class="py-2 pr-3 font-normal">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { buttonClasses } from '../../components/Form/buttonStyles';
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import CareerLayout from '../../layouts/CareerLayout.vue';
@@ -408,11 +409,11 @@ function save(): void {
 
                 <div class="savebar mt-4">
                     <span class="dirty" role="status">{{ slots.filter((slot) => slot.card !== null).length }} of 6 slots filled</span>
-                    <a :href="run.run_url" class="btn min-h-11 inline-flex items-center">Cancel</a>
+                    <a :href="run.run_url" class="btn min-h-11 inline-flex items-center" :class="buttonClasses('secondary', 'sm')">Cancel</a>
                     <!-- Walk-8 E-21 (R7-95): the button names what it does — this write persists the
                          whole six-slot deck and leaves for the run page, while the per-slot controls
                          above only edit the form. `Save deck` read as one more slot-level writer. -->
-                    <button type="button" class="btn btn-primary min-h-11" :disabled="form.processing" @click="save">
+                    <button type="button" class="btn btn-primary min-h-11" :class="buttonClasses('primary', 'sm')" :disabled="form.processing" @click="save">
                         {{ form.processing ? 'Saving…' : 'Save and exit' }}
                     </button>
                 </div>

@@ -666,7 +666,8 @@ const disciplines = computed(() =>
         shortcut: index + 1,
         feeder: FEEDER[option.key] ?? '',
         recommended: option.key === props.advisor.action,
-        gains: option.published.gains?.text ?? null,
+        // Keep each published number with its unit when narrow cards wrap.
+        gains: option.published.gains?.text.replace(/(\d) /g, '$1\u00a0') ?? null,
         gainsAbsence: option.published.gains_absence,
         level: option.published.gains?.level ?? null,
         energy: option.published.cost?.value ?? null,

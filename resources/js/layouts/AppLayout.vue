@@ -521,7 +521,7 @@ const moreIsCurrent = computed(() =>
                     data-shell-topbar
                 >
                     <div
-                        :class="[bandClass, 'flex items-center gap-4 py-2.5']"
+                        :class="[bandClass, 'flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5']"
                     >
                         <!-- The crumb names where the Trainer is, not the product. The product name lives
                              in the rail head, so the bar spends its width on the one fact the rail cannot
@@ -532,7 +532,7 @@ const moreIsCurrent = computed(() =>
                              scenario while `Races` and `Save Veteran` in the same set bold the screen, so
                              the crumb follows the set's dominant rule and bolds its leaf. -->
                         <span
-                            class="min-w-0 text-[12.5px] [&_b]:font-extrabold"
+                            class="min-w-0 max-w-full text-[12.5px] [overflow-wrap:anywhere] [&_b]:font-extrabold"
                             data-shell-crumb
                         >
                             <template v-if="breadcrumbParts.length">
