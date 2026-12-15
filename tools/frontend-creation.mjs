@@ -2,7 +2,7 @@ import { fixture, routes } from './frontend-lab-fixtures.mjs';
 import { cockpit } from './frontend-lab-career.mjs';
 import { createHash } from 'node:crypto';
 
-export const creation=['start-incomplete','start-contradiction','start-readback','start-reset','start-refusal','import-reset','import-refusal','import-preview','import-readback','import-contradiction','import-source','import-count'];
+export const creation=['start-priorities','start-incomplete','start-contradiction','start-readback','start-reset','start-refusal','import-reset','import-refusal','import-preview','import-readback','import-contradiction','import-source','import-count'];
 const urlImport='/training-runs/import';
 const headers='turn,speed,stamina,power,guts,wit,sp,condition,energy,mood,fans'.split(',');
 const line='1,100,98,112,88,90,0,,72,,0';
@@ -29,6 +29,19 @@ export function prepareCreation(task,pages){
                 {label:'Holiday Season',year_label:'Senior',timing:'late December',turf:120000,dirt:80000,effect:'Unique Skill level up'},
             ],stamina_by_distance:{Sprint:{min:350,max:450},Mile:{min:450,max:550},Medium:{min:600,max:700},Long:{min:700,max:800}},
             speed_phrasing:null,duel:{win_sp:30,loss_sp:15,cap_points:4,gains:'stat gains, and +4 on the cap of the stat dueled',escalation_wins:6}}};
+        if(task==='start-priorities'){
+            const data=routes[key][1];
+            data.saved=[1,2,4,5];
+            data.independent={maxPrioritySkills:10,defaultPolicy:'balanced',
+                policies:[{value:'balanced',label:'Balanced'},{value:'sprint',label:'Sprint focus'},{value:'stamina',label:'Stamina focus'}],
+                skills:[{id:42,name:'Open Straight'},{id:45,name:'Steady Pace'}]};
+            build.legacy={affinity:null,members:['A','B'].map(slot=>({slot,label:'Parent '+slot,name:'Spring Academy '+slot,
+                rank:null,rank_letter:null,rank_label:'Not recorded',is_guest:false,ancestors:[],sparks:[],probability:{value:null,title:'Unavailable'}}))};
+            data.contract.deck={slots:Array.from({length:6},(_,i)=>({position:i+1,label:i===5?'Slot 6 · Friends':'Slot '+(i+1),
+                is_friend:i===5,ownership:i===5?'RENTED':'OWNED',card:{id:i+1,name:'Relay '+(i+1),type:'speed',type_label:'Speed',
+                    rarity_word:'SSR',artworkURL:null,effects:[]}})),equipped:6,
+                analysis:{covered:0,categories:{},uncategorised:[],strengths:[],weaknesses:[]}};
+        }
         return key;
     }
     const returned=cockpit(null);
@@ -52,6 +65,47 @@ export async function creationProbe({task,page,component,mode,theme,url,origin,i
     const checks=[],writes=[];
     const check=(test,pass,info={})=>{checks.push({test,pass,...info});if(!pass)issues.push(test);};
     const props=structuredClone(fixture(component,mode,theme,null,url));
+    if(task==='start-priorities'){
+        const startButton=page.getByRole('button',{name:'Create the run'});
+        const pick=page.locator('#priority-skills');
+        await page.locator('[data-independent-training] summary').press('Enter');
+        await page.locator('#independent').check();
+        await page.locator('#confirmed').check();
+        await pick.selectOption('42');
+        await pick.selectOption('45');
+        await page.getByRole('button',{name:'Remove Steady Pace'}).press('Enter');
+        await pick.selectOption('45');
+        await page.route(origin+'/career/setup/preflight',async route=>{
+            writes.push(route.request().postDataJSON());
+            props.independent.skills=props.independent.skills.filter(x=>x.id!==42);
+            props.errors=writes.length===1?{'priority_skills.0':'The selected priority skill is invalid.'}:{umamusume_id:'Check trainee.'};
+            await route.fulfill({headers:{'X-Inertia':'true'},json:{component,props,url,version:'lab'}});
+        });
+        const attempt=async()=>{
+            const finished=page.waitForResponse(origin+'/career/setup/preflight');
+            await startButton.press('Enter');
+            await finished;
+            await page.waitForTimeout(300);
+        };
+        await attempt();
+        check('independent payload',writes[0].independent===true&&writes[0].policy==='balanced'&&String(writes[0].priority_skills)==='42,45',{body:writes[0]});
+        const review=page.getByRole('link',{name:'Review unavailable priority skills'});
+        check('review link exists',await review.count()===1);
+        if(await review.count()){
+            await review.press('Enter');
+            check('focus returns to priorities',await pick.evaluate(el=>el===document.activeElement));
+        }else await pick.focus();
+        await startButton.dispatchEvent('click');
+        await page.waitForTimeout(150);
+        check('no missing priority submission',writes.length===1);
+        await page.screenshot({path:output+'/'+task+'-'+name+'-returned.png'});
+        const missing=page.getByRole('button',{name:/Remove .*42/});
+        check('withdrawn priority remains removable',await missing.count()===1 && await startButton.isDisabled());
+        if(await missing.count()) await missing.press('Enter');
+        if(await startButton.isEnabled())await attempt();
+        check('retry retains only current priority',String(writes[1]?.priority_skills)==='45',{body:writes[1]});
+        return checks;
+    }
     const method=start?'PUT':'POST';
     const path=start?'/career/setup/preflight':urlImport+(preview?'/preview':'');
     const refusal=start?'Draft changed. Review your trainee.':preview?'turn 1 has no speed.':'The notes field must not be greater than 5000 characters.';

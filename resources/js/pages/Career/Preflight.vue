@@ -493,11 +493,13 @@ const policy = ref<string>(props.independent.defaultPolicy);
 const prioritySkills = ref<number[]>([]);
 
 /** The chosen priority skills as rows, in the order they were added. */
-const prioritySkillRows = computed(() =>
-    prioritySkills.value
-        .map((id) => props.independent.skills.find((skill) => skill.id === id))
-        .filter((skill): skill is { id: number; name: string } => skill !== undefined),
-);
+// A refused start can return a different catalogue. Keep the missing IDs visible
+// and removable so the count and the next submitted list describe the same choices.
+const prioritySkillRows = computed(() => prioritySkills.value.map(id => {
+    const skill = props.independent.skills.find(option => option.id === id);
+    return { id, name: skill?.name ?? 'Unavailable skill #' + id, unavailable: !skill };
+}));
+const missingPriority = computed(() => independent.value && prioritySkillRows.value.some(row => row.unavailable));
 
 /** Add the skill the select named, then reset the control so the same list can offer it again later. */
 const addPrioritySkill = (event: Event): void => {
@@ -505,7 +507,7 @@ const addPrioritySkill = (event: Event): void => {
     const id = Number(select.value);
     select.value = '';
 
-    if (! Number.isInteger(id) || id <= 0) {
+    if (form.processing || !props.independent.skills.some(skill => skill.id === id) || !Number.isInteger(id) || id <= 0) {
         return;
     }
 
@@ -520,7 +522,15 @@ const addPrioritySkill = (event: Event): void => {
     prioritySkills.value = [...prioritySkills.value, id];
 };
 
+function revealPriorities() {
+    const panel = document.querySelector<HTMLDetailsElement>('[data-independent-training]');
+    if (panel) panel.open = true;
+    document.getElementById('priority-skills')?.focus();
+    if (document.activeElement?.id !== 'priority-skills') panel?.querySelector('button')?.focus();
+}
+
 const removePrioritySkill = (id: number): void => {
+    if (form.processing) return;
     prioritySkills.value = prioritySkills.value.filter((held) => held !== id);
 };
 
@@ -534,7 +544,7 @@ function interrupt(): false {
 
 const start = (): void => {
     const { trainee, scenario } = props.contract.build;
-    if (uncertain.value || !trainee || !scenario || form.processing || !acknowledged.value) {
+    if (uncertain.value || missingPriority.value || !trainee || !scenario || form.processing || !acknowledged.value) {
         return;
     }
 
@@ -706,7 +716,7 @@ const CAREER_TURNS = props.careerTurns;
             <button
                 type="button"
                 class="inline-flex min-h-11 items-center justify-center rounded-md border primary-action-border bg-primary-action px-4 text-sm font-semibold text-on-primary-action hover:bg-primary-action/90 disabled:opacity-60"
-                :disabled="uncertain || !canStart || form.processing || !acknowledged"
+                :disabled="uncertain || missingPriority || !canStart || form.processing || !acknowledged"
                 @click="start"
             >
                 {{ form.processing ? 'Starting…' : 'Create the run' }}
@@ -724,6 +734,8 @@ const CAREER_TURNS = props.careerTurns;
         >
             <p v-if="uncertain">{{ warning }} <a href="/training-runs" class="inline-flex min-h-11 items-center underline">All careers</a></p>
             <p v-else class="font-semibold">The career was not created.</p>
+            <a v-if="missingPriority" href="#priority-skills" class="inline-flex min-h-11 items-center underline"
+                @click.prevent="revealPriorities">Review unavailable priority skills</a>
             <ul class="mt-1 list-disc pl-5">
                 <li v-for="(message, key) in form.errors" :key="key">{{ message }}</li>
             </ul>
@@ -1101,6 +1113,7 @@ const CAREER_TURNS = props.careerTurns;
                         <label class="mt-2 flex items-start gap-2 text-sm">
                             <input
                                 id="independent"
+                                :disabled="form.processing"
                                 v-model="independent"
                                 type="checkbox"
                                 class="mt-0.5"
@@ -1113,6 +1126,7 @@ const CAREER_TURNS = props.careerTurns;
                                 <label for="policy" class="text-xs font-medium text-ink">Training policy</label>
                                 <select
                                     id="policy"
+                                    :disabled="form.processing"
                                     v-model="policy"
                                     class="mt-1 block min-h-11 w-full rounded-md border border-rule bg-raised px-2 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:ring"
                                 >
@@ -1132,7 +1146,7 @@ const CAREER_TURNS = props.careerTurns;
                                 <select
                                     id="priority-skills"
                                     class="mt-1 block min-h-11 w-full rounded-md border border-rule bg-raised px-2 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:ring"
-                                    :disabled="prioritySkills.length >= props.independent.maxPrioritySkills"
+                                    :disabled="form.processing || prioritySkills.length >= props.independent.maxPrioritySkills"
                                     @change="addPrioritySkill"
                                 >
                                     <option value="">Add a skill…</option>
@@ -1145,6 +1159,9 @@ const CAREER_TURNS = props.careerTurns;
                                         {{ skill.name }}
                                     </option>
                                 </select>
+                                <p v-if="missingPriority" class="mt-2 text-sm text-ink-strong" role="status">
+                                    Remove unavailable skills before starting Independent Training.
+                                </p>
                                 <ul v-if="prioritySkills.length > 0" class="mt-2 space-y-1">
                                     <li
                                         v-for="skill in prioritySkillRows"
@@ -1155,6 +1172,7 @@ const CAREER_TURNS = props.careerTurns;
                                         <button
                                             type="button"
                                             class="inline-flex min-h-11 items-center rounded-md border border-rule bg-raised px-3 text-xs font-semibold text-ink hover:bg-panel"
+                                            :disabled="form.processing"
                                             :aria-label="`Remove ${skill.name}`"
                                             @click="removePrioritySkill(skill.id)"
                                         >
