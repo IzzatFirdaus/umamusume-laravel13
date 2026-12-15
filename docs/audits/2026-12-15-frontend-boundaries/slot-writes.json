@@ -1,0 +1,1332 @@
+{
+  "slotred": {
+    "receipt": "ux-slotred 1 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --summary --slot-writes --axe",
+    "cases": {
+      "Career-DeckSelect-standard-1440-light-open": {
+        "manifest": "83022d9e7419647a3d908423213e90d18a60f4a8a9a358ee958d9df1e67832bb",
+        "browser": "156.0.8078.79",
+        "issues": [
+          "sibling submitted state",
+          "remove-refused pending level",
+          "remove-refused result",
+          "rent submitted state",
+          "rent pending level",
+          "rent result",
+          "remove pending level"
+        ],
+        "errors": [],
+        "checks": [],
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-DeckSelect-standard-320-light-open": {
+        "manifest": "83022d9e7419647a3d908423213e90d18a60f4a8a9a358ee958d9df1e67832bb",
+        "browser": "156.0.8078.79",
+        "issues": [
+          "sibling submitted state",
+          "remove-refused pending level",
+          "remove-refused result",
+          "rent submitted state",
+          "rent pending level",
+          "rent result",
+          "remove pending level"
+        ],
+        "errors": [],
+        "checks": [],
+        "viewport": [
+          320,
+          568
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-DeckSelect-standard-390-light-open": {
+        "manifest": "83022d9e7419647a3d908423213e90d18a60f4a8a9a358ee958d9df1e67832bb",
+        "browser": "156.0.8078.79",
+        "issues": [
+          "sibling submitted state",
+          "remove-refused pending level",
+          "remove-refused result",
+          "rent submitted state",
+          "rent pending level",
+          "rent result",
+          "remove pending level"
+        ],
+        "errors": [],
+        "checks": [],
+        "viewport": [
+          390,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-DeckSelect-standard-768-light-open": {
+        "manifest": "83022d9e7419647a3d908423213e90d18a60f4a8a9a358ee958d9df1e67832bb",
+        "browser": "156.0.8078.79",
+        "issues": [
+          "sibling submitted state",
+          "remove-refused pending level",
+          "remove-refused result",
+          "rent submitted state",
+          "rent pending level",
+          "rent result",
+          "remove pending level"
+        ],
+        "errors": [],
+        "checks": [],
+        "viewport": [
+          768,
+          1024
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      }
+    },
+    "images": {
+      "Career-DeckSelect-standard-1440-light-open-expanded.png": "9b274a5d305f8266813a38e57c3cfc70675601e9f76f1ea13d9825a034e80540",
+      "Career-DeckSelect-standard-1440-light-open-remove-refused.png": "b484be59fc4ba38c7d251842babea338c58efd1200b71b5fa35d77e6c087db9e",
+      "Career-DeckSelect-standard-1440-light-open-remove.png": "883f0101582bb4dd7fb7ec4e8fdbfc7768c652ca8670d90b13c6573a9aa10039",
+      "Career-DeckSelect-standard-1440-light-open-rent-refused.png": "0139e8814094ee12aa25c162f5139984fc8cbd606bc3e518ce9ea3da861c85e0",
+      "Career-DeckSelect-standard-1440-light-open-rent.png": "74f26ce2f78cb5b128aac75c4b83df44d97c85c736f76ba24b26d0be3d1f2b5d",
+      "Career-DeckSelect-standard-1440-light-open-sibling.png": "2bb52779164b46ea31638264d007a80d8ea25eef84b28c85f274bdb61825469b",
+      "Career-DeckSelect-standard-1440-light-open-summary.png": "a0607a1e5a585037d0cb9239708536f471d5659fd2cc627b87ba55f43f1ea058",
+      "Career-DeckSelect-standard-1440-light-open.png": "5097b53473129fe4819dd784e18f92e414de4547d5eadaf73c4c8f45f321782a",
+      "Career-DeckSelect-standard-320-light-open-expanded.png": "8e846dfbea291c5ff1ec334cb928677c86ec61dc2c294232c33f4f6733660582",
+      "Career-DeckSelect-standard-320-light-open-remove-refused.png": "94eee73cb9896e8375c4189ebca9e9f43bf2310bc4b9f7021cbb001fb8d5e04c",
+      "Career-DeckSelect-standard-320-light-open-remove.png": "e7d84ef3428040a5b8a7227418296f9a12f307152ebc14550a23ab71e8e9beba",
+      "Career-DeckSelect-standard-320-light-open-rent-refused.png": "c7ee0fa99435f1ff4fb3dd1e3bf313c454bf082ecd5d74ea5afbe228383b02f3",
+      "Career-DeckSelect-standard-320-light-open-rent.png": "12db3f2c74fc9477875251833d594ed0be137cf8efab800fe35ebbd5bc144c8f",
+      "Career-DeckSelect-standard-320-light-open-sibling.png": "cffa5b0d3d41b2924155c99167361cc6b66a1618d2a900fa34af186882f7248d",
+      "Career-DeckSelect-standard-320-light-open-summary.png": "2c9fd23154f2005e8e12ece8498eedfd20927c8dea21068b667efbc02f7827ef",
+      "Career-DeckSelect-standard-320-light-open.png": "cf5a9e01a1ec3ffe8135637dcf171ee92fd6a1becbafb17fb5349f9272279336",
+      "Career-DeckSelect-standard-390-light-open-expanded.png": "395276408149c679c8b7e4300b8e93175b0f9b94afdc7781e9c85a1530690e24",
+      "Career-DeckSelect-standard-390-light-open-remove-refused.png": "2c9b90f1235d51500c0f2f2cc603888e330bbae4bded2dd94f0d6426629a7c7c",
+      "Career-DeckSelect-standard-390-light-open-remove.png": "0f102ac991799d0d5ca15b0aae5eea175a534c2fc1163b4e8a0c7d1dd654cd93",
+      "Career-DeckSelect-standard-390-light-open-rent-refused.png": "e3d38e41da5b944597e4a6f7fd83d46cc1d0b7cb0fdc546140be3427d3fe1038",
+      "Career-DeckSelect-standard-390-light-open-rent.png": "0971167f0e15ad5be10327a119d22a2c17db87ffdbde45016395581be601c65d",
+      "Career-DeckSelect-standard-390-light-open-sibling.png": "f67c25ed95bec27ee8b686c644ad71ad30e3d61aa9120e97d50d88323abfb39e",
+      "Career-DeckSelect-standard-390-light-open-summary.png": "59d4c12f777a6dc6d19dbbf5b9748b5bc33d93d1ca2ef2fa6065502581cc89c0",
+      "Career-DeckSelect-standard-390-light-open.png": "ccc9b1d97c3d7aec96ff47c0fc103c80f94f71d9592ec1a0ef2644531689edda",
+      "Career-DeckSelect-standard-768-light-open-expanded.png": "51afaefaf644d0994775b88ee2d26c34f2a8322bbe04c2cb5cf1cd79012bc9d2",
+      "Career-DeckSelect-standard-768-light-open-remove-refused.png": "c92ee5253b3ec45e817821a95f527d93e75c79461e181c130b1fd78ef204c459",
+      "Career-DeckSelect-standard-768-light-open-remove.png": "39b220cb1fc0e4bf003a8d1315fd16d0bf4d67e091415873f632f7ecaf097731",
+      "Career-DeckSelect-standard-768-light-open-rent-refused.png": "b26ffca3d31cf3ad2968f73731192ee222ba6baf4b7d60dd34479cecfc0d9f82",
+      "Career-DeckSelect-standard-768-light-open-rent.png": "2a0295554d69058ae6799f5a814a16f4d4f9c408b3293eda37e08143552fe5e7",
+      "Career-DeckSelect-standard-768-light-open-sibling.png": "18968a408b3fa73049c5da2ac7b97e38fa58734c1f6df2c26f768c7ce93dfcf9",
+      "Career-DeckSelect-standard-768-light-open-summary.png": "b74ef09841871bbfa1fb1341457eb0bb103cc41c91b1c9ede7a8a35cd10b1d42",
+      "Career-DeckSelect-standard-768-light-open.png": "9b836a04038a1d05c11d84ffb1ce7555870b5e5cc84444e8083448c21125e4f3"
+    }
+  },
+  "slot-writes": {
+    "receipt": "ux-slot-writes 0 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --summary --slot-writes --axe",
+    "cases": {
+      "Career-DeckSelect-standard-1440-light-open": {
+        "manifest": "c2bc6b29293c5d7d67d8543c53026733097926ea3c9977f1803db347f087d502",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [],
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-DeckSelect-standard-320-light-open": {
+        "manifest": "c2bc6b29293c5d7d67d8543c53026733097926ea3c9977f1803db347f087d502",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [],
+        "viewport": [
+          320,
+          568
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-DeckSelect-standard-390-light-open": {
+        "manifest": "c2bc6b29293c5d7d67d8543c53026733097926ea3c9977f1803db347f087d502",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [],
+        "viewport": [
+          390,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-DeckSelect-standard-768-light-open": {
+        "manifest": "c2bc6b29293c5d7d67d8543c53026733097926ea3c9977f1803db347f087d502",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [],
+        "viewport": [
+          768,
+          1024
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      }
+    },
+    "images": {
+      "Career-DeckSelect-standard-1440-light-open-expanded.png": "9b274a5d305f8266813a38e57c3cfc70675601e9f76f1ea13d9825a034e80540",
+      "Career-DeckSelect-standard-1440-light-open-remove-refused.png": "8fb7cc3cc5604f9982729e05b897404c751a193c1c3775474bfc15403a3a91cc",
+      "Career-DeckSelect-standard-1440-light-open-remove.png": "883f0101582bb4dd7fb7ec4e8fdbfc7768c652ca8670d90b13c6573a9aa10039",
+      "Career-DeckSelect-standard-1440-light-open-rent-refused.png": "0139e8814094ee12aa25c162f5139984fc8cbd606bc3e518ce9ea3da861c85e0",
+      "Career-DeckSelect-standard-1440-light-open-rent.png": "cddad5d43e2aea3aa1a5a4bb707328a4d604a9bd055136864935bb8d4c82b72a",
+      "Career-DeckSelect-standard-1440-light-open-sibling.png": "2bb52779164b46ea31638264d007a80d8ea25eef84b28c85f274bdb61825469b",
+      "Career-DeckSelect-standard-1440-light-open-summary.png": "a0607a1e5a585037d0cb9239708536f471d5659fd2cc627b87ba55f43f1ea058",
+      "Career-DeckSelect-standard-1440-light-open.png": "5097b53473129fe4819dd784e18f92e414de4547d5eadaf73c4c8f45f321782a",
+      "Career-DeckSelect-standard-320-light-open-expanded.png": "8e846dfbea291c5ff1ec334cb928677c86ec61dc2c294232c33f4f6733660582",
+      "Career-DeckSelect-standard-320-light-open-remove-refused.png": "a7a147fa10572a5e06a2ebd033084fd44f4df8f4bf700d8efddc72b029cfc44d",
+      "Career-DeckSelect-standard-320-light-open-remove.png": "e7d84ef3428040a5b8a7227418296f9a12f307152ebc14550a23ab71e8e9beba",
+      "Career-DeckSelect-standard-320-light-open-rent-refused.png": "c7ee0fa99435f1ff4fb3dd1e3bf313c454bf082ecd5d74ea5afbe228383b02f3",
+      "Career-DeckSelect-standard-320-light-open-rent.png": "da0fa354cbf686b47ed31b04d1c5fa154e0f1e9d34c499f4d1128302faa51d24",
+      "Career-DeckSelect-standard-320-light-open-sibling.png": "cffa5b0d3d41b2924155c99167361cc6b66a1618d2a900fa34af186882f7248d",
+      "Career-DeckSelect-standard-320-light-open-summary.png": "2c9fd23154f2005e8e12ece8498eedfd20927c8dea21068b667efbc02f7827ef",
+      "Career-DeckSelect-standard-320-light-open.png": "cf5a9e01a1ec3ffe8135637dcf171ee92fd6a1becbafb17fb5349f9272279336",
+      "Career-DeckSelect-standard-390-light-open-expanded.png": "395276408149c679c8b7e4300b8e93175b0f9b94afdc7781e9c85a1530690e24",
+      "Career-DeckSelect-standard-390-light-open-remove-refused.png": "910069750c6a336de2f575222c3af182751ff37125bcae5b0a0bb7d34312476a",
+      "Career-DeckSelect-standard-390-light-open-remove.png": "0f102ac991799d0d5ca15b0aae5eea175a534c2fc1163b4e8a0c7d1dd654cd93",
+      "Career-DeckSelect-standard-390-light-open-rent-refused.png": "e3d38e41da5b944597e4a6f7fd83d46cc1d0b7cb0fdc546140be3427d3fe1038",
+      "Career-DeckSelect-standard-390-light-open-rent.png": "2f746aabe749f0e38a23a9ca5b826315c58d5ab4bf1f50849a1478ed21430b65",
+      "Career-DeckSelect-standard-390-light-open-sibling.png": "f67c25ed95bec27ee8b686c644ad71ad30e3d61aa9120e97d50d88323abfb39e",
+      "Career-DeckSelect-standard-390-light-open-summary.png": "59d4c12f777a6dc6d19dbbf5b9748b5bc33d93d1ca2ef2fa6065502581cc89c0",
+      "Career-DeckSelect-standard-390-light-open.png": "ccc9b1d97c3d7aec96ff47c0fc103c80f94f71d9592ec1a0ef2644531689edda",
+      "Career-DeckSelect-standard-768-light-open-expanded.png": "42022194ee39be9ea652a19422ae8be5d6f46988b293a221f718c6fc2a3601b0",
+      "Career-DeckSelect-standard-768-light-open-remove-refused.png": "b69bd825ff513839cf3ca09626be1f8dda0a651bae6e51112e811ec2402911bd",
+      "Career-DeckSelect-standard-768-light-open-remove.png": "39b220cb1fc0e4bf003a8d1315fd16d0bf4d67e091415873f632f7ecaf097731",
+      "Career-DeckSelect-standard-768-light-open-rent-refused.png": "b26ffca3d31cf3ad2968f73731192ee222ba6baf4b7d60dd34479cecfc0d9f82",
+      "Career-DeckSelect-standard-768-light-open-rent.png": "2a881bfaa33e9b3d0d96140de35232fcfdc6d1dd3767becabf5ced9b42596f49",
+      "Career-DeckSelect-standard-768-light-open-sibling.png": "18968a408b3fa73049c5da2ac7b97e38fa58734c1f6df2c26f768c7ce93dfcf9",
+      "Career-DeckSelect-standard-768-light-open-summary.png": "b74ef09841871bbfa1fb1341457eb0bb103cc41c91b1c9ede7a8a35cd10b1d42",
+      "Career-DeckSelect-standard-768-light-open.png": "9b836a04038a1d05c11d84ffb1ce7555870b5e5cc84444e8083448c21125e4f3"
+    }
+  },
+  "replace-card": {
+    "receipt": "ux-replace-card 0 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --summary --replace-card --axe",
+    "cases": {
+      "Career-DeckSelect-standard-1440-light-open": {
+        "manifest": "c2bc6b29293c5d7d67d8543c53026733097926ea3c9977f1803db347f087d502",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [],
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-DeckSelect-standard-320-light-open": {
+        "manifest": "c2bc6b29293c5d7d67d8543c53026733097926ea3c9977f1803db347f087d502",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [],
+        "viewport": [
+          320,
+          568
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-DeckSelect-standard-390-light-open": {
+        "manifest": "c2bc6b29293c5d7d67d8543c53026733097926ea3c9977f1803db347f087d502",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [],
+        "viewport": [
+          390,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-DeckSelect-standard-768-light-open": {
+        "manifest": "c2bc6b29293c5d7d67d8543c53026733097926ea3c9977f1803db347f087d502",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [],
+        "viewport": [
+          768,
+          1024
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      }
+    },
+    "images": {
+      "Career-DeckSelect-standard-1440-light-open-expanded.png": "9b274a5d305f8266813a38e57c3cfc70675601e9f76f1ea13d9825a034e80540",
+      "Career-DeckSelect-standard-1440-light-open-rejected.png": "0eece5441814c84fa28ded41d0fe24e520dedeb0cda81fc7e5adbb573bebe2ed",
+      "Career-DeckSelect-standard-1440-light-open-replacement.png": "4cd15a35d5865b2debb9cc1d01ab60700980c510d5f19cea394e87b4ab4210c5",
+      "Career-DeckSelect-standard-1440-light-open-summary.png": "a0607a1e5a585037d0cb9239708536f471d5659fd2cc627b87ba55f43f1ea058",
+      "Career-DeckSelect-standard-1440-light-open.png": "5097b53473129fe4819dd784e18f92e414de4547d5eadaf73c4c8f45f321782a",
+      "Career-DeckSelect-standard-320-light-open-expanded.png": "8e846dfbea291c5ff1ec334cb928677c86ec61dc2c294232c33f4f6733660582",
+      "Career-DeckSelect-standard-320-light-open-rejected.png": "5ede4713539e71b07b0d3a268207968951c72560b7312be047c0e7086fc962d2",
+      "Career-DeckSelect-standard-320-light-open-replacement.png": "2402d26b8889035e6e79ca44c942dc1ed33b18b2cd2fb1f993c1c8c7f658e5be",
+      "Career-DeckSelect-standard-320-light-open-summary.png": "2c9fd23154f2005e8e12ece8498eedfd20927c8dea21068b667efbc02f7827ef",
+      "Career-DeckSelect-standard-320-light-open.png": "cf5a9e01a1ec3ffe8135637dcf171ee92fd6a1becbafb17fb5349f9272279336",
+      "Career-DeckSelect-standard-390-light-open-expanded.png": "395276408149c679c8b7e4300b8e93175b0f9b94afdc7781e9c85a1530690e24",
+      "Career-DeckSelect-standard-390-light-open-rejected.png": "ed6dc0fb53e1bb3056824a47f22807d66aaf53644c0231d46aae95308712a14e",
+      "Career-DeckSelect-standard-390-light-open-replacement.png": "65afa619dc171340c65237849fa2dc79098d35da5e52cca8ce84c5227efd6667",
+      "Career-DeckSelect-standard-390-light-open-summary.png": "59d4c12f777a6dc6d19dbbf5b9748b5bc33d93d1ca2ef2fa6065502581cc89c0",
+      "Career-DeckSelect-standard-390-light-open.png": "ccc9b1d97c3d7aec96ff47c0fc103c80f94f71d9592ec1a0ef2644531689edda",
+      "Career-DeckSelect-standard-768-light-open-expanded.png": "51afaefaf644d0994775b88ee2d26c34f2a8322bbe04c2cb5cf1cd79012bc9d2",
+      "Career-DeckSelect-standard-768-light-open-rejected.png": "25aa3267065df9d6b2506dc01a32c3dd063fa233bdee9da2e564c19718610fb5",
+      "Career-DeckSelect-standard-768-light-open-replacement.png": "732f07a97a07f23d7c8cbd06af879f2674fcc079217cf8bb4857e477bb32913e",
+      "Career-DeckSelect-standard-768-light-open-summary.png": "b74ef09841871bbfa1fb1341457eb0bb103cc41c91b1c9ede7a8a35cd10b1d42",
+      "Career-DeckSelect-standard-768-light-open.png": "9b836a04038a1d05c11d84ffb1ce7555870b5e5cc84444e8083448c21125e4f3"
+    }
+  },
+  "journey": {
+    "receipt": "ux-journey 0 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --journey --axe",
+    "cases": {
+      "Career-ScenarioSelect-standard-1440-light-open": {
+        "manifest": "c2bc6b29293c5d7d67d8543c53026733097926ea3c9977f1803db347f087d502",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "events": [
+              {
+                "method": "PUT",
+                "path": "/career/setup/scenario",
+                "component": "Career/ScenarioSelect",
+                "errors": {
+                  "scenario": "Fixture refusal. Choose again."
+                }
+              },
+              {
+                "method": "PUT",
+                "path": "/career/setup/scenario",
+                "component": "Career/ScenarioSelect",
+                "errors": {}
+              },
+              {
+                "method": "PUT",
+                "path": "/career/setup/scenario",
+                "component": "Career/ScenarioSelect",
+                "errors": {}
+              },
+              {
+                "method": "GET",
+                "path": "/career/setup/trainee",
+                "component": "Career/TraineeSelect",
+                "errors": {}
+              },
+              {
+                "method": "PUT",
+                "path": "/career/setup/trainee",
+                "component": "Career/TraineeSelect",
+                "errors": {}
+              },
+              {
+                "method": "GET",
+                "path": "/career/setup/trainee/1",
+                "component": "Career/TraineeProfile",
+                "errors": {}
+              },
+              {
+                "method": "PUT",
+                "path": "/career/setup/trainee",
+                "component": "Career/BuildTarget",
+                "errors": {}
+              },
+              {
+                "method": "PUT",
+                "path": "/career/setup/target",
+                "component": "Career/BuildTarget",
+                "errors": {
+                  "targets.Speed": "Fixture refusal. Check Speed."
+                }
+              },
+              {
+                "method": "PUT",
+                "path": "/career/setup/target",
+                "component": "Career/LegacySelect",
+                "errors": {}
+              },
+              {
+                "method": "PUT",
+                "path": "/career/setup/legacy",
+                "component": "Career/DeckSelect",
+                "errors": {}
+              },
+              {
+                "method": "PUT",
+                "path": "/career/setup/deck",
+                "component": "Career/DeckSelect",
+                "errors": {}
+              },
+              {
+                "method": "GET",
+                "path": "/career/setup/preflight",
+                "component": "Career/Preflight",
+                "errors": {}
+              }
+            ],
+            "frames": {
+              "refusal": {
+                "step": "1\nScenario",
+                "focus": "scenario-radio-A",
+                "overflow": 0,
+                "disabled": [
+                  "Continue to trainee"
+                ],
+                "radios": [
+                  [
+                    false,
+                    "false"
+                  ],
+                  [
+                    false,
+                    "false"
+                  ],
+                  [
+                    false,
+                    "false"
+                  ],
+                  [
+                    false,
+                    "false"
+                  ]
+                ]
+              },
+              "retry": {
+                "step": "1\nScenario",
+                "focus": "scenario-radio-A",
+                "overflow": 0,
+                "disabled": [],
+                "radios": [
+                  [
+                    true,
+                    "true"
+                  ],
+                  [
+                    false,
+                    "false"
+                  ],
+                  [
+                    false,
+                    "false"
+                  ],
+                  [
+                    false,
+                    "false"
+                  ]
+                ]
+              },
+              "arrow": {
+                "step": "1\nScenario",
+                "focus": "scenario-radio-B",
+                "overflow": 0,
+                "disabled": [],
+                "radios": [
+                  [
+                    false,
+                    "false"
+                  ],
+                  [
+                    true,
+                    "true"
+                  ],
+                  [
+                    false,
+                    "false"
+                  ],
+                  [
+                    false,
+                    "false"
+                  ]
+                ]
+              },
+              "roster": {
+                "step": "2\nTrainee",
+                "focus": "",
+                "overflow": 0,
+                "disabled": [
+                  "Select a trainee to continue"
+                ],
+                "radios": []
+              },
+              "picked": {
+                "step": "2\nTrainee",
+                "focus": "trainee-1",
+                "overflow": 0,
+                "disabled": [],
+                "radios": []
+              },
+              "profile": {
+                "step": "2\nTrainee",
+                "focus": "",
+                "overflow": 0,
+                "disabled": [],
+                "radios": []
+              },
+              "target": {
+                "step": "3\nBuild target",
+                "focus": "",
+                "overflow": 0,
+                "disabled": [
+                  "Use saved defaults"
+                ],
+                "radios": []
+              },
+              "validation": {
+                "step": "3\nBuild target",
+                "focus": "targets_Speed",
+                "overflow": 0,
+                "disabled": [
+                  "Use saved defaults"
+                ],
+                "radios": []
+              },
+              "legacy": {
+                "step": "4\nLegacy",
+                "focus": "",
+                "overflow": 0,
+                "disabled": [],
+                "radios": []
+              },
+              "deck": {
+                "step": "5\nDeck",
+                "focus": "",
+                "overflow": 0,
+                "disabled": [],
+                "radios": []
+              },
+              "saving": {
+                "step": "5\nDeck",
+                "focus": "",
+                "overflow": 0,
+                "disabled": [
+                  "Continue to preflight"
+                ],
+                "radios": []
+              },
+              "preflight": {
+                "step": "6\nPreflight",
+                "focus": "",
+                "overflow": 0,
+                "disabled": [
+                  "Create the run"
+                ],
+                "radios": []
+              }
+            }
+          }
+        ],
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 31,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-ScenarioSelect-standard-320-light-open": {
+        "manifest": "c2bc6b29293c5d7d67d8543c53026733097926ea3c9977f1803db347f087d502",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "events": [
+              {
+                "method": "PUT",
+                "path": "/career/setup/scenario",
+                "component": "Career/ScenarioSelect",
+                "errors": {
+                  "scenario": "Fixture refusal. Choose again."
+                }
+              },
+              {
+                "method": "PUT",
+                "path": "/career/setup/scenario",
+                "component": "Career/ScenarioSelect",
+                "errors": {}
+              },
+              {
+                "method": "PUT",
+                "path": "/career/setup/scenario",
+                "component": "Career/ScenarioSelect",
+                "errors": {}
+              },
+              {
+                "method": "GET",
+                "path": "/career/setup/trainee",
+                "component": "Career/TraineeSelect",
+                "errors": {}
+              },
+              {
+                "method": "PUT",
+                "path": "/career/setup/trainee",
+                "component": "Career/TraineeSelect",
+                "errors": {}
+              },
+              {
+                "method": "GET",
+                "path": "/career/setup/trainee/1",
+                "component": "Career/TraineeProfile",
+                "errors": {}
+              },
+              {
+                "method": "PUT",
+                "path": "/career/setup/trainee",
+                "component": "Career/BuildTarget",
+                "errors": {}
+              },
+              {
+                "method": "PUT",
+                "path": "/career/setup/target",
+                "component": "Career/BuildTarget",
+                "errors": {
+                  "targets.Speed": "Fixture refusal. Check Speed."
+                }
+              },
+              {
+                "method": "PUT",
+                "path": "/career/setup/target",
+                "component": "Career/LegacySelect",
+                "errors": {}
+              },
+              {
+                "method": "PUT",
+                "path": "/career/setup/legacy",
+                "component": "Career/DeckSelect",
+                "errors": {}
+              },
+              {
+                "method": "PUT",
+                "path": "/career/setup/deck",
+                "component": "Career/DeckSelect",
+                "errors": {}
+              },
+              {
+                "method": "GET",
+                "path": "/career/setup/preflight",
+                "component": "Career/Preflight",
+                "errors": {}
+              }
+            ],
+            "frames": {
+              "refusal": {
+                "step": "1\nScenario",
+                "focus": "scenario-radio-A",
+                "overflow": 0,
+                "disabled": [
+                  "Continue to trainee"
+                ],
+                "radios": [
+                  [
+                    false,
+                    "false"
+                  ],
+                  [
+                    false,
+                    "false"
+                  ],
+                  [
+                    false,
+                    "false"
+                  ],
+                  [
+                    false,
+                    "false"
+                  ]
+                ]
+              },
+              "retry": {
+                "step": "1\nScenario",
+                "focus": "scenario-radio-A",
+                "overflow": 0,
+                "disabled": [],
+                "radios": [
+                  [
+                    true,
+                    "true"
+                  ],
+                  [
+                    false,
+                    "false"
+                  ],
+                  [
+                    false,
+                    "false"
+                  ],
+                  [
+                    false,
+                    "false"
+                  ]
+                ]
+              },
+              "arrow": {
+                "step": "1\nScenario",
+                "focus": "scenario-radio-B",
+                "overflow": 0,
+                "disabled": [],
+                "radios": [
+                  [
+                    false,
+                    "false"
+                  ],
+                  [
+                    true,
+                    "true"
+                  ],
+                  [
+                    false,
+                    "false"
+                  ],
+                  [
+                    false,
+                    "false"
+                  ]
+                ]
+              },
+              "roster": {
+                "step": "2\nTrainee",
+                "focus": "",
+                "overflow": 0,
+                "disabled": [
+                  "Select a trainee to continue"
+                ],
+                "radios": []
+              },
+              "picked": {
+                "step": "2\nTrainee",
+                "focus": "trainee-1",
+                "overflow": 0,
+                "disabled": [],
+                "radios": []
+              },
+              "profile": {
+                "step": "2\nTrainee",
+                "focus": "",
+                "overflow": 0,
+                "disabled": [],
+                "radios": []
+              },
+              "target": {
+                "step": "3\nBuild target",
+                "focus": "",
+                "overflow": 0,
+                "disabled": [
+                  "Use saved defaults"
+                ],
+                "radios": []
+              },
+              "validation": {
+                "step": "3\nBuild target",
+                "focus": "targets_Speed",
+                "overflow": 0,
+                "disabled": [
+                  "Use saved defaults"
+                ],
+                "radios": []
+              },
+              "legacy": {
+                "step": "4\nLegacy",
+                "focus": "",
+                "overflow": 0,
+                "disabled": [],
+                "radios": []
+              },
+              "deck": {
+                "step": "5\nDeck",
+                "focus": "",
+                "overflow": 0,
+                "disabled": [],
+                "radios": []
+              },
+              "saving": {
+                "step": "5\nDeck",
+                "focus": "",
+                "overflow": 0,
+                "disabled": [
+                  "Continue to preflight"
+                ],
+                "radios": []
+              },
+              "preflight": {
+                "step": "6\nPreflight",
+                "focus": "",
+                "overflow": 0,
+                "disabled": [
+                  "Create the run"
+                ],
+                "radios": []
+              }
+            }
+          }
+        ],
+        "viewport": [
+          320,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 31,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      }
+    },
+    "images": {
+      "Career-ScenarioSelect-standard-1440-light-open-arrow.png": "f18bd8d872759f83beecb7087e468f4c129de1eb75cd3fe28a09f1c4b0900baa",
+      "Career-ScenarioSelect-standard-1440-light-open-deck.png": "8c2ac148859fe29da5eec5eb5f696f0f0b9b4360c1e1c0087d36294a09ab8c69",
+      "Career-ScenarioSelect-standard-1440-light-open-legacy.png": "c8ea8949cb72bb603d675f545ae3b445dc1064a1d274d17ea6376517f8595aa1",
+      "Career-ScenarioSelect-standard-1440-light-open-picked.png": "a724dc2573fca97aa28b8c0d0ec7386014200383368dd610e840f3a664c92990",
+      "Career-ScenarioSelect-standard-1440-light-open-preflight.png": "3caac1e596f8f7f7a6d86ccb52e253d9b121cf44dd534dca9535341019a8164f",
+      "Career-ScenarioSelect-standard-1440-light-open-profile.png": "0c7283345339d478b39813cacac7b8029ff0affa8110c5f05a18f2db4f6ca1b6",
+      "Career-ScenarioSelect-standard-1440-light-open-refusal.png": "670c4bbd1f702a6c85ffa2631c029bd293f6011f4f04941dcc7bbdef299f0aa6",
+      "Career-ScenarioSelect-standard-1440-light-open-retry.png": "c48265934b87ac6e7a2e07852fe9fe0198624ab4ccb14f152f3745f58c445b28",
+      "Career-ScenarioSelect-standard-1440-light-open-roster.png": "623a2d0a3fd93df9ee11058760db98c5616ab24caac01657c05e6a8c41b616c9",
+      "Career-ScenarioSelect-standard-1440-light-open-saving.png": "52367fbd4b200ecd5acf02f0f6d76fb58807a7103ab8346170528e40c90589d3",
+      "Career-ScenarioSelect-standard-1440-light-open-target.png": "07cede37c41707b02697d392c1e5add454212581174d3da6ecbd2c79ea072207",
+      "Career-ScenarioSelect-standard-1440-light-open-validation.png": "49051b28995bfe5a83257b56c1bf322f5eaa42e3974f195d0734301965b7713b",
+      "Career-ScenarioSelect-standard-1440-light-open.png": "e5dafbd914b85adf27d882de00f1c80f2e27126488e73e044d774660ce4a61e3",
+      "Career-ScenarioSelect-standard-320-light-open-arrow.png": "d5afb53ec7f151f652a592e1177c493a71d5bfd6f3d0afcc1f7824d5090d2861",
+      "Career-ScenarioSelect-standard-320-light-open-deck.png": "07975ef5382619aba0d932cedb96b604215bad346a1bcffeb443cbc78e9f8265",
+      "Career-ScenarioSelect-standard-320-light-open-legacy.png": "cfa61434f8ce8b398fddcb7157d073c19b4e741518b365326be54e4bac5e7af1",
+      "Career-ScenarioSelect-standard-320-light-open-picked.png": "1b9d07b74444a2be00d231cb8448b58a8e5f803129435aa36483472701d9039d",
+      "Career-ScenarioSelect-standard-320-light-open-preflight.png": "e24731ea31bb8fe268e0ba5c32d08a383b3ff116dd3ee27145dae56d4d87df4d",
+      "Career-ScenarioSelect-standard-320-light-open-profile.png": "2257e1385adaaa372799e4a9a25f428f3e920c4b78c5638a3ec909728848ba6c",
+      "Career-ScenarioSelect-standard-320-light-open-refusal.png": "fdd9104d02b07d28cb4b275bf26afe3891f9880978324f16f7b3d6d41a57455c",
+      "Career-ScenarioSelect-standard-320-light-open-retry.png": "5456a7e79f90d7b66279f3634113040f0dd14ec887025edee143934b49743cc4",
+      "Career-ScenarioSelect-standard-320-light-open-roster.png": "7e32f1870c1048f2c2df2292f205dadecfb035e9a9fd2e7fce85a6bbb8d7f05e",
+      "Career-ScenarioSelect-standard-320-light-open-saving.png": "dfd74bb1bf13e54dfccf172db7aceea42eb63a56c4c5fdd508de151d7b5a6eec",
+      "Career-ScenarioSelect-standard-320-light-open-target.png": "01d8060a945497547a099d97afb98721a41f006316dcc771ae8c6c3600c890a1",
+      "Career-ScenarioSelect-standard-320-light-open-validation.png": "dd939a12624ac9e33da07d00808115b23050c50dbc6bd196bc94c8bd73da8cb8",
+      "Career-ScenarioSelect-standard-320-light-open.png": "8d61570e5e12ba305a5b315ce94f2a70508e626785487e5baa4bca4addeffe92"
+    }
+  },
+  "career": {
+    "receipt": "ux-career 0 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --career --axe",
+    "cases": {
+      "Career-Cockpit-standard-1024-dark-open": {
+        "manifest": "83022d9e7419647a3d908423213e90d18a60f4a8a9a358ee958d9df1e67832bb",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "bar": {
+              "x": 236,
+              "y": 0,
+              "width": 788,
+              "height": 66
+            }
+          },
+          {
+            "snapshot": "- table \"Obligations\":\n  - rowgroup:\n    - row \"Obligation State Due\":\n      - columnheader \"Obligation\"\n      - columnheader \"State\"\n      - columnheader \"Due\"\n  - rowgroup:\n    - row \"Career finals, every scenario\":\n      - rowheader \"Career finals, every scenario\"\n    - row \"Fixture spring race ahead Turn 32\":\n      - cell \"Fixture spring race\"\n      - cell \"ahead\"\n      - cell \"Turn 32\"",
+            "valid": true
+          },
+          {
+            "mood": "AWFUL",
+            "reading": "Mood AWFUL ↓ -20%"
+          }
+        ],
+        "viewport": [
+          1024,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 17,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-Cockpit-standard-1280-eva01-open": {
+        "manifest": "83022d9e7419647a3d908423213e90d18a60f4a8a9a358ee958d9df1e67832bb",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "bar": {
+              "x": 236,
+              "y": 0,
+              "width": 1044,
+              "height": 66
+            }
+          },
+          {
+            "snapshot": "- table \"Obligations\":\n  - rowgroup:\n    - row \"Obligation State Due\":\n      - columnheader \"Obligation\"\n      - columnheader \"State\"\n      - columnheader \"Due\"\n  - rowgroup:\n    - row \"Career finals, every scenario\":\n      - rowheader \"Career finals, every scenario\"\n    - row \"Fixture spring race ahead Turn 32\":\n      - cell \"Fixture spring race\"\n      - cell \"ahead\"\n      - cell \"Turn 32\"\n  - rowgroup:\n    - row \"URA Finale only\":\n      - rowheader \"URA Finale only\"\n    - row \"Fixture scenario objective ahead no date\":\n      - cell \"Fixture scenario objective\"\n      - cell \"ahead\"\n      - cell \"no date\"",
+            "valid": true
+          },
+          {
+            "mood": "NORMAL",
+            "reading": "Mood NORMAL → 0%"
+          }
+        ],
+        "viewport": [
+          1280,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 17,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-Cockpit-standard-1440-light-open": {
+        "manifest": "83022d9e7419647a3d908423213e90d18a60f4a8a9a358ee958d9df1e67832bb",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "bar": {
+              "x": 236,
+              "y": 0,
+              "width": 1204,
+              "height": 66
+            }
+          },
+          {
+            "snapshot": "- table \"Obligations\":\n  - rowgroup:\n    - row \"Obligation State Due\":\n      - columnheader \"Obligation\"\n      - columnheader \"State\"\n      - columnheader \"Due\"\n  - rowgroup:\n    - row \"Career finals, every scenario\":\n      - rowheader \"Career finals, every scenario\"\n    - row \"Fixture spring race ahead Turn 32\":\n      - cell \"Fixture spring race\"\n      - cell \"ahead\"\n      - cell \"Turn 32\"",
+            "valid": true
+          },
+          {
+            "mood": "BAD",
+            "reading": "Mood BAD ↓ -10%"
+          }
+        ],
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 16,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-Cockpit-standard-320-dark-open": {
+        "manifest": "83022d9e7419647a3d908423213e90d18a60f4a8a9a358ee958d9df1e67832bb",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "bar": {
+              "x": 0,
+              "y": 0,
+              "width": 320,
+              "height": 107.5
+            }
+          },
+          {
+            "snapshot": "- table \"Obligations\":\n  - rowgroup:\n    - row \"Obligation State Due\":\n      - columnheader \"Obligation\"\n      - columnheader \"State\"\n      - columnheader \"Due\"\n  - rowgroup:\n    - row \"Career finals, every scenario\":\n      - rowheader \"Career finals, every scenario\"\n    - row \"Fixture spring race ahead Turn 32\":\n      - cell \"Fixture spring race\"\n      - cell \"ahead\"\n      - cell \"Turn 32\"",
+            "valid": true
+          },
+          {
+            "mood": "GOOD",
+            "reading": "Mood GOOD ↑ +10%"
+          }
+        ],
+        "viewport": [
+          320,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 17,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-Cockpit-standard-390-light-open": {
+        "manifest": "83022d9e7419647a3d908423213e90d18a60f4a8a9a358ee958d9df1e67832bb",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "bar": {
+              "x": 0,
+              "y": 0,
+              "width": 390,
+              "height": 107.5
+            }
+          },
+          {
+            "mood": null,
+            "reading": null
+          }
+        ],
+        "viewport": [
+          390,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 16,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-Cockpit-standard-768-light-open": {
+        "manifest": "83022d9e7419647a3d908423213e90d18a60f4a8a9a358ee958d9df1e67832bb",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "bar": {
+              "x": 236,
+              "y": 0,
+              "width": 532,
+              "height": 88.75
+            }
+          },
+          {
+            "snapshot": "- table \"Obligations\":\n  - rowgroup:\n    - row \"Obligation State Due\":\n      - columnheader \"Obligation\"\n      - columnheader \"State\"\n      - columnheader \"Due\"\n  - rowgroup:\n    - row \"Career finals, every scenario\":\n      - rowheader \"Career finals, every scenario\"\n    - row \"Fixture spring race ahead Turn 32\":\n      - cell \"Fixture spring race\"\n      - cell \"ahead\"\n      - cell \"Turn 32\"",
+            "valid": true
+          },
+          {
+            "mood": "GREAT",
+            "reading": "Mood GREAT ↑ +20%"
+          }
+        ],
+        "viewport": [
+          768,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 16,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-EventDecision-standard-1440-light-open": {
+        "manifest": "83022d9e7419647a3d908423213e90d18a60f4a8a9a358ee958d9df1e67832bb",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "choice": "Second option",
+            "radioCount": 2
+          },
+          {
+            "retained": "",
+            "radioCount": 0,
+            "submit": false
+          }
+        ],
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 18,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-EventDecision-standard-320-dark-open": {
+        "manifest": "83022d9e7419647a3d908423213e90d18a60f4a8a9a358ee958d9df1e67832bb",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "choice": "Second option",
+            "radioCount": 2
+          },
+          {
+            "retained": "",
+            "radioCount": 0,
+            "submit": false
+          }
+        ],
+        "viewport": [
+          320,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-TrainingDetail-standard-1440-light-open": {
+        "manifest": "83022d9e7419647a3d908423213e90d18a60f4a8a9a358ee958d9df1e67832bb",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "space": "Speed training",
+            "down": "Stamina training",
+            "twice": "Power training"
+          },
+          {
+            "wrapped": true,
+            "prompts": 1,
+            "restored": true
+          },
+          {
+            "open": true
+          },
+          {
+            "invalid": true
+          }
+        ],
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 18,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-TrainingDetail-standard-320-dark-open": {
+        "manifest": "83022d9e7419647a3d908423213e90d18a60f4a8a9a358ee958d9df1e67832bb",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "space": "Speed training",
+            "down": "Stamina training",
+            "twice": "Power training"
+          },
+          {
+            "wrapped": true,
+            "prompts": 1,
+            "restored": true
+          },
+          {
+            "open": true
+          },
+          {
+            "invalid": true
+          }
+        ],
+        "viewport": [
+          320,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-TrainingDetail-standard-390-light-open": {
+        "manifest": "83022d9e7419647a3d908423213e90d18a60f4a8a9a358ee958d9df1e67832bb",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "space": "Speed training",
+            "down": "Stamina training",
+            "twice": "Power training"
+          },
+          {
+            "wrapped": true,
+            "prompts": 1,
+            "restored": true
+          },
+          {
+            "open": true
+          },
+          {
+            "invalid": true
+          }
+        ],
+        "viewport": [
+          390,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 18,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      }
+    },
+    "images": {
+      "Career-Cockpit-standard-1024-dark-open.png": "b5a0d94d47966ed34c242011406331aad3c63ab85bbec280dc637b2d2085088e",
+      "Career-Cockpit-standard-1280-eva01-open.png": "1f21b25a6de02d685a459e94c1f3d1534d6ff0be5104b118787d67f9ac0fdaeb",
+      "Career-Cockpit-standard-1440-light-open.png": "67633705e7a7dc15e87cc4a411199cda23e484371795d77f57a58b40b8726522",
+      "Career-Cockpit-standard-320-dark-open.png": "536cb820e1cedc6042f5fab4204bd3ba183b0a6ce6033c3e2bac61bed4219008",
+      "Career-Cockpit-standard-390-light-open.png": "ee44afcba7763c9969f40805b68a5cb91700aa3e4c872c6bdcabc3fe5a6bd3d3",
+      "Career-Cockpit-standard-768-light-open.png": "a04602373e35b3eafb30712c49ea5622356840559695afcd745e961dd7716b42",
+      "Career-EventDecision-standard-1440-light-open-choice.png": "981ba44a856663fa6772a6016a9505383678262b64cb11797892479d1d30f91e",
+      "Career-EventDecision-standard-1440-light-open-renamed.png": "e4f1dfc85ff873fd53a0e3be2acabf0ddc384c03ae610fc6d4169a081e3b56b4",
+      "Career-EventDecision-standard-1440-light-open.png": "09358602ccf4506e695bddb838a90dc888ee735b9eb53230969e17f662903fb8",
+      "Career-EventDecision-standard-320-dark-open-choice.png": "ed49e3d3f5e09d074b9095e18628f1e5be2f251d01902e0ee86d6f71d98b1de6",
+      "Career-EventDecision-standard-320-dark-open-renamed.png": "4eb718534e228cef05f297288f53d2540c1248cbac25c694a2451bab86a28018",
+      "Career-EventDecision-standard-320-dark-open.png": "62a15e30d69f13bdebc0ca9ad679cb03df3ceefce073f280c1b40e52296187fe",
+      "Career-TrainingDetail-standard-1440-light-open-arrows.png": "7ea3a8d51a1bb0a7278065571e5d0091aa00a98b74134c1aa7f6c5e6f5fcbe51",
+      "Career-TrainingDetail-standard-1440-light-open-cancel.png": "e19b37b2b0ade2018d6cd367843aca9498d67e7ada80e4a61db1a46bc276e186",
+      "Career-TrainingDetail-standard-1440-light-open-compare.png": "8c09c45f46210eddfa577fc6c6f2e42b52fb722be8551f00fb489973e4e9919e",
+      "Career-TrainingDetail-standard-1440-light-open.png": "16645d658dc3d1fbd80b467c5b7f761251111c67a05f9f092b749ddd1ca83f3c",
+      "Career-TrainingDetail-standard-320-dark-open-arrows.png": "f68661a9673f8df4a379c077d485041bc4ce36e322921c81cfea70d3e9470c9b",
+      "Career-TrainingDetail-standard-320-dark-open-cancel.png": "7f524ae2f07d7ab2c9ceb225f0a2673b507c8a2133c779a16852a4711b0e892d",
+      "Career-TrainingDetail-standard-320-dark-open-compare.png": "04aae19c5cf9f11cd6ade6191695ab3f067546d8f53757259ec2dd53147c2827",
+      "Career-TrainingDetail-standard-320-dark-open.png": "c85c91a7d20764ff44f0101b3112b491a979851a6e36e8a1b76c53ff8906de4c",
+      "Career-TrainingDetail-standard-390-light-open-arrows.png": "0d1f93e6591487858c3c62588c5d3d3c74f0a48a70bd23e2545b691c7ec60e70",
+      "Career-TrainingDetail-standard-390-light-open-cancel.png": "8bbc63784306cef0c999b8871606ad600b4b2bcb1e4960893c16d59b22d29c96",
+      "Career-TrainingDetail-standard-390-light-open-compare.png": "c949713df77e68fb8648f08b9dc62ba73a181aacb284cb52b4b48d62532bb7dd",
+      "Career-TrainingDetail-standard-390-light-open.png": "f76a66f3d2202c15178f67d15686c292919d0462b81f430d5e0b3bd351f1a351"
+    }
+  }
+}
