@@ -2595,9 +2595,9 @@ table.t tr.is-current td {
     flex-wrap:wrap;
 }
 
-/* Keep the training rail in flow so the bar cannot cover the recorded totals.
+/* Keep Training and Deck actions in flow to clear totals and focused slot controls.
    Other bars clear the same mobile navigation as the shell's scroll padding. */
-.savebar:not(.training-actions) {
+.savebar:not(.training-actions, .deck-actions) {
     position:sticky;
     bottom:0;
     box-shadow:var(--shadow-overlay);
