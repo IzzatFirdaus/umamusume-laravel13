@@ -106,6 +106,7 @@ async function exercise(page, component, width, mode, issues, name) {
             await more.press('Enter');
             const menu = bar.locator('details[open] ul');
             await menu.waitFor();
+            await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
             const bounds = await menu.boundingBox();
             const top = (await bar.boundingBox()).y;
             if (bounds.y < 0 || bounds.y + bounds.height > top + 1) issues.push('menu overlay ' + size);
@@ -334,7 +335,10 @@ async function exercise(page, component, width, mode, issues, name) {
         checks.push({space, down, twice});
         if (space !== 'Speed training' || down !== 'Stamina training' || twice !== 'Power training')
             issues.push('radio focus');
-        await page.screenshot({ path: output + '/' + name + '-arrows.png' });
+        // Native selection precedes Vue's tile update. Capture only when both agree.
+        await page.locator('label.bg-green-tint input[name=pick][aria-label="Power training"]:checked').waitFor();
+        await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+        await page.screenshot({ path: output + '/' + name + '-arrows.png', animations:'disabled' });
 
         let prompts = 0;
         page.on('dialog', async dialog => {

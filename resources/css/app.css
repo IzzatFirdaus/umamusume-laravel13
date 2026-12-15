@@ -31,6 +31,7 @@
  */
 @theme static {
     --spacing-mobile-target: 44px;
+    --container-wizard-actions: 41rem;
     /*
      * Typography. System stack only. The skeleton's 'Instrument Sans' named a font
      * the app neither bundles nor loads, which also broke the offline requirement
@@ -1373,9 +1374,9 @@ html[data-theme='dark'][data-character-accent='gold-ship'] {
 .prefs-bento [data-prefs-section='layout'] label > span:has([data-radio-schematic]) {
     flex: 1;
     display: grid;
-    grid-template-columns: 1fr min(30%, 4rem);
+    grid-template-columns: 1fr min(30%, --spacing(16));
     align-items: center;
-    column-gap: 0.5rem;
+    column-gap: --spacing(2);
 }
 
 .prefs-bento [data-radio-schematic] {
@@ -1388,12 +1389,12 @@ html[data-theme='dark'][data-character-accent='gold-ship'] {
 
 /* The checkbox has a visually hidden name. Keep its whole hit area and focus ring visible. */
 .prefs-bento [data-prefs-section='dashboard'] label {
-    min-width: 2.75rem;
+    min-width: --spacing(11);
     justify-content: center;
 }
 
 .prefs-bento :is(input, select, button, a) {
-    scroll-margin-block: 0.75rem;
+    scroll-margin-block: --spacing(3);
 }
 
 /* Keep the note marker with its explanation even when the sentence wraps. */
@@ -2646,7 +2647,7 @@ table.t tr.is-current td {
 
 @container (min-width:1045px) {
     .wizard-hrow {
-        grid-template-columns:minmax(0,1fr) minmax(0,min(64%, 41rem));
+        grid-template-columns:minmax(0,1fr) minmax(0,min(64%, var(--container-wizard-actions)));
     }
 }
 
