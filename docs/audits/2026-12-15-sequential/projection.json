@@ -1,0 +1,5364 @@
+{
+ "prefpair": {
+  "Dashboard-compact-1920-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    "rail toggle"
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": null,
+     "width": null,
+     "tracks": null,
+     "columns": null,
+     "inner": null,
+     "tiles": null,
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Dashboard-standard-1920-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    "rail toggle"
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": null,
+     "width": null,
+     "tracks": null,
+     "columns": null,
+     "inner": null,
+     "tiles": null,
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Dashboard-wide-1920-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    "rail toggle"
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": null,
+     "width": null,
+     "tracks": null,
+     "columns": null,
+     "inner": null,
+     "tiles": null,
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Preferences-Edit-compact-1280-eva01-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "section": "theme",
+     "outline": "solid",
+     "rect": {
+      "x": 432,
+      "y": 351.84375,
+      "width": 16,
+      "height": 16,
+      "top": 351.84375,
+      "right": 448,
+      "bottom": 367.84375,
+      "left": 432
+     },
+     "label": {
+      "x": 419,
+      "y": 338.84375,
+      "width": 335,
+      "height": 78,
+      "top": 338.84375,
+      "right": 754,
+      "bottom": 416.84375,
+      "left": 419
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "accents",
+     "outline": "solid",
+     "rect": {
+      "x": 777,
+      "y": 352.484375,
+      "width": 16,
+      "height": 16,
+      "top": 352.484375,
+      "right": 793,
+      "bottom": 368.484375,
+      "left": 777
+     },
+     "label": {
+      "x": 764,
+      "y": 339.484375,
+      "width": 335,
+      "height": 60.75,
+      "top": 339.484375,
+      "right": 1099,
+      "bottom": 400.234375,
+      "left": 764
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "dashboard",
+     "outline": "solid",
+     "rect": {
+      "x": 1057,
+      "y": 683.734375,
+      "width": 24,
+      "height": 24,
+      "top": 683.734375,
+      "right": 1081,
+      "bottom": 707.734375,
+      "left": 1057
+     },
+     "label": {
+      "x": 1047,
+      "y": 673.734375,
+      "width": 44,
+      "height": 44,
+      "top": 673.734375,
+      "right": 1091,
+      "bottom": 717.734375,
+      "left": 1047
+     },
+     "ring": 4,
+     "visible": true
+    },
+    "draft controls exercised"
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      1280,
+      720
+     ],
+     "mode": "compact",
+     "width": 716,
+     "tracks": 1,
+     "columns": 2,
+     "inner": 680,
+     "tiles": [
+      335,
+      335,
+      335,
+      335,
+      335,
+      335,
+      335,
+      335,
+      335,
+      335,
+      335
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Preferences-Edit-compact-1536-dark-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "section": "theme",
+     "outline": "solid",
+     "rect": {
+      "x": 560,
+      "y": 764.09375,
+      "width": 16,
+      "height": 16,
+      "top": 764.09375,
+      "right": 576,
+      "bottom": 780.09375,
+      "left": 560
+     },
+     "label": {
+      "x": 547,
+      "y": 751.09375,
+      "width": 335,
+      "height": 60.75,
+      "top": 751.09375,
+      "right": 882,
+      "bottom": 811.84375,
+      "left": 547
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "accents",
+     "outline": "solid",
+     "rect": {
+      "x": 905,
+      "y": 424.484375,
+      "width": 16,
+      "height": 16,
+      "top": 424.484375,
+      "right": 921,
+      "bottom": 440.484375,
+      "left": 905
+     },
+     "label": {
+      "x": 892,
+      "y": 411.484375,
+      "width": 335,
+      "height": 60.75,
+      "top": 411.484375,
+      "right": 1227,
+      "bottom": 472.234375,
+      "left": 892
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "dashboard",
+     "outline": "solid",
+     "rect": {
+      "x": 1185,
+      "y": 741.734375,
+      "width": 24,
+      "height": 24,
+      "top": 741.734375,
+      "right": 1209,
+      "bottom": 765.734375,
+      "left": 1185
+     },
+     "label": {
+      "x": 1175,
+      "y": 731.734375,
+      "width": 44,
+      "height": 44,
+      "top": 731.734375,
+      "right": 1219,
+      "bottom": 775.734375,
+      "left": 1175
+     },
+     "ring": 4,
+     "visible": true
+    },
+    "draft controls exercised"
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      1536,
+      864
+     ],
+     "mode": "compact",
+     "width": 716,
+     "tracks": 1,
+     "columns": 2,
+     "inner": 680,
+     "tiles": [
+      335,
+      335,
+      335,
+      335,
+      335,
+      335,
+      335,
+      335,
+      335,
+      335,
+      335
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Preferences-Edit-compact-1920-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "section": "theme",
+     "outline": "solid",
+     "rect": {
+      "x": 1097,
+      "y": 693.34375,
+      "width": 16,
+      "height": 16,
+      "top": 693.34375,
+      "right": 1113,
+      "bottom": 709.34375,
+      "left": 1097
+     },
+     "label": {
+      "x": 1084,
+      "y": 680.34375,
+      "width": 335,
+      "height": 60.75,
+      "top": 680.34375,
+      "right": 1419,
+      "bottom": 741.09375,
+      "left": 1084
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "accents",
+     "outline": "solid",
+     "rect": {
+      "x": 752,
+      "y": 1026.234375,
+      "width": 16,
+      "height": 16,
+      "top": 1026.234375,
+      "right": 768,
+      "bottom": 1042.234375,
+      "left": 752
+     },
+     "label": {
+      "x": 739,
+      "y": 1013.234375,
+      "width": 335,
+      "height": 60.75,
+      "top": 1013.234375,
+      "right": 1074,
+      "bottom": 1073.984375,
+      "left": 739
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "dashboard",
+     "outline": "solid",
+     "rect": {
+      "x": 1377,
+      "y": 527.734375,
+      "width": 24,
+      "height": 24,
+      "top": 527.734375,
+      "right": 1401,
+      "bottom": 551.734375,
+      "left": 1377
+     },
+     "label": {
+      "x": 1367,
+      "y": 517.734375,
+      "width": 44,
+      "height": 44,
+      "top": 517.734375,
+      "right": 1411,
+      "bottom": 561.734375,
+      "left": 1367
+     },
+     "ring": 4,
+     "visible": true
+    },
+    "draft controls exercised"
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "compact",
+     "width": 716,
+     "tracks": 1,
+     "columns": 2,
+     "inner": 680,
+     "tiles": [
+      335,
+      335,
+      335,
+      335,
+      335,
+      335,
+      335,
+      335,
+      335,
+      335,
+      335
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Preferences-Edit-compact-320-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "section": "theme",
+     "outline": "solid",
+     "rect": {
+      "x": 48,
+      "y": 360.34375,
+      "width": 16,
+      "height": 16,
+      "top": 360.34375,
+      "right": 64,
+      "bottom": 376.34375,
+      "left": 48
+     },
+     "label": {
+      "x": 35,
+      "y": 347.34375,
+      "width": 252,
+      "height": 60.75,
+      "top": 347.34375,
+      "right": 287,
+      "bottom": 408.09375,
+      "left": 35
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "accents",
+     "outline": "solid",
+     "rect": {
+      "x": 48,
+      "y": 360.265625,
+      "width": 16,
+      "height": 16,
+      "top": 360.265625,
+      "right": 64,
+      "bottom": 376.265625,
+      "left": 48
+     },
+     "label": {
+      "x": 35,
+      "y": 347.265625,
+      "width": 252,
+      "height": 60.75,
+      "top": 347.265625,
+      "right": 287,
+      "bottom": 408.015625,
+      "left": 35
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "dashboard",
+     "outline": "solid",
+     "rect": {
+      "x": 245,
+      "y": 356.265625,
+      "width": 24,
+      "height": 24,
+      "top": 356.265625,
+      "right": 269,
+      "bottom": 380.265625,
+      "left": 245
+     },
+     "label": {
+      "x": 235,
+      "y": 346.265625,
+      "width": 44,
+      "height": 44,
+      "top": 346.265625,
+      "right": 279,
+      "bottom": 390.265625,
+      "left": 235
+     },
+     "ring": 4,
+     "visible": true
+    },
+    "draft controls exercised"
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      320,
+      800
+     ],
+     "mode": "compact",
+     "width": 288,
+     "tracks": 1,
+     "columns": 1,
+     "inner": 252,
+     "tiles": [
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Preferences-Edit-compact-390-dark-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "section": "theme",
+     "outline": "solid",
+     "rect": {
+      "x": 48,
+      "y": 382.09375,
+      "width": 16,
+      "height": 16,
+      "top": 382.09375,
+      "right": 64,
+      "bottom": 398.09375,
+      "left": 48
+     },
+     "label": {
+      "x": 35,
+      "y": 369.09375,
+      "width": 322,
+      "height": 60.75,
+      "top": 369.09375,
+      "right": 357,
+      "bottom": 429.84375,
+      "left": 35
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "accents",
+     "outline": "solid",
+     "rect": {
+      "x": 48,
+      "y": 381.875,
+      "width": 16,
+      "height": 16,
+      "top": 381.875,
+      "right": 64,
+      "bottom": 397.875,
+      "left": 48
+     },
+     "label": {
+      "x": 35,
+      "y": 368.875,
+      "width": 322,
+      "height": 60.75,
+      "top": 368.875,
+      "right": 357,
+      "bottom": 429.625,
+      "left": 35
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "dashboard",
+     "outline": "solid",
+     "rect": {
+      "x": 315,
+      "y": 743.875,
+      "width": 24,
+      "height": 24,
+      "top": 743.875,
+      "right": 339,
+      "bottom": 767.875,
+      "left": 315
+     },
+     "label": {
+      "x": 305,
+      "y": 733.875,
+      "width": 44,
+      "height": 44,
+      "top": 733.875,
+      "right": 349,
+      "bottom": 777.875,
+      "left": 305
+     },
+     "ring": 4,
+     "visible": true
+    },
+    "draft controls exercised"
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      390,
+      844
+     ],
+     "mode": "compact",
+     "width": 358,
+     "tracks": 1,
+     "columns": 1,
+     "inner": 322,
+     "tiles": [
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Preferences-Edit-compact-768-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "section": "theme",
+     "outline": "solid",
+     "rect": {
+      "x": 521,
+      "y": 746.59375,
+      "width": 16,
+      "height": 16,
+      "top": 746.59375,
+      "right": 537,
+      "bottom": 762.59375,
+      "left": 521
+     },
+     "label": {
+      "x": 508,
+      "y": 733.59375,
+      "width": 217,
+      "height": 78,
+      "top": 733.59375,
+      "right": 725,
+      "bottom": 811.59375,
+      "left": 508
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "accents",
+     "outline": "solid",
+     "rect": {
+      "x": 294,
+      "y": 504.234375,
+      "width": 16,
+      "height": 16,
+      "top": 504.234375,
+      "right": 310,
+      "bottom": 520.234375,
+      "left": 294
+     },
+     "label": {
+      "x": 281,
+      "y": 491.234375,
+      "width": 444,
+      "height": 60.75,
+      "top": 491.234375,
+      "right": 725,
+      "bottom": 551.984375,
+      "left": 281
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "dashboard",
+     "outline": "solid",
+     "rect": {
+      "x": 683,
+      "y": 892.234375,
+      "width": 24,
+      "height": 24,
+      "top": 892.234375,
+      "right": 707,
+      "bottom": 916.234375,
+      "left": 683
+     },
+     "label": {
+      "x": 673,
+      "y": 882.234375,
+      "width": 44,
+      "height": 44,
+      "top": 882.234375,
+      "right": 717,
+      "bottom": 926.234375,
+      "left": 673
+     },
+     "ring": 4,
+     "visible": true
+    },
+    "draft controls exercised"
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      768,
+      1024
+     ],
+     "mode": "compact",
+     "width": 480,
+     "tracks": 1,
+     "columns": 1,
+     "inner": 444,
+     "tiles": [
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Preferences-Edit-standard-1280-eva01-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "section": "theme",
+     "outline": "solid",
+     "rect": {
+      "x": 797,
+      "y": 510.59375,
+      "width": 16,
+      "height": 16,
+      "top": 510.59375,
+      "right": 813,
+      "bottom": 526.59375,
+      "left": 797
+     },
+     "label": {
+      "x": 784,
+      "y": 497.59375,
+      "width": 221.5,
+      "height": 95.25,
+      "top": 497.59375,
+      "right": 1005.5,
+      "bottom": 592.84375,
+      "left": 784
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "accents",
+     "outline": "solid",
+     "rect": {
+      "x": 616,
+      "y": 351.734375,
+      "width": 16,
+      "height": 16,
+      "top": 351.734375,
+      "right": 632,
+      "bottom": 367.734375,
+      "left": 616
+     },
+     "label": {
+      "x": 603,
+      "y": 338.734375,
+      "width": 312,
+      "height": 60.75,
+      "top": 338.734375,
+      "right": 915,
+      "bottom": 399.484375,
+      "left": 603
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "dashboard",
+     "outline": "solid",
+     "rect": {
+      "x": 692,
+      "y": 624.234375,
+      "width": 24,
+      "height": 24,
+      "top": 624.234375,
+      "right": 716,
+      "bottom": 648.234375,
+      "left": 692
+     },
+     "label": {
+      "x": 682,
+      "y": 614.234375,
+      "width": 44,
+      "height": 44,
+      "top": 614.234375,
+      "right": 726,
+      "bottom": 658.234375,
+      "left": 682
+     },
+     "ring": 4,
+     "visible": true
+    },
+    "draft controls exercised"
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      1280,
+      720
+     ],
+     "mode": "standard",
+     "width": 992,
+     "tracks": 2,
+     "columns": 3,
+     "inner": 956,
+     "tiles": [
+      312,
+      312,
+      312,
+      312,
+      312,
+      312,
+      312,
+      312,
+      312,
+      312,
+      312
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Preferences-Edit-standard-1536-dark-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "section": "theme",
+     "outline": "solid",
+     "rect": {
+      "x": 925,
+      "y": 404.59375,
+      "width": 16,
+      "height": 16,
+      "top": 404.59375,
+      "right": 941,
+      "bottom": 420.59375,
+      "left": 925
+     },
+     "label": {
+      "x": 912,
+      "y": 391.59375,
+      "width": 248.5,
+      "height": 78,
+      "top": 391.59375,
+      "right": 1160.5,
+      "bottom": 469.59375,
+      "left": 912
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "accents",
+     "outline": "solid",
+     "rect": {
+      "x": 726,
+      "y": 816.84375,
+      "width": 16,
+      "height": 16,
+      "top": 816.84375,
+      "right": 742,
+      "bottom": 832.84375,
+      "left": 726
+     },
+     "label": {
+      "x": 713,
+      "y": 803.84375,
+      "width": 348,
+      "height": 60.75,
+      "top": 803.84375,
+      "right": 1061,
+      "bottom": 864.59375,
+      "left": 713
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "dashboard",
+     "outline": "solid",
+     "rect": {
+      "x": 820,
+      "y": 420.34375,
+      "width": 24,
+      "height": 24,
+      "top": 420.34375,
+      "right": 844,
+      "bottom": 444.34375,
+      "left": 820
+     },
+     "label": {
+      "x": 810,
+      "y": 410.34375,
+      "width": 44,
+      "height": 44,
+      "top": 410.34375,
+      "right": 854,
+      "bottom": 454.34375,
+      "left": 810
+     },
+     "ring": 4,
+     "visible": true
+    },
+    "draft controls exercised"
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      1536,
+      864
+     ],
+     "mode": "standard",
+     "width": 1100,
+     "tracks": 2,
+     "columns": 3,
+     "inner": 1064,
+     "tiles": [
+      348,
+      348,
+      348,
+      348,
+      348,
+      348,
+      348,
+      348,
+      348,
+      348,
+      348
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Preferences-Edit-standard-1920-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "section": "theme",
+     "outline": "solid",
+     "rect": {
+      "x": 1375.5,
+      "y": 316.59375,
+      "width": 16,
+      "height": 16,
+      "top": 316.59375,
+      "right": 1391.5,
+      "bottom": 332.59375,
+      "left": 1375.5
+     },
+     "label": {
+      "x": 1362.5,
+      "y": 303.59375,
+      "width": 248.5,
+      "height": 78,
+      "top": 303.59375,
+      "right": 1611,
+      "bottom": 381.59375,
+      "left": 1362.5
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "accents",
+     "outline": "solid",
+     "rect": {
+      "x": 560,
+      "y": 675.34375,
+      "width": 16,
+      "height": 16,
+      "top": 675.34375,
+      "right": 576,
+      "bottom": 691.34375,
+      "left": 560
+     },
+     "label": {
+      "x": 547,
+      "y": 662.34375,
+      "width": 348,
+      "height": 60.75,
+      "top": 662.34375,
+      "right": 895,
+      "bottom": 723.09375,
+      "left": 547
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "dashboard",
+     "outline": "solid",
+     "rect": {
+      "x": 1012,
+      "y": 1044.34375,
+      "width": 24,
+      "height": 24,
+      "top": 1044.34375,
+      "right": 1036,
+      "bottom": 1068.34375,
+      "left": 1012
+     },
+     "label": {
+      "x": 1002,
+      "y": 1034.34375,
+      "width": 44,
+      "height": 44,
+      "top": 1034.34375,
+      "right": 1046,
+      "bottom": 1078.34375,
+      "left": 1002
+     },
+     "ring": 4,
+     "visible": true
+    },
+    "draft controls exercised"
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "standard",
+     "width": 1100,
+     "tracks": 2,
+     "columns": 3,
+     "inner": 1064,
+     "tiles": [
+      348,
+      348,
+      348,
+      348,
+      348,
+      348,
+      348,
+      348,
+      348,
+      348,
+      348
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Preferences-Edit-standard-320-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "section": "theme",
+     "outline": "solid",
+     "rect": {
+      "x": 48,
+      "y": 360.34375,
+      "width": 16,
+      "height": 16,
+      "top": 360.34375,
+      "right": 64,
+      "bottom": 376.34375,
+      "left": 48
+     },
+     "label": {
+      "x": 35,
+      "y": 347.34375,
+      "width": 252,
+      "height": 60.75,
+      "top": 347.34375,
+      "right": 287,
+      "bottom": 408.09375,
+      "left": 35
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "accents",
+     "outline": "solid",
+     "rect": {
+      "x": 48,
+      "y": 360.265625,
+      "width": 16,
+      "height": 16,
+      "top": 360.265625,
+      "right": 64,
+      "bottom": 376.265625,
+      "left": 48
+     },
+     "label": {
+      "x": 35,
+      "y": 347.265625,
+      "width": 252,
+      "height": 60.75,
+      "top": 347.265625,
+      "right": 287,
+      "bottom": 408.015625,
+      "left": 35
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "dashboard",
+     "outline": "solid",
+     "rect": {
+      "x": 245,
+      "y": 356.265625,
+      "width": 24,
+      "height": 24,
+      "top": 356.265625,
+      "right": 269,
+      "bottom": 380.265625,
+      "left": 245
+     },
+     "label": {
+      "x": 235,
+      "y": 346.265625,
+      "width": 44,
+      "height": 44,
+      "top": 346.265625,
+      "right": 279,
+      "bottom": 390.265625,
+      "left": 235
+     },
+     "ring": 4,
+     "visible": true
+    },
+    "draft controls exercised"
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      320,
+      800
+     ],
+     "mode": "standard",
+     "width": 288,
+     "tracks": 1,
+     "columns": 1,
+     "inner": 252,
+     "tiles": [
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Preferences-Edit-standard-390-dark-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "section": "theme",
+     "outline": "solid",
+     "rect": {
+      "x": 48,
+      "y": 382.09375,
+      "width": 16,
+      "height": 16,
+      "top": 382.09375,
+      "right": 64,
+      "bottom": 398.09375,
+      "left": 48
+     },
+     "label": {
+      "x": 35,
+      "y": 369.09375,
+      "width": 322,
+      "height": 60.75,
+      "top": 369.09375,
+      "right": 357,
+      "bottom": 429.84375,
+      "left": 35
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "accents",
+     "outline": "solid",
+     "rect": {
+      "x": 48,
+      "y": 381.875,
+      "width": 16,
+      "height": 16,
+      "top": 381.875,
+      "right": 64,
+      "bottom": 397.875,
+      "left": 48
+     },
+     "label": {
+      "x": 35,
+      "y": 368.875,
+      "width": 322,
+      "height": 60.75,
+      "top": 368.875,
+      "right": 357,
+      "bottom": 429.625,
+      "left": 35
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "dashboard",
+     "outline": "solid",
+     "rect": {
+      "x": 315,
+      "y": 743.875,
+      "width": 24,
+      "height": 24,
+      "top": 743.875,
+      "right": 339,
+      "bottom": 767.875,
+      "left": 315
+     },
+     "label": {
+      "x": 305,
+      "y": 733.875,
+      "width": 44,
+      "height": 44,
+      "top": 733.875,
+      "right": 349,
+      "bottom": 777.875,
+      "left": 305
+     },
+     "ring": 4,
+     "visible": true
+    },
+    "draft controls exercised"
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      390,
+      844
+     ],
+     "mode": "standard",
+     "width": 358,
+     "tracks": 1,
+     "columns": 1,
+     "inner": 322,
+     "tiles": [
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Preferences-Edit-standard-768-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "section": "theme",
+     "outline": "solid",
+     "rect": {
+      "x": 521,
+      "y": 746.59375,
+      "width": 16,
+      "height": 16,
+      "top": 746.59375,
+      "right": 537,
+      "bottom": 762.59375,
+      "left": 521
+     },
+     "label": {
+      "x": 508,
+      "y": 733.59375,
+      "width": 217,
+      "height": 78,
+      "top": 733.59375,
+      "right": 725,
+      "bottom": 811.59375,
+      "left": 508
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "accents",
+     "outline": "solid",
+     "rect": {
+      "x": 294,
+      "y": 504.234375,
+      "width": 16,
+      "height": 16,
+      "top": 504.234375,
+      "right": 310,
+      "bottom": 520.234375,
+      "left": 294
+     },
+     "label": {
+      "x": 281,
+      "y": 491.234375,
+      "width": 444,
+      "height": 60.75,
+      "top": 491.234375,
+      "right": 725,
+      "bottom": 551.984375,
+      "left": 281
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "dashboard",
+     "outline": "solid",
+     "rect": {
+      "x": 683,
+      "y": 892.234375,
+      "width": 24,
+      "height": 24,
+      "top": 892.234375,
+      "right": 707,
+      "bottom": 916.234375,
+      "left": 683
+     },
+     "label": {
+      "x": 673,
+      "y": 882.234375,
+      "width": 44,
+      "height": 44,
+      "top": 882.234375,
+      "right": 717,
+      "bottom": 926.234375,
+      "left": 673
+     },
+     "ring": 4,
+     "visible": true
+    },
+    "draft controls exercised"
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      768,
+      1024
+     ],
+     "mode": "standard",
+     "width": 480,
+     "tracks": 1,
+     "columns": 1,
+     "inner": 444,
+     "tiles": [
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Preferences-Edit-wide-1280-eva01-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "section": "theme",
+     "outline": "solid",
+     "rect": {
+      "x": 797,
+      "y": 510.59375,
+      "width": 16,
+      "height": 16,
+      "top": 510.59375,
+      "right": 813,
+      "bottom": 526.59375,
+      "left": 797
+     },
+     "label": {
+      "x": 784,
+      "y": 497.59375,
+      "width": 221.5,
+      "height": 95.25,
+      "top": 497.59375,
+      "right": 1005.5,
+      "bottom": 592.84375,
+      "left": 784
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "accents",
+     "outline": "solid",
+     "rect": {
+      "x": 616,
+      "y": 351.734375,
+      "width": 16,
+      "height": 16,
+      "top": 351.734375,
+      "right": 632,
+      "bottom": 367.734375,
+      "left": 616
+     },
+     "label": {
+      "x": 603,
+      "y": 338.734375,
+      "width": 312,
+      "height": 60.75,
+      "top": 338.734375,
+      "right": 915,
+      "bottom": 399.484375,
+      "left": 603
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "dashboard",
+     "outline": "solid",
+     "rect": {
+      "x": 692,
+      "y": 624.234375,
+      "width": 24,
+      "height": 24,
+      "top": 624.234375,
+      "right": 716,
+      "bottom": 648.234375,
+      "left": 692
+     },
+     "label": {
+      "x": 682,
+      "y": 614.234375,
+      "width": 44,
+      "height": 44,
+      "top": 614.234375,
+      "right": 726,
+      "bottom": 658.234375,
+      "left": 682
+     },
+     "ring": 4,
+     "visible": true
+    },
+    "draft controls exercised"
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      1280,
+      720
+     ],
+     "mode": "wide",
+     "width": 992,
+     "tracks": 2,
+     "columns": 3,
+     "inner": 956,
+     "tiles": [
+      312,
+      312,
+      312,
+      312,
+      312,
+      312,
+      312,
+      312,
+      312,
+      312,
+      312
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Preferences-Edit-wide-1536-dark-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "section": "theme",
+     "outline": "solid",
+     "rect": {
+      "x": 925,
+      "y": 404.59375,
+      "width": 16,
+      "height": 16,
+      "top": 404.59375,
+      "right": 941,
+      "bottom": 420.59375,
+      "left": 925
+     },
+     "label": {
+      "x": 912,
+      "y": 391.59375,
+      "width": 285.5,
+      "height": 78,
+      "top": 391.59375,
+      "right": 1197.5,
+      "bottom": 469.59375,
+      "left": 912
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "accents",
+     "outline": "solid",
+     "rect": {
+      "x": 701.328125,
+      "y": 816.84375,
+      "width": 16,
+      "height": 16,
+      "top": 816.84375,
+      "right": 717.328125,
+      "bottom": 832.84375,
+      "left": 701.328125
+     },
+     "label": {
+      "x": 688.328125,
+      "y": 803.84375,
+      "width": 397.328125,
+      "height": 60.75,
+      "top": 803.84375,
+      "right": 1085.65625,
+      "bottom": 864.59375,
+      "left": 688.328125
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "dashboard",
+     "outline": "solid",
+     "rect": {
+      "x": 820,
+      "y": 420.34375,
+      "width": 24,
+      "height": 24,
+      "top": 420.34375,
+      "right": 844,
+      "bottom": 444.34375,
+      "left": 820
+     },
+     "label": {
+      "x": 810,
+      "y": 410.34375,
+      "width": 44,
+      "height": 44,
+      "top": 410.34375,
+      "right": 854,
+      "bottom": 454.34375,
+      "left": 810
+     },
+     "ring": 4,
+     "visible": true
+    },
+    "draft controls exercised"
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      1536,
+      864
+     ],
+     "mode": "wide",
+     "width": 1248,
+     "tracks": 2,
+     "columns": 3,
+     "inner": 1212,
+     "tiles": [
+      397.328125,
+      397.328125,
+      397.34375,
+      397.328125,
+      397.328125,
+      397.34375,
+      397.328125,
+      397.328125,
+      397.34375,
+      397.328125,
+      397.328125
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Preferences-Edit-wide-1920-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "section": "theme",
+     "outline": "solid",
+     "rect": {
+      "x": 1346.65625,
+      "y": 316.59375,
+      "width": 16,
+      "height": 16,
+      "top": 316.59375,
+      "right": 1362.65625,
+      "bottom": 332.59375,
+      "left": 1346.65625
+     },
+     "label": {
+      "x": 1333.65625,
+      "y": 303.59375,
+      "width": 469.34375,
+      "height": 60.75,
+      "top": 303.59375,
+      "right": 1803,
+      "bottom": 364.34375,
+      "left": 1333.65625
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "accents",
+     "outline": "solid",
+     "rect": {
+      "x": 368,
+      "y": 692.59375,
+      "width": 16,
+      "height": 16,
+      "top": 692.59375,
+      "right": 384,
+      "bottom": 708.59375,
+      "left": 368
+     },
+     "label": {
+      "x": 355,
+      "y": 679.59375,
+      "width": 229.65625,
+      "height": 60.75,
+      "top": 679.59375,
+      "right": 584.65625,
+      "bottom": 740.34375,
+      "left": 355
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "dashboard",
+     "outline": "solid",
+     "rect": {
+      "x": 1761,
+      "y": 671.59375,
+      "width": 24,
+      "height": 24,
+      "top": 671.59375,
+      "right": 1785,
+      "bottom": 695.59375,
+      "left": 1761
+     },
+     "label": {
+      "x": 1751,
+      "y": 661.59375,
+      "width": 44,
+      "height": 44,
+      "top": 661.59375,
+      "right": 1795,
+      "bottom": 705.59375,
+      "left": 1751
+     },
+     "ring": 4,
+     "visible": true
+    },
+    "draft controls exercised"
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "wide",
+     "width": 1484,
+     "tracks": 12,
+     "columns": 4,
+     "inner": 948.65625,
+     "tiles": [
+      229.65625,
+      229.671875,
+      229.65625,
+      229.671875,
+      229.65625,
+      229.671875,
+      229.65625,
+      229.671875,
+      229.65625,
+      229.671875,
+      229.65625
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    },
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "wide",
+     "width": 387,
+     "tracks": 1,
+     "columns": 1,
+     "inner": 351,
+     "tiles": [
+      351,
+      351,
+      351,
+      351,
+      351,
+      351,
+      351,
+      351,
+      351,
+      351,
+      351
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    },
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "wide",
+     "width": 388,
+     "tracks": 1,
+     "columns": 1,
+     "inner": 352,
+     "tiles": [
+      352,
+      352,
+      352,
+      352,
+      352,
+      352,
+      352,
+      352,
+      352,
+      352,
+      352
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    },
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "wide",
+     "width": 389,
+     "tracks": 1,
+     "columns": 1,
+     "inner": 353,
+     "tiles": [
+      353,
+      353,
+      353,
+      353,
+      353,
+      353,
+      353,
+      353,
+      353,
+      353,
+      353
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    },
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "wide",
+     "width": 515,
+     "tracks": 1,
+     "columns": 1,
+     "inner": 479,
+     "tiles": [
+      479,
+      479,
+      479,
+      479,
+      479,
+      479,
+      479,
+      479,
+      479,
+      479,
+      479
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    },
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "wide",
+     "width": 516,
+     "tracks": 1,
+     "columns": 1,
+     "inner": 480,
+     "tiles": [
+      480,
+      480,
+      480,
+      480,
+      480,
+      480,
+      480,
+      480,
+      480,
+      480,
+      480
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    },
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "wide",
+     "width": 517,
+     "tracks": 1,
+     "columns": 2,
+     "inner": 481,
+     "tiles": [
+      235.5,
+      235.5,
+      235.5,
+      235.5,
+      235.5,
+      235.5,
+      235.5,
+      235.5,
+      235.5,
+      235.5,
+      235.5
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    },
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "wide",
+     "width": 715,
+     "tracks": 1,
+     "columns": 2,
+     "inner": 679,
+     "tiles": [
+      334.5,
+      334.5,
+      334.5,
+      334.5,
+      334.5,
+      334.5,
+      334.5,
+      334.5,
+      334.5,
+      334.5,
+      334.5
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    },
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "wide",
+     "width": 716,
+     "tracks": 1,
+     "columns": 3,
+     "inner": 680,
+     "tiles": [
+      220,
+      220,
+      220,
+      220,
+      220,
+      220,
+      220,
+      220,
+      220,
+      220,
+      220
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    },
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "wide",
+     "width": 717,
+     "tracks": 1,
+     "columns": 3,
+     "inner": 681,
+     "tiles": [
+      220.328125,
+      220.328125,
+      220.328125,
+      220.328125,
+      220.328125,
+      220.328125,
+      220.328125,
+      220.328125,
+      220.328125,
+      220.328125,
+      220.328125
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    },
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "wide",
+     "width": 759,
+     "tracks": 1,
+     "columns": 3,
+     "inner": 723,
+     "tiles": [
+      234.328125,
+      234.328125,
+      234.328125,
+      234.328125,
+      234.328125,
+      234.328125,
+      234.328125,
+      234.328125,
+      234.328125,
+      234.328125,
+      234.328125
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    },
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "wide",
+     "width": 760,
+     "tracks": 2,
+     "columns": 3,
+     "inner": 724,
+     "tiles": [
+      234.65625,
+      234.671875,
+      234.671875,
+      234.65625,
+      234.671875,
+      234.671875,
+      234.65625,
+      234.671875,
+      234.671875,
+      234.65625,
+      234.671875
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    },
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "wide",
+     "width": 761,
+     "tracks": 2,
+     "columns": 3,
+     "inner": 725,
+     "tiles": [
+      235,
+      235,
+      235,
+      235,
+      235,
+      235,
+      235,
+      235,
+      235,
+      235,
+      235
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    },
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "wide",
+     "width": 1279,
+     "tracks": 2,
+     "columns": 3,
+     "inner": 1243,
+     "tiles": [
+      407.65625,
+      407.671875,
+      407.65625,
+      407.65625,
+      407.671875,
+      407.65625,
+      407.65625,
+      407.671875,
+      407.65625,
+      407.65625,
+      407.671875
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    },
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "wide",
+     "width": 1280,
+     "tracks": 12,
+     "columns": 3,
+     "inner": 812.65625,
+     "tiles": [
+      264.21875,
+      264.21875,
+      264.21875,
+      264.21875,
+      264.21875,
+      264.21875,
+      264.21875,
+      264.21875,
+      264.21875,
+      264.21875,
+      264.21875
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    },
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "wide",
+     "width": 1281,
+     "tracks": 12,
+     "columns": 3,
+     "inner": 813.328125,
+     "tiles": [
+      264.4375,
+      264.4375,
+      264.453125,
+      264.4375,
+      264.4375,
+      264.453125,
+      264.4375,
+      264.4375,
+      264.453125,
+      264.4375,
+      264.4375
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    },
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "wide",
+     "width": 1425,
+     "tracks": 12,
+     "columns": 3,
+     "inner": 909.328125,
+     "tiles": [
+      296.4375,
+      296.4375,
+      296.453125,
+      296.4375,
+      296.4375,
+      296.453125,
+      296.4375,
+      296.4375,
+      296.453125,
+      296.4375,
+      296.4375
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    },
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "wide",
+     "width": 1426,
+     "tracks": 12,
+     "columns": 4,
+     "inner": 910,
+     "tiles": [
+      220,
+      220,
+      220,
+      220,
+      220,
+      220,
+      220,
+      220,
+      220,
+      220,
+      220
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    },
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "wide",
+     "width": 1427,
+     "tracks": 12,
+     "columns": 4,
+     "inner": 910.65625,
+     "tiles": [
+      220.15625,
+      220.171875,
+      220.15625,
+      220.171875,
+      220.15625,
+      220.171875,
+      220.15625,
+      220.171875,
+      220.15625,
+      220.171875,
+      220.15625
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    },
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "wide",
+     "width": 1632,
+     "tracks": 12,
+     "columns": 3,
+     "inner": 1046.15625,
+     "tiles": [
+      340.375,
+      340.390625,
+      340.375,
+      340.375,
+      340.390625,
+      340.375,
+      340.375,
+      340.390625,
+      340.375,
+      340.375,
+      340.390625
+     ],
+     "overflow": false,
+     "property": "font-size",
+     "value": "20px"
+    },
+    {
+     "viewport": [
+      1920,
+      1080
+     ],
+     "mode": "wide",
+     "width": 1344,
+     "tracks": 1,
+     "columns": 2,
+     "inner": 1272,
+     "tiles": [
+      626,
+      626,
+      626,
+      626,
+      626,
+      626,
+      626,
+      626,
+      626,
+      626,
+      626
+     ],
+     "overflow": false,
+     "property": "zoom",
+     "value": "2"
+    }
+   ]
+  },
+  "Preferences-Edit-wide-320-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "section": "theme",
+     "outline": "solid",
+     "rect": {
+      "x": 48,
+      "y": 360.34375,
+      "width": 16,
+      "height": 16,
+      "top": 360.34375,
+      "right": 64,
+      "bottom": 376.34375,
+      "left": 48
+     },
+     "label": {
+      "x": 35,
+      "y": 347.34375,
+      "width": 252,
+      "height": 60.75,
+      "top": 347.34375,
+      "right": 287,
+      "bottom": 408.09375,
+      "left": 35
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "accents",
+     "outline": "solid",
+     "rect": {
+      "x": 48,
+      "y": 360.265625,
+      "width": 16,
+      "height": 16,
+      "top": 360.265625,
+      "right": 64,
+      "bottom": 376.265625,
+      "left": 48
+     },
+     "label": {
+      "x": 35,
+      "y": 347.265625,
+      "width": 252,
+      "height": 60.75,
+      "top": 347.265625,
+      "right": 287,
+      "bottom": 408.015625,
+      "left": 35
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "dashboard",
+     "outline": "solid",
+     "rect": {
+      "x": 245,
+      "y": 356.265625,
+      "width": 24,
+      "height": 24,
+      "top": 356.265625,
+      "right": 269,
+      "bottom": 380.265625,
+      "left": 245
+     },
+     "label": {
+      "x": 235,
+      "y": 346.265625,
+      "width": 44,
+      "height": 44,
+      "top": 346.265625,
+      "right": 279,
+      "bottom": 390.265625,
+      "left": 235
+     },
+     "ring": 4,
+     "visible": true
+    },
+    "draft controls exercised"
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      320,
+      800
+     ],
+     "mode": "wide",
+     "width": 288,
+     "tracks": 1,
+     "columns": 1,
+     "inner": 252,
+     "tiles": [
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Preferences-Edit-wide-390-dark-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "section": "theme",
+     "outline": "solid",
+     "rect": {
+      "x": 48,
+      "y": 382.09375,
+      "width": 16,
+      "height": 16,
+      "top": 382.09375,
+      "right": 64,
+      "bottom": 398.09375,
+      "left": 48
+     },
+     "label": {
+      "x": 35,
+      "y": 369.09375,
+      "width": 322,
+      "height": 60.75,
+      "top": 369.09375,
+      "right": 357,
+      "bottom": 429.84375,
+      "left": 35
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "accents",
+     "outline": "solid",
+     "rect": {
+      "x": 48,
+      "y": 381.875,
+      "width": 16,
+      "height": 16,
+      "top": 381.875,
+      "right": 64,
+      "bottom": 397.875,
+      "left": 48
+     },
+     "label": {
+      "x": 35,
+      "y": 368.875,
+      "width": 322,
+      "height": 60.75,
+      "top": 368.875,
+      "right": 357,
+      "bottom": 429.625,
+      "left": 35
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "dashboard",
+     "outline": "solid",
+     "rect": {
+      "x": 315,
+      "y": 743.875,
+      "width": 24,
+      "height": 24,
+      "top": 743.875,
+      "right": 339,
+      "bottom": 767.875,
+      "left": 315
+     },
+     "label": {
+      "x": 305,
+      "y": 733.875,
+      "width": 44,
+      "height": 44,
+      "top": 733.875,
+      "right": 349,
+      "bottom": 777.875,
+      "left": 305
+     },
+     "ring": 4,
+     "visible": true
+    },
+    "draft controls exercised"
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      390,
+      844
+     ],
+     "mode": "wide",
+     "width": 358,
+     "tracks": 1,
+     "columns": 1,
+     "inner": 322,
+     "tiles": [
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Preferences-Edit-wide-768-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "section": "theme",
+     "outline": "solid",
+     "rect": {
+      "x": 521,
+      "y": 746.59375,
+      "width": 16,
+      "height": 16,
+      "top": 746.59375,
+      "right": 537,
+      "bottom": 762.59375,
+      "left": 521
+     },
+     "label": {
+      "x": 508,
+      "y": 733.59375,
+      "width": 217,
+      "height": 78,
+      "top": 733.59375,
+      "right": 725,
+      "bottom": 811.59375,
+      "left": 508
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "accents",
+     "outline": "solid",
+     "rect": {
+      "x": 294,
+      "y": 504.234375,
+      "width": 16,
+      "height": 16,
+      "top": 504.234375,
+      "right": 310,
+      "bottom": 520.234375,
+      "left": 294
+     },
+     "label": {
+      "x": 281,
+      "y": 491.234375,
+      "width": 444,
+      "height": 60.75,
+      "top": 491.234375,
+      "right": 725,
+      "bottom": 551.984375,
+      "left": 281
+     },
+     "ring": 4,
+     "visible": true
+    },
+    {
+     "section": "dashboard",
+     "outline": "solid",
+     "rect": {
+      "x": 683,
+      "y": 892.234375,
+      "width": 24,
+      "height": 24,
+      "top": 892.234375,
+      "right": 707,
+      "bottom": 916.234375,
+      "left": 683
+     },
+     "label": {
+      "x": 673,
+      "y": 882.234375,
+      "width": 44,
+      "height": 44,
+      "top": 882.234375,
+      "right": 717,
+      "bottom": 926.234375,
+      "left": 673
+     },
+     "ring": 4,
+     "visible": true
+    },
+    "draft controls exercised"
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      768,
+      1024
+     ],
+     "mode": "wide",
+     "width": 480,
+     "tracks": 1,
+     "columns": 1,
+     "inner": 444,
+     "tiles": [
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444,
+      444
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  }
+ },
+ "precover": {
+  "Preferences-Edit-standard-1440-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "failure": "reverted",
+     "requests": 1,
+     "message": "Preferences need your attention\nFixture refusal. Check the layout.",
+     "focus": "field-settings_dashboard_layout_standard",
+     "retained": "standard",
+     "disabled": true
+    },
+    {
+     "revertedStatus": "Save unconfirmed"
+    },
+    {
+     "failure": "validation",
+     "requests": 2,
+     "message": "Preferences need your attention\nFixture refusal. Check the layout.",
+     "focus": "field-settings_dashboard_layout_standard",
+     "retained": "wide",
+     "disabled": false
+    },
+    {
+     "failure": "stale",
+     "requests": 3,
+     "message": "Preferences need your attention\n\nThis save could not be confirmed. Your draft is retained. Reload the saved preferences before trying again.",
+     "focus": "preferences-errors",
+     "retained": "wide",
+     "disabled": false
+    },
+    {
+     "failure": "retry",
+     "requests": 4,
+     "message": "",
+     "focus": "",
+     "retained": "wide",
+     "disabled": true
+    }
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      1440,
+      900
+     ],
+     "mode": "standard",
+     "width": 1100,
+     "tracks": 2,
+     "columns": 3,
+     "inner": 1064,
+     "tiles": [
+      348,
+      348,
+      348,
+      348,
+      348,
+      348,
+      348,
+      348,
+      348,
+      348,
+      348
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Preferences-Edit-standard-320-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "failure": "reverted",
+     "requests": 1,
+     "message": "Preferences need your attention\nFixture refusal. Check the layout.",
+     "focus": "field-settings_dashboard_layout_standard",
+     "retained": "standard",
+     "disabled": true
+    },
+    {
+     "revertedStatus": "Save unconfirmed"
+    },
+    {
+     "failure": "validation",
+     "requests": 2,
+     "message": "Preferences need your attention\nFixture refusal. Check the layout.",
+     "focus": "field-settings_dashboard_layout_standard",
+     "retained": "wide",
+     "disabled": false
+    },
+    {
+     "failure": "stale",
+     "requests": 3,
+     "message": "Preferences need your attention\n\nThis save could not be confirmed. Your draft is retained. Reload the saved preferences before trying again.",
+     "focus": "preferences-errors",
+     "retained": "wide",
+     "disabled": false
+    },
+    {
+     "failure": "retry",
+     "requests": 4,
+     "message": "",
+     "focus": "",
+     "retained": "wide",
+     "disabled": true
+    }
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      320,
+      900
+     ],
+     "mode": "standard",
+     "width": 288,
+     "tracks": 1,
+     "columns": 1,
+     "inner": 252,
+     "tiles": [
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Preferences-Edit-standard-390-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "failure": "reverted",
+     "requests": 1,
+     "message": "Preferences need your attention\nFixture refusal. Check the layout.",
+     "focus": "field-settings_dashboard_layout_standard",
+     "retained": "standard",
+     "disabled": true
+    },
+    {
+     "revertedStatus": "Save unconfirmed"
+    },
+    {
+     "failure": "validation",
+     "requests": 2,
+     "message": "Preferences need your attention\nFixture refusal. Check the layout.",
+     "focus": "field-settings_dashboard_layout_standard",
+     "retained": "wide",
+     "disabled": false
+    },
+    {
+     "failure": "stale",
+     "requests": 3,
+     "message": "Preferences need your attention\n\nThis save could not be confirmed. Your draft is retained. Reload the saved preferences before trying again.",
+     "focus": "preferences-errors",
+     "retained": "wide",
+     "disabled": false
+    },
+    {
+     "failure": "retry",
+     "requests": 4,
+     "message": "",
+     "focus": "",
+     "retained": "wide",
+     "disabled": true
+    }
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      390,
+      900
+     ],
+     "mode": "standard",
+     "width": 358,
+     "tracks": 1,
+     "columns": 1,
+     "inner": 322,
+     "tiles": [
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  }
+ },
+ "pairbuy": {
+  "Career-SkillsPlanner-standard-1440-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "columns": 10,
+     "rows": 6
+    },
+    {
+     "button": {
+      "x": 1197,
+      "y": 313.09375,
+      "width": 174,
+      "height": 44
+     },
+     "error": {
+      "x": 850.484375,
+      "y": 368.59375,
+      "width": 520.515625,
+      "height": 38
+     },
+     "height": 900
+    },
+    "insufficient budget, lost response and changed plan",
+    {
+     "simulatedTransport": "Failed to load resource: net::ERR_CONNECTION_RESET"
+    }
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      1440,
+      900
+     ],
+     "mode": null,
+     "width": null,
+     "tracks": null,
+     "columns": null,
+     "inner": null,
+     "tiles": null,
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Career-SkillsPlanner-standard-320-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "columns": 10,
+     "rows": 6
+    },
+    {
+     "button": {
+      "x": 35,
+      "y": 197.9375,
+      "width": 174,
+      "height": 44
+     },
+     "error": {
+      "x": 35,
+      "y": 249.9375,
+      "width": 252,
+      "height": 78
+     },
+     "height": 568
+    },
+    "insufficient budget, lost response and changed plan",
+    {
+     "simulatedTransport": "Failed to load resource: net::ERR_CONNECTION_RESET"
+    }
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      320,
+      568
+     ],
+     "mode": null,
+     "width": null,
+     "tracks": null,
+     "columns": null,
+     "inner": null,
+     "tiles": null,
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Career-SkillsPlanner-standard-390-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "columns": 10,
+     "rows": 6
+    },
+    {
+     "button": {
+      "x": 35,
+      "y": 368.265625,
+      "width": 174,
+      "height": 44
+     },
+     "error": {
+      "x": 35,
+      "y": 420.265625,
+      "width": 322,
+      "height": 58
+     },
+     "height": 844
+    },
+    "insufficient budget, lost response and changed plan",
+    {
+     "simulatedTransport": "Failed to load resource: net::ERR_CONNECTION_RESET"
+    }
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      390,
+      844
+     ],
+     "mode": null,
+     "width": null,
+     "tracks": null,
+     "columns": null,
+     "inner": null,
+     "tiles": null,
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  }
+ },
+ "addprobe": {
+  "Career-SkillsPlanner-standard-1440-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "columns": 10,
+     "rows": 6
+    },
+    "delayed quote and selection reversal",
+    {
+     "button": {
+      "x": 1197,
+      "y": 313.09375,
+      "width": 174,
+      "height": 44
+     },
+     "error": {
+      "x": 850.484375,
+      "y": 368.59375,
+      "width": 520.515625,
+      "height": 38
+     },
+     "height": 900
+    },
+    "insufficient budget, lost response and changed plan",
+    "separate picker refusal",
+    {
+     "simulatedTransport": "Failed to load resource: net::ERR_CONNECTION_RESET"
+    }
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      1440,
+      900
+     ],
+     "mode": null,
+     "width": null,
+     "tracks": null,
+     "columns": null,
+     "inner": null,
+     "tiles": null,
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Career-SkillsPlanner-standard-320-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "columns": 10,
+     "rows": 6
+    },
+    "delayed quote and selection reversal",
+    {
+     "button": {
+      "x": 35,
+      "y": 197.9375,
+      "width": 174,
+      "height": 44
+     },
+     "error": {
+      "x": 35,
+      "y": 249.9375,
+      "width": 252,
+      "height": 78
+     },
+     "height": 568
+    },
+    "insufficient budget, lost response and changed plan",
+    "separate picker refusal",
+    {
+     "simulatedTransport": "Failed to load resource: net::ERR_CONNECTION_RESET"
+    }
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      320,
+      568
+     ],
+     "mode": null,
+     "width": null,
+     "tracks": null,
+     "columns": null,
+     "inner": null,
+     "tiles": null,
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Career-SkillsPlanner-standard-390-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "columns": 10,
+     "rows": 6
+    },
+    "delayed quote and selection reversal",
+    {
+     "button": {
+      "x": 35,
+      "y": 368.265625,
+      "width": 174,
+      "height": 44
+     },
+     "error": {
+      "x": 35,
+      "y": 420.265625,
+      "width": 322,
+      "height": 58
+     },
+     "height": 844
+    },
+    "insufficient budget, lost response and changed plan",
+    "separate picker refusal",
+    {
+     "simulatedTransport": "Failed to load resource: net::ERR_CONNECTION_RESET"
+    }
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      390,
+      844
+     ],
+     "mode": null,
+     "width": null,
+     "tracks": null,
+     "columns": null,
+     "inner": null,
+     "tiles": null,
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  }
+ },
+ "pairtext": {
+  "Preferences-Edit-standard-320-dark-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "size": 100,
+     "nav": {
+      "labels": [
+       [
+        "Home",
+        15.71875,
+        49.859375,
+        179,
+        196,
+        44
+       ],
+       [
+        "Career",
+        79.625,
+        117.15625,
+        179,
+        196,
+        44
+       ],
+       [
+        "Legacy",
+        144.46875,
+        183.53125,
+        179,
+        196,
+        44
+       ],
+       [
+        "Cards",
+        213.515625,
+        245.6875,
+        179,
+        196,
+        44
+       ],
+       [
+        "More",
+        279.9375,
+        310.984375,
+        179,
+        196,
+        44
+       ]
+      ],
+      "height": 45,
+      "width": 320
+     },
+     "bounds": {
+      "x": 0,
+      "y": 40,
+      "width": 320,
+      "height": 126
+     },
+     "tabs": [
+      {
+       "chrome": false,
+       "id": "field-theme_dark",
+       "name": "Midnight Circuit\nA dark nighttime appear",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "settings_character_accent_none",
+       "name": "No accent\nKeep the base appearance.",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_active_career",
+       "name": "Active career",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_data_status",
+       "name": "Needs you",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_recent_veterans",
+       "name": "Recent veterans",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_quick_actions",
+       "name": "Quick actions",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Reset layout to defaults",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Speed",
+       "name": "Speed",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Stamina",
+       "name": "Stamina",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Power",
+       "name": "Power",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Guts",
+       "name": "Guts",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Wit",
+       "name": "Wit",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_default_scenario",
+       "name": "Not set\nURA Finale",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-failure_estimate",
+       "name": "Numeric failure estimate",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Export everything as JSON",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Write a backup",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Home",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Career",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Legacy",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Cards",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "More",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Skip to content",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "?\nHelp",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Save changes",
+       "visible": true,
+       "save": true
+      }
+     ]
+    },
+    {
+     "size": 150,
+     "nav": {
+      "labels": [
+       [
+        "Home",
+        14.390625,
+        65.609375,
+        132,
+        156,
+        44
+       ],
+       [
+        "Career",
+        91.84375,
+        148.140625,
+        132,
+        156,
+        44
+       ],
+       [
+        "Legacy",
+        170.703125,
+        229.28125,
+        132,
+        156,
+        44
+       ],
+       [
+        "Cards",
+        255.875,
+        304.125,
+        132,
+        156,
+        44
+       ],
+       [
+        "More",
+        143.09375,
+        189.671875,
+        176,
+        200,
+        44
+       ]
+      ],
+      "height": 89,
+      "width": 320
+     },
+     "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 320,
+      "height": 122
+     },
+     "tabs": [
+      {
+       "chrome": false,
+       "id": "field-theme_dark",
+       "name": "Midnight Circuit\nA dark nighttime appear",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "settings_character_accent_none",
+       "name": "No accent\nKeep the base appearance.",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_active_career",
+       "name": "Active career",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_data_status",
+       "name": "Needs you",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_recent_veterans",
+       "name": "Recent veterans",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_quick_actions",
+       "name": "Quick actions",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Reset layout to defaults",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Speed",
+       "name": "Speed",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Stamina",
+       "name": "Stamina",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Power",
+       "name": "Power",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Guts",
+       "name": "Guts",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Wit",
+       "name": "Wit",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_default_scenario",
+       "name": "Not set\nURA Finale",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-failure_estimate",
+       "name": "Numeric failure estimate",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Export everything as JSON",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Write a backup",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Home",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Career",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Legacy",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Cards",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "More",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Skip to content",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "?\nHelp",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Save changes",
+       "visible": true,
+       "save": true
+      }
+     ]
+    },
+    {
+     "size": 200,
+     "nav": {
+      "labels": [
+       [
+        "Home",
+        19.1875,
+        87.46875,
+        127,
+        160,
+        44
+       ],
+       [
+        "Career",
+        122.453125,
+        197.515625,
+        127,
+        160,
+        44
+       ],
+       [
+        "Legacy",
+        227.609375,
+        305.71875,
+        127,
+        160,
+        44
+       ],
+       [
+        "Cards",
+        51.828125,
+        116.15625,
+        171,
+        204,
+        44
+       ],
+       [
+        "More",
+        221.46875,
+        283.5625,
+        171,
+        204,
+        44
+       ]
+      ],
+      "height": 89,
+      "width": 320
+     },
+     "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 320,
+      "height": 122
+     },
+     "tabs": [
+      {
+       "chrome": false,
+       "id": "field-theme_dark",
+       "name": "Midnight Circuit\nA dark nighttime appear",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "settings_character_accent_none",
+       "name": "No accent\nKeep the base appearance.",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_active_career",
+       "name": "Active career",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_data_status",
+       "name": "Needs you",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_recent_veterans",
+       "name": "Recent veterans",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_quick_actions",
+       "name": "Quick actions",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Reset layout to defaults",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Speed",
+       "name": "Speed",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Stamina",
+       "name": "Stamina",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Power",
+       "name": "Power",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Guts",
+       "name": "Guts",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Wit",
+       "name": "Wit",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_default_scenario",
+       "name": "Not set\nURA Finale",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-failure_estimate",
+       "name": "Numeric failure estimate",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Export everything as JSON",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Write a backup",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Home",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Career",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Legacy",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Cards",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "More",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Skip to content",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "?\nHelp",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Save changes",
+       "visible": true,
+       "save": true
+      }
+     ]
+    }
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      320,
+      210
+     ],
+     "mode": "standard",
+     "width": 288,
+     "tracks": 1,
+     "columns": 1,
+     "inner": 252,
+     "tiles": [
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Preferences-Edit-standard-320-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "size": 100,
+     "nav": {
+      "labels": [
+       [
+        "Home",
+        15.71875,
+        49.859375,
+        537,
+        554,
+        44
+       ],
+       [
+        "Career",
+        79.625,
+        117.15625,
+        537,
+        554,
+        44
+       ],
+       [
+        "Legacy",
+        144.46875,
+        183.53125,
+        537,
+        554,
+        44
+       ],
+       [
+        "Cards",
+        213.515625,
+        245.6875,
+        537,
+        554,
+        44
+       ],
+       [
+        "More",
+        279.9375,
+        310.984375,
+        537,
+        554,
+        44
+       ]
+      ],
+      "height": 45,
+      "width": 320
+     },
+     "bounds": {
+      "x": 0,
+      "y": 203,
+      "width": 320,
+      "height": 321
+     },
+     "tabs": [
+      {
+       "chrome": false,
+       "id": "field-theme_light",
+       "name": "Azure Daybreak\nA bright daytime appearan",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "settings_character_accent_none",
+       "name": "No accent\nKeep the base appearance.",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_active_career",
+       "name": "Active career",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_data_status",
+       "name": "Needs you",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_recent_veterans",
+       "name": "Recent veterans",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_quick_actions",
+       "name": "Quick actions",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Reset layout to defaults",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Speed",
+       "name": "Speed",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Stamina",
+       "name": "Stamina",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Power",
+       "name": "Power",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Guts",
+       "name": "Guts",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Wit",
+       "name": "Wit",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_default_scenario",
+       "name": "Not set\nURA Finale",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-failure_estimate",
+       "name": "Numeric failure estimate",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Export everything as JSON",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Write a backup",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Home",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Career",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Legacy",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Cards",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "More",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Skip to content",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "?\nHelp",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Save changes",
+       "visible": true,
+       "save": true
+      }
+     ]
+    },
+    {
+     "size": 150,
+     "nav": {
+      "labels": [
+       [
+        "Home",
+        14.390625,
+        65.609375,
+        490,
+        514,
+        44
+       ],
+       [
+        "Career",
+        91.84375,
+        148.140625,
+        490,
+        514,
+        44
+       ],
+       [
+        "Legacy",
+        170.703125,
+        229.28125,
+        490,
+        514,
+        44
+       ],
+       [
+        "Cards",
+        255.875,
+        304.125,
+        490,
+        514,
+        44
+       ],
+       [
+        "More",
+        143.09375,
+        189.671875,
+        534,
+        558,
+        44
+       ]
+      ],
+      "height": 89,
+      "width": 320
+     },
+     "bounds": {
+      "x": 0,
+      "y": 139.203125,
+      "width": 320,
+      "height": 340.796875
+     },
+     "tabs": [
+      {
+       "chrome": false,
+       "id": "field-theme_light",
+       "name": "Azure Daybreak\nA bright daytime appearan",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "settings_character_accent_none",
+       "name": "No accent\nKeep the base appearance.",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_active_career",
+       "name": "Active career",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_data_status",
+       "name": "Needs you",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_recent_veterans",
+       "name": "Recent veterans",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_quick_actions",
+       "name": "Quick actions",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Reset layout to defaults",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Speed",
+       "name": "Speed",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Stamina",
+       "name": "Stamina",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Power",
+       "name": "Power",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Guts",
+       "name": "Guts",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Wit",
+       "name": "Wit",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_default_scenario",
+       "name": "Not set\nURA Finale",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-failure_estimate",
+       "name": "Numeric failure estimate",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Export everything as JSON",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Write a backup",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Home",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Career",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Legacy",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Cards",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "More",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Skip to content",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "?\nHelp",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Save changes",
+       "visible": true,
+       "save": true
+      }
+     ]
+    },
+    {
+     "size": 200,
+     "nav": {
+      "labels": [
+       [
+        "Home",
+        19.1875,
+        87.46875,
+        485,
+        518,
+        44
+       ],
+       [
+        "Career",
+        122.453125,
+        197.515625,
+        485,
+        518,
+        44
+       ],
+       [
+        "Legacy",
+        227.609375,
+        305.71875,
+        485,
+        518,
+        44
+       ],
+       [
+        "Cards",
+        51.828125,
+        116.15625,
+        529,
+        562,
+        44
+       ],
+       [
+        "More",
+        221.46875,
+        283.5625,
+        529,
+        562,
+        44
+       ]
+      ],
+      "height": 89,
+      "width": 320
+     },
+     "bounds": {
+      "x": 0,
+      "y": 139.203125,
+      "width": 320,
+      "height": 340.796875
+     },
+     "tabs": [
+      {
+       "chrome": false,
+       "id": "field-theme_light",
+       "name": "Azure Daybreak\nA bright daytime appearan",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "settings_character_accent_none",
+       "name": "No accent\nKeep the base appearance.",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_active_career",
+       "name": "Active career",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_data_status",
+       "name": "Needs you",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_recent_veterans",
+       "name": "Recent veterans",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_quick_actions",
+       "name": "Quick actions",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Reset layout to defaults",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Speed",
+       "name": "Speed",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Stamina",
+       "name": "Stamina",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Power",
+       "name": "Power",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Guts",
+       "name": "Guts",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Wit",
+       "name": "Wit",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_default_scenario",
+       "name": "Not set\nURA Finale",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-failure_estimate",
+       "name": "Numeric failure estimate",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Export everything as JSON",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Write a backup",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Home",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Career",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Legacy",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Cards",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "More",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Skip to content",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "?\nHelp",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Save changes",
+       "visible": true,
+       "save": true
+      }
+     ]
+    }
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      320,
+      568
+     ],
+     "mode": "standard",
+     "width": 288,
+     "tracks": 1,
+     "columns": 1,
+     "inner": 252,
+     "tiles": [
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252,
+      252
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  },
+  "Preferences-Edit-standard-390-light-open": {
+   "manifest": "618cb01a4b9e760e0e31c38573cff56a2d61ccdfcc44d79bb17c49b327350355",
+   "browser": "156.0.8078.79",
+   "issues": [],
+   "errors": [],
+   "checks": [
+    {
+     "size": 100,
+     "nav": {
+      "labels": [
+       [
+        "Home",
+        22.71875,
+        56.859375,
+        813,
+        830,
+        44
+       ],
+       [
+        "Career",
+        100.625,
+        138.15625,
+        813,
+        830,
+        44
+       ],
+       [
+        "Legacy",
+        179.46875,
+        218.53125,
+        813,
+        830,
+        44
+       ],
+       [
+        "Cards",
+        262.515625,
+        294.6875,
+        813,
+        830,
+        44
+       ],
+       [
+        "More",
+        342.9375,
+        373.984375,
+        813,
+        830,
+        44
+       ]
+      ],
+      "height": 45,
+      "width": 390
+     },
+     "bounds": {
+      "x": 0,
+      "y": 479,
+      "width": 390,
+      "height": 321
+     },
+     "tabs": [
+      {
+       "chrome": false,
+       "id": "field-theme_light",
+       "name": "Azure Daybreak\nA bright daytime appearan",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "settings_character_accent_none",
+       "name": "No accent\nKeep the base appearance.",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_active_career",
+       "name": "Active career",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_data_status",
+       "name": "Needs you",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_recent_veterans",
+       "name": "Recent veterans",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_quick_actions",
+       "name": "Quick actions",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Reset layout to defaults",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Speed",
+       "name": "Speed",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Stamina",
+       "name": "Stamina",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Power",
+       "name": "Power",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Guts",
+       "name": "Guts",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Wit",
+       "name": "Wit",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_default_scenario",
+       "name": "Not set\nURA Finale",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-failure_estimate",
+       "name": "Numeric failure estimate",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Export everything as JSON",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Write a backup",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Home",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Career",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Legacy",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Cards",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "More",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Skip to content",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "?\nHelp",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Save changes",
+       "visible": true,
+       "save": true
+      }
+     ]
+    },
+    {
+     "size": 150,
+     "nav": {
+      "labels": [
+       [
+        "Home",
+        14.21875,
+        65.4375,
+        810,
+        834,
+        44
+       ],
+       [
+        "Career",
+        91.34375,
+        147.640625,
+        810,
+        834,
+        44
+       ],
+       [
+        "Legacy",
+        169.859375,
+        228.4375,
+        810,
+        834,
+        44
+       ],
+       [
+        "Cards",
+        254.6875,
+        302.9375,
+        810,
+        834,
+        44
+       ],
+       [
+        "More",
+        337.421875,
+        384,
+        810,
+        834,
+        44
+       ]
+      ],
+      "height": 45,
+      "width": 390
+     },
+     "bounds": {
+      "x": 0,
+      "y": 319,
+      "width": 390,
+      "height": 481
+     },
+     "tabs": [
+      {
+       "chrome": false,
+       "id": "field-theme_light",
+       "name": "Azure Daybreak\nA bright daytime appearan",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "settings_character_accent_none",
+       "name": "No accent\nKeep the base appearance.",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_active_career",
+       "name": "Active career",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_data_status",
+       "name": "Needs you",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_recent_veterans",
+       "name": "Recent veterans",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_quick_actions",
+       "name": "Quick actions",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Reset layout to defaults",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Speed",
+       "name": "Speed",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Stamina",
+       "name": "Stamina",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Power",
+       "name": "Power",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Guts",
+       "name": "Guts",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Wit",
+       "name": "Wit",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_default_scenario",
+       "name": "Not set\nURA Finale",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-failure_estimate",
+       "name": "Numeric failure estimate",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Export everything as JSON",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Write a backup",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Home",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Career",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Legacy",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Cards",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "More",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Skip to content",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "?\nHelp",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Save changes",
+       "visible": true,
+       "save": true
+      }
+     ]
+    },
+    {
+     "size": 200,
+     "nav": {
+      "labels": [
+       [
+        "Home",
+        14.609375,
+        82.890625,
+        761,
+        794,
+        44
+       ],
+       [
+        "Career",
+        108.71875,
+        183.78125,
+        761,
+        794,
+        44
+       ],
+       [
+        "Legacy",
+        204.6875,
+        282.796875,
+        761,
+        794,
+        44
+       ],
+       [
+        "Cards",
+        309.078125,
+        373.40625,
+        761,
+        794,
+        44
+       ],
+       [
+        "More",
+        172.46875,
+        234.5625,
+        805,
+        838,
+        44
+       ]
+      ],
+      "height": 89,
+      "width": 390
+     },
+     "bounds": {
+      "x": 0,
+      "y": 249.609375,
+      "width": 390,
+      "height": 506.390625
+     },
+     "tabs": [
+      {
+       "chrome": false,
+       "id": "field-theme_light",
+       "name": "Azure Daybreak\nA bright daytime appearan",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "settings_character_accent_none",
+       "name": "No accent\nKeep the base appearance.",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_active_career",
+       "name": "Active career",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_data_status",
+       "name": "Needs you",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_recent_veterans",
+       "name": "Recent veterans",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "dashboard_card_quick_actions",
+       "name": "Quick actions",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Reset layout to defaults",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Speed",
+       "name": "Speed",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Stamina",
+       "name": "Stamina",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Power",
+       "name": "Power",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Guts",
+       "name": "Guts",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_stat_target_defaults_Wit",
+       "name": "Wit",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-settings_default_scenario",
+       "name": "Not set\nURA Finale",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "field-failure_estimate",
+       "name": "Numeric failure estimate",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Export everything as JSON",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Write a backup",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Home",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Career",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Legacy",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Cards",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "More",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Skip to content",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "?\nHelp",
+       "visible": true,
+       "save": false
+      },
+      {
+       "chrome": false,
+       "id": "",
+       "name": "Save changes",
+       "visible": true,
+       "save": true
+      }
+     ]
+    }
+   ],
+   "geometry": [
+    {
+     "viewport": [
+      390,
+      844
+     ],
+     "mode": "standard",
+     "width": 358,
+     "tracks": 1,
+     "columns": 1,
+     "inner": 322,
+     "tiles": [
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322,
+      322
+     ],
+     "overflow": false,
+     "property": null,
+     "value": null
+    }
+   ]
+  }
+ }
+}
