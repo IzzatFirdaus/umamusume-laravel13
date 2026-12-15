@@ -336,8 +336,10 @@ test('SkillsPlanner only posts a current selection once while adding a skill', a
     const picker = () => descendants(root).find((node) => node.props?.label === 'Skill to add');
     const submit = () => picker().parentNode.props.onSubmit({ preventDefault() {} });
     const button = () => picker().parentNode.childNodes.find((node) => node.props?.type === 'submit');
+    const selectionVisible = () => descendants(root).some((node) => ownText(node).includes('Selected: Café'));
     picker().props.onSelect(skill);
     await nextTick();
+    assert.equal(selectionVisible(), true);
     assert.equal(button().props.disabled, false);
     submit();
     await nextTick();
@@ -353,6 +355,7 @@ test('SkillsPlanner only posts a current selection once while adding a skill', a
     picker().props.onSelect(skill);
     props.picker_skills = [{ id: 43, name: 'Other' }];
     await nextTick();
+    assert.equal(selectionVisible(), false);
     submit();
     assert.equal(posts.length, 1, 'removed option');
     picker().props.onSelect(skill);

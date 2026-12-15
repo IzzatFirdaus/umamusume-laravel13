@@ -436,8 +436,8 @@ const pickerError = computed(() => {
 });
 
 const pickerBusy = computed(() => form.processing || pickerForm.processing);
-const canAddSkill = computed(() => !pickerBusy.value
-    && props.picker_skills.some((skill) => skill.id === pickedSkillId.value));
+const pickedSkill = computed(() => props.picker_skills.find((skill) => skill.id === pickedSkillId.value));
+const canAddSkill = computed(() => !pickerBusy.value && pickedSkill.value !== undefined);
 
 watch(() => props.picker_skills.map((skill) => skill.id), (ids) => {
     if (pickedSkillId.value !== null && !ids.includes(pickedSkillId.value)) {
@@ -744,7 +744,7 @@ const coverageConstants = computed(() =>
                     :options="props.picker_skills.map(s => ({ id: s.id, name: s.name, type: '' }))"
                     label="Skill to add"
                     placeholder="Search and add a skill…"
-                    hint="Pick a skill by name; type to filter. The selected skill is added to the run."
+                    hint="Type to filter, then select a skill and choose Add to run."
                     :disabled="pickerBusy"
                     @search-change="pickedSkillId = null"
                     @select="onSkillPicked"
@@ -753,6 +753,9 @@ const coverageConstants = computed(() =>
                     Add to run
                 </BaseButton>
             </form>
+            <p role="status" class="text-sm text-ink-strong" data-picked-skill>
+                <span v-if="pickedSkill" class="mt-2 block break-words">Selected: {{ pickedSkill.name }}</span>
+            </p>
         </section>
 
         <details class="card mt-3.5">

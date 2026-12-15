@@ -198,14 +198,11 @@ function handleClickOutside(event: MouseEvent): void {
 </script>
 
 <template>
-    <label
-        v-if="label"
-        :for="inputId"
-        class="flex flex-col gap-1"
-    >
-        <span class="text-xs font-extrabold uppercase tracking-[0.06em] text-ink-muted">
+    <!-- An option click inside a wrapping label also activates the input, reopening the list. -->
+    <div v-if="label" class="flex flex-col gap-1">
+        <label :for="inputId" class="text-xs font-extrabold uppercase tracking-[0.06em] text-ink-muted">
             {{ label }}
-        </span>
+        </label>
 
         <div ref="containerRef" class="relative" :class="{ 'ring-2 ring-brand-chrome': isOpen }">
             <BaseInput
@@ -282,7 +279,7 @@ function handleClickOutside(event: MouseEvent): void {
                     :id="`${listId}-option-${index}`"
                     role="option"
                     :aria-selected="index === highlightedIndex"
-                    class="px-3 py-2 cursor-pointer text-sm select-none transition-colors"
+                    class="flex min-h-11 items-center px-3 py-2 cursor-pointer text-sm select-none transition-colors"
                     :class="[
                         index === highlightedIndex
                             ? 'bg-brand-chrome text-on-brand-chrome'
@@ -305,5 +302,5 @@ function handleClickOutside(event: MouseEvent): void {
         </div>
 
         <p v-if="hint" class="text-xs text-ink-muted" :id="hintId">{{ hint }}</p>
-    </label>
+    </div>
 </template>
