@@ -1,4 +1,4 @@
-// Real compiled components, intercepted visits only. Run with --workflow manual|result|planner|turn|setup|confirm.
+// Real compiled components, intercepted visits only. Run with --workflow manual|result|planner|turn|setup|confirm|legacy|veterans.
 import { fixture, routes } from './frontend-lab-fixtures.mjs';
 
 export const task = process.argv[process.argv.indexOf('--workflow') + 1];
@@ -6,6 +6,38 @@ import { cockpit } from './frontend-lab-career.mjs';
 
 const corrections = {turn:'Career/TurnEdit',setup:'Career/Snapshot/Setup',confirm:'Career/Snapshot/Review'};
 export function prepare(pages) {
+    if (task === 'legacy') {
+        const key = 'Legacy/Compare';
+        const comparable = [11,12,13,14,15].map(id=>({id,label:'Run '+id}));
+        const columns = comparable.slice(0,2).map(({id})=>({
+            veteran_id:null, run_id:id, trainee:'Fixture', tags:[], notes:null, hasSelection:true,
+            caps:[{stat:'speed',label:'Speed',value:null,note:null}],
+            graph:{trainee:{name:'Fixture'},parents:[{
+                slot:'parent_a',label:'Parent A',name:'Shared',rank:null,is_guest:id===11,
+                ancestors:[{slot:'a',name:'Ancestor '+id}], sparks:[{kind:'Stat',kind_label:'Stat',target:'Speed',stars:2}],
+                spark_counts:[{kind:'Stat',kind_label:'Stat',count:1}],probability:{value:null,title:'Unknown'},
+            },{
+                slot:'parent_b',label:'Parent B',name:'Second',rank:null,is_guest:id===12,
+                ancestors:[],sparks:[],spark_counts:[],probability:{value:null,title:'Unknown'},
+            }]},
+        }));
+        routes[key]=['/legacy/compare?runs%5B0%5D=11&runs%5B1%5D=12',
+            {...pages[key][1],maxRuns:4,comparable:comparable.slice(1),columns,sparkKinds:{Stat:'Stat'}}];
+        return key;
+    }
+    if (task === 'veterans') {
+        const key='Veterans/Index', props=routes[key][1];
+        const data=[21,22,23,24,25,26,27].map(id=>({
+            id,run_id:id+100,label:'Career '+id,trainee:'Fixture '+id,scenario_label:'URA Finale',status_label:'Completed',
+            tags:['Fixture'],veteran_url:'/veterans/'+id,portrait_url:null,saved_at:null,blue:0,pink:1,unique:0,
+            used_as_parent_count:0,transfer_url:null,
+        }));
+        routes['Veterans/Compare']=['/veterans/compare',pages['Veterans/Compare'][1]];
+        props.compare_max=6;
+        props.totalCount=data.length;
+        props.veterans={...props.veterans,data,total:data.length,from:1,to:data.length};
+        return key;
+    }
     if (Object.hasOwn(corrections,task)) {
         const key = corrections[task];
         routes[key] = pages[key];
@@ -50,6 +82,7 @@ export function prepare(pages) {
 }
 
 export async function probe({page,component,mode,theme,url,origin,issues,output,name,errors}) {
+    if (task==='legacy'||task==='veterans') return comparisonProbe({page,component,mode,theme,url,origin,issues,output,name});
     if (Object.hasOwn(corrections,task)) return correctionProbe({page,component,mode,theme,url,origin,issues,output,name,errors});
     const checks = [];
     const propsFor = () => structuredClone(fixture(component,mode,theme,null,url));
@@ -268,5 +301,167 @@ async function correctionProbe({page,component,mode,theme,url,origin,issues,outp
             await page.screenshot({path:output+'/'+name+'-disconnect.png'});
         }
     }
+    return checks;
+}
+
+async function comparisonProbe({page,component,mode,theme,url,origin,issues,output,name}) {
+    page.setDefaultTimeout(4500);
+    const checks=[];
+    const legacy=task==='legacy';
+    const box=id=>page.locator((legacy?'#legacy-compare-run-':'#compare-')+id);
+    const selection=async(step,expected)=>{
+        const checked=await page.locator(legacy?'[id^=legacy-compare-run-]:checked':'input[id^=compare-]:checked')
+            .evaluateAll(nodes=>nodes.map(n=>Number(n.id.split('-').at(-1))).sort());
+        checks.push({step,checked});
+        if (String(checked)!==String(expected)) issues.push(step);
+    };
+    if (legacy) {
+        await selection('indexed URL',[11,12]);
+        const rental=await page.locator('tr').filter({hasText:'Rented from a friend'}).locator('td').allTextContents();
+        checks.push({rental});
+        if(!rental.at(-1)?.includes('differs')) issues.push('rented parent identity');
+        if (await page.getByText(/Nothing decisive: all/).count()) issues.push('false agreement');
+        for(const id of [11,12]) {
+            await page.getByText('Ancestor '+id,{exact:true}).first().waitFor();
+            if(!await box(id).isChecked()) await box(id).press('Space');
+        }
+        for(const id of [13,14]) await box(id).press('Space');
+        if(!await box(15).isDisabled()) issues.push('fifth choice available');
+        await box(11).press('Space');
+        await box(15).press('Space');
+        await selection('replacement',[12,13,14,15]);
+    } else {
+        for(const id of [22,21,23,25,26,27]) await box(id).press('Space');
+        if(!await box(24).isDisabled()) issues.push('seventh choice available');
+        await box(21).press('Space');
+        await box(24).press('Space');
+        await selection('replacement',[22,23,24,25,26,27]);
+        await page.route(origin+url+'?*',async route=>{
+            const u=new URL(route.request().url());
+            const props=structuredClone(fixture(component,mode,theme,null,url));
+            props.filters.search=u.searchParams.get('search');
+            props.order=u.searchParams.get('order');
+            if(props.filters.search==='Fixture 22') {
+                props.veterans.data=props.veterans.data.filter(v=>v.id===22);
+                props.veterans.total=props.veterans.to=1;
+            }
+            if(props.order==='oldest') props.veterans.data.reverse();
+            checks.push({query:u.search});
+            if(!['Fixture','Fixture 22'].includes(props.filters.search)) issues.push('lost search');
+            await route.fulfill({headers:{'X-Inertia':'true'},json:{component,props,url:u.pathname+u.search,version:'lab'}});
+        });
+        await page.locator('#veteran-filter-search').fill('Fixture 22');
+        await page.getByRole('button',{name:'Filter',exact:true}).press('Enter');
+        await box(23).waitFor({state:'detached'});
+        await selection('narrowed',[22]);
+        await page.route(origin+url,route=>route.fulfill({headers:{'X-Inertia':'true'},json:{
+            component,props:fixture(component,mode,theme,null,url),url,version:'lab',
+        }}));
+        await page.getByRole('link',{name:'Clear',exact:true}).press('Enter');
+        await box(23).waitFor();
+        await selection('clear filter',[22,23,24,25,26,27]);
+        if(await page.locator('#veteran-filter-search').inputValue()) issues.push('clear search');
+        await page.locator('#veteran-filter-search').fill('Fixture');
+        for(const name of ['Filter','Oldest first']) {
+            await page.evaluate(()=>{window.done=false;document.addEventListener('inertia:finish',()=>window.done=true,{once:true});});
+            await page.getByRole('button',{name,exact:true}).press('Enter');
+            await page.waitForFunction(()=>window.done);
+            await selection(name,[22,23,24,25,26,27]);
+            if(name==='Oldest first' && await page.locator('input[id^=compare-]').first().getAttribute('id')!=='compare-27') issues.push('sort order');
+        }
+    }
+    let attempts=0;
+    const target=legacy?'Legacy/Index':'Veterans/Index';
+    const key=legacy?'runs':'veterans';
+    const expected=legacy?[12,13,14,15]:[22,23,25,26,27,24];
+    const refusal=legacy?'That run is not in this library.':'That career is not in the library.';
+    await page.route(origin+(legacy?'/legacy':'/veterans')+'/compare**',async route=>{
+        const ids=[...new URL(route.request().url()).searchParams]
+            .filter(([k])=>k.startsWith(key+'[')).map(([,id])=>Number(id));
+        checks.push({ids});
+        if(String(ids)!==String(expected)) issues.push('wrong submission order');
+        if(++attempts>=2) {
+            const destination=legacy?'Legacy/Compare':'Veterans/Compare';
+            const next=new URL(route.request().url());
+            const props=structuredClone(fixture(destination,mode,theme,null,next.pathname));
+            if(legacy) {
+                const same=props.columns[0];
+                props.columns=ids.map(run_id=>({...structuredClone(same),run_id}));
+                if(attempts===3) props.columns[0].graph.parents[0].ancestors[0].name='Different ancestor';
+                if(attempts===4) {
+                    props.comparable=props.comparable.filter(option=>option.id!==12);
+                    Object.assign(props.columns[0],{hasSelection:false,graph:{trainee:{name:null},parents:[]}});
+                }
+            } else {
+                props.selected=ids;
+                props.columns=ids.map((id,i)=>({
+                    ...routes[component][1].veterans.data.find(v=>v.id===id),
+                    trainee_ja:null,notes:null,hasSelection:i!==1,builder_url:null,
+                    career:{turns:4,energy:i===0?0:null,fans:null},stats:{Speed:30,Stamina:null,Power:null,Guts:null,Wit:null},
+                    counts:{skills:0,races:0},aptitudes:[],
+                })).reverse();
+            }
+            return route.fulfill({headers:{'X-Inertia':'true'},json:{component:destination,props,url:next.pathname+next.search,version:'lab'}});
+        }
+        const back=routes[target][0];
+        const props=structuredClone(fixture(target,mode,theme,null,back));
+        props.errors[key+'.0']=refusal;
+        await route.fulfill({headers:{'X-Inertia':'true'},json:{component:target,props,url:back,version:'lab'}});
+    });
+    await page.evaluate(()=>{window.done=false;document.addEventListener('inertia:finish',()=>window.done=true,{once:true});});
+    const compare=page.getByRole('button',{name:'Compare',exact:true});
+    if(await compare.isEnabled()) {
+        await compare.press('Enter');
+        await page.waitForFunction(()=>window.done);
+        const alert=await page.locator('[role=alert]:focus').allTextContents();
+        checks.push({alert});
+        if(!alert.join(' ').includes(refusal)) issues.push('missing refusal');
+        if(legacy) {
+            const blank='/legacy/compare';
+            const props=structuredClone(fixture(component,mode,theme,null,blank));
+            props.columns=[];
+            await page.route(origin+blank,route=>route.fulfill({headers:{'X-Inertia':'true'},json:{
+                component,props,url:blank,version:'lab',
+            }}));
+            await page.getByRole('link',{name:'Compare two pairs'}).press('Enter');
+            await box(12).waitFor();
+            for(const id of [12,13,14,15]) await box(id).press('Space');
+        } else {
+            await selection('refusal',[22,23,24,25,26,27]);
+            if(await page.locator('#veteran-filter-search').inputValue()) issues.push('stale refusal filter');
+        }
+        await compare.press('Enter');
+        if(legacy) {
+            await page.getByText(/Nothing decisive: all/).waitFor();
+            await selection('identical columns',[12,13,14,15]);
+            await compare.press('Enter');
+            await page.getByText('Different ancestor',{exact:true}).waitFor();
+            if(await page.getByText(/Nothing decisive: all/).count()) issues.push('ancestry ignored');
+        } else {
+            const row=page.getByRole('row',{name:/^Energy/});
+            await row.waitFor();
+            const energy=await row.locator('td').allTextContents();
+            const sparks=await page.locator('tr').filter({has:page.getByText('Blue Sparks',{exact:true})}).locator('td').allTextContents();
+            if(sparks[0]?.trim()!=='0'||!sparks[1]?.includes('N/A')) issues.push('unknown Spark set conflated with zero');
+            checks.push({sparks});
+            const labels=await page.locator('table thead a').allTextContents();
+            checks.push({labels,energy});
+            if(String(labels)!==String(expected.map(id=>'Career '+id)) ||
+                energy[0].trim()!=='0'||energy[1].trim()==='0') issues.push('career order or missing value');
+            if(page.viewportSize().width<1024) {
+                await page.getByRole('button',{name:'Next career'}).press('Enter');
+                await page.getByText('Fixture 23 (2 of 6)',{exact:true}).waitFor();
+                if(!await row.locator('td').nth(1).isVisible()) issues.push('pager');
+            }
+        }
+        await page.screenshot({path:output+'/'+name+'-success.png'});
+        if(legacy) {
+            await compare.press('Enter');
+            await page.getByText(/run #12 .*no recorded selection/).first().waitFor();
+            await box(12).press('Space');
+            await selection('remove unrecorded linked run',[13,14,15]);
+        }
+        if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)) issues.push('destination overflow');
+    } else issues.push('lost compare action');
     return checks;
 }

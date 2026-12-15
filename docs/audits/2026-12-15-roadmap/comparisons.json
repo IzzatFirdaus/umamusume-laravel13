@@ -1,0 +1,1509 @@
+{
+  "p2before/Legacy-Compare-standard-1440-light-open": {
+    "issues": [
+      "indexed URL",
+      "false agreement",
+      "fifth choice available",
+      "replacement",
+      "wrong submission order",
+      "missing refusal"
+    ],
+    "errors": [],
+    "manifest": "8c6dd870eede539f5fb8dd4c92a5df3ae02486cf418731c03e61b72af0f3c10d",
+    "checks": [
+      {
+        "step": "indexed URL",
+        "checked": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "step": "replacement",
+        "checked": [
+          12
+        ]
+      },
+      {
+        "ids": [
+          13,
+          14,
+          11,
+          15
+        ]
+      },
+      {
+        "alert": []
+      }
+    ]
+  },
+  "p2before/Legacy-Compare-standard-390-dark-open": {
+    "issues": [
+      "indexed URL",
+      "false agreement",
+      "fifth choice available",
+      "replacement",
+      "wrong submission order",
+      "missing refusal"
+    ],
+    "errors": [],
+    "manifest": "8c6dd870eede539f5fb8dd4c92a5df3ae02486cf418731c03e61b72af0f3c10d",
+    "checks": [
+      {
+        "step": "indexed URL",
+        "checked": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "step": "replacement",
+        "checked": [
+          12
+        ]
+      },
+      {
+        "ids": [
+          13,
+          14,
+          11,
+          15
+        ]
+      },
+      {
+        "alert": []
+      }
+    ]
+  },
+  "p2before/Veterans-Index-standard-1440-light-open": {
+    "issues": [
+      "Oldest first",
+      "lost compare action"
+    ],
+    "errors": [],
+    "manifest": "8c6dd870eede539f5fb8dd4c92a5df3ae02486cf418731c03e61b72af0f3c10d",
+    "checks": [
+      {
+        "step": "replacement",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "query": "?order=newest&search=Fixture"
+      },
+      {
+        "step": "Filter",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "query": "?order=oldest&search=Fixture"
+      },
+      {
+        "step": "Oldest first",
+        "checked": []
+      }
+    ]
+  },
+  "p2before/Veterans-Index-standard-390-dark-open": {
+    "issues": [
+      "Oldest first",
+      "lost compare action"
+    ],
+    "errors": [],
+    "manifest": "8c6dd870eede539f5fb8dd4c92a5df3ae02486cf418731c03e61b72af0f3c10d",
+    "checks": [
+      {
+        "step": "replacement",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "query": "?order=newest&search=Fixture"
+      },
+      {
+        "step": "Filter",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "query": "?order=oldest&search=Fixture"
+      },
+      {
+        "step": "Oldest first",
+        "checked": []
+      }
+    ]
+  },
+  "p2more/Veterans-Index-standard-1440-light-open": {
+    "issues": [
+      "stale refusal filter"
+    ],
+    "errors": [],
+    "manifest": "c15ccc201d0d3da9639726f85a7a5186c00ec93fcfe55633c3d02a0c9f403ebb",
+    "checks": [
+      {
+        "step": "replacement",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "query": "?order=newest&search=Fixture"
+      },
+      {
+        "step": "Filter",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "query": "?order=oldest&search=Fixture"
+      },
+      {
+        "step": "Oldest first",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "ids": [
+          22,
+          23,
+          25,
+          26,
+          27,
+          24
+        ]
+      },
+      {
+        "alert": [
+          "That career is not in the library."
+        ]
+      },
+      {
+        "step": "refusal",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "ids": [
+          22,
+          23,
+          25,
+          26,
+          27,
+          24
+        ]
+      },
+      {
+        "labels": [
+          "Career 22",
+          "Career 23",
+          "Career 25",
+          "Career 26",
+          "Career 27",
+          "Career 24"
+        ],
+        "energy": [
+          "0",
+          " N/A, No logged turn on this career carries an end-of-turn Energy figure.No logged turn on this career carries an end-of-turn Energy figure.",
+          " N/A, No logged turn on this career carries an end-of-turn Energy figure.No logged turn on this career carries an end-of-turn Energy figure.",
+          " N/A, No logged turn on this career carries an end-of-turn Energy figure.No logged turn on this career carries an end-of-turn Energy figure.",
+          " N/A, No logged turn on this career carries an end-of-turn Energy figure.No logged turn on this career carries an end-of-turn Energy figure.",
+          " N/A, No logged turn on this career carries an end-of-turn Energy figure.No logged turn on this career carries an end-of-turn Energy figure.",
+          "differs (1 of 6 recorded)"
+        ]
+      }
+    ]
+  },
+  "p2more/Veterans-Index-standard-390-dark-open": {
+    "issues": [
+      "stale refusal filter"
+    ],
+    "errors": [],
+    "manifest": "c15ccc201d0d3da9639726f85a7a5186c00ec93fcfe55633c3d02a0c9f403ebb",
+    "checks": [
+      {
+        "step": "replacement",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "query": "?order=newest&search=Fixture"
+      },
+      {
+        "step": "Filter",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "query": "?order=oldest&search=Fixture"
+      },
+      {
+        "step": "Oldest first",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "ids": [
+          22,
+          23,
+          25,
+          26,
+          27,
+          24
+        ]
+      },
+      {
+        "alert": [
+          "That career is not in the library."
+        ]
+      },
+      {
+        "step": "refusal",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "ids": [
+          22,
+          23,
+          25,
+          26,
+          27,
+          24
+        ]
+      },
+      {
+        "labels": [
+          "Career 22",
+          "Career 23",
+          "Career 25",
+          "Career 26",
+          "Career 27",
+          "Career 24"
+        ],
+        "energy": [
+          "0",
+          " N/A, No logged turn on this career carries an end-of-turn Energy figure.No logged turn on this career carries an end-of-turn Energy figure.",
+          " N/A, No logged turn on this career carries an end-of-turn Energy figure.No logged turn on this career carries an end-of-turn Energy figure.",
+          " N/A, No logged turn on this career carries an end-of-turn Energy figure.No logged turn on this career carries an end-of-turn Energy figure.",
+          " N/A, No logged turn on this career carries an end-of-turn Energy figure.No logged turn on this career carries an end-of-turn Energy figure.",
+          " N/A, No logged turn on this career carries an end-of-turn Energy figure.No logged turn on this career carries an end-of-turn Energy figure.",
+          "differs (1 of 6 recorded)"
+        ]
+      }
+    ]
+  },
+  "p2guest/Legacy-Compare-standard-1440-light-open": {
+    "issues": [
+      "rented parent identity"
+    ],
+    "errors": [],
+    "manifest": "c15ccc201d0d3da9639726f85a7a5186c00ec93fcfe55633c3d02a0c9f403ebb",
+    "checks": [
+      {
+        "step": "indexed URL",
+        "checked": [
+          11,
+          12
+        ]
+      },
+      {
+        "rental": [
+          "A",
+          "B",
+          "same"
+        ]
+      },
+      {
+        "step": "replacement",
+        "checked": [
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "ids": [
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "alert": [
+          "That run is not in this library."
+        ]
+      },
+      {
+        "ids": [
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "step": "identical columns",
+        "checked": [
+          12,
+          13,
+          14,
+          15
+        ]
+      }
+    ]
+  },
+  "p2guest/Legacy-Compare-standard-390-dark-open": {
+    "issues": [
+      "rented parent identity"
+    ],
+    "errors": [],
+    "manifest": "c15ccc201d0d3da9639726f85a7a5186c00ec93fcfe55633c3d02a0c9f403ebb",
+    "checks": [
+      {
+        "step": "indexed URL",
+        "checked": [
+          11,
+          12
+        ]
+      },
+      {
+        "rental": [
+          "A",
+          "B",
+          "same"
+        ]
+      },
+      {
+        "step": "replacement",
+        "checked": [
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "ids": [
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "alert": [
+          "That run is not in this library."
+        ]
+      },
+      {
+        "ids": [
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "step": "identical columns",
+        "checked": [
+          12,
+          13,
+          14,
+          15
+        ]
+      }
+    ]
+  },
+  "p2end/Legacy-Compare-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 86,
+        "width": 1100,
+        "height": 33.59375,
+        "top": 86,
+        "right": 1388,
+        "bottom": 119.59375,
+        "left": 288
+      }
+    },
+    "checks": [
+      {
+        "step": "indexed URL",
+        "checked": [
+          11,
+          12
+        ]
+      },
+      {
+        "rental": [
+          "A",
+          "B",
+          "differs (2 values)"
+        ]
+      },
+      {
+        "step": "replacement",
+        "checked": [
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "ids": [
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "alert": [
+          "That run is not in this library."
+        ]
+      },
+      {
+        "ids": [
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "step": "identical columns",
+        "checked": [
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "ids": [
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "ids": [
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "step": "remove unrecorded linked run",
+        "checked": [
+          13,
+          14,
+          15
+        ]
+      }
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-i6DSSUUj.js": "cfb09d37a0f2f28928a043d9197cba3f5d80f84f47c095ed113c58cde07c7a20",
+      "/build/assets/Compare-Bot6QHNp.js": "e3492c709ec17d2d6091131db2536b5444558dd70046f3ccad7ac8724df57adf",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-DmMTJqz4.js": "cda4559aaf0cb20cec95ef3b9d4d300f652c0e933074fbdb5c7cb0c6674383dd",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-COKbIy0S.js": "29b7f19ef1c03d5d1840e3edb5702da831d43566c04c4ee1fdca11be57c0619a",
+      "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-D_rtviih.js": "932d77b31084aaeda8b63f5d2380146489d513174bc033b707950cf2e6c66a49",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-DebdpGme.js": "774fea77b4bc42b9fd3026ffea7100416899d994a81f13dbb159214e25341490",
+      "/build/assets/Index-BaimmKnC.js": "bad0ec7f3a56638bff72fc36eeed1328473e366192a422a0c4ee409346184e8d",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-Bsryif88.js": "7920a6998a3dfaf5703ae86effc003fc03fd9131ae451a1a1588c1c1029a4708",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91"
+    },
+    "probes": [],
+    "manifest": "b33b98e88d1c720974b66c8b0d36d722919f121deddf26531bed91d8fd121f28",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  },
+  "p2end/Legacy-Compare-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 86,
+        "width": 358,
+        "height": 33.59375,
+        "top": 86,
+        "right": 374,
+        "bottom": 119.59375,
+        "left": 16
+      }
+    },
+    "checks": [
+      {
+        "step": "indexed URL",
+        "checked": [
+          11,
+          12
+        ]
+      },
+      {
+        "rental": [
+          "A",
+          "B",
+          "differs (2 values)"
+        ]
+      },
+      {
+        "step": "replacement",
+        "checked": [
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "ids": [
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "alert": [
+          "That run is not in this library."
+        ]
+      },
+      {
+        "ids": [
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "step": "identical columns",
+        "checked": [
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "ids": [
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "ids": [
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "step": "remove unrecorded linked run",
+        "checked": [
+          13,
+          14,
+          15
+        ]
+      }
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-i6DSSUUj.js": "cfb09d37a0f2f28928a043d9197cba3f5d80f84f47c095ed113c58cde07c7a20",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-COKbIy0S.js": "29b7f19ef1c03d5d1840e3edb5702da831d43566c04c4ee1fdca11be57c0619a",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-DmMTJqz4.js": "cda4559aaf0cb20cec95ef3b9d4d300f652c0e933074fbdb5c7cb0c6674383dd",
+      "/build/assets/Compare-Bot6QHNp.js": "e3492c709ec17d2d6091131db2536b5444558dd70046f3ccad7ac8724df57adf",
+      "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-D_rtviih.js": "932d77b31084aaeda8b63f5d2380146489d513174bc033b707950cf2e6c66a49",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd",
+      "/build/assets/Index-BaimmKnC.js": "bad0ec7f3a56638bff72fc36eeed1328473e366192a422a0c4ee409346184e8d",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-DebdpGme.js": "774fea77b4bc42b9fd3026ffea7100416899d994a81f13dbb159214e25341490",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-Bsryif88.js": "7920a6998a3dfaf5703ae86effc003fc03fd9131ae451a1a1588c1c1029a4708",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91"
+    },
+    "probes": [],
+    "manifest": "b33b98e88d1c720974b66c8b0d36d722919f121deddf26531bed91d8fd121f28",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  },
+  "p2end/Veterans-Index-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 109,
+        "width": 594.875,
+        "height": 33.59375,
+        "top": 109,
+        "right": 882.875,
+        "bottom": 142.59375,
+        "left": 288
+      }
+    },
+    "checks": [
+      {
+        "step": "replacement",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "query": "?order=newest&search=Fixture%2022"
+      },
+      {
+        "step": "narrowed",
+        "checked": [
+          22
+        ]
+      },
+      {
+        "step": "clear filter",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "query": "?order=newest&search=Fixture"
+      },
+      {
+        "step": "Filter",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "query": "?order=oldest&search=Fixture"
+      },
+      {
+        "step": "Oldest first",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "ids": [
+          22,
+          23,
+          25,
+          26,
+          27,
+          24
+        ]
+      },
+      {
+        "alert": [
+          "That career is not in the library."
+        ]
+      },
+      {
+        "step": "refusal",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "ids": [
+          22,
+          23,
+          25,
+          26,
+          27,
+          24
+        ]
+      },
+      {
+        "sparks": [
+          "0",
+          " N/A, No Legacy read-back on this career, so its Spark set was never recorded.No Legacy read-back on this career, so its Spark set was never recorded.",
+          "0",
+          "0",
+          "0",
+          "0",
+          "differs (5 of 6 recorded)"
+        ]
+      },
+      {
+        "labels": [
+          "Career 22",
+          "Career 23",
+          "Career 25",
+          "Career 26",
+          "Career 27",
+          "Career 24"
+        ],
+        "energy": [
+          "0",
+          " N/A, No logged turn on this career carries an end-of-turn Energy figure.No logged turn on this career carries an end-of-turn Energy figure.",
+          " N/A, No logged turn on this career carries an end-of-turn Energy figure.No logged turn on this career carries an end-of-turn Energy figure.",
+          " N/A, No logged turn on this career carries an end-of-turn Energy figure.No logged turn on this career carries an end-of-turn Energy figure.",
+          " N/A, No logged turn on this career carries an end-of-turn Energy figure.No logged turn on this career carries an end-of-turn Energy figure.",
+          " N/A, No logged turn on this career carries an end-of-turn Energy figure.No logged turn on this career carries an end-of-turn Energy figure.",
+          "differs (1 of 6 recorded)"
+        ]
+      }
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-i6DSSUUj.js": "cfb09d37a0f2f28928a043d9197cba3f5d80f84f47c095ed113c58cde07c7a20",
+      "/build/assets/Index-DshDDLzX.js": "f0408511594229e20bcab029219929b2efced175df95fb2f16c3254d65020cd4",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/Pagination.vue_vue_type_script_setup_true_lang-DFAOy0uc.js": "c9effca8299b8a0d5468ae98bb1a25141d87c3bef78513d5711226cd17bcb23b",
+      "/build/assets/Card.vue_vue_type_script_setup_true_lang-DG6561W_.js": "8dc39c628cb02acfe37b34b66f7eb1dbac620177a10ab2ef9d254cea5063d967",
+      "/build/assets/Tile.vue_vue_type_script_setup_true_lang-CQzcvHtZ.js": "f177bc0b373285ad53249c6b9627d86c12274fa45c3ce5cf5e0f41ba6774f99d",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-COKbIy0S.js": "29b7f19ef1c03d5d1840e3edb5702da831d43566c04c4ee1fdca11be57c0619a",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-DebdpGme.js": "774fea77b4bc42b9fd3026ffea7100416899d994a81f13dbb159214e25341490",
+      "/build/assets/ArtworkSlot.vue_vue_type_script_setup_true_lang-aisml8wl.js": "f5b6a4e4fff12f1006a91ee0ad351ed5407e690cf0b1b4a1ed3668a89d17e5f4",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-DmMTJqz4.js": "cda4559aaf0cb20cec95ef3b9d4d300f652c0e933074fbdb5c7cb0c6674383dd",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-CKY1F8ZI.js": "aa944a619c20e0ae9d61ef220c8c47da69b71a71e7bc86995b5c1c464142371c",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-t1tHtNv9.js": "396458f6700996ebf42b03a9693ebd591c8bdadbaf4a49317b01787d3bb664aa",
+      "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-D_rtviih.js": "932d77b31084aaeda8b63f5d2380146489d513174bc033b707950cf2e6c66a49",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-s1TvgAfT.js": "7bd13e94f7e4062ff6dee9c4b96832838dbc4018e95bd6e41ec23421a19fad69",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-Bsryif88.js": "7920a6998a3dfaf5703ae86effc003fc03fd9131ae451a1a1588c1c1029a4708",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/Compare-DIs5Lb14.css": "d97d0e19784299d2416bf769dd4cc6127af07919746d3417eb64beb46c6f3545",
+      "/build/assets/Compare-CSK5Ljhm.js": "34a3a3c3d674e1f372b57c9b74ea4402862a488a21f697fd5279af7461ebd0b5",
+      "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js": "cb85b0f263dbe24e857338301c0627076592e9f1f1a5662929f86d2c126444aa"
+    },
+    "probes": [],
+    "manifest": "b33b98e88d1c720974b66c8b0d36d722919f121deddf26531bed91d8fd121f28",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  },
+  "p2end/Veterans-Index-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 109,
+        "width": 358,
+        "height": 33.59375,
+        "top": 109,
+        "right": 374,
+        "bottom": 142.59375,
+        "left": 16
+      }
+    },
+    "checks": [
+      {
+        "step": "replacement",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "query": "?order=newest&search=Fixture%2022"
+      },
+      {
+        "step": "narrowed",
+        "checked": [
+          22
+        ]
+      },
+      {
+        "step": "clear filter",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "query": "?order=newest&search=Fixture"
+      },
+      {
+        "step": "Filter",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "query": "?order=oldest&search=Fixture"
+      },
+      {
+        "step": "Oldest first",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "ids": [
+          22,
+          23,
+          25,
+          26,
+          27,
+          24
+        ]
+      },
+      {
+        "alert": [
+          "That career is not in the library."
+        ]
+      },
+      {
+        "step": "refusal",
+        "checked": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "ids": [
+          22,
+          23,
+          25,
+          26,
+          27,
+          24
+        ]
+      },
+      {
+        "sparks": [
+          "0",
+          " N/A, No Legacy read-back on this career, so its Spark set was never recorded.No Legacy read-back on this career, so its Spark set was never recorded.",
+          "0",
+          "0",
+          "0",
+          "0",
+          "differs (5 of 6 recorded)"
+        ]
+      },
+      {
+        "labels": [
+          "Career 22",
+          "Career 23",
+          "Career 25",
+          "Career 26",
+          "Career 27",
+          "Career 24"
+        ],
+        "energy": [
+          "0",
+          " N/A, No logged turn on this career carries an end-of-turn Energy figure.No logged turn on this career carries an end-of-turn Energy figure.",
+          " N/A, No logged turn on this career carries an end-of-turn Energy figure.No logged turn on this career carries an end-of-turn Energy figure.",
+          " N/A, No logged turn on this career carries an end-of-turn Energy figure.No logged turn on this career carries an end-of-turn Energy figure.",
+          " N/A, No logged turn on this career carries an end-of-turn Energy figure.No logged turn on this career carries an end-of-turn Energy figure.",
+          " N/A, No logged turn on this career carries an end-of-turn Energy figure.No logged turn on this career carries an end-of-turn Energy figure.",
+          "differs (1 of 6 recorded)"
+        ]
+      }
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-i6DSSUUj.js": "cfb09d37a0f2f28928a043d9197cba3f5d80f84f47c095ed113c58cde07c7a20",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-DmMTJqz4.js": "cda4559aaf0cb20cec95ef3b9d4d300f652c0e933074fbdb5c7cb0c6674383dd",
+      "/build/assets/Index-DshDDLzX.js": "f0408511594229e20bcab029219929b2efced175df95fb2f16c3254d65020cd4",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-DebdpGme.js": "774fea77b4bc42b9fd3026ffea7100416899d994a81f13dbb159214e25341490",
+      "/build/assets/Card.vue_vue_type_script_setup_true_lang-DG6561W_.js": "8dc39c628cb02acfe37b34b66f7eb1dbac620177a10ab2ef9d254cea5063d967",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-COKbIy0S.js": "29b7f19ef1c03d5d1840e3edb5702da831d43566c04c4ee1fdca11be57c0619a",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-t1tHtNv9.js": "396458f6700996ebf42b03a9693ebd591c8bdadbaf4a49317b01787d3bb664aa",
+      "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-D_rtviih.js": "932d77b31084aaeda8b63f5d2380146489d513174bc033b707950cf2e6c66a49",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-s1TvgAfT.js": "7bd13e94f7e4062ff6dee9c4b96832838dbc4018e95bd6e41ec23421a19fad69",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-CKY1F8ZI.js": "aa944a619c20e0ae9d61ef220c8c47da69b71a71e7bc86995b5c1c464142371c",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-Bsryif88.js": "7920a6998a3dfaf5703ae86effc003fc03fd9131ae451a1a1588c1c1029a4708",
+      "/build/assets/Pagination.vue_vue_type_script_setup_true_lang-DFAOy0uc.js": "c9effca8299b8a0d5468ae98bb1a25141d87c3bef78513d5711226cd17bcb23b",
+      "/build/assets/ArtworkSlot.vue_vue_type_script_setup_true_lang-aisml8wl.js": "f5b6a4e4fff12f1006a91ee0ad351ed5407e690cf0b1b4a1ed3668a89d17e5f4",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/Tile.vue_vue_type_script_setup_true_lang-CQzcvHtZ.js": "f177bc0b373285ad53249c6b9627d86c12274fa45c3ce5cf5e0f41ba6774f99d",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd",
+      "/build/assets/Compare-DIs5Lb14.css": "d97d0e19784299d2416bf769dd4cc6127af07919746d3417eb64beb46c6f3545",
+      "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js": "cb85b0f263dbe24e857338301c0627076592e9f1f1a5662929f86d2c126444aa",
+      "/build/assets/Compare-CSK5Ljhm.js": "34a3a3c3d674e1f372b57c9b74ea4402862a488a21f697fd5279af7461ebd0b5"
+    },
+    "probes": [],
+    "manifest": "b33b98e88d1c720974b66c8b0d36d722919f121deddf26531bed91d8fd121f28",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  },
+  "p2end/Career-TurnEdit-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 109,
+        "width": 293.9375,
+        "height": 33.59375,
+        "top": 109,
+        "right": 581.9375,
+        "bottom": 142.59375,
+        "left": 288
+      }
+    },
+    "checks": [
+      "first",
+      "second",
+      "disconnect",
+      "cancel",
+      "contradiction",
+      "mismatch",
+      "confirmed"
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-i6DSSUUj.js": "cfb09d37a0f2f28928a043d9197cba3f5d80f84f47c095ed113c58cde07c7a20",
+      "/build/assets/TurnEdit-PKHnBpqE.js": "5bf45427bbec305947cc5552de5b0cc11c8323b527811c1143ddcbd865a07905",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-CKY1F8ZI.js": "aa944a619c20e0ae9d61ef220c8c47da69b71a71e7bc86995b5c1c464142371c",
+      "/build/assets/StatBadge.vue_vue_type_script_setup_true_lang-B3PDRK2n.js": "56550cb58e733b47a8a5a62e676a384874d54fd7d30261d4119a8f2214c2c13d",
+      "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-DOuSmfk9.js": "aedb7e73c7538364dfcd423b5a87a353bdea3ce408f8113378e046d9dfbe9f18",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-Bsryif88.js": "7920a6998a3dfaf5703ae86effc003fc03fd9131ae451a1a1588c1c1029a4708",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-t1tHtNv9.js": "396458f6700996ebf42b03a9693ebd591c8bdadbaf4a49317b01787d3bb664aa",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-DebdpGme.js": "774fea77b4bc42b9fd3026ffea7100416899d994a81f13dbb159214e25341490",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-COKbIy0S.js": "29b7f19ef1c03d5d1840e3edb5702da831d43566c04c4ee1fdca11be57c0619a",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a"
+    },
+    "probes": [],
+    "manifest": "b33b98e88d1c720974b66c8b0d36d722919f121deddf26531bed91d8fd121f28",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  },
+  "p2end/Career-TurnEdit-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 135.671875,
+        "width": 293.9375,
+        "height": 33.59375,
+        "top": 135.671875,
+        "right": 309.9375,
+        "bottom": 169.265625,
+        "left": 16
+      }
+    },
+    "checks": [
+      "first",
+      "second",
+      "disconnect",
+      "cancel",
+      "contradiction",
+      "mismatch",
+      "confirmed"
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-i6DSSUUj.js": "cfb09d37a0f2f28928a043d9197cba3f5d80f84f47c095ed113c58cde07c7a20",
+      "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-DOuSmfk9.js": "aedb7e73c7538364dfcd423b5a87a353bdea3ce408f8113378e046d9dfbe9f18",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-t1tHtNv9.js": "396458f6700996ebf42b03a9693ebd591c8bdadbaf4a49317b01787d3bb664aa",
+      "/build/assets/StatBadge.vue_vue_type_script_setup_true_lang-B3PDRK2n.js": "56550cb58e733b47a8a5a62e676a384874d54fd7d30261d4119a8f2214c2c13d",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-DebdpGme.js": "774fea77b4bc42b9fd3026ffea7100416899d994a81f13dbb159214e25341490",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/TurnEdit-PKHnBpqE.js": "5bf45427bbec305947cc5552de5b0cc11c8323b527811c1143ddcbd865a07905",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-COKbIy0S.js": "29b7f19ef1c03d5d1840e3edb5702da831d43566c04c4ee1fdca11be57c0619a",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-CKY1F8ZI.js": "aa944a619c20e0ae9d61ef220c8c47da69b71a71e7bc86995b5c1c464142371c",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-Bsryif88.js": "7920a6998a3dfaf5703ae86effc003fc03fd9131ae451a1a1588c1c1029a4708",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd"
+    },
+    "probes": [],
+    "manifest": "b33b98e88d1c720974b66c8b0d36d722919f121deddf26531bed91d8fd121f28",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  },
+  "p2end/Career-Snapshot-Setup-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 109,
+        "width": 594.875,
+        "height": 33.59375,
+        "top": 109,
+        "right": 882.875,
+        "bottom": 142.59375,
+        "left": 288
+      }
+    },
+    "checks": [
+      "first",
+      "second",
+      "disconnect",
+      "cancel",
+      "contradiction",
+      "mismatch",
+      "confirmed"
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-i6DSSUUj.js": "cfb09d37a0f2f28928a043d9197cba3f5d80f84f47c095ed113c58cde07c7a20",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-DebdpGme.js": "774fea77b4bc42b9fd3026ffea7100416899d994a81f13dbb159214e25341490",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-COKbIy0S.js": "29b7f19ef1c03d5d1840e3edb5702da831d43566c04c4ee1fdca11be57c0619a",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-D_rtviih.js": "932d77b31084aaeda8b63f5d2380146489d513174bc033b707950cf2e6c66a49",
+      "/build/assets/StatBadge.vue_vue_type_script_setup_true_lang-B3PDRK2n.js": "56550cb58e733b47a8a5a62e676a384874d54fd7d30261d4119a8f2214c2c13d",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-t1tHtNv9.js": "396458f6700996ebf42b03a9693ebd591c8bdadbaf4a49317b01787d3bb664aa",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-CKY1F8ZI.js": "aa944a619c20e0ae9d61ef220c8c47da69b71a71e7bc86995b5c1c464142371c",
+      "/build/assets/BaseTextarea.vue_vue_type_script_setup_true_lang-BQEZDi8p.js": "6bd593a0e2b6cba70ab339e67a6beb24ffa4e21d3dacd4e845d98aa59ce16841",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-s1TvgAfT.js": "7bd13e94f7e4062ff6dee9c4b96832838dbc4018e95bd6e41ec23421a19fad69",
+      "/build/assets/Setup-C2tNe8kw.js": "e678089962c2e4297b184dccb382a68eb04a085baa58f7a098fc3798dbae083d",
+      "/build/assets/useImeSafeSubmit-BkkyDLqZ.js": "cf60c3341ddf4ea6a6614f283c254e025c94b62948f852bf183ca6cba40d1fbd",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/Review-BXj5gYb8.js": "40473739e49e85304d17472b669880666c6b546e91a8512baaf7ec68dfca655e"
+    },
+    "probes": [],
+    "manifest": "b33b98e88d1c720974b66c8b0d36d722919f121deddf26531bed91d8fd121f28",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  },
+  "p2end/Career-Snapshot-Setup-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 109,
+        "width": 358,
+        "height": 67.1875,
+        "top": 109,
+        "right": 374,
+        "bottom": 176.1875,
+        "left": 16
+      }
+    },
+    "checks": [
+      "first",
+      "second",
+      "disconnect",
+      "cancel",
+      "contradiction",
+      "mismatch",
+      "confirmed"
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-i6DSSUUj.js": "cfb09d37a0f2f28928a043d9197cba3f5d80f84f47c095ed113c58cde07c7a20",
+      "/build/assets/Setup-C2tNe8kw.js": "e678089962c2e4297b184dccb382a68eb04a085baa58f7a098fc3798dbae083d",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-DebdpGme.js": "774fea77b4bc42b9fd3026ffea7100416899d994a81f13dbb159214e25341490",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-COKbIy0S.js": "29b7f19ef1c03d5d1840e3edb5702da831d43566c04c4ee1fdca11be57c0619a",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/StatBadge.vue_vue_type_script_setup_true_lang-B3PDRK2n.js": "56550cb58e733b47a8a5a62e676a384874d54fd7d30261d4119a8f2214c2c13d",
+      "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-D_rtviih.js": "932d77b31084aaeda8b63f5d2380146489d513174bc033b707950cf2e6c66a49",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-s1TvgAfT.js": "7bd13e94f7e4062ff6dee9c4b96832838dbc4018e95bd6e41ec23421a19fad69",
+      "/build/assets/useImeSafeSubmit-BkkyDLqZ.js": "cf60c3341ddf4ea6a6614f283c254e025c94b62948f852bf183ca6cba40d1fbd",
+      "/build/assets/BaseTextarea.vue_vue_type_script_setup_true_lang-BQEZDi8p.js": "6bd593a0e2b6cba70ab339e67a6beb24ffa4e21d3dacd4e845d98aa59ce16841",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-CKY1F8ZI.js": "aa944a619c20e0ae9d61ef220c8c47da69b71a71e7bc86995b5c1c464142371c",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-t1tHtNv9.js": "396458f6700996ebf42b03a9693ebd591c8bdadbaf4a49317b01787d3bb664aa",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd",
+      "/build/assets/Review-BXj5gYb8.js": "40473739e49e85304d17472b669880666c6b546e91a8512baaf7ec68dfca655e"
+    },
+    "probes": [],
+    "manifest": "b33b98e88d1c720974b66c8b0d36d722919f121deddf26531bed91d8fd121f28",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  },
+  "p2end/Career-Snapshot-Review-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 86,
+        "width": 1100,
+        "height": 33.59375,
+        "top": 86,
+        "right": 1388,
+        "bottom": 119.59375,
+        "left": 288
+      }
+    },
+    "checks": [
+      "first",
+      "second",
+      "disconnect",
+      "cancel",
+      "contradiction",
+      "mismatch",
+      "missing",
+      "changed",
+      "confirmed"
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/spa-i6DSSUUj.js": "cfb09d37a0f2f28928a043d9197cba3f5d80f84f47c095ed113c58cde07c7a20",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/Review-BXj5gYb8.js": "40473739e49e85304d17472b669880666c6b546e91a8512baaf7ec68dfca655e",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-COKbIy0S.js": "29b7f19ef1c03d5d1840e3edb5702da831d43566c04c4ee1fdca11be57c0619a",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-DOuSmfk9.js": "aedb7e73c7538364dfcd423b5a87a353bdea3ce408f8113378e046d9dfbe9f18",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-DmMTJqz4.js": "cda4559aaf0cb20cec95ef3b9d4d300f652c0e933074fbdb5c7cb0c6674383dd",
+      "/build/assets/Cockpit-D6OtSmuH.js": "fcee1b25b9d757fb677fb5a746624bbff1a9e625c9633d455c43824e9096a75a",
+      "/build/assets/AlertRow.vue_vue_type_script_setup_true_lang-BeigC1Pt.js": "1fcb52c53bd87f14566417ceefa9d71d292639509718e9c7103242a179d0ac50",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-s1TvgAfT.js": "7bd13e94f7e4062ff6dee9c4b96832838dbc4018e95bd6e41ec23421a19fad69",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-DebdpGme.js": "774fea77b4bc42b9fd3026ffea7100416899d994a81f13dbb159214e25341490",
+      "/build/assets/ProvenanceBadge.vue_vue_type_script_setup_true_lang-BFppNM5v.js": "ceb788483f385a266e4fb31daffa026369d5522c68773480a28c373c4fccda57",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-Bsryif88.js": "7920a6998a3dfaf5703ae86effc003fc03fd9131ae451a1a1588c1c1029a4708"
+    },
+    "probes": [],
+    "manifest": "b33b98e88d1c720974b66c8b0d36d722919f121deddf26531bed91d8fd121f28",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "aria-valid-attr-value",
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  },
+  "p2end/Career-Snapshot-Review-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 86,
+        "width": 358,
+        "height": 33.59375,
+        "top": 86,
+        "right": 374,
+        "bottom": 119.59375,
+        "left": 16
+      }
+    },
+    "checks": [
+      "first",
+      "second",
+      "disconnect",
+      "cancel",
+      "contradiction",
+      "mismatch",
+      "missing",
+      "changed",
+      "confirmed"
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-i6DSSUUj.js": "cfb09d37a0f2f28928a043d9197cba3f5d80f84f47c095ed113c58cde07c7a20",
+      "/build/assets/Review-BXj5gYb8.js": "40473739e49e85304d17472b669880666c6b546e91a8512baaf7ec68dfca655e",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-COKbIy0S.js": "29b7f19ef1c03d5d1840e3edb5702da831d43566c04c4ee1fdca11be57c0619a",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd",
+      "/build/assets/CareerLayout.vue_vue_type_script_setup_true_lang-DOuSmfk9.js": "aedb7e73c7538364dfcd423b5a87a353bdea3ce408f8113378e046d9dfbe9f18",
+      "/build/assets/Cockpit-D6OtSmuH.js": "fcee1b25b9d757fb677fb5a746624bbff1a9e625c9633d455c43824e9096a75a",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-DmMTJqz4.js": "cda4559aaf0cb20cec95ef3b9d4d300f652c0e933074fbdb5c7cb0c6674383dd",
+      "/build/assets/AlertRow.vue_vue_type_script_setup_true_lang-BeigC1Pt.js": "1fcb52c53bd87f14566417ceefa9d71d292639509718e9c7103242a179d0ac50",
+      "/build/assets/ProvenanceBadge.vue_vue_type_script_setup_true_lang-BFppNM5v.js": "ceb788483f385a266e4fb31daffa026369d5522c68773480a28c373c4fccda57",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+      "/build/assets/LinkButton.vue_vue_type_script_setup_true_lang-Bsryif88.js": "7920a6998a3dfaf5703ae86effc003fc03fd9131ae451a1a1588c1c1029a4708",
+      "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-DebdpGme.js": "774fea77b4bc42b9fd3026ffea7100416899d994a81f13dbb159214e25341490",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-s1TvgAfT.js": "7bd13e94f7e4062ff6dee9c4b96832838dbc4018e95bd6e41ec23421a19fad69"
+    },
+    "probes": [],
+    "manifest": "b33b98e88d1c720974b66c8b0d36d722919f121deddf26531bed91d8fd121f28",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "aria-valid-attr-value",
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  }
+}

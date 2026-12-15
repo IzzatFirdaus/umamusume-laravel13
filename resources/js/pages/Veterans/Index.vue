@@ -37,7 +37,7 @@ import ArtworkSlot from '../../components/ArtworkSlot.vue';
 import AbsenceValue from '../../components/AbsenceValue.vue';
 import { BaseInput, BaseSelect, BaseButton, BaseCheckbox, LinkButton } from '../../components/Form';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 
 interface Veteran {
     id: number;
@@ -138,9 +138,25 @@ function toggleChosen(id: number): void {
     }
 }
 
+const refusal = ref<HTMLElement | null>(null);
+const comparisonError = computed(() => Object.entries(errors.value)
+    .find(([key]) => key === 'veterans' || key.startsWith('veterans.'))?.[1]);
+
+function syncFilters(): void {
+    search.value = props.filters.search ?? '';
+    scenario.value = props.filters.scenario ?? '';
+    tag.value = props.filters.tag ?? '';
+}
+
 function compareSelected(): void {
     if (canCompare.value) {
-        router.get(props.compare_url, { veterans: selected.value });
+        router.get(props.compare_url, { veterans: selected.value }, {
+            preserveState: 'errors',
+            onError: () => {
+                syncFilters();
+                void nextTick(() => refusal.value?.focus());
+            },
+        });
     }
 }
 
@@ -178,7 +194,7 @@ function applyFilters(): void {
 // The order toggle is a link pair rather than a fourth form control, so it keeps the filter the Trainer
 // is already looking at instead of asking them to press Filter again.
 function visitOrder(order: 'newest' | 'oldest'): void {
-    router.get(props.searchAction, filteredQuery(order), { preserveScroll: true });
+    router.get(props.searchAction, filteredQuery(order), { preserveState: true, preserveScroll: true });
 }
 
 /**
@@ -249,6 +265,10 @@ const factorGrades: { family: string; note: string }[] = [
                 </template>
             </PageHeader>
         </template>
+
+        <p v-if="comparisonError" ref="refusal" role="alert" tabindex="-1" class="mb-4 text-sm text-risk">
+            {{ comparisonError }}
+        </p>
 
         <!--
             The wireframe's filter row (`veterans.html:70-75`): a name search that takes the space, then
@@ -327,10 +347,12 @@ const factorGrades: { family: string; note: string }[] = [
                     </BaseButton>
                 </div>
                 <BaseButton type="submit" variant="secondary">Filter</BaseButton>
-                <a
+                <Link
                     :href="props.searchAction"
+                    preserve-state
+                    @success="syncFilters"
                     class="inline-flex min-h-11 items-center px-2 text-sm text-ink-muted hover:underline transition-colors duration-150 ease-out"
-                >Clear</a>
+                >Clear</Link>
             </div>
         </form>
 

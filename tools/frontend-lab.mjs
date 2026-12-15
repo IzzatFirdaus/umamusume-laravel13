@@ -611,7 +611,7 @@ async function render(browser, component, mode, width, height, theme = 'light', 
             const u = new URL(req.url());
             const path = u.pathname;
             if (u.origin === origin && req.method() === 'GET') {
-                if (path === url && req.isNavigationRequest())
+                if (u.pathname + u.search === url && req.isNavigationRequest())
                     return route.fulfill({
                         contentType: 'text/html',
                         body: html(component, mode, theme, accent, url),

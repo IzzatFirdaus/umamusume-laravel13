@@ -1783,7 +1783,7 @@ Three surfaces, one record-only notice (`LegacyController::RECORD_ONLY_NOTICE`):
 
 1. **Browse (`pages/Legacy/Index.vue`)** — the Veteran library through `ListVeterans`: a `totalCount` line, a `tag` facet that narrows, and the `filters`, `scenarios` and `trainees` props whose three search facets no query answers and so render as unstyled (plan §7 C3). An empty library states what is missing, why it matters and what to do, in the §29 voice.
 2. **Builder (`pages/Legacy/Builder.vue`)** — six nodes as nested list items with `border-l` connectors; parents assigned through a labelled `<select>`, never a drag (WCAG 2.2 SC 2.5.7); ancestors and Sparks entered as names; each Spark a `SparkChip` spelling kind and star count so no fact is carried by colour alone (WCAG 1.4.1). The edit form seeds from the stored payload, including the `affinity` grade. The chance a Spark rolls is `N/A` with its reason in a `title`.
-3. **Compare (`pages/Legacy/Compare.vue`)** — one table, a run per column and each stored property as a row header (16 rows: the eleven stored properties plus the five Spark kinds), scrollable inside a focusable labelled region at narrow widths. Nothing is scored, ranked or totalled (`ADR-0020` §3), and the caption says so in words.
+3. **Compare (`pages/Legacy/Compare.vue`)** — Initialize from returned run IDs, including linked runs outside the recent picker. Keep checked runs removable at the cap. Compare ancestry and rented slots. Refused requests announce the error on Legacy Lab. One table, a run per column and each stored property as a row header (16 rows: the eleven stored properties plus the five Spark kinds), scrollable inside a focusable labelled region at narrow widths. Nothing is scored, ranked or totalled (`ADR-0020` §3), and the caption says so in words.
 
 #### States
 
@@ -2537,6 +2537,8 @@ Implemented 2026-10-07 (slice D12).
 - **CLI surfaces** — `uma:fetch`, `uma:reparse`, `uma:backup`, `skill:manage`; not screens; referenced by four screens' empty-state copy verbatim.
 
 ### 4.16 SCR-VET-001 — Veteran library
+
+Filtering, clearing filters and sorting retain comparison choices. Clear selection removes them. After a refused comparison, focus the returned error and synchronize filters with the library.
 
 **Purpose.** Browse the Trainer's filed careers and open one (PRD FR-G-2, `SCREEN-021`, plan §8 D16's read half). Record-only, like every FR-G surface: the library stores and searches, and computes nothing (`ADR-0020` §3, FR-G-4).
 

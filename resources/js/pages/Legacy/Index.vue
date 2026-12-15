@@ -15,7 +15,14 @@
 import AppLayout from '../../layouts/AppLayout.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import { LinkButton } from '../../components/Form';
-import { Head } from '@inertiajs/vue3';
+import { computed, onMounted, ref } from 'vue';
+import { Head, usePage } from '@inertiajs/vue3';
+
+const page = usePage();
+const refusal = ref<HTMLElement | null>(null);
+const comparisonError = computed(() => Object.entries(page.props.errors ?? {})
+    .find(([key]) => key === 'runs' || key.startsWith('runs.'))?.[1]);
+onMounted(() => refusal.value?.focus());
 
 interface SavedPair {
     run_id: number;
@@ -56,6 +63,10 @@ const tdNum = 'border-b border-rule px-2 py-3 text-right align-top font-mono tex
                 </template>
             </PageHeader>
         </template>
+
+        <p v-if="comparisonError" ref="refusal" role="alert" tabindex="-1" class="mb-4 text-sm text-risk">
+            {{ comparisonError }}
+        </p>
 
         <div class="grid items-start gap-4 g-side">
             <section class="card" aria-labelledby="legacy-saved">

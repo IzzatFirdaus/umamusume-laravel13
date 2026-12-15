@@ -53,7 +53,7 @@ interface StartingCap {
 }
 
 interface CompareColumn {
-    veteran_id: number;
+    veteran_id: number | null;
     run_id: number;
     trainee: string;
     tags: string[];
@@ -81,6 +81,7 @@ function columnSignature(column: CompareColumn): string {
         slot: parent.slot,
         name: parent.name,
         rank: parent.rank,
+        ancestors: parent.ancestors.map(({ slot, name }) => ({ slot, name })),
         is_guest: parent.is_guest,
         sparks: parent.sparks.map((spark) => ({
             kind: spark.kind,
@@ -92,6 +93,7 @@ function columnSignature(column: CompareColumn): string {
     return JSON.stringify({
         trainee: column.graph.trainee.name,
         parents,
+        caps: column.caps.map(({ stat, value, note }) => ({ stat, value, note })),
         tags: column.tags,
         notes: column.notes,
     });
@@ -108,15 +110,18 @@ const allColumnsIdentical = computed((): boolean => {
     return signatures.every((signature) => signature === first);
 });
 
-// The selection is the query string's own `runs[]`, so the view is shareable and survives a reload
-// without any client state to rehydrate. `page.url` rather than a prop, because the two can only ever
-// agree at first paint and the picker writes straight to the URL.
-const selected = ref(
-    (new URL(page.url, 'http://localhost').searchParams.getAll('runs[]')).filter((value) => value !== ''),
-);
+// Laravel links use indexed parameters and Inertia uses brackets. Both resolve to ordered columns.
+// The server lists only the 50 latest options. Keep an older linked selection removable too.
+const options = computed(() => [
+    ...props.comparable,
+    ...props.columns.filter(column => !props.comparable.some(option => option.id === column.run_id))
+        .map(column => ({ id: column.run_id, label: `${column.trainee} · run #${column.run_id}${column.hasSelection ? '' : ' (no recorded selection)'}` })),
+]);
+const selected = ref(props.columns.map(column => column.run_id));
 const loading = ref(false);
 
 function compare(): void {
+    if (loading.value) return;
     router.get(
         '/legacy/compare',
         { runs: selected.value },
@@ -126,6 +131,9 @@ function compare(): void {
             onStart: () => {
                 loading.value = true;
             },
+            onSuccess: () => {
+                selected.value = props.columns.map(column => column.run_id);
+            },
             onFinish: () => {
                 loading.value = false;
             },
@@ -134,24 +142,22 @@ function compare(): void {
 }
 
 function isChecked(id: number): boolean {
-    return selected.value.includes(String(id));
+    return selected.value.includes(id);
 }
 
 function toggle(id: number): void {
-    const value = String(id);
-
-    selected.value = isChecked(id)
-        ? selected.value.filter((run) => run !== value)
-        : // The cap is enforced here as well as server-side, so a fifth tick explains itself instead
-          // of posting something that comes back as a field error. The server rule is still the one
-          // that decides; this is the message, not the authority.
-          selected.value.length >= props.maxRuns
-            ? selected.value
-            : [...selected.value, value];
+    if (isChecked(id)) {
+        selected.value = selected.value.filter(run => run !== id);
+    } else if (selected.value.length < props.maxRuns) {
+        selected.value.push(id);
+    }
 }
 
 const parent = (column: CompareColumn, slot: string): ParentNode | undefined =>
     column.graph.parents.find((node) => node.slot === slot);
+
+const rentedSlots = (column: CompareColumn): string =>
+    ['A', 'B'].filter(slot => parent(column, `parent_${slot.toLowerCase()}`)?.is_guest).join(' + ') || 'No';
 
 const ancestorsOf = (column: CompareColumn, slot: string): string =>
     (parent(column, slot)?.ancestors ?? [])
@@ -240,14 +246,7 @@ const differences = computed((): Difference[] => {
         { property: 'Parent B', verdict: differenceOf(ofColumn((column) => parent(column, 'parent_b')?.name ?? null)) },
         { property: 'Parent B rank', verdict: differenceOf(ofColumn((column) => parent(column, 'parent_b')?.rank ?? null)) },
         { property: 'Parent B ancestors', verdict: differenceOf(ofColumn((column) => ancestorsOf(column, 'parent_b'))) },
-        {
-            property: 'Rented from a friend',
-            verdict: differenceOf(ofColumn((column) => {
-                const rented = (parent(column, 'parent_a')?.is_guest === true) || (parent(column, 'parent_b')?.is_guest === true);
-
-                return rented ? 'yes' : 'no';
-            })),
-        },
+        { property: 'Rented from a friend', verdict: differenceOf(ofColumn(rentedSlots)) },
     ];
 
     for (const [kind, label] of Object.entries(props.sparkKinds)) {
@@ -304,16 +303,16 @@ const verdictPill = (verdict: string): string =>
             <fieldset class="mt-2">
                 <legend class="sr-only">Runs to compare</legend>
 
-                <p v-if="comparable.length === 0" class="rounded-md border border-dashed border-rule bg-panel p-4 text-sm text-ink-muted">
+                <p v-if="options.length === 0" class="rounded-md border border-dashed border-rule bg-panel p-4 text-sm text-ink-muted">
                     No run has a Legacy selection recorded yet, so there is nothing to align. Record one
                     in the Legacy builder first.
                 </p>
 
                 <ul v-else class="flex flex-wrap gap-x-4 gap-y-1">
-                    <li v-for="option in comparable" :key="option.id">
+                    <li v-for="option in options" :key="option.id">
                         <BaseCheckbox
-                            :model-value="isChecked(option.id) ? option.id : ''"
-                            :value="option.id"
+                            :model-value="isChecked(option.id)"
+                            :disabled="loading || (!isChecked(option.id) && selected.length >= maxRuns)"
                             :id="`legacy-compare-run-${option.id}`"
                             :name="`legacy-compare-${option.id}`"
                             :label="option.label"
@@ -551,14 +550,7 @@ const verdictPill = (verdict: string): string =>
                                 :key="column.run_id"
                                 class="px-3 py-2 text-ink"
                             >
-                                <span v-if="parent(column, 'parent_a')?.is_guest || parent(column, 'parent_b')?.is_guest">
-                                    {{ parent(column, 'parent_a')?.is_guest ? 'A' : '' }}{{
-                                        parent(column, 'parent_a')?.is_guest && parent(column, 'parent_b')?.is_guest ? ' + ' : ''
-                                    }}{{ parent(column, 'parent_b')?.is_guest ? 'B' : '' }}
-                                </span>
-                                <span v-else class="text-ink-muted">
-                                    No
-                                </span>
+                                <span :class="{ 'text-ink-muted': rentedSlots(column) === 'No' }">{{ rentedSlots(column) }}</span>
                             </td>
                             <td class="px-3 py-2">
                                 <span :class="verdictPill(verdictBy['Rented from a friend'])">{{ verdictBy['Rented from a friend'] }}</span>
