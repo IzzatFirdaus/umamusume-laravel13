@@ -10,7 +10,8 @@
  * these columns — so the door adds a page and no write path. Validation feedback therefore lands
  * where it always did: `form.errors` from that request.
  */
-import { computed } from 'vue';
+import type { VisitOptions } from '@inertiajs/core';
+import { computed, nextTick, ref } from 'vue';
 import { Head, useForm } from '@inertiajs/vue3';
 
 import CareerLayout from '../../layouts/CareerLayout.vue';
@@ -66,34 +67,64 @@ const capColumn = (stat: string): CapColumn => `cap_${stat.toLowerCase()}`;
  */
 const lede = computed(() => 'The identity fields the Cockpit used to hold. Every change saves through this run\'s own update route.');
 
-/*
- * Every form carries the whole key set `runs.update` demands, because `umamusume_id` and `status`
- * are required and a partial payload is refused. The refusal arrives as `form.errors`, which this
- * page does not print, so an incomplete form reads as "nothing happened" — the shape the cockpit
- * forms had, and the reason they carried the siblings they were not editing.
- */
-const base = {
+// Inertia preserves local drafts on PUT. Read siblings from the latest response at dispatch,
+// never from a different editor's unsaved draft or a snapshot taken when this page mounted.
+const base = () => ({
     umamusume_id: String(props.run.umamusume_id),
     status: props.run.status,
     scenario: props.run.scenario ?? '',
-    current_objective_index: props.run.current_objective_index === null ? '' : String(props.run.current_objective_index),
-};
+    current_objective_index: String(props.run.current_objective_index ?? ''),
+});
 
-const statusForm = useForm({ ...base });
-const scenarioForm = useForm({ ...base });
-const periodForm = useForm({ ...base });
+const statusForm = useForm(base());
+const scenarioForm = useForm(base());
+const periodForm = useForm(base());
+const busy = ref(false);
+const saved = ref('');
+const message = ref('');
+const warning = ref<HTMLElement | null>(null);
+const uncertain = 'Update not confirmed. Check the Cockpit before making another change.';
 
-const saveStatus = (): void => {
-    statusForm.put(props.run.update_url, { preserveScroll: true });
-};
+function notify(text = uncertain): false {
+    message.value = text;
+    void nextTick(() => warning.value?.focus());
+    return false;
+}
 
-const saveScenario = (): void => {
-    scenarioForm.put(props.run.update_url, { preserveScroll: true });
-};
+function options(section: string, matches: (run: typeof props.run, identity: typeof props.identity) => boolean): VisitOptions {
+    const { id, umamusume_id } = props.run;
+    busy.value = true;
+    saved.value = '';
+    message.value = '';
+    return {
+        preserveScroll: true,
+        onBeforeUpdate: page => {
+            const { run, identity } = page.props as Partial<typeof props>;
+            const error = Object.values(page.props.errors ?? {})[0];
+            const here = page.component === 'Career/RunSettings';
+            if (here && run?.id === id && run.umamusume_id === umamusume_id && identity
+                && !error && !page.props.flash?.error && page.props.flash?.status === 'Run updated.'
+                && matches(run, identity)) {
+                saved.value = section;
+            } else {
+                page.props.flash = { ...page.props.flash, status: here ? null : uncertain };
+                if (here) notify(error || uncertain);
+            }
+        },
+        onHttpException: () => notify(),
+        onNetworkError: () => notify(),
+        onCancel: () => notify(),
+        onFinish: () => { busy.value = false; },
+    };
+}
 
-const savePeriod = (): void => {
-    periodForm.put(props.run.update_url, { preserveScroll: true });
-};
+function update(form: typeof statusForm, key: 'status' | 'scenario' | 'current_objective_index'): void {
+    if (busy.value) return;
+    const data = { ...base(), [key]: form[key] };
+    form.transform(() => data).put(props.run.update_url, options(key, run =>
+        Object.entries(data).every(([field, value]) => String(run[field as keyof typeof data] ?? '') === value),
+    ));
+}
 
 /*
  * The identity form's own key set, stated rather than inferred.
@@ -136,6 +167,9 @@ const identityForm = useForm<IdentityForm>({
 });
 
 const saveIdentity = (): void => {
+    if (busy.value) return;
+    const draft = identityForm.data();
+    const status = props.run.status;
     identityForm
         // An empty field is "not stated" and `0` is a real figure, so the two are kept apart here
         // rather than collapsed by a `Number('')` on the way out (D-220). A growth row with nothing
@@ -159,13 +193,21 @@ const saveIdentity = (): void => {
 
             return {
                 ...data,
+                status,
+                umamusume_id: String(props.run.umamusume_id),
                 ...ceilings,
                 trainee_rarity: data.trainee_rarity === '' ? null : Number(data.trainee_rarity),
                 potential_level: data.potential_level === '' ? null : Number(data.potential_level),
                 growth_rate: Object.values(growth).every((value) => value === null) ? null : growth,
             };
         })
-        .put(props.run.update_url, { preserveScroll: true });
+        .put(props.run.update_url, options('identity', (run, identity) =>
+            run.status === status && String(identity.trainee_rarity ?? '') === draft.trainee_rarity
+            && String(identity.potential_level ?? '') === String(draft.potential_level)
+            && Object.entries(draft.growth_rate).every(([stat, value]) => String(identity.growth_rate?.[stat] ?? '') === String(value))
+            && Object.keys(props.identity.caps).every(stat => identity.caps?.[stat]
+                && String(identity.caps[stat].entered ?? '') === String(draft[capColumn(stat)])),
+        ));
 };
 </script>
 
@@ -199,10 +241,14 @@ const saveIdentity = (): void => {
                 so an edit here is the same edit the Cockpit made.
             </p>
 
+            <p v-if="message" ref="warning" tabindex="-1" role="alert" class="my-3 rounded-md border border-risk p-3 text-sm text-risk">
+                {{ message }}
+            </p>
+            <fieldset :disabled="busy" class="min-w-0">
             <ul class="mt-3 flex flex-wrap items-end gap-4 text-sm">
                 <li class="flex flex-col gap-1">
                     <label for="status" class="text-ink-muted">Status</label>
-                    <form @submit.prevent="saveStatus">
+                    <form @submit.prevent="update(statusForm, 'status')">
                         <BaseSelect
                             id="status"
                             v-model="statusForm.status"
@@ -212,18 +258,18 @@ const saveIdentity = (): void => {
                         <button
                             type="submit"
                             class="mt-1 inline-flex min-h-11 items-center rounded-full border-2 border-rule px-4 font-bold text-ink-strong disabled:opacity-60"
-                            :disabled="statusForm.processing"
+                            :disabled="busy"
                         >
                             {{ statusForm.processing ? 'Saving…' : 'Change status' }}
                         </button>
-                        <p v-if="statusForm.recentlySuccessful" role="status" class="mt-1 text-xs text-ink-muted">Saved.</p>
-                        <p v-if="Object.keys(statusForm.errors).length" role="alert" class="mt-1 text-xs text-risk">{{ Object.values(statusForm.errors).join(' ') }}</p>
+                        <p v-if="saved === 'status' && !statusForm.isDirty" role="status" class="mt-1 text-xs text-ink-muted">Saved.</p>
+                        <p v-if="!message && Object.keys(statusForm.errors).length" role="alert" class="mt-1 text-xs text-risk">{{ Object.values(statusForm.errors).join(' ') }}</p>
                     </form>
                 </li>
 
                 <li class="flex flex-col gap-1">
                     <label for="scenario" class="text-ink-muted">Scenario</label>
-                    <form @submit.prevent="saveScenario">
+                    <form @submit.prevent="update(scenarioForm, 'scenario')">
                         <BaseSelect
                             id="scenario"
                             v-model="scenarioForm.scenario"
@@ -233,18 +279,18 @@ const saveIdentity = (): void => {
                         <button
                             type="submit"
                             class="mt-1 inline-flex min-h-11 items-center rounded-full border-2 border-rule px-4 font-bold text-ink-strong disabled:opacity-60"
-                            :disabled="scenarioForm.processing"
+                            :disabled="busy"
                         >
                             {{ scenarioForm.processing ? 'Saving…' : 'Change scenario' }}
                         </button>
-                        <p v-if="scenarioForm.recentlySuccessful" role="status" class="mt-1 text-xs text-ink-muted">Saved.</p>
-                        <p v-if="Object.keys(scenarioForm.errors).length" role="alert" class="mt-1 text-xs text-risk">{{ Object.values(scenarioForm.errors).join(' ') }}</p>
+                        <p v-if="saved === 'scenario' && !scenarioForm.isDirty" role="status" class="mt-1 text-xs text-ink-muted">Saved.</p>
+                        <p v-if="!message && Object.keys(scenarioForm.errors).length" role="alert" class="mt-1 text-xs text-risk">{{ Object.values(scenarioForm.errors).join(' ') }}</p>
                     </form>
                 </li>
 
                 <li v-if="props.gradeObjectives.length > 0" class="flex flex-col gap-1">
                     <label for="current_objective_index" class="text-ink-muted">Result Point period</label>
-                    <form @submit.prevent="savePeriod">
+                    <form @submit.prevent="update(periodForm, 'current_objective_index')">
                         <BaseSelect
                             id="current_objective_index"
                             v-model="periodForm.current_objective_index"
@@ -254,12 +300,12 @@ const saveIdentity = (): void => {
                         <button
                             type="submit"
                             class="mt-1 inline-flex min-h-11 items-center rounded-full border-2 border-rule px-4 font-bold text-ink-strong disabled:opacity-60"
-                            :disabled="periodForm.processing"
+                            :disabled="busy"
                         >
                             {{ periodForm.processing ? 'Saving…' : 'Report period' }}
                         </button>
-                        <p v-if="periodForm.recentlySuccessful" role="status" class="mt-1 text-xs text-ink-muted">Saved.</p>
-                        <p v-if="Object.keys(periodForm.errors).length" role="alert" class="mt-1 text-xs text-risk">{{ Object.values(periodForm.errors).join(' ') }}</p>
+                        <p v-if="saved === 'current_objective_index' && !periodForm.isDirty" role="status" class="mt-1 text-xs text-ink-muted">Saved.</p>
+                        <p v-if="!message && Object.keys(periodForm.errors).length" role="alert" class="mt-1 text-xs text-risk">{{ Object.values(periodForm.errors).join(' ') }}</p>
                     </form>
                 </li>
 
@@ -345,15 +391,16 @@ const saveIdentity = (): void => {
                         <button
                             type="submit"
                             class="mt-1 inline-flex min-h-11 w-fit items-center rounded-full border-2 border-rule px-4 font-bold text-ink-strong disabled:opacity-60"
-                            :disabled="identityForm.processing"
+                            :disabled="busy"
                         >
                             {{ identityForm.processing ? 'Saving…' : 'Save identity' }}
                         </button>
-                        <p v-if="identityForm.recentlySuccessful" class="mt-1 text-xs text-ink-muted">Saved.</p>
-                        <p v-if="Object.keys(identityForm.errors).length" role="alert" class="mt-1 text-xs text-risk">{{ Object.values(identityForm.errors).join(' ') }}</p>
+                        <p v-if="saved === 'identity' && !identityForm.isDirty" role="status" class="mt-1 text-xs text-ink-muted">Saved.</p>
+                        <p v-if="!message && Object.keys(identityForm.errors).length" role="alert" class="mt-1 text-xs text-risk">{{ Object.values(identityForm.errors).join(' ') }}</p>
                     </form>
                 </li>
             </ul>
+            </fieldset>
         </section>
     </CareerLayout>
 </template>

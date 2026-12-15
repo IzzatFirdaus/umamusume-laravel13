@@ -1,9 +1,21 @@
 import { fixture, routes } from './frontend-lab-fixtures.mjs';
 
-export const lifecycle=['delete-run','delete-readback','file-veteran','veteran-readback'];
+export const lifecycle=['run-settings','delete-run','delete-readback','file-veteran','veteran-readback'];
 const run='/training-runs/1';
 
 export function prepareLifecycle(task,pages) {
+    if(task==='run-settings') {
+        const key='Career/RunSettings';
+        const data=pages[key][1];
+        routes[key]=[run+'/settings',data];
+        Object.assign(data.run,{umamusume_id:7,update_url:run,run_url:run,status:'Active',
+            status_labels:{Active:'Active',Completed:'Completed',Retired:'Retired'},
+            scenario:'trackblazer',scenario_label:'Trackblazer',scenarios:{trackblazer:'Trackblazer',ura_finale:'URA Finale'}});
+        data.gradeObjectives=[{index:1,name:'Fixture period'}];
+        data.identity.stat_order=['Speed','Stamina','Power','Guts','Wit'];
+        data.identity.caps=Object.fromEntries(data.identity.stat_order.slice(0,4).map(stat=>[stat,{entered:null,scenario:1200}]));
+        return key;
+    }
     const deleting=task.startsWith('delete');
     const key=deleting?'Career/ConfirmDelete':'Career/SaveVeteran';
     const props=pages[key][1];
@@ -26,6 +38,74 @@ export async function lifecycleProbe({task,page,component,mode,theme,url,origin,
     const check=(test,pass,info={})=>{checks.push({test,pass,...info});if(!pass)issues.push(test);};
     const checks=[],writes=[];
     const capture=key=>page.screenshot({path:output+'/'+task+'-'+name+'-'+key+'.png'});
+    if(task==='run-settings') {
+        const props=structuredClone(fixture(component,mode,theme,null,url));
+        const field=id=>page.locator('#'+id);
+        const form=id=>field(id).locator('xpath=ancestor::form');
+        let step,gate;
+        await page.route(origin+run,async route=>{
+            if(route.request().method()!=='PUT')return route.fallback();
+            writes.push(route.request().postDataJSON());
+            await gate;
+            if(step==='reset')return route.abort('connectionreset');
+            props.flash={status:'Run updated.'};
+            props.errors={};
+            if(step==='status')Object.assign(props.run,{status:'Completed',status_label:'Completed'});
+            if(step==='current_objective_index')props.run.current_objective_index=1;
+            if(step==='potential_level'){
+                props.identity.potential_level=3;
+                props.identity.growth_rate={Speed:0};
+                props.identity.caps.Speed.entered=1250;
+            }
+            if(step==='scenario'){
+                props.flash={};
+                props.errors={scenario:'Fixture refusal'};
+            }
+            return route.fulfill({headers:{'X-Inertia':'true'},json:{component,props,url,version:'lab'}});
+        });
+        await field('potential_level').fill('3');
+        await field('growth_rate_Speed').fill('0');
+        await field('ceiling_Speed').fill('1250');
+        await field('status').selectOption('Completed');
+        await field('current_objective_index').selectOption('1');
+        await field('scenario').selectOption('ura_finale');
+        for(step of ['status','current_objective_index','potential_level','scenario','contradiction','reset']){
+            const key=['reset','contradiction'].includes(step)?'scenario':step;
+            const start=writes.length;
+            let release;
+            gate=new Promise(resolve=>{release=resolve;});
+            await page.evaluate(()=>{window.done=false;document.addEventListener('inertia:finish',()=>window.done=true,{once:true});});
+            const pending=page.waitForRequest(r=>r.method()==='PUT',{timeout:4500});
+            try {
+                await form(key).locator('button[type=submit]').press('Enter');
+                await pending;
+                check(step+' busy',await form(key==='status'?'scenario':'status').locator('button[type=submit]').isDisabled());
+                if(step==='reset')await form(key).evaluate(el=>el.requestSubmit());
+            } finally {release();}
+            await page.waitForFunction(()=>window.done);
+            await page.waitForTimeout(100);
+            const body=writes[start];
+            check(step+' single current status',writes.length===start+1 && body.status==='Completed' && String(body.umamusume_id)==='7',{body});
+            // The three header writes carry the complete current base. Identity omits the optional siblings.
+            check(step+' exact siblings',key==='potential_level'
+                ? !('scenario' in body)&&!('current_objective_index' in body)&&body.growth_rate?.Speed===0
+                    && body.cap_speed===1250&&body.potential_level===3
+                : body.scenario===(key==='scenario'?'ura_finale':'trackblazer')
+                    && body.current_objective_index===(key==='status'?'':'1'));
+            check(step+' draft',await field('scenario').inputValue()==='ura_finale' && await field('potential_level').inputValue()==='3');
+            const text=await page.locator('body').innerText();
+            if(step==='reset'||step==='contradiction'){
+                check(step+' uncertain',text.includes('not confirmed')&&!text.includes('Run updated.')&&!text.includes('Saved.'));
+                if(step==='reset') {
+                    const i=errors.indexOf('Failed to load resource: net::ERR_CONNECTION_RESET');
+                    if(i>=0) errors.splice(i,1); else issues.push('missing reset');
+                }
+            } else if(step==='scenario')check('refusal',text.includes('Fixture refusal'));
+            else check(step+' receipt',text.includes('Run updated.')&&text.includes('Saved.'));
+            await capture(step);
+        }
+        return checks;
+    }
     const ack=page.locator(deleting?'#confirmed':'#overwrite-acknowledged');
     const form=ack.locator('xpath=ancestor::form');
     const submit=form.locator('button[type=submit]');
