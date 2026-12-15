@@ -89,8 +89,8 @@ test('renders the HFW region model, one primary, and one savebar', async ({ page
     await expect(page.getByRole('heading', { name: /^Why /, level: 2 })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Recorded outcome', level: 2 })).toBeVisible();
 
-    // Five disciplines plus Rest, Recreation and Race, plus the two Unity Training and Spirit
-    // Burst extras the fixture's Unity Cup declares (C1), = ten radios, one savebar, one action.
+    // Five disciplines, Rest, Recreation and two Unity Cup extras make nine radios.
+    // Race opens the race desk via a separate button.
     await expect(page.locator('input[name="pick"]')).toHaveCount(9);
     await expect(page.getByRole('button', { name: 'Race · Open race desk' })).toHaveCount(1);
     await expect(page.locator('.savebar')).toHaveCount(1);

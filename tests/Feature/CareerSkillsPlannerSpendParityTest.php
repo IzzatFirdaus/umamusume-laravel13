@@ -148,7 +148,7 @@ final class CareerSkillsPlannerSpendParityTest extends TestCase
             $eligibleTotal,
             $guardRequired,
             "eligible scope broken: plan {$eligibleTotal} SP vs rule {$guardRequired} SP; "
-            ."rows=".count($eligibleRows),
+            .'rows='.count($eligibleRows),
         );
         $this->assertGreaterThan(
             $eligibleTotal,
