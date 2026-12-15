@@ -1187,7 +1187,13 @@ try {
         ]) await render(browser, 'Preferences/Edit', mode, width, 1080, theme, rail, 'symboli-rudolf');
     } else if (process.argv.includes('--workflow')) {
         const component = prepare(pages());
-        for (const width of [390,1440]) await render(browser,component,'standard',width,900,width===390?'dark':'light');
+        if (process.argv.includes('--workflow-zoom')) {
+            for (const zoom of [1,2,4]) await render(browser,component,'standard',1280,960,'dark',false,null,zoom);
+        } else {
+            const narrow = component === 'Help' || process.argv.includes('history' + component.split('/')[1]);
+            for (const width of narrow ? [320,390,1440] : [390,1440])
+                await render(browser,component,'standard',width,900,width===1440?'light':'dark');
+        }
     } else if (process.argv.includes('--journey')) {
         for (const width of [320, 1440]) await render(browser, 'Career/ScenarioSelect', 'standard', width, 900);
     } else if (process.argv.includes('--text')) {

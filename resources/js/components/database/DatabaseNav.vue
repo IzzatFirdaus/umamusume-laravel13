@@ -14,7 +14,7 @@
  * cards and skills). The aliases keep the right item current on both.
  */
 import { Link, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 const AREAS: ReadonlyArray<{ label: string; href: string; aliases?: string[] }> = [
     { label: 'Trainees', href: '/umamusume', aliases: ['/database/trainees'] },
@@ -36,10 +36,30 @@ const isCurrent = (area: { href: string; aliases?: string[] }): boolean =>
     [area.href, ...(area.aliases ?? [])].some(
         (href) => path.value === href || path.value.startsWith(`${href}/`),
     );
+const rail = ref<HTMLElement | null>(null);
+function revealCurrent() {
+    const nav = rail.value;
+    const current = nav?.querySelector('[aria-current="page"]');
+    if (!nav || !current || nav.scrollWidth <= nav.clientWidth) return;
+    const { left, right } = nav.getBoundingClientRect();
+    const item = current.getBoundingClientRect();
+    // Include the rail padding so native zoom rounding cannot crop the active outline.
+    const gap = parseFloat(getComputedStyle(nav).paddingInlineStart) + nav.clientLeft;
+    if (item.left < left + gap) nav.scrollLeft += item.left - left - gap;
+    else if (item.right > right - gap) nav.scrollLeft += item.right - right + gap;
+}
+let observer: ResizeObserver | undefined;
+onMounted(() => {
+    revealCurrent();
+    observer = new ResizeObserver(revealCurrent);
+    if (rail.value) observer.observe(rail.value);
+});
+watch(path, revealCurrent, { flush: 'post' });
+onUnmounted(() => observer?.disconnect());
 </script>
 
 <template>
-    <nav aria-label="Reference data areas" class="subnav">
+    <nav ref="rail" aria-label="Reference data areas" class="subnav">
         <Link
             href="/database"
             class="subnav-hub"

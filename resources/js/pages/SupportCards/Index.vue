@@ -137,8 +137,12 @@ function applyFilters(): void {
     });
 }
 
-function goToPage(page: number): void {
-    router.get('/support-cards', { ...params(), page }, { preserveState: true, preserveScroll: true });
+function goToPage(pageNumber: number): void {
+    // Keep the applied query, including pageSize and repeated filters. Draft controls
+    // do not describe the result set until the Trainer applies them.
+    const applied = new URL(page.url, location.origin).searchParams;
+    applied.set('page', String(pageNumber));
+    router.get('/support-cards' + '?' + applied.toString(), {}, { preserveState: true, preserveScroll: true });
 }
 
 const fieldLabel = 'text-xs font-semibold text-ink-muted';
@@ -357,9 +361,9 @@ const isPal = (card: Card): boolean => card.type === 'friend';
 
                 <div class="flex flex-wrap items-center justify-between gap-3 border-t border-rule px-2 py-2">
                     <p class="text-xs text-ink-muted" data-field="server-scope">
-                        {{ props.serverCount }} cards on [{{ props.server }}]
+                        {{ props.serverCount }} {{ props.serverCount === 1 ? 'card' : 'cards' }} on [{{ props.server }}]
                     </p>
-                    <p class="text-xs text-ink-muted">{{ props.cards.total }} shown</p>
+                    <p class="text-xs text-ink-muted">{{ props.cards.total }} matching</p>
                 </div>
 
                 <!-- The wireframe puts the pager inside the table card, bottom-right
@@ -371,7 +375,7 @@ const isPal = (card: Card): boolean => card.type === 'friend';
                         :from="props.cards.from ?? 0"
                         :to="props.cards.to ?? 0"
                         :total="props.cards.total"
-                        noun="cards"
+                        :noun="props.cards.total === 1 ? 'card' : 'cards'"
                         @navigate="goToPage"
                     />
                 </div>
@@ -421,7 +425,7 @@ const isPal = (card: Card): boolean => card.type === 'friend';
                         <span class="g" aria-hidden="true">○</span>
                         <span>
                             <b>Cap-setting effects exist in the vocabulary but are carried by zero of the
-                            {{ props.totalCount }} cards.</b>
+                            {{ props.totalCount }} {{ props.totalCount === 1 ? 'card' : 'cards' }}.</b>
                             {{ props.uncoveredEffects.length }} effects in the dictionary have no card behind
                             them here, so no screen offers a line for a cap raised by support cards.
                         </span>

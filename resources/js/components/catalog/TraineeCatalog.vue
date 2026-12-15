@@ -166,24 +166,11 @@ function applyFilters(): void {
 }
 
 function goToPage(pageNumber: number): void {
-    // The aptitude facets travel with the page: dropping them here would silently widen the result
-    // set the moment a Trainer paged, which is a different question from the one they asked.
-    router.get(
-        props.filterPath,
-        {
-            search: search.value || undefined,
-            status: status.value || undefined,
-            surface: surface.value || undefined,
-            distance: distance.value || undefined,
-            style: style.value || undefined,
-            show_unconfirmed: showUnconfirmed.value ? 1 : undefined,
-            page: pageNumber,
-        },
-        {
-            preserveState: true,
-            preserveScroll: true,
-        },
-    );
+    // Keep the applied query, including pageSize and repeated filters. Draft controls
+    // do not describe the result set until the Trainer applies them.
+    const applied = new URL(page.url, location.origin).searchParams;
+    applied.set('page', String(pageNumber));
+    router.get(props.filterPath + '?' + applied.toString(), {}, { preserveState: true, preserveScroll: true });
 }
 
 const formCountLabel = (count: number): string => (count === 1 ? 'form' : 'forms');
@@ -314,7 +301,7 @@ const fieldLabel = 'text-xs font-semibold text-ink-muted';
         </div>
 
         <template v-else>
-            <p class="mt-6 text-sm text-ink-muted">{{ props.umamusumes.total }} of {{ props.totalCount }} trainees</p>
+            <p class="mt-6 text-sm text-ink-muted">{{ props.umamusumes.total }} of {{ props.totalCount }} {{ props.totalCount === 1 ? 'trainee' : 'trainees' }}</p>
 
             <ul id="catalog-results" class="mt-3 grid gap-3 g-3">
                 <li v-for="trainee in props.umamusumes.data" :key="trainee.id">
@@ -391,7 +378,7 @@ const fieldLabel = 'text-xs font-semibold text-ink-muted';
                 :from="props.umamusumes.from ?? 0"
                 :to="props.umamusumes.to ?? 0"
                 :total="props.umamusumes.total"
-                noun="trainees"
+                :noun="props.umamusumes.total === 1 ? 'trainee' : 'trainees'"
                 @navigate="goToPage"
             />
         </template>

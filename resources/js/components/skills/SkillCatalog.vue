@@ -447,7 +447,7 @@ const secondaryName = (skill: Skill): string | null =>
                     :from="props.skills.from ?? 0"
                     :to="props.skills.to ?? 0"
                     :total="props.skills.total"
-                    noun="skills"
+                    :noun="props.skills.total === 1 ? 'skill' : 'skills'"
                     @navigate="goToPage"
                 />
             </div>

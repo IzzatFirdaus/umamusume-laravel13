@@ -141,8 +141,8 @@ const keys: { key: string; does: string }[] = [
                     <table class="t" aria-label="Keyboard controls this build wires">
                         <tbody>
                             <tr v-for="entry in keys" :key="entry.key">
-                                <th scope="row" class="w-40">
-                                    <kbd class="rounded border border-rule bg-sunken px-1.5 py-0.5 font-mono text-xs text-ink-strong">{{ entry.key }}</kbd>
+                                <th scope="row" class="w-28 sm:w-40">
+                                    <kbd class="inline-block rounded border border-rule bg-sunken px-1.5 py-0.5 font-mono text-xs text-ink-strong">{{ entry.key }}</kbd>
                                 </th>
                                 <td>{{ entry.does }}</td>
                             </tr>
@@ -156,7 +156,7 @@ const keys: { key: string; does: string }[] = [
                     <table class="t" aria-label="The three provenance marks this build prints">
                         <tbody>
                             <tr v-for="tag in tags" :key="tag.name">
-                                <th scope="row" class="w-40">
+                                <th scope="row" class="w-28 sm:w-40">
                                     <span :class="['trust', tag.variant]"><span aria-hidden="true" class="mr-1 font-mono">{{ tag.mark }}</span>{{ tag.name }}</span>
                                 </th>
                                 <td>{{ tag.meaning }}</td>

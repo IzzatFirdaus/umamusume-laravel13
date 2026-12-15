@@ -13,7 +13,9 @@
  * The range and the total come from the page, not from the row count: a paginated table only holds
  * one page of rows, so counting them here would report 25 of 25 for every page but the last.
  */
-withDefaults(
+import { ref, watch } from 'vue';
+
+const props = withDefaults(
     defineProps<{
         /** 1-based page number. */
         page: number;
@@ -45,6 +47,17 @@ const emit = defineEmits<{
 
 const hasPrevious = (page: number): boolean => page > 1;
 const hasNext = (pages: number, page: number): boolean => page < pages;
+// Move focus before the browser disables the last-used control. Never steal it
+// from a filter or a reader who has already left the pager.
+const previous = ref<HTMLButtonElement | null>(null);
+const next = ref<HTMLButtonElement | null>(null);
+const summary = ref<HTMLElement | null>(null);
+watch(() => props.page, (page) => {
+    if ((page === props.pages && document.activeElement === next.value)
+        || (page === 1 && document.activeElement === previous.value)) {
+        summary.value?.focus();
+    }
+});
 </script>
 
 <template>
@@ -56,7 +69,7 @@ const hasNext = (pages: number, page: number): boolean => page < pages;
     >
         <!-- One polite status rather than three separate spans: a page change should be announced once,
              and `aria-live` on each fragment would read the reader three numbers in three sentences. -->
-        <p class="text-ink-muted" role="status">
+        <p ref="summary" tabindex="-1" class="text-ink-muted" role="status">
             <template v-if="variant === 'compact'">{{ total }} {{ noun }} · page {{ page }} of {{ pages }}</template>
             <template v-else>
                 Showing {{ from }} to {{ to }} of {{ total }} {{ noun }}
@@ -69,6 +82,7 @@ const hasNext = (pages: number, page: number): boolean => page < pages;
                 type="button"
                 class="inline-flex min-h-11 items-center rounded-md border border-rule px-3 font-medium text-ink hover:text-ink-strong transition-colors duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-50"
                 :class="variant === 'compact' ? 'text-[12px]' : 'text-sm'"
+                ref="previous"
                 :disabled="!hasPrevious(page)"
                 @click="emit('navigate', page - 1)"
             >
@@ -90,6 +104,7 @@ const hasNext = (pages: number, page: number): boolean => page < pages;
                 type="button"
                 class="inline-flex min-h-11 items-center rounded-md border border-rule px-3 font-medium text-ink hover:text-ink-strong transition-colors duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-50"
                 :class="variant === 'compact' ? 'text-[12px]' : 'text-sm'"
+                ref="next"
                 :disabled="!hasNext(pages, page)"
                 @click="emit('navigate', page + 1)"
             >

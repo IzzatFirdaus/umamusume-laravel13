@@ -1,3 +1,6 @@
+import { prepareHistory, probeHistory } from "./frontend-history.mjs";
+import { prepareHelp, helpProbe } from "./frontend-help.mjs";
+import { preparePaging, pagingProbe } from "./frontend-paging.mjs";
 import {prepareTeam,teamProbe} from './frontend-team.mjs';
 import {prepareUnity,unityProbe} from './frontend-team-unity.mjs';
 import {creation,prepareCreation,creationProbe} from "./frontend-creation.mjs";
@@ -16,6 +19,9 @@ export function prepare(pages) {
     if (creation.includes(task)) return prepareCreation(task,pages);
     if(task==='unity-siblings') return prepareUnity(pages);
     if(task.startsWith('team-')) return prepareTeam(pages);
+    if (task.startsWith("page-")) return preparePaging(pages, task);
+    if(task==="help-ledger") return prepareHelp(pages);
+    if(task.startsWith("history")) return prepareHistory(pages,task);
     if (transfers.includes(task)) return prepareTransfers(task,pages);
     if (lifecycle.includes(task)) return prepareLifecycle(task,pages);
     if (reviews.includes(task)) return prepareReview(pages,task);
@@ -117,6 +123,9 @@ export async function probe({page,component,mode,theme,url,origin,issues,output,
     if (creation.includes(task)) return creationProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if(task==='unity-siblings') return unityProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if(task.startsWith('team-')) return teamProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
+    if (task.startsWith("page-")) return pagingProbe({page,component,mode,theme,url,origin,issues,output,name});
+    if(task==="help-ledger") return helpProbe({page,mode,theme,origin,issues,name,output});
+    if(task.startsWith("history")) return probeHistory({page,component,issues,output,name});
     if (transfers.includes(task)) return transferProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if (lifecycle.includes(task)) return lifecycleProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if (reviews.includes(task)) return reviewProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});

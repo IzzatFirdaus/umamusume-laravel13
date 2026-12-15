@@ -219,11 +219,12 @@ const teamSentence = computed<string>(() => {
 });
 
 /** A page move is a visit, not a client-side slice: the filters and the order ride along (`withQueryString`). */
-function goToPage(page: number): void {
-    router.get(props.searchAction, { ...filteredQuery(props.order), page }, {
-        preserveState: true,
-        preserveScroll: true,
-    });
+function goToPage(pageNumber: number): void {
+    // Keep the applied query, including pageSize and repeated filters. Draft controls
+    // do not describe the result set until the Trainer applies them.
+    const applied = new URL(page.url, location.origin).searchParams;
+    applied.set('page', String(pageNumber));
+    router.get(props.searchAction + '?' + applied.toString(), {}, { preserveState: true, preserveScroll: true });
 }
 
 const { offer, locked, feedback, notice, uncertain } = useTransfer();
@@ -513,7 +514,7 @@ const factorGrades: { family: string; note: string }[] = [
             <Pagination
                 v-show="veterans.last_page > 1"
                 variant="compact"
-                noun="veteran"
+                :noun="props.veterans.total === 1 ? 'veteran' : 'veterans'"
                 :page="veterans.current_page"
                 :pages="veterans.last_page"
                 :from="veterans.from ?? 0"

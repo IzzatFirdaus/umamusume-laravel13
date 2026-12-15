@@ -15,7 +15,7 @@ import CareerLayout from '../../layouts/CareerLayout.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import Note from '../../components/ui/Note.vue';
 import { Head, Link } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { useVisitState } from '../../composables/useVisitState';
 import { latestLoggedTurn } from '../../lib/career/turnDisplay';
 import Sparkline from '../../components/ui/Sparkline.vue';
@@ -216,6 +216,17 @@ const resultUrl = computed(() => props.run.cockpit_url.replace(/\/cockpit$/, '/r
 
 const phaseCount = (head: string): number => props.entries.filter((entry) => entry.position.startsWith(head)).length;
 
+const recordHeading = ref<HTMLElement | null>(null);
+function movePage(target: number) {
+    page.value = Math.max(1, Math.min(pageCount.value, target));
+    void nextTick(() => recordHeading.value?.focus());
+}
+
+function readings(stats: Record<string, number | null>) {
+    return ['Speed', 'Stamina', 'Power', 'Guts', 'Wit', 'Fans']
+        .map(label => label + ' ' + (stats[label.toLowerCase()] ?? 'N/A')).join(' · ');
+}
+
 /**
  * Walk-8 E-22: `Senior Year · 1 entries` printed the plural for a count of one. One word per
  * count, used by the phase summaries and the record footer alike so the two cannot drift.
@@ -303,9 +314,11 @@ const finaleText = computed(() => {
         </div>
 
         <section class="card mt-3" aria-labelledby="timeline-record-heading">
-            <h2 id="timeline-record-heading">The record</h2>
+            <h2 id="timeline-record-heading" ref="recordHeading" tabindex="-1">
+                The record <span v-if="pageCount > 1" class="text-sm font-medium text-ink-muted">· Page {{ page }} of {{ pageCount }}</span>
+            </h2>
             <p v-if="props.entries.length === 0" class="mt-1 text-sm text-ink">{{ props.empty }}</p>
-            <p v-else-if="filteredEntries.length === 0" class="mt-1 text-sm text-ink">No entry matches those filters.</p>
+            <p v-else-if="filteredEntries.length === 0" role="status" class="mt-1 text-sm text-ink">No entry matches those filters.</p>
             <template v-else>
                 <div class="overflow-x-auto" role="region" tabindex="0" aria-label="Turn log, scrollable">
                     <table class="t w-full min-w-[44rem] border-collapse text-sm">
@@ -337,6 +350,7 @@ const finaleText = computed(() => {
                                 </td>
                                 <td class="py-2 pr-3">
                                     <b>{{ entry.action_label }}</b> <span class="text-ink-muted" :title="entry.evidence_title ?? undefined">· {{ entry.result }}</span>
+                                    <p v-if="entry.corrected && entry.actual" class="mt-1 text-xs text-ink">{{ readings(entry.actual) }}</p>
                                     <!-- `C6b.2`: the turn-correction door, reached from the row it corrects.
                                          The house 44px target (`DESIGN.md` §12; the spec's own
                                          `main a, main button` sweep): `inline-flex min-h-11
@@ -380,6 +394,7 @@ const finaleText = computed(() => {
                                 <td class="py-1.5 pr-3">Superseded</td>
                                 <td class="py-1.5 pr-3">
                                     Earlier reading, kept as recorded{{ revisionDate(revision) }}.
+                                    <p class="mt-1 text-xs text-ink">Revision #{{ revision.id }} · {{ readings(revision.stats) }}</p>
                                 </td>
                                 <td class="py-1.5 pr-3 text-right font-mono">{{ revision.energy_reading?.text ?? 'N/A' }}</td>
                                 <td class="py-1.5 pr-3 text-right font-mono">{{ revision.stats.sp ?? 'N/A' }}</td>
@@ -390,10 +405,13 @@ const finaleText = computed(() => {
                     </table>
                 </div>
                 <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm">
-                    <span class="text-ink-muted">{{ filteredEntries.length }} {{ entryWord(filteredEntries.length) }} · showing {{ visibleEntries.length }}</span>
+                    <span class="text-ink-muted" role="status">
+                        {{ filteredEntries.length }} {{ entryWord(filteredEntries.length) }} · showing
+                        {{ (page - 1) * PAGE_SIZE + 1 }}–{{ (page - 1) * PAGE_SIZE + visibleEntries.length }}
+                    </span>
                     <div class="flex gap-2">
-                        <button type="button" class="btn btn-sm min-h-11" :disabled="page <= 1" @click="page = Math.max(1, page - 1)">Previous</button>
-                        <button type="button" class="btn btn-sm min-h-11" :disabled="page >= pageCount" @click="page = Math.min(pageCount, page + 1)">Next</button>
+                        <button type="button" class="btn btn-sm min-h-11" :disabled="page <= 1" @click="movePage(page - 1)">Previous</button>
+                        <button type="button" class="btn btn-sm min-h-11" :disabled="page >= pageCount" @click="movePage(page + 1)">Next</button>
                     </div>
                 </div>
             </template>
