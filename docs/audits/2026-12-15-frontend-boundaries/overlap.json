@@ -1,0 +1,2061 @@
+{
+ "overlapbase": {
+  "command": "ux-overlapbase 1 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --summary --slot-overlap --axe",
+  "cases": {
+   "Career-DeckSelect-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "964d51460fa72ec94239eebaa23cf3b63deb923031ce4c2ca71424087207580a",
+    "writes": [
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "2",
+       "ownership": "OWNED",
+       "card_level": "30"
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ]
+    ],
+    "confirmations": []
+   },
+   "Career-DeckSelect-standard-320-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "dc1e6bff25fae16270f5b997d91cfbfe3225c768b49b8843915345260752578b",
+    "writes": [
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "2",
+       "ownership": "OWNED",
+       "card_level": "30"
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ]
+    ],
+    "confirmations": []
+   },
+   "Career-DeckSelect-standard-390-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "ad59bfe6368c43c905e5d57ce5d5ac916b478cac06ebeef6da14f342697afe40",
+    "writes": [
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "2",
+       "ownership": "OWNED",
+       "card_level": "30"
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ]
+    ],
+    "confirmations": []
+   },
+   "Career-DeckSelect-standard-768-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "50d1a75a29a2768cf39b9392d9c99292d479eb9e628f23bb1160a3f82a25880b",
+    "writes": [
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "2",
+       "ownership": "OWNED",
+       "card_level": "30"
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ]
+    ],
+    "confirmations": []
+   }
+  },
+  "manifest": "c2bc6b29293c5d7d67d8543c53026733097926ea3c9977f1803db347f087d502",
+  "browser": "156.0.8078.79"
+ },
+ "overgreen": {
+  "command": "ux-overgreen 0 node tools/frontend-lab.mjs --summary --slot-overlap --axe",
+  "cases": {
+   "Career-DeckSelect-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "03b5ac634eab509dc9922ad49072a6c4cf258c5e7c601373658489d6cc17a138",
+    "writes": [
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "2",
+       "ownership": "OWNED",
+       "card_level": "30"
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ]
+    ],
+    "confirmations": [
+     "Slot 1 saved.",
+     "Slot 2 saved.",
+     "Slot 1 saved."
+    ]
+   },
+   "Career-DeckSelect-standard-320-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "131439d11e04beb67dbdb76bb65453c76cdcb25f3017330b7611b0ce0f84dc5c",
+    "writes": [
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "2",
+       "ownership": "OWNED",
+       "card_level": "30"
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ]
+    ],
+    "confirmations": [
+     "Slot 1 saved.",
+     "Slot 2 saved.",
+     "Slot 1 saved."
+    ]
+   },
+   "Career-DeckSelect-standard-390-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "a569229f7a56c46a88b0b27532fe61b16e1240c72db192ebef5384527379ec8d",
+    "writes": [
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "2",
+       "ownership": "OWNED",
+       "card_level": "30"
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ]
+    ],
+    "confirmations": [
+     "Slot 1 saved.",
+     "Slot 2 saved.",
+     "Slot 1 saved."
+    ]
+   },
+   "Career-DeckSelect-standard-768-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "78050ba13c1766704e6077824e4ec13aa7470c425c11e60aa2afaa5b2161e940",
+    "writes": [
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "2",
+       "ownership": "OWNED",
+       "card_level": "30"
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ]
+    ],
+    "confirmations": [
+     "Slot 1 saved.",
+     "Slot 2 saved.",
+     "Slot 1 saved."
+    ]
+   }
+  },
+  "manifest": "b94a7fb91eab07b7abcd2ec3a620c63e9b552730a25b4096614fb602a20b35cd",
+  "browser": "156.0.8078.79"
+ },
+ "overserial": {
+  "command": "ux-overserial 0 node tools/frontend-lab.mjs --summary --slot-writes --axe",
+  "cases": {
+   "Career-DeckSelect-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "960cd92a92363fb3c7f72a84bbdec3f6e5df7c2cc0c125887824c9539997feb7"
+   },
+   "Career-DeckSelect-standard-320-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "f7f3ded45eaeab520cce91e70862ab5fcac22f9eeb0567374607bd837ef6e20d"
+   },
+   "Career-DeckSelect-standard-390-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "28f25255413b9f3a5649c9fe062f1bc63894f38cf1d3fdecd53672abc06b11fa"
+   },
+   "Career-DeckSelect-standard-768-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "d44cc95482780add851bab3ed774a2cc6719137fbde7484bb8610f03241566a5"
+   }
+  },
+  "manifest": "b94a7fb91eab07b7abcd2ec3a620c63e9b552730a25b4096614fb602a20b35cd",
+  "browser": "156.0.8078.79"
+ },
+ "overfocus": {
+  "command": "ux-overfocus 0 node tools/frontend-lab.mjs --deck-focus --axe",
+  "cases": {
+   "Support-Builder-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "6fc71ca7d8662d3e4e329bcafec05115f12f3d36a866a053048e801e1060fea8"
+   },
+   "Support-Builder-standard-320-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "c4eea7b0bed8cb6286cf944cc10fd2f4866b0fa27d32f758f66308aa74935ef3"
+   },
+   "Support-Builder-standard-390-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "0fc4557522409e1bd322c99ee22286a9a24bd0856d2be7b14712c9ef929f541b"
+   },
+   "Support-Builder-standard-768-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "f0a770d9407414cd92874e2d37d3b19f05cedefd6248e6eba7aa479ccd936685"
+   }
+  },
+  "manifest": "b94a7fb91eab07b7abcd2ec3a620c63e9b552730a25b4096614fb602a20b35cd",
+  "browser": "156.0.8078.79"
+ },
+ "overjourney": {
+  "command": "ux-overjourney 0 node tools/frontend-lab.mjs --journey --axe",
+  "cases": {
+   "Career-ScenarioSelect-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "593bc0633c60c614475c1b3d2309240940beef7e35563575a9ce9923df40730d"
+   },
+   "Career-ScenarioSelect-standard-320-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "07df9dae03daee3d99ed9ba9981bae7301671095c7f0ef3251c7d47501231624"
+   }
+  },
+  "manifest": "b94a7fb91eab07b7abcd2ec3a620c63e9b552730a25b4096614fb602a20b35cd",
+  "browser": "156.0.8078.79"
+ },
+ "overreplace": {
+  "command": "ux-overreplace 0 node tools/frontend-lab.mjs --summary --replace-card --axe",
+  "cases": {
+   "Career-DeckSelect-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "1f86e716f7e59feec14f74cd72daa774ec56e4ad26122b74a2595314aa6cebd1"
+   },
+   "Career-DeckSelect-standard-320-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "49a9e7df9e511204a5f779f9b1b26fc0dc010173a6d9d8ea76013a94da405a14"
+   },
+   "Career-DeckSelect-standard-390-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "e546d648b133600571bde3dc3067552365077442c55cb17b827bb8c9cf6a2288"
+   },
+   "Career-DeckSelect-standard-768-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "5a6b00ee8aecae5ae3dbaf89a928e5ccf770479655bb8d9e8ba15df161925fef"
+   }
+  },
+  "manifest": "b94a7fb91eab07b7abcd2ec3a620c63e9b552730a25b4096614fb602a20b35cd",
+  "browser": "156.0.8078.79"
+ },
+ "contradred": {
+  "command": "ux-contradred 1 node tools/frontend-lab.mjs --summary --slot-overlap --axe",
+  "cases": {
+   "Career-DeckSelect-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "4be44b982ccdbaf4210824066995e44d80912af939110a8b936c7ab113ddb548",
+    "writes": [
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "2",
+       "ownership": "OWNED",
+       "card_level": "30"
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ]
+    ],
+    "confirmations": [
+     "Slot 1 saved.",
+     "Slot 2 saved.",
+     "Slot 1 saved."
+    ]
+   },
+   "Career-DeckSelect-standard-320-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "0daab0bc9599565727f8d4d8a5093a4d06ea169a0e447422da9e11382424cfd0",
+    "writes": [
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "2",
+       "ownership": "OWNED",
+       "card_level": "30"
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ]
+    ],
+    "confirmations": [
+     "Slot 1 saved.",
+     "Slot 2 saved.",
+     "Slot 1 saved."
+    ]
+   },
+   "Career-DeckSelect-standard-390-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "56dc8b97710ef9a9efa28c501e894239063d9af7981633e037d31890c4be7fee",
+    "writes": [
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "2",
+       "ownership": "OWNED",
+       "card_level": "30"
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ]
+    ],
+    "confirmations": [
+     "Slot 1 saved.",
+     "Slot 2 saved.",
+     "Slot 1 saved."
+    ]
+   },
+   "Career-DeckSelect-standard-768-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "8af091d432a33313011b42ab0563e1806d5fa91d1b10e2f9037f2bf435ca4aeb",
+    "writes": [
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "2",
+       "ownership": "OWNED",
+       "card_level": "30"
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ]
+    ],
+    "confirmations": [
+     "Slot 1 saved.",
+     "Slot 2 saved.",
+     "Slot 1 saved."
+    ]
+   }
+  },
+  "manifest": "b94a7fb91eab07b7abcd2ec3a620c63e9b552730a25b4096614fb602a20b35cd",
+  "browser": "156.0.8078.79"
+ },
+ "closedred": {
+  "command": "ux-closedred 1 node tools/frontend-lab.mjs --summary --replace-card --axe",
+  "cases": {
+   "Career-DeckSelect-standard-1440-light-open": {
+    "issues": [
+     "replacement refusal focus or status"
+    ],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "8464680b69566fca3fe52caa087f454b6aed56da4e3df0beb2e20c1fbd17d08e"
+   },
+   "Career-DeckSelect-standard-320-light-open": {
+    "issues": [
+     "replacement refusal focus or status"
+    ],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "49a75471bc20a641918fecf5f4f294f2d90928018645a10ee26d2e930fa02864"
+   },
+   "Career-DeckSelect-standard-390-light-open": {
+    "issues": [
+     "replacement refusal focus or status"
+    ],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "84560451d60d080aed479454c10d4f8aceab68ecb7c03fa49add519c3b75bf37"
+   },
+   "Career-DeckSelect-standard-768-light-open": {
+    "issues": [
+     "replacement refusal focus or status"
+    ],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "8b57499fd4a983e347614c66a589d7d3d0359f0c3b64b7fb6f963c215635ef14"
+   }
+  },
+  "manifest": "b94a7fb91eab07b7abcd2ec3a620c63e9b552730a25b4096614fb602a20b35cd",
+  "browser": "156.0.8078.79"
+ },
+ "contradgreen": {
+  "command": "ux-contradgreen 0 node tools/frontend-lab.mjs --summary --slot-overlap --axe",
+  "cases": {
+   "Career-DeckSelect-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "4599f06999053e22e5a521fed25786eacebc58067ae6bf3e8f1ba4ff22ba3b8a",
+    "writes": [
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "2",
+       "ownership": "OWNED",
+       "card_level": "30"
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ]
+    ],
+    "confirmations": [
+     "Slot 1 saved.",
+     "Slot 2 saved.",
+     "Slot 1 saved."
+    ]
+   },
+   "Career-DeckSelect-standard-320-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "9fef90ea341a725c7d2d4f9fc071e245b4b1095c683944c9e37f83c1f83ae511",
+    "writes": [
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "2",
+       "ownership": "OWNED",
+       "card_level": "30"
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ]
+    ],
+    "confirmations": [
+     "Slot 1 saved.",
+     "Slot 2 saved.",
+     "Slot 1 saved."
+    ]
+   },
+   "Career-DeckSelect-standard-390-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "ff8173e1c7f34f3a9e690aaf25cc5b159a940b5187fb974eabd6c9fbad303d36",
+    "writes": [
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "2",
+       "ownership": "OWNED",
+       "card_level": "30"
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ]
+    ],
+    "confirmations": [
+     "Slot 1 saved.",
+     "Slot 2 saved.",
+     "Slot 1 saved."
+    ]
+   },
+   "Career-DeckSelect-standard-768-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "5926a546e6e58a24956aa1a071db2383147e04959ad9501e6e8225fb404a93fa",
+    "writes": [
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "2",
+       "ownership": "OWNED",
+       "card_level": "30"
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "RENTED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ],
+     [
+      {
+       "support_card_id": "1",
+       "ownership": "OWNED",
+       "card_level": "30"
+      },
+      {
+       "support_card_id": "",
+       "ownership": "",
+       "card_level": ""
+      }
+     ]
+    ],
+    "confirmations": [
+     "Slot 1 saved.",
+     "Slot 2 saved.",
+     "Slot 1 saved."
+    ]
+   }
+  },
+  "manifest": "d5c341a9aa273baf83bbd411bca719aeb201dcbbb61544b8739a1916755d2730",
+  "browser": "156.0.8078.79"
+ },
+ "closedgreen": {
+  "command": "ux-closedgreen 0 node tools/frontend-lab.mjs --summary --replace-card --axe",
+  "cases": {
+   "Career-DeckSelect-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "370f3ab6bced3ac0c370f25160d154fd7232eac27e8e732cbccad80867545c01"
+   },
+   "Career-DeckSelect-standard-320-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "887a4ad2177a098f5c25cdf8d66f9f39479fe00a59f3a8af643f4ea5a54320fc"
+   },
+   "Career-DeckSelect-standard-390-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "4a6cc4df4d84233bfc19ce9130bd363dc9f906ba8d868fd7de28ba7ffed814b7"
+   },
+   "Career-DeckSelect-standard-768-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "85849f7d0f5bc656ae065de6d1458ac1940ca204d299d1988907c46e58031ca7"
+   }
+  },
+  "manifest": "d5c341a9aa273baf83bbd411bca719aeb201dcbbb61544b8739a1916755d2730",
+  "browser": "156.0.8078.79"
+ },
+ "confirmserial": {
+  "command": "ux-confirmserial 0 node tools/frontend-lab.mjs --summary --slot-writes --axe",
+  "cases": {
+   "Career-DeckSelect-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "571bdf4520b879aacfc0a636fb383b381d217a07c6d19c100c132224d1a488d1"
+   },
+   "Career-DeckSelect-standard-320-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "bbb68ee51ad936b824a9b3c65ac7b55715c7a68fc2e572159a8fcec2453a3fe9"
+   },
+   "Career-DeckSelect-standard-390-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "11bca349c54184a0e0698bb1e69a750b649dd07eea895766a46635b81feb883c"
+   },
+   "Career-DeckSelect-standard-768-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "984a1fef6d9343c5d22fd2c8be7c8aa257e091371f1a89d370e6c8c6fdf8b43d"
+   }
+  },
+  "manifest": "d5c341a9aa273baf83bbd411bca719aeb201dcbbb61544b8739a1916755d2730",
+  "browser": "156.0.8078.79"
+ },
+ "confirmjourney": {
+  "command": "ux-confirmjourney 0 node tools/frontend-lab.mjs --journey --axe",
+  "cases": {
+   "Career-ScenarioSelect-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "7487f7477dd92f71a5e6d0e453c4a58bea985c2ac074ff6f4530ed57f8a12320"
+   },
+   "Career-ScenarioSelect-standard-320-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "29bc9aed5f44dc80bd43aff688846ddc01deb0576ce12fe53c46e26b5fecd430"
+   }
+  },
+  "manifest": "d5c341a9aa273baf83bbd411bca719aeb201dcbbb61544b8739a1916755d2730",
+  "browser": "156.0.8078.79"
+ },
+ "relspot": {
+  "command": "ux-relspot 1 node tools/frontend-lab.mjs --spot --axe",
+  "cases": {
+   "Career-BuildTarget-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "d6b026d076e923c27df4c2250527f6ad43d9c25de37d9ec2a3ee15f15c025be9"
+   },
+   "Career-BuildTarget-standard-390-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "dc637a741e6cb403791daade67ab9c7fd195ab047b5375c4e56b808edcbf2044"
+   },
+   "Career-SkillsPlanner-standard-1440-light-open": {
+    "issues": [
+     "table relationships"
+    ],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "8df1dd190799156d71344e45bcde57b9d46c899b9768cde52e91c3e1f478e29f",
+    "columns": 10,
+    "rows": 6,
+    "tables": [
+     {
+      "name": "Skills",
+      "labels": [
+       "Plan",
+       "Skill",
+       "Family",
+       "Base",
+       "Discount",
+       "Cost",
+       "Status"
+      ],
+      "rows": [
+       {
+        "cells": 7,
+        "label": "Fixture Skillconditions not recorded",
+        "action": "Plan Fixture Skill"
+       }
+      ]
+     },
+     {
+      "name": "Why the hint ladder is not linear",
+      "labels": [
+       "Hint level",
+       "Discount",
+       "Client caption"
+      ],
+      "rows": [
+       {
+        "cells": 3,
+        "label": "Hint Lvl 1"
+       },
+       {
+        "cells": 3,
+        "label": "Hint Lvl 2"
+       },
+       {
+        "cells": 3,
+        "label": "Hint Lvl 3"
+       },
+       {
+        "cells": 3,
+        "label": "Hint Lvl 4"
+       },
+       {
+        "cells": 3,
+        "label": "Hint Lvl Max"
+       }
+      ]
+     }
+    ]
+   },
+   "Career-SkillsPlanner-standard-390-light-open": {
+    "issues": [
+     "table relationships"
+    ],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "e15316cff4c262d83c9e0c4733672d1ed40913a88bdff57db7664dbbd76e046c",
+    "columns": 10,
+    "rows": 6,
+    "tables": [
+     {
+      "name": "Skills",
+      "labels": [
+       "Plan",
+       "Skill",
+       "Family",
+       "Base",
+       "Discount",
+       "Cost",
+       "Status"
+      ],
+      "rows": [
+       {
+        "cells": 7,
+        "label": "Fixture Skillconditions not recorded",
+        "action": "Plan Fixture Skill"
+       }
+      ]
+     },
+     {
+      "name": "Why the hint ladder is not linear",
+      "labels": [
+       "Hint level",
+       "Discount",
+       "Client caption"
+      ],
+      "rows": [
+       {
+        "cells": 3,
+        "label": "Hint Lvl 1"
+       },
+       {
+        "cells": 3,
+        "label": "Hint Lvl 2"
+       },
+       {
+        "cells": 3,
+        "label": "Hint Lvl 3"
+       },
+       {
+        "cells": 3,
+        "label": "Hint Lvl 4"
+       },
+       {
+        "cells": 3,
+        "label": "Hint Lvl Max"
+       }
+      ]
+     }
+    ]
+   },
+   "Help-standard-390-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "e3f021b69812bca92baecd0df03f8387666b0ec720e885f90c7beb69b917615b"
+   },
+   "Preferences-Edit-compact-1280-eva01-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "5df7e2ca95dda517a9d89760dc85a27723fe1d8fa4705b4fedc5b98f0ead3142"
+   }
+  },
+  "manifest": "d5c341a9aa273baf83bbd411bca719aeb201dcbbb61544b8739a1916755d2730",
+  "browser": "156.0.8078.79"
+ },
+ "relfix": {
+  "command": "ux-relfix 0 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --spot --axe",
+  "cases": {
+   "Career-BuildTarget-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "d692d98f934b918417f63515b1a5ba06af52b89d59585b16673131574335407d"
+   },
+   "Career-BuildTarget-standard-390-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "7ba248c28693b093967a53821c0b054ed54fe984e5a19434d1e52b06cdbbc5b2"
+   },
+   "Career-SkillsPlanner-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "fb6ac18783407f0d97fc1b73ff88e6eda4bf084789e77bfca11342440a6c0ba5",
+    "columns": 10,
+    "rows": 6,
+    "tables": [
+     {
+      "name": "Skills",
+      "labels": [
+       "Plan",
+       "Skill",
+       "Family",
+       "Base",
+       "Discount",
+       "Cost",
+       "Status"
+      ],
+      "rows": [
+       {
+        "cells": 7,
+        "label": "Fixture Skillconditions not recorded",
+        "skill": "Fixture Skill",
+        "action": "Plan Fixture Skill"
+       }
+      ]
+     },
+     {
+      "name": "Why the hint ladder is not linear",
+      "labels": [
+       "Hint level",
+       "Discount",
+       "Client caption"
+      ],
+      "rows": [
+       {
+        "cells": 3,
+        "label": "Hint Lvl 1"
+       },
+       {
+        "cells": 3,
+        "label": "Hint Lvl 2"
+       },
+       {
+        "cells": 3,
+        "label": "Hint Lvl 3"
+       },
+       {
+        "cells": 3,
+        "label": "Hint Lvl 4"
+       },
+       {
+        "cells": 3,
+        "label": "Hint Lvl Max"
+       }
+      ]
+     }
+    ]
+   },
+   "Career-SkillsPlanner-standard-390-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "7b073f889b6631c3c231c25709623411db4c8a0dad83f639588bed6db86c63de",
+    "columns": 10,
+    "rows": 6,
+    "tables": [
+     {
+      "name": "Skills",
+      "labels": [
+       "Plan",
+       "Skill",
+       "Family",
+       "Base",
+       "Discount",
+       "Cost",
+       "Status"
+      ],
+      "rows": [
+       {
+        "cells": 7,
+        "label": "Fixture Skillconditions not recorded",
+        "skill": "Fixture Skill",
+        "action": "Plan Fixture Skill"
+       }
+      ]
+     },
+     {
+      "name": "Why the hint ladder is not linear",
+      "labels": [
+       "Hint level",
+       "Discount",
+       "Client caption"
+      ],
+      "rows": [
+       {
+        "cells": 3,
+        "label": "Hint Lvl 1"
+       },
+       {
+        "cells": 3,
+        "label": "Hint Lvl 2"
+       },
+       {
+        "cells": 3,
+        "label": "Hint Lvl 3"
+       },
+       {
+        "cells": 3,
+        "label": "Hint Lvl 4"
+       },
+       {
+        "cells": 3,
+        "label": "Hint Lvl Max"
+       }
+      ]
+     }
+    ]
+   },
+   "Help-standard-390-light-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "ee182b1783a829e873223fc0a9fd6a54a6e28c450b09c5c4b027fec9f1d226bc"
+   },
+   "Preferences-Edit-compact-1280-eva01-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "2a585558a5cb2d58eb015a25d7eba70707fa25f250d9b1ad2355dd267fb4977c"
+   }
+  },
+  "manifest": "d5c341a9aa273baf83bbd411bca719aeb201dcbbb61544b8739a1916755d2730",
+  "browser": "156.0.8078.79"
+ },
+ "matched": {
+  "command": "ux-matched 0 node tools/frontend-lab.mjs --matched --axe",
+  "cases": {
+   "Dashboard-compact-1440-light-rail": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "35151ff88df18b26bd05e37411876c87136400b26840cb2e0ee79fc0ad1bb579",
+    "headingLeft": 390,
+    "width": null,
+    "tracks": null,
+    "heights": []
+   },
+   "Dashboard-compact-1536-dark-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "7dab24a1233ad6fd4c63c8be1c67fe7274147f4b891713521d1fe73c09514b8b",
+    "headingLeft": 528,
+    "width": null,
+    "tracks": null,
+    "heights": []
+   },
+   "Dashboard-standard-1440-light-rail": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "6c134490c9a4164ce24d36916deb5615e013d114ee5466c9e27488ba5e5deb55",
+    "headingLeft": 198,
+    "width": null,
+    "tracks": null,
+    "heights": []
+   },
+   "Dashboard-standard-1536-dark-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "23ca212b20773f627a054e6ad7edd63d36010fef83b4e7f0407f563bb3ffbe61",
+    "headingLeft": 336,
+    "width": null,
+    "tracks": null,
+    "heights": []
+   },
+   "Dashboard-wide-1440-light-rail": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "8a5342d43ab25a1ddf6898d7d842cfc7a6b37e14dc2ef88bb10a96ccd28fadd3",
+    "headingLeft": 82,
+    "width": null,
+    "tracks": null,
+    "heights": []
+   },
+   "Dashboard-wide-1536-dark-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "f33b56dc6eea06855b0550696f84e4d8687272259f26a135ec33e4bd620157d0",
+    "headingLeft": 262,
+    "width": null,
+    "tracks": null,
+    "heights": []
+   },
+   "Preferences-Edit-compact-1440-light-rail": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "36af3c38ca01e30b0893502a9e66a464dd009d9fc612599f844a41543871a12e",
+    "headingLeft": 390,
+    "width": 716,
+    "tracks": 1,
+    "heights": [
+     303,
+     277,
+     554,
+     406,
+     680,
+     329,
+     198
+    ]
+   },
+   "Preferences-Edit-compact-1536-dark-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "64a2865471469710548dd3872bd8f3a579b11619fe6376825a2b997904777df8",
+    "headingLeft": 528,
+    "width": 716,
+    "tracks": 1,
+    "heights": [
+     303,
+     277,
+     554,
+     406,
+     680,
+     329,
+     198
+    ]
+   },
+   "Preferences-Edit-standard-1440-light-rail": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "4b5ae14c0fbe9c5f7cb5c51a2afde5369d580371e3d1884de58cb0fcbe71e90a",
+    "headingLeft": 198,
+    "width": 1100,
+    "tracks": 2,
+    "heights": [
+     321,
+     311,
+     395,
+     406,
+     292,
+     361,
+     198
+    ]
+   },
+   "Preferences-Edit-standard-1536-dark-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "3475326058be8bddcd083e79612771cd5616126db11ff70cfa712e01de700207",
+    "headingLeft": 336,
+    "width": 1100,
+    "tracks": 2,
+    "heights": [
+     321,
+     311,
+     395,
+     406,
+     292,
+     361,
+     198
+    ]
+   },
+   "Preferences-Edit-wide-1440-light-rail": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "667f68091399f6881e0412f18bafca5a2603d36f1d40a490a3a34c699d16d553",
+    "headingLeft": 82,
+    "width": 1332,
+    "tracks": 12,
+    "heights": [
+     338,
+     277,
+     413,
+     406,
+     292,
+     431,
+     214
+    ]
+   },
+   "Preferences-Edit-wide-1536-dark-open": {
+    "issues": [],
+    "errors": [],
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "sha256": "cb670e0adb48bc15c2fc257cb561add42e05a25156f0dde6847032cc89700788",
+    "headingLeft": 262,
+    "width": 1248,
+    "tracks": 2,
+    "heights": [
+     321,
+     311,
+     395,
+     406,
+     292,
+     361,
+     198
+    ]
+   }
+  },
+  "manifest": "d5c341a9aa273baf83bbd411bca719aeb201dcbbb61544b8739a1916755d2730",
+  "browser": "156.0.8078.79"
+ }
+}
