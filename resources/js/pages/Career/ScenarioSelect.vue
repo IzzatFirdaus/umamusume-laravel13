@@ -139,6 +139,15 @@ function choose(scenario: ScenarioCard): void {
         },
         onFinish: () => {
             choosing.value = null;
+            // A refused visit can leave the native radio checked without any prop change.
+            nextTick(() => {
+                for (const card of props.scenarios) {
+                    const radio = document.getElementById(`scenario-radio-${card.key}`);
+                    if (radio instanceof HTMLInputElement) {
+                        radio.checked = card.key === props.selected;
+                    }
+                }
+            });
         },
     });
 }
@@ -279,10 +288,10 @@ function continueStep(): void {
                             :aria-checked="props.selected === card.key"
                             :aria-describedby="form.errors.scenario ? 'scenario-error' : undefined"
                             @change="choose(card)"
-                            @keydown.arrow.left="prevCard"
-                            @keydown.arrow.right="nextCard"
-                            @keydown.arrow.up="prevCard"
-                            @keydown.arrow.down="nextCard"
+                            @keydown.arrow.left.prevent="prevCard"
+                            @keydown.arrow.right.prevent="nextCard"
+                            @keydown.arrow.up.prevent="prevCard"
+                            @keydown.arrow.down.prevent="nextCard"
                         >
                         <h2 class="text-base font-bold text-ink-strong">{{ card.label }}</h2>
                     </label>

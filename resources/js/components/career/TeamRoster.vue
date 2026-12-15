@@ -471,9 +471,7 @@ watch(
         <div v-if="props.roster === null" class="mt-3 rounded-md border border-rule bg-sunken p-3 text-sm text-ink-muted">
             <p class="font-semibold text-ink-strong">Roster unavailable on this screen</p>
             <p class="mt-1">
-                The team page has not been given the roster yet. The write routes exist
-                (<code>runs.roster.store/update/destroy</code>); the page must pass the roster section
-                and its action URLs for this panel to function.
+                Team members cannot be edited until the roster is available.
             </p>
         </div>
 

@@ -30,6 +30,7 @@
  * The props contract is declared locally: `defineProps<Imported>()` cannot resolve an imported type,
  * because TypeScript 7 ships no `lib/typescript.js` for `@vue/compiler-sfc` to load (plan §11).
  */
+import { buttonClasses } from '../../components/Form/buttonStyles';
 import CareerLayout from '../../layouts/CareerLayout.vue';
 import { BaseInput, BaseSelect } from '../../components/Form';
 import PageHeader from '../../components/ui/PageHeader.vue';
@@ -413,6 +414,10 @@ const performanceDelta = ref('');
 // post writes the row directly and redirects to the Cockpit: the previous preview-and-confirm rail has
 // no 2.0 reproduction (F2, plan §9.6; owner ruling on group R-2), so there is no stage to advance.
 const recordTurn = (): void => {
+    if (form.processing) {
+        return;
+    }
+
     form
         .transform((data) => {
             const pair = performanceType.value === '' && performanceDelta.value === ''
@@ -457,7 +462,7 @@ const typing = (target: EventTarget | null): boolean => {
 };
 
 function onKeydown(event: KeyboardEvent): void {
-    if (event.metaKey || event.ctrlKey || event.altKey || typing(event.target)) {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || typing(event.target)) {
         return;
     }
 
@@ -481,7 +486,8 @@ function onKeydown(event: KeyboardEvent): void {
     }
 
     if (event.key === 'Enter') {
-        if (choice.value === null || (event.target as HTMLElement | null)?.tagName === 'BUTTON') {
+        // A disclosure or link must never submit a turn through the page shortcut.
+        if (choice.value === null || event.repeat || (event.target instanceof Element && event.target.closest('button, summary, a[href], [role="button"]'))) {
             return;
         }
 
@@ -790,16 +796,14 @@ const energyBandNote = computed(() =>
                                         <span v-if="discipline.recommended" class="ml-1 rounded bg-status-positive px-1.5 py-0.5 text-xs font-bold text-status-positive-ink">Recommended</span>
                                     </span>
                                     <span class="block text-xs text-ink-muted">
-                                        {{ discipline.feeder }} · Lv {{ discipline.level ?? 'not recorded' }} base
+                                        {{ discipline.feeder }} · {{ discipline.level === null ? 'Level not recorded' : `Lv ${discipline.level} base` }}
                                     </span>
                                 </span>
-                                <span class="text-right font-mono text-sm text-ink-strong">
-                                    <template v-if="discipline.gains !== null">{{ discipline.gains }}</template>
-                                    <span v-else class="font-semibold text-ink-muted">{{ discipline.gainsAbsence }}</span>
-                                </span>
+                                <span v-if="discipline.gains !== null" class="font-mono text-sm text-ink-strong">{{ discipline.gains }}</span>
+                                <span v-else class="basis-full text-sm text-ink-muted">{{ discipline.gainsAbsence }}</span>
                                 <span
-                                    class="text-right font-mono text-sm font-extrabold"
-                                    :class="discipline.energy !== null && discipline.energy > 0 ? 'text-[var(--up)]' : 'text-[var(--down)]'"
+                                    class="font-mono text-sm font-extrabold"
+                                    :class="discipline.energy === null ? 'text-ink-muted' : 'text-ink-strong'"
                                 >{{ signedEnergy(discipline.energy) }}</span>
                             </label>
                         </div>
@@ -905,8 +909,8 @@ const energyBandNote = computed(() =>
                         </ul>
                     </div>
 
-                    <div class="savebar">
-                        <span class="text-xs text-ink-muted">
+                    <div class="savebar training-actions">
+                        <span role="status" class="text-xs text-ink-muted">
                             {{ chosenLabel ?? 'No action' }} selected ·
                             <span class="kbd">1</span>-<span class="kbd">5</span> pick ·
                             <span class="kbd">Enter</span> records ·
@@ -919,14 +923,14 @@ const energyBandNote = computed(() =>
                              placeholder. -->
                         <button
                             type="button"
-                            class="btn btn-quiet min-h-11"
+                            class="btn btn-quiet min-h-11" :class="buttonClasses('ghost', 'sm')"
                             disabled
                             title="The build has no undo; this screen proposes one."
                         >
                             Undo turn {{ undoableTurn }}
                         </button>
-                        <button type="button" class="btn min-h-11" @click="discard()">Discard</button>
-                        <button type="submit" class="btn btn-primary min-h-11" :disabled="form.processing">
+                        <button type="button" class="btn min-h-11" :class="buttonClasses('secondary', 'sm')" @click="discard()">Discard</button>
+                        <button type="submit" class="btn btn-primary min-h-11" :class="buttonClasses('primary', 'sm')" :disabled="form.processing">
                             {{ form.processing ? 'Recording…' : 'Record turn ' + form.turn }}
                         </button>
                     </div>

@@ -708,7 +708,7 @@ function runBackup(): void {
                 <section class="card" data-prefs-section="layout" aria-labelledby="pref-layout-heading">
                     <h2 id="pref-layout-heading">Layout width</h2>
                     <p class="sub">
-                        Choose how much space pages can use.
+                        Maximum widths are 768 / 1152 / 1536 px. Pages adapt to smaller windows without changing your choice.
                     </p>
 
                     <!-- The three options are cards, not bare radios: the wireframe states each
@@ -733,9 +733,6 @@ function runBackup(): void {
 
                     <p v-if="!props.wideBentoEnabled" class="mt-1 text-xs text-ink-muted">Wide is held behind DL.14 in this build and is unavailable until that ships.</p>
 
-                    <Note class="mt-2.5">
-                        Maximum widths: 768 / 1152 / 1536px. Pages adapt to smaller windows without changing your choice.
-                    </Note>
                 </section>
 
                 <section class="card" data-prefs-section="theme" aria-labelledby="pref-theme-heading">

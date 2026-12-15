@@ -1,5 +1,13 @@
 @import 'tailwindcss';
 
+@layer base {
+    /* Tailwind's translucent placeholder loses contrast over the themed form surfaces. */
+    input::placeholder, textarea::placeholder {
+        color: var(--color-ink-muted);
+        opacity: 1;
+    }
+}
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
@@ -2575,6 +2583,19 @@ table.t tr.is-current td {
     background:var(--color-raised);
     box-shadow:var(--shadow-overlay);
     flex-wrap:wrap;
+}
+
+/* The training rail is shorter than its neighbouring list. A sticky bar covers
+   the recorded totals while the Trainer is still filling them in. */
+.savebar.training-actions {
+    position: static;
+    box-shadow: none;
+}
+
+@media (max-width: 767px) {
+    .savebar {
+        bottom: 4rem;
+    }
 }
 
 /* .savebar .dirty: ported from shell.css; resolves to house tokens. */

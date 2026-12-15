@@ -412,7 +412,12 @@ const conditionLine = computed((): string | null => {
     }
 
     if (props.header.mood !== null) {
-        parts.push(`Mood ${props.header.mood} ↑ +${props.moodEffect.training}%`);
+        // moodEffect is the GREAT example. Only the recorded tier's row describes this turn.
+        const tier = props.header.mood;
+        const training = props.moodEffectTable[tier]?.training;
+        const arrow = training === undefined ? '' : training > 0 ? '↑' : training < 0 ? '↓' : '→';
+        const effect = training === undefined ? '' : ` ${arrow} ${training > 0 ? '+' : ''}${training}%`;
+        parts.push(`Mood ${tier}${effect}`);
     }
 
     return parts.length > 0 ? parts.join(', ') : null;
