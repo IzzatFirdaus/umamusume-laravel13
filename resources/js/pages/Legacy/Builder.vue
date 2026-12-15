@@ -139,14 +139,15 @@ const props = defineProps<{
  * fact), so the pick control is re-seeded through the roster. `LegacyController::roster()` is ordered
  * `latest('id')`, so the first match is the newest Veteran for that trainee, and any Veteran of that
  * trainee resolves back to the same `umamusume_id` on the write. A parent whose library row was
- * deleted therefore stays unpreselected, which is the honest answer rather than a guessed id.
+ * deleted retains her name without inventing a Veteran ID.
  */
+const recordedOnly = 'recorded';
 const rosterIdFor = (name: string | null): string => {
     if (name === null) {
         return '';
     }
 
-    return String(props.roster.find((row) => row.name === name)?.id ?? '');
+    return String(props.roster.find((row) => row.name === name)?.id ?? recordedOnly);
 };
 
 /**
@@ -276,36 +277,17 @@ const fieldError = (index: number, field: string): string | undefined => {
     return errors[`legacies.${index}.${field}`];
 };
 
-const assignedName = (slot: string): string | undefined => {
-    const index = props.graph.parents.findIndex((parent) => parent.slot === slot);
-
-    if (index < 0) {
-        return undefined;
-    }
-
+// A pick changes the draft only. Keep a historical name that had no matching roster row
+// when this editor opened, but never revive a cleared pick or infer Sparks from the roster.
+const historicalNames = props.graph.parents.map((parent, index) =>
+    form.legacies[index].legacy_id === recordedOnly ? parent.name : null,
+);
+const assignedName = (index: number): string | null => {
     const picked = form.legacies[index].legacy_id;
+    if (picked === recordedOnly) return historicalNames[index];
 
-    return picked === '' ? undefined : props.roster.find((row) => String(row.id) === picked)?.name;
+    return props.roster.find(row => String(row.id) === picked)?.name ?? null;
 };
-
-function assignParent(index: number, id: string): void {
-    form.legacies[index].legacy_id = id;
-
-    if (id === '') {
-        return;
-    }
-
-    // Picking a Veteran in the library does not copy her Sparks into the record. The Sparks a node
-    // shows are the ones the Trainer read off the client and typed in below, and a library row holds
-    // no Spark read-back at all. Filling them from the roster would be the tool asserting what a
-    // parent carries, which is the computation this screen refuses (ADR-0020 §3).
-    const veteran = props.roster.find((row) => String(row.id) === id);
-    const stored = props.graph.parents[index];
-
-    if (veteran !== undefined && stored.name === null) {
-        stored.name = veteran.name;
-    }
-}
 
 const assignedSparks = (index: number): SparkRow[] => form.legacies[index].sparks as unknown as SparkRow[];
 
@@ -344,6 +326,7 @@ const confirmDialog = ref<HTMLDialogElement | null>(null);
  * from focus code written here.
  */
 function requestConfirm(): void {
+    if (form.processing || confirmDialog.value?.open) return;
     if (!props.hasSelection) {
         submit();
 
@@ -423,6 +406,7 @@ function discard(): void {
 }
 
 function submit(): void {
+    if (form.processing) return;
     // The payload posts exactly what the column stores: the parent is named by the Veteran it was
     // picked from, the ancestors are names, and every rank and Spark figure travels as the Trainer
     // entered it. A blank field posts as the absence rather than as a zero or an empty string, and a
@@ -431,9 +415,11 @@ function submit(): void {
     form.transform((data) => ({
         ...data,
         affinity: data.affinity === '' ? null : data.affinity,
-        legacies: data.legacies.map((legacy) => ({
+        legacies: data.legacies.map((legacy, index) => ({
             ...legacy,
-            legacy_id: legacy.legacy_id === '' ? null : Number(legacy.legacy_id),
+            legacy_id: legacy.legacy_id === '' || legacy.legacy_id === recordedOnly ? null : Number(legacy.legacy_id),
+            // StoreLegacySelectionRequest accepts an unlinked parent's own name.
+            ...(legacy.legacy_id === recordedOnly && historicalNames[index] ? { name: historicalNames[index] } : {}),
             rank: legacy.rank === '' ? null : Number(legacy.rank),
             rank_letter: legacy.rank_letter === '' ? null : legacy.rank_letter,
             ancestors_rank_letters: legacy.ancestors_rank_letters.map((letter: string) => (letter === '' ? null : letter)),
@@ -461,7 +447,7 @@ function submit(): void {
 
 const hasAnyNode = computed(() =>
     form.legacies.some(
-        (legacy) => legacy.legacy_id !== '' || legacy.ancestors.some((name) => name !== ''),
+        (legacy, index) => assignedName(index) !== null || legacy.ancestors.some((name) => name !== ''),
     ),
 );
 </script>
@@ -502,7 +488,7 @@ const hasAnyNode = computed(() =>
             </template>
         </p>
 
-        <form ref="builderForm" class="mt-4" :aria-busy="form.processing" @submit.prevent="submit">
+        <form ref="builderForm" class="mt-4" :aria-busy="form.processing" @submit.prevent="requestConfirm">
             <!--
                 The six-node graph, as a nested list. The nesting is the ancestry: the Trainee is the
                 outermost item, each parent is a child of hers, and each parent's two ancestors are
@@ -537,7 +523,7 @@ const hasAnyNode = computed(() =>
                         >
                             <AncestryNode
                                 :label="parent.label"
-                                :name="assignedName(parent.slot) ?? parent.name"
+                                :name="assignedName(index)"
                                 :rank="parent.rank"
                                 :rank-label="parent.rank_label"
                                 :is-guest="parent.is_guest"
@@ -545,10 +531,12 @@ const hasAnyNode = computed(() =>
                                 :probability="parent.probability"
                                 :control-name="`legacies.${index}.legacy_id`"
                                 :model-value="form.legacies[index].legacy_id"
-                                :options="roster"
+                                :options="historicalNames[index]
+                                    ? [{ id: recordedOnly, name: 'Keep recorded name · ' + historicalNames[index] }, ...roster]
+                                    : roster"
                                 :error="errorFor(parent.slot)"
                                 assignable
-                                @update:model-value="assignParent(index, String($event))"
+                                @update:model-value="form.legacies[index].legacy_id = String($event ?? '')"
                             />
 
                             <!-- The parent's two ancestors. Free text, because a Trainer's
@@ -648,7 +636,7 @@ const hasAnyNode = computed(() =>
                                         No Sparks recorded.
                                     </p>
 
-<ul v-else class="mt-2 space-y-2" role="group" :aria-label="`Sparks for ${parent.name}, and which one is primary`">
+                                    <ul v-else class="mt-2 space-y-2" :aria-label="`Sparks for ${assignedName(index) ?? parent.label}, and which one is primary`">
                                         <li
                                             v-for="(spark, sparkIndex) in form.legacies[index].sparks"
                                             :key="sparkIndex"
@@ -714,7 +702,7 @@ const hasAnyNode = computed(() =>
                                             >
                                                 <span aria-hidden="true" class="text-xs font-medium text-ink">Primary</span>
                                                 <span class="sr-only">
-                                                    Primary spark for {{ parent.name }}:
+                                                    Primary spark for {{ assignedName(index) ?? parent.label }}:
                                                     {{ spark.kind }} {{ spark.target || 'untitled spark' }}
                                                 </span>
                                             </BaseRadio>

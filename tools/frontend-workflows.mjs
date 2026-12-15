@@ -1,4 +1,4 @@
-// Real compiled components, intercepted visits only. Run with --workflow manual|result|planner|turn|setup|confirm|legacy|veterans.
+// Real compiled components, intercepted visits only. Run with --workflow manual|result|planner|turn|setup|confirm|legacy|veterans|builder.
 import { fixture, routes } from './frontend-lab-fixtures.mjs';
 
 export const task = process.argv[process.argv.indexOf('--workflow') + 1];
@@ -6,6 +6,24 @@ import { cockpit } from './frontend-lab-career.mjs';
 
 const corrections = {turn:'Career/TurnEdit',setup:'Career/Snapshot/Setup',confirm:'Career/Snapshot/Review'};
 export function prepare(pages) {
+    if(task==='builder') {
+        const key='Legacy/Builder';
+        routes[key]=pages[key];
+        const props=routes[key][1];
+        props.roster=[{id:71,name:'First candidate'},{id:72,name:'Second candidate'}];
+        props.sparkKinds={blue:'Blue'};
+        props.sparkTargets.Stat=['Speed','Power'];
+        props.hasSelection=true;
+        props.graph.parents=['A','B'].map((letter,i)=>({
+            slot:'parent_'+letter.toLowerCase(),label:'Parent '+letter,assigned:null,
+            name:i?'Archived candidate':null,rank:null,rank_letter:null,rank_label:'Rank not recorded',is_guest:false,
+            ancestors:[1,2].map(n=>({slot:letter+n,name:null,label:null,rank:null,rank_letter:null,
+                rank_label:'Rank not recorded',sparks:[],sparks_label:'Not recorded'})),
+            sparks:i?[]:['Speed','Power'].map(target=>({kind:'blue',kind_label:'Blue',target,stars:2})),
+            spark_counts:[],pick:i?null:1,probability:{value:null,title:'Unknown'},
+        }));
+        return key;
+    }
     if (task === 'legacy') {
         const key = 'Legacy/Compare';
         const comparable = [11,12,13,14,15].map(id=>({id,label:'Run '+id}));
@@ -82,6 +100,7 @@ export function prepare(pages) {
 }
 
 export async function probe({page,component,mode,theme,url,origin,issues,output,name,errors}) {
+    if(task==='builder') return builderProbe(page,issues,output,name,origin);
     if (task==='legacy'||task==='veterans') return comparisonProbe({page,component,mode,theme,url,origin,issues,output,name});
     if (Object.hasOwn(corrections,task)) return correctionProbe({page,component,mode,theme,url,origin,issues,output,name,errors});
     const checks = [];
@@ -463,5 +482,64 @@ async function comparisonProbe({page,component,mode,theme,url,origin,issues,outp
         }
         if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)) issues.push('destination overflow');
     } else issues.push('lost compare action');
+    return checks;
+}
+
+async function builderProbe(page,issues,output,name,origin) {
+    page.setDefaultTimeout(5000);
+    const checks=[];
+    const select=page.getByLabel('Assign to Parent A',{exact:true});
+    const card=page.locator('.card').filter({has:select}).last();
+    const check=async (value,expected)=>{
+        const displayed=await card.locator('p').nth(1).innerText();
+        const label=await page.locator('ul[aria-label^="Sparks for"]').first().getAttribute('aria-label');
+        checks.push({value,displayed,label});
+        if(displayed.trim()!==expected || await select.inputValue()!==value) issues.push('stale name '+value);
+        if(!label.includes(value?expected:'Parent A')) issues.push('stale Spark group '+value);
+    };
+    await select.selectOption('71');
+    await check('71','First candidate');
+    await select.press('ArrowDown');
+    await check('72','Second candidate');
+    await page.screenshot({path:output+'/'+name+'-replace.png'});
+    await select.selectOption('');
+    await check('','Not chosen');
+    await page.getByRole('button',{name:'Remove Spark from Parent A',exact:true}).first().press('Enter');
+    if(!await page.locator('#spark-pick-parent_a-0').isChecked()) issues.push('lost primary');
+    await page.getByRole('radio',{name:/Primary spark for Parent A: blue Power/i,checked:true}).waitFor();
+    const second=page.getByLabel('Assign to Parent B',{exact:true});
+    if(await second.inputValue()!=='recorded') issues.push('archived name presented as absent');
+    await second.selectOption('71');
+    await second.selectOption('');
+    if(await page.getByText('Archived candidate',{exact:true}).first().isVisible()) issues.push('cleared archive revived');
+    await page.getByRole('button',{name:'Discard',exact:true}).press('Enter');
+    await check('','Not chosen');
+    if(!await page.locator('#spark-pick-parent_a-1').isChecked()) issues.push('lost original pick');
+    if(await second.inputValue()!=='recorded' || !await page.getByText('Archived candidate',{exact:true}).first().isVisible()) issues.push('lost historical name');
+    await page.getByRole('radio',{name:/Primary spark for Parent A: blue Power/i,checked:true}).waitFor();
+    await select.selectOption('72');
+    await page.getByRole('radio',{name:/Primary spark for Second candidate: blue Power/i,checked:true}).waitFor();
+    const writes=[];
+    await page.route(origin+'/legacy/1',async route=>{
+        const req=route.request();
+        writes.push({method:req.method(),legacies:req.postDataJSON().legacies});
+        await route.fulfill({status:204});
+    });
+    await select.evaluate(el=>el.form.requestSubmit());
+    await page.waitForFunction(()=>document.querySelector('dialog[open]') || !document.querySelector('form[aria-busy=true]'));
+    if(!await page.getByRole('dialog').isVisible()) {
+        issues.push('implicit submit bypassed confirmation');
+        return [...checks,{writes}];
+    }
+    await page.keyboard.press('Escape');
+    await page.getByRole('button',{name:'Save legacy',exact:true}).press('Enter');
+    await page.getByRole('dialog').waitFor();
+    if(writes.length) issues.push('early write');
+    await Promise.all([page.waitForRequest(origin+'/legacy/1'),page.getByRole('button',{name:'Confirm',exact:true}).press('Enter')]);
+    await page.waitForFunction(()=>!document.querySelector('dialog[open]'));
+    checks.push({writes});
+    const [a,b]=writes[0].legacies;
+    if(writes.length!==1 || writes[0].method!=='PUT' || a.legacy_id!==72 || a.name!=null ||
+        a.sparks[a.pick]?.target!=='Power' || b.legacy_id!==null || b.name!=='Archived candidate') issues.push('parent or Spark payload');
     return checks;
 }

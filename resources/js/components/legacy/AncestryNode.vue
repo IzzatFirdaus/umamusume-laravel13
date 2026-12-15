@@ -65,7 +65,7 @@ withDefaults(defineProps<{
      */
     modelValue?: string;
     /** Options for the pick control. Empty on the compare surface, which never assigns. */
-    options?: { id: number; name: string; label?: string }[];
+    options?: { id: number | 'recorded'; name: string; label?: string }[];
     /** Field errors for this node's control, keyed by the control's own name. */
     error?: string;
     assignable?: boolean;

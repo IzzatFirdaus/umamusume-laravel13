@@ -1765,6 +1765,8 @@ Implemented 2026-10-06 (slice D4).
 
 ### SCR-CAR-006 — Legacy Lab (browse, run builder and compare)
 
+In the Builder, an unlinked name remains a distinct recorded option. Not chosen clears the slot. The draft name follows assignment and Discard, including the primary Spark labels. Submitting an existing selection through the form requires the same confirmation as Save legacy.
+
 #### Purpose
 
 Record-only browse and compare of the Trainer's saved Legacies, and the six-node ancestry editor for one run (`ADR-0010`, `ADR-0020` §3, PRD FR-G). The number `SCR-CAR-006` is claimed by the builder here, not by the wizard: the `SetupDraft` prose and `TraineeSelectController` already read this run's builder as "the phantom builder target in SCR-CAR-006", and that is the surface this row registers.

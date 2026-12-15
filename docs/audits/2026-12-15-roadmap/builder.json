@@ -1,0 +1,1341 @@
+{
+  "bred2-builder/Legacy-Builder-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 86,
+        "width": 1100,
+        "height": 33.59375,
+        "top": 86,
+        "right": 1388,
+        "bottom": 119.59375,
+        "left": 288
+      }
+    },
+    "checks": [
+      {
+        "value": "71",
+        "displayed": "First candidate",
+        "label": "Sparks for First candidate, and which one is primary"
+      },
+      {
+        "value": "72",
+        "displayed": "Second candidate",
+        "label": "Sparks for First candidate, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "First candidate",
+        "label": "Sparks for First candidate, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "First candidate",
+        "label": "Sparks for First candidate, and which one is primary"
+      }
+    ],
+    "issues": [
+      "stale Spark group 72",
+      "stale name ",
+      "stale Spark group ",
+      "stale name ",
+      "stale Spark group "
+    ],
+    "errors": [],
+    "probes": [],
+    "manifest": "b33b98e88d1c720974b66c8b0d36d722919f121deddf26531bed91d8fd121f28",
+    "browser": "156.0.8078.79"
+  },
+  "bred2-builder/Legacy-Builder-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 86,
+        "width": 358,
+        "height": 33.59375,
+        "top": 86,
+        "right": 374,
+        "bottom": 119.59375,
+        "left": 16
+      }
+    },
+    "checks": [
+      {
+        "value": "71",
+        "displayed": "First candidate",
+        "label": "Sparks for First candidate, and which one is primary"
+      },
+      {
+        "value": "72",
+        "displayed": "Second candidate",
+        "label": "Sparks for First candidate, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "First candidate",
+        "label": "Sparks for First candidate, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "First candidate",
+        "label": "Sparks for First candidate, and which one is primary"
+      }
+    ],
+    "issues": [
+      "stale Spark group 72",
+      "stale name ",
+      "stale Spark group ",
+      "stale name ",
+      "stale Spark group "
+    ],
+    "errors": [],
+    "probes": [],
+    "manifest": "b33b98e88d1c720974b66c8b0d36d722919f121deddf26531bed91d8fd121f28",
+    "browser": "156.0.8078.79"
+  },
+  "bcheck-builder/Legacy-Builder-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 86,
+        "width": 1100,
+        "height": 33.59375,
+        "top": 86,
+        "right": 1388,
+        "bottom": 119.59375,
+        "left": 288
+      }
+    },
+    "checks": [
+      {
+        "value": "71",
+        "displayed": "First candidate",
+        "label": "Sparks for First candidate, and which one is primary"
+      },
+      {
+        "value": "72",
+        "displayed": "Second candidate",
+        "label": "Sparks for Second candidate, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "Not chosen",
+        "label": "Sparks for Parent A, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "Not chosen",
+        "label": "Sparks for Parent A, and which one is primary"
+      }
+    ],
+    "issues": [
+      "axe"
+    ],
+    "errors": [],
+    "probes": [],
+    "manifest": "8f6e0f3f1b6135144a1c547d2c37c788f89bcc91e72710cc90cf2d8ed0722615",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [
+        [
+          "listitem",
+          [
+            [
+              ".items-end.flex-wrap.p-2:nth-child(1)"
+            ],
+            [
+              ".items-end.flex-wrap.p-2:nth-child(2)"
+            ]
+          ]
+        ]
+      ],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  },
+  "bcheck-builder/Legacy-Builder-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 86,
+        "width": 358,
+        "height": 33.59375,
+        "top": 86,
+        "right": 374,
+        "bottom": 119.59375,
+        "left": 16
+      }
+    },
+    "checks": [
+      {
+        "value": "71",
+        "displayed": "First candidate",
+        "label": "Sparks for First candidate, and which one is primary"
+      },
+      {
+        "value": "72",
+        "displayed": "Second candidate",
+        "label": "Sparks for Second candidate, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "Not chosen",
+        "label": "Sparks for Parent A, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "Not chosen",
+        "label": "Sparks for Parent A, and which one is primary"
+      }
+    ],
+    "issues": [
+      "axe"
+    ],
+    "errors": [],
+    "probes": [],
+    "manifest": "8f6e0f3f1b6135144a1c547d2c37c788f89bcc91e72710cc90cf2d8ed0722615",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [
+        [
+          "listitem",
+          [
+            [
+              ".items-end.flex-wrap.p-2:nth-child(1)"
+            ],
+            [
+              ".items-end.flex-wrap.p-2:nth-child(2)"
+            ]
+          ]
+        ]
+      ],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  },
+  "bpayload-builder/Legacy-Builder-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 86,
+        "width": 1100,
+        "height": 33.59375,
+        "top": 86,
+        "right": 1388,
+        "bottom": 119.59375,
+        "left": 288
+      }
+    },
+    "checks": [
+      {
+        "value": "71",
+        "displayed": "First candidate",
+        "label": "Sparks for First candidate, and which one is primary"
+      },
+      {
+        "value": "72",
+        "displayed": "Second candidate",
+        "label": "Sparks for Second candidate, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "Not chosen",
+        "label": "Sparks for Parent A, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "Not chosen",
+        "label": "Sparks for Parent A, and which one is primary"
+      },
+      {
+        "writes": [
+          {
+            "method": "PUT",
+            "legacies": [
+              {
+                "legacy_id": 72,
+                "rank": null,
+                "rank_letter": null,
+                "is_guest": false,
+                "pick": 1,
+                "ancestors": [
+                  "",
+                  ""
+                ],
+                "ancestors_labels": [
+                  "",
+                  ""
+                ],
+                "ancestors_rank_letters": [
+                  null,
+                  null
+                ],
+                "ancestors_rank": [
+                  null,
+                  null
+                ],
+                "ancestors_sparks": [
+                  [],
+                  []
+                ],
+                "sparks": [
+                  {
+                    "kind": "blue",
+                    "category": "Stat",
+                    "target": "Speed",
+                    "stars": 2
+                  },
+                  {
+                    "kind": "blue",
+                    "category": "Stat",
+                    "target": "Power",
+                    "stars": 2
+                  }
+                ]
+              },
+              {
+                "legacy_id": null,
+                "rank": null,
+                "rank_letter": null,
+                "is_guest": false,
+                "pick": null,
+                "ancestors": [
+                  "",
+                  ""
+                ],
+                "ancestors_labels": [
+                  "",
+                  ""
+                ],
+                "ancestors_rank_letters": [
+                  null,
+                  null
+                ],
+                "ancestors_rank": [
+                  null,
+                  null
+                ],
+                "ancestors_sparks": [
+                  [],
+                  []
+                ],
+                "sparks": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "issues": [
+      "parent or Spark payload"
+    ],
+    "errors": [],
+    "probes": [],
+    "manifest": "8f6e0f3f1b6135144a1c547d2c37c788f89bcc91e72710cc90cf2d8ed0722615",
+    "browser": "156.0.8078.79"
+  },
+  "bpayload-builder/Legacy-Builder-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 86,
+        "width": 358,
+        "height": 33.59375,
+        "top": 86,
+        "right": 374,
+        "bottom": 119.59375,
+        "left": 16
+      }
+    },
+    "checks": [
+      {
+        "value": "71",
+        "displayed": "First candidate",
+        "label": "Sparks for First candidate, and which one is primary"
+      },
+      {
+        "value": "72",
+        "displayed": "Second candidate",
+        "label": "Sparks for Second candidate, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "Not chosen",
+        "label": "Sparks for Parent A, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "Not chosen",
+        "label": "Sparks for Parent A, and which one is primary"
+      },
+      {
+        "writes": [
+          {
+            "method": "PUT",
+            "legacies": [
+              {
+                "legacy_id": 72,
+                "rank": null,
+                "rank_letter": null,
+                "is_guest": false,
+                "pick": 1,
+                "ancestors": [
+                  "",
+                  ""
+                ],
+                "ancestors_labels": [
+                  "",
+                  ""
+                ],
+                "ancestors_rank_letters": [
+                  null,
+                  null
+                ],
+                "ancestors_rank": [
+                  null,
+                  null
+                ],
+                "ancestors_sparks": [
+                  [],
+                  []
+                ],
+                "sparks": [
+                  {
+                    "kind": "blue",
+                    "category": "Stat",
+                    "target": "Speed",
+                    "stars": 2
+                  },
+                  {
+                    "kind": "blue",
+                    "category": "Stat",
+                    "target": "Power",
+                    "stars": 2
+                  }
+                ]
+              },
+              {
+                "legacy_id": null,
+                "rank": null,
+                "rank_letter": null,
+                "is_guest": false,
+                "pick": null,
+                "ancestors": [
+                  "",
+                  ""
+                ],
+                "ancestors_labels": [
+                  "",
+                  ""
+                ],
+                "ancestors_rank_letters": [
+                  null,
+                  null
+                ],
+                "ancestors_rank": [
+                  null,
+                  null
+                ],
+                "ancestors_sparks": [
+                  [],
+                  []
+                ],
+                "sparks": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "issues": [
+      "parent or Spark payload"
+    ],
+    "errors": [],
+    "probes": [],
+    "manifest": "8f6e0f3f1b6135144a1c547d2c37c788f89bcc91e72710cc90cf2d8ed0722615",
+    "browser": "156.0.8078.79"
+  },
+  "bimplicit-builder/Legacy-Builder-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 86,
+        "width": 1100,
+        "height": 33.59375,
+        "top": 86,
+        "right": 1388,
+        "bottom": 119.59375,
+        "left": 288
+      }
+    },
+    "checks": [
+      {
+        "value": "71",
+        "displayed": "First candidate",
+        "label": "Sparks for First candidate, and which one is primary"
+      },
+      {
+        "value": "72",
+        "displayed": "Second candidate",
+        "label": "Sparks for Second candidate, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "Not chosen",
+        "label": "Sparks for Parent A, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "Not chosen",
+        "label": "Sparks for Parent A, and which one is primary"
+      },
+      {
+        "writes": [
+          {
+            "method": "PUT",
+            "legacies": [
+              {
+                "legacy_id": 72,
+                "rank": null,
+                "rank_letter": null,
+                "is_guest": false,
+                "pick": 1,
+                "ancestors": [
+                  "",
+                  ""
+                ],
+                "ancestors_labels": [
+                  "",
+                  ""
+                ],
+                "ancestors_rank_letters": [
+                  null,
+                  null
+                ],
+                "ancestors_rank": [
+                  null,
+                  null
+                ],
+                "ancestors_sparks": [
+                  [],
+                  []
+                ],
+                "sparks": [
+                  {
+                    "kind": "blue",
+                    "category": "Stat",
+                    "target": "Speed",
+                    "stars": 2
+                  },
+                  {
+                    "kind": "blue",
+                    "category": "Stat",
+                    "target": "Power",
+                    "stars": 2
+                  }
+                ]
+              },
+              {
+                "legacy_id": null,
+                "rank": null,
+                "rank_letter": null,
+                "is_guest": false,
+                "pick": null,
+                "ancestors": [
+                  "",
+                  ""
+                ],
+                "ancestors_labels": [
+                  "",
+                  ""
+                ],
+                "ancestors_rank_letters": [
+                  null,
+                  null
+                ],
+                "ancestors_rank": [
+                  null,
+                  null
+                ],
+                "ancestors_sparks": [
+                  [],
+                  []
+                ],
+                "sparks": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "issues": [
+      "implicit submit bypassed confirmation"
+    ],
+    "errors": [],
+    "probes": [],
+    "manifest": "8f6e0f3f1b6135144a1c547d2c37c788f89bcc91e72710cc90cf2d8ed0722615",
+    "browser": "156.0.8078.79"
+  },
+  "bimplicit-builder/Legacy-Builder-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 86,
+        "width": 358,
+        "height": 33.59375,
+        "top": 86,
+        "right": 374,
+        "bottom": 119.59375,
+        "left": 16
+      }
+    },
+    "checks": [
+      {
+        "value": "71",
+        "displayed": "First candidate",
+        "label": "Sparks for First candidate, and which one is primary"
+      },
+      {
+        "value": "72",
+        "displayed": "Second candidate",
+        "label": "Sparks for Second candidate, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "Not chosen",
+        "label": "Sparks for Parent A, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "Not chosen",
+        "label": "Sparks for Parent A, and which one is primary"
+      },
+      {
+        "writes": [
+          {
+            "method": "PUT",
+            "legacies": [
+              {
+                "legacy_id": 72,
+                "rank": null,
+                "rank_letter": null,
+                "is_guest": false,
+                "pick": 1,
+                "ancestors": [
+                  "",
+                  ""
+                ],
+                "ancestors_labels": [
+                  "",
+                  ""
+                ],
+                "ancestors_rank_letters": [
+                  null,
+                  null
+                ],
+                "ancestors_rank": [
+                  null,
+                  null
+                ],
+                "ancestors_sparks": [
+                  [],
+                  []
+                ],
+                "sparks": [
+                  {
+                    "kind": "blue",
+                    "category": "Stat",
+                    "target": "Speed",
+                    "stars": 2
+                  },
+                  {
+                    "kind": "blue",
+                    "category": "Stat",
+                    "target": "Power",
+                    "stars": 2
+                  }
+                ]
+              },
+              {
+                "legacy_id": null,
+                "rank": null,
+                "rank_letter": null,
+                "is_guest": false,
+                "pick": null,
+                "ancestors": [
+                  "",
+                  ""
+                ],
+                "ancestors_labels": [
+                  "",
+                  ""
+                ],
+                "ancestors_rank_letters": [
+                  null,
+                  null
+                ],
+                "ancestors_rank": [
+                  null,
+                  null
+                ],
+                "ancestors_sparks": [
+                  [],
+                  []
+                ],
+                "sparks": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "issues": [
+      "implicit submit bypassed confirmation"
+    ],
+    "errors": [],
+    "probes": [],
+    "manifest": "8f6e0f3f1b6135144a1c547d2c37c788f89bcc91e72710cc90cf2d8ed0722615",
+    "browser": "156.0.8078.79"
+  },
+  "barchive-builder/Legacy-Builder-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 86,
+        "width": 1100,
+        "height": 33.59375,
+        "top": 86,
+        "right": 1388,
+        "bottom": 119.59375,
+        "left": 288
+      }
+    },
+    "checks": [
+      {
+        "value": "71",
+        "displayed": "First candidate",
+        "label": "Sparks for First candidate, and which one is primary"
+      },
+      {
+        "value": "72",
+        "displayed": "Second candidate",
+        "label": "Sparks for Second candidate, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "Not chosen",
+        "label": "Sparks for Parent A, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "Not chosen",
+        "label": "Sparks for Parent A, and which one is primary"
+      },
+      {
+        "writes": [
+          {
+            "method": "PUT",
+            "legacies": [
+              {
+                "legacy_id": 72,
+                "rank": null,
+                "rank_letter": null,
+                "is_guest": false,
+                "pick": 1,
+                "ancestors": [
+                  "",
+                  ""
+                ],
+                "ancestors_labels": [
+                  "",
+                  ""
+                ],
+                "ancestors_rank_letters": [
+                  null,
+                  null
+                ],
+                "ancestors_rank": [
+                  null,
+                  null
+                ],
+                "ancestors_sparks": [
+                  [],
+                  []
+                ],
+                "sparks": [
+                  {
+                    "kind": "blue",
+                    "category": "Stat",
+                    "target": "Speed",
+                    "stars": 2
+                  },
+                  {
+                    "kind": "blue",
+                    "category": "Stat",
+                    "target": "Power",
+                    "stars": 2
+                  }
+                ]
+              },
+              {
+                "legacy_id": null,
+                "rank": null,
+                "rank_letter": null,
+                "is_guest": false,
+                "pick": null,
+                "ancestors": [
+                  "",
+                  ""
+                ],
+                "ancestors_labels": [
+                  "",
+                  ""
+                ],
+                "ancestors_rank_letters": [
+                  null,
+                  null
+                ],
+                "ancestors_rank": [
+                  null,
+                  null
+                ],
+                "ancestors_sparks": [
+                  [],
+                  []
+                ],
+                "sparks": [],
+                "name": "Archived candidate"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "issues": [
+      "archived name presented as absent",
+      "cleared archive revived",
+      "lost historical name"
+    ],
+    "errors": [],
+    "probes": [],
+    "manifest": "467b01be78e852e6df05651feaed710842e0bb1eccc0b7262e1b7cfbd2c053f7",
+    "browser": "156.0.8078.79"
+  },
+  "barchive-builder/Legacy-Builder-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 86,
+        "width": 358,
+        "height": 33.59375,
+        "top": 86,
+        "right": 374,
+        "bottom": 119.59375,
+        "left": 16
+      }
+    },
+    "checks": [
+      {
+        "value": "71",
+        "displayed": "First candidate",
+        "label": "Sparks for First candidate, and which one is primary"
+      },
+      {
+        "value": "72",
+        "displayed": "Second candidate",
+        "label": "Sparks for Second candidate, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "Not chosen",
+        "label": "Sparks for Parent A, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "Not chosen",
+        "label": "Sparks for Parent A, and which one is primary"
+      },
+      {
+        "writes": [
+          {
+            "method": "PUT",
+            "legacies": [
+              {
+                "legacy_id": 72,
+                "rank": null,
+                "rank_letter": null,
+                "is_guest": false,
+                "pick": 1,
+                "ancestors": [
+                  "",
+                  ""
+                ],
+                "ancestors_labels": [
+                  "",
+                  ""
+                ],
+                "ancestors_rank_letters": [
+                  null,
+                  null
+                ],
+                "ancestors_rank": [
+                  null,
+                  null
+                ],
+                "ancestors_sparks": [
+                  [],
+                  []
+                ],
+                "sparks": [
+                  {
+                    "kind": "blue",
+                    "category": "Stat",
+                    "target": "Speed",
+                    "stars": 2
+                  },
+                  {
+                    "kind": "blue",
+                    "category": "Stat",
+                    "target": "Power",
+                    "stars": 2
+                  }
+                ]
+              },
+              {
+                "legacy_id": null,
+                "rank": null,
+                "rank_letter": null,
+                "is_guest": false,
+                "pick": null,
+                "ancestors": [
+                  "",
+                  ""
+                ],
+                "ancestors_labels": [
+                  "",
+                  ""
+                ],
+                "ancestors_rank_letters": [
+                  null,
+                  null
+                ],
+                "ancestors_rank": [
+                  null,
+                  null
+                ],
+                "ancestors_sparks": [
+                  [],
+                  []
+                ],
+                "sparks": [],
+                "name": "Archived candidate"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "issues": [
+      "archived name presented as absent",
+      "cleared archive revived",
+      "lost historical name"
+    ],
+    "errors": [],
+    "probes": [],
+    "manifest": "467b01be78e852e6df05651feaed710842e0bb1eccc0b7262e1b7cfbd2c053f7",
+    "browser": "156.0.8078.79"
+  },
+  "bsealed/Legacy-Builder-standard-1440-light-open": {
+    "state": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "light"
+      },
+      "heading": {
+        "x": 288,
+        "y": 86,
+        "width": 1100,
+        "height": 33.59375,
+        "top": 86,
+        "right": 1388,
+        "bottom": 119.59375,
+        "left": 288
+      }
+    },
+    "checks": [
+      {
+        "value": "71",
+        "displayed": "First candidate",
+        "label": "Sparks for First candidate, and which one is primary"
+      },
+      {
+        "value": "72",
+        "displayed": "Second candidate",
+        "label": "Sparks for Second candidate, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "Not chosen",
+        "label": "Sparks for Parent A, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "Not chosen",
+        "label": "Sparks for Parent A, and which one is primary"
+      },
+      {
+        "writes": [
+          {
+            "method": "PUT",
+            "legacies": [
+              {
+                "legacy_id": 72,
+                "rank": null,
+                "rank_letter": null,
+                "is_guest": false,
+                "pick": 1,
+                "ancestors": [
+                  "",
+                  ""
+                ],
+                "ancestors_labels": [
+                  "",
+                  ""
+                ],
+                "ancestors_rank_letters": [
+                  null,
+                  null
+                ],
+                "ancestors_rank": [
+                  null,
+                  null
+                ],
+                "ancestors_sparks": [
+                  [],
+                  []
+                ],
+                "sparks": [
+                  {
+                    "kind": "blue",
+                    "category": "Stat",
+                    "target": "Speed",
+                    "stars": 2
+                  },
+                  {
+                    "kind": "blue",
+                    "category": "Stat",
+                    "target": "Power",
+                    "stars": 2
+                  }
+                ]
+              },
+              {
+                "legacy_id": null,
+                "rank": null,
+                "rank_letter": null,
+                "is_guest": false,
+                "pick": null,
+                "ancestors": [
+                  "",
+                  ""
+                ],
+                "ancestors_labels": [
+                  "",
+                  ""
+                ],
+                "ancestors_rank_letters": [
+                  null,
+                  null
+                ],
+                "ancestors_rank": [
+                  null,
+                  null
+                ],
+                "ancestors_sparks": [
+                  [],
+                  []
+                ],
+                "sparks": [],
+                "name": "Archived candidate"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/spa-D1SoBBit.js": "76b58b8691a718868c5cb2bf4e035a4a32663931e30edf2832da2c00d62131b5",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CnbmoYSE.js": "af498cf0850a53beb510759efbb7b9fa4466c5142ef9c2f3cfc4fed90bc8bf49",
+      "/build/assets/Builder-CieX2q6M.js": "1c8608987fbf3f49993e747b351bd0589df29753a0238062cfbf4a95c1305545",
+      "/build/assets/useImeSafeSubmit-1bovpqHx.js": "4a3e9bf4e9334021b329782bbb346662d28f9fec753105908d66007c0778f380",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-CrcHgPst.js": "d8774718d8939806d6277c251fae586768b4e3bf7059c95713147ff7b7841933",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-COtjr4SA.js": "bf6cee162e1b3f3194fa8e3d560d1a7e1f532c301b86ca842d8e8585692e1353",
+      "/build/assets/AncestorEditor.vue_vue_type_script_setup_true_lang-vlkGfaK2.js": "a88b7e0f6d34242cb787350cdcc38b3163b7e6e2e913304ce6802d402718370b",
+      "/build/assets/BaseRadio.vue_vue_type_script_setup_true_lang-DlgANF3L.js": "0c500dc8597af3a5f517b378d30e76985989dcd45842c6b0a0708d22006a6c7f",
+      "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-BnrjX8oQ.js": "c8cead2acf1ea3272087b22eb363803f54e20efe168567424e67bf86fc726a9d",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/SparkChip.vue_vue_type_script_setup_true_lang-2kP2vgxX.js": "ba06f7afe70bdb31693bfe3750bcab160be3c239777f3fe8ac87ef5133564fa6",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-DAteNZD2.js": "28b2372ac956a075f16a9d63dfa0598177ee0c4d839b94701ca7603d012f8e3d",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-CaOWyIUx.js": "401ff9eddbb1d5e45e6c5c207338486034c54902d7d2047cfd699df72ba2624e",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a"
+    },
+    "probes": [],
+    "manifest": "7852994afac293f9615f70a595a8853b69fce80387b7f16264610441c03829d4",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  },
+  "bsealed/Legacy-Builder-standard-390-dark-open": {
+    "state": {
+      "viewport": [
+        390,
+        900
+      ],
+      "overflow": false,
+      "appearance": {
+        "theme": "dark"
+      },
+      "heading": {
+        "x": 16,
+        "y": 86,
+        "width": 358,
+        "height": 33.59375,
+        "top": 86,
+        "right": 374,
+        "bottom": 119.59375,
+        "left": 16
+      }
+    },
+    "checks": [
+      {
+        "value": "71",
+        "displayed": "First candidate",
+        "label": "Sparks for First candidate, and which one is primary"
+      },
+      {
+        "value": "72",
+        "displayed": "Second candidate",
+        "label": "Sparks for Second candidate, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "Not chosen",
+        "label": "Sparks for Parent A, and which one is primary"
+      },
+      {
+        "value": "",
+        "displayed": "Not chosen",
+        "label": "Sparks for Parent A, and which one is primary"
+      },
+      {
+        "writes": [
+          {
+            "method": "PUT",
+            "legacies": [
+              {
+                "legacy_id": 72,
+                "rank": null,
+                "rank_letter": null,
+                "is_guest": false,
+                "pick": 1,
+                "ancestors": [
+                  "",
+                  ""
+                ],
+                "ancestors_labels": [
+                  "",
+                  ""
+                ],
+                "ancestors_rank_letters": [
+                  null,
+                  null
+                ],
+                "ancestors_rank": [
+                  null,
+                  null
+                ],
+                "ancestors_sparks": [
+                  [],
+                  []
+                ],
+                "sparks": [
+                  {
+                    "kind": "blue",
+                    "category": "Stat",
+                    "target": "Speed",
+                    "stars": 2
+                  },
+                  {
+                    "kind": "blue",
+                    "category": "Stat",
+                    "target": "Power",
+                    "stars": 2
+                  }
+                ]
+              },
+              {
+                "legacy_id": null,
+                "rank": null,
+                "rank_letter": null,
+                "is_guest": false,
+                "pick": null,
+                "ancestors": [
+                  "",
+                  ""
+                ],
+                "ancestors_labels": [
+                  "",
+                  ""
+                ],
+                "ancestors_rank_letters": [
+                  null,
+                  null
+                ],
+                "ancestors_rank": [
+                  null,
+                  null
+                ],
+                "ancestors_sparks": [
+                  [],
+                  []
+                ],
+                "sparks": [],
+                "name": "Archived candidate"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "issues": [],
+    "errors": [],
+    "assets": {
+      "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+      "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+      "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+      "/build/assets/spa-D1SoBBit.js": "76b58b8691a718868c5cb2bf4e035a4a32663931e30edf2832da2c00d62131b5",
+      "/build/assets/SparkChip.vue_vue_type_script_setup_true_lang-2kP2vgxX.js": "ba06f7afe70bdb31693bfe3750bcab160be3c239777f3fe8ac87ef5133564fa6",
+      "/build/assets/AbsenceValue.vue_vue_type_script_setup_true_lang-CrcHgPst.js": "d8774718d8939806d6277c251fae586768b4e3bf7059c95713147ff7b7841933",
+      "/build/assets/useImeSafeSubmit-1bovpqHx.js": "4a3e9bf4e9334021b329782bbb346662d28f9fec753105908d66007c0778f380",
+      "/build/assets/Builder-CieX2q6M.js": "1c8608987fbf3f49993e747b351bd0589df29753a0238062cfbf4a95c1305545",
+      "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-COtjr4SA.js": "bf6cee162e1b3f3194fa8e3d560d1a7e1f532c301b86ca842d8e8585692e1353",
+      "/build/assets/AncestorEditor.vue_vue_type_script_setup_true_lang-vlkGfaK2.js": "a88b7e0f6d34242cb787350cdcc38b3163b7e6e2e913304ce6802d402718370b",
+      "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-CaOWyIUx.js": "401ff9eddbb1d5e45e6c5c207338486034c54902d7d2047cfd699df72ba2624e",
+      "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-DAteNZD2.js": "28b2372ac956a075f16a9d63dfa0598177ee0c4d839b94701ca7603d012f8e3d",
+      "/build/assets/BaseRadio.vue_vue_type_script_setup_true_lang-DlgANF3L.js": "0c500dc8597af3a5f517b378d30e76985989dcd45842c6b0a0708d22006a6c7f",
+      "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+      "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-BnrjX8oQ.js": "c8cead2acf1ea3272087b22eb363803f54e20efe168567424e67bf86fc726a9d",
+      "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CnbmoYSE.js": "af498cf0850a53beb510759efbb7b9fa4466c5142ef9c2f3cfc4fed90bc8bf49",
+      "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+      "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd"
+    },
+    "probes": [],
+    "manifest": "7852994afac293f9615f70a595a8853b69fce80387b7f16264610441c03829d4",
+    "browser": "156.0.8078.79",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "tableTargets": []
+    }
+  }
+}
