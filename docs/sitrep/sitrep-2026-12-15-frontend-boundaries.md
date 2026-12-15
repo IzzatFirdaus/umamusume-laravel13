@@ -36,3 +36,18 @@ Final DeckSummary.vue SHA-256 0098b6e220274a5369ff5a78bb35303e1c4b1817f982b8332c
 ## Restart after 8b9a6e132c20b83d8a0eea7c904e698571b9de0f
 
 Git merge-tree identified a future dispatcher conflict between this separate branch and PR 28 at d429e1f6. Moved the two new CLI cases away from the purchase insertion point. No UI or integration change. Lab SHA-256 5cd3ff706e25a650947e216559e52abdefdf0387b2e58f3b007e31a852b208bf. Independent /root/review confirmed isolated branch ordering and journey receipts. Repeated four populated summary cases, four edge renders, 713 checks (same two open stripes), and four Support Builder --deck-focus cases at 320/390/768/1440. Both --journey keyboard paths passed at 320/1440, including refusal, retry, roster/profile, target validation focus, Legacy, pending Deck save and disabled incomplete Preflight. No run creation. Product inventory unchanged at 62 page files including four nested panels, 58 targets, 130 components and three layouts. These are targeted synthetic probes only.
+
+## Owner decision · STRIPE-01 · open
+
+DESIGN §2.4 and the pilot palette disagree on two pairs. UX-R02. The framework WCAG 1.4.11 test concerns necessary information. Dashboard and Help are independently labelled, the static edge has no target, selection, status or instruction. This decorative edge is subject to the separate 1.2 house test. No change to text, action, control or focus requirements.
+
+[Actual bars](../audits/2026-12-15-frontend-boundaries/stripe-options.png) in order, Special Week current then proposal, Gold Ship current then proposal. Chromium Dashboard 1440×900 light Standard expanded, compiled 65ae1fb0 assets, manifest ed9fc7756eba5aa9c59f856bd4b05f2d290d3e713fa802f6de295da6deb942aa. Run node tools/frontend-lab.mjs --edges --stripe-options. Probe SHA-256 59e96ee5551746e7f5e60249f2548d904d0949a1910bd2384a0c7d248eb11299. Only the inline border changes between captures and is restored. PNG 507a63b67c8069ec9aabe9b35479d13f9db0196a7fe784e5707defe767fb4ebd. Captured pixels x32 y65 match inputs, x32 y4 is #2455C9. Independent /root/review checked both full 1204×2 stripes and ratios.
+
+| Light | Pilot | Proposal | Contrast from pixels |
+|---|---|---|---|
+| Special Week | #9C287E | #8F2573 | 1.066079 → 1.200628 |
+| Gold Ship | #AB2340 | #9C203A | 1.056398 → 1.200104 |
+
+**A, recommended.** “Approve #8F2573 for Special Week and #9C203A for Gold Ship exclusively on the opaque light chrome decorative stripe. Keep all other roles, pilot tokens and thresholds.” These are the first passing rounded sRGB triples scaling all channels down together in 0.001 steps. The change is subtle and preserves hue closely. Require exact rendered pixels, no blending, and unrounded verification with tools/verify-appearance.py before acceptance. Very little margin.
+
+**B.** “Exempt only the static decorative light stripe pairs #9C287E and #AB2340 on #2455C9 from the 1.2 house rule while the stripe carries no necessary information. Log both measurements as approved exceptions. Any other pairing, use or semantic change restores the rule.” This preserves exact identity but adds two exceptions to maintain in tools/verify-appearance.py. No decision adopted. Actual evaluator remains 711/713.

@@ -816,6 +816,17 @@ async function render(browser, component, mode, width, height, theme = 'light', 
                 if (stripe[0] !== '2px' || state.appearance.characterAccent !== accent) issues.push('stripe identity');
                 await bar.screenshot({ path: stem + '.png' });
                 probes.push({ accent, stripe, issues: [] });
+                if (process.argv.includes('--stripe-options')) {
+                    // Decision evidence only. Never change the stylesheet or the baseline capture.
+                    const proposal = { 'special-week': '#8F2573', 'gold-ship': '#9C203A' }[accent];
+                    const previous = await bar.evaluate((el, colour) => {
+                        const value = el.style.borderBottomColor;
+                        el.style.borderBottomColor = colour;
+                        return value;
+                    }, proposal);
+                    await bar.screenshot({ path: stem + '-proposal.png', animations: 'disabled' });
+                    await bar.evaluate((el, value) => { el.style.borderBottomColor = value; }, previous);
+                }
             } else {
                 const inset = component === 'Veterans/Index';
                 const action = page.locator(inset ? '.primary-action-inset-border:visible' : '.primary-action-border:visible').first();
