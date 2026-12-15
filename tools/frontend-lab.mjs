@@ -147,9 +147,10 @@ async function exercise(page, component, width, mode, issues, name) {
         const url = routes[component][0];
         let requests = 0;
         if (await save.isEnabled()) issues.push('pristine save');
+        const original = await layout.inputValue();
         await layout.press('ArrowRight');
         const draft = await layout.inputValue();
-        for (const [index, failure] of ['validation', 'stale', 'retry'].entries()) {
+        for (const [index, failure] of ['reverted', 'validation', 'stale', 'retry'].entries()) {
             let release;
             const gate = new Promise(resolve => { release = resolve; });
             await page.route(origin + url, async route => {
@@ -161,7 +162,7 @@ async function exercise(page, component, width, mode, issues, name) {
                 const props = fixture(component, failure === 'retry' ? draft : mode, 'light', null, url);
                 const revision = failure === 'retry' ? 'lab-8' : 'lab-7';
                 props.preferencesRevision = props.app.preferencesRevision = revision;
-                if (failure === 'validation') props.errors['settings.dashboard_layout'] = 'Fixture refusal. Check the layout.';
+                if (failure === 'validation' || failure === 'reverted') props.errors['settings.dashboard_layout'] = 'Fixture refusal. Check the layout.';
                 else props.flash = {
                     preferencesOutcome: 'committed',
                     status: 'Preferences saved.',
@@ -179,6 +180,7 @@ async function exercise(page, component, width, mode, issues, name) {
             await started;
             try {
                 if (await save.isEnabled()) issues.push('pending save');
+                if (failure === 'reverted') await layout.press('ArrowLeft');
                 await page.locator('#preferences-form').evaluate(form => form.requestSubmit());
                 await page.screenshot({path: output + '/' + name + '-' + failure + '-pending.png'});
             } finally {
@@ -192,11 +194,17 @@ async function exercise(page, component, width, mode, issues, name) {
             const announced = await page.getByText('Preferences saved.', { exact: true }).isVisible();
             if (announced !== (failure === 'retry')) issues.push('uncorrelated or missing confirmation');
             checks.push({failure, requests, message, focus, retained, disabled: await save.isDisabled()});
-            if (requests !== index + 1 || retained !== draft) issues.push('request count or draft');
+            if (requests !== index + 1 || retained !== (failure === 'reverted' ? original : draft)) issues.push('request count or draft');
+            if (failure === 'reverted') {
+                const status = await save.locator('..').getByRole('status').innerText();
+                checks.push({ revertedStatus: status });
+                if (!message.includes('Fixture refusal') || status !== 'Save unconfirmed') issues.push('reverted draft refusal announcement');
+            }
             if (failure === 'validation' && (!message.includes('Fixture refusal') || focus !== 'field-settings_dashboard_layout_standard')) issues.push('missing field error');
             if (failure === 'stale' && (!message.includes('could not be confirmed') || focus !== 'preferences-errors')) issues.push('stale receipt');
             if (failure === 'retry' && (message || await save.isEnabled())) issues.push('retry not acknowledged');
             await page.screenshot({path: output + '/' + name + '-' + failure + '.png'});
+            if (failure === 'reverted') await layout.press('ArrowRight');
         }
         return checks;
     }

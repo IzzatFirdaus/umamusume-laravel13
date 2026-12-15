@@ -682,7 +682,7 @@ function runBackup(): void {
             >
                 <template #actions>
                     <span role="status" class="text-xs font-semibold text-ink-muted">
-                        {{ form.processing ? 'Saving' : saveError ? 'Save unconfirmed' : isDirty ? 'Unsaved changes' : 'All changes saved' }}
+                        {{ form.processing ? 'Saving' : (saveError || visibleErrors.length) ? 'Save unconfirmed' : isDirty ? 'Unsaved changes' : 'All changes saved' }}
                     </span>
                     <BaseButton type="submit" variant="primary" :disabled="form.processing || !isDirty" form="preferences-form">
                         {{ form.processing ? 'Saving' : 'Save changes' }}
