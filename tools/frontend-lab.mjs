@@ -1,5 +1,7 @@
 // Run from a private checkout after npm run build. No web server, PHP, or Playwright test config.
 import { fixture, routes, status } from './frontend-lab-fixtures.mjs';
+import { cockpit, training } from './frontend-lab-career.mjs';
+import { setupJourney } from './frontend-lab-setup.mjs';
 import { chromium } from 'playwright';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, mkdirSync, writeFileSync, realpathSync } from 'node:fs';
@@ -22,6 +24,7 @@ mkdirSync(output, { recursive: true });
 console.log(output);
 function html(component, mode, theme, accent, url) {
     const props = fixture(component, mode, theme, accent, url);
+    if (process.argv.includes('--recovery')) props.preferencesRevision = props.app.preferencesRevision = 'lab-7';
     const payload = JSON.stringify({
         component,
         props,
@@ -58,6 +61,118 @@ function verifyGrid(s) {
 async function exercise(page, component, width, mode, issues, name) {
     page.setDefaultTimeout(3000);
     const checks = [];
+    if (process.argv.includes('--journey'))
+        return [await setupJourney(page, origin, output + '/' + name, issues)];
+    if (component === 'Preferences/Edit' && process.argv.includes('--recovery')) {
+        const save = page.locator('button[form=preferences-form]');
+        const layout = page.locator('[data-prefs-section=layout] input:checked');
+        const url = routes[component][0];
+        let requests = 0;
+        if (await save.isEnabled()) issues.push('pristine save');
+        await layout.press('ArrowRight');
+        const draft = await layout.inputValue();
+        for (const [index, failure] of ['validation', 'stale', 'retry'].entries()) {
+            let release;
+            const gate = new Promise(resolve => { release = resolve; });
+            await page.route(origin + url, async route => {
+                const request = route.request();
+                if (request.method() !== 'PUT') return route.fallback();
+                requests++;
+                const headers = request.headers();
+                if (headers['x-trainerdesk-preferences-baseline'] !== 'lab-7') issues.push('lost revision');
+                const props = fixture(component, failure === 'retry' ? draft : mode, 'light', null, url);
+                const revision = failure === 'retry' ? 'lab-8' : 'lab-7';
+                props.preferencesRevision = props.app.preferencesRevision = revision;
+                if (failure === 'validation') props.errors['settings.dashboard_layout'] = 'Fixture refusal. Check the layout.';
+                else props.flash = {
+                    preferencesOutcome: 'committed',
+                    preferencesSavedRevision: revision,
+                    appearanceReadId: headers['x-trainerdesk-preferences-request'],
+                };
+                await gate;
+                return route.fulfill({
+                    headers: { 'X-Inertia': 'true' },
+                    json: {component, props, url, version:'lab', clearHistory:false, encryptHistory:false},
+                });
+            }, {times:1});
+            const started = page.waitForRequest(r => r.method() === 'PUT');
+            await save.click();
+            await started;
+            try {
+                if (await save.isEnabled()) issues.push('pending save');
+                await page.locator('#preferences-form').evaluate(form => form.requestSubmit());
+                await page.screenshot({path: output + '/' + name + '-' + failure + '-pending.png'});
+            } finally {
+                release();
+            }
+            await page.locator('#preferences-form[aria-busy=false]').waitFor();
+            const alert = page.locator('#preferences-errors');
+            const message = await alert.count() ? await alert.innerText() : '';
+            const focus = await page.evaluate(() => document.activeElement.id);
+            const retained = await layout.inputValue();
+            checks.push({failure, requests, message, focus, retained, disabled: await save.isDisabled()});
+            if (requests !== index + 1 || retained !== draft) issues.push('request count or draft');
+            if (failure === 'validation' && (!message.includes('Fixture refusal') || focus !== 'field-settings_dashboard_layout_standard')) issues.push('missing field error');
+            if (failure === 'stale' && (!message.includes('could not be confirmed') || focus !== 'preferences-errors')) issues.push('stale receipt');
+            if (failure === 'retry' && (message || await save.isEnabled())) issues.push('retry not acknowledged');
+            await page.screenshot({path: output + '/' + name + '-' + failure + '.png'});
+        }
+        return checks;
+    }
+    if (component === 'Career/EventDecision') {
+        await page.locator('summary').filter({ hasText: 'Where this event' }).press('Enter');
+        await page.locator('select[name=event_type]').selectOption('support');
+        await page.locator('input[name=source_name]').fill('Fixture event');
+        const radios = page.locator('[name=known_choice]');
+        await radios.first().focus();
+        await page.keyboard.press('Space');
+        await page.keyboard.press('ArrowDown');
+        const choice = await page.locator('input[name=choice_label]').inputValue();
+        if (choice !== 'Second option' || !await radios.last().isChecked())
+            issues.push('choice');
+        checks.push({ choice, radioCount: await radios.count() });
+        await page.screenshot({ path: output + '/' + name + '-choice.png' });
+        await page.locator('input[name=source_name]').fill('New event');
+        await page.locator('input[name=source_name]').evaluate(e => e.scrollIntoView({ block: 'center' }));
+        await page.screenshot({ path: output + '/' + name + '-renamed.png' });
+        checks.push({
+            retained: await page.locator('input[name=choice_label]').inputValue(),
+            radioCount: await radios.count(),
+            submit: await page.locator('button[type=submit]').first().isEnabled(),
+        });
+        await page.locator('input[name=choice_label]').fill('Manual option');
+        if (checks[1].retained || checks[1].submit)
+            issues.push('stale event choice');
+        await page.locator('input[name=source_name]').fill('Edited again');
+        if (await page.locator('input[name=choice_label]').inputValue() !== 'Manual option')
+            issues.push('lost manual choice');
+    }
+    if (component === 'Career/Cockpit') {
+        const mood = routes[component][1].header.mood;
+        const expected = { GREAT: '↑ +20%', GOOD: '↑ +10%', NORMAL: '→ 0%', BAD: '↓ -10%', AWFUL: '↓ -20%' };
+        const bar = await page.locator('[data-shell-topbar]').boundingBox();
+        checks.push({ bar });
+        if (width === 320 && bar.height > 150)
+            issues.push('stacked career path');
+        const text = await page.locator('body').innerText();
+        checks.push({ mood, reading: text.match(/Mood [A-Z]+ [↑→↓] [+-]?\d+%/)?.[0] ?? null });
+        if (mood && !text.includes('Mood ' + mood + ' ' + expected[mood]))
+            issues.push('wrong mood');
+        if (mood && !text.includes('Train Speed this turn'))
+            issues.push('missing primary');
+    }
+    if (component === 'Career/TrainingDetail') {
+        const comparison = page.getByText('Compare disciplines', { exact: true });
+        await page.keyboard.press('2');
+        if (!await page.locator('#training-record-heading').evaluate(el => el === document.activeElement))
+            issues.push('training choice focus');
+        await comparison.press('Enter');
+        const open = await comparison.evaluate(el => el.parentElement.open);
+        checks.push({ open });
+        if (!open)
+            issues.push('comparison Enter');
+        await page.screenshot({ path: output + '/' + name + '-compare.png' });
+    }
     if (component === 'Preferences/Edit') {
         await page.locator('[data-prefs-section=layout] input:checked').focus();
         await page.keyboard.press('ArrowRight');
@@ -150,6 +265,11 @@ async function exercise(page, component, width, mode, issues, name) {
         if (await remove.count()) issues.push('remove skill');
     }
     if (component === 'Career/SkillsPlanner') {
+        const columns = await page.getByRole('columnheader').count();
+        const rows = await page.getByRole('rowheader').count();
+        if (columns !== 10 || rows !== 6 || await page.getByRole('columnheader', {name:'' ,exact:true}).count())
+            issues.push('table associations');
+        checks.push({columns, rows});
         const picker = page.getByPlaceholder('Search and add a skill…');
         await picker.fill('Second');
         const option = page.getByRole('option').filter({ hasText: 'Second Skill' }).first();
@@ -247,7 +367,7 @@ async function render(browser, component, mode, width, height, theme = 'light', 
             throw e;
         });
         await page.evaluate(() => document.fonts.ready);
-        const name = [component.replace('/', '-'), mode, width, theme || 'os', collapsed ? 'rail' : 'open'].join(
+        const name = [component.replaceAll('/', '-'), mode, width, theme || 'os', collapsed ? 'rail' : 'open'].join(
             '-',
         );
         const inspect = () =>
@@ -452,7 +572,40 @@ async function render(browser, component, mode, width, height, theme = 'light', 
 }
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 try {
-    if (process.argv.includes('--boundary')) {
+    const pages = () => JSON.parse(readFileSync(new URL('./frontend-lab-pages.json', import.meta.url)));
+    if (process.argv.includes('--journey')) {
+        for (const width of [320, 1440]) await render(browser, 'Career/ScenarioSelect', 'standard', width, 900);
+    } else if (process.argv.includes('--remaining')) {
+        const remaining = pages();
+        Object.assign(routes, remaining);
+        for (const component of Object.keys(remaining)) {
+            for (const width of [1440, 320]) {
+                try {
+                    await render(browser, component, 'standard', width, 900);
+                } catch (error) {
+                    console.error(component, width, error.message);
+                    process.exitCode = 1;
+                }
+            }
+        }
+    } else if (process.argv.includes('--recovery')) {
+        for (const width of [320, 390, 1440]) await render(browser, 'Preferences/Edit', 'standard', width, 900);
+    } else if (process.argv.includes('--career')) {
+        routes['Career/EventDecision'] = ['/training-runs/1/events', pages()['Career/EventDecision'][1]];
+        routes['Career/TrainingDetail'] = [training.run.training_url, training];
+        for (const [width, theme, mood] of [
+            [1440, 'light', 'BAD'], [320, 'dark', 'GOOD'], [390, 'light', null],
+            [1280, 'eva01', 'NORMAL'], [1024, 'dark', 'AWFUL'], [768, 'light', 'GREAT'],
+        ]) {
+            const data = cockpit(mood);
+            routes['Career/Cockpit'] = [data.run.cockpit_url, data];
+            await render(browser, 'Career/Cockpit', 'standard', width, 900, theme);
+            if ([1440,320].includes(width))
+                await render(browser, 'Career/EventDecision', 'standard', width, 900, theme);
+            if ([1440,320,390].includes(width))
+                await render(browser, 'Career/TrainingDetail', 'standard', width, 900, theme);
+        }
+    } else if (process.argv.includes('--boundary')) {
         await render(browser, 'Preferences/Edit', 'wide', 1920, 1080);
     } else if (process.argv.includes('--spot')) {
         await render(browser, 'Preferences/Edit', 'compact', 1280, 720, 'eva01', false, 'symboli-rudolf');

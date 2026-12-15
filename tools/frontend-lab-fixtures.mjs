@@ -282,7 +282,9 @@ export const routes = {
                 },
             ],
             acquisition_options: [{ value: 'Suggested', label: 'Suggested' }],
-            hint_discount: [],
+            hint_discount: [10, 20, 30, 35, 40].map((discount, i) => ({
+                key: i === 4 ? 'max' : i + 1, label: 'Hint Lvl ' + (i === 4 ? 'Max' : i + 1), discount,
+            })),
             picker_skills: [{ id: 2, name: 'Second Skill' }],
         },
     ],
