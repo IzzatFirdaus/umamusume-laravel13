@@ -11,6 +11,9 @@ const steps = ['ScenarioSelect', 'TraineeSelect', 'BuildTarget', 'LegacySelect',
 export async function setupJourney(page, origin, stem, issues) {
     const complete = process.argv.includes('--complete');
     const creations = [];
+    // Hold the mocked response until the repeated click has actually occurred.
+    // A timer alone can expire between checking disabled and activating the control.
+    let creationGate;
     let speed = null;
     const events = [];
     const frames = {};
@@ -94,6 +97,7 @@ export async function setupJourney(page, origin, stem, issues) {
             props.saved = [1,2,3,4,5];
             if (method === 'PUT') {
                 creations.push(body);
+                await creationGate;
                 if (creations.length === 3) {
                     await new Promise(resolve => setTimeout(resolve, 300));
                     return route.abort('connectionreset');
@@ -185,11 +189,17 @@ export async function setupJourney(page, origin, stem, issues) {
         const create = button('Create the run');
         for (const n of [1,2,3]) {
             const sent = page.waitForRequest(r => r.method() === 'PUT');
-            await create.press('Enter');
-            await sent;
-            const pending = button('Starting…');
-            if (!await pending.isDisabled()) issues.push('pending create');
-            await pending.evaluate(e => e.click());
+            let release;
+            creationGate = new Promise(resolve => { release = resolve; });
+            try {
+                await create.press('Enter');
+                await sent;
+                const pending = button('Starting…');
+                if (!await pending.isDisabled()) issues.push('pending create');
+                await pending.evaluate(e => e.click());
+            } finally {
+                release();
+            }
             await create.waitFor();
             await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
             const alert = page.locator('[role=alert]').first();
