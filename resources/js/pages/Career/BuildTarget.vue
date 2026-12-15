@@ -684,7 +684,7 @@ function onSkillPrioritySelect(payload: { id: number; name: string }): void {
                         {{ name }}
                         <button
                             type="button"
-                            class="text-ink-muted hover:text-risk"
+                            class="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted hover:text-risk"
                             @click="form.skill_priorities.splice(idx, 1)"
                             :aria-label="`Remove ${name}`"
                         >

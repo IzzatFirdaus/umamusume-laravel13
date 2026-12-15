@@ -17,6 +17,7 @@
  * Every figure is a catalogue fact, an entered value, or a named absence. The brief's readiness band
  * and win figure are held on `ADR-0016` and print `N/A` with the reason.
  */
+import { buttonClasses } from '../../components/Form/buttonStyles';
 import CareerLayout from '../../layouts/CareerLayout.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import Note from '../../components/ui/Note.vue';
@@ -396,13 +397,13 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
                                 <button
                                     v-if="race.blocked_reason === null"
                                     type="button"
-                                    class="btn btn-primary btn-sm min-h-11"
+                                    class="btn btn-primary btn-sm min-h-11" :class="buttonClasses('secondary', 'sm')"
                                     @click.stop="enterFormFor(race)"
                                 >{{ enterForm.processing ? 'Entering…' : 'Enter' }}</button>
                                 <template v-else>
                                     <button
                                         type="button"
-                                        class="btn btn-sm min-h-11"
+                                        class="btn btn-sm min-h-11" :class="buttonClasses('secondary', 'sm')"
                                         disabled
                                         :title="race.blocked_reason"
                                     >{{ race.maiden_gated ? 'Maiden lock not cleared' : 'Blocked' }}</button>
@@ -535,11 +536,11 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
                     <span class="dirty" role="status">
                         {{ selected !== null ? selected.title + ' selected' : 'No race chosen' }}
                     </span>
-                    <button type="button" class="btn btn-quiet min-h-11" disabled title="Undo is not available in this build; this screen proposes one.">Undo turn {{ undoableTurn }}</button>
-                    <a :href="trainingUrl" class="btn min-h-11 inline-flex items-center">Train instead</a>
+                    <button type="button" class="btn btn-quiet min-h-11" :class="buttonClasses('ghost', 'sm')" disabled title="Undo is not available in this build; this screen proposes one.">Undo turn {{ undoableTurn }}</button>
+                    <a :href="trainingUrl" class="btn min-h-11 inline-flex items-center" :class="buttonClasses('secondary', 'sm')">Train instead</a>
                     <button
                         type="button"
-                        class="btn btn-primary min-h-11"
+                        class="btn btn-primary min-h-11" :class="buttonClasses('primary', 'sm')"
                         :disabled="selected === null || selected.blocked_reason !== null || enterForm.processing"
                         @click="enterRace()"
                     >{{ enterForm.processing ? 'Entering…' : 'Enter a race' }}</button>

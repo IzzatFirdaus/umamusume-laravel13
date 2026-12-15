@@ -19,7 +19,7 @@ import { BaseInput, BaseSelect } from '../Form';
 import { useImeSafeSubmit } from '../../composables/useImeSafeSubmit';
 
 /*
- * IME-safe submission. The team name and motto are free text on a game about Japanese horse girls, so
+ * IME-safe submission. The team name and motto accept Japanese text, so
  * a composing Enter would save the team before either was finished.
  */
 const teamForm = ref<HTMLFormElement | null>(null);

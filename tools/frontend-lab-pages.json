@@ -1,0 +1,1310 @@
+{
+  "Career/ConfirmDelete": [
+    "/lab/Career/ConfirmDelete",
+    {
+      "run": {
+        "id": 1,
+        "trainee": "Fixture Trainee",
+        "trainee_ja": null,
+        "status": "active",
+        "status_label": "Active",
+        "scenario_label": "URA Finale",
+        "run_url": "/fixture"
+      },
+      "counts": {
+        "turns": 0,
+        "races": 0
+      },
+      "destroy_url": "/fixture",
+      "index_url": "/fixture"
+    }
+  ],
+  "Career/EventDecision": [
+    "/lab/Career/EventDecision",
+    {
+      "run": {
+        "id": 1,
+        "trainee": "Fixture Trainee",
+        "trainee_ja": null,
+        "scenario_label": "URA Finale",
+        "status_label": "Active",
+        "run_url": "/fixture",
+        "cockpit_url": "/fixture",
+        "career_position": null
+      },
+      "state": {
+        "stats": [
+          {
+            "key": "speed",
+            "label": "Speed",
+            "current": 125,
+            "target": null,
+            "cap": 1200
+          },
+          {
+            "key": "stamina",
+            "label": "Stamina",
+            "current": 138,
+            "target": null,
+            "cap": 1200
+          },
+          {
+            "key": "power",
+            "label": "Power",
+            "current": 151,
+            "target": null,
+            "cap": 1200
+          },
+          {
+            "key": "guts",
+            "label": "Guts",
+            "current": 164,
+            "target": null,
+            "cap": 1200
+          },
+          {
+            "key": "wit",
+            "label": "Wit",
+            "current": 177,
+            "target": null,
+            "cap": 1200
+          }
+        ],
+        "meta": [
+          {
+            "key": "sp",
+            "label": "Skill Points",
+            "value": 230
+          }
+        ]
+      },
+      "events": [],
+      "catalog": {
+        "items": [],
+        "coverage": [],
+        "snapshot_turn": null,
+        "history_note": null
+      },
+      "known": [
+        {
+          "event_type": "support",
+          "source_name": "Fixture event",
+          "source_label": "Support",
+          "choices": [
+            {
+              "label": "First option",
+              "outcome": null,
+              "outcome_recorded": false
+            },
+            {
+              "label": "Second option",
+              "outcome": null,
+              "outcome_recorded": false
+            }
+          ]
+        }
+      ],
+      "advisor": {
+        "recommendation": null,
+        "band": null,
+        "reasons": [],
+        "alternative": null,
+        "risk": null
+      },
+      "write": {
+        "action": "/fixture",
+        "prefill_turn": 12,
+        "turns": [
+          {
+            "id": 1,
+            "turn": 11
+          }
+        ],
+        "sources": [
+          {
+            "value": "support",
+            "label": "Support"
+          }
+        ]
+      },
+      "empty": null
+    }
+  ],
+  "Career/InheritanceEvent": [
+    "/lab/Career/InheritanceEvent",
+    {
+      "run": {
+        "id": 1,
+        "trainee": "Fixture Trainee",
+        "trainee_ja": null,
+        "scenario_label": "URA Finale",
+        "status_label": "Active",
+        "run_url": "/fixture",
+        "cockpit_url": "/fixture",
+        "career_position": null
+      },
+      "legacy": null,
+      "predicted": {
+        "predicted_sparks": [],
+        "expected_inheritance": {
+          "label": "Unavailable",
+          "title": "No data"
+        },
+        "star_roll_table": []
+      },
+      "observed": {
+        "events": [],
+        "provenance": "Fixture"
+      },
+      "milestones": [],
+      "write": {
+        "action": "/fixture",
+        "prefill_turn": 0,
+        "turns": [],
+        "sources": []
+      },
+      "empty": null,
+      "caps": []
+    }
+  ],
+  "Career/RaceDecision": [
+    "/lab/Career/RaceDecision",
+    {
+      "run": {
+        "id": 1,
+        "trainee": "Fixture Trainee",
+        "trainee_ja": null,
+        "scenario_label": "URA Finale",
+        "status_label": "Active",
+        "run_url": "/fixture",
+        "training_url": "/fixture",
+        "career_position": null
+      },
+      "nextTurn": {
+        "year_label": "Junior Year",
+        "turn": 12,
+        "position_label": "Turn 12"
+      },
+      "races": [
+        {
+          "id": 1,
+          "title": "Sample race with a long calendar name",
+          "tier": null,
+          "year_label": "Junior Year",
+          "turn": 12,
+          "fans_needed": null,
+          "maiden_gated": false,
+          "is_mandatory": true,
+          "is_special": false,
+          "facts": [],
+          "detail_recorded": false,
+          "status": null,
+          "placement": null,
+          "fans_gain": null,
+          "grade_points": null,
+          "surface": "Turf",
+          "distance_label": "1600 m",
+          "distance_band": "Mile",
+          "aptitude": {
+            "surface": null,
+            "distance": null,
+            "label": "Unavailable"
+          },
+          "blocked_reason": null,
+          "payout": null
+        }
+      ],
+      "deadlines": [],
+      "readiness": {
+        "label": "Unavailable",
+        "title": "No data"
+      },
+      "raceFatigue": {
+        "chain": null,
+        "turn": null,
+        "source": "Fixture"
+      },
+      "entry": {
+        "action": "/fixture",
+        "turns": []
+      },
+      "planner_url": "/fixture",
+      "empty": null,
+      "entry_mode": "calendar",
+      "manual_slots": [],
+      "manual_defaults": {
+        "month": "Fixture",
+        "half": "Fixture",
+        "tier": "Fixture",
+        "status": "active"
+      },
+      "race_statuses": []
+    }
+  ],
+  "Career/RacePlanner": [
+    "/lab/Career/RacePlanner",
+    {
+      "run": {
+        "id": 1,
+        "trainee": "Fixture Trainee",
+        "trainee_ja": null,
+        "scenario_label": "URA Finale",
+        "status_label": "Active",
+        "run_url": "/fixture",
+        "races_url": "/fixture"
+      },
+      "nextTurn": null,
+      "groups": null,
+      "comparison": {
+        "rows": []
+      },
+      "alignment": {
+        "recorded": false,
+        "absence": null,
+        "rows": []
+      },
+      "held": {
+        "win_probability": {
+          "label": "Unavailable",
+          "title": "No data"
+        },
+        "expected_risk": {
+          "label": "Unavailable",
+          "title": "No data"
+        }
+      },
+      "readiness": {
+        "label": "Unavailable",
+        "title": "No data"
+      },
+      "deadline": {
+        "next": null,
+        "alert": null
+      },
+      "entry": {
+        "action": "/fixture",
+        "turns": []
+      },
+      "empty": null
+    }
+  ],
+  "Career/Result": [
+    "/lab/Career/Result",
+    {
+      "run": {
+        "id": 1,
+        "trainee": "Fixture Trainee",
+        "trainee_ja": null,
+        "status": "active",
+        "status_label": "Active",
+        "scenario_label": "URA Finale",
+        "run_url": "/fixture",
+        "cockpit_url": "/fixture",
+        "timeline_url": "/fixture"
+      },
+      "build": {
+        "stats": [],
+        "target": null,
+        "skills": {
+          "learned": [],
+          "not_learned": 0,
+          "empty": null
+        },
+        "aptitudes": []
+      },
+      "races": {
+        "counts": {},
+        "rows": [],
+        "empty": null
+      },
+      "finale_state": null,
+      "headline": {
+        "turn": null,
+        "sp": null,
+        "energy": null,
+        "fans": null
+      },
+      "finding": null,
+      "scenario": {
+        "composed": false,
+        "notice": null,
+        "periods": [],
+        "earned": null,
+        "unpriced": 0,
+        "unassigned": 0,
+        "rewards": null
+      },
+      "save_veteran": {
+        "available": false,
+        "reason": "Fixture",
+        "url": "/fixture",
+        "veteran_url": null
+      },
+      "ruleset": {
+        "value": {},
+        "title": "No data"
+      },
+      "empty": null,
+      "independent": null
+    }
+  ],
+  "Career/RunSettings": [
+    "/lab/Career/RunSettings",
+    {
+      "run": {
+        "id": 1,
+        "trainee": "Fixture Trainee",
+        "trainee_ja": null,
+        "status": "active",
+        "status_label": "Active",
+        "scenario": null,
+        "scenario_label": "URA Finale",
+        "status_labels": {},
+        "scenarios": {},
+        "umamusume_id": 0,
+        "current_objective_index": null,
+        "run_url": "/fixture",
+        "update_url": "/fixture",
+        "deck_url": "/fixture"
+      },
+      "identity": {
+        "trainee_rarity": null,
+        "potential_level": null,
+        "growth_rate": null,
+        "stat_order": [],
+        "caps": {}
+      },
+      "gradeObjectives": []
+    }
+  ],
+  "Career/SaveVeteran": [
+    "/lab/Career/SaveVeteran",
+    {
+      "run": {
+        "id": 1,
+        "trainee": "Fixture Trainee",
+        "trainee_ja": null,
+        "scenario_label": "URA Finale",
+        "status": "active",
+        "status_label": "Active",
+        "recordable": false
+      },
+      "career": {
+        "turns": 0,
+        "energy": null,
+        "fans": null
+      },
+      "stats": {},
+      "counts": {
+        "skills": 0,
+        "races": 0
+      },
+      "graph": {
+        "trainee": {
+          "name": null
+        },
+        "parents": []
+      },
+      "spark_kinds": {},
+      "suggested_tags": {},
+      "limits": {
+        "max_tags": 0,
+        "max_tag_length": 0,
+        "max_notes_length": 0
+      },
+      "saved": null,
+      "held": {
+        "factor_analysis": {
+          "value": {},
+          "title": "No data"
+        },
+        "legacy_value": {
+          "value": {},
+          "title": "No data"
+        },
+        "best_use": {
+          "value": {},
+          "title": "No data"
+        }
+      },
+      "notice": "Synthetic preview",
+      "absences": [],
+      "blocked": null,
+      "save_url": "/fixture",
+      "result_url": "/fixture",
+      "run_url": "/fixture",
+      "library_url": "/fixture"
+    }
+  ],
+  "Career/ScenarioDetail": [
+    "/lab/Career/ScenarioDetail",
+    {
+      "run": {
+        "id": 1,
+        "trainee": "Fixture Trainee",
+        "trainee_ja": null,
+        "status": "active",
+        "status_label": "Active",
+        "scenario": null,
+        "scenario_label": "URA Finale",
+        "run_url": "/fixture"
+      },
+      "scenario": {
+        "label": "URA Finale",
+        "declared": true,
+        "documented": false,
+        "version_title": "Unavailable",
+        "ruleset_date": null,
+        "widgets": [],
+        "panels": {},
+        "caps": {
+          "verified_at": "Unavailable",
+          "source_title": "Unavailable",
+          "rows": []
+        },
+        "panel_absence": null,
+        "race_guidance": null,
+        "finale_state": null
+      },
+      "backUrl": "/fixture"
+    }
+  ],
+  "Career/TeamEdit": [
+    "/lab/Career/TeamEdit",
+    {
+      "run": {
+        "id": 1,
+        "trainee": "Fixture Trainee",
+        "trainee_ja": null,
+        "status": "active",
+        "status_label": "Active",
+        "scenario": null,
+        "scenario_label": "URA Finale",
+        "umamusume_id": 0,
+        "run_url": "/fixture",
+        "update_url": "/fixture"
+      },
+      "team": {
+        "rank": null,
+        "facility_level": null,
+        "team_name": null,
+        "team_motto": null,
+        "team_league_placement": null,
+        "league_bonus": null,
+        "team_preseason_wins": null,
+        "unity_trainings_count": null,
+        "spirit_bursts_count": null,
+        "extreme_bursts_count": null,
+        "combined_bursts": null,
+        "burst_band": null,
+        "current_spirit_proxy": null,
+        "observed_member_count": null,
+        "stat_grades": []
+      },
+      "backUrl": "/fixture",
+      "scenarioDetailUrl": "/fixture"
+    }
+  ],
+  "Career/Timeline": [
+    "/lab/Career/Timeline",
+    {
+      "run": {
+        "id": 1,
+        "trainee": "Fixture Trainee",
+        "trainee_ja": null,
+        "scenario_label": "URA Finale",
+        "status_label": "Active",
+        "career_position": null,
+        "run_url": "/fixture",
+        "cockpit_url": "/fixture"
+      },
+      "origin": null,
+      "entries": [],
+      "filters": {
+        "available": [],
+        "active": []
+      },
+      "empty": null,
+      "total_turns": 0,
+      "finale": null
+    }
+  ],
+  "Career/TurnEdit": [
+    "/lab/Career/TurnEdit",
+    {
+      "run": {
+        "id": 1,
+        "trainee": "Fixture Trainee",
+        "trainee_ja": null,
+        "status": "active",
+        "status_label": "Active",
+        "scenario_label": "URA Finale",
+        "run_url": "/fixture"
+      },
+      "turn": {
+        "id": 1,
+        "turn": 1,
+        "speed": 0,
+        "stamina": 0,
+        "power": 0,
+        "guts": 0,
+        "wit": 0,
+        "sp": null,
+        "energy": null,
+        "energy_state": "Fixture",
+        "energy_band": null,
+        "fans": null,
+        "mood": null,
+        "condition": null
+      },
+      "update_url": "/fixture",
+      "timeline_url": "/fixture",
+      "energy_states": [],
+      "moods": []
+    }
+  ],
+  "Catalog/Index": [
+    "/lab/Catalog/Index",
+    {
+      "umamusumes": {
+        "data": [],
+        "current_page": 1,
+        "last_page": 1,
+        "total": 0,
+        "from": null,
+        "to": null,
+        "links": [],
+        "per_page": 20
+      },
+      "totalCount": 0,
+      "askedFor": "",
+      "statuses": [],
+      "currentStatus": null,
+      "currentSurface": null,
+      "currentDistance": null,
+      "currentStyle": null,
+      "search": null,
+      "showAllStatus": false,
+      "showUnconfirmed": false,
+      "allStatusesLabel": "Fixture"
+    }
+  ],
+  "Catalog/Show": [
+    "/lab/Catalog/Show",
+    {
+      "trainee": {
+        "id": 1,
+        "slug": "Fixture",
+        "name": "Sample record",
+        "name_ja": null,
+        "release_status_label": "Fixture",
+        "is_japan_only": false,
+        "japanese_name": null,
+        "jp_debut_date": null,
+        "global_debut_date": null,
+        "release_date": null,
+        "is_manual": false,
+        "aptitudes": null,
+        "profile": null,
+        "aliases": [],
+        "artworkURL": null
+      },
+      "cards": [],
+      "activeCardId": null,
+      "hiddenFormCount": 0,
+      "runs": [],
+      "skillLists": [
+        {
+          "label": "Unique",
+          "absent": "No data",
+          "has_ids": false,
+          "skills": []
+        }
+      ],
+      "traineeGoals": {
+        "rows": [],
+        "note": "Fixture",
+        "summary": null,
+        "empty_note": null
+      },
+      "provenance": [],
+      "showUnconfirmed": false,
+      "stat_order": [],
+      "carry_url": "/fixture"
+    }
+  ],
+  "Database/Events": [
+    "/lab/Database/Events",
+    {
+      "rows": [],
+      "recheck": {
+        "text": "Fixture",
+        "url": "/fixture"
+      },
+      "source": {
+        "section": "Fixture",
+        "anchor": "Fixture"
+      },
+      "totalCount": 0
+    }
+  ],
+  "Database/RaceDetail": [
+    "/lab/Database/RaceDetail",
+    {
+      "slot": {
+        "id": 1,
+        "title": "No data",
+        "year": null,
+        "month": null,
+        "half": null,
+        "turn": null,
+        "slot_label": null,
+        "tier": null,
+        "grade_code": null,
+        "distance": null,
+        "distance_band": null,
+        "surface": null,
+        "track_name": null,
+        "entries": null,
+        "course": null,
+        "direction": null,
+        "season": null,
+        "factor_effect_1": null,
+        "factor_effect_2": null,
+        "reward_summary": null,
+        "direction_label": null,
+        "course_label": null,
+        "season_label": null,
+        "fans_needed": null,
+        "fans_first": null,
+        "fans_second": null,
+        "fans_third": null,
+        "is_mandatory": false,
+        "is_special_race": false,
+        "did_not_exist": null
+      },
+      "facts": []
+    }
+  ],
+  "Database/Races": [
+    "/lab/Database/Races",
+    {
+      "slots": {
+        "data": [],
+        "current_page": 1,
+        "last_page": 1,
+        "total": 0,
+        "from": null,
+        "to": null,
+        "links": [],
+        "per_page": 20
+      },
+      "totalCount": 0,
+      "source": {
+        "section": "Fixture",
+        "anchor": "Fixture"
+      },
+      "recheck": {
+        "text": "Fixture",
+        "url": "/fixture"
+      },
+      "filters": {
+        "q": null,
+        "grade": null,
+        "surface": null,
+        "distance": null,
+        "sort": null,
+        "direction": null
+      }
+    }
+  ],
+  "Database/Scenarios": [
+    "/lab/Database/Scenarios",
+    {
+      "baseCap": 0,
+      "verifiedAt": "2026-01-01",
+      "scenarios": {}
+    }
+  ],
+  "Database/ShopItems": [
+    "/lab/Database/ShopItems",
+    {
+      "rows": [],
+      "scenarioShop": {
+        "label": "Unavailable",
+        "rotation_turns": 0,
+        "items": []
+      },
+      "source": {
+        "section": "Fixture",
+        "anchor": "Fixture"
+      },
+      "totalCount": 0,
+      "ratings": {},
+      "ratingsSource": "Fixture",
+      "recheck": {
+        "text": "Fixture",
+        "url": "/fixture"
+      }
+    }
+  ],
+  "Database/Skills": [
+    "/lab/Database/Skills",
+    {
+      "skills": {
+        "data": [],
+        "current_page": 1,
+        "last_page": 1,
+        "total": 0,
+        "from": null,
+        "to": null,
+        "links": [],
+        "per_page": 20
+      },
+      "search": null,
+      "searchKey": null,
+      "type": null,
+      "types": [],
+      "unspecifiedType": "Fixture",
+      "distance": null,
+      "scope": "Fixture",
+      "scopes": {},
+      "unique": false,
+      "totalCount": 0,
+      "askedFor": "",
+      "rangeOpCount": 0,
+      "release_status_counts": {
+        "global": 0,
+        "japan_only": 0,
+        "other": 0
+      }
+    }
+  ],
+  "Database/Sources": [
+    "/lab/Database/Sources",
+    {
+      "docName": "Fixture",
+      "fetched": [],
+      "transcribed": [],
+      "conflicts": [],
+      "conflict_history": [],
+      "conflict_evidence_unavailable": false,
+      "matrixVerifiedAt": "Fixture"
+    }
+  ],
+  "Database/Sparks": [
+    "/lab/Database/Sparks",
+    {
+      "categories": [],
+      "rollOdds": [],
+      "rollOddsNote": "Fixture",
+      "recheck": {
+        "text": "Fixture",
+        "url": "/fixture"
+      },
+      "source": {
+        "section": "Fixture",
+        "anchor": "Fixture"
+      },
+      "totalCount": 0
+    }
+  ],
+  "Database/Supports": [
+    "/lab/Database/Supports",
+    {
+      "cards": {
+        "data": [],
+        "current_page": 1,
+        "last_page": 1,
+        "total": 0,
+        "from": null,
+        "to": null,
+        "links": [],
+        "per_page": 20
+      },
+      "rarity": null,
+      "type": null,
+      "status": null,
+      "sort": null,
+      "rarityWords": {},
+      "typeWords": {},
+      "availabilities": [],
+      "sorts": {},
+      "totalCount": 0,
+      "askedFor": "",
+      "trainee": null,
+      "effects": null,
+      "usedInDeck": null,
+      "owned": null,
+      "traineeOptions": {},
+      "effectOptions": {}
+    }
+  ],
+  "Database/Trainees": [
+    "/lab/Database/Trainees",
+    {
+      "umamusumes": {
+        "data": [],
+        "current_page": 1,
+        "last_page": 1,
+        "total": 0,
+        "from": null,
+        "to": null,
+        "links": [],
+        "per_page": 20
+      },
+      "totalCount": 0,
+      "askedFor": "",
+      "statuses": [],
+      "currentStatus": null,
+      "currentSurface": null,
+      "currentDistance": null,
+      "currentStyle": null,
+      "search": null,
+      "showAllStatus": false,
+      "showUnconfirmed": false,
+      "allStatusesLabel": "Fixture"
+    }
+  ],
+  "Legacy/Builder": [
+    "/lab/Legacy/Builder",
+    {
+      "run": {
+        "id": 1,
+        "status_label": "Active",
+        "scenario_label": "URA Finale"
+      },
+      "trainee": {
+        "id": 1,
+        "name": "Sample record",
+        "name_ja": null
+      },
+      "hasSelection": false,
+      "graph": {
+        "trainee": {
+          "name": null
+        },
+        "parents": []
+      },
+      "affinity": null,
+      "roster": [],
+      "knownNames": [],
+      "sparkKinds": {},
+      "affinityGrades": [],
+      "rankLetters": [],
+      "sparkTargets": {
+        "Stat": [],
+        "Aptitude": [],
+        "Race": [],
+        "Skill": []
+      },
+      "caps": [],
+      "projection": null,
+      "projectionNote": "Fixture",
+      "notice": "Synthetic preview"
+    }
+  ],
+  "Legacy/Compare": [
+    "/lab/Legacy/Compare",
+    {
+      "columns": [],
+      "maxRuns": 0,
+      "comparable": [],
+      "sparkKinds": {},
+      "notice": "Synthetic preview"
+    }
+  ],
+  "Review/Detail": [
+    "/lab/Review/Detail",
+    {
+      "candidate": {
+        "id": 1,
+        "proposed_name": "Fixture",
+        "proposed_name_ja": null,
+        "entity": "Fixture",
+        "match_tier": "Fixture",
+        "match_tier_label": "Fixture",
+        "source_key": "Fixture",
+        "external_ref": null,
+        "created_at": "Fixture",
+        "suggestion": null,
+        "suggested_umamusume_id": null,
+        "status": "active"
+      },
+      "bestMatch": null,
+      "otherForms": [],
+      "hasAlias": false,
+      "aliasLanguages": [],
+      "queueUrl": "/fixture",
+      "resolveUrl": "/fixture",
+      "reopenUrl": "/fixture"
+    }
+  ],
+  "Runs/Create": [
+    "/lab/Runs/Create",
+    {
+      "roster": [],
+      "scenarios": {},
+      "statuses": {},
+      "shopRotationTurns": {},
+      "maxObjectiveIndex": 0,
+      "old": {}
+    }
+  ],
+  "Runs/Import": [
+    "/lab/Runs/Import",
+    {
+      "trainees": [],
+      "scenarios": {},
+      "statuses": {},
+      "headers": [],
+      "preview": null,
+      "old": {}
+    }
+  ],
+  "Skills/Show": [
+    "/lab/Skills/Show",
+    {
+      "skill": {
+        "id": 1,
+        "name": "Sample skill",
+        "name_ja": null,
+        "type": null,
+        "sp_cost": null,
+        "rarity": null,
+        "is_unique": false,
+        "condition_groups": null,
+        "snapshot_ref": null,
+        "source_timezone": null,
+        "source_url": null,
+        "fetched_at_display": null,
+        "description": null,
+        "release_status": null
+      },
+      "uniqueHolders": [],
+      "innateHolders": [],
+      "awakeningHolders": [],
+      "eventHolders": [],
+      "catalogueCount": 0,
+      "hintLadder": {
+        "measuredAt": "Fixture",
+        "rows": []
+      },
+      "related": {
+        "sameCondition": null,
+        "sameClassCode": null,
+        "sameClassCodeAndType": null,
+        "typeFilter": {
+          "url": "/fixture",
+          "label": "Unavailable"
+        }
+      },
+      "runs": {
+        "rows": [],
+        "total": 0
+      }
+    }
+  ],
+  "Support/Builder": [
+    "/lab/Support/Builder",
+    {
+      "run": {
+        "id": 1,
+        "name": null,
+        "status_label": "Active",
+        "scenario": null,
+        "scenario_label": null,
+        "run_url": "/fixture",
+        "events_url": "/fixture"
+      },
+      "slots": [
+        {
+          "position": 1,
+          "label": "Slot 1",
+          "is_friend": false,
+          "selected": "",
+          "card": null,
+          "ownership": null,
+          "card_level": null
+        },
+        {
+          "position": 2,
+          "label": "Slot 2",
+          "is_friend": false,
+          "selected": "",
+          "card": null,
+          "ownership": null,
+          "card_level": null
+        },
+        {
+          "position": 3,
+          "label": "Slot 3",
+          "is_friend": false,
+          "selected": "",
+          "card": null,
+          "ownership": null,
+          "card_level": null
+        },
+        {
+          "position": 4,
+          "label": "Slot 4",
+          "is_friend": false,
+          "selected": "",
+          "card": null,
+          "ownership": null,
+          "card_level": null
+        },
+        {
+          "position": 5,
+          "label": "Slot 5",
+          "is_friend": false,
+          "selected": "",
+          "card": null,
+          "ownership": null,
+          "card_level": null
+        },
+        {
+          "position": 6,
+          "label": "Slot 6",
+          "is_friend": true,
+          "selected": "",
+          "card": null,
+          "ownership": null,
+          "card_level": null
+        }
+      ],
+      "picker": {
+        "page": {
+          "data": [],
+          "current_page": 1,
+          "last_page": 1,
+          "total": 0,
+          "from": null,
+          "to": null,
+          "links": [],
+          "per_page": 20
+        },
+        "offered": 0,
+        "type": null,
+        "rarity": null,
+        "status": null,
+        "query": null,
+        "fillingSlot": 0,
+        "askedFor": ""
+      },
+      "types": [],
+      "rarities": {},
+      "availabilities": [],
+      "analysis": {
+        "covered": 0,
+        "categories": {},
+        "uncategorised": [],
+        "strengths": [],
+        "weaknesses": []
+      },
+      "action": "/fixture"
+    }
+  ],
+  "SupportCards/Index": [
+    "/lab/SupportCards/Index",
+    {
+      "cards": {
+        "data": [],
+        "current_page": 1,
+        "last_page": 1,
+        "total": 0,
+        "from": null,
+        "to": null,
+        "links": [],
+        "per_page": 20
+      },
+      "q": null,
+      "rarity": null,
+      "type": null,
+      "status": null,
+      "server": "Fixture",
+      "servers": [],
+      "serverCount": 0,
+      "sort": null,
+      "rarityWords": {},
+      "typeWords": {},
+      "availabilities": [],
+      "sorts": {},
+      "typeCounts": [],
+      "decidingEffects": [],
+      "uncoveredEffects": [],
+      "totalCount": 0,
+      "askedFor": ""
+    }
+  ],
+  "SupportCards/Show": [
+    "/lab/SupportCards/Show",
+    {
+      "card": {
+        "id": 1,
+        "name": "Sample record",
+        "artworkURL": null,
+        "name_ja": null,
+        "title_ja": null,
+        "rarity_label": "Fixture",
+        "rarity_stars": "Fixture",
+        "rarity_word": "Fixture",
+        "type": "Fixture",
+        "type_label": "Fixture",
+        "release_status": "Fixture",
+        "release_jp_display": null,
+        "release_global_display": null,
+        "char_name": null,
+        "snapshot_ref": null,
+        "source_timezone": null,
+        "source_url": null,
+        "fetched_at_display": null,
+        "is_manual": false
+      },
+      "effects": [],
+      "effectStages": [],
+      "levelCap": 0,
+      "usedBy": [],
+      "hinted": {
+        "stored": false,
+        "skills": [],
+        "unlinked": 0
+      },
+      "events": {
+        "stored": false,
+        "skills": [],
+        "unlinked": 0
+      },
+      "trainee": null
+    }
+  ],
+  "Veterans/Compare": [
+    "/lab/Veterans/Compare",
+    {
+      "columns": [],
+      "selected": [],
+      "library_url": "/fixture",
+      "empty": null,
+      "aptitude_axes": [],
+      "notice": "Synthetic preview",
+      "absences": []
+    }
+  ],
+  "Veterans/Show": [
+    "/lab/Veterans/Show",
+    {
+      "veteran": {
+        "id": 1,
+        "run_id": 0,
+        "trainee": "Fixture Trainee",
+        "trainee_ja": null,
+        "scenario_label": "URA Finale",
+        "status_label": "Active",
+        "saved_at": null,
+        "tags": [],
+        "notes": null,
+        "hasSelection": false,
+        "builder_url": null,
+        "veteran_url": "/fixture"
+      },
+      "career": {
+        "turns": 0,
+        "energy": null,
+        "fans": null
+      },
+      "stats": {},
+      "counts": {
+        "skills": 0,
+        "races": 0
+      },
+      "parents": {
+        "a": null,
+        "b": null
+      },
+      "usedAsParent": [],
+      "runUrl": "/fixture",
+      "libraryUrl": "/fixture",
+      "sourcesUrl": "/fixture",
+      "traineeUrl": "/fixture",
+      "artworkURL": null,
+      "notice": "Synthetic preview",
+      "absences": [],
+      "transferUrl": null
+    }
+  ],
+  "Veterans/TransferRequests": [
+    "/lab/Veterans/TransferRequests",
+    {
+      "offered": {
+        "data": [],
+        "current_page": 1,
+        "last_page": 1,
+        "total": 0,
+        "from": null,
+        "to": null,
+        "links": [],
+        "per_page": 20
+      },
+      "completed": {
+        "data": [],
+        "current_page": 1,
+        "last_page": 1,
+        "total": 0,
+        "from": null,
+        "to": null,
+        "links": [],
+        "per_page": 20
+      },
+      "withdrawn": {
+        "data": [],
+        "current_page": 1,
+        "last_page": 1,
+        "total": 0,
+        "from": null,
+        "to": null,
+        "links": [],
+        "per_page": 20
+      },
+      "transferUrls": {},
+      "veteransIndexUrl": "/fixture",
+      "transfersUrl": "/fixture"
+    }
+  ],
+  "Career/Snapshot/Entry": [
+    "/lab/Career/Snapshot/Entry",
+    {
+      "hasDraft": false
+    }
+  ],
+  "Career/Snapshot/Review": [
+    "/lab/Career/Snapshot/Review",
+    {
+      "fields": [
+        {
+          "key": "speed",
+          "label": "Speed",
+          "state": "missing",
+          "state_label": "Not provided",
+          "value": null,
+          "display": "Not provided"
+        }
+      ],
+      "payload": {},
+      "has_draft": false,
+      "action": "/fixture",
+      "back": "/fixture",
+      "entry": "/fixture"
+    }
+  ],
+  "Career/Snapshot/Setup": [
+    "/lab/Career/Snapshot/Setup",
+    {
+      "roster": [],
+      "scenarios": {},
+      "years": [],
+      "phases": [],
+      "review": "/fixture",
+      "position_labels": {}
+    }
+  ]
+}

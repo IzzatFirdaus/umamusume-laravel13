@@ -91,7 +91,8 @@ test('renders the HFW region model, one primary, and one savebar', async ({ page
 
     // Five disciplines plus Rest, Recreation and Race, plus the two Unity Training and Spirit
     // Burst extras the fixture's Unity Cup declares (C1), = ten radios, one savebar, one action.
-    await expect(page.locator('input[name="pick"]')).toHaveCount(10);
+    await expect(page.locator('input[name="pick"]')).toHaveCount(9);
+    await expect(page.getByRole('button', { name: 'Race · Open race desk' })).toHaveCount(1);
     await expect(page.locator('.savebar')).toHaveCount(1);
     await expect(page.locator('.btn-primary')).toHaveCount(1);
 
@@ -307,7 +308,8 @@ test('Unity Cup offers its two scenario turn actions and URA Finale offers none 
 
     await expect(page.getByRole('radio', { name: 'Unity Training' })).toBeVisible();
     await expect(page.getByRole('radio', { name: 'Spirit Burst' })).toBeVisible();
-    await expect(page.locator('input[name="pick"]')).toHaveCount(10);
+    await expect(page.locator('input[name="pick"]')).toHaveCount(9);
+    await expect(page.getByRole('button', { name: 'Race · Open race desk' })).toHaveCount(1);
 
     const uraUrl = await startCareer(page, 'ura_finale');
     createdRunUrls.push(uraUrl);
@@ -317,7 +319,8 @@ test('Unity Cup offers its two scenario turn actions and URA Finale offers none 
 
     await expect(page.getByRole('radio', { name: 'Unity Training' })).toHaveCount(0);
     await expect(page.getByRole('radio', { name: 'Spirit Burst' })).toHaveCount(0);
-    await expect(page.locator('input[name="pick"]')).toHaveCount(8);
+    await expect(page.locator('input[name="pick"]')).toHaveCount(7);
+    await expect(page.getByRole('button', { name: 'Race · Open race desk' })).toHaveCount(1);
 });
 
 test('asserts no Energy reading before one is taken (walk-8 E-17/R7-56)', async ({ page }) => {

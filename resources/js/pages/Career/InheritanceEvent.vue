@@ -24,6 +24,7 @@
  * **Props contract declared locally** because TypeScript 7 ships no `lib/typescript.js` for
  * `@vue/compiler-sfc` to load (plan §11).
  */
+import { buttonClasses } from '../../components/Form/buttonStyles';
 import CareerLayout from '../../layouts/CareerLayout.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import Note from '../../components/ui/Note.vue';
@@ -529,10 +530,10 @@ const statusGlyphClass = (status: Milestone['status']): string => {
                 <span class="dirty" role="status">
                     {{ props.legacy === null ? 'No legacy selection recorded' : 'Legacy selection recorded' }}
                 </span>
-                <button type="button" class="btn min-h-11" @click="skip()">Skip this moment</button>
+                <button type="button" class="btn min-h-11" :class="buttonClasses('secondary', 'sm')" @click="skip()">Skip this moment</button>
                 <button
                     type="submit"
-                    class="btn btn-primary min-h-11"
+                    class="btn btn-primary min-h-11" :class="buttonClasses('primary', 'sm')"
                     :disabled="form.processing || !requiredFilled"
                     :title="blockedReason ?? undefined"
                 >

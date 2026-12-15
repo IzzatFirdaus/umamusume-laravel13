@@ -17,6 +17,7 @@
  * Props contract is declared locally: TypeScript 7 ships no `lib/typescript.js` for
  * `@vue/compiler-sfc` to load (plan §11).
  */
+import { buttonClasses } from '../../components/Form/buttonStyles';
 import CareerLayout from '../../layouts/CareerLayout.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import Note from '../../components/ui/Note.vue';
@@ -164,6 +165,9 @@ const choiceForm = ref<HTMLFormElement | null>(null);
 useImeSafeSubmit(choiceForm);
 
 const submitChoice = (): void => {
+    if (!requiredFilled.value || form.processing) {
+        return;
+    }
     form.post(props.write.action, {
         preserveScroll: true,
         onSuccess: () => {
@@ -192,6 +196,20 @@ const knownForName = computed<KnownGroup | null>(() => {
             (group) => group.source_name === form.source_name && group.event_type === form.event_type,
         ) ?? null
     );
+});
+
+// A catalog choice belongs to one event. Keep free text when correcting the source.
+watch([() => form.source_name, () => form.event_type], () => {
+    if (form.choice_index !== null) {
+        form.choice_index = null;
+        form.choice_label = '';
+    }
+});
+
+watch(() => form.choice_label, (label) => {
+    if (form.choice_index !== null && knownForName.value?.choices[form.choice_index]?.label !== label) {
+        form.choice_index = null;
+    }
 });
 
 const selectChoice = (index: number, label: string): void => {
@@ -303,13 +321,13 @@ const metaTitle = (item: { value: number | string | null; band_text?: string | n
                                 v-for="(choice, index) in knownForName?.choices ?? []"
                                 :key="choice.label"
                                 class="flex cursor-pointer items-start gap-2.5 rounded-md px-3 py-[11px]"
-                                :class="form.choice_label === choice.label ? 'border-2 border-pick-line bg-green-tint' : 'border border-rule-soft bg-raised'"
+                                :class="form.choice_index === index ? 'border-2 border-pick-line bg-green-tint' : 'border border-rule-soft bg-raised'"
                             >
                                 <input
                                     type="radio"
                                     name="known_choice"
                                     class="mt-0.5"
-                                    :checked="form.choice_label === choice.label"
+                                    :checked="form.choice_index === index"
                                     @change="selectChoice(index, choice.label)"
                                 >
                                 <span class="min-w-0 flex-1">
@@ -440,14 +458,14 @@ const metaTitle = (item: { value: number | string | null; band_text?: string | n
                              will remove exactly that turn. -->
                         <button
                             type="button"
-                            class="btn btn-quiet min-h-11"
+                            class="btn btn-quiet min-h-11" :class="buttonClasses('ghost', 'sm')"
                             disabled
                             title="The build has no undo; this screen proposes one."
                         >Undo turn {{ undoableTurn }}</button>
-                        <a :href="props.run.run_url" class="btn min-h-11 inline-flex items-center">Skip</a>
+                        <a :href="props.run.run_url" class="btn min-h-11 inline-flex items-center" :class="buttonClasses('secondary', 'sm')">Skip</a>
                         <button
                             type="submit"
-                            class="btn btn-primary min-h-11"
+                            class="btn btn-primary min-h-11" :class="buttonClasses('primary', 'sm')"
                             :disabled="form.processing || !requiredFilled"
                             :title="blockedReason ?? undefined"
                         >

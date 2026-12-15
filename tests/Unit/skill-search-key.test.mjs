@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import { compileScript, parse } from '@vue/compiler-sfc';
-import { createRenderer, nextTick } from 'vue';
+import { createRenderer, h, nextTick, reactive } from 'vue';
 
 const ROOT = process.cwd();
 const SKILL_SEARCH_KEY = resolve(ROOT, 'resources/js/lib/skillSearchKey.ts');
@@ -158,7 +158,7 @@ async function bundleSfc(entry, fixtures = {}) {
                 }));
                 builder.onLoad({ filter: /.*/, namespace: 'vue-sfc' }, async (args) => {
                     const filename = resolve(args.path);
-                    if (filename !== entry) {
+                    if (filename !== entry && filename !== resolve(dirname(PICKER), 'BaseInput.vue')) {
                         return {
                             contents: `import { defineComponent, h } from 'vue';
 export default defineComponent({
@@ -181,6 +181,24 @@ export default defineComponent({
     return { component: (await import(pathToFileURL(output).href)).default, directory };
 }
 
+function installPickerGlobals() {
+    const restore = [];
+    for (const key of ['document', 'HTMLInputElement']) {
+        const previous = Object.getOwnPropertyDescriptor(globalThis, key);
+        restore.push(() => {
+            if (previous) Object.defineProperty(globalThis, key, previous);
+            else delete globalThis[key];
+        });
+    }
+    globalThis.document = {
+        getElementById: () => null,
+        addEventListener() {},
+        removeEventListener() {},
+    };
+    globalThis.HTMLInputElement = class {};
+    return () => restore.forEach((reset) => reset());
+}
+
 test('the shared picker filters on the normalized key and keeps its select payload', async (context) => {
     const baseInputStub = `
 import { defineComponent, h } from 'vue';
@@ -192,18 +210,7 @@ export default defineComponent({
     },
 });`;
 
-    // The picker reads the DOM by id for blur and outside-click; neither is exercised here but both
-    // paths run on mount and select, so the stub globals have to answer rather than throw. The
-    // renderer's nodes are not `HTMLElement`, so the `instanceof` guard in `blurInput` just fails.
-    // ponytail: globals left installed for the process; this file is the only picker test and runs
-    // in its own `node --test` worker, so a restore hook buys nothing.
-    globalThis.document = {
-        getElementById: () => null,
-        addEventListener() {},
-        removeEventListener() {},
-    };
-    globalThis.HTMLInputElement = class {};
-
+    const restore = installPickerGlobals();
     const { component: Picker, directory } = await bundleSfc(PICKER, { 'BaseInput\\.vue$': baseInputStub });
     context.after(() => rm(directory, { recursive: true, force: true }));
 
@@ -220,7 +227,7 @@ export default defineComponent({
     const root = element('#root');
     app.mount(root);
     await nextTick();
-    context.after(() => app.unmount());
+    context.after(() => { app.unmount(); restore(); });
 
     const input = findElement(root, (node) => node.tag === 'input');
     assert.ok(input, 'the picker must render its input');
@@ -244,4 +251,64 @@ export default defineComponent({
         [{ id: 1, name: 'Uma Stan' }],
         'the select payload must keep the option id and canonical name, not the typed text',
     );
+});
+
+test('the shared picker keeps its keyboard selection bound to a visible enabled option', async (context) => {
+    const { component: Picker, directory } = await bundleSfc(PICKER);
+    context.after(() => rm(directory, { recursive: true, force: true }));
+    const restore = installPickerGlobals();
+    const selected = [];
+    let edits = 0;
+    const props = reactive({
+        label: 'Skill priority',
+        disabled: false,
+        options: [{ id: 7, name: 'Café', type: null }, { id: 8, name: 'Up-Tempo', type: null }],
+    });
+    const app = renderer().createApp({
+        render: () => h(Picker, { ...props, onSearchChange: () => edits++, onSelect: (value) => selected.push(value) }),
+    });
+    const root = element('#root');
+    app.mount(root);
+    context.after(() => { app.unmount(); restore(); });
+    const input = findElement(root, (node) => node.props.role === 'combobox');
+    const press = async (key, extra = {}) => {
+        let prevented = false;
+        input.props.onKeydown({ key, preventDefault() { prevented = true; }, ...extra });
+        await nextTick();
+        return prevented;
+    };
+    input.props.onInput({ target: { value: 'Cafe\u0301' } });
+    await nextTick();
+    await press('ArrowDown');
+    assert.equal(input.props['aria-activedescendant'], findElement(root, (n) => n.props.role === 'option').props.id);
+    assert.equal(await press('Enter', { isComposing: true }), false);
+    assert.equal(await press('Enter', { keyCode: 229 }), false);
+    assert.deepEqual(selected, []);
+    assert.equal(await press('Enter'), true);
+    assert.deepEqual(selected, [{ id: 7, name: 'Café' }]);
+    assert.equal(input.props['aria-expanded'], false);
+    assert.equal(input.props.value, '');
+    assert.equal(edits, 1, 'only user input signals a query change');
+
+    input.props.onFocus({});
+    await nextTick();
+    await press('ArrowDown');
+    props.options = props.options.map((option) => ({ ...option }));
+    await nextTick();
+    assert.ok(input.props['aria-activedescendant'], 'same identities preserve the highlight');
+    props.options = [props.options[1]];
+    await nextTick();
+    const activeAfterRefresh = input.props['aria-activedescendant'];
+    await press('Enter');
+    assert.equal(selected.length, 1, 'refresh must not substitute another skill at the same index');
+    assert.equal(activeAfterRefresh, undefined);
+    await press('Escape');
+    assert.equal(input.props['aria-expanded'], false);
+    await press('ArrowDown');
+    assert.equal(input.props['aria-expanded'], true);
+    props.disabled = true;
+    await nextTick();
+    assert.equal(input.props['aria-expanded'], false);
+    assert.equal(findElement(root, (n) => n.props.role === 'option'), undefined);
+    assert.equal(findElement(root, (n) => n.tag === 'button').props.disabled, true);
 });
