@@ -1,0 +1,7 @@
+{
+  "tools/frontend-lab.mjs": "5befa799c2cf965192ac13429912f42a8d2d3472d5c1a770493fb81965e8a305",
+  "tools/preferences-study.mjs": "df351b651e8ae71d5c631a2fb4956838ddb02e5b52662a45c6635465cfc326c1",
+  "tools/preferences-evidence.mjs": "680e5f5c3ddc82fed7ac75fd317f976b97b11480cb6bb343da346230addfb624",
+  "tools/frontend-lab-fixtures.mjs": "0151e82dc34d0db8f90f9458549495993e9f07ab4a2bc070d690c951bde31f2d",
+  "package-lock.json": "2f075950186b8a17505ecbe8204edf8225f8fad50d75b4fd58b809f46c093a11"
+}

@@ -589,9 +589,20 @@ async function exercise(page, component, width, mode, issues, name) {
     return checks;
 }
 
-async function render(browser, component, mode, width, height, theme = 'light', collapsed = false, accent = null) {
+async function render(browser, component, mode, width, height, theme = 'light', collapsed = false, accent = null, zoom = null) {
     const url = routes[component][0];
-    const context = await browser.newContext({
+    // Use a new, private Chromium profile for each native zoom level. No CSS or device scale emulation.
+    const profile=zoom?mkdtempSync(resolve(lab,'zoom-')):null;
+    if(profile){
+        mkdirSync(profile+'/Default');
+        writeFileSync(profile+'/Default/Preferences',JSON.stringify({
+            partition:{default_zoom_level:{x:Math.log(zoom)/Math.log(1.2)}},
+        }));
+    }
+    const context = profile ? await chromium.launchPersistentContext(profile,{
+        executablePath:process.env.CHROMIUM,viewport:null,args:['--window-size='+width+','+height],
+        serviceWorkers:'block',colorScheme:'dark',reducedMotion:'reduce',
+    }) : await browser.newContext({
         viewport: { width, height },
         hasTouch: process.argv.includes('--summary'),
         serviceWorkers: 'block',
@@ -659,6 +670,7 @@ async function render(browser, component, mode, width, height, theme = 'light', 
         });
         await page.evaluate(() => document.fonts.ready);
         const name = [component.replaceAll('/', '-'), mode, width, theme || 'os', collapsed ? 'rail' : 'open',
+            ...(zoom ? ['zoom'+zoom] : []),
             ...(process.argv.includes('--edges') && accent ? [accent] : [])].join(
             '-',
         );
@@ -722,7 +734,8 @@ async function render(browser, component, mode, width, height, theme = 'light', 
         const pref = component === 'Preferences/Edit';
         const issues = pref ? verifyGrid(state) : [];
         const probes = [];
-        if (pref && process.argv.includes('--pref-study')) {
+        if(zoom && await page.evaluate(()=>devicePixelRatio)!==zoom)issues.push('native zoom mismatch');
+        if (pref && (process.argv.includes('--pref-study')||process.argv.includes('--study-depth'))) {
             const { study } = await import('./preferences-study.mjs');
             probes.push(...await study(page, output + '/' + name));
         }
@@ -1164,7 +1177,10 @@ async function render(browser, component, mode, width, height, theme = 'light', 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 try {
     const pages = () => JSON.parse(readFileSync(new URL('./frontend-lab-pages.json', import.meta.url)));
-    if (process.argv.includes('--pref-study')) {
+    if(process.argv.includes('--study-depth')){
+        for (const rail of [false,true]) await render(browser,'Preferences/Edit','standard',1600,1080,'dark',rail,'symboli-rudolf');
+        for (const zoom of [1,2,4]) await render(browser,'Preferences/Edit','standard',1280,960,'dark',false,'symboli-rudolf',zoom);
+    } else if (process.argv.includes('--pref-study')) {
         for (const [width,mode,theme,rail] of [
             [1920,'standard','light',false], [1440,'wide','dark',false], [1440,'wide','light',true],
             [1280,'compact','eva01',false], [390,'standard','dark',false], [320,'compact','light',false],
