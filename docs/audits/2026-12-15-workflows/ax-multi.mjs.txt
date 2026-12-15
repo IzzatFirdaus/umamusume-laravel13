@@ -1,0 +1,154 @@
+// Run from a private checkout after npm run build. No web server, PHP, or Playwright test config.
+import { fixture, routes, status } from './frontend-lab-fixtures.mjs';
+import { cockpit, training } from './frontend-lab-career.mjs';
+import { setupJourney } from './frontend-lab-setup.mjs';
+import { chromium } from 'playwright';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, mkdirSync, writeFileSync, realpathSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { checkPreferences, compareEntries } from './preferences-evidence.mjs';
+
+const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const origin = 'http://127.0.0.1:4179';
+const build = resolve('public/build');
+if (realpathSync(build) !== build) throw Error('Shared build path');
+const bytes = readFileSync(build + '/manifest.json');
+const manifest = JSON.parse(bytes);
+const entry = (key) => '/build/' + manifest[key].file;
+const css = [
+    entry('resources/css/app.css'),
+    ...(manifest['resources/js/spa.ts'].css ?? []).map((x) => '/build/' + x),
+];
+const output = resolve('.scratch-uma/lab', 'run-' + Date.now());
+mkdirSync(output, { recursive: true });
+console.log(output);
+function html(component, mode, theme, accent, url) {
+    const props = fixture(component, mode, theme, accent, url);
+    if (process.argv.includes('--recovery')) props.preferencesRevision = props.app.preferencesRevision = 'lab-7';
+    const payload = JSON.stringify({
+        component,
+        props,
+        url,
+        version: 'lab',
+        clearHistory: false,
+        encryptHistory: false,
+    }).replaceAll('<', '\\u003c');
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    ${css.map((path) => `<link rel="stylesheet" href="${path}">`).join('')}
+    <script type="module" src="${entry('resources/js/spa.ts')}"></script></head>
+    <body class="app-backdrop min-h-screen bg-page text-ink"><script type="application/json" data-page="app">${payload}</script>
+    <div id="app"></div></body></html>`;
+}
+
+// These stricter checks apply to this complete synthetic option set, not partial offline snapshots.
+async function render(browser, component, mode, width, height, theme = 'light', collapsed = false, accent = null) {
+    const url = routes[component][0];
+    const context = await browser.newContext({
+        viewport: { width, height },
+        serviceWorkers: 'block',
+        colorScheme: 'dark',
+        reducedMotion: 'reduce',
+    });
+    try {
+        const errors = [],
+            assets = {},
+            responses = {},
+            received = [];
+        await context.routeWebSocket('**/*', (ws) => {
+            errors.push('socket');
+            ws.close();
+        });
+        await context.route('**/*', (route) => {
+            const req = route.request();
+            const u = new URL(req.url());
+            const path = u.pathname;
+            if (u.origin === origin && req.method() === 'GET') {
+                if (path === url && req.isNavigationRequest())
+                    return route.fulfill({
+                        contentType: 'text/html',
+                        body: html(component, mode, theme, accent, url),
+                        headers: {
+                            'Content-Security-Policy':
+                                "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'",
+                        },
+                    });
+                if (path === '/api/v1/telemetry/status') return route.fulfill({ json: status });
+                if (/^\/build\/assets\/[\w.-]+\.(js|css|webp|png|woff2)$/.test(path)) {
+                    const file = resolve('public' + path);
+                    if (existsSync(file) && realpathSync(file) === file) {
+                        assets[path] = hash(readFileSync(file));
+                        return route.fulfill({
+                            path: file,
+                            ...(path.endsWith('.css') ? { contentType: 'text/css; charset=utf-8' } : {}),
+                        });
+                    }
+                }
+            }
+            errors.push('blocked ' + path);
+            return route.abort();
+        });
+        const page = await context.newPage();
+        page.on('pageerror', (e) => errors.push(e.message));
+        page.on('console', (m) => {
+            if (m.type() === 'error') errors.push(m.text());
+        });
+        page.on('response', (r) => {
+            const path = new URL(r.url()).pathname;
+            if (assets[path])
+                received.push(
+                    r.body().then((b) => {
+                        responses[path] = hash(b);
+                        if (responses[path] !== assets[path]) errors.push('bytes ' + path);
+                    }),
+                );
+        });
+        if (collapsed) await page.addInitScript(() => localStorage.setItem('trainer-desk.nav-rail', 'compact'));
+        await page.goto(origin + url);
+        await page.waitForSelector('h1', { timeout: 6000 }).catch(async (e) => {
+            console.log(errors, Object.keys(assets), await page.locator('body').innerText());
+            throw e;
+        });
+        await page.evaluate(() => document.fonts.ready);
+        const name = [component.replaceAll('/', '-'), mode, width, theme || 'os', collapsed ? 'rail' : 'open'].join(
+            '-',
+        );
+
+const stem=output+'/'+name;
+await page.waitForTimeout(300);
+const applied=await page.evaluate(()=>document.documentElement.dataset.theme);
+if(applied!==theme)throw Error('theme:'+applied);
+await page.screenshot({path:stem+'.png'});
+const samples=await page.evaluate(()=>{
+ const ctx=document.createElement('canvas').getContext('2d');
+ const items=[];
+ function add(el,text,box,style){
+ if(box.width<3||box.height<3||box.top<0||box.bottom>=innerHeight||box.left<0||box.right>innerWidth)return;
+ const x=Math.floor(box.left+box.width/2),y=Math.floor(box.top+box.height/2);
+ if(!el.contains(document.elementFromPoint(x,y)))return;
+ ctx.fillStyle=style.color;ctx.clearRect(0,0,1,1);ctx.fillRect(0,0,1,1);
+ let opacity=1;for(let e=el;e;e=e.parentElement)opacity*=+getComputedStyle(e).opacity;
+ items.push({box:box.toJSON(),link:!!el.closest('a'),text:text.trim().slice(0,60),cls:el.className,disabled:!!el.closest(':disabled,label:has(:disabled),[aria-disabled=true]'),selected:!!el.closest('label:has(input:checked)'),opacity,x,y,fg:[...ctx.getImageData(0,0,1,1).data]});
+ }
+ for(const el of document.querySelectorAll('body *')){
+ for(const node of el.childNodes)if(node.nodeType===3&&node.data.trim()){
+ const r=document.createRange();r.selectNodeContents(node);
+ for(const box of r.getClientRects())add(el,node.data,box,getComputedStyle(el));
+ }
+ if(el.placeholder && !el.value)add(el,el.placeholder,el.getBoundingClientRect(),getComputedStyle(el,'::placeholder'));
+ }
+ return items;
+});
+await page.addStyleTag({content:'*,*::placeholder{-webkit-text-fill-color:transparent!important}'});
+await page.waitForTimeout(350);
+await page.screenshot({path:stem+'-bg.png'});
+await Promise.all(received);
+writeFileSync(stem+'.json',JSON.stringify({manifest:hash(bytes),browser:browser.version(),assets:responses,errors,applied,samples,theme,accent,component,width,height,mode,collapsed}));
+}finally{await context.close()}
+}
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
+
+const data=cockpit('BAD');
+routes['Career/Cockpit']=[data.run.cockpit_url,data];
+routes['Career/TrainingDetail']=[training.run.training_url,training];
+for(const width of [1440,320]) await Promise.all(['Career/Cockpit','Preferences/Edit','Career/SkillsPlanner','Career/TrainingDetail'].map(c=>render(browser,c,'standard',width,1450,'dreamers-dawn')));
+await browser.close();

@@ -1,0 +1,1105 @@
+// Run from a private checkout after npm run build. No web server, PHP, or Playwright test config.
+import { fixture, routes, status } from './frontend-lab-fixtures.mjs';
+import { cockpit, training } from './frontend-lab-career.mjs';
+import { setupJourney } from './frontend-lab-setup.mjs';
+import { chromium } from 'playwright';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, mkdirSync, writeFileSync, realpathSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { checkPreferences, compareEntries } from './preferences-evidence.mjs';
+
+const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const origin = 'http://127.0.0.1:4179';
+const build = resolve('public/build');
+if (realpathSync(build) !== build) throw Error('Shared build path');
+const bytes = readFileSync(build + '/manifest.json');
+const manifest = JSON.parse(bytes);
+const entry = (key) => '/build/' + manifest[key].file;
+const css = [
+    entry('resources/css/app.css'),
+    ...(manifest['resources/js/spa.ts'].css ?? []).map((x) => '/build/' + x),
+];
+const output = resolve('.scratch-uma/lab', 'run-' + Date.now());
+mkdirSync(output, { recursive: true });
+console.log(output);
+function html(component, mode, theme, accent, url) {
+    const props = fixture(component, mode, theme, accent, url);
+    if (process.argv.includes('--recovery')) props.preferencesRevision = props.app.preferencesRevision = 'lab-7';
+    const payload = JSON.stringify({
+        component,
+        props,
+        url,
+        version: 'lab',
+        clearHistory: false,
+        encryptHistory: false,
+    }).replaceAll('<', '\\u003c');
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    ${css.map((path) => `<link rel="stylesheet" href="${path}">`).join('')}
+    <script type="module" src="${entry('resources/js/spa.ts')}"></script></head>
+    <body class="app-backdrop min-h-screen bg-page text-ink"><script type="application/json" data-page="app">${payload}</script>
+    <div id="app"></div></body></html>`;
+}
+
+// These stricter checks apply to this complete synthetic option set, not partial offline snapshots.
+function verifyGrid(s) {
+    const issues = checkPreferences(s);
+    const cap = s.inner <= 480 ? 1 : s.mode === 'compact' ? 2 : s.mode === 'wide' && s.width >= 1280 ? 4 : 3;
+    const expected = Math.max(1, Math.min(cap, Math.floor((s.inner + 10) / 230)));
+    if (s.columns !== expected || s.tiles.length !== 11) issues.push('accent capacity');
+    if (s.themeColumns !== (s.themeWidth >= 352 ? 2 : 1)) issues.push('theme capacity');
+    if (s.clipped.length) issues.push('clipped label');
+    if (s.accentGap !== '10px' || s.rects.some((r) => r.height < 44)) issues.push('tile spacing or target');
+    let x = s.left;
+    for (const card of s.cards) {
+        if (Math.abs(card.x - x) > 1) issues.push(card.id + ' horizontal placement');
+        x = card.right + s.gap;
+        if (x >= s.left + s.width) x = s.left;
+    }
+    return issues;
+}
+
+async function exercise(page, component, width, mode, issues, name) {
+    page.setDefaultTimeout(3000);
+    const checks = [];
+    if (component === 'Career/ConfirmDelete' && process.argv.includes('--boundaries')) {
+        const confirmation = page.locator('#confirmed');
+        const submit = page.locator('form button[type=submit]').filter({hasText:/Delet/});
+        const requests = [];
+        let release;
+        const gate = new Promise(resolve => { release = resolve; });
+        await page.route(origin+'/fixture/delete', async route => {
+            const request = route.request();
+            requests.push([request.method(),request.postDataJSON()]);
+            const url = routes[component][0];
+            const props = fixture(component,mode,'light',null,url);
+            props.errors.confirmed = 'Fixture refusal. Review the career.';
+            await gate;
+            return route.fulfill({headers:{'X-Inertia':'true'},json:{component,props,url,version:'lab'}});
+        });
+        if (await submit.isEnabled()) issues.push('initially armed');
+        for(const armed of [true,false,true]) {
+            await confirmation.press('Space');
+            if (await submit.isEnabled() !== armed) issues.push('confirmation mismatch');
+        }
+        const started = page.waitForRequest(r => r.method()==='DELETE',{timeout:5000});
+        await submit.press('Enter');
+        await started;
+        try {
+            if(await submit.isEnabled() || !(await submit.innerText()).includes('Deleting')) issues.push('pending delete');
+            await submit.evaluate(el=>el.click());
+        } finally { release(); }
+        await page.getByRole('alert').filter({hasText:'Fixture refusal'}).waitFor();
+        if (!await page.locator('[role=alert]:focus').count()) issues.push('delete feedback focus');
+        await page.screenshot({path:output+'/'+name+'-refused.png'});
+        checks.push({requests,focus:await page.evaluate(()=>document.activeElement.tagName)});
+        if(requests.length!==1 || !requests[0][1].confirmed) issues.push('bad confirmation');
+
+    }
+    if (component === 'Career/RacePlanner' && process.argv.includes('--boundaries')) {
+        const actions = page.getByRole('button', {name:/^Compare/});
+        for (let i = 0; i < 4; i++) await actions.nth(i).press('Enter');
+        const selected = await actions.evaluateAll(nodes => nodes.map(el => el.getAttribute('aria-pressed')));
+        if (selected.join() !== 'true,true,true,true,false') issues.push('selection identity');
+        if (await actions.nth(4).isEnabled() || !await page.locator('#compare-limit-hint').count())
+            issues.push('limit feedback');
+        checks.push({selected});
+        await actions.nth(3).press('Space');
+        if (await actions.nth(4).isDisabled()) issues.push('deselect');
+        await actions.nth(4).press('Enter');
+        await page.screenshot({path:output+'/'+name+'-four.png',fullPage:true});
+        await page.locator('#compare-limit-hint').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+        await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    }
+    if (component === 'Career/RaceDecision' && process.argv.includes('--boundaries')) {
+        const requests = [];
+        let release;
+        const gate = new Promise(resolve => { release = resolve; });
+        await page.route(origin+'/fixture/race', async route => {
+            requests.push(route.request().postDataJSON());
+            const url = routes[component][0];
+            const props = fixture(component,mode,'light',null,url);
+            props.errors.race_catalog_slot_id = 'Fixture refusal. Check the slot.';
+            await gate;
+            return route.fulfill({headers:{'X-Inertia':'true'},json:{component,props,url,version:'lab'}});
+        });
+        const button = page.getByRole('button',{name:'Enter',exact:true}).first();
+        const started = page.waitForRequest(r => r.method()==='POST',{timeout:5000});
+        await button.press('Enter');
+        await started;
+        try {
+            const pending = page.getByRole('button',{name:'Entering…',exact:true});
+            const disabled = await pending.evaluateAll(nodes => nodes.map(el => el.disabled));
+            checks.push({disabled});
+            if (!disabled.length || disabled.includes(false)) issues.push('entry pending');
+            await page.keyboard.press('Enter');
+            await page.screenshot({path:output+'/'+name+'-pending.png'});
+        } finally { release(); }
+        const alert = page.getByRole('alert').filter({hasText:'Fixture refusal'});
+        await alert.waitFor();
+        const focused = await alert.evaluate(el => document.activeElement === el);
+        if (!focused) issues.push('entry feedback focus');
+        checks.push({requests, focused});
+        if (requests.length!==1 || requests[0].race_catalog_slot_id!=='1') issues.push('entry count or slot');
+    }
+    if (component === 'Career/ScenarioDetail' && process.argv.includes('--boards')) {
+        const panel = page.locator('[data-region=scenario-panels]');
+        const shop = routes[component][1].scenario.shop;
+        const expected = shop ? 'Speed Notepad' : 'Fixture Academy Long Team Name';
+        if (!(await panel.innerText()).includes(expected)) issues.push('missing board data');
+        if (!shop && !((await panel.innerText()).includes("facility level 3") &&
+            (await panel.locator("[aria-current=step]").innerText()).includes("C"))) issues.push("rank identity");
+        if (shop) {
+            const rotation = await panel.locator('p').first().innerText();
+            checks.push({rotation});
+            if (!rotation.includes('Shop rotation · 6 turns') || !rotation.includes('Reset countdown not recorded'))
+                issues.push('missing rotation or countdown');
+            const item = page.locator('#purchase-item');
+            await item.fill('Vita 20');
+            await item.press('Tab');
+            if (!await page.locator("#purchase-cost").evaluate(el => el === document.activeElement)) issues.push("purchase focus");
+            checks.push({ item:await item.inputValue(), focus:await page.evaluate(() => document.activeElement.id) });
+            await page.screenshot({ path:output + '/' + name + '-item.png' });
+            if (process.argv.includes('--purchase')) {
+                const form = panel.locator('form[action="/fixture/purchase"]');
+                const submit = form.locator('button[type=submit]');
+                const cost = form.locator('#purchase-cost');
+                const effect = form.locator('#purchase-effect');
+                await form.locator('#purchase-turn').fill('25');
+                await effect.fill('Energy +20');
+                const requests = [];
+                for (const amount of ['999','35']) {
+                    await cost.fill(amount);
+                    const requestUrl = origin + shop.fill;
+                    let release;
+                    const gate = new Promise(resolve => { release = resolve; });
+                    await page.route(requestUrl, async route => {
+                        const req = route.request();
+                        requests.push({method:req.method(), data:req.postDataJSON()});
+                        await gate;
+                        if (amount === '35') return route.abort('connectionreset');
+                        const url = routes[component][0];
+                        const props = fixture(component,mode,'dark',null,url);
+                        props.errors.cost = 'Fixture refusal. Check the cost.';
+                        return route.fulfill({headers:{'X-Inertia':'true'},json:{
+                            component,props,url,version:'lab',clearHistory:false,encryptHistory:false,
+                        }});
+                    });
+                    const sent = page.waitForRequest(requestUrl);
+                    await submit.press('Enter');
+                    await sent;
+                    try {
+                        await effect.press('Enter');
+                        await form.screenshot({path:output+'/'+name+'-pending-'+amount+'.png'});
+                        if (await submit.isEnabled() || !await submit.innerText().then(t => t.includes('Recording')))
+                            issues.push('purchase pending');
+                    } finally {
+                        release();
+                    }
+                    await page.waitForFunction(() => !document.querySelector('form[action="/fixture/purchase"] button[type=submit]').disabled);
+                    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+                    const alert = form.locator(':scope > [role=alert]').last();
+                    const message = await alert.count() ? await alert.innerText() : '';
+                    const focused = !!message && await alert.evaluate(e => document.activeElement === e);
+                    const invalid = await cost.getAttribute('aria-invalid');
+                    checks.push({amount, message, focused, invalid});
+                    if (!focused || (amount === '999' ? invalid !== 'true' : !message.includes('could not be confirmed') || invalid === 'true'))
+                        issues.push('purchase recovery');
+                    if (await item.inputValue() !== 'Vita 20' || await cost.inputValue() !== amount ||
+                        await effect.inputValue() !== 'Energy +20') issues.push('lost purchase');
+                    await form.screenshot({path:output+'/'+name+'-result-'+amount+'.png'});
+                    await page.unroute(requestUrl);
+                }
+                checks.push({requests});
+                if (requests.length !== 2 || requests.some(({method,data},i) => method !== 'POST' ||
+                    Number(data.cost) !== [999,35][i] || data.item !== 'Vita 20' || Number(data.turn) !== 25))
+                    issues.push('duplicate or wrong purchase');
+            }
+        }
+    }
+    if (process.argv.includes('--text')) {
+        const bar = page.getByLabel('Primary mobile');
+        for (const size of [100, 150, 200]) {
+            await page.evaluate(size => {
+                window.scrollTo(0, 0);
+                document.documentElement.style.fontSize = size + '%';
+            }, size);
+            const stem = output + '/' + name + '-' + size;
+            await page.screenshot({ path: stem + '.png' });
+            const nav = await bar.evaluate(el => {
+                const labels = [...el.querySelectorAll(':scope > a, summary')].map(item => {
+                    const range = document.createRange();
+                    range.selectNodeContents(item);
+                    const box = range.getBoundingClientRect();
+                    return [item.innerText, box.left, box.right, box.top, box.bottom, item.offsetHeight];
+                });
+                return { labels, height: el.offsetHeight, width: document.documentElement.scrollWidth };
+            });
+            if (nav.width > width || nav.labels.some((a, i) => a[1] < 0 || a[2] > width || a[5] < 44 ||
+                nav.labels.slice(i+1).some(b => b[1] < a[2] && b[2] > a[1] && b[3] < a[4] && b[4] > a[3])))
+                issues.push('navigation or width ' + size);
+            const more = bar.locator('summary');
+            await more.press('Enter');
+            const menu = bar.locator('details[open] ul');
+            await menu.waitFor();
+            await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+            const bounds = await menu.boundingBox();
+            const top = (await bar.boundingBox()).y;
+            if (bounds.y < 0 || bounds.y + bounds.height > top + 1) issues.push('menu overlay ' + size);
+            await page.screenshot({ path: stem + '-more.png' });
+            await more.press('Escape');
+            await page.waitForFunction(() => document.activeElement.matches('details:not([open]) > summary'));
+            const choice = page.locator('[data-prefs-section=layout] input:checked');
+            await choice.press(size === 200 ? 'ArrowLeft' : 'ArrowRight');
+            let reached = false;
+            const tabs = [];
+            for (let i = 0; i < 48 && !reached; i++) {
+                await page.keyboard.press('Tab');
+                const focus = await page.evaluate(async () => {
+                    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+                    const e = document.activeElement;
+                    const target = e.closest('label') || e;
+                    const box = target.getBoundingClientRect();
+                    const hit = document.elementFromPoint(box.x + box.width/2, box.y + box.height/2);
+                    return {chrome:e === document.body, id:e.id, name:target.innerText.slice(0,40), visible:target.contains(hit),
+                        save:e.matches('button[form=preferences-form]')};
+                });
+                if (focus.chrome) continue;
+                tabs.push(focus);
+                if (!focus.visible) issues.push('hidden focus ' + size + ' ' + focus.name);
+                reached = focus.save;
+            }
+            checks.push({size, nav, bounds, tabs});
+            if (!reached) issues.push('save unreachable ' + size);
+        }
+        return checks;
+    }
+
+    if (process.argv.includes('--journey') || process.argv.includes('--complete'))
+        return [await setupJourney(page, origin, output + '/' + name, issues)];
+    if (component === 'Preferences/Edit' && process.argv.includes('--recovery')) {
+        const save = page.locator('button[form=preferences-form]');
+        const layout = page.locator('[data-prefs-section=layout] input:checked');
+        const url = routes[component][0];
+        let requests = 0;
+        if (await save.isEnabled()) issues.push('pristine save');
+        await layout.press('ArrowRight');
+        const draft = await layout.inputValue();
+        for (const [index, failure] of ['validation', 'stale', 'retry'].entries()) {
+            let release;
+            const gate = new Promise(resolve => { release = resolve; });
+            await page.route(origin + url, async route => {
+                const request = route.request();
+                if (request.method() !== 'PUT') return route.fallback();
+                requests++;
+                const headers = request.headers();
+                if (headers['x-trainerdesk-preferences-baseline'] !== 'lab-7') issues.push('lost revision');
+                const props = fixture(component, failure === 'retry' ? draft : mode, 'light', null, url);
+                const revision = failure === 'retry' ? 'lab-8' : 'lab-7';
+                props.preferencesRevision = props.app.preferencesRevision = revision;
+                if (failure === 'validation') props.errors['settings.dashboard_layout'] = 'Fixture refusal. Check the layout.';
+                else props.flash = {
+                    preferencesOutcome: 'committed',
+                    preferencesSavedRevision: revision,
+                    appearanceReadId: headers['x-trainerdesk-preferences-request'],
+                };
+                await gate;
+                return route.fulfill({
+                    headers: { 'X-Inertia': 'true' },
+                    json: {component, props, url, version:'lab', clearHistory:false, encryptHistory:false},
+                });
+            }, {times:1});
+            const started = page.waitForRequest(r => r.method() === 'PUT');
+            await save.click();
+            await started;
+            try {
+                if (await save.isEnabled()) issues.push('pending save');
+                await page.locator('#preferences-form').evaluate(form => form.requestSubmit());
+                await page.screenshot({path: output + '/' + name + '-' + failure + '-pending.png'});
+            } finally {
+                release();
+            }
+            await page.locator('#preferences-form[aria-busy=false]').waitFor();
+            const alert = page.locator('#preferences-errors');
+            const message = await alert.count() ? await alert.innerText() : '';
+            const focus = await page.evaluate(() => document.activeElement.id);
+            const retained = await layout.inputValue();
+            checks.push({failure, requests, message, focus, retained, disabled: await save.isDisabled()});
+            if (requests !== index + 1 || retained !== draft) issues.push('request count or draft');
+            if (failure === 'validation' && (!message.includes('Fixture refusal') || focus !== 'field-settings_dashboard_layout_standard')) issues.push('missing field error');
+            if (failure === 'stale' && (!message.includes('could not be confirmed') || focus !== 'preferences-errors')) issues.push('stale receipt');
+            if (failure === 'retry' && (message || await save.isEnabled())) issues.push('retry not acknowledged');
+            await page.screenshot({path: output + '/' + name + '-' + failure + '.png'});
+        }
+        return checks;
+    }
+    if (component === 'Support/Builder' && process.argv.includes('--deck')) {
+        const level = page.getByLabel('Level for Slot 1');
+        const save = page.getByRole('button', { name: 'Save and exit' });
+        const equip = page.getByRole('button', { name: /Equip to.*Two/ });
+        await level.fill('35');
+        await page.locator('summary').filter({hasText:'Choose a card'}).press('Enter');
+        const url = routes[component][0];
+        for (const attempt of ['failure', 'retry']) {
+            let release;
+            const gate = new Promise(resolve => { release = resolve; });
+            await page.route(origin + url + '?*', async route => {
+                const request = route.request();
+                const target = new URL(request.url());
+                if (request.method() !== 'GET' || target.searchParams.get('deck[1]') !== '2')
+                    issues.push('replacement request');
+                await gate;
+                if (attempt === 'failure') return route.abort('connectionreset');
+                const props = structuredClone(fixture(component, mode, 'light', null, url));
+                Object.assign(props.slots[0], { selected: '2', card: props.picker.page.data[1], card_level: null });
+                return route.fulfill({
+                    headers: { 'X-Inertia': 'true' },
+                    json: { component, props, url: url + target.search, version: 'lab', clearHistory: false, encryptHistory: false },
+                });
+            }, { times: 1 });
+            await equip.press('Enter');
+            try {
+                await page.getByText('Loading cards…').waitFor();
+                checks.push({attempt, pending: await level.inputValue(), disabled: await save.isDisabled()});
+                if (await save.isEnabled() || await level.inputValue() !== '35') issues.push('pending replacement');
+            } finally {
+                release();
+            }
+            await page.getByText('Loading cards…').waitFor({state: 'hidden'});
+            await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+            const alert = await page.locator('[role=alert]').allInnerTexts();
+            const focus = await page.evaluate(() => document.activeElement.id);
+            const value = await level.inputValue();
+            checks.push({attempt, value, alert, focus});
+            if (attempt === 'failure' && (value !== '35' || !alert.length || focus !== 'deck-visit-error'))
+                issues.push('lost level or error');
+            if (attempt === 'retry' && (value || alert.length || focus !== 'deck-slot-1' || !await save.isEnabled()))
+                issues.push('retry');
+            await page.screenshot({path: output + '/' + name + '-' + attempt + '.png', fullPage:true});
+        }
+        // Keep the target visit outstanding while Equip supersedes it.
+        let releaseTarget;
+        const waitTarget = new Promise(resolve => { releaseTarget = resolve; });
+        await page.route(origin + url + '?*', async route => {
+            const target = new URL(route.request().url());
+            if (!target.searchParams.has('deck[2]')) {
+                await waitTarget;
+                return route.abort();
+            }
+            const props = structuredClone(fixture(component, mode, 'light', null, url));
+            Object.assign(props.slots[0], { selected:'2', card:props.picker.page.data[1], card_level:null });
+            Object.assign(props.slots[1], { selected:'1', card:props.picker.page.data[0] });
+            props.picker.fillingSlot = 2;
+            if (target.searchParams.get('deck[2]') !== '1' || target.searchParams.get('deck[1]') !== '2')
+                issues.push('lost slot identity');
+            return route.fulfill({
+                headers: { 'X-Inertia': 'true' },
+                json: { component, props, url:url + target.search, version:'lab', clearHistory:false, encryptHistory:false },
+            });
+        });
+        try {
+            await page.getByRole('button', {name:'Choose a card for Slot 2'}).press('Enter');
+            await page.getByText('Loading cards…').waitFor();
+            await page.getByRole('button', {name:/Equip to Slot 2.*One/}).press('Enter');
+            await page.waitForFunction(() => document.activeElement.id === 'deck-slot-2');
+            checks.push({ immediateEquip: await page.locator('#deck-slot-2').innerText() });
+            if (!checks.at(-1).immediateEquip.includes('Fixture Card One')) issues.push('rapid replacement');
+        } finally {
+            releaseTarget();
+        }
+    }
+    if (component === 'Career/EventDecision') {
+        await page.locator('summary').filter({ hasText: 'Where this event' }).press('Enter');
+        await page.locator('select[name=event_type]').selectOption('support');
+        await page.locator('input[name=source_name]').fill('Fixture event');
+        const radios = page.locator('[name=known_choice]');
+        await radios.first().focus();
+        await page.keyboard.press('Space');
+        await page.keyboard.press('ArrowDown');
+        const choice = await page.locator('input[name=choice_label]').inputValue();
+        if (choice !== 'Second option' || !await radios.last().isChecked())
+            issues.push('choice');
+        checks.push({ choice, radioCount: await radios.count() });
+        await page.screenshot({ path: output + '/' + name + '-choice.png' });
+        await page.locator('input[name=source_name]').fill('New event');
+        await page.locator('input[name=source_name]').evaluate(e => e.scrollIntoView({ block: 'center' }));
+        await page.screenshot({ path: output + '/' + name + '-renamed.png' });
+        checks.push({
+            retained: await page.locator('input[name=choice_label]').inputValue(),
+            radioCount: await radios.count(),
+            submit: await page.locator('button[type=submit]').first().isEnabled(),
+        });
+        await page.locator('input[name=choice_label]').fill('Manual option');
+        if (checks[1].retained || checks[1].submit)
+            issues.push('stale event choice');
+        await page.locator('input[name=source_name]').fill('Edited again');
+        if (await page.locator('input[name=choice_label]').inputValue() !== 'Manual option')
+            issues.push('lost manual choice');
+    }
+    if (component === 'Career/Cockpit') {
+        const mood = routes[component][1].header.mood;
+        const expected = { GREAT: '↑ +20%', GOOD: '↑ +10%', NORMAL: '→ 0%', BAD: '↓ -10%', AWFUL: '↓ -20%' };
+        const bar = await page.locator('[data-shell-topbar]').boundingBox();
+        checks.push({ bar });
+        if (width === 320 && bar.height > 150)
+            issues.push('stacked career path');
+        const matrix = page.locator('table[aria-labelledby=career-objectives-heading]');
+        if (mood) {
+            const snapshot = await matrix.ariaSnapshot();
+            const valid = await matrix.evaluate(table => [...table.tBodies].every(body =>
+                [...body.querySelectorAll('td')].every(cell => cell.headers ===
+                    body.querySelector('th[scope=rowgroup]')?.id + ' ' + table.tHead.rows[0].cells[cell.cellIndex].id)));
+            checks.push({snapshot, valid});
+            if (!valid || !snapshot.includes('rowheader') || !snapshot.includes('columnheader')) issues.push('objective headers');
+        }
+        const text = await page.locator('body').innerText();
+        checks.push({ mood, reading: text.match(/Mood [A-Z]+ [↑→↓] [+-]?\d+%/)?.[0] ?? null });
+        if (mood && !text.includes('Mood ' + mood + ' ' + expected[mood]))
+            issues.push('wrong mood');
+        if (mood && !text.includes('Train Speed this turn'))
+            issues.push('missing primary');
+    }
+    if (component === 'Career/TrainingDetail') {
+        const picks = page.locator('input[name=pick]');
+        const active = () => page.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.id);
+        await picks.first().press('Space');
+        const space = await active();
+        await page.keyboard.press('ArrowDown');
+        const down = await active();
+        await page.keyboard.press('ArrowDown');
+        const twice = await active();
+        checks.push({space, down, twice});
+        if (space !== 'Speed training' || down !== 'Stamina training' || twice !== 'Power training')
+            issues.push('radio focus');
+        // Native selection precedes Vue's tile update. Capture only when both agree.
+        await page.locator('label.bg-green-tint input[name=pick][aria-label="Power training"]:checked').waitFor();
+        await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+        await page.screenshot({ path: output + '/' + name + '-arrows.png', animations:'disabled' });
+
+        let prompts = 0;
+        page.on('dialog', async dialog => {
+            prompts++;
+            await dialog.dismiss();
+        });
+        const rest = page.getByRole('radio', { name: 'Rest', exact: true });
+        await rest.press('Space');
+        await rest.press('ArrowDown');
+        const wrapped = await picks.first().isChecked();
+        if (prompts || !wrapped) issues.push('arrow navigated');
+        const race = page.getByRole('button', { name: /^Race/ });
+        await race.press('Enter');
+        const restored = await race.evaluate(el => el === document.activeElement);
+        checks.push({wrapped, prompts, restored});
+        if (!restored) issues.push('race focus');
+        if (prompts !== 1 || !await picks.first().isChecked()) issues.push('race cancellation');
+        await page.screenshot({ path: output + '/' + name + '-cancel.png' });
+        await page.locator('#training-record-heading').focus();
+        const comparison = page.getByText('Compare disciplines', { exact: true });
+        await page.keyboard.press('2');
+        if (!await page.locator('#training-record-heading').evaluate(el => el === document.activeElement))
+            issues.push('training choice focus');
+        await comparison.press('Enter');
+        const open = await comparison.evaluate(el => el.parentElement.open);
+        checks.push({ open });
+        if (!open)
+            issues.push('comparison Enter');
+        await page.screenshot({ path: output + '/' + name + '-compare.png' });
+        await page.locator('#training-record-heading').press('Enter');
+        const invalid = await page.evaluate(() => document.activeElement.matches('input:invalid'));
+        checks.push({invalid});
+        if (!invalid) issues.push('shortcut bypassed required fields');
+    }
+    if (component === 'Preferences/Edit') {
+        await page.locator('[data-prefs-section=layout] input:checked').focus();
+        await page.keyboard.press('ArrowRight');
+        if (
+            (await page.locator('.prefs-bento').getAttribute('data-prefs-layout')) !== mode ||
+            (await page.locator('[data-prefs-section=layout] input:checked').inputValue()) === mode ||
+            !(await page.getByRole('button', { name: 'Save changes', exact: true }).isEnabled())
+        )
+            issues.push('draft layout');
+        for (const section of ['theme', 'accents', 'dashboard']) {
+            await page.keyboard.press('Tab');
+            await page.evaluate(
+                () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
+            );
+            const focus = await page.evaluate(() => {
+                const e = document.activeElement,
+                    box = e.getBoundingClientRect();
+                const bar = document.querySelector('nav[aria-label="Primary mobile"]').getBoundingClientRect();
+                const style = getComputedStyle(e);
+                const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+                return {
+                    section: e.closest('section')?.dataset.prefsSection,
+                    outline: style.outlineStyle,
+                    rect: box.toJSON(),
+                    label: e.closest('label')?.getBoundingClientRect().toJSON(),
+                    ring,
+                    visible:
+                        box.top >= ring &&
+                        box.bottom + ring <= (bar.height ? bar.top : innerHeight) &&
+                        e.matches(':focus-visible'),
+                };
+            });
+            checks.push(focus);
+            if (
+                focus.section !== section ||
+                !focus.visible ||
+                focus.outline === 'none' ||
+                focus.label.width < 44 ||
+                focus.label.height < 44
+            )
+                issues.push(section + ' focus');
+            if (
+                !focus.visible ||
+                (section === 'accents' && width === 1536 && mode === 'wide') ||
+                (section === 'dashboard' && width === 1280 && mode === 'compact')
+            )
+                await page.screenshot({ path: output + '/' + name + '-focus.png' });
+        }
+        const before = await page.locator('[data-accent-state]').textContent();
+        await page.locator('#settings_character_accent_special-week').check();
+        if (before !== (await page.locator('[data-accent-state]').textContent())) issues.push('draft accent');
+        await page.locator('input[name=theme][value=dreamers-dawn]').check();
+        if (!(await page.getByText(/Saving this theme turns character accents off/).isVisible()))
+            issues.push('standalone notice');
+        checks.push('draft controls exercised');
+    }
+    if (component === 'Dashboard') {
+        const toggle = page.getByRole('button', { name: 'Collapse navigation' });
+        await toggle.click();
+        await page.getByRole('button', { name: 'Expand navigation' }).click();
+        checks.push('rail toggle');
+    }
+    if (component === 'Help' && width === 390) {
+        const more = page.getByLabel('Primary mobile').getByText('More', { exact: true });
+        await more.click();
+        await page.getByLabel('Primary mobile').locator('details[open] ul').waitFor({ state: 'visible' });
+        await page.screenshot({ path: output + '/' + name + '-more.png' });
+
+        await page.keyboard.press('Escape');
+        await page.evaluate(
+            () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
+        );
+
+        if (!(await more.evaluate((e) => !e.parentElement.open && document.activeElement === e)))
+            issues.push('mobile escape');
+        checks.push('mobile disclosure');
+    }
+    if (component === 'Career/BuildTarget') {
+        const picker = page.getByPlaceholder('Search and add skills…');
+        await picker.fill('Fixture');
+        await page.getByRole('option').filter({ hasText: 'Fixture Skill' }).first().click();
+        const remove = page.getByRole('button', { name: 'Remove Fixture Skill' });
+        await remove.scrollIntoViewIfNeeded();
+        const rect = await remove.boundingBox();
+        checks.push({ remove: rect });
+        if (rect.width < 44 || rect.height < 44) issues.push('small remove');
+        if ((await picker.getAttribute('aria-expanded')) !== 'false') issues.push('reopened picker');
+        await page.screenshot({ path: output + '/' + name + '-choice.png' });
+        await remove.click();
+        if (await remove.count()) issues.push('remove skill');
+    }
+    if (component === 'Career/SkillsPlanner') {
+        const columns = await page.getByRole('columnheader').count();
+        const rows = await page.getByRole('rowheader').count();
+        if (columns !== 10 || rows !== 6 || await page.getByRole('columnheader', {name:'' ,exact:true}).count())
+            issues.push('table associations');
+        checks.push({columns, rows});
+        const picker = page.getByPlaceholder('Search and add a skill…');
+        await picker.fill('Second');
+        const option = page.getByRole('option').filter({ hasText: 'Second Skill' }).first();
+        const rect = await option.boundingBox();
+        checks.push({ option: rect });
+        if (rect.height < 44) issues.push('small skill option');
+        await option.click();
+        const submit = page.getByRole('button', { name: 'Add to run' });
+        if (
+            !(await page.getByText('Selected: Second Skill', { exact: true }).isVisible()) ||
+            !(await page.locator('[data-picked-skill]').evaluate((e) => e.nextElementSibling?.type === 'submit'))
+        )
+            issues.push('missing selected name');
+        if (!(await submit.isEnabled())) issues.push('selection lost');
+        if ((await picker.getAttribute('aria-expanded')) !== 'false') issues.push('reopened picker');
+        await page.screenshot({ path: output + '/' + name + '-choice.png' });
+        await picker.fill('another');
+        if (await page.locator('[data-picked-skill]').innerText()) issues.push('stale name');
+        if (await submit.isEnabled()) issues.push('stale selection');
+    }
+    if (component === 'Veterans/Index') {
+        const summary = page.locator('main details summary').first();
+        await summary.click();
+        await summary.click();
+        checks.push('disclosure toggle');
+    }
+    return checks;
+}
+
+async function render(browser, component, mode, width, height, theme = 'light', collapsed = false, accent = null) {
+    const url = routes[component][0];
+    const scale=1280/width;
+    const dir=resolve('.scratch-uma/profiles','profile-'+Date.now());
+    mkdirSync(dir+'/Default',{recursive:true});
+    writeFileSync(dir+'/Default/Preferences',JSON.stringify({partition:{default_zoom_level:{x:Math.log(scale)/Math.log(1.2)}}}));
+    const context=await chromium.launchPersistentContext(dir,{
+        executablePath:process.env.CHROMIUM,viewport:null,args:['--window-size=1280,960'],
+        serviceWorkers: 'block',
+        colorScheme: 'dark',
+        reducedMotion: 'reduce',
+    });
+    try {
+        const errors = [],
+            assets = {},
+            responses = {},
+            received = [];
+        await context.routeWebSocket('**/*', (ws) => {
+            errors.push('socket');
+            ws.close();
+        });
+        await context.route('**/*', (route) => {
+            const req = route.request();
+            const u = new URL(req.url());
+            const path = u.pathname;
+            if (u.origin === origin && req.method() === 'GET') {
+                if (path === url && req.isNavigationRequest())
+                    return route.fulfill({
+                        contentType: 'text/html',
+                        body: html(component, mode, theme, accent, url),
+                        headers: {
+                            'Content-Security-Policy':
+                                "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'",
+                        },
+                    });
+                if (path === '/api/v1/telemetry/status') return route.fulfill({ json: status });
+                if (/^\/build\/assets\/[\w.-]+\.(js|css|webp|png|woff2)$/.test(path)) {
+                    const file = resolve('public' + path);
+                    if (existsSync(file) && realpathSync(file) === file) {
+                        assets[path] = hash(readFileSync(file));
+                        return route.fulfill({
+                            path: file,
+                            ...(path.endsWith('.css') ? { contentType: 'text/css; charset=utf-8' } : {}),
+                        });
+                    }
+                }
+            }
+            errors.push('blocked ' + path);
+            return route.abort();
+        });
+        const page = await context.newPage();
+        page.on('pageerror', (e) => errors.push(e.message));
+        page.on('console', (m) => {
+            if (m.type() === 'error') errors.push(m.text());
+        });
+        page.on('response', (r) => {
+            const path = new URL(r.url()).pathname;
+            if (assets[path])
+                received.push(
+                    r.body().then((b) => {
+                        responses[path] = hash(b);
+                        if (responses[path] !== assets[path]) errors.push('bytes ' + path);
+                    }),
+                );
+        });
+        if (collapsed) await page.addInitScript(() => localStorage.setItem('trainer-desk.nav-rail', 'compact'));
+        await page.goto(origin + url);
+        await page.waitForSelector('h1', { timeout: 6000 }).catch(async (e) => {
+            console.log(errors, Object.keys(assets), await page.locator('body').innerText());
+            throw e;
+        });
+        await page.evaluate(() => document.fonts.ready);
+        const name = [component.replaceAll('/', '-'), mode, width, theme || 'os', collapsed ? 'rail' : 'open'].join(
+            '-',
+        );
+        const cdp=await context.newCDPSession(page);
+        const inspect = () =>
+            page.evaluate(() => {
+                const box = (e) => e.getBoundingClientRect().toJSON();
+                const over = (e) => e.scrollWidth > e.clientWidth;
+                const grid = (e) =>
+                    getComputedStyle(e)
+                        .gridTemplateColumns.split(' ')
+                        .map(parseFloat)
+                        .filter((n) => n > 0);
+                const form = document.querySelector('.prefs-bento');
+                const common = {
+                    zoom:devicePixelRatio,viewport: [innerWidth, innerHeight],
+                    overflow: over(document.documentElement),
+                    appearance: { ...document.documentElement.dataset },
+                    heading: box(document.querySelector('h1')),
+                };
+                const wizard = document.querySelector('.wizard-hrow');
+                if (wizard) {
+                    common.wizard = {
+                        row: box(wizard),
+                        title: box(wizard.firstElementChild),
+                        actions: box(wizard.lastElementChild),
+                        chips: [...wizard.querySelectorAll('.step')].map(box),
+                        current: wizard.querySelector('[aria-current=step]')?.textContent,
+                    };
+                }
+                if (!form) return common;
+                const group = (key) =>
+                    form.querySelector('[data-prefs-section="' + key + '"] > [role=radiogroup]');
+                const a = group('accents');
+                return {
+                    ...common,
+                    mode: form.dataset.prefsLayout,
+                    left: box(form).left,
+                    width: box(form).width,
+                    tracks: grid(form).length,
+                    outer: grid(form),
+                    gap: parseFloat(getComputedStyle(form).columnGap),
+                    cards: [...form.querySelectorAll(':scope > section')].map((e) => ({
+                        ...box(e),
+                        id: e.dataset.prefsSection,
+                        overflow: over(e),
+                    })),
+                    inner: box(a).width,
+                    columns: grid(a).length,
+                    accentGap: getComputedStyle(a).columnGap,
+                    themeWidth: box(group('theme')).width,
+                    themeColumns: grid(group('theme')).length,
+                    tiles: [...a.children].map((e) => box(e).width),
+                    rects: [...a.children].map(box),
+                    clipped: [...form.querySelectorAll('label,button,label span')]
+                        .filter((e) => !e.classList.contains('sr-only') && e.clientWidth && over(e))
+                        .map((e) => [e.tagName, e.className, e.clientWidth, e.scrollWidth]),
+                };
+            });
+        const state = await inspect();
+        const pref = component === 'Preferences/Edit';
+        const issues = pref ? verifyGrid(state) : [];
+        const probes = [];
+        if (
+            pref &&
+            (state.mode !== mode ||
+                state.appearance.theme !== (theme ?? 'dark') ||
+                (state.appearance.characterAccent ?? null) !==
+                    (['eva01', 'dreamers-dawn'].includes(theme) ? null : accent))
+        )
+            issues.push('appearance or layout mismatch');
+        if (pref && width === 1920 && mode === 'wide') {
+            for (const w of [
+                387, 388, 389, 515, 516, 517, 715, 716, 717, 759, 760, 761, 1279, 1280, 1281, 1425, 1426, 1427,
+            ]) {
+                await page.locator('.prefs-bento-shell').evaluate((e, w) => (e.style.width = w + 'px'), w);
+                await page.waitForFunction(
+                    (w) =>
+                        Math.abs(document.querySelector('.prefs-bento').getBoundingClientRect().width - w) < 0.1,
+                    w,
+                    { timeout: 2000 },
+                );
+                if ([1279, 1280].includes(w))
+                    await page
+                        .locator('[data-prefs-section=accents]')
+                        .screenshot({ path: output + '/accent-' + w + '.png' });
+                const s = await inspect();
+                probes.push({ ...s, issues: verifyGrid(s) });
+            }
+            await page.locator('.prefs-bento-shell').evaluate((e) => e.style.removeProperty('width'));
+            await page.waitForFunction(
+                (w) => document.querySelector('.prefs-bento').getBoundingClientRect().width === w,
+                state.width,
+                { timeout: 2000 },
+            );
+        }
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.screenshot({ path: output + '/' + name + '.png', fullPage: true, animations: 'disabled' });
+        if (state.wizard) {
+            const { row, title, actions, chips, current } = state.wizard;
+            if (!current || chips.length !== 6 || chips.some((c) => c.height < 44)) issues.push('setup steps');
+            if (
+                Math.abs(title.top - row.top) > 1 ||
+                title.width < row.width * 0.3 ||
+                (title.right > actions.left && title.bottom > actions.top + 1)
+            )
+                issues.push('constrained wizard heading');
+        }
+
+        if (process.argv.includes('--axe')) {
+            await page.evaluate(readFileSync('node_modules/axe-core/axe.min.js', 'utf8'));
+            const audit = await page.evaluate(async () => {
+                const result = await window.axe.run({
+                    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+                });
+                return {
+                    violations: result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+                    incomplete: result.incomplete.map((v) => v.id),
+                    tableTargets: result.incomplete.filter(v => v.id === 'th-has-data-cells')
+                        .flatMap(v => v.nodes.map(n => n.target)),
+                };
+            });
+            writeFileSync(output + '/' + name + '.axe.json', JSON.stringify(audit));
+            if (audit.violations.length) issues.push('axe');
+        }
+        if (pref && width === 1920 && mode === 'wide') {
+            // Enlarged text and CSS zoom are diagnostic stressors, not browser UI zoom.
+            for (const [property, value] of [
+                ['font-size', '20px'],
+                ['zoom', '2'],
+            ]) {
+                await page.evaluate(
+                    ([p, v]) => document.documentElement.style.setProperty(p, v),
+                    [property, value],
+                );
+                // Wait for style invalidation and container queries to settle before reading boxes.
+                await page.waitForFunction(
+                    ([p, v]) => {
+                        const root = getComputedStyle(document.documentElement);
+                        const gap = getComputedStyle(document.querySelector('.prefs-bento')).columnGap;
+                        return root.getPropertyValue(p) === v && gap === (p === 'zoom' ? '14px' : '17.5px');
+                    },
+                    [property, value],
+                    { timeout: 4000 },
+                );
+                await page.evaluate(
+                    () =>
+                        new Promise((resolve) =>
+                            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+                        ),
+                );
+                const scaled = await inspect();
+                const failures = [];
+                if (
+                    scaled.overflow ||
+                    scaled.clipped.length ||
+                    scaled.tiles.some((t) => t < Math.min(scaled.inner, property === 'zoom' ? 440 : 275) - 0.05)
+                )
+                    failures.push('scaled reflow');
+                probes.push({ ...scaled, property, value, issues: failures });
+                await page.screenshot({ path: output + '/' + name + '-' + property + '.png', fullPage: true });
+                await page.evaluate((p) => document.documentElement.style.removeProperty(p), property);
+                await page.waitForFunction(
+                    (w) =>
+                        document.querySelector('.prefs-bento').getBoundingClientRect().width === w &&
+                        getComputedStyle(document.documentElement).fontSize === '16px',
+                    state.width,
+                    { timeout: 4000 },
+                );
+            }
+        }
+        const checks = await exercise(page, component, width, mode, issues, name);
+        if (state.zoom!==scale || state.viewport[0]!==width) issues.push('native zoom');
+        const {data}=await cdp.send('Page.captureScreenshot',{format:'png',fromSurface:true});
+        writeFileSync(output+'/'+name+'-surface.png', Buffer.from(data,'base64'));
+        const feedback=await page.evaluate(()=>{
+            const el=document.querySelector('#compare-limit-hint') || document.activeElement, box=el.getBoundingClientRect();
+            return {hint:el.id==='compare-limit-hint',ends:[box.top+2,box.bottom-2].map(y=>el.contains(document.elementFromPoint(box.x+box.width/2,y))),focused:el.matches('[role=alert]'), center:el.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)),top:box.top,bottom:box.bottom};
+        });
+        checks.push(feedback);
+        if ((!feedback.focused && !feedback.hint) || !feedback.center || feedback.ends.includes(false)) issues.push('alert clearance');
+        await Promise.all(received);
+        if ((component === 'Support/Builder' && process.argv.includes('--deck')) || process.argv.includes('--complete') ||
+            (process.argv.includes('--purchase') && routes[component][1].scenario?.shop)) {
+            const reset = errors.indexOf('Failed to load resource: net::ERR_CONNECTION_RESET');
+            if (reset < 0) issues.push('missing simulated reset');
+            else checks.push({ simulatedTransport: errors.splice(reset, 1)[0] });
+        }
+        for (const path of css) if (!responses[path]) issues.push('missing stylesheet ' + path);
+        for (const probe of probes)
+            if (probe.issues.length)
+                issues.push(...probe.issues.map((issue) => (probe.property ?? probe.width) + ' ' + issue));
+        if (state.overflow) issues.push('viewport overflow');
+        if (pref) issues.push(...compareEntries(manifest, Object.keys(responses)));
+        for (const key of [
+            'resources/css/app.css',
+            'resources/js/spa.ts',
+            'resources/js/pages/' + component + '.vue',
+        ]) {
+            if (!responses[entry(key)]) issues.push('missing response ' + key);
+        }
+        console.log(name, issues, errors);
+        writeFileSync(
+            output + '/' + name + '.json',
+            JSON.stringify({
+                state,
+                checks,
+                issues,
+                errors,
+                assets: responses,
+                probes,
+                manifest: hash(bytes),
+                browser: browser.version(),
+            }),
+        );
+
+        if (issues.length || errors.length) process.exitCode = 1;
+    } finally {
+        await context.close();
+    }
+}
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
+try {
+    const pages = () => JSON.parse(readFileSync(new URL('./frontend-lab-pages.json', import.meta.url)));
+    if (process.argv.includes('--boundaries')) {
+        const source = pages();
+        for (const key of ['Career/ConfirmDelete','Career/RaceDecision','Career/RacePlanner'])
+            routes[key] = source[key];
+        Object.assign(routes['Career/ConfirmDelete'][1], {
+            counts:{turns:25,races:4},destroy_url:'/fixture/delete',index_url:'/fixture/index',
+        });
+        const decision = routes['Career/RaceDecision'][1];
+        decision.entry.action = '/fixture/race';
+        const races = Array.from({length:5}, (_,i) => ({
+            ...decision.races[0], id:i+1, title:'Fixture Mile '+(i+1), is_mandatory:false,
+            comparison:[{key:'fans',label:'Fans',value:null,title:'Unavailable'}], alignment:[],
+        }));
+        decision.races = races.slice(0,2);
+        const planner = routes['Career/RacePlanner'][1];
+        planner.nextTurn = decision.nextTurn;
+        planner.comparison.rows = [{key:'fans',label:'Fans'}];
+        planner.groups = Object.fromEntries(['mandatory','upcoming','optional','rival'].map(key => {
+            const rows = key==='optional' ? races : [];
+            return [key,{key,label:key,definition:'Fixture calendar',races:rows,total:rows.length,
+                truncated:null,empty:rows.length ? null : 'None'}];
+        }));
+        for (const key of ['Career/ConfirmDelete','Career/RaceDecision','Career/RacePlanner'])
+            for (const width of [1280,640,320]) await render(browser,key,'standard',width,900);
+    } else if (process.argv.includes('--journey') || process.argv.includes('--complete')) {
+        for (const width of [1280, 640, 320]) await render(browser, 'Career/ScenarioSelect', 'standard', width, 900);
+    } else if (process.argv.includes('--text')) {
+        for (const [w,h] of [[320,568],[390,844],[320,210]])
+            await render(browser, 'Preferences/Edit', 'standard', w, h, h === 210 ? 'dark' : 'light');
+    } else if (process.argv.includes('--boards')) {
+        for (const [theme, label, panels, extra] of [
+            ['light', 'Unity Cup', { team_rank_ladder: { on:true, label:'Team rank' } }, {
+                objectives: [], race_guidance:3,
+                team: {
+                    team_name:'Fixture Academy Long Team Name', team_motto:'One turn at a time',
+                    team_league_placement:null, team_preseason_wins:2, unity_trainings_count:8,
+                    spirit_bursts_count:3, extreme_bursts_count:null, current_spirit_proxy:null,
+                    combined_bursts:null, burst_band:null, rank:'C', facility_level:3,
+                    ladder:[['G',1],['F',1],['D',2],['E',2],['B',3],['C',3],['A',4],['S',5]]
+                        .map(([rank,level]) => ({rank,level})),
+                    stat_grades:[{key:'speed',label:'Speed',grade:'C'},{key:'wit',label:'Wit',grade:null}],
+                    roster:[], race_guidance:3, race_entries:[{title:'Fixture team race',tier:null,circles:3,placement:1}],
+                    bands:[], bands_source:null, bands_caveat:null, payout_timing:null,
+                    special_training:{energy_penalty_removed:null,wit_burst_energy_bonus:null},
+                    coverage:null, tournament:null,
+                },
+            }],
+            ['dark', 'Trackblazer', { shop:{on:true,label:'Pro Shop'} }, {
+                grade:null, rival:null, epithet:null,
+                shop:{
+                    // Partial catalogue from config/scenarios.php. Synthetic purchase, no projection.
+                    catalogue:[{name:'Speed Notepad',cost:10,effect:'+3 Speed'}, {name:'Vita 20',cost:35,effect:'Energy +20'}],
+                    purchases:[{item:'Speed Notepad',cost:10,effect:'+3 Speed',turn:24}],
+                    spend_total:10, max_copies:5, rotation_turns:6, rotation_resets_in:null,
+                    fill:'/fixture/purchase', select_action:'/fixture/shop',
+                    ledger:{
+                        items:[{name:'Speed Notepad',held:1,cap:5,worth:null,worth_badge:null,worth_title:'Unavailable'}],
+                        items_absence:null,cap:5,inflow:null,inflow_badge:null,inflow_title:'Unavailable',
+                        reserve:null,rated_count:0,rated_title:'Unavailable',
+                    },
+                },
+            }],
+        ]) {
+            const data = pages()['Career/ScenarioDetail'][1];
+            data.run.scenario_label = label;
+            Object.assign(data.scenario, { label, panels }, extra);
+            routes['Career/ScenarioDetail'] = ['/training-runs/1/scenario', data];
+            for (const width of [320,1440]) await render(browser,'Career/ScenarioDetail','standard',width,900,theme);
+        }
+    } else if (process.argv.includes('--deck')) {
+        const data = pages()['Support/Builder'][1];
+        const card = {
+            id: 1, name: 'Fixture Card One', type: 'speed', type_label: 'Speed', url: '/card', artworkURL: null,
+            rarity_word: 'SSR', scenario_link: 'unknown', effects: [], events: { covered:false, recorded_deck:true, items:[] },
+        };
+        Object.assign(data.slots[0], {selected:'1', card, ownership:'OWNED', card_level:32});
+        Object.assign(data.picker, {fillingSlot:1, offered:2});
+        Object.assign(data.picker.page, {data:[card, {...card, id:2, name:'Fixture Card Two'}], total:2});
+        routes['Support/Builder'] = ['/training-runs/1/deck', data];
+        for (const width of [320, 1440]) await render(browser, 'Support/Builder', 'standard', width, 900);
+    } else if (process.argv.includes('--remaining')) {
+        const remaining = pages();
+        Object.assign(routes, remaining);
+        for (const component of Object.keys(remaining)) {
+            for (const width of [1440, 320]) {
+                try {
+                    await render(browser, component, 'standard', width, 900);
+                } catch (error) {
+                    console.error(component, width, error.message);
+                    process.exitCode = 1;
+                }
+            }
+        }
+    } else if (process.argv.includes('--recovery')) {
+        for (const width of [320, 390, 1440]) await render(browser, 'Preferences/Edit', 'standard', width, 900);
+    } else if (process.argv.includes('--career')) {
+        routes['Career/EventDecision'] = ['/training-runs/1/events', pages()['Career/EventDecision'][1]];
+        routes['Career/TrainingDetail'] = [training.run.training_url, training];
+        for (const [width, theme, mood] of [
+            [1440, 'light', 'BAD'], [320, 'dark', 'GOOD'], [390, 'light', null],
+            [1280, 'eva01', 'NORMAL'], [1024, 'dark', 'AWFUL'], [768, 'light', 'GREAT'],
+        ]) {
+            const data = cockpit(mood);
+            if (mood === 'NORMAL') {
+                const rows = data.advisor.decision.objectives;
+                rows.push({...rows[0], scope:'scenario', label:'Fixture scenario objective', due_turn:null, due_label:null});
+            }
+            routes['Career/Cockpit'] = [data.run.cockpit_url, data];
+            await render(browser, 'Career/Cockpit', 'standard', width, 900, theme);
+            if ([1440,320].includes(width))
+                await render(browser, 'Career/EventDecision', 'standard', width, 900, theme);
+            if ([1440,320,390].includes(width))
+                await render(browser, 'Career/TrainingDetail', 'standard', width, 900, theme);
+        }
+    } else if (process.argv.includes('--boundary')) {
+        await render(browser, 'Preferences/Edit', 'wide', 1920, 1080);
+    } else if (process.argv.includes('--spot')) {
+        await render(browser, 'Preferences/Edit', 'compact', 1280, 720, 'eva01', false, 'symboli-rudolf');
+        await render(browser, 'Career/BuildTarget', 'standard', 1440, 900);
+        await render(browser, 'Career/BuildTarget', 'standard', 390, 900);
+        await render(browser, 'Help', 'standard', 390, 900);
+        for (const w of [1440, 390]) await render(browser, 'Career/SkillsPlanner', 'standard', w, 900);
+    } else if (process.argv.includes('--screens') || process.argv.includes('--wizard')) {
+        for (const component of Object.keys(routes)
+            .filter((k) => !['Dashboard', 'Preferences/Edit'].includes(k))
+            .filter((k) => !process.argv.includes('--wizard') || routes[k][0].startsWith('/career/setup'))) {
+            for (const width of [1440, 390]) {
+                try {
+                    await render(browser, component, 'standard', width, 900);
+                } catch (e) {
+                    console.error(component, e.message);
+                    process.exitCode = 1;
+                }
+            }
+        }
+    } else {
+        for (const mode of ['wide', 'standard', 'compact']) {
+            for (const component of ['Preferences/Edit', 'Dashboard'])
+                await render(browser, component, mode, 1920, 1080);
+        }
+        for (const [w, h] of [
+            [1536, 864],
+            [1440, 900],
+            [1280, 720],
+            [1024, 768],
+            [768, 1024],
+            [390, 844],
+            [320, 800],
+        ]) {
+            for (const mode of ['wide', 'standard', 'compact'])
+                await render(
+                    browser,
+                    'Preferences/Edit',
+                    mode,
+                    w,
+                    h,
+                    {
+                        1536: 'dark',
+                        1440: 'dreamers-dawn',
+                        1280: 'eva01',
+                        1024: null,
+                        768: 'light',
+                        390: 'dark',
+                        320: 'light',
+                    }[w],
+                    w === 1440 || w === 1024,
+                    'symboli-rudolf',
+                );
+        }
+    }
+} finally {
+    await browser.close();
+}

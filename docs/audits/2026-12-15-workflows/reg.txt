@@ -1,0 +1,17 @@
+
+> test:mjs
+> node --test tests/Unit/career-skills-planner-quote.test.mjs tests/Unit/preferences-evidence.test.mjs
+
+✔ SkillsPlanner renders the server whole-plan quote instead of recomputing it on the client (707.71094ms)
+✔ SkillsPlanner only posts a current selection once while adding a skill (435.922212ms)
+✔ committed Wide falls back, then gains tracks without sacrificing the tile floor (28.615207ms)
+✔ detects shifted cards, incorrect second row and overflow (1.56425ms)
+✔ distinguishes absent resources, mismatched filenames and a development client (0.613372ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1888.5151

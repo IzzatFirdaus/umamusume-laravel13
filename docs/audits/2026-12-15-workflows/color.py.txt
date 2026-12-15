@@ -1,0 +1,30 @@
+import glob,json,sys
+from PIL import Image,ImageChops
+def lum(c):
+ a=[k/255 for k in c]
+ return sum((k/12.92 if k<=.04045 else ((k+.055)/1.055)**2.4)*w for k,w in zip(a,[.2126,.7152,.0722]))
+for f in sorted(glob.glob(sys.argv[1]+'/*-contrast.json')):
+ d=json.load(open(f))
+ im=Image.open(f[:-5]+'.png').convert('RGB')
+ back=Image.open(f[:-5]+'-bg.png').convert('RGB')
+ mask=ImageChops.difference(im,back).convert('L')
+ groups={}
+ for s in d['samples']:
+  if s['disabled'] or s['opacity']!=1:continue
+  g='feedback'
+  b=s['box']
+  samples=[]
+  for y in range(int(b['top'])+1,int(b['bottom'])):
+   for x in range(int(b['left'])+1,int(b['right'])):
+    if mask.getpixel((x,y))<15:continue
+    bg=back.getpixel((x,y))
+    a=s['fg'][3]/255
+    fg=[a*f+(1-a)*c for f,c in zip(s['fg'],bg)]
+    low,high=sorted([lum(bg),lum(fg)])
+    samples.append(((high+.05)/(low+.05),x,y,bg))
+  if len(samples)<5:continue
+  r,x,y,bg=min(samples)
+  groups.setdefault(g,[]).append(dict(ratio=r,x=x,y=y,bg=bg,fg=s['fg'],text=s['text'],pixels=len(samples)))
+ for k,v in groups.items():
+  groups[k]=dict(pixels=sum(s['pixels'] for s in v),runs=len(v),worst=min(v,key=lambda s:s['ratio']))
+ print(json.dumps(dict(file=f.split('/')[-1],manifest=d['manifest'],errors=d['errors'],groups=groups)))
