@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { buttonClasses } from '../../components/Form/buttonStyles';
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import CareerLayout from '../../layouts/CareerLayout.vue';
@@ -141,6 +142,8 @@ const rarity = ref(props.picker.rarity ?? '');
 const status = ref(props.picker.status ?? '');
 const search = ref(props.picker.query ?? '');
 const loading = ref(false);
+const pickerFailed = ref(false);
+let pickerVisit = 0;
 
 /**
  * The deck the form posts: one entry per position, blank meaning "not equipped", each carrying the
@@ -166,15 +169,19 @@ const form = useForm({
  * `go()` navigation runs with `preserveState: true`, so this component never remounts and the form
  * above keeps its mount-time values. Without this sync, "Confirm deck" posted the deck as it stood
  * when the page was first opened — an empty one for any Trainer who equipped through the picker —
- * and `syncDeck`'s delete-then-insert would then wipe the six slots they had just built. Only the
- * card id is mirrored: the ownership flag is mutated on the form directly, so copying the prop here
+ * and `syncDeck`'s delete-then-insert would then wipe the six slots they had just built. Only a changed
+ * card id resets its level. Copying ownership from the response
  * would clobber a toggle the Trainer made since the last server round trip.
  */
 watch(
     () => props.slots,
     (slots) => {
         for (const slot of slots) {
-            form.deck[slot.position].support_card_id = slot.selected;
+            const entry = form.deck[slot.position];
+            if (entry.support_card_id !== slot.selected) {
+                entry.support_card_id = slot.selected;
+                entry.card_level = '';
+            }
         }
     },
 );
@@ -216,6 +223,11 @@ function go(
     focusSlot: number,
     reopenPickerOnFinish = false,
 ): void {
+    if (form.processing) return;
+
+    // Equip can supersede Replace. A cancelled visit must not unlock Save or move focus.
+    const visit = ++pickerVisit;
+
     router.get(
         `/training-runs/${props.run.id}/deck`,
         { ...params, deck },
@@ -223,11 +235,24 @@ function go(
             preserveState: true,
             preserveScroll: true,
             onStart: () => {
+                pickerFailed.value = false;
                 loading.value = true;
             },
+            onNetworkError: () => {
+                if (visit === pickerVisit) pickerFailed.value = true;
+                return false;
+            },
             onFinish: () => {
+                if (visit !== pickerVisit) return;
                 loading.value = false;
                 void nextTick(() => {
+                    if (visit !== pickerVisit) return;
+                    if (pickerFailed.value) {
+                        document.getElementById('deck-visit-error')?.focus();
+
+                        return;
+                    }
+
                     // The picker reopens itself when the visit carried a filter or a slot; focus
                     // belongs in its search box then, not on the slot row behind it.
                     if (reopenPickerOnFinish) {
@@ -303,6 +328,7 @@ function openPicker(position: number): void {
 
 /** The Trainer's first click on a Replace button decides which slot the picker writes to. */
 function startReplace(position: number): void {
+    if (form.processing) return;
     openPicker(position);
     go({ ...filterQuery(), slot: position }, deckQuery(), position, true);
 }
@@ -310,9 +336,6 @@ function startReplace(position: number): void {
 /** Equip writes one position and leaves the filters and the other five exactly where they were. */
 function equip(cardId: number): void {
     const slot = targeted.value;
-
-    // A different card's level is not this card's; the level starts unrecorded for the new pick.
-    form.deck[slot].card_level = '';
 
     go(
         { ...filterQuery(), slot },
@@ -322,8 +345,6 @@ function equip(cardId: number): void {
 }
 
 function clearSlot(position: number): void {
-    form.deck[position].card_level = '';
-
     const deck = deckQuery();
     delete deck[position];
 
@@ -346,7 +367,7 @@ onMounted(() => {
 });
 
 function save(): void {
-    form.post(props.action);
+    if (!loading.value && !form.processing) form.post(props.action);
 }
 </script>
 
@@ -406,13 +427,22 @@ function save(): void {
                     run after a reload. A slot you have not classified reads as N/A rather than as Owned.
                 </p>
 
+                <p
+                    v-if="pickerFailed"
+                    id="deck-visit-error"
+                    role="alert"
+                    tabindex="-1"
+                    class="mt-3 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk"
+                >
+                    Could not update the card picker. Your deck edits are still here. Check the connection and try again.
+                </p>
                 <div class="savebar mt-4">
                     <span class="dirty" role="status">{{ slots.filter((slot) => slot.card !== null).length }} of 6 slots filled</span>
-                    <a :href="run.run_url" class="btn min-h-11 inline-flex items-center">Cancel</a>
+                    <a :href="run.run_url" class="btn min-h-11 inline-flex items-center" :class="buttonClasses('secondary', 'sm')">Cancel</a>
                     <!-- Walk-8 E-21 (R7-95): the button names what it does — this write persists the
                          whole six-slot deck and leaves for the run page, while the per-slot controls
                          above only edit the form. `Save deck` read as one more slot-level writer. -->
-                    <button type="button" class="btn btn-primary min-h-11" :disabled="form.processing" @click="save">
+                    <button type="button" class="btn btn-primary min-h-11" :class="buttonClasses('primary', 'sm')" :disabled="loading || form.processing" @click="save">
                         {{ form.processing ? 'Saving…' : 'Save and exit' }}
                     </button>
                 </div>
@@ -450,7 +480,7 @@ function save(): void {
             <details ref="pickerPanel" class="card mt-5">
                 <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-ink-strong">Choose a card</summary>
             <section aria-labelledby="deck-picker-heading" class="mt-2">
-                <h3 id="deck-picker-heading" class="text-lg font-semibold text-ink-strong">Choose a card</h3>
+                <h3 id="deck-picker-heading" class="text-lg font-semibold text-ink-strong">Cards for Slot {{ targeted }}</h3>
 
                 <p class="mt-1 text-sm text-ink-muted">
                     Choosing a card for Slot {{ targeted }} writes it there. A card already in another

@@ -156,7 +156,7 @@ const pinkValues: { label: string; value: string }[] = [
 
 const inheritanceLoop: { step: string; what: string }[] = [
     { step: '1', what: 'Train to a final total.' },
-    { step: '2', what: 'Bank the factor grade into a veteran record.' },
+    { step: '2', what: 'Record the Sparks with the Veteran.' },
     { step: '3', what: "Inherit the +16 per ★3 at the next run's start." },
     { step: '4', what: 'Train past the previous ceiling.' },
 ];
@@ -283,7 +283,7 @@ const close = async (): Promise<void> => {
             <p class="note mt-3">
                 <span class="g" aria-hidden="true">○</span>
                 <span>
-                    The loop repeats at every inheritance moment. Because the ★3 factor raises the
+                    The loop repeats at each time Inspiration occurs. Because the ★3 Spark raises the
                     ceiling rather than a starting value, the payoff compounds across a run instead of
                     arriving once.
                 </span>

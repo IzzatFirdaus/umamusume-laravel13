@@ -41,6 +41,7 @@ interface Props {
 const props = defineProps<Props>();
 
 const emit = defineEmits<{
+    searchChange: [];
     select: [payload: { id: number; name: string }];
 }>();
 
@@ -80,6 +81,7 @@ const filteredOptions = computed(() =>
 );
 
 function onModelValue(value: string | number | File | null): void {
+    emit('searchChange');
     search.value = value === null ? '' : String(value);
     isOpen.value = true;
     highlightedIndex.value = -1;
@@ -114,6 +116,13 @@ function onKeydown(event: KeyboardEvent): void {
         blurInput();
 
         return;
+    }
+
+    if (!isOpen.value) {
+        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
+            return;
+        }
+        isOpen.value = true;
     }
 
     const opts = filteredOptions.value;
@@ -153,6 +162,20 @@ function onOptionClick(opt: Option): void {
     selectOption(opt);
 }
 
+// A refreshed catalogue must not silently transfer keyboard selection to another skill.
+watch(filteredOptions, (options, previous) => {
+    const index = highlightedIndex.value;
+    if (index >= 0 && options[index]?.id !== previous[index]?.id) {
+        highlightedIndex.value = -1;
+    }
+});
+
+watch(() => props.disabled, (disabled) => {
+    if (disabled) {
+        isOpen.value = false;
+    }
+});
+
 watch(isOpen, (open) => {
     if (!open) {
         highlightedIndex.value = -1;
@@ -175,14 +198,11 @@ function handleClickOutside(event: MouseEvent): void {
 </script>
 
 <template>
-    <label
-        v-if="label"
-        :for="inputId"
-        class="flex flex-col gap-1"
-    >
-        <span class="text-xs font-extrabold uppercase tracking-[0.06em] text-ink-muted">
+    <!-- An option click inside a wrapping label also activates the input, reopening the list. -->
+    <div v-if="label" class="flex flex-col gap-1">
+        <label :for="inputId" class="text-xs font-extrabold uppercase tracking-[0.06em] text-ink-muted">
             {{ label }}
-        </span>
+        </label>
 
         <div ref="containerRef" class="relative" :class="{ 'ring-2 ring-brand-chrome': isOpen }">
             <BaseInput
@@ -213,6 +233,7 @@ function handleClickOutside(event: MouseEvent): void {
                 class="absolute inset-y-0 right-0 flex items-center px-3 text-ink-muted hover:text-ink"
                 aria-hidden="true"
                 tabindex="-1"
+                :disabled="disabled"
                 @click="isOpen = !isOpen"
             >
                 <svg
@@ -258,7 +279,7 @@ function handleClickOutside(event: MouseEvent): void {
                     :id="`${listId}-option-${index}`"
                     role="option"
                     :aria-selected="index === highlightedIndex"
-                    class="px-3 py-2 cursor-pointer text-sm select-none transition-colors"
+                    class="flex min-h-11 items-center px-3 py-2 cursor-pointer text-sm select-none transition-colors"
                     :class="[
                         index === highlightedIndex
                             ? 'bg-brand-chrome text-on-brand-chrome'
@@ -281,5 +302,5 @@ function handleClickOutside(event: MouseEvent): void {
         </div>
 
         <p v-if="hint" class="text-xs text-ink-muted" :id="hintId">{{ hint }}</p>
-    </label>
+    </div>
 </template>

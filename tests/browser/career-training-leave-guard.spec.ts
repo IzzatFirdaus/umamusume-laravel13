@@ -7,7 +7,7 @@ import { deleteRun } from '../utils/delete-run';
  *
  * The defect (walk 8, `RS-UC-2026-13`; previously recorded as `R5-23` and closed `Does not
  * reproduce` because the navigation is deliberate):
- * `TrainingDetail.vue`'s `chooseAction` does `window.location.href = href` for the `Race` entry.
+ * `TrainingDetail.vue`'s `openRaceDesk` sets `window.location.href` for the `Race` entry.
  * That is a hard document navigation, so `useForm`'s 21 fields are destroyed with the JS context.
  * Selecting an action and leaving the page were the same interaction, and nothing warned.
  *
@@ -86,7 +86,7 @@ test('choosing Race with a dirty form does not silently destroy the entered valu
     expect(Object.keys(typed).length, 'the form exposed no fields to type into').toBeGreaterThan(5);
 
     // Choosing the Race action is the interaction that used to navigate with no warning.
-    const race = page.getByRole('radio', { name: /^Race/i }).first();
+    const race = page.getByRole('button', { name: /^Race/i }).first();
     await expect(race).toBeVisible();
 
     let prompted = false;
@@ -127,7 +127,7 @@ test('a clean form does not prompt when Race is chosen', async ({ page }) => {
         await dialog.dismiss();
     });
 
-    await page.getByRole('radio', { name: /^Race/i }).first().click();
+    await page.getByRole('button', { name: /^Race/i }).first().click();
     await page.waitForLoadState('domcontentloaded');
 
     expect(prompted, 'an untouched form prompted before leaving, which would be worse than the defect')

@@ -15,6 +15,7 @@
  * `run_skills.hint_level` records one per run, so a row that carries a level is re-priced from the
  * ladder and a row that carries none stays at its base price (ADR-0035).
  */
+import { buttonClasses } from '../../components/Form/buttonStyles';
 import CareerLayout from '../../layouts/CareerLayout.vue';
 import AbsenceValue from '../../components/AbsenceValue.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
@@ -435,12 +436,22 @@ const pickerError = computed(() => {
     return key === undefined ? null : errors[key] ?? null;
 });
 
+const pickerBusy = computed(() => form.processing || pickerForm.processing);
+const pickedSkill = computed(() => props.picker_skills.find((skill) => skill.id === pickedSkillId.value));
+const canAddSkill = computed(() => !pickerBusy.value && pickedSkill.value !== undefined);
+
+watch(() => props.picker_skills.map((skill) => skill.id), (ids) => {
+    if (pickedSkillId.value !== null && !ids.includes(pickedSkillId.value)) {
+        pickedSkillId.value = null;
+    }
+});
+
 function onSkillPicked(payload: { id: number; name: string }): void {
     pickedSkillId.value = payload.id;
 }
 
 function addPickedSkill(): void {
-    if (pickedSkillId.value === null) {
+    if (!canAddSkill.value || pickedSkillId.value === null) {
         return;
     }
 
@@ -554,13 +565,12 @@ const coverageConstants = computed(() =>
                     <div class="text-xs font-extrabold uppercase tracking-[0.07em] text-ink-muted">Remaining</div>
                     <div class="font-mono text-kpi font-extrabold leading-tight" :class="remaining === null || remaining < 0 ? 'text-risk' : 'text-green-deep'">{{ remaining ?? 'N/A' }}</div>
                 </div>
-                <button type="button" class="btn btn-primary min-h-11" :disabled="!canCommit || pickerForm.processing" @click="commitPlan">
+                <button type="button" class="btn btn-primary min-h-11" :class="buttonClasses('primary', 'sm')" :disabled="!canCommit || pickerForm.processing" @click="commitPlan">
                     {{ pickerForm.processing ? 'Learning…' : 'Learn planned skills' }}
                 </button>
             </div>
             <Note class="mt-2.5">
-                The budget bar prints the run's recorded SP beside the Backend's whole-plan quote, so the constraint is visible
-                while browsing rather than discovered at commit.
+                Compare your recorded Skill Points with the quoted cost of the whole plan before learning skills.
             </Note>
             <p
                 v-if="remaining !== null && remaining < 0"
@@ -605,7 +615,7 @@ const coverageConstants = computed(() =>
                     @update:model-value="page = 1"
                 />
             </label>
-            <button type="button" class="btn btn-quiet min-h-11" @click="search = ''; page = 1">Clear</button>
+            <button type="button" class="btn btn-quiet min-h-11" :class="buttonClasses('secondary', 'sm')" @click="search = ''; page = 1">Clear</button>
         </div>
 
         <section class="card mt-3" aria-labelledby="skills-table-heading">
@@ -613,22 +623,24 @@ const coverageConstants = computed(() =>
             <p v-if="filteredRows.length === 0" class="text-sm text-ink">{{ search === '' ? 'No skill is recorded on this run yet.' : 'No skill matches that search.' }}</p>
             <template v-else>
                 <div class="overflow-x-auto" role="region" tabindex="0" aria-labelledby="skills-table-heading">
-                    <table class="t w-full min-w-[44rem] border-collapse text-sm">
+                    <table aria-labelledby="skills-table-heading" class="t w-full min-w-[44rem] border-collapse text-sm">
                         <thead>
                             <tr>
-                                <th class="w-8"></th><th class="text-left">Skill</th><th class="text-left">Family</th>
-                                <th class="text-right">Base</th><th class="text-right">Discount</th><th class="text-right">Cost</th><th class="text-right"></th>
+                                <th scope="col" class="w-8"><span class="sr-only">Plan</span></th><th scope="col" class="text-left">Skill</th><th scope="col" class="text-left">Family</th>
+                                <th scope="col" class="text-right">Base</th><th scope="col" class="text-right">Discount</th><th scope="col" class="text-right">Cost</th><th scope="col" class="text-right">Status</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr v-for="row in visibleRows" :key="row.id ?? row.name" :class="row.id !== null && planned.includes(row.id) ? 'is-current bg-green-tint' : ''" class="border-b border-rule-soft">
                                 <td class="py-2 pr-2">
-                                    <input type="checkbox" :aria-label="'Plan ' + row.name" :checked="row.id !== null && planned.includes(row.id)" :disabled="row.id === null" @change="togglePlan(row.id)">
+                                    <label class="inline-flex size-11 cursor-pointer items-center justify-center">
+                                        <input type="checkbox" class="size-5" :aria-label="'Plan ' + row.name" :checked="row.id !== null && planned.includes(row.id)" :disabled="row.id === null" @change="togglePlan(row.id)">
+                                    </label>
                                 </td>
-                                <td class="py-2 pr-3">
+                                <th scope="row" class="py-2 pr-3 font-normal">
                                     <b>{{ row.name }}</b>
                                     <span class="block text-xs text-ink-muted">{{ row.conditions ?? 'conditions not recorded' }}</span>
-                                </td>
+                                </th>
                                 <td class="py-2 pr-3">{{ row.is_unique ? 'Unique' : 'Standard' }}</td>
                                 <td class="py-2 pr-3 text-right font-mono">{{ row.sp_cost ?? 'N/A' }}</td>
                                 <td class="py-2 pr-3 text-right font-mono">
@@ -677,8 +689,8 @@ const coverageConstants = computed(() =>
                 <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm">
                     <span class="text-ink-muted">{{ filteredRows.length }} {{ filteredRows.length === 1 ? 'skill' : 'skills' }} · page {{ page }} of {{ pageCount }}</span>
                     <div class="flex gap-2">
-                        <button type="button" class="btn btn-sm min-h-11" :disabled="page <= 1" @click="page = Math.max(1, page - 1)">Previous</button>
-                        <button type="button" class="btn btn-sm min-h-11" :disabled="page >= pageCount" @click="page = Math.min(pageCount, page + 1)">Next</button>
+                        <button type="button" class="btn btn-sm min-h-11" :class="buttonClasses('secondary', 'sm')" :disabled="page <= 1" @click="page = Math.max(1, page - 1)">Previous</button>
+                        <button type="button" class="btn btn-sm min-h-11" :class="buttonClasses('secondary', 'sm')" :disabled="page >= pageCount" @click="page = Math.min(pageCount, page + 1)">Next</button>
                     </div>
                 </div>
             </template>
@@ -686,11 +698,11 @@ const coverageConstants = computed(() =>
 
         <section class="card mt-3.5" aria-labelledby="skills-ladder-heading">
             <h2 id="skills-ladder-heading">Why the hint ladder is not linear</h2>
-            <table class="t mt-1 w-full border-collapse text-sm">
-                <thead><tr><th class="text-left">Hint level</th><th class="text-right">Discount</th><th class="text-left">Client caption</th></tr></thead>
+            <table aria-labelledby="skills-ladder-heading" class="t mt-1 w-full border-collapse text-sm">
+                <thead><tr><th scope="col" class="text-left">Hint level</th><th scope="col" class="text-right">Discount</th><th scope="col" class="text-left">Client caption</th></tr></thead>
                 <tbody>
                     <tr v-for="step in props.hint_discount" :key="step.key" class="border-b border-rule-soft">
-                        <td class="py-2 pr-3">{{ step.label }}</td>
+                        <th scope="row" class="py-2 pr-3">{{ step.label }}</th>
                         <td class="py-2 pr-3 text-right font-mono">{{ step.discount }}%</td>
                         <td class="py-2 font-mono">{{ step.label }}</td>
                     </tr>
@@ -717,7 +729,7 @@ const coverageConstants = computed(() =>
             <span class="dirty" role="status">
                 {{ planned.length === 0 ? 'No skill planned' : planned.length + (planned.length === 1 ? ' skill planned' : ' skills planned') }}
             </span>
-            <button type="button" class="btn min-h-11" @click="planned = []">Clear plan</button>
+            <button type="button" class="btn min-h-11" :class="buttonClasses('secondary', 'sm')" @click="planned = []">Clear plan</button>
         </div>
         <p v-if="pickerError" role="alert" class="mt-2 text-sm text-risk">{{ pickerError }}</p>
 
@@ -734,10 +746,15 @@ const coverageConstants = computed(() =>
                     :options="props.picker_skills.map(s => ({ id: s.id, name: s.name, type: '' }))"
                     label="Skill to add"
                     placeholder="Search and add a skill…"
-                    hint="Pick a skill by name; type to filter. The selected skill is added to the run."
+                    hint="Type to filter, then select a skill and choose Add to run."
+                    :disabled="pickerBusy"
+                    @search-change="pickedSkillId = null"
                     @select="onSkillPicked"
                 />
-                <BaseButton type="submit" variant="secondary" size="md" :disabled="!pickedSkillId || form.processing">
+                <p role="status" class="min-w-0 self-center text-sm text-ink-strong" data-picked-skill>
+                    <span v-if="pickedSkill" class="break-words">Selected: {{ pickedSkill.name }}</span>
+                </p>
+                <BaseButton type="submit" variant="secondary" size="md" :disabled="!canAddSkill">
                     Add to run
                 </BaseButton>
             </form>
@@ -926,7 +943,7 @@ const coverageConstants = computed(() =>
                                 </ol>
                                 <button
                                     type="button"
-                                    class="btn btn-primary min-h-11 mt-2"
+                                    class="btn btn-primary min-h-11 mt-2" :class="buttonClasses('primary', 'sm')"
                                     :disabled="planned.some(p => props.recommended.rows.some(r => r.id === p)) || addingRecommendation"
                                     @click="addRecommendation"
                                 >

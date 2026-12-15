@@ -366,6 +366,10 @@ function standDownFilter(): void {
 }
 
 function choose(trainee: TraineeRow): void {
+    if (selectForm.processing || chosen.value !== null) {
+        return;
+    }
+
     // The row is a toggle, not a radio: this screen already renders `Stored choice: N/A`, so "no trainee"
     // is a state a Trainer can be in, and a state you can enter has to be exitable. Clicking the chosen
     // row again sends the explicit null the draft reads as a clear.
@@ -376,7 +380,7 @@ function choose(trainee: TraineeRow): void {
     standDownFilter();
 
     // The write URL is supplied by the server (`career.trainee.store`) so the page never states it as
-    // a literal. Focus is restored in `onSuccess` after the new props land, because the component
+    // a literal. Focus is restored in `onFinish` once the button is enabled, because the component
     // instance survives a client-side visit and `onMounted` would not re-run (WCAG 2.4.3).
     // R7-01: the write's redirect is built from the request's own `search`/`sortBy`/`direction`
     // (`TraineeSelectController::filterQuery`), and this form posted none of them, so selecting a
@@ -393,13 +397,11 @@ function choose(trainee: TraineeRow): void {
 
     selectForm.put(props.action, {
         preserveScroll: true,
-        onSuccess: () => {
+        onFinish: () => {
+            chosen.value = null;
             nextTick(() => {
                 document.getElementById(`trainee-${trainee.id}`)?.focus();
             });
-        },
-        onFinish: () => {
-            chosen.value = null;
         },
     });
 }

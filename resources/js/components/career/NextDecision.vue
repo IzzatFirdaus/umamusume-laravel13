@@ -326,7 +326,7 @@ const incompleteData = computed(
              qualifies them. It is labelled "Obligations", which is the word the wireframe uses
              (`cockpit-unity-cup.html:144`); the section keeps its accessible name through
              `aria-labelledby`. -->
-        <section v-if="hasObjectives" aria-labelledby="career-objectives-heading">
+        <section v-if="hasObjectives" class="py-3" aria-labelledby="career-objectives-heading">
             <p id="career-objectives-heading" class="text-[10px] font-extrabold uppercase tracking-[0.08em] text-ink-muted">
                 Obligations
             </p>
@@ -344,9 +344,9 @@ const incompleteData = computed(
                  (`AdvisorRail.vue`), and a second nested region would add a second stop to reach the
                  same content. Same shape `CareerStatePanel` and `RacePlanner` use. -->
             <div class="mt-2 overflow-x-auto" role="region" tabindex="0" aria-label="Obligations, scrollable">
-            <table class="t mt-2 w-full border-collapse text-sm">
+            <table aria-labelledby="career-objectives-heading" class="t mt-2 w-full border-collapse text-sm">
                 <thead>
-                    <tr><th class="text-left">Obligation</th><th class="text-left">State</th><th class="text-right">Due</th></tr>
+                    <tr><th id="objective-obligation" scope="col" class="text-left">Obligation</th><th id="objective-state" scope="col" class="text-left">State</th><th id="objective-due" scope="col" class="text-right">Due</th></tr>
                 </thead>
                 <!-- Two bodies, one per scope, each named. `sharedObjectives` are the calendar rows every
                      scenario inherits (`scenario_key IS NULL`); `scenarioObjectives` are this scenario's
@@ -354,36 +354,36 @@ const incompleteData = computed(
                      rail as though it were Unity Cup's, which is what the v3 audit reported as UX-04. -->
                 <tbody v-if="sharedObjectives.length > 0" data-scope="shared">
                     <tr class="border-b border-rule-soft">
-                        <th colspan="3" scope="colgroup" class="pt-2 pb-1 text-left text-[10px] font-extrabold uppercase tracking-[0.08em] text-ink-muted">
+                        <th colspan="3" id="objective-shared" scope="rowgroup" class="pt-2 pb-1 text-left text-[10px] font-extrabold uppercase tracking-[0.08em] text-ink-muted">
                             Career finals, every scenario
                         </th>
                     </tr>
                     <tr v-for="row in sharedObjectives" :key="'shared-' + row.state + '-' + row.label" :class="row.state === 'current' ? 'is-current bg-green-tint' : ''" class="border-b border-rule-soft align-top">
-                        <td class="py-2 pr-3">
+                        <td headers="objective-shared objective-obligation" class="py-2 pr-3">
                             <a v-if="due === row && props.raceUrl !== null" :href="props.raceUrl" class="inline-flex min-h-11 items-center font-semibold text-ink-strong hover:underline">{{ row.label }}</a>
                             <b v-else class="text-ink-strong">{{ row.label }}</b>
                             <ProvenanceBadge :state="row.badge" :title="row.title" />
                             <span v-if="row.consequence !== null" class="mt-0.5 block text-xs text-ink-muted">{{ row.consequence }}</span>
                         </td>
-                        <td class="py-2 pr-3"><span class="pill" :class="statePill(row.state).cls">{{ statePill(row.state).word }}</span></td>
-                        <td class="py-2 text-right font-mono" :title="row.due_label === null ? 'The calendar does not date this obligation.' : (row.due_turn === null ? 'The calendar does not place this obligation on the turn grid; the figure is the finale distance the Scenario panel reports.' : undefined)">{{ row.due_label ?? 'no date' }}</td>
+                        <td headers="objective-shared objective-state" class="py-2 pr-3"><span class="pill" :class="statePill(row.state).cls">{{ statePill(row.state).word }}</span></td>
+                        <td headers="objective-shared objective-due" class="py-2 text-right font-mono" :title="row.due_label === null ? 'The calendar does not date this obligation.' : (row.due_turn === null ? 'The calendar does not place this obligation on the turn grid; the figure is the finale distance the Scenario panel reports.' : undefined)">{{ row.due_label ?? 'no date' }}</td>
                     </tr>
                 </tbody>
                 <tbody v-if="scenarioObjectives.length > 0" data-scope="scenario">
                     <tr class="border-b border-rule-soft">
-                        <th colspan="3" scope="colgroup" class="pt-2 pb-1 text-left text-[10px] font-extrabold uppercase tracking-[0.08em] text-ink-muted">
+                        <th colspan="3" id="objective-scenario" scope="rowgroup" class="pt-2 pb-1 text-left text-[10px] font-extrabold uppercase tracking-[0.08em] text-ink-muted">
                             {{ props.scenarioLabel }} only
                         </th>
                     </tr>
                     <tr v-for="row in scenarioObjectives" :key="'scenario-' + row.state + '-' + row.label" :class="row.state === 'current' ? 'is-current bg-green-tint' : ''" class="border-b border-rule-soft align-top">
-                        <td class="py-2 pr-3">
+                        <td headers="objective-scenario objective-obligation" class="py-2 pr-3">
                             <a v-if="due === row && props.raceUrl !== null" :href="props.raceUrl" class="inline-flex min-h-11 items-center font-semibold text-ink-strong hover:underline">{{ row.label }}</a>
                             <b v-else class="text-ink-strong">{{ row.label }}</b>
                             <ProvenanceBadge :state="row.badge" :title="row.title" />
                             <span v-if="row.consequence !== null" class="mt-0.5 block text-xs text-ink-muted">{{ row.consequence }}</span>
                         </td>
-                        <td class="py-2 pr-3"><span class="pill" :class="statePill(row.state).cls">{{ statePill(row.state).word }}</span></td>
-                        <td class="py-2 text-right font-mono" :title="row.due_label === null ? 'The calendar does not date this obligation.' : (row.due_turn === null ? 'The calendar does not place this obligation on the turn grid; the figure is the finale distance the Scenario panel reports.' : undefined)">{{ row.due_label ?? 'no date' }}</td>
+                        <td headers="objective-scenario objective-state" class="py-2 pr-3"><span class="pill" :class="statePill(row.state).cls">{{ statePill(row.state).word }}</span></td>
+                        <td headers="objective-scenario objective-due" class="py-2 text-right font-mono" :title="row.due_label === null ? 'The calendar does not date this obligation.' : (row.due_turn === null ? 'The calendar does not place this obligation on the turn grid; the figure is the finale distance the Scenario panel reports.' : undefined)">{{ row.due_label ?? 'no date' }}</td>
                     </tr>
                 </tbody>
             </table>

@@ -97,10 +97,10 @@ another session's uncommitted work; supersession is recorded here once.
 | `docs/roadmap/project-roadmap-2026-11-16.md` + `docs/plan/project-plan-2026-11-16.md` | superseded by the 11-17 pair; its Phase A register pass is done | **Absorbed**; no live slice |
 | `docs/roadmap/v3.0.0-implementation-roadmap-2026-11-16.md` + `docs/plan/v3.0.0-execution-plan-2026-11-16.md` | earlier pair, absorbed the same afternoon | **Absorbed**; no live slice |
 | `docs/roadmap/implementation-roadmap-hermes-2026-11-16.md` + its plan | a peer session's pair; four measured defects recorded in the 11-16 roadmap §1 | **Not edited, not absorbed**; authoritative to that session only |
-| `docs/plans/remediation-plan-2026-11-15.md` | its code defects verified landed; only commit attribution remained | **Absorbed** as 0.1 |
-| `docs/plans/implementation-roadmap-v3.0.0.md` | Phases 0-3, 6 landed | **Absorbed**; no live slice |
-| `docs/plans/frontend-colour-update-2026-11-14.md`, `frontend-stat-colours-and-dark-mode-integration.md` | landed slices plus research | **Left alone**; no remaining slice |
-| `docs/plans/career-legacy-manual-input-findings.md` | concludes "no code defect" | **Left alone** |
+| `docs/plan/remediation-plan-2026-11-15.md` | its code defects verified landed; only commit attribution remained | **Absorbed** as 0.1 |
+| `docs/plan/implementation-roadmap-v3.0.0.md` | Phases 0-3, 6 landed | **Absorbed**; no live slice |
+| `docs/plan/frontend-colour-update-2026-11-14.md`, `frontend-stat-colours-and-dark-mode-integration.md` | landed slices plus research | **Left alone**; no remaining slice |
+| `docs/plan/career-legacy-manual-input-findings.md` | concludes "no code defect" | **Left alone** |
 | `docs/proposals/{Unity-Cup,Trackblazer,Our-Grand-Concert,URA-Finale}-plan.md` | written game-mechanics plans; their open product items are finals structure and team-race slots | **Absorbed** into 4.2 and 4.3 |
 | `docs/audits/reconciliation-rounds/rice-shower-unity-cup-round8-*.md` | 3 schema questions **DEFERRED** by owner ruling; S18-08/S18-09 open | **Absorbed**: S18-08 -> 4.3-adjacent decision D-8, S18-09 -> decision D-9, U-01/U-04/U-06 -> 4.4/4.5/4.6 |
 | `docs/audits/capability-matrix/rice-shower-unity-cup-capability-matrix.md` | two rows read `Not implemented`; two more are stale against the tree | **Absorbed**: 4.2 and 4.3, plus the matrix truth pass in 1.1 |

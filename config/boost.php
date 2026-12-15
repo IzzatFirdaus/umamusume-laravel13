@@ -1,6 +1,8 @@
 <?php
 
 declare(strict_types=1);
+use Laravel\Boost\Mcp\Tools\DatabaseQuery;
+use Laravel\Boost\Mcp\Tools\RecordRule;
 
 /*
 |--------------------------------------------------------------------------
@@ -32,8 +34,8 @@ return [
     'mcp' => [
         'tools' => [
             'exclude' => [
-                Laravel\Boost\Mcp\Tools\DatabaseQuery::class,
-                Laravel\Boost\Mcp\Tools\RecordRule::class,
+                DatabaseQuery::class,
+                RecordRule::class,
             ],
         ],
     ],

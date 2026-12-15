@@ -65,7 +65,7 @@ withDefaults(
                      link that was clicked; the heading is not in the tab order otherwise (WCAG 2.4.3).
                      `focus:outline-none` keeps a non-operable heading from drawing a control ring
                      (NRM-1); the layout's focus move still announces the new page to assistive tech. -->
-                <h1 tabindex="-1" class="mt-[7px] min-w-0 text-3xl font-semibold leading-[1.12] tracking-[-0.01em] text-ink-strong focus:outline-none">
+                <h1 tabindex="-1" class="mt-[7px] min-w-0 wrap-anywhere text-3xl font-semibold leading-[1.12] tracking-[-0.01em] text-ink-strong focus:outline-none">
                     {{ title }}<span v-if="titleJa" :lang="langOf(titleJa) ?? undefined" class="ml-2 text-ink-muted">{{ titleJa }}</span>
                 </h1>
                 <p v-if="description" data-region="lede" class="mt-[5px] text-sm text-ink-muted">
