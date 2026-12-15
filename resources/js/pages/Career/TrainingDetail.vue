@@ -337,13 +337,10 @@ const placeholder = (name: string): string | undefined =>
         ? 'no logged turn'
         : String(props.write.previous[name]);
 
-// The press that says what this turn was. The choice is held for the record form rather than re-asked
-// of it (WCAG 3.3.7), and focus moves to the form that now cannot complete without the client's numbers.
+// Keep focus on native radios for arrow navigation. Only the number shortcut jumps to the outcome.
 const choose = (value: string): void => {
     choice.value = value;
     form.choice = value;
-
-    recordHeading.value?.focus();
 };
 
 /*
@@ -401,6 +398,7 @@ watch(
 
 // The record panel's heading. A press that cannot complete puts focus on the panel that holds what is
 // missing rather than firing a write the request is certain to refuse (WCAG 2.4.3).
+const recordForm = ref<HTMLFormElement | null>(null);
 const recordHeading = ref<HTMLElement | null>(null);
 
 // The Performance observation pair, held outside the form so the posted payload carries the key
@@ -472,6 +470,7 @@ function onKeydown(event: KeyboardEvent): void {
         if (option !== undefined) {
             event.preventDefault();
             choose(option.choice);
+            recordHeading.value?.focus();
         }
 
         return;
@@ -492,7 +491,7 @@ function onKeydown(event: KeyboardEvent): void {
         }
 
         event.preventDefault();
-        recordTurn();
+        recordForm.value?.requestSubmit();
 
         return;
     }
@@ -674,38 +673,13 @@ const disciplines = computed(() =>
     })),
 );
 
-const otherActions = computed(() => [
-    ...props.write.extra_choices.map((extra) => ({
-        value: extra.value,
-        label: extra.label,
-        note: extra.note,
-        recommended: extra.recommended,
-        href: null as string | null,
-    })),
-    {
-        value: 'race',
-        label: 'Race',
-        note: 'Optional race · see the race desk',
-        recommended: false,
-        href: `/training-runs/${props.run.id}/races`,
-    },
-]);
-
-const chooseAction = (value: string, href: string | null): void => {
-    if (href !== null) {
-        // F-08: the departure is the destructive act, so it is the thing that needs consent. A clean
-        // form goes straight through; a dirty one is asked first, and a refused prompt leaves every
-        // entered value where it was.
-        if (isDirty() && !window.confirm('Leave for the race desk? The values entered on this form will be lost.')) {
-            return;
-        }
-
-        window.location.href = href;
-
+// Race leaves the form. It must never be reached by arrowing through the turn choices.
+const openRaceDesk = (): void => {
+    if (isDirty() && !window.confirm('Leave for the race desk? The values entered on this form will be lost.')) {
         return;
     }
 
-    choose(value);
+    window.location.href = `/training-runs/${props.run.id}/races`;
 };
 
 /*
@@ -761,7 +735,7 @@ const energyBandNote = computed(() =>
             That turn did not go through. Nothing was saved; try again.
         </p>
 
-        <form id="training-record-form" @submit.prevent="recordTurn">
+        <form ref="recordForm" id="training-record-form" @submit.prevent="recordTurn">
             <div class="grid gap-4 g-side">
                 <div class="flex flex-col gap-4">
                     <section class="card" aria-labelledby="disciplines-heading">
@@ -819,7 +793,7 @@ const energyBandNote = computed(() =>
                         <h2 id="other-actions-heading">Other actions</h2>
                         <div class="grid gap-2.5 g-3">
                             <label
-                                v-for="action in otherActions"
+                                v-for="action in props.write.extra_choices"
                                 :key="action.value"
                                 class="flex cursor-pointer items-center gap-2.5 rounded-md px-3 py-2.5"
                                 :class="
@@ -833,7 +807,7 @@ const energyBandNote = computed(() =>
                                     name="pick"
                                     :checked="choice === action.value"
                                     :aria-label="action.label"
-                                    @change="chooseAction(action.value, action.href)"
+                                    @change="choose(action.value)"
                                 >
                                 <span>
                                     <span class="block font-extrabold text-ink-strong">
@@ -843,6 +817,13 @@ const energyBandNote = computed(() =>
                                     <span class="block text-xs text-ink-muted">{{ action.note }}</span>
                                 </span>
                             </label>
+                            <button
+                                type="button"
+                                :class="buttonClasses('secondary', 'sm')"
+                                @click="openRaceDesk"
+                            >
+                                Race · Open race desk
+                            </button>
                         </div>
                     </section>
                 </div>

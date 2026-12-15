@@ -154,6 +154,15 @@ async function exercise(page, component, width, mode, issues, name) {
         checks.push({ bar });
         if (width === 320 && bar.height > 150)
             issues.push('stacked career path');
+        const matrix = page.locator('table[aria-labelledby=career-objectives-heading]');
+        if (mood) {
+            const snapshot = await matrix.ariaSnapshot();
+            const valid = await matrix.evaluate(table => [...table.tBodies].every(body =>
+                [...body.querySelectorAll('td')].every(cell => cell.headers ===
+                    body.querySelector('th[scope=rowgroup]')?.id + ' ' + table.tHead.rows[0].cells[cell.cellIndex].id)));
+            checks.push({snapshot, valid});
+            if (!valid || !snapshot.includes('rowheader') || !snapshot.includes('columnheader')) issues.push('objective headers');
+        }
         const text = await page.locator('body').innerText();
         checks.push({ mood, reading: text.match(/Mood [A-Z]+ [↑→↓] [+-]?\d+%/)?.[0] ?? null });
         if (mood && !text.includes('Mood ' + mood + ' ' + expected[mood]))
@@ -162,6 +171,37 @@ async function exercise(page, component, width, mode, issues, name) {
             issues.push('missing primary');
     }
     if (component === 'Career/TrainingDetail') {
+        const picks = page.locator('input[name=pick]');
+        const active = () => page.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.id);
+        await picks.first().press('Space');
+        const space = await active();
+        await page.keyboard.press('ArrowDown');
+        const down = await active();
+        await page.keyboard.press('ArrowDown');
+        const twice = await active();
+        checks.push({space, down, twice});
+        if (space !== 'Speed training' || down !== 'Stamina training' || twice !== 'Power training')
+            issues.push('radio focus');
+        await page.screenshot({ path: output + '/' + name + '-arrows.png' });
+
+        let prompts = 0;
+        page.on('dialog', async dialog => {
+            prompts++;
+            await dialog.dismiss();
+        });
+        const rest = page.getByRole('radio', { name: 'Rest', exact: true });
+        await rest.press('Space');
+        await rest.press('ArrowDown');
+        const wrapped = await picks.first().isChecked();
+        if (prompts || !wrapped) issues.push('arrow navigated');
+        const race = page.getByRole('button', { name: /^Race/ });
+        await race.press('Enter');
+        const restored = await race.evaluate(el => el === document.activeElement);
+        checks.push({wrapped, prompts, restored});
+        if (!restored) issues.push('race focus');
+        if (prompts !== 1 || !await picks.first().isChecked()) issues.push('race cancellation');
+        await page.screenshot({ path: output + '/' + name + '-cancel.png' });
+        await page.locator('#training-record-heading').focus();
         const comparison = page.getByText('Compare disciplines', { exact: true });
         await page.keyboard.press('2');
         if (!await page.locator('#training-record-heading').evaluate(el => el === document.activeElement))
@@ -172,6 +212,10 @@ async function exercise(page, component, width, mode, issues, name) {
         if (!open)
             issues.push('comparison Enter');
         await page.screenshot({ path: output + '/' + name + '-compare.png' });
+        await page.locator('#training-record-heading').press('Enter');
+        const invalid = await page.evaluate(() => document.activeElement.matches('input:invalid'));
+        checks.push({invalid});
+        if (!invalid) issues.push('shortcut bypassed required fields');
     }
     if (component === 'Preferences/Edit') {
         await page.locator('[data-prefs-section=layout] input:checked').focus();
@@ -484,6 +528,8 @@ async function render(browser, component, mode, width, height, theme = 'light', 
                 return {
                     violations: result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
                     incomplete: result.incomplete.map((v) => v.id),
+                    tableTargets: result.incomplete.filter(v => v.id === 'th-has-data-cells')
+                        .flatMap(v => v.nodes.map(n => n.target)),
                 };
             });
             writeFileSync(output + '/' + name + '.axe.json', JSON.stringify(audit));
@@ -598,6 +644,10 @@ try {
             [1280, 'eva01', 'NORMAL'], [1024, 'dark', 'AWFUL'], [768, 'light', 'GREAT'],
         ]) {
             const data = cockpit(mood);
+            if (mood === 'NORMAL') {
+                const rows = data.advisor.decision.objectives;
+                rows.push({...rows[0], scope:'scenario', label:'Fixture scenario objective', due_turn:null, due_label:null});
+            }
             routes['Career/Cockpit'] = [data.run.cockpit_url, data];
             await render(browser, 'Career/Cockpit', 'standard', width, 900, theme);
             if ([1440,320].includes(width))
