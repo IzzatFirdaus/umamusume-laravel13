@@ -1,0 +1,513 @@
+// Run from a private checkout after npm run build. No web server, PHP, or Playwright test config.
+import { fixture, routes, status } from './frontend-lab-fixtures.mjs';
+import { chromium } from 'playwright';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, mkdirSync, writeFileSync, realpathSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { checkPreferences, compareEntries } from './preferences-evidence.mjs';
+
+const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const origin = 'http://127.0.0.1:4179';
+const build = resolve('public/build');
+if (realpathSync(build) !== build) throw Error('Shared build path');
+const bytes = readFileSync(build + '/manifest.json');
+const manifest = JSON.parse(bytes);
+const entry = (key) => '/build/' + manifest[key].file;
+const css = [
+    entry('resources/css/app.css'),
+    ...(manifest['resources/js/spa.ts'].css ?? []).map((x) => '/build/' + x),
+];
+const output = resolve('.scratch-uma/lab', 'run-' + Date.now());
+mkdirSync(output, { recursive: true });
+console.log(output);
+function html(component, mode, theme, accent, url) {
+    const props = fixture(component, mode, theme, accent, url);
+    const payload = JSON.stringify({
+        component,
+        props,
+        url,
+        version: 'lab',
+        clearHistory: false,
+        encryptHistory: false,
+    }).replaceAll('<', '\\u003c');
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    ${css.map((path) => `<link rel="stylesheet" href="${path}">`).join('')}
+    <script type="module" src="${entry('resources/js/spa.ts')}"></script></head>
+    <body class="app-backdrop min-h-screen bg-page text-ink"><script type="application/json" data-page="app">${payload}</script>
+    <div id="app"></div></body></html>`;
+}
+
+// These stricter checks apply to this complete synthetic option set, not partial offline snapshots.
+function verifyGrid(s) {
+    const issues = checkPreferences(s);
+    const cap = s.inner <= 480 ? 1 : s.mode === 'compact' ? 2 : s.mode === 'wide' && s.width >= 1280 ? 4 : 3;
+    const expected = Math.max(1, Math.min(cap, Math.floor((s.inner + 10) / 230)));
+    if (s.columns !== expected || s.tiles.length !== 11) issues.push('accent capacity');
+    if (s.themeColumns !== (s.themeWidth >= 352 ? 2 : 1)) issues.push('theme capacity');
+    if (s.clipped.length) issues.push('clipped label');
+    if (s.accentGap !== '10px' || s.rects.some((r) => r.height < 44)) issues.push('tile spacing or target');
+    let x = s.left;
+    for (const card of s.cards) {
+        if (Math.abs(card.x - x) > 1) issues.push(card.id + ' horizontal placement');
+        x = card.right + s.gap;
+        if (x >= s.left + s.width) x = s.left;
+    }
+    return issues;
+}
+
+async function exercise(page, component, width, mode, issues, name) {
+    page.setDefaultTimeout(3000);
+    const checks = [];
+    if (component === 'Preferences/Edit') {
+        await page.locator('[data-prefs-section=layout] input:checked').focus();
+        await page.keyboard.press('ArrowRight');
+        if (
+            (await page.locator('.prefs-bento').getAttribute('data-prefs-layout')) !== mode ||
+            (await page.locator('[data-prefs-section=layout] input:checked').inputValue()) === mode ||
+            !(await page.getByRole('button', { name: 'Save changes', exact: true }).isEnabled())
+        )
+            issues.push('draft layout');
+        for (const section of ['theme', 'accents', 'dashboard']) {
+            await page.keyboard.press('Tab');
+            await page.evaluate(
+                () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
+            );
+            const focus = await page.evaluate(() => {
+                const e = document.activeElement,
+                    box = e.getBoundingClientRect();
+                const bar = document.querySelector('nav[aria-label="Primary mobile"]').getBoundingClientRect();
+                const style = getComputedStyle(e);
+                const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+                return {
+                    section: e.closest('section')?.dataset.prefsSection,
+                    outline: style.outlineStyle,
+                    rect: box.toJSON(),
+                    label: e.closest('label')?.getBoundingClientRect().toJSON(),
+                    ring,
+                    visible:
+                        box.top >= ring &&
+                        box.bottom + ring <= (bar.height ? bar.top : innerHeight) &&
+                        e.matches(':focus-visible'),
+                };
+            });
+            checks.push(focus);
+            if (
+                focus.section !== section ||
+                !focus.visible ||
+                focus.outline === 'none' ||
+                focus.label.width < 44 ||
+                focus.label.height < 44
+            )
+                issues.push(section + ' focus');
+            if (
+                !focus.visible ||
+                (section === 'accents' && width === 1536 && mode === 'wide') ||
+                (section === 'dashboard' && width === 1280 && mode === 'compact')
+            )
+                await page.screenshot({ path: output + '/' + name + '-focus.png' });
+        }
+        const before = await page.locator('[data-accent-state]').textContent();
+        await page.locator('#settings_character_accent_special-week').check();
+        if (before !== (await page.locator('[data-accent-state]').textContent())) issues.push('draft accent');
+        await page.locator('input[name=theme][value=dreamers-dawn]').check();
+        if (!(await page.getByText(/Saving this theme turns character accents off/).isVisible()))
+            issues.push('standalone notice');
+        checks.push('draft controls exercised');
+    }
+    if (component === 'Dashboard') {
+        const toggle = page.getByRole('button', { name: 'Collapse navigation' });
+        await toggle.click();
+        await page.getByRole('button', { name: 'Expand navigation' }).click();
+        checks.push('rail toggle');
+    }
+    if (component === 'Help' && width === 390) {
+        const more = page.getByLabel('Primary mobile').getByText('More', { exact: true });
+        await more.click();
+        await page.getByLabel('Primary mobile').locator('details[open] ul').waitFor({ state: 'visible' });
+        await page.screenshot({ path: output + '/' + name + '-more.png' });
+
+        await page.keyboard.press('Escape');
+        await page.evaluate(
+            () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
+        );
+
+        if (!(await more.evaluate((e) => !e.parentElement.open && document.activeElement === e)))
+            issues.push('mobile escape');
+        checks.push('mobile disclosure');
+    }
+    if (component === 'Career/BuildTarget') {
+        const picker = page.getByPlaceholder('Search and add skills…');
+        await picker.fill('Fixture');
+        await page.getByRole('option').filter({ hasText: 'Fixture Skill' }).first().click();
+        const remove = page.getByRole('button', { name: 'Remove Fixture Skill' });
+        await remove.scrollIntoViewIfNeeded();
+        const rect = await remove.boundingBox();
+        checks.push({ remove: rect });
+        if (rect.width < 44 || rect.height < 44) issues.push('small remove');
+        if ((await picker.getAttribute('aria-expanded')) !== 'false') issues.push('reopened picker');
+        await page.screenshot({ path: output + '/' + name + '-choice.png' });
+        await remove.click();
+        if (await remove.count()) issues.push('remove skill');
+    }
+    if (component === 'Career/SkillsPlanner') {
+        const picker = page.getByPlaceholder('Search and add a skill…');
+        await picker.fill('Second');
+        const option = page.getByRole('option').filter({ hasText: 'Second Skill' }).first();
+        const rect = await option.boundingBox();
+        checks.push({ option: rect });
+        if (rect.height < 44) issues.push('small skill option');
+        await option.click();
+        const submit = page.getByRole('button', { name: 'Add to run' });
+        if (
+            !(await page.getByText('Selected: Second Skill', { exact: true }).isVisible()) ||
+            !(await page.locator('[data-picked-skill]').evaluate((e) => e.nextElementSibling?.type === 'submit'))
+        )
+            issues.push('missing selected name');
+        if (!(await submit.isEnabled())) issues.push('selection lost');
+        if ((await picker.getAttribute('aria-expanded')) !== 'false') issues.push('reopened picker');
+        await page.screenshot({ path: output + '/' + name + '-choice.png' });
+        await picker.fill('another');
+        if (await page.locator('[data-picked-skill]').innerText()) issues.push('stale name');
+        if (await submit.isEnabled()) issues.push('stale selection');
+    }
+    if (component === 'Veterans/Index') {
+        const summary = page.locator('main details summary').first();
+        await summary.click();
+        await summary.click();
+        checks.push('disclosure toggle');
+    }
+    return checks;
+}
+
+async function render(browser, component, mode, width, height, theme = 'light', collapsed = false, accent = null) {
+    const url = routes[component][0];
+    const context = await browser.newContext({
+        viewport: { width, height },
+        serviceWorkers: 'block',
+        colorScheme: 'dark',
+        reducedMotion: 'reduce',
+    });
+    try {
+        const errors = [],
+            assets = {},
+            responses = {},
+            received = [];
+        await context.routeWebSocket('**/*', (ws) => {
+            errors.push('socket');
+            ws.close();
+        });
+        await context.route('**/*', (route) => {
+            const req = route.request();
+            const u = new URL(req.url());
+            const path = u.pathname;
+            if (u.origin === origin && req.method() === 'GET') {
+                if (path === url && req.isNavigationRequest())
+                    return route.fulfill({
+                        contentType: 'text/html',
+                        body: html(component, mode, theme, accent, url),
+                        headers: {
+                            'Content-Security-Policy':
+                                "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'",
+                        },
+                    });
+                if (path === '/api/v1/telemetry/status') return route.fulfill({ json: status });
+                if (/^\/build\/assets\/[\w.-]+\.(js|css|webp|png|woff2)$/.test(path)) {
+                    const file = resolve('public' + path);
+                    if (existsSync(file) && realpathSync(file) === file) {
+                        assets[path] = hash(readFileSync(file));
+                        return route.fulfill({
+                            path: file,
+                            ...(path.endsWith('.css') ? { contentType: 'text/css; charset=utf-8' } : {}),
+                        });
+                    }
+                }
+            }
+            errors.push('blocked ' + path);
+            return route.abort();
+        });
+        const page = await context.newPage();
+        page.on('pageerror', (e) => errors.push(e.message));
+        page.on('console', (m) => {
+            if (m.type() === 'error') errors.push(m.text());
+        });
+        page.on('response', (r) => {
+            const path = new URL(r.url()).pathname;
+            if (assets[path])
+                received.push(
+                    r.body().then((b) => {
+                        responses[path] = hash(b);
+                        if (responses[path] !== assets[path]) errors.push('bytes ' + path);
+                    }),
+                );
+        });
+        if (collapsed) await page.addInitScript(() => localStorage.setItem('trainer-desk.nav-rail', 'compact'));
+        await page.goto(origin + url);
+        await page.waitForSelector('h1', { timeout: 6000 }).catch(async (e) => {
+            console.log(errors, Object.keys(assets), await page.locator('body').innerText());
+            throw e;
+        });
+        await page.evaluate(() => document.fonts.ready);
+        const name = [component.replace('/', '-'), mode, width, theme || 'os', collapsed ? 'rail' : 'open'].join(
+            '-',
+        );
+        const inspect = () =>
+            page.evaluate(() => {
+                const box = (e) => e.getBoundingClientRect().toJSON();
+                const over = (e) => e.scrollWidth > e.clientWidth;
+                const grid = (e) =>
+                    getComputedStyle(e)
+                        .gridTemplateColumns.split(' ')
+                        .map(parseFloat)
+                        .filter((n) => n > 0);
+                const form = document.querySelector('.prefs-bento');
+                const common = {
+                    viewport: [innerWidth, innerHeight],
+                    overflow: over(document.documentElement),
+                    appearance: { ...document.documentElement.dataset },
+                    heading: box(document.querySelector('h1')),
+                };
+                const wizard = document.querySelector('.wizard-hrow');
+                if (wizard) {
+                    common.wizard = {
+                        row: box(wizard),
+                        title: box(wizard.firstElementChild),
+                        actions: box(wizard.lastElementChild),
+                        chips: [...wizard.querySelectorAll('.step')].map(box),
+                        current: wizard.querySelector('[aria-current=step]')?.textContent,
+                    };
+                }
+                if (!form) return common;
+                const group = (key) =>
+                    form.querySelector('[data-prefs-section="' + key + '"] > [role=radiogroup]');
+                const a = group('accents');
+                return {
+                    ...common,
+                    mode: form.dataset.prefsLayout,
+                    left: box(form).left,
+                    width: box(form).width,
+                    tracks: grid(form).length,
+                    outer: grid(form),
+                    gap: parseFloat(getComputedStyle(form).columnGap),
+                    cards: [...form.querySelectorAll(':scope > section')].map((e) => ({
+                        ...box(e),
+                        id: e.dataset.prefsSection,
+                        overflow: over(e),
+                    })),
+                    inner: box(a).width,
+                    columns: grid(a).length,
+                    accentGap: getComputedStyle(a).columnGap,
+                    themeWidth: box(group('theme')).width,
+                    themeColumns: grid(group('theme')).length,
+                    tiles: [...a.children].map((e) => box(e).width),
+                    rects: [...a.children].map(box),
+                    clipped: [...form.querySelectorAll('label,button,label span')]
+                        .filter((e) => !e.classList.contains('sr-only') && e.clientWidth && over(e))
+                        .map((e) => [e.tagName, e.className, e.clientWidth, e.scrollWidth]),
+                };
+            });
+        const state = await inspect();
+        const pref = component === 'Preferences/Edit';
+        const issues = pref ? verifyGrid(state) : [];
+        const probes = [];
+        if (
+            pref &&
+            (state.mode !== mode ||
+                state.appearance.theme !== (theme ?? 'dark') ||
+                (state.appearance.characterAccent ?? null) !==
+                    (['eva01', 'dreamers-dawn'].includes(theme) ? null : accent))
+        )
+            issues.push('appearance or layout mismatch');
+        if (pref && width === 1920 && mode === 'wide') {
+            for (const w of [
+                387, 388, 389, 515, 516, 517, 715, 716, 717, 759, 760, 761, 1279, 1280, 1281, 1425, 1426, 1427,
+            ]) {
+                await page.locator('.prefs-bento-shell').evaluate((e, w) => (e.style.width = w + 'px'), w);
+                await page.waitForFunction(
+                    (w) =>
+                        Math.abs(document.querySelector('.prefs-bento').getBoundingClientRect().width - w) < 0.1,
+                    w,
+                    { timeout: 2000 },
+                );
+                if ([1279, 1280].includes(w))
+                    await page
+                        .locator('[data-prefs-section=accents]')
+                        .screenshot({ path: output + '/accent-' + w + '.png' });
+                const s = await inspect();
+                probes.push({ ...s, issues: verifyGrid(s) });
+            }
+            await page.locator('.prefs-bento-shell').evaluate((e) => e.style.removeProperty('width'));
+            await page.waitForFunction(
+                (w) => document.querySelector('.prefs-bento').getBoundingClientRect().width === w,
+                state.width,
+                { timeout: 2000 },
+            );
+        }
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.screenshot({ path: output + '/' + name + '.png', fullPage: true, animations: 'disabled' });
+        if (state.wizard) {
+            const { row, title, actions, chips, current } = state.wizard;
+            if (!current || chips.length !== 6 || chips.some((c) => c.height < 44)) issues.push('setup steps');
+            if (
+                Math.abs(title.top - row.top) > 1 ||
+                title.width < row.width * 0.3 ||
+                (title.right > actions.left && title.bottom > actions.top + 1)
+            )
+                issues.push('constrained wizard heading');
+        }
+
+        if (process.argv.includes('--axe')) {
+            await page.evaluate(readFileSync('node_modules/axe-core/axe.min.js', 'utf8'));
+            const audit = await page.evaluate(async () => {
+                const result = await window.axe.run({
+                    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+                });
+                return {
+                    violations: result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+                    incomplete: result.incomplete.map((v) => v.id),
+                };
+            });
+            writeFileSync(output + '/' + name + '.axe.json', JSON.stringify(audit));
+            if (audit.violations.length) issues.push('axe');
+        }
+        if (pref && width === 1920 && mode === 'wide') {
+            // Enlarged text and CSS zoom are diagnostic stressors, not browser UI zoom.
+            for (const [property, value] of [
+                ['font-size', '20px'],
+                ['zoom', '2'],
+            ]) {
+                await page.evaluate(
+                    ([p, v]) => document.documentElement.style.setProperty(p, v),
+                    [property, value],
+                );
+                // Wait for style invalidation and container queries to settle before reading boxes.
+                await page.waitForFunction(
+                    ([p, v]) => {
+                        const root = getComputedStyle(document.documentElement);
+                        const gap = getComputedStyle(document.querySelector('.prefs-bento')).columnGap;
+                        return root.getPropertyValue(p) === v && gap === (p === 'zoom' ? '14px' : '17.5px');
+                    },
+                    [property, value],
+                    { timeout: 4000 },
+                );
+                await page.evaluate(
+                    () =>
+                        new Promise((resolve) =>
+                            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+                        ),
+                );
+                const scaled = await inspect();
+                const failures = [];
+                if (
+                    scaled.overflow ||
+                    scaled.clipped.length ||
+                    scaled.tiles.some((t) => t < Math.min(scaled.inner, property === 'zoom' ? 440 : 275) - 0.05)
+                )
+                    failures.push('scaled reflow');
+                probes.push({ ...scaled, property, value, issues: failures });
+                await page.screenshot({ path: output + '/' + name + '-' + property + '.png', fullPage: true });
+                await page.evaluate((p) => document.documentElement.style.removeProperty(p), property);
+                await page.waitForFunction(
+                    (w) =>
+                        document.querySelector('.prefs-bento').getBoundingClientRect().width === w &&
+                        getComputedStyle(document.documentElement).fontSize === '16px',
+                    state.width,
+                    { timeout: 4000 },
+                );
+            }
+        }
+        const checks = await exercise(page, component, width, mode, issues, name);
+        await Promise.all(received);
+        for (const path of css) if (!responses[path]) issues.push('missing stylesheet ' + path);
+        for (const probe of probes)
+            if (probe.issues.length)
+                issues.push(...probe.issues.map((issue) => (probe.property ?? probe.width) + ' ' + issue));
+        if (state.overflow) issues.push('viewport overflow');
+        if (pref) issues.push(...compareEntries(manifest, Object.keys(responses)));
+        for (const key of [
+            'resources/css/app.css',
+            'resources/js/spa.ts',
+            'resources/js/pages/' + component + '.vue',
+        ]) {
+            if (!responses[entry(key)]) issues.push('missing response ' + key);
+        }
+        console.log(name, issues, errors);
+        writeFileSync(
+            output + '/' + name + '.json',
+            JSON.stringify({
+                state,
+                checks,
+                issues,
+                errors,
+                assets: responses,
+                probes,
+                manifest: hash(bytes),
+                browser: browser.version(),
+            }),
+        );
+
+        if (issues.length || errors.length) process.exitCode = 1;
+    } finally {
+        await context.close();
+    }
+}
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
+try {
+    if (process.argv.includes('--boundary')) {
+        await render(browser, 'Preferences/Edit', 'wide', 1920, 1080);
+    } else if (process.argv.includes('--spot')) {
+        await render(browser, 'Preferences/Edit', 'compact', 1280, 720, 'eva01', false, 'symboli-rudolf');
+        await render(browser, 'Career/BuildTarget', 'standard', 1440, 900);
+        await render(browser, 'Career/BuildTarget', 'standard', 390, 900);
+        await render(browser, 'Help', 'standard', 390, 900);
+        for (const w of [1440, 390]) await render(browser, 'Career/SkillsPlanner', 'standard', w, 900);
+    } else if (process.argv.includes('--screens') || process.argv.includes('--wizard')) {
+        for (const component of Object.keys(routes)
+            .filter((k) => !['Dashboard', 'Preferences/Edit'].includes(k))
+            .filter((k) => !process.argv.includes('--wizard') || routes[k][0].startsWith('/career/setup'))) {
+            for (const width of [1440, 390]) {
+                try {
+                    await render(browser, component, 'standard', width, 900);
+                } catch (e) {
+                    console.error(component, e.message);
+                    process.exitCode = 1;
+                }
+            }
+        }
+    } else {
+        for (const mode of ['wide', 'standard', 'compact']) {
+            for (const component of ['Preferences/Edit', 'Dashboard'])
+                await render(browser, component, mode, 1920, 1080);
+        }
+        for (const [w, h] of [
+            [1536, 864],
+            [1440, 900],
+            [1280, 720],
+            [1024, 768],
+            [768, 1024],
+            [390, 844],
+            [320, 800],
+        ]) {
+            for (const mode of ['wide', 'standard', 'compact'])
+                await render(
+                    browser,
+                    'Preferences/Edit',
+                    mode,
+                    w,
+                    h,
+                    {
+                        1536: 'dark',
+                        1440: 'dreamers-dawn',
+                        1280: 'eva01',
+                        1024: null,
+                        768: 'light',
+                        390: 'dark',
+                        320: 'light',
+                    }[w],
+                    w === 1440 || w === 1024,
+                    'symboli-rudolf',
+                );
+        }
+    }
+} finally {
+    await browser.close();
+}
