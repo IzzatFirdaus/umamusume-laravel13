@@ -109,7 +109,9 @@ class UpdatePreferences
 
         try {
             $decoded = json_decode($raw, false, 512, JSON_THROW_ON_ERROR);
-            if ($decoded instanceof stdClass) {
+            // Do not silently round an opaque integer outside PHP's representable range.
+            $lossless = json_decode($raw, false, 512, JSON_THROW_ON_ERROR | JSON_BIGINT_AS_STRING);
+            if ($decoded instanceof stdClass && json_encode($decoded, JSON_THROW_ON_ERROR) === json_encode($lossless, JSON_THROW_ON_ERROR)) {
                 return get_object_vars($decoded);
             }
         } catch (JsonException) {

@@ -5,9 +5,10 @@ import { buttonClasses } from '../../components/Form/buttonStyles';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import Note from '../../components/ui/Note.vue';
 import { Head, useForm } from '@inertiajs/vue3';
+import { confirmedAppearance } from '../../composables/useAppearance';
 import { readAppearance } from '../../composables/appearanceState';
 import { buildPreferencePayload, committedReceipt, type PreferenceDraft } from './preferencePayload';
-import { computed, nextTick, onUnmounted, onMounted, ref } from 'vue';
+import { computed, inject, nextTick, onUnmounted, onMounted, ref } from 'vue';
 import { useLayout } from '../../composables/useLayout';
 
 /*
@@ -525,7 +526,9 @@ const errorKeys: ReadonlyArray<string> = [
     'preferences',
 ];
 
-const visibleErrors = computed<string[]>(() => errorKeys.filter((key) => errorOf(key) !== undefined));
+const visibleErrors = computed<string[]>(() =>
+    [...new Set([...errorKeys, ...Object.keys(form.errors)])].filter((key) => errorOf(key) !== undefined),
+);
 
 /*
  * The clean/dirty state drives the savebar: the wireframe disables the control while clean and
@@ -550,9 +553,11 @@ function draft(): PreferenceDraft {
 const snapshot = (): string => JSON.stringify(draft());
 const pristine = ref(snapshot());
 const baselineDraft = ref<PreferenceDraft>(JSON.parse(pristine.value));
+const rootAppearance = inject(confirmedAppearance, null);
 const baselineRevision = ref(props.preferencesRevision);
 const isDirty = computed(() => snapshot() !== pristine.value);
 const saveError = ref('');
+const confirmedSaveId = ref<string>();
 
 /*
  * What is applied on screen, as opposed to what is drafted (PREF-VIS-05).
@@ -561,10 +566,10 @@ const saveError = ref('');
  * only by a save whose receipt validated. Reading it rather than `form` is the difference between
  * "you chose this" and "this is what you are looking at".
  */
-const appliedTheme = computed<string>(() => baselineDraft.value.theme);
+const appliedTheme = computed<string>(() => rootAppearance?.value ? rootAppearance.value.theme ?? '' : baselineDraft.value.theme);
 
 const appliedAccentLabel = computed<string | null>(() => {
-    const accent = baselineDraft.value.settings.character_accent;
+    const accent = rootAppearance?.value ? rootAppearance.value.requestedCharacterAccent : baselineDraft.value.settings.character_accent;
     if (!accent) return null;
     // The same option list the radios render, so the sentence and the tile agree on a name. An
     // accent the allowlist no longer carries still reports as applied rather than silently
@@ -600,6 +605,7 @@ function focusErrors(fieldError = false): void {
 function submit(): void {
     if (form.processing || !isDirty.value) return;
     saveError.value = '';
+    confirmedSaveId.value = undefined;
     if (typeof window.crypto?.getRandomValues !== 'function') {
         saveError.value = 'This browser could not identify the save request. Reload the page before trying again.';
         focusErrors();
@@ -611,6 +617,11 @@ function submit(): void {
     const expected = baselineRevision.value;
     const requestId = Array.from(window.crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
     const payload = buildPreferencePayload(submitted, baselineDraft.value);
+    if (expected === null && !('theme' in payload)) {
+        saveError.value = 'Accent-only saving requires preference revisions to be enabled. Your draft is retained.';
+        focusErrors();
+        return;
+    }
     const headers: Record<string, string> = {
         'Content-Type': 'application/json',
         'X-TrainerDesk-Preferences-Request': requestId,
@@ -622,7 +633,7 @@ function submit(): void {
         preserveScroll: true,
         onSuccess: (page) => {
             const appearance = readAppearance(page.props.app);
-            if (!committedReceipt(page.props.flash ?? {}, appearance, requestId, expected)) {
+            if (!committedReceipt(page.props.flash ?? {}, appearance, requestId, expected, { root: rootAppearance?.value ?? null, submitted })) {
                 saveError.value = 'This save could not be confirmed. Your draft is retained. Reload the saved preferences before trying again.';
                 focusErrors();
                 return;
@@ -633,12 +644,17 @@ function submit(): void {
             baselineDraft.value = JSON.parse(submittedSnapshot);
             baselineRevision.value = appearance?.preferencesRevision ?? null;
             pristine.value = submittedSnapshot;
+            confirmedSaveId.value = requestId;
         },
         onError: () => focusErrors(true),
         onHttpException: () => {
             saveError.value = 'The server did not confirm this save. Your draft is retained. Reload the saved preferences before trying again.';
             focusErrors();
             return false;
+        },
+        onCancel: () => {
+            saveError.value = 'The save was interrupted. Reload saved preferences before trying again.';
+            focusErrors();
         },
         onNetworkError: () => {
             saveError.value = 'The connection ended before this save was confirmed. Your draft is retained. Reload the saved preferences before trying again.';
@@ -653,7 +669,7 @@ function runBackup(): void {
 </script>
 
 <template>
-    <AppLayout :breadcrumb="[{ label: 'Preferences' }]">
+    <AppLayout :confirmed-save-id="confirmedSaveId" :breadcrumb="[{ label: 'Preferences' }]">
         <Head title="Preferences" />
 
         <!-- preferences.html:54-67: the page head carries the state line and the one save verb,
@@ -666,7 +682,7 @@ function runBackup(): void {
             >
                 <template #actions>
                     <span role="status" class="text-xs font-semibold text-ink-muted">
-                        {{ form.processing ? 'Saving' : isDirty ? 'Unsaved changes' : 'All changes saved' }}
+                        {{ form.processing ? 'Saving' : saveError ? 'Save unconfirmed' : isDirty ? 'Unsaved changes' : 'All changes saved' }}
                     </span>
                     <BaseButton type="submit" variant="primary" :disabled="form.processing || !isDirty" form="preferences-form">
                         {{ form.processing ? 'Saving' : 'Save changes' }}
@@ -789,7 +805,9 @@ function runBackup(): void {
                     -->
                     <p class="my-2 text-xs text-ink-muted" data-accent-state>
                         <template v-if="appliedTheme === 'eva01' || appliedTheme === 'dreamers-dawn'">
-                            No accent is applied: this standalone appearance carries none. Your selection below is stored and returns when you save an ordinary theme.
+                            No accent is applied with this standalone theme.
+                            <span v-if="appliedAccentLabel">Saved for ordinary themes: {{ appliedAccentLabel }}.</span>
+                            <span v-else>No accent is saved.</span>
                         </template>
                         <template v-else-if="appliedAccentLabel">
                             Applied now: {{ appliedAccentLabel }}. Selecting another below changes it after you save.

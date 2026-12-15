@@ -164,6 +164,7 @@ async function exercise(page, component, width, mode, issues, name) {
                 if (failure === 'validation') props.errors['settings.dashboard_layout'] = 'Fixture refusal. Check the layout.';
                 else props.flash = {
                     preferencesOutcome: 'committed',
+                    status: 'Preferences saved.',
                     preferencesSavedRevision: revision,
                     appearanceReadId: headers['x-trainerdesk-preferences-request'],
                 };
@@ -188,6 +189,8 @@ async function exercise(page, component, width, mode, issues, name) {
             const message = await alert.count() ? await alert.innerText() : '';
             const focus = await page.evaluate(() => document.activeElement.id);
             const retained = await layout.inputValue();
+            const announced = await page.getByText('Preferences saved.', { exact: true }).isVisible();
+            if (announced !== (failure === 'retry')) issues.push('uncorrelated or missing confirmation');
             checks.push({failure, requests, message, focus, retained, disabled: await save.isDisabled()});
             if (requests !== index + 1 || retained !== draft) issues.push('request count or draft');
             if (failure === 'validation' && (!message.includes('Fixture refusal') || focus !== 'field-settings_dashboard_layout_standard')) issues.push('missing field error');

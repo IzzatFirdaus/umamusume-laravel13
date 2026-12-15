@@ -274,7 +274,7 @@ class Preference extends Model
      * the request object, not on the process, so a long-lived worker (and the test client, which
      * makes several requests in one process) cannot serve a stale snapshot to the next request.
      *
-     * @var array{theme: ?string, settings: array<string, mixed>, characterAccent: ?string, requestedCharacterAccent: ?string, preferencesRevision: ?string}|null
+     * @var array{theme: ?string, settings: array<string, mixed>, failureEstimate: string, characterAccent: ?string, requestedCharacterAccent: ?string, preferencesRevision: ?string}|null
      */
     private static ?array $appearanceMemo = null;
 
@@ -290,7 +290,7 @@ class Preference extends Model
      * values are derived from them, so the snapshot is also internally consistent by construction:
      * no interleaved write can make `theme` and `characterAccent` disagree.
      *
-     * @return array{theme: ?string, settings: array<string, mixed>, characterAccent: ?string, requestedCharacterAccent: ?string, preferencesRevision: ?string}
+     * @return array{theme: ?string, settings: array<string, mixed>, failureEstimate: string, characterAccent: ?string, requestedCharacterAccent: ?string, preferencesRevision: ?string}
      */
     public static function appearanceSnapshot(): array
     {
@@ -302,12 +302,12 @@ class Preference extends Model
 
         self::$appearanceMemoOwner = $owner;
 
-        // A read transaction gives all three reads the same SQLite snapshot. Memoisation alone
+        // A read transaction gives all editor reads the same SQLite snapshot. Memoisation alone
         // cannot prevent a concurrent commit between separately executed SELECT statements.
-        [$theme, $settings, $revision] = DB::transaction(static fn (): array => [
+        [$theme, $settings, $scalars] = DB::transaction(static fn (): array => [
             static::resolvedTheme(),
             static::settings(),
-            static::revision(),
+            static::query()->whereKey([self::REVISION_KEY, 'failure_estimate'])->pluck('value', 'key'),
         ]);
         $stored = $settings['character_accent'] ?? null;
 
@@ -318,10 +318,11 @@ class Preference extends Model
         return self::$appearanceMemo = [
             'theme' => $theme,
             'settings' => $settings,
+            'failureEstimate' => (string) ($scalars['failure_estimate'] ?? 'off'),
             // Standalone bases suppress the effective accent while retaining the requested selection.
             'characterAccent' => in_array($theme, ['eva01', 'dreamers-dawn'], true) ? null : $requested,
             'requestedCharacterAccent' => $requested,
-            'preferencesRevision' => $revision,
+            'preferencesRevision' => isset($scalars[self::REVISION_KEY]) ? (string) $scalars[self::REVISION_KEY] : null,
         ];
     }
 
@@ -382,6 +383,6 @@ class Preference extends Model
      */
     public static function putSettings(array $blob): void
     {
-        static::put('settings', (string) json_encode($blob, JSON_THROW_ON_ERROR));
+        static::put('settings', (string) json_encode((object) $blob, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION));
     }
 }
