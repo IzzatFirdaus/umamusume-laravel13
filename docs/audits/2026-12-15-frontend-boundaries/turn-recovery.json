@@ -1,0 +1,1773 @@
+{
+ "pixels": {
+  "special-week": {
+   "colour": "9c287e",
+   "ratio": 1.0660787820651612,
+   "adverse": 1.0380617341546952,
+   "difference": null,
+   "sha256": "1a10726e1f31f80c112249499d1388bb89252f5dd30de97f880942c3f8e11aaf"
+  },
+  "special-week-proposal": {
+   "colour": "8f2573",
+   "ratio": 1.2006281175151783,
+   "adverse": 1.1687942376457758,
+   "difference": [
+    0,
+    64,
+    1204,
+    66
+   ],
+   "sha256": "239d0d3c41e9483f282fc2499bd8a5d9c3c66a7a4edd721b89d3710eb77df788"
+  },
+  "special-week-margin": {
+   "colour": "8c2471",
+   "ratio": 1.2348261740989914,
+   "adverse": 1.2020597262805066,
+   "difference": [
+    0,
+    64,
+    1204,
+    66
+   ],
+   "sha256": "75bb42be21ddc7c1e952f8f49257dfabd8fb142fad7e1e01588687a5a5c9a515"
+  },
+  "gold-ship": {
+   "colour": "ab2340",
+   "ratio": 1.0563984643536244,
+   "adverse": 1.0294562645482388,
+   "difference": null,
+   "sha256": "9701e18fd0406c62e5cd4d391bab6b2c1a28c4db666e6ce67212f16025ea67bf"
+  },
+  "gold-ship-proposal": {
+   "colour": "9c203a",
+   "ratio": 1.200104071224022,
+   "adverse": 1.169215749778698,
+   "difference": [
+    0,
+    64,
+    1204,
+    66
+   ],
+   "sha256": "f187a599a56dc8127f401a0fa602811d9baa92e30ccc6ef43aa5aeed78adf2db"
+  },
+  "gold-ship-margin": {
+   "colour": "991f39",
+   "ratio": 1.2331009724482254,
+   "adverse": 1.2013520857508486,
+   "difference": [
+    0,
+    64,
+    1204,
+    66
+   ],
+   "sha256": "bde7b5077188c2c2b0ebcbeecbac1dded3f85d2dadec379080cbcfda32be2c49"
+  }
+ },
+ "matched2": {
+  "command": "ux-matched2 0 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --matched --axe",
+  "cases": {
+   "Dashboard-compact-1440-light-rail": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "0423e605eb2e5097167ce76d282ef6f308be66bf44216d12209403d2d7029a8c",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "mode": "compact",
+    "appearance": {
+     "theme": "light",
+     "characterAccent": "symboli-rudolf"
+    }
+   },
+   "Dashboard-compact-1536-dark-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "fd214e964074c61456c44321fe25fba7372daa4f8ebd9013012f0e95cd50d08a",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "mode": "compact",
+    "appearance": {
+     "theme": "dark",
+     "characterAccent": "symboli-rudolf"
+    }
+   },
+   "Dashboard-standard-1440-light-rail": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "90706de3492172cac11fef3f274b40bd366f5b671cb04c07e37d4f36e9dade20",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "mode": "standard",
+    "appearance": {
+     "theme": "light",
+     "characterAccent": "symboli-rudolf"
+    }
+   },
+   "Dashboard-standard-1536-dark-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "a556c85a840b6744bd1ad792e847cba95ba9c3394ede0b63a4425607377a9fa6",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "mode": "standard",
+    "appearance": {
+     "theme": "dark",
+     "characterAccent": "symboli-rudolf"
+    }
+   },
+   "Dashboard-wide-1440-light-rail": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "f372a5f1827bbf49244f2f85b9d3a9ef51d4391ea84f5e41ba503d3d96873f50",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "mode": "wide",
+    "appearance": {
+     "theme": "light",
+     "characterAccent": "symboli-rudolf"
+    }
+   },
+   "Dashboard-wide-1536-dark-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "609b716474cf8446669a46f366a923875c23d5a55610512fc8fca9510e2b79ae",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "mode": "wide",
+    "appearance": {
+     "theme": "dark",
+     "characterAccent": "symboli-rudolf"
+    }
+   },
+   "Preferences-Edit-compact-1440-light-rail": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "b5e1e57bc44b312ef2e78f6e0b639e37ae431e3448117cf9833aa1fbbeceb41b",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "mode": "compact",
+    "appearance": {
+     "theme": "light",
+     "characterAccent": "symboli-rudolf"
+    }
+   },
+   "Preferences-Edit-compact-1536-dark-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "eadef12e92c17dd7e507ad05e055d67eabdae52c965cc40b0a4c99902919668c",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "mode": "compact",
+    "appearance": {
+     "theme": "dark",
+     "characterAccent": "symboli-rudolf"
+    }
+   },
+   "Preferences-Edit-standard-1440-light-rail": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "e891c3babf887c811f5f72604996af45e4f496d6cf22ffd06597d92260eeb7e6",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "mode": "standard",
+    "appearance": {
+     "theme": "light",
+     "characterAccent": "symboli-rudolf"
+    }
+   },
+   "Preferences-Edit-standard-1536-dark-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "f8c36ce3636a84da5fc1fb897d1bbdc1aed1179bcf87513cf7f60c719f8e75ea",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "mode": "standard",
+    "appearance": {
+     "theme": "dark",
+     "characterAccent": "symboli-rudolf"
+    }
+   },
+   "Preferences-Edit-wide-1440-light-rail": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "19961a7b1a7d03ede9fcf9e60ad8307201da84c75b42f7e2ddf2b3ae0ef5ba00",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "mode": "wide",
+    "appearance": {
+     "theme": "light",
+     "characterAccent": "symboli-rudolf"
+    }
+   },
+   "Preferences-Edit-wide-1536-dark-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "55223754a858705c220460313769d0290f51ad8ba933abebf012b224dba7b7e4",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "mode": "wide",
+    "appearance": {
+     "theme": "dark",
+     "characterAccent": "symboli-rudolf"
+    }
+   }
+  },
+  "manifest": "d5c341a9aa273baf83bbd411bca719aeb201dcbbb61544b8739a1916755d2730",
+  "browser": "156.0.8078.79"
+ },
+ "turnbase3": {
+  "command": "ux-turnbase3 1 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --turn-recovery --axe",
+  "cases": {
+   "Career-TrainingDetail-standard-1440-light-open": {
+    "issues": [
+     "second focus or retention",
+     "uncertain focus or retention",
+     "unconfirmed write certainty"
+    ],
+    "errors": [],
+    "overflow": false,
+    "sha256": "318c21d1ebcdee1c0af47739005d227ccfd7400d01c36771146b9f01b8d22007",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "invalid": true
+     },
+     {
+      "step": "first",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture first",
+      "requests": 1,
+      "description": "Fixture first"
+     },
+     {
+      "step": "second",
+      "focused": false,
+      "message": "The turn was not recorded.\n\nFixture second",
+      "requests": 2,
+      "description": "Fixture second"
+     },
+     {
+      "step": "uncertain",
+      "focused": false,
+      "message": "That turn did not go through. Nothing was saved; try again.",
+      "requests": 3,
+      "description": "Fixture second"
+     },
+     {
+      "simulatedTransport": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+     }
+    ]
+   },
+   "Career-TrainingDetail-standard-320-dark-open": {
+    "issues": [
+     "second focus or retention",
+     "uncertain focus or retention",
+     "unconfirmed write certainty"
+    ],
+    "errors": [],
+    "overflow": false,
+    "sha256": "e74c765626995538cf95200d4d8d3aec55d6ae37bef3ce40c3ca0766e471a1d9",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "invalid": true
+     },
+     {
+      "step": "first",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture first",
+      "requests": 1,
+      "description": "Fixture first"
+     },
+     {
+      "step": "second",
+      "focused": false,
+      "message": "The turn was not recorded.\n\nFixture second",
+      "requests": 2,
+      "description": "Fixture second"
+     },
+     {
+      "step": "uncertain",
+      "focused": false,
+      "message": "That turn did not go through. Nothing was saved; try again.",
+      "requests": 3,
+      "description": "Fixture second"
+     },
+     {
+      "simulatedTransport": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+     }
+    ]
+   },
+   "Career-TrainingDetail-standard-390-light-open": {
+    "issues": [
+     "second focus or retention",
+     "uncertain focus or retention",
+     "unconfirmed write certainty"
+    ],
+    "errors": [],
+    "overflow": false,
+    "sha256": "346ca7eba788bbc78e27a7fdaa28ac84c01c3677e27a8e7898e7e60b620786bb",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "invalid": true
+     },
+     {
+      "step": "first",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture first",
+      "requests": 1,
+      "description": "Fixture first"
+     },
+     {
+      "step": "second",
+      "focused": false,
+      "message": "The turn was not recorded.\n\nFixture second",
+      "requests": 2,
+      "description": "Fixture second"
+     },
+     {
+      "step": "uncertain",
+      "focused": false,
+      "message": "That turn did not go through. Nothing was saved; try again.",
+      "requests": 3,
+      "description": "Fixture second"
+     },
+     {
+      "simulatedTransport": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+     }
+    ]
+   }
+  },
+  "manifest": "d5c341a9aa273baf83bbd411bca719aeb201dcbbb61544b8739a1916755d2730",
+  "browser": "156.0.8078.79"
+ },
+ "turngreen": {
+  "command": "ux-turngreen 0 node tools/frontend-lab.mjs --turn-recovery --axe",
+  "cases": {
+   "Career-TrainingDetail-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "0a232406f1cb270d266aed5809077c353da185f766a96d7f374cccb72ca18995",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "invalid": true
+     },
+     {
+      "step": "first",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture first",
+      "requests": 1,
+      "description": "Fixture first"
+     },
+     {
+      "step": "second",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture second",
+      "requests": 2,
+      "description": "Fixture second"
+     },
+     {
+      "step": "uncertain",
+      "focused": true,
+      "message": "Turn not confirmed. Your entries are still here. Check the cockpit before trying again.",
+      "requests": 3
+     },
+     {
+      "simulatedTransport": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+     }
+    ]
+   },
+   "Career-TrainingDetail-standard-320-dark-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "e9664317ebf0fc038c28fce886989170d69fa92a0168f1a9663550ebee755c67",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "invalid": true
+     },
+     {
+      "step": "first",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture first",
+      "requests": 1,
+      "description": "Fixture first"
+     },
+     {
+      "step": "second",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture second",
+      "requests": 2,
+      "description": "Fixture second"
+     },
+     {
+      "step": "uncertain",
+      "focused": true,
+      "message": "Turn not confirmed. Your entries are still here. Check the cockpit before trying again.",
+      "requests": 3
+     },
+     {
+      "simulatedTransport": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+     }
+    ]
+   },
+   "Career-TrainingDetail-standard-390-light-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "1a118a7d7fff56b048751f998f4628925743f757a3dbaf9bdaf40511f129fbb0",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "invalid": true
+     },
+     {
+      "step": "first",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture first",
+      "requests": 1,
+      "description": "Fixture first"
+     },
+     {
+      "step": "second",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture second",
+      "requests": 2,
+      "description": "Fixture second"
+     },
+     {
+      "step": "uncertain",
+      "focused": true,
+      "message": "Turn not confirmed. Your entries are still here. Check the cockpit before trying again.",
+      "requests": 3
+     },
+     {
+      "simulatedTransport": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+     }
+    ]
+   }
+  },
+  "manifest": "ed4bdf949ca01ac05819ef24360dcbf6611b90a7b6411145f7799cf897b15924",
+  "browser": "156.0.8078.79"
+ },
+ "turncareer": {
+  "command": "ux-turncareer 0 node tools/frontend-lab.mjs --career --axe",
+  "cases": {
+   "Career-Cockpit-standard-1024-dark-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "e605466855de281e87bfba3f054726fe4baf8bd5a831f7c0890412813cb68aa6",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "mood": "AWFUL",
+      "reading": "Mood AWFUL ↓ -20%"
+     }
+    ]
+   },
+   "Career-Cockpit-standard-1280-eva01-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "849f4c211b69ab0025873e01736254bcafb4bf76dc95a17bfebd01643598bfd2",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "mood": "NORMAL",
+      "reading": "Mood NORMAL → 0%"
+     }
+    ]
+   },
+   "Career-Cockpit-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "afd2232cf1c0414971fa3e606bbbdf69c4fc239f65c05e307ada755de656a1e2",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "mood": "BAD",
+      "reading": "Mood BAD ↓ -10%"
+     }
+    ]
+   },
+   "Career-Cockpit-standard-320-dark-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "d11e5a00539cf2697c2379f81c74f871e23ffe20aa3b6f92c5f522be012e8283",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "mood": "GOOD",
+      "reading": "Mood GOOD ↑ +10%"
+     }
+    ]
+   },
+   "Career-Cockpit-standard-390-light-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "2d8307c588b884406ec83da0dbc2398cc402b75a046c319f52cf78dd95cfbe15",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "mood": null,
+      "reading": null
+     }
+    ]
+   },
+   "Career-Cockpit-standard-768-light-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "cf2fe9224e960f77adc914e9af2b2d932e800eef8e7f1be7ddca7d2a67805b59",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "mood": "GREAT",
+      "reading": "Mood GREAT ↑ +20%"
+     }
+    ]
+   },
+   "Career-EventDecision-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "59430b26d49122bc3bdc4e6ea4088da7dfd73287ec03ff5c63c29daf4c8f7a3d",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": []
+   },
+   "Career-EventDecision-standard-320-dark-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "0927882bf87b1a07117f1abb48360a1622f9cae6dc9c90a4a733b705a06f2c5f",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": []
+   },
+   "Career-TrainingDetail-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "a827075bfa22e2f7bc6ff9f897d5dfdd848ba9a2b54e1edd2f647d86cbe685ff",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "invalid": true
+     }
+    ]
+   },
+   "Career-TrainingDetail-standard-320-dark-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "8f9914933c3a90c2cc4f4b950ef5bba76d8d253881bb21c0647ebb018902d972",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "invalid": true
+     }
+    ]
+   },
+   "Career-TrainingDetail-standard-390-light-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "bc6ac9ee3ec72954a86fcf92a9851a6928b9c5f8b94052770baeb0647d3986af",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "invalid": true
+     }
+    ]
+   }
+  },
+  "manifest": "ed4bdf949ca01ac05819ef24360dcbf6611b90a7b6411145f7799cf897b15924",
+  "browser": "156.0.8078.79"
+ },
+ "endturn": {
+  "command": "ux-endturn 0 node tools/frontend-lab.mjs --turn-recovery --axe",
+  "cases": {
+   "Career-TrainingDetail-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "157560b5c4c3e9177460b098c78923e5f06536a9d84013e3a8d3f78a77b043bd",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "invalid": true
+     },
+     {
+      "step": "first",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture first",
+      "requests": 1,
+      "description": "Fixture first"
+     },
+     {
+      "step": "second",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture second",
+      "requests": 2,
+      "description": "Fixture second"
+     },
+     {
+      "step": "uncertain",
+      "focused": true,
+      "message": "Turn not confirmed. Your entries are still here. Check the cockpit before trying again.",
+      "requests": 3
+     },
+     {
+      "simulatedTransport": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+     }
+    ]
+   },
+   "Career-TrainingDetail-standard-320-dark-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "8ab76958bd37af8e634b9aa33703185eea9ece0b7755853d8a2d30d16a47f1e0",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "invalid": true
+     },
+     {
+      "step": "first",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture first",
+      "requests": 1,
+      "description": "Fixture first"
+     },
+     {
+      "step": "second",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture second",
+      "requests": 2,
+      "description": "Fixture second"
+     },
+     {
+      "step": "uncertain",
+      "focused": true,
+      "message": "Turn not confirmed. Your entries are still here. Check the cockpit before trying again.",
+      "requests": 3
+     },
+     {
+      "simulatedTransport": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+     }
+    ]
+   },
+   "Career-TrainingDetail-standard-390-light-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "2fca971783f8206965085cdb6472b07e90dcf38486be3259db2bde1321d8c4e1",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "invalid": true
+     },
+     {
+      "step": "first",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture first",
+      "requests": 1,
+      "description": "Fixture first"
+     },
+     {
+      "step": "second",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture second",
+      "requests": 2,
+      "description": "Fixture second"
+     },
+     {
+      "step": "uncertain",
+      "focused": true,
+      "message": "Turn not confirmed. Your entries are still here. Check the cockpit before trying again.",
+      "requests": 3
+     },
+     {
+      "simulatedTransport": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+     }
+    ]
+   }
+  },
+  "manifest": "ed4bdf949ca01ac05819ef24360dcbf6611b90a7b6411145f7799cf897b15924",
+  "browser": "156.0.8078.79"
+ },
+ "resetturn": {
+  "command": "ux-resetturn 0 node tools/frontend-lab.mjs --turn-recovery --turn-reset --axe",
+  "cases": {
+   "Career-TrainingDetail-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "61c0bd8767fe115bce98821c6bd5189c26a50cc917de967bd2113065f4013450",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "invalid": true
+     },
+     {
+      "step": "first",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture first",
+      "requests": 1,
+      "description": "Fixture first"
+     },
+     {
+      "step": "second",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture second",
+      "requests": 2,
+      "description": "Fixture second"
+     },
+     {
+      "step": "uncertain",
+      "focused": true,
+      "message": "Turn not confirmed. Your entries are still here. Check the cockpit before trying again.",
+      "requests": 3
+     },
+     {
+      "before": [
+       [
+        "turn-turn",
+        "29"
+       ],
+       [
+        "turn-speed",
+        "302"
+       ],
+       [
+        "turn-stamina",
+        "300"
+       ],
+       [
+        "turn-power",
+        "300"
+       ],
+       [
+        "turn-guts",
+        "300"
+       ],
+       [
+        "turn-wit",
+        "300"
+       ]
+      ],
+      "after": [
+       [
+        "turn-turn",
+        "29"
+       ],
+       [
+        "turn-speed",
+        "302"
+       ],
+       [
+        "turn-stamina",
+        "300"
+       ],
+       [
+        "turn-power",
+        "300"
+       ],
+       [
+        "turn-guts",
+        "300"
+       ],
+       [
+        "turn-wit",
+        "300"
+       ]
+      ]
+     },
+     {
+      "simulatedTransport": "Failed to load resource: net::ERR_CONNECTION_RESET"
+     }
+    ]
+   },
+   "Career-TrainingDetail-standard-320-dark-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "1929662d834eff214fabd412e87e3472a5d07cce45df5c9d7b82917ce3a45bb2",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "invalid": true
+     },
+     {
+      "step": "first",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture first",
+      "requests": 1,
+      "description": "Fixture first"
+     },
+     {
+      "step": "second",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture second",
+      "requests": 2,
+      "description": "Fixture second"
+     },
+     {
+      "step": "uncertain",
+      "focused": true,
+      "message": "Turn not confirmed. Your entries are still here. Check the cockpit before trying again.",
+      "requests": 3
+     },
+     {
+      "before": [
+       [
+        "turn-turn",
+        "29"
+       ],
+       [
+        "turn-speed",
+        "302"
+       ],
+       [
+        "turn-stamina",
+        "300"
+       ],
+       [
+        "turn-power",
+        "300"
+       ],
+       [
+        "turn-guts",
+        "300"
+       ],
+       [
+        "turn-wit",
+        "300"
+       ]
+      ],
+      "after": [
+       [
+        "turn-turn",
+        "29"
+       ],
+       [
+        "turn-speed",
+        "302"
+       ],
+       [
+        "turn-stamina",
+        "300"
+       ],
+       [
+        "turn-power",
+        "300"
+       ],
+       [
+        "turn-guts",
+        "300"
+       ],
+       [
+        "turn-wit",
+        "300"
+       ]
+      ]
+     },
+     {
+      "simulatedTransport": "Failed to load resource: net::ERR_CONNECTION_RESET"
+     }
+    ]
+   },
+   "Career-TrainingDetail-standard-390-light-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "6ce793aca74aaa53afe8c6e70594f72e1ddec320b25bd13d06e21e559738af83",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "invalid": true
+     },
+     {
+      "step": "first",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture first",
+      "requests": 1,
+      "description": "Fixture first"
+     },
+     {
+      "step": "second",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture second",
+      "requests": 2,
+      "description": "Fixture second"
+     },
+     {
+      "step": "uncertain",
+      "focused": true,
+      "message": "Turn not confirmed. Your entries are still here. Check the cockpit before trying again.",
+      "requests": 3
+     },
+     {
+      "before": [
+       [
+        "turn-turn",
+        "29"
+       ],
+       [
+        "turn-speed",
+        "302"
+       ],
+       [
+        "turn-stamina",
+        "300"
+       ],
+       [
+        "turn-power",
+        "300"
+       ],
+       [
+        "turn-guts",
+        "300"
+       ],
+       [
+        "turn-wit",
+        "300"
+       ]
+      ],
+      "after": [
+       [
+        "turn-turn",
+        "29"
+       ],
+       [
+        "turn-speed",
+        "302"
+       ],
+       [
+        "turn-stamina",
+        "300"
+       ],
+       [
+        "turn-power",
+        "300"
+       ],
+       [
+        "turn-guts",
+        "300"
+       ],
+       [
+        "turn-wit",
+        "300"
+       ]
+      ]
+     },
+     {
+      "simulatedTransport": "Failed to load resource: net::ERR_CONNECTION_RESET"
+     }
+    ]
+   }
+  },
+  "manifest": "ed4bdf949ca01ac05819ef24360dcbf6611b90a7b6411145f7799cf897b15924",
+  "browser": "156.0.8078.79"
+ },
+ "reloadhttp": {
+  "command": "ux-reloadhttp 0 node tools/frontend-lab.mjs --turn-recovery --axe",
+  "cases": {
+   "Career-TrainingDetail-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "25558382e4820d6ea4e9a760b2b317d0dc7af909cd87862da0e475a878543724",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "invalid": true
+     },
+     {
+      "step": "first",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture first",
+      "requests": 1,
+      "description": "Fixture first"
+     },
+     {
+      "step": "second",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture second",
+      "requests": 2,
+      "description": "Fixture second"
+     },
+     {
+      "step": "uncertain",
+      "focused": true,
+      "message": "Turn not confirmed. Your entries are still here. Check the cockpit before trying again.",
+      "requests": 3
+     },
+     {
+      "before": [
+       [
+        "turn-turn",
+        "29"
+       ],
+       [
+        "turn-speed",
+        "302"
+       ],
+       [
+        "turn-stamina",
+        "311"
+       ],
+       [
+        "turn-power",
+        "312"
+       ],
+       [
+        "turn-guts",
+        "313"
+       ],
+       [
+        "turn-wit",
+        "314"
+       ]
+      ],
+      "after": [
+       [
+        "turn-turn",
+        "29"
+       ],
+       [
+        "turn-speed",
+        "302"
+       ],
+       [
+        "turn-stamina",
+        "311"
+       ],
+       [
+        "turn-power",
+        "312"
+       ],
+       [
+        "turn-guts",
+        "313"
+       ],
+       [
+        "turn-wit",
+        "314"
+       ]
+      ]
+     },
+     {
+      "simulatedTransport": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+     }
+    ]
+   },
+   "Career-TrainingDetail-standard-320-dark-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "0da34dd0d47f1d3f5981a22b5fde64735e5b469d65c576eb52ff81c4a9d6ce74",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "invalid": true
+     },
+     {
+      "step": "first",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture first",
+      "requests": 1,
+      "description": "Fixture first"
+     },
+     {
+      "step": "second",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture second",
+      "requests": 2,
+      "description": "Fixture second"
+     },
+     {
+      "step": "uncertain",
+      "focused": true,
+      "message": "Turn not confirmed. Your entries are still here. Check the cockpit before trying again.",
+      "requests": 3
+     },
+     {
+      "before": [
+       [
+        "turn-turn",
+        "29"
+       ],
+       [
+        "turn-speed",
+        "302"
+       ],
+       [
+        "turn-stamina",
+        "311"
+       ],
+       [
+        "turn-power",
+        "312"
+       ],
+       [
+        "turn-guts",
+        "313"
+       ],
+       [
+        "turn-wit",
+        "314"
+       ]
+      ],
+      "after": [
+       [
+        "turn-turn",
+        "29"
+       ],
+       [
+        "turn-speed",
+        "302"
+       ],
+       [
+        "turn-stamina",
+        "311"
+       ],
+       [
+        "turn-power",
+        "312"
+       ],
+       [
+        "turn-guts",
+        "313"
+       ],
+       [
+        "turn-wit",
+        "314"
+       ]
+      ]
+     },
+     {
+      "simulatedTransport": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+     }
+    ]
+   },
+   "Career-TrainingDetail-standard-390-light-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "16289e34c4e12c0cb38a84014605fa0faba3b8a607213f19a33e8b6fc45dd40f",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "invalid": true
+     },
+     {
+      "step": "first",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture first",
+      "requests": 1,
+      "description": "Fixture first"
+     },
+     {
+      "step": "second",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture second",
+      "requests": 2,
+      "description": "Fixture second"
+     },
+     {
+      "step": "uncertain",
+      "focused": true,
+      "message": "Turn not confirmed. Your entries are still here. Check the cockpit before trying again.",
+      "requests": 3
+     },
+     {
+      "before": [
+       [
+        "turn-turn",
+        "29"
+       ],
+       [
+        "turn-speed",
+        "302"
+       ],
+       [
+        "turn-stamina",
+        "311"
+       ],
+       [
+        "turn-power",
+        "312"
+       ],
+       [
+        "turn-guts",
+        "313"
+       ],
+       [
+        "turn-wit",
+        "314"
+       ]
+      ],
+      "after": [
+       [
+        "turn-turn",
+        "29"
+       ],
+       [
+        "turn-speed",
+        "302"
+       ],
+       [
+        "turn-stamina",
+        "311"
+       ],
+       [
+        "turn-power",
+        "312"
+       ],
+       [
+        "turn-guts",
+        "313"
+       ],
+       [
+        "turn-wit",
+        "314"
+       ]
+      ]
+     },
+     {
+      "simulatedTransport": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+     }
+    ]
+   }
+  },
+  "manifest": "ed4bdf949ca01ac05819ef24360dcbf6611b90a7b6411145f7799cf897b15924",
+  "browser": "156.0.8078.79"
+ },
+ "reloadreset": {
+  "command": "ux-reloadreset 0 node tools/frontend-lab.mjs --turn-recovery --turn-reset --axe",
+  "cases": {
+   "Career-TrainingDetail-standard-1440-light-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "5e6fd82ece904224fc9bdde5fcb196eba2085bb762a36f7600a55d69e58c03b2",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "invalid": true
+     },
+     {
+      "step": "first",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture first",
+      "requests": 1,
+      "description": "Fixture first"
+     },
+     {
+      "step": "second",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture second",
+      "requests": 2,
+      "description": "Fixture second"
+     },
+     {
+      "step": "uncertain",
+      "focused": true,
+      "message": "Turn not confirmed. Your entries are still here. Check the cockpit before trying again.",
+      "requests": 3
+     },
+     {
+      "before": [
+       [
+        "turn-turn",
+        "29"
+       ],
+       [
+        "turn-speed",
+        "302"
+       ],
+       [
+        "turn-stamina",
+        "311"
+       ],
+       [
+        "turn-power",
+        "312"
+       ],
+       [
+        "turn-guts",
+        "313"
+       ],
+       [
+        "turn-wit",
+        "314"
+       ]
+      ],
+      "after": [
+       [
+        "turn-turn",
+        "29"
+       ],
+       [
+        "turn-speed",
+        "302"
+       ],
+       [
+        "turn-stamina",
+        "311"
+       ],
+       [
+        "turn-power",
+        "312"
+       ],
+       [
+        "turn-guts",
+        "313"
+       ],
+       [
+        "turn-wit",
+        "314"
+       ]
+      ]
+     },
+     {
+      "simulatedTransport": "Failed to load resource: net::ERR_CONNECTION_RESET"
+     }
+    ]
+   },
+   "Career-TrainingDetail-standard-320-dark-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "6b2f347f35e2224775fb07e90f75dec09a4bd6a296be7d7f7b1a25cd2624b758",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "invalid": true
+     },
+     {
+      "step": "first",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture first",
+      "requests": 1,
+      "description": "Fixture first"
+     },
+     {
+      "step": "second",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture second",
+      "requests": 2,
+      "description": "Fixture second"
+     },
+     {
+      "step": "uncertain",
+      "focused": true,
+      "message": "Turn not confirmed. Your entries are still here. Check the cockpit before trying again.",
+      "requests": 3
+     },
+     {
+      "before": [
+       [
+        "turn-turn",
+        "29"
+       ],
+       [
+        "turn-speed",
+        "302"
+       ],
+       [
+        "turn-stamina",
+        "311"
+       ],
+       [
+        "turn-power",
+        "312"
+       ],
+       [
+        "turn-guts",
+        "313"
+       ],
+       [
+        "turn-wit",
+        "314"
+       ]
+      ],
+      "after": [
+       [
+        "turn-turn",
+        "29"
+       ],
+       [
+        "turn-speed",
+        "302"
+       ],
+       [
+        "turn-stamina",
+        "311"
+       ],
+       [
+        "turn-power",
+        "312"
+       ],
+       [
+        "turn-guts",
+        "313"
+       ],
+       [
+        "turn-wit",
+        "314"
+       ]
+      ]
+     },
+     {
+      "simulatedTransport": "Failed to load resource: net::ERR_CONNECTION_RESET"
+     }
+    ]
+   },
+   "Career-TrainingDetail-standard-390-light-open": {
+    "issues": [],
+    "errors": [],
+    "overflow": false,
+    "sha256": "8ac1bc2327fff3891f3f6fa27652338830fdce3393dad3d1ea52e9348dee74ed",
+    "axe": {
+     "violations": [],
+     "incomplete": [
+      "color-contrast"
+     ],
+     "tableTargets": []
+    },
+    "checks": [
+     {
+      "invalid": true
+     },
+     {
+      "step": "first",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture first",
+      "requests": 1,
+      "description": "Fixture first"
+     },
+     {
+      "step": "second",
+      "focused": true,
+      "message": "The turn was not recorded.\n\nFixture second",
+      "requests": 2,
+      "description": "Fixture second"
+     },
+     {
+      "step": "uncertain",
+      "focused": true,
+      "message": "Turn not confirmed. Your entries are still here. Check the cockpit before trying again.",
+      "requests": 3
+     },
+     {
+      "before": [
+       [
+        "turn-turn",
+        "29"
+       ],
+       [
+        "turn-speed",
+        "302"
+       ],
+       [
+        "turn-stamina",
+        "311"
+       ],
+       [
+        "turn-power",
+        "312"
+       ],
+       [
+        "turn-guts",
+        "313"
+       ],
+       [
+        "turn-wit",
+        "314"
+       ]
+      ],
+      "after": [
+       [
+        "turn-turn",
+        "29"
+       ],
+       [
+        "turn-speed",
+        "302"
+       ],
+       [
+        "turn-stamina",
+        "311"
+       ],
+       [
+        "turn-power",
+        "312"
+       ],
+       [
+        "turn-guts",
+        "313"
+       ],
+       [
+        "turn-wit",
+        "314"
+       ]
+      ]
+     },
+     {
+      "simulatedTransport": "Failed to load resource: net::ERR_CONNECTION_RESET"
+     }
+    ]
+   }
+  },
+  "manifest": "ed4bdf949ca01ac05819ef24360dcbf6611b90a7b6411145f7799cf897b15924",
+  "browser": "156.0.8078.79"
+ }
+}
