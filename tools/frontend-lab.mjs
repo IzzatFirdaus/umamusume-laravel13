@@ -759,7 +759,8 @@ async function render(browser, component, mode, width, height, theme = 'light', 
                     const {deck: body} = request.postDataJSON();
                     writes.push([body[1], body[2]]);
                     const props = structuredClone(fixture(component, mode, 'light', null, url));
-                    props.slots[0].ownership = body[1].ownership;
+                    // Fourth request returns HTTP success with the previous ownership.
+                    props.slots[0].ownership = writes.length === 4 ? 'OWNED' : body[1].ownership;
                     if (!body[2].support_card_id)
                         Object.assign(props.slots[1], {card:null, selected:'', ownership:null, card_level:null});
                     started.resolve();
@@ -790,6 +791,18 @@ async function render(browser, component, mode, width, height, theme = 'light', 
                         || (i === 1 ? Number(b.support_card_id) !== 2 || Number(b.card_level) !== 30 || b.ownership !== 'OWNED'
                             : b.support_card_id || b.card_level || b.ownership || await remove.count()))
                         issues.push('incorrect subsequent payload ' + i);
+                }
+                if (writes.length === 3 && confirmations.length === 3) {
+                    await Promise.all([page.waitForResponse(r => r.request().method() === 'PUT'), rent.press('Enter')]);
+                    await page.waitForFunction(() => !document.querySelector('#deck-slot-1 button').disabled);
+                    await one.evaluate(el => el.scrollIntoView({block:'center'}));
+                    await page.screenshot({path:output + '/' + name + '-unconfirmed.png'});
+                    if (!await one.getByRole('alert').count() || (await status.allTextContents()).join('').includes('saved'))
+                        issues.push('contradictory receipt accepted');
+                    await own.tap();
+                    await page.waitForFunction(() => document.activeElement.id === 'deck-slot-1');
+                    if (writes.length !== 5 || writes[4][1].support_card_id || await one.getByRole('alert').count())
+                        issues.push('recovery after contradiction');
                 }
                 probes.push({writes, confirmations, issues: []});
             }
@@ -873,6 +886,8 @@ async function render(browser, component, mode, width, height, theme = 'light', 
                     await done;
                     if (refuse) {
                         await row.getByRole('alert').waitFor();
+                        if (!await row.evaluate(el => el.contains(document.activeElement)) ||
+                            await row.getByRole('status').filter({hasText:'saved'}).count()) issues.push('replacement refusal focus or status');
                         await row.evaluate(el => el.scrollIntoView({block:'center'}));
                         await page.screenshot({path: output + '/' + name + '-rejected.png'});
                         if (await tier.inputValue() !== '1' || await row.getByRole('spinbutton').inputValue() !== '30')

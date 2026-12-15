@@ -153,6 +153,7 @@ const form = useForm({
 
 /** Which slot the equip buttons write to. Server-seeded, then moved in place so a Replace is one keystroke. */
 const savingSlot = ref<number | null>(null);
+const unconfirmedSlot = ref<number | null>(null);
 const savedSlot = ref<number | null>(null);
 const filling = ref(props.picker.fillingSlot);
 const picker = ref<InstanceType<typeof CardPicker> | null>(null);
@@ -245,6 +246,7 @@ function errorLabel(field: string): string {
  * shows one at a time; upgrade to a joined list when a request can actually refuse both.
  */
 function errorFor(position: number): string | undefined {
+    if (unconfirmedSlot.value === position) return 'Change not confirmed. Check this slot and try again.';
     const field = fieldErrors.value.find(([path]) => path.split('.')[1] === String(position));
 
     return field === undefined ? undefined : `${errorLabel(field[0])}: ${field[1]}`;
@@ -311,16 +313,32 @@ function save(slot: number, change: Partial<(typeof form.deck)[number]>): void {
     if (form.processing || savingSlot.value !== null) return;
     const trigger = document.activeElement;
     savedSlot.value = null;
+    unconfirmedSlot.value = null;
     savingSlot.value = slot;
+    const proposed = { ...form.deck[slot], ...change };
     // Carry the picker's current query (page, type, name) through the write. The redirect uses it to
     // return to the same page and filter, so equipping a card from page 3 does not send the Trainer
     // back to page 1.
     // Only the request carries the proposed removal, ownership or replacement.
     // A refused write must not leak into the next full-deck submission.
-    form.transform(data => ({ ...data, deck: { ...data.deck, [slot]: { ...data.deck[slot], ...change } } }));
+    form.transform(data => ({ ...data, deck: { ...data.deck, [slot]: proposed } }));
     form.put(`${props.action}${window.location.search}`, {
         preserveScroll: true,
-        onSuccess: () => {
+        onSuccess: (page) => {
+            const slots = page.props.slots as Slot[] | undefined;
+            const returned = slots?.find(row => row.position === slot);
+            if (!returned || returned.selected !== proposed.support_card_id ||
+                (returned.ownership ?? '') !== proposed.ownership ||
+                String(returned.card_level ?? '') !== String(proposed.card_level)) {
+                unconfirmedSlot.value = slot;
+                if (returned) {
+                    const current = form.deck[slot];
+                    if (current.support_card_id !== returned.selected) current.card_level = String(returned.card_level ?? '');
+                    current.support_card_id = returned.selected;
+                    current.ownership = returned.ownership ?? '';
+                }
+                return;
+            }
             Object.assign(form.deck[slot], change);
             savedSlot.value = slot;
             nextTick(() => document.getElementById(`deck-slot-${slot}`)?.focus());
@@ -329,7 +347,10 @@ function save(slot: number, change: Partial<(typeof form.deck)[number]>): void {
             savingSlot.value = null;
             if (savedSlot.value === null && trigger instanceof HTMLElement) {
                 nextTick(() => {
-                    if (document.activeElement === document.body) trigger.focus();
+                    if (document.activeElement !== document.body) return;
+                    trigger.focus();
+                    // The Equip trigger may now be inside a closed picker.
+                    if (document.activeElement === document.body) document.getElementById(`deck-slot-${slot}`)?.focus();
                 });
             }
         },
@@ -346,6 +367,7 @@ function save(slot: number, change: Partial<(typeof form.deck)[number]>): void {
 function saveAndContinue(): void {
     if (form.processing || savingSlot.value !== null) return;
     savedSlot.value = null;
+    unconfirmedSlot.value = null;
     form.put(props.action, {
         preserveScroll: true,
         onSuccess: () => {
