@@ -468,7 +468,7 @@ const backupForm = useForm({});
 // `settings.stat_target_defaults` and a single stat's bound as `settings.stat_target_defaults.Speed`.
 // The bag is read as a record because those dotted keys are what the server keys: Inertia types
 // `errors` from the form's own nested shape, which cannot express `settings.stat_target_defaults.<stat>`.
-const errorOf = (key: string): string | undefined => (form.errors as Record<string, string | undefined>)[key];
+const errorOf = (key: string): string | undefined => form.processing || saveError.value ? undefined : (form.errors as Record<string, string | undefined>)[key];
 
 const controlId = (key: string): string => `field-${key.replace(/\./g, '_')}`;
 const errorId = (key: string): string => `error-${key.replace(/\./g, '_')}`;
@@ -635,7 +635,6 @@ function submit(): void {
             const appearance = readAppearance(page.props.app);
             if (!committedReceipt(page.props.flash ?? {}, appearance, requestId, expected, { root: rootAppearance?.value ?? null, submitted })) {
                 saveError.value = 'This save could not be confirmed. Your draft is retained. Reload the saved preferences before trying again.';
-                focusErrors();
                 return;
             }
 
@@ -646,19 +645,20 @@ function submit(): void {
             pristine.value = submittedSnapshot;
             confirmedSaveId.value = requestId;
         },
-        onError: () => focusErrors(true),
+        // Inertia finishes processing after the response callback. Wait for the
+        // current error summary and field descriptions to re-enter the DOM.
+        onFinish: () => {
+            if (saveError.value || visibleErrors.value.length) focusErrors(!saveError.value);
+        },
         onHttpException: () => {
             saveError.value = 'The server did not confirm this save. Your draft is retained. Reload the saved preferences before trying again.';
-            focusErrors();
             return false;
         },
         onCancel: () => {
             saveError.value = 'The save was interrupted. Reload saved preferences before trying again.';
-            focusErrors();
         },
         onNetworkError: () => {
             saveError.value = 'The connection ended before this save was confirmed. Your draft is retained. Reload the saved preferences before trying again.';
-            focusErrors();
             return false;
         },
     });
@@ -685,14 +685,14 @@ function runBackup(): void {
                         {{ form.processing ? 'Saving' : (saveError || visibleErrors.length) ? 'Save unconfirmed' : isDirty ? 'Unsaved changes' : 'All changes saved' }}
                     </span>
                     <BaseButton type="submit" variant="primary" :disabled="form.processing || !isDirty" form="preferences-form">
-                        {{ form.processing ? 'Saving' : 'Save changes' }}
+                        Save changes
                     </BaseButton>
                 </template>
             </PageHeader>
         </template>
 
         <section
-            v-if="saveError || visibleErrors.length"
+            v-if="!form.processing && (saveError || visibleErrors.length)"
             id="preferences-errors"
             class="mb-3.5 rounded-md border border-risk bg-panel p-4 text-risk"
             role="alert"
@@ -918,7 +918,7 @@ function runBackup(): void {
                                 :label="stat"
                                 :hint="`0-${props.hardCap}`"
                                 inputmode="numeric"
-                                :error="form.errors[`settings.stat_target_defaults.${stat}`]"
+                                :error="errorOf(`settings.stat_target_defaults.${stat}`)"
                             />
                         </div>
                         <BaseSelect
@@ -928,7 +928,7 @@ function runBackup(): void {
                             label="Default scenario"
                             :options="SCENARIO_OPTIONS"
                             :aria-describedby="describedBy('settings.default_scenario')"
-                            :error="form.errors['settings.default_scenario']"
+                            :error="errorOf('settings.default_scenario')"
                             @update:model-value="(v: string | number | string[] | null) => (form.settings.default_scenario = String(v ?? ''))"
                         />
                     </div>

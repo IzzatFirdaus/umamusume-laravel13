@@ -150,7 +150,7 @@ async function exercise(page, component, width, mode, issues, name) {
         const original = await layout.inputValue();
         await layout.press('ArrowRight');
         const draft = await layout.inputValue();
-        for (const [index, failure] of ['reverted', 'validation', 'stale', 'retry'].entries()) {
+        for (const [index, failure] of ['reverted', 'validation', 'http', 'stale', 'retry'].entries()) {
             let release;
             const gate = new Promise(resolve => { release = resolve; });
             await page.route(origin + url, async route => {
@@ -170,6 +170,7 @@ async function exercise(page, component, width, mode, issues, name) {
                     appearanceReadId: headers['x-trainerdesk-preferences-request'],
                 };
                 await gate;
+                if (failure === 'http') return route.fulfill({ status: 503, body: 'Unavailable' });
                 return route.fulfill({
                     headers: { 'X-Inertia': 'true' },
                     json: {component, props, url, version:'lab', clearHistory:false, encryptHistory:false},
@@ -180,6 +181,10 @@ async function exercise(page, component, width, mode, issues, name) {
             await started;
             try {
                 if (await save.isEnabled()) issues.push('pending save');
+                const pending = await save.locator('..').getByRole('status').innerText();
+                if (pending !== 'Saving' || (await save.innerText()) !== 'Save changes'
+                    || await page.locator('#preferences-errors').count() || await page.getByText(/Fixture refusal/).count())
+                    issues.push('ambiguous pending state ' + failure);
                 if (failure === 'reverted') await layout.press('ArrowLeft');
                 await page.locator('#preferences-form').evaluate(form => form.requestSubmit());
                 await page.screenshot({path: output + '/' + name + '-' + failure + '-pending.png'});
@@ -201,6 +206,7 @@ async function exercise(page, component, width, mode, issues, name) {
                 if (!message.includes('Fixture refusal') || status !== 'Save unconfirmed') issues.push('reverted draft refusal announcement');
             }
             if (failure === 'validation' && (!message.includes('Fixture refusal') || focus !== 'field-settings_dashboard_layout_standard')) issues.push('missing field error');
+            if (failure === 'http' && (!message.includes('server did not confirm') || message.includes('Fixture refusal') || focus !== 'preferences-errors')) issues.push('http refusal');
             if (failure === 'stale' && (!message.includes('could not be confirmed') || focus !== 'preferences-errors')) issues.push('stale receipt');
             if (failure === 'retry' && (message || await save.isEnabled())) issues.push('retry not acknowledged');
             await page.screenshot({path: output + '/' + name + '-' + failure + '.png'});
@@ -772,6 +778,10 @@ async function render(browser, component, mode, width, height, theme = 'light', 
         }
         const checks = await exercise(page, component, width, mode, issues, name);
         await Promise.all(received);
+        if (pref && process.argv.includes('--recovery')) {
+            const http = errors.indexOf('Failed to load resource: the server responded with a status of 503 (Service Unavailable)');
+            if (http !== -1) checks.push({ simulatedHttp: errors.splice(http, 1)[0] });
+        }
         if (component === 'Support/Builder' && process.argv.includes('--deck')) {
             const reset = errors.indexOf('Failed to load resource: net::ERR_CONNECTION_RESET');
             if (reset < 0) issues.push('missing simulated reset');
