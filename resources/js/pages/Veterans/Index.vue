@@ -28,6 +28,7 @@
  * created_at, updated_at, tags_normalized) - no grade. So the facet waits on a ruling that would have
  * to lift ADR-0020 §3 or add a stored grade, not on this page.
  */
+import { useTransfer } from '../../composables/useTransfer';
 import AppLayout from '../../layouts/AppLayout.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import Pagination from '../../components/ui/Pagination.vue';
@@ -225,12 +226,7 @@ function goToPage(page: number): void {
     });
 }
 
-/** Confirm and submit an Offer for Transfer action. Mirrors Show.vue and VeteranRow.vue behavior. */
-function confirmTransfer(url: string, label: string): void {
-    if (confirm(`Offer ${label} for transfer? This creates a transfer request that another trainer can complete.`)) {
-        router.post(url, {}, { preserveScroll: true });
-    }
-}
+const { offer, locked, feedback, notice, uncertain } = useTransfer();
 
 /** The four factor families the reference card names, with the published grade arithmetic (UMAMUSUME_REFERENCE.md §1.5.2). */
 const factorGrades: { family: string; note: string }[] = [
@@ -264,6 +260,11 @@ const factorGrades: { family: string; note: string }[] = [
                     </div>
                 </template>
             </PageHeader>
+        <p ref="notice" data-transfer-notice tabindex="-1" role="status" :aria-label="feedback || undefined"
+            :class="feedback ? 'mt-3 rounded-md border border-rule bg-raised p-3 text-sm text-ink-strong' : 'sr-only'">
+            {{ feedback }}
+            <a v-if="uncertain" :href="page.url" class="inline-flex min-h-11 items-center underline">Check latest records</a>
+        </p>
         </template>
 
         <p v-if="comparisonError" ref="refusal" role="alert" tabindex="-1" class="mb-4 text-sm text-risk">
@@ -483,9 +484,11 @@ const factorGrades: { family: string; note: string }[] = [
                             <td class="n">
                                 <div class="flex flex-col items-end">
                                     <LinkButton :href="veteran.veteran_url" variant="secondary" :aria-label="`Open ${veteran.label}`">Open</LinkButton>
-                                    <form v-if="veteran.transfer_url" @submit.prevent="confirmTransfer(veteran.transfer_url, veteran.label)">
+                                    <form v-if="veteran.transfer_url" @submit.prevent="offer(veteran, veteran.transfer_url)">
                                         <button
                                             type="submit"
+                                            :disabled="locked"
+                                            :aria-label="`Offer for Transfer · ${veteran.label} #${veteran.id}`"
                                             class="inline-flex min-h-11 items-center px-3 text-xs font-medium text-ink-muted underline hover:text-ink-strong"
                                         >
                                             Offer for Transfer

@@ -15,11 +15,12 @@
  * only. The absence is stated on the page, under "Not in this build", which is where the register
  * already puts it.
  */
+import { useTransfer } from '../../composables/useTransfer';
 import AppLayout from '../../layouts/AppLayout.vue';
 import ArtworkSlot from '../../components/ArtworkSlot.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import CareerReferencePanel, { type CareerReferencePayload } from '../../components/career/CareerReferencePanel.vue';
-import { Head, router } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 interface Veteran {
@@ -35,6 +36,7 @@ interface Veteran {
     hasSelection: boolean;
     builder_url: string | null;
     veteran_url: string;
+    transfer_url: string | null;
 }
 
 interface Absence {
@@ -90,19 +92,8 @@ const noStatsRecorded = computed((): boolean =>
     Object.values(props.stats).every((value) => value === null),
 );
 
-/**
- * Confirm, then offer through Inertia's own client: the shell carries no CSRF-echoing form
- * helper, and `router.post` sends the `X-XSRF-TOKEN` header the session verifies, where a
- * native `<form method="POST">` on this page would 419.
- */
-const offerTransfer = (): void => {
-    if (confirm(
-        `Offer "${props.veteran.trainee}" for transfer? ` +
-        'This will list the Veteran for transfer. On completion, the Veteran is permanently removed from your library.'
-    ) && props.transferUrl !== null) {
-        router.post(props.transferUrl, {}, { preserveScroll: true });
-    }
-}
+const { offer, locked, feedback, notice, uncertain } = useTransfer();
+
 </script>
 
 <template>
@@ -126,12 +117,18 @@ const offerTransfer = (): void => {
                     v-if="props.transferUrl"
                     type="button"
                     :class="`${doorClass} border border-action font-medium text-ink-strong`"
-                    @click="offerTransfer"
+                    :disabled="locked"
+                    @click="offer(props.veteran, props.transferUrl)"
                 >
                     Offer for Transfer
                 </button>
             </template>
         </PageHeader>
+        <p ref="notice" data-transfer-notice tabindex="-1" role="status" :aria-label="feedback || undefined"
+            :class="feedback ? 'mt-3 rounded-md border border-rule bg-raised p-3 text-sm text-ink-strong' : 'sr-only'">
+            {{ feedback }}
+            <a v-if="uncertain" :href="props.libraryUrl" class="inline-flex min-h-11 items-center underline">Check latest records</a>
+        </p>
 
         <!-- Same panel the run's Timeline renders, from the same payload: the Veteran is the run's
              record, so the published background must not differ between the two screens. -->
