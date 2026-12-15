@@ -900,27 +900,7 @@ async function render(browser, component, mode, width, height, theme = 'light', 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 try {
     const pages = () => JSON.parse(readFileSync(new URL('./frontend-lab-pages.json', import.meta.url)));
-    if (process.argv.includes('--summary')) {
-        const slots = routes['Career/DeckSelect'][1].slots;
-        for (const id of [1, 2]) {
-            const card = {
-                id, name: 'Fixture Card ' + id, type: 'speed', type_label: 'Speed', url: '/card', artworkURL: null,
-                rarity_word: 'SSR', scenario_link: 'unknown', effects: [], events: { covered: false, recorded_deck: true, items: [] },
-                ladder: [30, 35, 40, 45, 50].map((level, breaks) => ({
-                    level, breaks, is_maximum: breaks === 4, effects: [{ effect_id: 1, name: 'Fixture effect', display: String(level) }],
-                })),
-            };
-            Object.assign(slots[id - 1], { selected: String(id), card, ownership: 'OWNED', card_level: 30 });
-        }
-        for (const [w, h] of [[320, 568], [390, 900], [768, 1024], [1440, 900]])
-            await render(browser, 'Career/DeckSelect', 'standard', w, h);
-    } else if (process.argv.includes('--edges')) {
-        routes['Career/RaceDecision'] = pages()['Career/RaceDecision'];
-        for (const component of ['Career/RaceDecision', 'Veterans/Index'])
-            await render(browser, component, 'standard', 1440, 900, 'dark');
-        for (const accent of ['special-week', 'gold-ship'])
-            await render(browser, 'Dashboard', 'standard', 1440, 900, 'light', false, accent);
-    } else if (process.argv.includes('--journey')) {
+    if (process.argv.includes('--journey')) {
         for (const width of [320, 1440]) await render(browser, 'Career/ScenarioSelect', 'standard', width, 900);
     } else if (process.argv.includes('--text')) {
         for (const [w,h] of [[320,568],[390,844],[320,210]])
@@ -965,6 +945,26 @@ try {
             routes['Career/ScenarioDetail'] = ['/training-runs/1/scenario', data];
             for (const width of [320,1440]) await render(browser,'Career/ScenarioDetail','standard',width,900,theme);
         }
+    } else if (process.argv.includes('--summary')) {
+        const slots = routes['Career/DeckSelect'][1].slots;
+        for (const id of [1, 2]) {
+            const card = {
+                id, name: 'Fixture Card ' + id, type: 'speed', type_label: 'Speed', url: '/card', artworkURL: null,
+                rarity_word: 'SSR', scenario_link: 'unknown', effects: [], events: { covered: false, recorded_deck: true, items: [] },
+                ladder: [30, 35, 40, 45, 50].map((level, breaks) => ({
+                    level, breaks, is_maximum: breaks === 4, effects: [{ effect_id: 1, name: 'Fixture effect', display: String(level) }],
+                })),
+            };
+            Object.assign(slots[id - 1], { selected: String(id), card, ownership: 'OWNED', card_level: 30 });
+        }
+        for (const [w, h] of [[320, 568], [390, 900], [768, 1024], [1440, 900]])
+            await render(browser, 'Career/DeckSelect', 'standard', w, h);
+    } else if (process.argv.includes('--edges')) {
+        routes['Career/RaceDecision'] = pages()['Career/RaceDecision'];
+        for (const component of ['Career/RaceDecision', 'Veterans/Index'])
+            await render(browser, component, 'standard', 1440, 900, 'dark');
+        for (const accent of ['special-week', 'gold-ship'])
+            await render(browser, 'Dashboard', 'standard', 1440, 900, 'light', false, accent);
     } else if (process.argv.includes('--deck-focus')) {
         routes['Support/Builder'] = pages()['Support/Builder'];
         for (const [width, height] of [[320, 568], [390, 900], [768, 800], [1440, 900]])
