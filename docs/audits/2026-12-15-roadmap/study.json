@@ -1,0 +1,2264 @@
+{
+  "manifest": "7852994afac293f9615f70a595a8853b69fce80387b7f16264610441c03829d4",
+  "cases": {
+    "Preferences-Edit-compact-1280-eva01-open": {
+      "probes": [
+        {
+          "gaps": [
+            null,
+            null
+          ],
+          "order": [
+            "layout",
+            "theme",
+            "accents",
+            "dashboard",
+            "targets",
+            "general",
+            "data"
+          ],
+          "height": 2935,
+          "cardHeights": [
+            303,
+            365,
+            571,
+            406,
+            680,
+            329,
+            198
+          ],
+          "overflow": [],
+          "variant": "current",
+          "issues": [],
+          "property": "current",
+          "focus": {
+            "name": "settings[stat_target_defaults][Speed]",
+            "outline": "solid",
+            "inView": true
+          },
+          "controlCount": 34
+        },
+        {
+          "gaps": [
+            null,
+            null
+          ],
+          "order": [
+            "layout",
+            "theme",
+            "accents",
+            "dashboard",
+            "targets",
+            "general",
+            "data"
+          ],
+          "height": 3060,
+          "cardHeights": [
+            303,
+            365,
+            571,
+            406,
+            770,
+            329,
+            233
+          ],
+          "overflow": [],
+          "variant": "paired",
+          "issues": [],
+          "property": "paired",
+          "focus": {
+            "name": "settings[stat_target_defaults][Speed]",
+            "outline": "solid",
+            "inView": true
+          },
+          "controlCount": 34
+        },
+        {
+          "gaps": [
+            null,
+            null
+          ],
+          "order": [
+            "layout",
+            "theme",
+            "accents",
+            "dashboard",
+            "targets",
+            "general",
+            "data"
+          ],
+          "height": 2935,
+          "cardHeights": [
+            303,
+            365,
+            571,
+            406,
+            680,
+            329,
+            198
+          ],
+          "overflow": [],
+          "variant": "compact",
+          "issues": [],
+          "property": "compact",
+          "focus": {
+            "name": "settings[stat_target_defaults][Speed]",
+            "outline": "solid",
+            "inView": true
+          },
+          "controlCount": 34
+        }
+      ],
+      "state": {
+        "viewport": [
+          1280,
+          1080
+        ],
+        "overflow": false,
+        "appearance": {
+          "theme": "eva01"
+        },
+        "mode": "compact",
+        "heading": {
+          "x": 400,
+          "y": 109,
+          "width": 594.875,
+          "height": 33.59375,
+          "top": 109,
+          "right": 994.875,
+          "bottom": 142.59375,
+          "left": 400
+        },
+        "left": 400,
+        "width": 716,
+        "tracks": 1,
+        "outer": [
+          716
+        ],
+        "gap": 14,
+        "cards": [
+          {
+            "x": 400,
+            "y": 280.59375,
+            "width": 716,
+            "height": 302.75,
+            "top": 280.59375,
+            "right": 1116,
+            "bottom": 583.34375,
+            "left": 400,
+            "id": "layout",
+            "overflow": false
+          },
+          {
+            "x": 400,
+            "y": 597.34375,
+            "width": 716,
+            "height": 364.890625,
+            "top": 597.34375,
+            "right": 1116,
+            "bottom": 962.234375,
+            "left": 400,
+            "id": "theme",
+            "overflow": false
+          },
+          {
+            "x": 400,
+            "y": 976.234375,
+            "width": 716,
+            "height": 570.5,
+            "top": 976.234375,
+            "right": 1116,
+            "bottom": 1546.734375,
+            "left": 400,
+            "id": "accents",
+            "overflow": false
+          },
+          {
+            "x": 400,
+            "y": 1560.734375,
+            "width": 716,
+            "height": 406,
+            "top": 1560.734375,
+            "right": 1116,
+            "bottom": 1966.734375,
+            "left": 400,
+            "id": "dashboard",
+            "overflow": false
+          },
+          {
+            "x": 400,
+            "y": 1980.734375,
+            "width": 716,
+            "height": 680,
+            "top": 1980.734375,
+            "right": 1116,
+            "bottom": 2660.734375,
+            "left": 400,
+            "id": "targets",
+            "overflow": false
+          },
+          {
+            "x": 400,
+            "y": 2674.734375,
+            "width": 716,
+            "height": 329,
+            "top": 2674.734375,
+            "right": 1116,
+            "bottom": 3003.734375,
+            "left": 400,
+            "id": "general",
+            "overflow": false
+          },
+          {
+            "x": 400,
+            "y": 3017.734375,
+            "width": 716,
+            "height": 198,
+            "top": 3017.734375,
+            "right": 1116,
+            "bottom": 3215.734375,
+            "left": 400,
+            "id": "data",
+            "overflow": false
+          }
+        ],
+        "inner": 680,
+        "columns": 2,
+        "accentGap": "10px",
+        "themeWidth": 680,
+        "themeColumns": 2,
+        "tiles": [
+          335,
+          335,
+          335,
+          335,
+          335,
+          335,
+          335,
+          335,
+          335,
+          335,
+          335
+        ],
+        "rects": [
+          {
+            "x": 419,
+            "y": 1117.234375,
+            "width": 335,
+            "height": 60.75,
+            "top": 1117.234375,
+            "right": 754,
+            "bottom": 1177.984375,
+            "left": 419
+          },
+          {
+            "x": 764,
+            "y": 1117.234375,
+            "width": 335,
+            "height": 60.75,
+            "top": 1117.234375,
+            "right": 1099,
+            "bottom": 1177.984375,
+            "left": 764
+          },
+          {
+            "x": 419,
+            "y": 1187.984375,
+            "width": 335,
+            "height": 60.75,
+            "top": 1187.984375,
+            "right": 754,
+            "bottom": 1248.734375,
+            "left": 419
+          },
+          {
+            "x": 764,
+            "y": 1187.984375,
+            "width": 335,
+            "height": 60.75,
+            "top": 1187.984375,
+            "right": 1099,
+            "bottom": 1248.734375,
+            "left": 764
+          },
+          {
+            "x": 419,
+            "y": 1258.734375,
+            "width": 335,
+            "height": 60.75,
+            "top": 1258.734375,
+            "right": 754,
+            "bottom": 1319.484375,
+            "left": 419
+          },
+          {
+            "x": 764,
+            "y": 1258.734375,
+            "width": 335,
+            "height": 60.75,
+            "top": 1258.734375,
+            "right": 1099,
+            "bottom": 1319.484375,
+            "left": 764
+          },
+          {
+            "x": 419,
+            "y": 1329.484375,
+            "width": 335,
+            "height": 60.75,
+            "top": 1329.484375,
+            "right": 754,
+            "bottom": 1390.234375,
+            "left": 419
+          },
+          {
+            "x": 764,
+            "y": 1329.484375,
+            "width": 335,
+            "height": 60.75,
+            "top": 1329.484375,
+            "right": 1099,
+            "bottom": 1390.234375,
+            "left": 764
+          },
+          {
+            "x": 419,
+            "y": 1400.234375,
+            "width": 335,
+            "height": 60.75,
+            "top": 1400.234375,
+            "right": 754,
+            "bottom": 1460.984375,
+            "left": 419
+          },
+          {
+            "x": 764,
+            "y": 1400.234375,
+            "width": 335,
+            "height": 60.75,
+            "top": 1400.234375,
+            "right": 1099,
+            "bottom": 1460.984375,
+            "left": 764
+          },
+          {
+            "x": 419,
+            "y": 1470.984375,
+            "width": 335,
+            "height": 60.75,
+            "top": 1470.984375,
+            "right": 754,
+            "bottom": 1531.734375,
+            "left": 419
+          }
+        ],
+        "clipped": []
+      },
+      "assets": {
+        "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+        "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+        "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+        "/build/assets/spa-D1SoBBit.js": "76b58b8691a718868c5cb2bf4e035a4a32663931e30edf2832da2c00d62131b5",
+        "/build/assets/Edit-BdYFQeab.js": "4e0bb6293882462122774193e16e2ed433f825aa4f058991bc8f2ee15402776f",
+        "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-COtjr4SA.js": "bf6cee162e1b3f3194fa8e3d560d1a7e1f532c301b86ca842d8e8585692e1353",
+        "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-DAteNZD2.js": "28b2372ac956a075f16a9d63dfa0598177ee0c4d839b94701ca7603d012f8e3d",
+        "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CnbmoYSE.js": "af498cf0850a53beb510759efbb7b9fa4466c5142ef9c2f3cfc4fed90bc8bf49",
+        "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+        "/build/assets/BaseRadio.vue_vue_type_script_setup_true_lang-DlgANF3L.js": "0c500dc8597af3a5f517b378d30e76985989dcd45842c6b0a0708d22006a6c7f",
+        "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-CGiGfiU7.js": "b02455faabf11660c42cba428940b7b8a38140cb15c131f266f030a92919ee4c",
+        "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+        "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-BnrjX8oQ.js": "c8cead2acf1ea3272087b22eb363803f54e20efe168567424e67bf86fc726a9d",
+        "/build/assets/Note-CqLgFq2L.js": "3b53ef75932399e9eba80da7227bf3d952e22ae64e39a4db86c716ae7684127d",
+        "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js": "cb85b0f263dbe24e857338301c0627076592e9f1f1a5662929f86d2c126444aa",
+        "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-CaOWyIUx.js": "401ff9eddbb1d5e45e6c5c207338486034c54902d7d2047cfd699df72ba2624e",
+        "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+        "/build/assets/backdrop-eva01-1920-9IDm56G6.webp": "7915fd9d4d690fb682eacd3cc87524693c0d712590bedcfc22a1aecfee0705a8"
+      }
+    },
+    "Preferences-Edit-compact-320-light-open": {
+      "probes": [
+        {
+          "gaps": [
+            null,
+            null
+          ],
+          "order": [
+            "layout",
+            "theme",
+            "accents",
+            "dashboard",
+            "targets",
+            "general",
+            "data"
+          ],
+          "height": 3745,
+          "cardHeights": [
+            408,
+            524,
+            960,
+            406,
+            698,
+            451,
+            214
+          ],
+          "overflow": [],
+          "variant": "current",
+          "issues": [],
+          "property": "current",
+          "focus": {
+            "name": "settings[stat_target_defaults][Speed]",
+            "outline": "solid",
+            "inView": true
+          },
+          "controlCount": 33
+        },
+        {
+          "gaps": [
+            null,
+            null
+          ],
+          "order": [
+            "layout",
+            "theme",
+            "accents",
+            "dashboard",
+            "targets",
+            "general",
+            "data"
+          ],
+          "height": 3896,
+          "cardHeights": [
+            408,
+            524,
+            960,
+            406,
+            788,
+            451,
+            275
+          ],
+          "overflow": [],
+          "variant": "paired",
+          "issues": [],
+          "property": "paired",
+          "focus": {
+            "name": "settings[stat_target_defaults][Speed]",
+            "outline": "solid",
+            "inView": true
+          },
+          "controlCount": 33
+        },
+        {
+          "gaps": [
+            null,
+            null
+          ],
+          "order": [
+            "layout",
+            "theme",
+            "accents",
+            "dashboard",
+            "targets",
+            "general",
+            "data"
+          ],
+          "height": 3745,
+          "cardHeights": [
+            408,
+            524,
+            960,
+            406,
+            698,
+            451,
+            214
+          ],
+          "overflow": [],
+          "variant": "compact",
+          "issues": [],
+          "property": "compact",
+          "focus": {
+            "name": "settings[stat_target_defaults][Speed]",
+            "outline": "solid",
+            "inView": true
+          },
+          "controlCount": 33
+        }
+      ],
+      "state": {
+        "viewport": [
+          320,
+          1080
+        ],
+        "overflow": false,
+        "appearance": {
+          "theme": "light",
+          "characterAccent": "symboli-rudolf"
+        },
+        "mode": "compact",
+        "heading": {
+          "x": 16,
+          "y": 109,
+          "width": 288,
+          "height": 33.59375,
+          "top": 109,
+          "right": 304,
+          "bottom": 142.59375,
+          "left": 16
+        },
+        "left": 16,
+        "width": 288,
+        "tracks": 1,
+        "outer": [
+          288
+        ],
+        "gap": 14,
+        "cards": [
+          {
+            "x": 16,
+            "y": 300.59375,
+            "width": 288,
+            "height": 407.75,
+            "top": 300.59375,
+            "right": 304,
+            "bottom": 708.34375,
+            "left": 16,
+            "id": "layout",
+            "overflow": false
+          },
+          {
+            "x": 16,
+            "y": 722.34375,
+            "width": 288,
+            "height": 523.671875,
+            "top": 722.34375,
+            "right": 304,
+            "bottom": 1246.015625,
+            "left": 16,
+            "id": "theme",
+            "overflow": false
+          },
+          {
+            "x": 16,
+            "y": 1260.015625,
+            "width": 288,
+            "height": 960.25,
+            "top": 1260.015625,
+            "right": 304,
+            "bottom": 2220.265625,
+            "left": 16,
+            "id": "accents",
+            "overflow": false
+          },
+          {
+            "x": 16,
+            "y": 2234.265625,
+            "width": 288,
+            "height": 406,
+            "top": 2234.265625,
+            "right": 304,
+            "bottom": 2640.265625,
+            "left": 16,
+            "id": "dashboard",
+            "overflow": false
+          },
+          {
+            "x": 16,
+            "y": 2654.265625,
+            "width": 288,
+            "height": 698,
+            "top": 2654.265625,
+            "right": 304,
+            "bottom": 3352.265625,
+            "left": 16,
+            "id": "targets",
+            "overflow": false
+          },
+          {
+            "x": 16,
+            "y": 3366.265625,
+            "width": 288,
+            "height": 451,
+            "top": 3366.265625,
+            "right": 304,
+            "bottom": 3817.265625,
+            "left": 16,
+            "id": "general",
+            "overflow": false
+          },
+          {
+            "x": 16,
+            "y": 3831.265625,
+            "width": 288,
+            "height": 214,
+            "top": 3831.265625,
+            "right": 304,
+            "bottom": 4045.265625,
+            "left": 16,
+            "id": "data",
+            "overflow": false
+          }
+        ],
+        "inner": 252,
+        "columns": 1,
+        "accentGap": "10px",
+        "themeWidth": 252,
+        "themeColumns": 1,
+        "tiles": [
+          252,
+          252,
+          252,
+          252,
+          252,
+          252,
+          252,
+          252,
+          252,
+          252,
+          252
+        ],
+        "rects": [
+          {
+            "x": 35,
+            "y": 1437.015625,
+            "width": 252,
+            "height": 60.75,
+            "top": 1437.015625,
+            "right": 287,
+            "bottom": 1497.765625,
+            "left": 35
+          },
+          {
+            "x": 35,
+            "y": 1507.765625,
+            "width": 252,
+            "height": 60.75,
+            "top": 1507.765625,
+            "right": 287,
+            "bottom": 1568.515625,
+            "left": 35
+          },
+          {
+            "x": 35,
+            "y": 1578.515625,
+            "width": 252,
+            "height": 60.75,
+            "top": 1578.515625,
+            "right": 287,
+            "bottom": 1639.265625,
+            "left": 35
+          },
+          {
+            "x": 35,
+            "y": 1649.265625,
+            "width": 252,
+            "height": 60.75,
+            "top": 1649.265625,
+            "right": 287,
+            "bottom": 1710.015625,
+            "left": 35
+          },
+          {
+            "x": 35,
+            "y": 1720.015625,
+            "width": 252,
+            "height": 60.75,
+            "top": 1720.015625,
+            "right": 287,
+            "bottom": 1780.765625,
+            "left": 35
+          },
+          {
+            "x": 35,
+            "y": 1790.765625,
+            "width": 252,
+            "height": 60.75,
+            "top": 1790.765625,
+            "right": 287,
+            "bottom": 1851.515625,
+            "left": 35
+          },
+          {
+            "x": 35,
+            "y": 1861.515625,
+            "width": 252,
+            "height": 60.75,
+            "top": 1861.515625,
+            "right": 287,
+            "bottom": 1922.265625,
+            "left": 35
+          },
+          {
+            "x": 35,
+            "y": 1932.265625,
+            "width": 252,
+            "height": 60.75,
+            "top": 1932.265625,
+            "right": 287,
+            "bottom": 1993.015625,
+            "left": 35
+          },
+          {
+            "x": 35,
+            "y": 2003.015625,
+            "width": 252,
+            "height": 60.75,
+            "top": 2003.015625,
+            "right": 287,
+            "bottom": 2063.765625,
+            "left": 35
+          },
+          {
+            "x": 35,
+            "y": 2073.765625,
+            "width": 252,
+            "height": 60.75,
+            "top": 2073.765625,
+            "right": 287,
+            "bottom": 2134.515625,
+            "left": 35
+          },
+          {
+            "x": 35,
+            "y": 2144.515625,
+            "width": 252,
+            "height": 60.75,
+            "top": 2144.515625,
+            "right": 287,
+            "bottom": 2205.265625,
+            "left": 35
+          }
+        ],
+        "clipped": []
+      },
+      "assets": {
+        "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+        "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+        "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+        "/build/assets/spa-D1SoBBit.js": "76b58b8691a718868c5cb2bf4e035a4a32663931e30edf2832da2c00d62131b5",
+        "/build/assets/Edit-BdYFQeab.js": "4e0bb6293882462122774193e16e2ed433f825aa4f058991bc8f2ee15402776f",
+        "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-COtjr4SA.js": "bf6cee162e1b3f3194fa8e3d560d1a7e1f532c301b86ca842d8e8585692e1353",
+        "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-BnrjX8oQ.js": "c8cead2acf1ea3272087b22eb363803f54e20efe168567424e67bf86fc726a9d",
+        "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-CaOWyIUx.js": "401ff9eddbb1d5e45e6c5c207338486034c54902d7d2047cfd699df72ba2624e",
+        "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+        "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-CGiGfiU7.js": "b02455faabf11660c42cba428940b7b8a38140cb15c131f266f030a92919ee4c",
+        "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+        "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CnbmoYSE.js": "af498cf0850a53beb510759efbb7b9fa4466c5142ef9c2f3cfc4fed90bc8bf49",
+        "/build/assets/Note-CqLgFq2L.js": "3b53ef75932399e9eba80da7227bf3d952e22ae64e39a4db86c716ae7684127d",
+        "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-DAteNZD2.js": "28b2372ac956a075f16a9d63dfa0598177ee0c4d839b94701ca7603d012f8e3d",
+        "/build/assets/BaseRadio.vue_vue_type_script_setup_true_lang-DlgANF3L.js": "0c500dc8597af3a5f517b378d30e76985989dcd45842c6b0a0708d22006a6c7f",
+        "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js": "cb85b0f263dbe24e857338301c0627076592e9f1f1a5662929f86d2c126444aa",
+        "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a"
+      }
+    },
+    "Preferences-Edit-standard-1920-light-open": {
+      "probes": [
+        {
+          "gaps": [
+            114,
+            163
+          ],
+          "order": [
+            "layout",
+            "theme",
+            "accents",
+            "dashboard",
+            "targets",
+            "general",
+            "data"
+          ],
+          "height": 1525,
+          "cardHeights": [
+            321,
+            311,
+            395,
+            406,
+            292,
+            361,
+            198
+          ],
+          "overflow": [],
+          "variant": "current",
+          "issues": [],
+          "property": "current",
+          "focus": {
+            "name": "settings[stat_target_defaults][Speed]",
+            "outline": "solid",
+            "inView": true
+          },
+          "controlCount": 33
+        },
+        {
+          "gaps": [
+            52,
+            107
+          ],
+          "order": [
+            "layout",
+            "theme",
+            "accents",
+            "dashboard",
+            "targets",
+            "general",
+            "data"
+          ],
+          "height": 1499,
+          "cardHeights": [
+            321,
+            311,
+            395,
+            380,
+            328,
+            361,
+            254
+          ],
+          "overflow": [],
+          "variant": "paired",
+          "issues": [],
+          "property": "paired",
+          "focus": {
+            "name": "settings[stat_target_defaults][Speed]",
+            "outline": "solid",
+            "inView": true
+          },
+          "controlCount": 33
+        },
+        {
+          "gaps": [
+            78,
+            101
+          ],
+          "order": [
+            "layout",
+            "theme",
+            "accents",
+            "dashboard",
+            "targets",
+            "general",
+            "data"
+          ],
+          "height": 1450,
+          "cardHeights": [
+            321,
+            311,
+            395,
+            380,
+            302,
+            312,
+            211
+          ],
+          "overflow": [],
+          "variant": "compact",
+          "issues": [],
+          "property": "compact",
+          "focus": {
+            "name": "settings[stat_target_defaults][Speed]",
+            "outline": "solid",
+            "inView": true
+          },
+          "controlCount": 33
+        }
+      ],
+      "state": {
+        "viewport": [
+          1920,
+          1080
+        ],
+        "overflow": false,
+        "appearance": {
+          "theme": "light",
+          "characterAccent": "symboli-rudolf"
+        },
+        "mode": "standard",
+        "heading": {
+          "x": 528,
+          "y": 109,
+          "width": 594.875,
+          "height": 33.59375,
+          "top": 109,
+          "right": 1122.875,
+          "bottom": 142.59375,
+          "left": 528
+        },
+        "left": 528,
+        "width": 1100,
+        "tracks": 2,
+        "outer": [
+          543,
+          543
+        ],
+        "gap": 14,
+        "cards": [
+          {
+            "x": 528,
+            "y": 220.59375,
+            "width": 543,
+            "height": 320.75,
+            "top": 220.59375,
+            "right": 1071,
+            "bottom": 541.34375,
+            "left": 528,
+            "id": "layout",
+            "overflow": false
+          },
+          {
+            "x": 1085,
+            "y": 220.59375,
+            "width": 543,
+            "height": 311.390625,
+            "top": 220.59375,
+            "right": 1628,
+            "bottom": 531.984375,
+            "left": 1085,
+            "id": "theme",
+            "overflow": false
+          },
+          {
+            "x": 528,
+            "y": 555.34375,
+            "width": 1100,
+            "height": 395,
+            "top": 555.34375,
+            "right": 1628,
+            "bottom": 950.34375,
+            "left": 528,
+            "id": "accents",
+            "overflow": false
+          },
+          {
+            "x": 528,
+            "y": 964.34375,
+            "width": 543,
+            "height": 406,
+            "top": 964.34375,
+            "right": 1071,
+            "bottom": 1370.34375,
+            "left": 528,
+            "id": "dashboard",
+            "overflow": false
+          },
+          {
+            "x": 1085,
+            "y": 964.34375,
+            "width": 543,
+            "height": 292,
+            "top": 964.34375,
+            "right": 1628,
+            "bottom": 1256.34375,
+            "left": 1085,
+            "id": "targets",
+            "overflow": false
+          },
+          {
+            "x": 528,
+            "y": 1384.34375,
+            "width": 543,
+            "height": 361,
+            "top": 1384.34375,
+            "right": 1071,
+            "bottom": 1745.34375,
+            "left": 528,
+            "id": "general",
+            "overflow": false
+          },
+          {
+            "x": 1085,
+            "y": 1384.34375,
+            "width": 543,
+            "height": 198,
+            "top": 1384.34375,
+            "right": 1628,
+            "bottom": 1582.34375,
+            "left": 1085,
+            "id": "data",
+            "overflow": false
+          }
+        ],
+        "inner": 1064,
+        "columns": 3,
+        "accentGap": "10px",
+        "themeWidth": 507,
+        "themeColumns": 2,
+        "tiles": [
+          348,
+          348,
+          348,
+          348,
+          348,
+          348,
+          348,
+          348,
+          348,
+          348,
+          348
+        ],
+        "rects": [
+          {
+            "x": 547,
+            "y": 662.34375,
+            "width": 348,
+            "height": 60.75,
+            "top": 662.34375,
+            "right": 895,
+            "bottom": 723.09375,
+            "left": 547
+          },
+          {
+            "x": 905,
+            "y": 662.34375,
+            "width": 348,
+            "height": 60.75,
+            "top": 662.34375,
+            "right": 1253,
+            "bottom": 723.09375,
+            "left": 905
+          },
+          {
+            "x": 1263,
+            "y": 662.34375,
+            "width": 348,
+            "height": 60.75,
+            "top": 662.34375,
+            "right": 1611,
+            "bottom": 723.09375,
+            "left": 1263
+          },
+          {
+            "x": 547,
+            "y": 733.09375,
+            "width": 348,
+            "height": 60.75,
+            "top": 733.09375,
+            "right": 895,
+            "bottom": 793.84375,
+            "left": 547
+          },
+          {
+            "x": 905,
+            "y": 733.09375,
+            "width": 348,
+            "height": 60.75,
+            "top": 733.09375,
+            "right": 1253,
+            "bottom": 793.84375,
+            "left": 905
+          },
+          {
+            "x": 1263,
+            "y": 733.09375,
+            "width": 348,
+            "height": 60.75,
+            "top": 733.09375,
+            "right": 1611,
+            "bottom": 793.84375,
+            "left": 1263
+          },
+          {
+            "x": 547,
+            "y": 803.84375,
+            "width": 348,
+            "height": 60.75,
+            "top": 803.84375,
+            "right": 895,
+            "bottom": 864.59375,
+            "left": 547
+          },
+          {
+            "x": 905,
+            "y": 803.84375,
+            "width": 348,
+            "height": 60.75,
+            "top": 803.84375,
+            "right": 1253,
+            "bottom": 864.59375,
+            "left": 905
+          },
+          {
+            "x": 1263,
+            "y": 803.84375,
+            "width": 348,
+            "height": 60.75,
+            "top": 803.84375,
+            "right": 1611,
+            "bottom": 864.59375,
+            "left": 1263
+          },
+          {
+            "x": 547,
+            "y": 874.59375,
+            "width": 348,
+            "height": 60.75,
+            "top": 874.59375,
+            "right": 895,
+            "bottom": 935.34375,
+            "left": 547
+          },
+          {
+            "x": 905,
+            "y": 874.59375,
+            "width": 348,
+            "height": 60.75,
+            "top": 874.59375,
+            "right": 1253,
+            "bottom": 935.34375,
+            "left": 905
+          }
+        ],
+        "clipped": []
+      },
+      "assets": {
+        "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+        "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+        "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+        "/build/assets/spa-D1SoBBit.js": "76b58b8691a718868c5cb2bf4e035a4a32663931e30edf2832da2c00d62131b5",
+        "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CnbmoYSE.js": "af498cf0850a53beb510759efbb7b9fa4466c5142ef9c2f3cfc4fed90bc8bf49",
+        "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-COtjr4SA.js": "bf6cee162e1b3f3194fa8e3d560d1a7e1f532c301b86ca842d8e8585692e1353",
+        "/build/assets/Edit-BdYFQeab.js": "4e0bb6293882462122774193e16e2ed433f825aa4f058991bc8f2ee15402776f",
+        "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-DAteNZD2.js": "28b2372ac956a075f16a9d63dfa0598177ee0c4d839b94701ca7603d012f8e3d",
+        "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-BnrjX8oQ.js": "c8cead2acf1ea3272087b22eb363803f54e20efe168567424e67bf86fc726a9d",
+        "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-CaOWyIUx.js": "401ff9eddbb1d5e45e6c5c207338486034c54902d7d2047cfd699df72ba2624e",
+        "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-CGiGfiU7.js": "b02455faabf11660c42cba428940b7b8a38140cb15c131f266f030a92919ee4c",
+        "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+        "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+        "/build/assets/Note-CqLgFq2L.js": "3b53ef75932399e9eba80da7227bf3d952e22ae64e39a4db86c716ae7684127d",
+        "/build/assets/BaseRadio.vue_vue_type_script_setup_true_lang-DlgANF3L.js": "0c500dc8597af3a5f517b378d30e76985989dcd45842c6b0a0708d22006a6c7f",
+        "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js": "cb85b0f263dbe24e857338301c0627076592e9f1f1a5662929f86d2c126444aa",
+        "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a"
+      }
+    },
+    "Preferences-Edit-standard-390-dark-open": {
+      "probes": [
+        {
+          "gaps": [
+            null,
+            null
+          ],
+          "order": [
+            "layout",
+            "theme",
+            "accents",
+            "dashboard",
+            "targets",
+            "general",
+            "data"
+          ],
+          "height": 3584,
+          "cardHeights": [
+            338,
+            471,
+            942,
+            406,
+            698,
+            431,
+            214
+          ],
+          "overflow": [],
+          "variant": "current",
+          "issues": [],
+          "property": "current",
+          "focus": {
+            "name": "settings[stat_target_defaults][Speed]",
+            "outline": "solid",
+            "inView": true
+          },
+          "controlCount": 33
+        },
+        {
+          "gaps": [
+            null,
+            null
+          ],
+          "order": [
+            "layout",
+            "theme",
+            "accents",
+            "dashboard",
+            "targets",
+            "general",
+            "data"
+          ],
+          "height": 3714,
+          "cardHeights": [
+            338,
+            471,
+            942,
+            406,
+            788,
+            431,
+            254
+          ],
+          "overflow": [],
+          "variant": "paired",
+          "issues": [],
+          "property": "paired",
+          "focus": {
+            "name": "settings[stat_target_defaults][Speed]",
+            "outline": "solid",
+            "inView": true
+          },
+          "controlCount": 33
+        },
+        {
+          "gaps": [
+            null,
+            null
+          ],
+          "order": [
+            "layout",
+            "theme",
+            "accents",
+            "dashboard",
+            "targets",
+            "general",
+            "data"
+          ],
+          "height": 3584,
+          "cardHeights": [
+            338,
+            471,
+            942,
+            406,
+            698,
+            431,
+            214
+          ],
+          "overflow": [],
+          "variant": "compact",
+          "issues": [],
+          "property": "compact",
+          "focus": {
+            "name": "settings[stat_target_defaults][Speed]",
+            "outline": "solid",
+            "inView": true
+          },
+          "controlCount": 33
+        }
+      ],
+      "state": {
+        "viewport": [
+          390,
+          1080
+        ],
+        "overflow": false,
+        "appearance": {
+          "theme": "dark",
+          "characterAccent": "symboli-rudolf"
+        },
+        "mode": "standard",
+        "heading": {
+          "x": 16,
+          "y": 109,
+          "width": 358,
+          "height": 33.59375,
+          "top": 109,
+          "right": 374,
+          "bottom": 142.59375,
+          "left": 16
+        },
+        "left": 16,
+        "width": 358,
+        "tracks": 1,
+        "outer": [
+          358
+        ],
+        "gap": 14,
+        "cards": [
+          {
+            "x": 16,
+            "y": 300.59375,
+            "width": 358,
+            "height": 338,
+            "top": 300.59375,
+            "right": 374,
+            "bottom": 638.59375,
+            "left": 16,
+            "id": "layout",
+            "overflow": false
+          },
+          {
+            "x": 16,
+            "y": 652.59375,
+            "width": 358,
+            "height": 471.03125,
+            "top": 652.59375,
+            "right": 374,
+            "bottom": 1123.625,
+            "left": 16,
+            "id": "theme",
+            "overflow": false
+          },
+          {
+            "x": 16,
+            "y": 1137.625,
+            "width": 358,
+            "height": 942.25,
+            "top": 1137.625,
+            "right": 374,
+            "bottom": 2079.875,
+            "left": 16,
+            "id": "accents",
+            "overflow": false
+          },
+          {
+            "x": 16,
+            "y": 2093.875,
+            "width": 358,
+            "height": 406,
+            "top": 2093.875,
+            "right": 374,
+            "bottom": 2499.875,
+            "left": 16,
+            "id": "dashboard",
+            "overflow": false
+          },
+          {
+            "x": 16,
+            "y": 2513.875,
+            "width": 358,
+            "height": 698,
+            "top": 2513.875,
+            "right": 374,
+            "bottom": 3211.875,
+            "left": 16,
+            "id": "targets",
+            "overflow": false
+          },
+          {
+            "x": 16,
+            "y": 3225.875,
+            "width": 358,
+            "height": 431,
+            "top": 3225.875,
+            "right": 374,
+            "bottom": 3656.875,
+            "left": 16,
+            "id": "general",
+            "overflow": false
+          },
+          {
+            "x": 16,
+            "y": 3670.875,
+            "width": 358,
+            "height": 214,
+            "top": 3670.875,
+            "right": 374,
+            "bottom": 3884.875,
+            "left": 16,
+            "id": "data",
+            "overflow": false
+          }
+        ],
+        "inner": 322,
+        "columns": 1,
+        "accentGap": "10px",
+        "themeWidth": 322,
+        "themeColumns": 1,
+        "tiles": [
+          322,
+          322,
+          322,
+          322,
+          322,
+          322,
+          322,
+          322,
+          322,
+          322,
+          322
+        ],
+        "rects": [
+          {
+            "x": 35,
+            "y": 1296.625,
+            "width": 322,
+            "height": 60.75,
+            "top": 1296.625,
+            "right": 357,
+            "bottom": 1357.375,
+            "left": 35
+          },
+          {
+            "x": 35,
+            "y": 1367.375,
+            "width": 322,
+            "height": 60.75,
+            "top": 1367.375,
+            "right": 357,
+            "bottom": 1428.125,
+            "left": 35
+          },
+          {
+            "x": 35,
+            "y": 1438.125,
+            "width": 322,
+            "height": 60.75,
+            "top": 1438.125,
+            "right": 357,
+            "bottom": 1498.875,
+            "left": 35
+          },
+          {
+            "x": 35,
+            "y": 1508.875,
+            "width": 322,
+            "height": 60.75,
+            "top": 1508.875,
+            "right": 357,
+            "bottom": 1569.625,
+            "left": 35
+          },
+          {
+            "x": 35,
+            "y": 1579.625,
+            "width": 322,
+            "height": 60.75,
+            "top": 1579.625,
+            "right": 357,
+            "bottom": 1640.375,
+            "left": 35
+          },
+          {
+            "x": 35,
+            "y": 1650.375,
+            "width": 322,
+            "height": 60.75,
+            "top": 1650.375,
+            "right": 357,
+            "bottom": 1711.125,
+            "left": 35
+          },
+          {
+            "x": 35,
+            "y": 1721.125,
+            "width": 322,
+            "height": 60.75,
+            "top": 1721.125,
+            "right": 357,
+            "bottom": 1781.875,
+            "left": 35
+          },
+          {
+            "x": 35,
+            "y": 1791.875,
+            "width": 322,
+            "height": 60.75,
+            "top": 1791.875,
+            "right": 357,
+            "bottom": 1852.625,
+            "left": 35
+          },
+          {
+            "x": 35,
+            "y": 1862.625,
+            "width": 322,
+            "height": 60.75,
+            "top": 1862.625,
+            "right": 357,
+            "bottom": 1923.375,
+            "left": 35
+          },
+          {
+            "x": 35,
+            "y": 1933.375,
+            "width": 322,
+            "height": 60.75,
+            "top": 1933.375,
+            "right": 357,
+            "bottom": 1994.125,
+            "left": 35
+          },
+          {
+            "x": 35,
+            "y": 2004.125,
+            "width": 322,
+            "height": 60.75,
+            "top": 2004.125,
+            "right": 357,
+            "bottom": 2064.875,
+            "left": 35
+          }
+        ],
+        "clipped": []
+      },
+      "assets": {
+        "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+        "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+        "/build/assets/spa-D1SoBBit.js": "76b58b8691a718868c5cb2bf4e035a4a32663931e30edf2832da2c00d62131b5",
+        "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+        "/build/assets/Edit-BdYFQeab.js": "4e0bb6293882462122774193e16e2ed433f825aa4f058991bc8f2ee15402776f",
+        "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-DAteNZD2.js": "28b2372ac956a075f16a9d63dfa0598177ee0c4d839b94701ca7603d012f8e3d",
+        "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CnbmoYSE.js": "af498cf0850a53beb510759efbb7b9fa4466c5142ef9c2f3cfc4fed90bc8bf49",
+        "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-BnrjX8oQ.js": "c8cead2acf1ea3272087b22eb363803f54e20efe168567424e67bf86fc726a9d",
+        "/build/assets/BaseRadio.vue_vue_type_script_setup_true_lang-DlgANF3L.js": "0c500dc8597af3a5f517b378d30e76985989dcd45842c6b0a0708d22006a6c7f",
+        "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-CaOWyIUx.js": "401ff9eddbb1d5e45e6c5c207338486034c54902d7d2047cfd699df72ba2624e",
+        "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+        "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-CGiGfiU7.js": "b02455faabf11660c42cba428940b7b8a38140cb15c131f266f030a92919ee4c",
+        "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+        "/build/assets/Note-CqLgFq2L.js": "3b53ef75932399e9eba80da7227bf3d952e22ae64e39a4db86c716ae7684127d",
+        "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js": "cb85b0f263dbe24e857338301c0627076592e9f1f1a5662929f86d2c126444aa",
+        "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-COtjr4SA.js": "bf6cee162e1b3f3194fa8e3d560d1a7e1f532c301b86ca842d8e8585692e1353",
+        "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+        "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd"
+      }
+    },
+    "Preferences-Edit-wide-1440-dark-open": {
+      "probes": [
+        {
+          "gaps": [
+            114,
+            163
+          ],
+          "order": [
+            "layout",
+            "theme",
+            "accents",
+            "dashboard",
+            "targets",
+            "general",
+            "data"
+          ],
+          "height": 1525,
+          "cardHeights": [
+            321,
+            311,
+            395,
+            406,
+            292,
+            361,
+            198
+          ],
+          "overflow": [],
+          "variant": "current",
+          "issues": [],
+          "property": "current",
+          "focus": {
+            "name": "settings[stat_target_defaults][Speed]",
+            "outline": "solid",
+            "inView": true
+          },
+          "controlCount": 33
+        },
+        {
+          "gaps": [
+            78,
+            128
+          ],
+          "order": [
+            "layout",
+            "theme",
+            "accents",
+            "dashboard",
+            "targets",
+            "general",
+            "data"
+          ],
+          "height": 1525,
+          "cardHeights": [
+            321,
+            311,
+            395,
+            406,
+            328,
+            361,
+            233
+          ],
+          "overflow": [],
+          "variant": "paired",
+          "issues": [],
+          "property": "paired",
+          "focus": {
+            "name": "settings[stat_target_defaults][Speed]",
+            "outline": "solid",
+            "inView": true
+          },
+          "controlCount": 33
+        },
+        {
+          "gaps": [
+            114,
+            163
+          ],
+          "order": [
+            "layout",
+            "theme",
+            "accents",
+            "dashboard",
+            "targets",
+            "general",
+            "data"
+          ],
+          "height": 1525,
+          "cardHeights": [
+            321,
+            311,
+            395,
+            406,
+            292,
+            361,
+            198
+          ],
+          "overflow": [],
+          "variant": "compact",
+          "issues": [],
+          "property": "compact",
+          "focus": {
+            "name": "settings[stat_target_defaults][Speed]",
+            "outline": "solid",
+            "inView": true
+          },
+          "controlCount": 33
+        }
+      ],
+      "state": {
+        "viewport": [
+          1440,
+          1080
+        ],
+        "overflow": false,
+        "appearance": {
+          "theme": "dark",
+          "characterAccent": "symboli-rudolf"
+        },
+        "mode": "wide",
+        "heading": {
+          "x": 262,
+          "y": 109,
+          "width": 594.875,
+          "height": 33.59375,
+          "top": 109,
+          "right": 856.875,
+          "bottom": 142.59375,
+          "left": 262
+        },
+        "left": 262,
+        "width": 1152,
+        "tracks": 2,
+        "outer": [
+          569,
+          569
+        ],
+        "gap": 14,
+        "cards": [
+          {
+            "x": 262,
+            "y": 220.59375,
+            "width": 569,
+            "height": 320.75,
+            "top": 220.59375,
+            "right": 831,
+            "bottom": 541.34375,
+            "left": 262,
+            "id": "layout",
+            "overflow": false
+          },
+          {
+            "x": 845,
+            "y": 220.59375,
+            "width": 569,
+            "height": 311.390625,
+            "top": 220.59375,
+            "right": 1414,
+            "bottom": 531.984375,
+            "left": 845,
+            "id": "theme",
+            "overflow": false
+          },
+          {
+            "x": 262,
+            "y": 555.34375,
+            "width": 1152,
+            "height": 395,
+            "top": 555.34375,
+            "right": 1414,
+            "bottom": 950.34375,
+            "left": 262,
+            "id": "accents",
+            "overflow": false
+          },
+          {
+            "x": 262,
+            "y": 964.34375,
+            "width": 569,
+            "height": 406,
+            "top": 964.34375,
+            "right": 831,
+            "bottom": 1370.34375,
+            "left": 262,
+            "id": "dashboard",
+            "overflow": false
+          },
+          {
+            "x": 845,
+            "y": 964.34375,
+            "width": 569,
+            "height": 292,
+            "top": 964.34375,
+            "right": 1414,
+            "bottom": 1256.34375,
+            "left": 845,
+            "id": "targets",
+            "overflow": false
+          },
+          {
+            "x": 262,
+            "y": 1384.34375,
+            "width": 569,
+            "height": 361,
+            "top": 1384.34375,
+            "right": 831,
+            "bottom": 1745.34375,
+            "left": 262,
+            "id": "general",
+            "overflow": false
+          },
+          {
+            "x": 845,
+            "y": 1384.34375,
+            "width": 569,
+            "height": 198,
+            "top": 1384.34375,
+            "right": 1414,
+            "bottom": 1582.34375,
+            "left": 845,
+            "id": "data",
+            "overflow": false
+          }
+        ],
+        "inner": 1116,
+        "columns": 3,
+        "accentGap": "10px",
+        "themeWidth": 533,
+        "themeColumns": 2,
+        "tiles": [
+          365.328125,
+          365.328125,
+          365.34375,
+          365.328125,
+          365.328125,
+          365.34375,
+          365.328125,
+          365.328125,
+          365.34375,
+          365.328125,
+          365.328125
+        ],
+        "rects": [
+          {
+            "x": 281,
+            "y": 662.34375,
+            "width": 365.328125,
+            "height": 60.75,
+            "top": 662.34375,
+            "right": 646.328125,
+            "bottom": 723.09375,
+            "left": 281
+          },
+          {
+            "x": 656.328125,
+            "y": 662.34375,
+            "width": 365.328125,
+            "height": 60.75,
+            "top": 662.34375,
+            "right": 1021.65625,
+            "bottom": 723.09375,
+            "left": 656.328125
+          },
+          {
+            "x": 1031.65625,
+            "y": 662.34375,
+            "width": 365.34375,
+            "height": 60.75,
+            "top": 662.34375,
+            "right": 1397,
+            "bottom": 723.09375,
+            "left": 1031.65625
+          },
+          {
+            "x": 281,
+            "y": 733.09375,
+            "width": 365.328125,
+            "height": 60.75,
+            "top": 733.09375,
+            "right": 646.328125,
+            "bottom": 793.84375,
+            "left": 281
+          },
+          {
+            "x": 656.328125,
+            "y": 733.09375,
+            "width": 365.328125,
+            "height": 60.75,
+            "top": 733.09375,
+            "right": 1021.65625,
+            "bottom": 793.84375,
+            "left": 656.328125
+          },
+          {
+            "x": 1031.65625,
+            "y": 733.09375,
+            "width": 365.34375,
+            "height": 60.75,
+            "top": 733.09375,
+            "right": 1397,
+            "bottom": 793.84375,
+            "left": 1031.65625
+          },
+          {
+            "x": 281,
+            "y": 803.84375,
+            "width": 365.328125,
+            "height": 60.75,
+            "top": 803.84375,
+            "right": 646.328125,
+            "bottom": 864.59375,
+            "left": 281
+          },
+          {
+            "x": 656.328125,
+            "y": 803.84375,
+            "width": 365.328125,
+            "height": 60.75,
+            "top": 803.84375,
+            "right": 1021.65625,
+            "bottom": 864.59375,
+            "left": 656.328125
+          },
+          {
+            "x": 1031.65625,
+            "y": 803.84375,
+            "width": 365.34375,
+            "height": 60.75,
+            "top": 803.84375,
+            "right": 1397,
+            "bottom": 864.59375,
+            "left": 1031.65625
+          },
+          {
+            "x": 281,
+            "y": 874.59375,
+            "width": 365.328125,
+            "height": 60.75,
+            "top": 874.59375,
+            "right": 646.328125,
+            "bottom": 935.34375,
+            "left": 281
+          },
+          {
+            "x": 656.328125,
+            "y": 874.59375,
+            "width": 365.328125,
+            "height": 60.75,
+            "top": 874.59375,
+            "right": 1021.65625,
+            "bottom": 935.34375,
+            "left": 656.328125
+          }
+        ],
+        "clipped": []
+      },
+      "assets": {
+        "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+        "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+        "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+        "/build/assets/spa-D1SoBBit.js": "76b58b8691a718868c5cb2bf4e035a4a32663931e30edf2832da2c00d62131b5",
+        "/build/assets/Edit-BdYFQeab.js": "4e0bb6293882462122774193e16e2ed433f825aa4f058991bc8f2ee15402776f",
+        "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CnbmoYSE.js": "af498cf0850a53beb510759efbb7b9fa4466c5142ef9c2f3cfc4fed90bc8bf49",
+        "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-COtjr4SA.js": "bf6cee162e1b3f3194fa8e3d560d1a7e1f532c301b86ca842d8e8585692e1353",
+        "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-BnrjX8oQ.js": "c8cead2acf1ea3272087b22eb363803f54e20efe168567424e67bf86fc726a9d",
+        "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-CaOWyIUx.js": "401ff9eddbb1d5e45e6c5c207338486034c54902d7d2047cfd699df72ba2624e",
+        "/build/assets/BaseRadio.vue_vue_type_script_setup_true_lang-DlgANF3L.js": "0c500dc8597af3a5f517b378d30e76985989dcd45842c6b0a0708d22006a6c7f",
+        "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-DAteNZD2.js": "28b2372ac956a075f16a9d63dfa0598177ee0c4d839b94701ca7603d012f8e3d",
+        "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+        "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-CGiGfiU7.js": "b02455faabf11660c42cba428940b7b8a38140cb15c131f266f030a92919ee4c",
+        "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+        "/build/assets/Note-CqLgFq2L.js": "3b53ef75932399e9eba80da7227bf3d952e22ae64e39a4db86c716ae7684127d",
+        "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js": "cb85b0f263dbe24e857338301c0627076592e9f1f1a5662929f86d2c126444aa",
+        "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a",
+        "/build/assets/backdrop-midnight-1920-DKAwPVV8.webp": "180467377f194de170925eec96f102849b8e227b17b07c1dc127bfb44c76dcfd"
+      }
+    },
+    "Preferences-Edit-wide-1440-light-rail": {
+      "probes": [
+        {
+          "gaps": [
+            null,
+            217
+          ],
+          "order": [
+            "layout",
+            "theme",
+            "accents",
+            "dashboard",
+            "targets",
+            "general",
+            "data"
+          ],
+          "height": 1210,
+          "cardHeights": [
+            338,
+            277,
+            413,
+            406,
+            292,
+            431,
+            214
+          ],
+          "overflow": [],
+          "variant": "current",
+          "issues": [],
+          "property": "current",
+          "focus": {
+            "name": "settings[stat_target_defaults][Speed]",
+            "outline": "solid",
+            "inView": true
+          },
+          "controlCount": 33
+        },
+        {
+          "gaps": [
+            null,
+            177
+          ],
+          "order": [
+            "layout",
+            "theme",
+            "accents",
+            "dashboard",
+            "targets",
+            "general",
+            "data"
+          ],
+          "height": 1210,
+          "cardHeights": [
+            338,
+            277,
+            413,
+            406,
+            328,
+            431,
+            254
+          ],
+          "overflow": [],
+          "variant": "paired",
+          "issues": [],
+          "property": "paired",
+          "focus": {
+            "name": "settings[stat_target_defaults][Speed]",
+            "outline": "solid",
+            "inView": true
+          },
+          "controlCount": 33
+        },
+        {
+          "gaps": [
+            null,
+            217
+          ],
+          "order": [
+            "layout",
+            "theme",
+            "accents",
+            "dashboard",
+            "targets",
+            "general",
+            "data"
+          ],
+          "height": 1210,
+          "cardHeights": [
+            338,
+            277,
+            413,
+            406,
+            292,
+            431,
+            214
+          ],
+          "overflow": [],
+          "variant": "compact",
+          "issues": [],
+          "property": "compact",
+          "focus": {
+            "name": "settings[stat_target_defaults][Speed]",
+            "outline": "solid",
+            "inView": true
+          },
+          "controlCount": 33
+        }
+      ],
+      "state": {
+        "viewport": [
+          1440,
+          1080
+        ],
+        "overflow": false,
+        "appearance": {
+          "theme": "light",
+          "characterAccent": "symboli-rudolf"
+        },
+        "mode": "wide",
+        "heading": {
+          "x": 82,
+          "y": 109,
+          "width": 594.875,
+          "height": 33.59375,
+          "top": 109,
+          "right": 676.875,
+          "bottom": 142.59375,
+          "left": 82
+        },
+        "left": 82,
+        "width": 1332,
+        "tracks": 12,
+        "outer": [
+          98.1562,
+          98.1562,
+          98.1562,
+          98.1562,
+          98.1562,
+          98.1562,
+          98.1719,
+          98.1719,
+          98.1562,
+          98.1562,
+          98.1562,
+          98.1562
+        ],
+        "gap": 14,
+        "cards": [
+          {
+            "x": 82,
+            "y": 220.59375,
+            "width": 434.65625,
+            "height": 338,
+            "top": 220.59375,
+            "right": 516.65625,
+            "bottom": 558.59375,
+            "left": 82,
+            "id": "layout",
+            "overflow": false
+          },
+          {
+            "x": 530.65625,
+            "y": 220.59375,
+            "width": 883.328125,
+            "height": 276.890625,
+            "top": 220.59375,
+            "right": 1413.984375,
+            "bottom": 497.484375,
+            "left": 530.65625,
+            "id": "theme",
+            "overflow": false
+          },
+          {
+            "x": 82,
+            "y": 572.59375,
+            "width": 883.328125,
+            "height": 413,
+            "top": 572.59375,
+            "right": 965.328125,
+            "bottom": 985.59375,
+            "left": 82,
+            "id": "accents",
+            "overflow": false
+          },
+          {
+            "x": 979.328125,
+            "y": 572.59375,
+            "width": 434.65625,
+            "height": 406,
+            "top": 572.59375,
+            "right": 1413.984375,
+            "bottom": 978.59375,
+            "left": 979.328125,
+            "id": "dashboard",
+            "overflow": false
+          },
+          {
+            "x": 82,
+            "y": 999.59375,
+            "width": 658.984375,
+            "height": 292,
+            "top": 999.59375,
+            "right": 740.984375,
+            "bottom": 1291.59375,
+            "left": 82,
+            "id": "targets",
+            "overflow": false
+          },
+          {
+            "x": 754.984375,
+            "y": 999.59375,
+            "width": 322.5,
+            "height": 431,
+            "top": 999.59375,
+            "right": 1077.484375,
+            "bottom": 1430.59375,
+            "left": 754.984375,
+            "id": "general",
+            "overflow": false
+          },
+          {
+            "x": 1091.484375,
+            "y": 999.59375,
+            "width": 322.5,
+            "height": 214,
+            "top": 999.59375,
+            "right": 1413.984375,
+            "bottom": 1213.59375,
+            "left": 1091.484375,
+            "id": "data",
+            "overflow": false
+          }
+        ],
+        "inner": 847.328125,
+        "columns": 3,
+        "accentGap": "10px",
+        "themeWidth": 847.328125,
+        "themeColumns": 2,
+        "tiles": [
+          275.765625,
+          275.78125,
+          275.765625,
+          275.765625,
+          275.78125,
+          275.765625,
+          275.765625,
+          275.78125,
+          275.765625,
+          275.765625,
+          275.78125
+        ],
+        "rects": [
+          {
+            "x": 101,
+            "y": 697.59375,
+            "width": 275.765625,
+            "height": 60.75,
+            "top": 697.59375,
+            "right": 376.765625,
+            "bottom": 758.34375,
+            "left": 101
+          },
+          {
+            "x": 386.765625,
+            "y": 697.59375,
+            "width": 275.78125,
+            "height": 60.75,
+            "top": 697.59375,
+            "right": 662.546875,
+            "bottom": 758.34375,
+            "left": 386.765625
+          },
+          {
+            "x": 672.546875,
+            "y": 697.59375,
+            "width": 275.765625,
+            "height": 60.75,
+            "top": 697.59375,
+            "right": 948.3125,
+            "bottom": 758.34375,
+            "left": 672.546875
+          },
+          {
+            "x": 101,
+            "y": 768.34375,
+            "width": 275.765625,
+            "height": 60.75,
+            "top": 768.34375,
+            "right": 376.765625,
+            "bottom": 829.09375,
+            "left": 101
+          },
+          {
+            "x": 386.765625,
+            "y": 768.34375,
+            "width": 275.78125,
+            "height": 60.75,
+            "top": 768.34375,
+            "right": 662.546875,
+            "bottom": 829.09375,
+            "left": 386.765625
+          },
+          {
+            "x": 672.546875,
+            "y": 768.34375,
+            "width": 275.765625,
+            "height": 60.75,
+            "top": 768.34375,
+            "right": 948.3125,
+            "bottom": 829.09375,
+            "left": 672.546875
+          },
+          {
+            "x": 101,
+            "y": 839.09375,
+            "width": 275.765625,
+            "height": 60.75,
+            "top": 839.09375,
+            "right": 376.765625,
+            "bottom": 899.84375,
+            "left": 101
+          },
+          {
+            "x": 386.765625,
+            "y": 839.09375,
+            "width": 275.78125,
+            "height": 60.75,
+            "top": 839.09375,
+            "right": 662.546875,
+            "bottom": 899.84375,
+            "left": 386.765625
+          },
+          {
+            "x": 672.546875,
+            "y": 839.09375,
+            "width": 275.765625,
+            "height": 60.75,
+            "top": 839.09375,
+            "right": 948.3125,
+            "bottom": 899.84375,
+            "left": 672.546875
+          },
+          {
+            "x": 101,
+            "y": 909.84375,
+            "width": 275.765625,
+            "height": 60.75,
+            "top": 909.84375,
+            "right": 376.765625,
+            "bottom": 970.59375,
+            "left": 101
+          },
+          {
+            "x": 386.765625,
+            "y": 909.84375,
+            "width": 275.78125,
+            "height": 60.75,
+            "top": 909.84375,
+            "right": 662.546875,
+            "bottom": 970.59375,
+            "left": 386.765625
+          }
+        ],
+        "clipped": []
+      },
+      "assets": {
+        "/build/assets/app-B0OQsq6F.css": "a1e49857da2303ca790b697ac39e616280d5b202984ac08f1362cc979f533d8c",
+        "/build/assets/spa-CAmJNW_z.css": "928f1f05db495a74712f402c13a0f9a8b73030daa9b30ec5888384654b9d6873",
+        "/build/assets/backdrop-daybreak-1920-D76h5JqI.webp": "fd09f7ee70e0495ee4573c35774d66d56dd4022e034f77177f576568e5a08d6d",
+        "/build/assets/spa-D1SoBBit.js": "76b58b8691a718868c5cb2bf4e035a4a32663931e30edf2832da2c00d62131b5",
+        "/build/assets/Edit-BdYFQeab.js": "4e0bb6293882462122774193e16e2ed433f825aa4f058991bc8f2ee15402776f",
+        "/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-CnbmoYSE.js": "af498cf0850a53beb510759efbb7b9fa4466c5142ef9c2f3cfc4fed90bc8bf49",
+        "/build/assets/BaseInput.vue_vue_type_script_setup_true_lang-DAteNZD2.js": "28b2372ac956a075f16a9d63dfa0598177ee0c4d839b94701ca7603d012f8e3d",
+        "/build/assets/BaseSelect.vue_vue_type_script_setup_true_lang-COtjr4SA.js": "bf6cee162e1b3f3194fa8e3d560d1a7e1f532c301b86ca842d8e8585692e1353",
+        "/build/assets/BaseCheckbox.vue_vue_type_script_setup_true_lang-BnrjX8oQ.js": "c8cead2acf1ea3272087b22eb363803f54e20efe168567424e67bf86fc726a9d",
+        "/build/assets/BaseRadio.vue_vue_type_script_setup_true_lang-DlgANF3L.js": "0c500dc8597af3a5f517b378d30e76985989dcd45842c6b0a0708d22006a6c7f",
+        "/build/assets/BaseButton.vue_vue_type_script_setup_true_lang-CaOWyIUx.js": "401ff9eddbb1d5e45e6c5c207338486034c54902d7d2047cfd699df72ba2624e",
+        "/build/assets/PageHeader.vue_vue_type_script_setup_true_lang-CGiGfiU7.js": "b02455faabf11660c42cba428940b7b8a38140cb15c131f266f030a92919ee4c",
+        "/build/assets/buttonStyles-BfDhe6jx.js": "a59decfaedb5b60b8e185ccc07f22ed8caa78e594981c3c35e1f68f2ca095b91",
+        "/build/assets/Note-CqLgFq2L.js": "3b53ef75932399e9eba80da7227bf3d952e22ae64e39a4db86c716ae7684127d",
+        "/build/assets/skillDisplay-DXDmk67y.js": "f699b85f4c750d40581970b6a84182ddb1731dec93c97fede57a1cec227ed916",
+        "/build/assets/_plugin-vue_export-helper-DlAUqK2U.js": "cb85b0f263dbe24e857338301c0627076592e9f1f1a5662929f86d2c126444aa",
+        "/build/assets/app-logo-44-BcevMW-b.webp": "4bdf9ffd6c57de3da02da5632c9ab9b850914f20891914dbe073d6603f3fe89a"
+      }
+    }
+  }
+}

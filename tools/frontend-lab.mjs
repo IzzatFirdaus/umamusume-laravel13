@@ -721,6 +721,10 @@ async function render(browser, component, mode, width, height, theme = 'light', 
         const pref = component === 'Preferences/Edit';
         const issues = pref ? verifyGrid(state) : [];
         const probes = [];
+        if (pref && process.argv.includes('--pref-study')) {
+            const { study } = await import('./preferences-study.mjs');
+            probes.push(...await study(page, output + '/' + name));
+        }
         if (
             (pref || (component === 'Dashboard' && process.argv.includes('--matched'))) &&
             (state.mode !== mode ||
@@ -1159,7 +1163,12 @@ async function render(browser, component, mode, width, height, theme = 'light', 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 try {
     const pages = () => JSON.parse(readFileSync(new URL('./frontend-lab-pages.json', import.meta.url)));
-    if (process.argv.includes('--workflow')) {
+    if (process.argv.includes('--pref-study')) {
+        for (const [width,mode,theme,rail] of [
+            [1920,'standard','light',false], [1440,'wide','dark',false], [1440,'wide','light',true],
+            [1280,'compact','eva01',false], [390,'standard','dark',false], [320,'compact','light',false],
+        ]) await render(browser, 'Preferences/Edit', mode, width, 1080, theme, rail, 'symboli-rudolf');
+    } else if (process.argv.includes('--workflow')) {
         const component = prepare(pages());
         for (const width of [390,1440]) await render(browser,component,'standard',width,900,width===390?'dark':'light');
     } else if (process.argv.includes('--journey')) {

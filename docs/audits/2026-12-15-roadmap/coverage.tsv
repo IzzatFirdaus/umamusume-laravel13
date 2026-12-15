@@ -1,0 +1,59 @@
+target	direct mounts	widths	interaction	refusal or interruption	keyboard or focus	specific rendered check
+Career/BuildTarget	2	390,1440	pick and remove skill	-	-	-
+Career/Cockpit	6	320,390,768,1024,1280,1440	-	-	-	mood, objective table headers
+Career/ConfirmDelete	2	320,1440	-	-	-	-
+Career/DeckSelect	2	390,1440	-	-	-	-
+Career/EventDecision	4	320,1440	switch event choice	-	-	-
+Career/InheritanceEvent	2	320,1440	-	-	-	-
+Career/LegacySelect	2	390,1440	-	-	-	-
+Career/Preflight	2	390,1440	-	-	-	-
+Career/RaceDecision	2	320,1440	-	-	-	-
+Career/RacePlanner	2	320,1440	-	-	-	-
+Career/Result	2	320,1440	-	-	-	-
+Career/RunSettings	2	320,1440	-	-	-	-
+Career/SaveVeteran	2	320,1440	-	-	-	-
+Career/ScenarioDetail	2	320,1440	-	-	-	-
+Career/ScenarioSelect	2	390,1440	-	-	-	-
+Career/SkillsPlanner	2	390,1440	search, select and invalidate skill	-	-	-
+Career/Snapshot/Entry	2	320,1440	-	-	-	-
+Career/Snapshot/Review	4	320,390,1440	acknowledge and record	yes	yes	-
+Career/Snapshot/Setup	4	320,390,1440	edit and review	yes	yes	-
+Career/TeamEdit	2	320,1440	-	-	-	-
+Career/Timeline	2	320,1440	-	-	-	-
+Career/TraineeProfile	2	390,1440	-	-	-	-
+Career/TraineeSelect	2	390,1440	-	-	-	-
+Career/TrainingDetail	3	320,390,1440	keyboard training and dialog	-	yes	-
+Career/TurnEdit	4	320,390,1440	submit correction	yes	yes	-
+Catalog/Index	2	320,1440	-	-	-	-
+Catalog/Show	2	320,1440	-	-	-	-
+Dashboard	3	1920	toggle rail	-	-	-
+Database/Events	2	320,1440	-	-	-	-
+Database/Index	2	390,1440	-	-	-	-
+Database/RaceDetail	2	320,1440	-	-	-	-
+Database/Races	2	320,1440	-	-	-	-
+Database/Scenarios	2	320,1440	-	-	-	-
+Database/ShopItems	2	320,1440	-	-	-	-
+Database/Skills	2	320,1440	-	-	-	-
+Database/Sources	2	320,1440	-	-	-	-
+Database/Sparks	2	320,1440	-	-	-	-
+Database/Supports	2	320,1440	-	-	-	-
+Database/Trainees	2	320,1440	-	-	-	-
+Help	2	390,1440	mobile disclosure	-	-	-
+Legacy/Builder	4	320,390,1440	assign, remove Spark, discard, confirm	-	yes	-
+Legacy/Compare	4	320,390,1440	pick, replace and submit	yes	yes	ancestry and rental differences
+Legacy/Index	2	390,1440	return via Compare two pairs	yes	yes	-
+Preferences/Edit	30	320,390,768,1024,1280,1440,1536,1920	focus, layout controls	-	yes	three versions and baseline geometry
+Review/Detail	2	320,1440	-	-	-	-
+Review/Index	2	390,1440	-	-	-	-
+Runs/Create	2	320,1440	-	-	-	-
+Runs/Import	2	320,1440	-	-	-	-
+Runs/Index	2	390,1440	-	-	-	-
+Skills/Index	2	390,1440	-	-	-	-
+Skills/Show	2	320,1440	-	-	-	-
+Support/Builder	2	320,1440	-	-	-	-
+SupportCards/Index	2	320,1440	-	-	-	-
+SupportCards/Show	2	320,1440	-	-	-	-
+Veterans/Compare	2	320,1440	page between careers	-	yes	Spark absence vs zero
+Veterans/Index	4	390,1440	select, filter, sort, clear and submit	yes	yes	-
+Veterans/Show	2	320,1440	-	-	-	-
+Veterans/TransferRequests	2	320,1440	-	-	-	-
