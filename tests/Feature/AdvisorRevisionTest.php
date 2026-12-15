@@ -221,3 +221,16 @@ it('changes the revision when the current objective index moves mid-turn', funct
 
     expect($after['career_revision'])->not->toBe($before['career_revision']);
 });
+
+it('never replays pre-F-4 generated prose even for the same career revision', function (): void {
+    config(['advisor_ai.enabled' => false]);
+    $run = revisionRun();
+    $service = app(AdvisorAnalysis::class);
+    $current = $service->analyze($run, latestTurn($run));
+    $suffix = ":{$run->id}:{$current['career_revision']}";
+    Cache::forget('advisor-ai:'.AdvisorAnalysis::CONTRACT_VERSION.$suffix);
+    Cache::put('advisor-ai:1'.$suffix, ['career_revision' => $current['career_revision'], 'stale' => true], 60);
+    $result = $service->analyze($run, latestTurn($run));
+    expect($result)->not->toHaveKey('stale')
+        ->and($result['contract_version'])->toBe(AdvisorAnalysis::CONTRACT_VERSION);
+});

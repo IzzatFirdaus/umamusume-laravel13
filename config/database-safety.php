@@ -63,8 +63,7 @@ declare(strict_types=1);
 | Destructive commands
 |--------------------------------------------------------------------------
 |
-| Refused when they would open the canonical file and no explicit override is
-| set. The refusal is unconditional for the list below regardless of role,
+| Always refused for the canonical file, regardless of role,
 | because a destructive run is where the damage is done and the caller is
 | usually a fresh shell with no role declared at all.
 */
@@ -102,13 +101,6 @@ return [
         'db:wipe',
     ],
 
-    /*
-     * Requires both this value AND `UMA_OPERATOR_ACKNOWLEDGED=yes` AND an
-     * interactive shell to accept a destructive operation against the
-     * canonical development database. The second factor prevents automated
-     * or LLM-driven workflows from enabling this by merely reading the error
-     * message; the interactive check blocks non-TTY contexts where no human
-     * can consciously confirm.
-     */
-    'allow_canonical_destructive' => (bool) env('UMA_ALLOW_CANONICAL_DESTRUCTIVE', false),
+    // Compatibility key only. Decision 4 retires the grant.
+    'allow_canonical_destructive' => false,
 ];

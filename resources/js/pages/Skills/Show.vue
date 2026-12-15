@@ -47,6 +47,8 @@ interface Skill {
     rarity: number | null;
     is_unique: boolean;
     condition_groups: ConditionGroup[] | null;
+    snapshot_ref: string | null;
+    source_timezone: string | null;
     source_url: string | null;
     fetched_at_display: string | null;
     /** P3: description from export's desc_en, or null when not recorded. */
@@ -569,7 +571,7 @@ function relatedCount(type: 'sameCondition' | 'sameClassCode' | 'sameClassCodeAn
                             </tr>
                             <tr>
                                 <th scope="row" class="w-1/3 font-normal text-ink-muted">Last read</th>
-                                <td>{{ props.skill.fetched_at_display ?? 'Not recorded' }}</td>
+                                <td>{{ props.skill.fetched_at_display ?? 'Not recorded' }}<span class="block break-all">Snapshot {{ props.skill.snapshot_ref ?? 'not recorded' }} · Source timezone {{ props.skill.source_timezone ?? 'not recorded' }} · Match confidence not recorded</span></td>
                             </tr>
                             <tr>
                                 <th scope="row" class="w-1/3 font-normal text-ink-muted">Hint ladder</th>

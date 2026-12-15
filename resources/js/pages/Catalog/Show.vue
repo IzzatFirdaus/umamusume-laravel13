@@ -38,6 +38,7 @@ interface Card {
     global_release_date: string;
     global_release_date_display: string;
     snapshot_path: string | null;
+    snapshot_ref: string | null;
     source_url: string;
     fetched_at_display: string | null;
     /** The source's five base values keyed by stat name, or null when it published none. */
@@ -71,6 +72,8 @@ interface Run {
 interface Source {
     url: string;
     source_key: string;
+    confidence: number | null;
+    snapshot_ref: string | null;
     fetched_at_display: string;
 }
 
@@ -437,6 +440,10 @@ const cardH2 = 'text-base font-bold text-ink-strong';
                                             <template v-if="card.is_debut_form">Debut form · </template>
                                             Released (Global) {{ card.global_release_date_display }}
                                         </span>
+                                        <span class="block break-all text-xs text-ink-muted">
+                                            Source {{ card.source_url ?? 'not recorded' }} · Fetched {{ card.fetched_at_display ?? 'not recorded' }}
+                                            · Snapshot {{ card.snapshot_ref ?? card.snapshot_path ?? 'not recorded' }} · Match confidence not recorded
+                                        </span>
                                         <span v-if="card.unconfirmed" class="block text-xs font-semibold text-risk">
                                             Not confirmed by two sources
                                         </span>
@@ -564,6 +571,9 @@ const cardH2 = 'text-base font-bold text-ink-strong';
                             <li v-for="source in props.provenance" :key="source.url" class="text-ink">
                                 <a :href="source.url" class="break-all text-ink-strong underline">{{ source.url }}</a>
                                 <span class="block text-xs text-ink-muted">{{ source.source_key }} · fetched {{ source.fetched_at_display }}</span>
+                                <span class="block break-all text-xs text-ink-muted">
+                                    Snapshot {{ source.snapshot_ref ?? 'not recorded' }} · Match confidence {{ source.confidence ?? 'not recorded' }}
+                                </span>
                             </li>
                         </ul>
                     </details>

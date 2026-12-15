@@ -249,3 +249,16 @@ it('names every effect id the catalogue references and keeps the nine it does no
 
     expect($unused)->toBe([33, 41, 9991]);
 });
+
+it('retains the source snapshot across repeat imports and protects manual provenance', function (): void {
+    $rows = array_slice(importedSupportCards(), 0, 1);
+    $path = 'snapshots/support/'.str_repeat('a', 64).'.html';
+    $writer = new StoreSupportCards;
+    $writer->handle($rows, supportCardImportUrl(), $path, 'Asia/Tokyo');
+    $writer->handle($rows, supportCardImportUrl(), $path, 'Asia/Tokyo');
+    $card = SupportCard::sole();
+    expect($card->snapshot_path)->toBe($path)->and($card->source_timezone)->toBe('Asia/Tokyo');
+    $card->update(['is_manual' => true]);
+    expect($writer->handle($rows, supportCardImportUrl())['skipped'])->toBe(1);
+    expect($card->refresh()->snapshot_path)->toBe($path)->and($card->source_timezone)->toBe('Asia/Tokyo');
+});

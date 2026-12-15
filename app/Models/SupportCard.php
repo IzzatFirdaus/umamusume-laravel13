@@ -43,11 +43,13 @@ use Illuminate\Support\Collection;
  *                                             the empty list, it is no list stored for this card
  * @property array<int, int>|null $event_skills skill export ids this card's story events grant
  * @property string $source_url
+ * @property string|null $snapshot_path
+ * @property string|null $source_timezone
  * @property Carbon $fetched_at
  * @property bool $is_manual the Trainer's own correction; the engine's stop sign (FR-B-4)
  * @property-read Collection<int, DeckSlot> $deckSlots
  */
-#[Fillable(['support_id', 'char_id', 'char_name', 'name_ja', 'title_en', 'title_ja', 'rarity', 'type', 'release_jp', 'release_global', 'effects', 'hint_skills', 'event_skills', 'source_url', 'fetched_at', 'is_manual'])]
+#[Fillable(['support_id', 'char_id', 'char_name', 'name_ja', 'title_en', 'title_ja', 'rarity', 'type', 'release_jp', 'release_global', 'effects', 'hint_skills', 'event_skills', 'source_url', 'snapshot_path', 'source_timezone', 'fetched_at', 'is_manual'])]
 class SupportCard extends Model
 {
     /** @use HasFactory<SupportCardFactory> */

@@ -318,10 +318,10 @@ const finaleTargetLine = computed((): string | null => {
     // row never reads N/A while the scenario states a target. The stamina half joins when the
     // target's distance band names one.
     if (stamina === null) {
-        return `Speed to win: ${speed}.`;
+        return `Speed target: ${speed}.`;
     }
 
-    return `Speed to win: ${speed}. Stamina by distance: ${distance} ${stamina.min}-${stamina.max}.`;
+    return `Speed target: ${speed}. Stamina by distance: ${distance} ${stamina.min}-${stamina.max}.`;
 });
 
 const legacySummary = computed((): string => {
@@ -1092,7 +1092,7 @@ const CAREER_TURNS = props.careerTurns;
                                     </option>
                                 </select>
                                 <p class="mt-1 text-xs text-ink-muted">
-                                    Balanced is the recommended policy: the other two skew stats and cost win rate.
+                                    Balanced is the recommended policy: the other two skew stats.
                                 </p>
                             </div>
 

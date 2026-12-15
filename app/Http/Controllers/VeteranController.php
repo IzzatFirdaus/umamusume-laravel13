@@ -327,8 +327,8 @@ final class VeteranController extends Controller
                 'reason' => 'Held computation: the library stores and compares what was entered and derives no outcome, and this build holds no source that prices a parent combination.',
             ],
             [
-                'label' => 'A factor comparison',
-                'reason' => 'The factor inventory is the recorded Spark set. Two careers can be shown side by side and read, and no sourced table grades one against the other.',
+                'label' => 'A Spark comparison',
+                'reason' => 'The record lists Sparks. Two careers can be shown side by side and read, and no sourced table grades one against the other.',
             ],
             [
                 'label' => 'Scenario fit',
@@ -354,7 +354,7 @@ final class VeteranController extends Controller
                 'reason' => 'This build holds no source that prices a Spark or scores a build, so the library cannot order by a figure it does not hold.',
             ],
             [
-                'label' => 'The Factors view',
+                'label' => 'The Spark grading view',
                 // Corrected at R3. The previous reason ("the factor inventory is the Spark set, which
                 // is the same unsourced table the sort above names") described a missing source. The
                 // binding reason is stronger and is a rule, not a gap: ADR-0020 §3 (with PRD FR-G-4
@@ -364,7 +364,7 @@ final class VeteranController extends Controller
                 // entered; it does not derive an outcome." A per-factor grade is derived from stored
                 // sparks, so it is that derivation. `Legacy\VeteranRow` says the same in its own
                 // docblock ("It reads; it derives nothing") and carries only counts.
-                'reason' => 'A factor grade would be derived from the stored sparks, and this library only records and searches what the Trainer entered: it does not derive an outcome. The record carries spark counts, not a graded inventory.',
+                'reason' => 'A Spark grade would be derived from the stored Sparks, and this library only records and searches what the Trainer entered: it does not derive an outcome. The record carries Spark counts, not a graded inventory.',
             ],
             // The fourth absence this list carried — comparison and "find parents for this build" — is built
             // as of this slice's write half: `veterans.compare` lines careers up and `find_parents_url` runs

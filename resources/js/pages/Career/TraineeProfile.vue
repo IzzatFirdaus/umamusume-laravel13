@@ -352,7 +352,7 @@ function remainingLetters(group: AptitudeGroup): string {
 
                     <template v-for="card in props.forms" :key="`unique-${card.id}`">
                         <ul v-for="list in card.skillLists.filter((entry) => entry.key === 'skills_unique')" :key="list.key" class="mt-2">
-                            <li v-for="(skill, index) in list.skills" :key="index"><SkillRow :skill="skill" /></li>
+                            <SkillRow v-for="(skill, index) in list.skills" :key="index" :skill="skill" />
                         </ul>
                     </template>
 

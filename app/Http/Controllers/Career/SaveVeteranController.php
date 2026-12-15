@@ -112,7 +112,7 @@ class SaveVeteranController extends Controller
             'held' => [
                 'factor_analysis' => [
                     'value' => null,
-                    'title' => 'Factor analysis is a held computation: the library stores and searches what the Trainer entered, and no table in this repository prices a Spark.',
+                    'title' => 'Spark analysis is a held computation: the library stores and searches what the Trainer entered, and no table in this repository prices a Spark.',
                 ],
                 'legacy_value' => [
                     'value' => null,
@@ -169,7 +169,7 @@ class SaveVeteranController extends Controller
     {
         return [
             [
-                'label' => 'Factor analysis, a legacy value, a best use',
+                'label' => 'Spark analysis, a legacy value, a best use',
                 'reason' => 'Held computation, and this build holds no source that prices a Spark or scores a career.',
             ],
             [

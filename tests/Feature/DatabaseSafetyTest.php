@@ -224,14 +224,17 @@ it('simulates LLM bypass attempt and remains blocked', function () {
     expect(fn () => $guard->assertCommandSafe($event->command, $event->input))->toThrow(DatabaseSafetyViolation::class);
 });
 
-it('refuses an intentional operator request without an interactive terminal', function () {
+it('refuses retired operator signals for every protected command', function () {
     guardEnv('UMA_ALLOW_CANONICAL_DESTRUCTIVE', 'true');
     guardEnv('UMA_OPERATOR_ACKNOWLEDGED', 'yes');
 
     $guard = app(DatabaseGuard::class);
-    $terminal = (new ReflectionClass($guard))->getMethod('isInteractiveShell');
-    expect($terminal->invoke($guard))->toBeFalse()
-        ->and($guard->allowsCanonicalDestructive())->toBeFalse();
+    Config::set('database-safety.allow_canonical_destructive', true);
+    Config::set('database.connections.sqlite.database', config('database-safety.canonical'));
+    expect($guard->allowsCanonicalDestructive())->toBeFalse();
+    foreach (['migrate:fresh', 'migrate:refresh', 'migrate:reset', 'migrate:rollback', 'db:wipe'] as $command) {
+        expect(fn () => $guard->assertCommandSafe($command, []))->toThrow(DatabaseSafetyViolation::class);
+    }
 });
 
 it('allows legitimate isolated positive control with disposable scratch DB', function () {

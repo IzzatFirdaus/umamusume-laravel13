@@ -365,7 +365,7 @@ const blueSparkCount = computed((): number =>
  * The two tiles that are NOT the projection.
  *
  * `UMAMUSUME_REFERENCE.md:1073` gives the aptitude grade ladder as "1 star = +1 grade, 4 = +2, 7 = +3,
- * 10 to 18 = +4" and does not settle whether those numbers count one factor or the ancestry in total,
+ * 10 to 18 = +4" and does not settle whether those numbers count one Spark or the ancestry in total,
  * so no summed grade shift is printed: the recorded Pinks are, and the mapping is a named absence.
  * Green and White are mid-run events (`:645`), so they are shown as recorded with their timing
  * stated, never as a career-start payoff. Neither tile feeds the projection.
@@ -826,7 +826,7 @@ const hasAnyNode = computed(() =>
                                 <td class="n font-mono tabular-nums">
                                     <template v-if="row.raise > 0">+{{ row.raise }}</template>
                                     <span v-else class="text-ink-muted">
-                                        N/A <span class="text-xs">· no recorded ★3 Blue factor raises this stat</span>
+                                        N/A <span class="text-xs">· no recorded ★3 Blue Spark raises this stat</span>
                                     </span>
                                 </td>
                                 <td class="n font-mono tabular-nums font-semibold">{{ row.ceiling }}</td>
@@ -857,7 +857,7 @@ const hasAnyNode = computed(() =>
                         <div v-else class="v na">none recorded</div>
                         <p class="mt-1 text-xs text-ink-muted">
                             Shown as recorded. The reference's grade ladder (1 / 4 / 7 / 10-18 stars) does not
-                            settle whether those count one factor or the ancestry in total, so no summed grade
+                            settle whether those count one Spark or the ancestry in total, so no summed grade
                             is printed.
                         </p>
                     </div>

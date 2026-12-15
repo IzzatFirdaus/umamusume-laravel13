@@ -181,9 +181,9 @@ const readiness = computed(() => {
 });
 
 const bankable = [
-    { factor: 'Basic ability · Speed', title: 'Grade held on ADR-0020 §3: no column records a factor grade at bank time.' },
-    { factor: 'Aptitude · Turf', title: 'Grade held on ADR-0020 §3: the aptitude letter is recorded, its factor grade is not.' },
-    { factor: 'Unique skill', title: 'Grade held on ADR-0020 §3: the unique skill is recorded, its factor grade is not.' },
+    { factor: 'Basic ability · Speed', title: 'Grade held on ADR-0020 §3: no column records a Spark grade at bank time.' },
+    { factor: 'Aptitude · Turf', title: 'Grade held on ADR-0020 §3: the aptitude letter is recorded, its Spark grade is not.' },
+    { factor: 'Unique skill', title: 'Grade held on ADR-0020 §3: the unique skill is recorded, its Spark grade is not.' },
 ];
 
 </script>

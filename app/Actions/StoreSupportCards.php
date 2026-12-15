@@ -18,11 +18,7 @@ use Illuminate\Support\Facades\DB;
  * composes them at read time), and nothing in this repository seeds a support-card row by hand before
  * the first import, so the case an adoption rule would serve does not exist yet.
  *
- * **Provenance here is two columns, not the four `ADR-0003` Amendment R3 names.** `support_cards`
- * carries `source_url` and `fetched_at` and has no `snapshot_path` or `source_timezone` column
- * (`2026_09_30_142618`, unchanged by `2026_09_30_151945`), so this Action takes the URL and stamps the
- * fetch time, and the caller's snapshot path is reported by the command rather than written into a
- * column that does not exist. That is a stated gap in R3's coverage, not a rule this class invented.
+ * Store the snapshot and source timezone alongside each imported row when available.
  *
  * **`is_manual` is checked before any lookup result is used** (PRD FR-B-4). A card the Trainer corrected
  * by hand keeps its correction across every re-import, and is counted as skipped rather than silently
@@ -53,9 +49,9 @@ final class StoreSupportCards
      *                   hint_skills: list<int>|null, event_skills: list<int>|null}>  $records
      * @return array{created: int, updated: int, skipped: int}
      */
-    public function handle(array $records, string $url): array
+    public function handle(array $records, string $url, ?string $snapshotPath = null, ?string $sourceTimezone = null): array
     {
-        return DB::transaction(function () use ($records, $url): array {
+        return DB::transaction(function () use ($records, $url, $snapshotPath, $sourceTimezone): array {
             $counts = ['created' => 0, 'updated' => 0, 'skipped' => 0];
 
             foreach ($records as $record) {
@@ -81,6 +77,8 @@ final class StoreSupportCards
                     'hint_skills' => $record['hint_skills'],
                     'event_skills' => $record['event_skills'],
                     ...$this->provenance($url),
+                    'snapshot_path' => $snapshotPath,
+                    'source_timezone' => $sourceTimezone,
                 ];
 
                 if ($existing === null) {

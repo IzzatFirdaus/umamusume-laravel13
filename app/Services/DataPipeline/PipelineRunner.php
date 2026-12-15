@@ -222,14 +222,17 @@ final class PipelineRunner
          * CatalogController::cached(), which pages the trainable roster; support cards are not in that
          * list, so a fetch that landed 559 of them has to invalidate nothing.
          *
-         * `$snapshotPath` and `$timezone` are not passed down: `support_cards` has neither column, so
-         * the two provenance fields it does have are the pair `StoreSupportCards` stamps. ADR-0003
-         * Amendment R3's four are two here, and that is a schema gap rather than this branch's call.
+         * Preserve the same snapshot identity on fetch and offline reparse.
          */
         if (is_a($parserClass, SupportCardSourceParser::class, true)) {
             /** @var SupportCardSourceParser $parser */
             $parser = app($parserClass);
-            $stored = $this->storeSupportCards->handle($parser->parse($body), $sourceConfig['url']);
+            $stored = $this->storeSupportCards->handle(
+                $parser->parse($body),
+                $sourceConfig['url'],
+                $snapshotPath,
+                $sourceConfig['timezone'] ?? null,
+            );
 
             return [...$stored, 'review' => 0];
         }

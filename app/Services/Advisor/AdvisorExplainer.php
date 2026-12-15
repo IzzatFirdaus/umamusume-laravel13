@@ -79,7 +79,7 @@ final class AdvisorExplainer implements ExplanationProvider
 
         $generated = $this->generate($snapshot, $candidates, $chosenId, $evidence, $apiKey, $deadline);
 
-        if ($generated === null || $this->violatesLore($generated) || $this->contradictsAction($generated, $chosenId, $candidates) || $this->containsUnsupportedClaim($generated)) {
+        if ($generated === null || $this->violatesLore($generated) || $this->contradictsAction($generated, $chosenId, $candidates) || $this->containsUnsupportedClaim($generated) || ! RaceOutcomeClaim::boundedExplanation($generated)) {
             return ['text' => $template, 'source' => 'deterministic', 'degraded' => $generated !== null];
         }
 
@@ -110,7 +110,7 @@ final class AdvisorExplainer implements ExplanationProvider
         $maxChars = (int) config('advisor_ai.retrieval.max_chunk_chars_sent');
 
         $system = 'You write one short sentence explaining a recommendation already made by a game '
-            .'advisor. Use only the supplied facts and evidence. Never introduce a number, a game '
+            .'advisor. Restate only the supplied rest, training, stat deficit or abstention reason. Never forecast race results. Never introduce a number, a game '
             .'mechanic, a skill effect or a probability that is not in the evidence. If the evidence '
             .'does not cover the point, say what is not recorded instead of guessing. Do not use any '
             .'animal, livestock or breeding vocabulary. Answer with the sentence only, under 240 '
@@ -288,6 +288,10 @@ final class AdvisorExplainer implements ExplanationProvider
      */
     private function containsUnsupportedClaim(string $text): bool
     {
+        if (RaceOutcomeClaim::detected($text)) {
+            return true;
+        }
+
         $lower = mb_strtolower($text);
 
         // Percentage gameplay claims: "X% success", "Y% chance", "Z% probability", "succeeds 95% of the time"

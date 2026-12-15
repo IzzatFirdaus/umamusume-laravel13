@@ -45,7 +45,7 @@ final class CloudflareExplanationProvider implements ExplanationProvider
         $maxChars = (int) config('advisor_ai.retrieval.max_chunk_chars_sent');
 
         $system = 'You write one short sentence explaining a recommendation already made by a game '
-            .'advisor. Use only the supplied facts and evidence. Never introduce a number, a game '
+            .'advisor. Restate only the supplied rest, training, stat deficit or abstention reason. Never forecast race results. Never introduce a number, a game '
             .'mechanic, a skill effect or a probability that is not in the evidence. If the evidence '
             .'does not cover the point, say what is not recorded instead of guessing. Do not use any '
             .'animal, livestock or breeding vocabulary. Answer with the sentence only, under 240 '
@@ -105,7 +105,7 @@ final class CloudflareExplanationProvider implements ExplanationProvider
 
             $generated = trim($text);
 
-            if ($this->violatesLore($generated) || $this->contradictsAction($generated, $chosenId, $candidates) || $this->containsUnsupportedClaim($generated)) {
+            if ($this->violatesLore($generated) || $this->contradictsAction($generated, $chosenId, $candidates) || $this->containsUnsupportedClaim($generated) || ! RaceOutcomeClaim::boundedExplanation($generated)) {
                 return ['text' => $template, 'source' => 'deterministic', 'degraded' => true];
             }
 
@@ -269,6 +269,10 @@ final class CloudflareExplanationProvider implements ExplanationProvider
      */
     private function containsUnsupportedClaim(string $text): bool
     {
+        if (RaceOutcomeClaim::detected($text)) {
+            return true;
+        }
+
         $lower = mb_strtolower($text);
 
         if (preg_match('/\b\d+(?:\.\d+)?%\s*(?:success|chance|probability|rate|odds|win|fail|succeed|succeeds)/i', $lower) === 1) {

@@ -29,7 +29,7 @@ use Throwable;
 final class AdvisorAnalysis
 {
     /** Bumped when the response shape changes, so an old cached payload is never served under it. */
-    public const CONTRACT_VERSION = '1';
+    public const CONTRACT_VERSION = '2';
 
     public function __construct(
         private readonly TrainerAdvisor $advisor,

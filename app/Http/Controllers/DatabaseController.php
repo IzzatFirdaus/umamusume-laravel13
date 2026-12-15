@@ -109,7 +109,7 @@ class DatabaseController extends Controller
                 ['label' => 'Events', 'url' => route('database.events'), 'source' => 'Transcribed', 'count' => null, 'tag' => 'Reference', 'description' => 'Recurring live-event types and their cadence.'],
                 ['label' => 'Scenarios', 'url' => route('database.scenarios'), 'source' => 'Config', 'count' => count((array) config('scenarios.scenarios', [])), 'tag' => null, 'description' => 'Caps, panels, live-on-Global dates, rulesets.'],
                 ['label' => 'Shop Items', 'url' => route('database.shop-items'), 'source' => 'Transcribed', 'count' => null, 'tag' => 'Trackblazer', 'description' => 'Costs, effects and one publisher\'s ratings.'],
-                ['label' => 'Sparks', 'url' => route('database.sparks'), 'source' => 'Transcribed', 'count' => null, 'tag' => 'Inheritance', 'description' => 'Blue, pink and white factor families and their grades.'],
+                ['label' => 'Sparks', 'url' => route('database.sparks'), 'source' => 'Transcribed', 'count' => null, 'tag' => 'Inspiration', 'description' => 'Blue, pink and white Spark families and their grades.'],
                 // The ninth area, and the one that had no door (UX audit F-14): `/database/sources`
                 // is a registered screen serving the fetch and transcription record, and the hub is
                 // the only index of Database screens, so leaving it out made the page URL-only.

@@ -44,8 +44,8 @@ const props = defineProps<{
 }>();
 
 /*
- * IME-safe submission. Both roster forms take a free-text member name, and this is a game about
- * Japanese horse girls — a composing Enter while typing カタカナ would add or save the member before
+ * IME-safe submission. Both roster forms accept Japanese names.
+ * A composing Enter while typing カタカナ would add or save the member before
  * the name was finished. The guard cancels a submit only while a composition is open.
  */
 const addForm = ref<HTMLFormElement | null>(null);

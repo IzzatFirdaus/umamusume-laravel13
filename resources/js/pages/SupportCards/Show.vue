@@ -91,6 +91,8 @@ interface Card {
     release_jp_display: string | null;
     release_global_display: string | null;
     char_name: string | null;
+    snapshot_ref: string | null;
+    source_timezone: string | null;
     source_url: string | null;
     fetched_at_display: string | null;
     is_manual: boolean;
@@ -387,7 +389,7 @@ const statedAt = (stage: EffectStage): string => {
                             </tr>
                             <tr>
                                 <th scope="row" :class="rowLabel">Last read</th>
-                                <td :class="rowValue">{{ props.card.fetched_at_display ?? 'Not recorded' }}</td>
+                                <td :class="rowValue">{{ props.card.fetched_at_display ?? 'Not recorded' }}<span class="block break-all">Snapshot {{ props.card.snapshot_ref ?? 'not recorded' }} · Source timezone {{ props.card.source_timezone ?? 'not recorded' }} · Match confidence not recorded</span></td>
                             </tr>
                             <tr>
                                 <th scope="row" :class="rowLabel">Corrected by hand</th>

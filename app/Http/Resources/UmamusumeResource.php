@@ -7,6 +7,7 @@ namespace App\Http\Resources;
 use App\Models\DataSource;
 use App\Models\Umamusume;
 use App\Models\UmamusumeAlias;
+use App\Services\DataPipeline\SnapshotReference;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -40,6 +41,8 @@ class UmamusumeResource extends JsonResource
             'sources' => $this->whenLoaded('dataSources', fn () => $this->dataSources->map(fn (DataSource $source): array => [
                 'sourceKey' => $source->source_key,
                 'url' => $source->url,
+                'snapshotRef' => SnapshotReference::label($source->snapshot_path),
+                'sourceTimezone' => $source->source_timezone,
                 'fetchedAt' => $source->fetched_at->toIso8601String(),
                 'confidence' => $source->confidence,
             ])),

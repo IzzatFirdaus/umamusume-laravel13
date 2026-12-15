@@ -221,11 +221,11 @@ const differences = computed<Difference[]>(() => {
         // the comparison a Trainer actually reads. A career with no Legacy read-back answers null, not
         // zero, because `VeteranRow::sparkCount` returns 0 for a payload that was never written and a
         // row of zeroes would claim a Spark set the career does not have.
-        { property: 'Blue factor', verdict: verdictOf(of((column) => (column.hasSelection ? column.blue : null))) },
-        { property: 'Pink factor', verdict: verdictOf(of((column) => (column.hasSelection ? column.pink : null))) },
-        { property: 'Unique factor', verdict: verdictOf(of((column) => (column.hasSelection ? column.unique : null))) },
+        { property: 'Blue Sparks', verdict: verdictOf(of((column) => (column.hasSelection ? column.blue : null))) },
+        { property: 'Pink Sparks', verdict: verdictOf(of((column) => (column.hasSelection ? column.pink : null))) },
+        { property: 'Unique Sparks', verdict: verdictOf(of((column) => (column.hasSelection ? column.unique : null))) },
         {
-            property: 'Total factor grades',
+            property: 'Blue, Pink and Unique Sparks combined',
             verdict: verdictOf(of((column) => (column.hasSelection ? column.blue + column.pink + column.unique : null))),
         },
         { property: 'Status', verdict: verdictOf(of((column) => column.status_label)) },
@@ -514,7 +514,7 @@ watch(orderedColumns, () => {
                              it rides the row rather than a cell. Unique and Total stay untinted because the
                              mock leaves them in the plain band. -->
                         <tr class="border-b border-rule bg-sunken">
-                            <th scope="row" class="comparison-row-head p-2 text-left font-semibold text-ink-strong">Blue factor</th>
+                            <th scope="row" class="comparison-row-head p-2 text-left font-semibold text-ink-strong">Blue Sparks</th>
                             <td
                                 v-for="(column, index) in orderedColumns"
                                 :key="`blue-${column.id}`"
@@ -525,11 +525,11 @@ watch(orderedColumns, () => {
                                 <AbsenceValue v-else compact reason="No Legacy read-back on this career, so its Spark set was never recorded." />
                             </td>
                             <td class="hidden p-2 lg:table-cell">
-                                <span :class="verdictPill(verdictBy['Blue factor'])">{{ verdictBy['Blue factor'] }}</span>
+                                <span :class="verdictPill(verdictBy['Blue Sparks'])">{{ verdictBy['Blue Sparks'] }}</span>
                             </td>
                         </tr>
                         <tr class="border-b border-rule bg-sunken">
-                            <th scope="row" class="comparison-row-head p-2 text-left font-semibold text-ink-strong">Pink factor</th>
+                            <th scope="row" class="comparison-row-head p-2 text-left font-semibold text-ink-strong">Pink Sparks</th>
                             <td
                                 v-for="(column, index) in orderedColumns"
                                 :key="`pink-${column.id}`"
@@ -540,11 +540,11 @@ watch(orderedColumns, () => {
                                 <AbsenceValue v-else compact reason="No Legacy read-back on this career, so its Spark set was never recorded." />
                             </td>
                             <td class="hidden p-2 lg:table-cell">
-                                <span :class="verdictPill(verdictBy['Pink factor'])">{{ verdictBy['Pink factor'] }}</span>
+                                <span :class="verdictPill(verdictBy['Pink Sparks'])">{{ verdictBy['Pink Sparks'] }}</span>
                             </td>
                         </tr>
                         <tr class="border-b border-rule">
-                            <th scope="row" class="comparison-row-head p-2 text-left font-medium text-ink-muted">Unique factor</th>
+                            <th scope="row" class="comparison-row-head p-2 text-left font-medium text-ink-muted">Unique Sparks</th>
                             <td
                                 v-for="(column, index) in orderedColumns"
                                 :key="`unique-${column.id}`"
@@ -555,11 +555,11 @@ watch(orderedColumns, () => {
                                 <AbsenceValue v-else compact reason="No Legacy read-back on this career, so its Spark set was never recorded." />
                             </td>
                             <td class="hidden p-2 lg:table-cell">
-                                <span :class="verdictPill(verdictBy['Unique factor'])">{{ verdictBy['Unique factor'] }}</span>
+                                <span :class="verdictPill(verdictBy['Unique Sparks'])">{{ verdictBy['Unique Sparks'] }}</span>
                             </td>
                         </tr>
                         <tr class="border-b border-rule">
-                            <th scope="row" class="comparison-row-head p-2 text-left font-medium text-ink-muted">Total factor grades</th>
+                            <th scope="row" class="comparison-row-head p-2 text-left font-medium text-ink-muted">Blue, Pink and Unique Sparks combined</th>
                             <td
                                 v-for="(column, index) in orderedColumns"
                                 :key="`total-${column.id}`"
@@ -570,7 +570,7 @@ watch(orderedColumns, () => {
                                 <AbsenceValue v-else compact reason="No Legacy read-back on this career, so its Spark set was never recorded." />
                             </td>
                             <td class="hidden p-2 lg:table-cell">
-                                <span :class="verdictPill(verdictBy['Total factor grades'])">{{ verdictBy['Total factor grades'] }}</span>
+                                <span :class="verdictPill(verdictBy['Blue, Pink and Unique Sparks combined'])">{{ verdictBy['Blue, Pink and Unique Sparks combined'] }}</span>
                             </td>
                         </tr>
                         <tr class="border-b border-rule">
@@ -750,7 +750,7 @@ watch(orderedColumns, () => {
                  what the Spark rows cannot say, rather than copying the mock's illustrative sentence:
                  a count is not a stat, and no column in this build records which stat a Spark rides. -->
             <p v-if="orderedColumns.length > 0" class="note mt-3 text-sm text-ink" role="note">
-                The factor rows count the Sparks a career recorded; they do not say which stat each one
+                These rows count the Sparks a career recorded; they do not say which stat each one
                 rides, and no column in this build stores that. Two careers can agree on every count and
                 still reinforce different stats.
             </p>

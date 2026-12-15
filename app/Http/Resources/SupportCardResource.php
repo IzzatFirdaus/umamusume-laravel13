@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Models\SupportCard;
+use App\Services\DataPipeline\SnapshotReference;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -43,6 +44,8 @@ class SupportCardResource extends JsonResource
             'releaseStatus' => $this->release_status,
             'effects' => $this->effects,
             'sourceUrl' => $this->source_url,
+            'snapshotRef' => SnapshotReference::label($this->snapshot_path),
+            'sourceTimezone' => $this->source_timezone,
             'fetchedAt' => $this->fetched_at->toIso8601String(),
             'isManual' => $this->is_manual,
         ];

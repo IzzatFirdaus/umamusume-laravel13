@@ -18,6 +18,7 @@ use App\Models\UmamusumeAlias;
 use App\Models\UmamusumeProfile;
 use App\Services\DataPipeline\ArtworkMirror;
 use App\Services\DataPipeline\NameNormalizer;
+use App\Services\DataPipeline\SnapshotReference;
 use App\Services\PageSize;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -415,9 +416,10 @@ class CatalogController extends Controller
                 'unconfirmed' => $card->unconfirmed,
                 'global_release_date' => $card->global_release_date?->toDateString(),
                 'global_release_date_display' => $card->global_release_date?->format('M j, Y'),
-                'snapshot_path' => $card->snapshot_path,
+                'snapshot_path' => SnapshotReference::relative($card->snapshot_path),
+                'snapshot_ref' => SnapshotReference::label($card->snapshot_path),
                 'source_url' => $card->source_url,
-                'fetched_at_display' => $card->fetched_at?->timezone(config('uma.display_timezone'))->format('M j, Y'),
+                'fetched_at_display' => $card->fetched_at?->timezone(config('uma.display_timezone'))->format('M j, Y H:i T'),
                 // The per-card figures the source publishes (ADR-0030). Null is the source's own
                 // silence, so the page states the absence rather than rendering a zero.
                 'base_stats' => $card->base_stats,
@@ -462,6 +464,8 @@ class CatalogController extends Controller
             'provenance' => $umamusume->dataSources->map(static fn (DataSource $source): array => [
                 'url' => $source->url,
                 'source_key' => $source->source_key,
+                'snapshot_ref' => SnapshotReference::label($source->snapshot_path),
+                'confidence' => $source->confidence,
                 'fetched_at_display' => $source->fetched_at->timezone(config('uma.display_timezone'))->format('Y-m-d H:i T'),
             ])->values()->all(),
             // Passed rather than read off `$request` in the page: the form links have to carry the

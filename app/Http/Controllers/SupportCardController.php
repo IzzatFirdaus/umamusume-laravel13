@@ -11,6 +11,7 @@ use App\Models\Skill;
 use App\Models\SupportCard;
 use App\Models\Umamusume;
 use App\Services\DataPipeline\ArtworkMirror;
+use App\Services\DataPipeline\SnapshotReference;
 use App\Services\PageSize;
 use App\Services\SupportCardEffects;
 use Illuminate\Database\Eloquent\Builder;
@@ -482,7 +483,9 @@ class SupportCardController extends Controller
                 'release_global_display' => $card->release_global?->format('M j, Y'),
                 'char_name' => $card->char_name,
                 'source_url' => $card->source_url,
-                'fetched_at_display' => $card->fetched_at->timezone(config('uma.display_timezone'))->format('M j, Y'),
+                'snapshot_ref' => SnapshotReference::label($card->snapshot_path),
+                'source_timezone' => $card->source_timezone,
+                'fetched_at_display' => $card->fetched_at->timezone(config('uma.display_timezone'))->format('M j, Y H:i T'),
                 'is_manual' => $card->is_manual,
             ],
             'effects' => SupportCardEffects::atCap($card, $dictionary),

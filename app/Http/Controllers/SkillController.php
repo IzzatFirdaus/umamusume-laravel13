@@ -13,6 +13,7 @@ use App\Models\Umamusume;
 use App\Services\DataPipeline\JapaneseNameNormalizer;
 use App\Services\DataPipeline\NameNormalizer;
 use App\Services\DataPipeline\Parsers\GametoraSkillsParser;
+use App\Services\DataPipeline\SnapshotReference;
 use App\Services\HintDiscount;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
@@ -714,7 +715,9 @@ class SkillController extends Controller
             'is_unique' => $skill->is_unique,
             'condition_groups' => $skill->condition_groups,
             'source_url' => $skill->source_url,
-            'fetched_at_display' => $skill->fetched_at?->timezone(config('uma.display_timezone'))->format('M j, Y'),
+            'snapshot_ref' => SnapshotReference::label($skill->snapshot_path),
+            'source_timezone' => $skill->source_timezone,
+            'fetched_at_display' => $skill->fetched_at?->timezone(config('uma.display_timezone'))->format('M j, Y H:i T'),
             // Ruling 1 (symmetric), at the payload edge: `desc_en` on a JapanOnly row is third-party on
             // the same test that bars its `name_en`, so it is nulled HERE as well as gated in the
             // panel's `displayDescription()`. `indexProps()` already did this; `skillPayload()` did not,
