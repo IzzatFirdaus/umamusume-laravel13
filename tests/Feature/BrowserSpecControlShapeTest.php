@@ -86,7 +86,7 @@ it('drives no retired <select> in a spec that names the page where it changed', 
 
     expect($offenders)->toBe([], "A spec still drives a <select> that this page no longer renders.\n"
         ."The field moved to a different control; drive that control instead of the old selector.\n"
-        ."Retired shapes in this guard: ".implode(', ', array_map(
+        .'Retired shapes in this guard: '.implode(', ', array_map(
             static fn (string $field, array $entry): string => $field.' on '.$entry['page']
                 .' -> '.$entry['replaced_by'].' ('.$entry['record'].')',
             array_keys(RETIRED_SELECT_CONTROLS),
