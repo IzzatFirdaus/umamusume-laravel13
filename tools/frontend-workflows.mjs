@@ -1,3 +1,5 @@
+import {prepareTeam,teamProbe} from './frontend-team.mjs';
+import {prepareUnity,unityProbe} from './frontend-team-unity.mjs';
 import {creation,prepareCreation,creationProbe} from "./frontend-creation.mjs";
 import { transfers, prepareTransfers, transferProbe } from './frontend-transfers.mjs';
 import { lifecycle, prepareLifecycle, lifecycleProbe } from './frontend-lifecycle.mjs';
@@ -12,6 +14,8 @@ import { prepareReference, referenceProbe, references } from './frontend-referen
 const corrections = {turn:'Career/TurnEdit',setup:'Career/Snapshot/Setup',confirm:'Career/Snapshot/Review'};
 export function prepare(pages) {
     if (creation.includes(task)) return prepareCreation(task,pages);
+    if(task==='unity-siblings') return prepareUnity(pages);
+    if(task.startsWith('team-')) return prepareTeam(pages);
     if (transfers.includes(task)) return prepareTransfers(task,pages);
     if (lifecycle.includes(task)) return prepareLifecycle(task,pages);
     if (reviews.includes(task)) return prepareReview(pages,task);
@@ -111,6 +115,8 @@ export function prepare(pages) {
 
 export async function probe({page,component,mode,theme,url,origin,issues,output,name,errors}) {
     if (creation.includes(task)) return creationProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
+    if(task==='unity-siblings') return unityProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
+    if(task.startsWith('team-')) return teamProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if (transfers.includes(task)) return transferProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if (lifecycle.includes(task)) return lifecycleProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if (reviews.includes(task)) return reviewProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});

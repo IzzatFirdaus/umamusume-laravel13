@@ -14,7 +14,7 @@
  * once.
  */
 import { useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { BaseInput, BaseSelect } from '../Form';
 import { useImeSafeSubmit } from '../../composables/useImeSafeSubmit';
 
@@ -109,7 +109,7 @@ const numeric = (value: number | null): string => (value === null ? '' : String(
 const seededRound = (round: number): string =>
     (props.team.preseason_rounds ?? []).find((entry) => entry.round === round)?.outcome ?? '';
 
-const form = useForm({
+const seed = () => ({
     umamusume_id: String(props.umamusumeId),
     status: props.status,
     team_rank: props.team.rank ?? '',
@@ -134,7 +134,28 @@ const form = useForm({
     ) as Record<number, string>,
 });
 
+const form = useForm(seed());
+
+// Other editors on this page can refresh the same run. Carry forward only local edits.
+// Rebase nested fields individually so an untouched new result never becomes a clear.
+function refresh(current: Record<string, unknown>, before: Record<string, unknown>, after: Record<string, unknown>) {
+    for (const key of Object.keys(after)) {
+        if (typeof after[key] === 'object' && after[key] !== null) {
+            refresh(current[key] as Record<string, unknown>, before[key] as Record<string, unknown>, after[key] as Record<string, unknown>);
+        } else if (current[key] === before[key]) {
+            current[key] = after[key];
+        }
+    }
+}
+watch(seed, (after, before) => {
+    const current = form.data();
+    refresh(current, before, after);
+    Object.assign(form, current);
+    form.defaults(after);
+});
+
 const save = (): void => {
+    if (form.processing) return;
     form
         // A blank field is "not stated" and `0` is a figure the Trainer read, so the two are kept
         // apart here rather than collapsed by a `Number('')` on the way out (D-220).
@@ -168,7 +189,14 @@ const save = (): void => {
                 ),
             };
         })
-        .put(props.action, { preserveScroll: true });
+        .put(props.action, {
+            preserveScroll: true,
+            onSuccess: () => {
+                const returned = seed();
+                Object.assign(form, returned);
+                form.defaults(returned);
+            },
+        });
 };
 </script>
 
@@ -178,7 +206,7 @@ const save = (): void => {
          region marker. This component used to carry its own identical `<details>` as well, which
          rendered a disclosure inside a disclosure under one label — the strict-mode collision the
          team-editor browser cases caught (fixed 2026-10-16). The form is the component's root. -->
-    <form ref="teamForm" class="grid grid-cols-1 gap-3 text-sm @3xl:grid-cols-2" @submit.prevent="save">
+    <form ref="teamForm" :inert="form.processing" class="grid grid-cols-1 gap-3 text-sm @3xl:grid-cols-2" @submit.prevent="save">
             <label for="team_name" class="flex flex-col gap-1">
                 <span class="text-ink-muted">Team name</span>
                 <BaseInput

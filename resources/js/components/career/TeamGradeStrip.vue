@@ -73,14 +73,14 @@ const mark = (key: string): string => MARK[key] ?? 'bg-sunken border-rule';
                 :key="grade.key"
                 :class="['tile flex items-baseline justify-between gap-2 border', mark(grade.key)]"
             >
-                <span :class="['text-sm font-semibold', ink(grade.key)]">{{ grade.label }}</span>
+                <span class="text-sm font-semibold text-ink-strong">{{ grade.label }}</span>
                 <span v-if="grade.grade !== null" :class="['font-mono text-2xl font-extrabold', ink(grade.key)]">
                     {{ grade.grade }}
                 </span>
                 <AbsenceValue
                     v-else
                     compact
-                    :class="['font-mono', ink(grade.key)]"
+                    class="font-mono text-ink"
                     reason="No team grade is recorded for this attribute yet. Enter it in the team-state editor; a team's grade is not the sum of its members' stats."
                 />
             </li>

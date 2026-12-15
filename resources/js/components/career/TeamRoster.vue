@@ -29,7 +29,8 @@
  * is stated rather than explained away.
  */
 import { computed, nextTick, ref, watch } from 'vue';
-import { router, useForm } from '@inertiajs/vue3';
+import type { Page } from '@inertiajs/core';
+import { router, useForm, usePage } from '@inertiajs/vue3';
 import { useImeSafeSubmit } from '../../composables/useImeSafeSubmit';
 import { useDialogLightDismiss } from '../../composables/useDialogLightDismiss';
 import AbsenceValue from '../AbsenceValue.vue';
@@ -212,7 +213,7 @@ const newMember = useForm({
 const rosterFull = computed((): boolean => (props.roster?.members.length ?? 0) >= MAX_MEMBERS.value);
 
 const openAdd = (): void => {
-    if (props.roster === null || rosterFull.value) {
+    if (props.roster === null || rosterFull.value || rowBusy.value || reread.value || newMember.processing) {
         return;
     }
     adding.value = true;
@@ -221,7 +222,7 @@ const openAdd = (): void => {
 };
 
 const submitAdd = (): void => {
-    if (props.roster === null) {
+    if (props.roster === null || newMember.processing || editing.value || rowBusy.value || reread.value || rosterFull.value) {
         return;
     }
 
@@ -268,7 +269,8 @@ const editing = ref<RosterMemberRow | null>(null);
 const dialog = ref<HTMLDialogElement | null>(null);
 
 // MWG F9: the backdrop-click fallback for engines without `closedby`.
-useDialogLightDismiss(dialog);
+const rowBusy = ref(false);
+useDialogLightDismiss(computed(() => rowBusy.value ? null : dialog.value));
 const draft = ref({
     name: '',
     grade: '',
@@ -297,10 +299,13 @@ const draft = ref({
     aptitude_end_closer: '',
 });
 const rowError = ref<string | null>(null);
-const rowBusy = ref(false);
+const responseAlert = ref<HTMLElement | null>(null);
+const reread = ref(false);
+const page = usePage();
 const removing = ref(false);
 
 const openEditor = async (member: RosterMemberRow): Promise<void> => {
+    if (rowBusy.value || editing.value || newMember.processing || reread.value) return;
     editing.value = member;
     rowError.value = null;
     removing.value = false;
@@ -356,87 +361,110 @@ const editorClosed = (): void => {
     removing.value = false;
 };
 
-const saveEditor = (): void => {
-    const member = editing.value;
-    if (member === null) {
-        return;
-    }
+function report(message: string) {
+    rowError.value = message;
+    void nextTick(() => responseAlert.value?.focus());
+}
 
+function rowVisit(member: RosterMemberRow, changes?: Record<string, unknown>) {
+    const runId = (page.props.run as { id: number }).id;
+    const warning = 'Change to ' + member.name + ' not confirmed. Reload the roster before editing again.';
+    let verified = false;
+    const interrupt = () => {
+        reread.value = true;
+        report(warning);
+        return false;
+    };
     rowBusy.value = true;
     rowError.value = null;
+    return {
+        preserveScroll: true,
+        onBeforeUpdate: (result: Page) => {
+            const roster = result.props.roster as RosterPayload | undefined;
+            const rows = roster?.members?.filter(item => item.id === member.id);
+            const row = rows?.[0];
+            const same = row && rows?.length === 1 && row.umamusume_id === member.umamusume_id
+                && row.support_card_id === member.support_card_id && row.update_url === member.update_url;
+            const here = result.component === 'Career/TeamEdit' && (result.props.run as { id?: number })?.id === runId
+                && roster?.store_url === props.roster?.store_url;
+            const refused = Object.keys(result.props.errors ?? {}).length > 0;
+            verified = here && !refused && !result.props.flash?.error
+                && result.props.flash?.status === (changes ? 'Team member updated.' : 'Team member removed.')
+                && (changes ? !!same && Object.entries(changes).every(([key, value]) =>
+                    row[key as keyof RosterMemberRow] === (value === '' ? null : value)) : rows?.length === 0);
+            const unchanged = same && (Object.keys(member) as (keyof RosterMemberRow)[])
+                .every(key => member[key] === row[key]);
+            if (!verified && !(here && refused && unchanged && !result.props.flash?.status)) {
+                result.props.flash = { ...result.props.flash, status: result.component === page.component ? null : warning };
+                interrupt();
+            }
+        },
+        onError: (errors: Record<string, string>) => {
+            if (!reread.value) report(Object.values(errors)[0] ?? 'That member could not be saved.');
+        },
+        onNetworkError: interrupt,
+        onHttpException: interrupt,
+        onCancel: interrupt,
+        onFinish: () => { rowBusy.value = false; removing.value = false; },
+        onSuccess: () => { if (verified) closeEditor(); else interrupt(); },
+    };
+}
 
-    router.put(
-        member.update_url,
-        {
-            name: draft.value.name.trim(),
-            grade: draft.value.grade === '' ? null : draft.value.grade,
-            speed: figure(draft.value.speed),
-            stamina: figure(draft.value.stamina),
-            power: figure(draft.value.power),
-            guts: figure(draft.value.guts),
-            wit: figure(draft.value.wit),
-            speed_cap: figure(draft.value.speed_cap),
-            stamina_cap: figure(draft.value.stamina_cap),
-            power_cap: figure(draft.value.power_cap),
-            guts_cap: figure(draft.value.guts_cap),
-            wit_cap: figure(draft.value.wit_cap),
-            distance_assignment: draft.value.distance_assignment === '' ? null : draft.value.distance_assignment,
-            is_ace: draft.value.is_ace,
-            is_trainee: draft.value.is_trainee,
-            aptitude_turf: draft.value.aptitude_turf,
-            aptitude_dirt: draft.value.aptitude_dirt,
-            aptitude_sprint: draft.value.aptitude_sprint,
-            aptitude_mile: draft.value.aptitude_mile,
-            aptitude_medium: draft.value.aptitude_medium,
-            aptitude_long: draft.value.aptitude_long,
-            aptitude_front_runner: draft.value.aptitude_front_runner,
-            aptitude_pace_chaser: draft.value.aptitude_pace_chaser,
-            aptitude_late_surger: draft.value.aptitude_late_surger,
-            aptitude_end_closer: draft.value.aptitude_end_closer,
-        },
-        {
-            preserveScroll: true,
-            onError: (errors) => {
-                rowError.value = Object.values(errors)[0] ?? 'That member could not be saved.';
-            },
-            onFinish: () => {
-                rowBusy.value = false;
-            },
-            onSuccess: () => {
-                closeEditor();
-            },
-        },
-    );
+const saveEditor = (): void => {
+    const member = editing.value;
+    if (!member || rowBusy.value || reread.value) return;
+
+    const changes = {
+        name: draft.value.name.trim(),
+        grade: draft.value.grade === '' ? null : draft.value.grade,
+        speed: figure(draft.value.speed),
+        stamina: figure(draft.value.stamina),
+        power: figure(draft.value.power),
+        guts: figure(draft.value.guts),
+        wit: figure(draft.value.wit),
+        speed_cap: figure(draft.value.speed_cap),
+        stamina_cap: figure(draft.value.stamina_cap),
+        power_cap: figure(draft.value.power_cap),
+        guts_cap: figure(draft.value.guts_cap),
+        wit_cap: figure(draft.value.wit_cap),
+        distance_assignment: draft.value.distance_assignment === '' ? null : draft.value.distance_assignment,
+        is_ace: draft.value.is_ace,
+        is_trainee: draft.value.is_trainee,
+        aptitude_turf: draft.value.aptitude_turf,
+        aptitude_dirt: draft.value.aptitude_dirt,
+        aptitude_sprint: draft.value.aptitude_sprint,
+        aptitude_mile: draft.value.aptitude_mile,
+        aptitude_medium: draft.value.aptitude_medium,
+        aptitude_long: draft.value.aptitude_long,
+        aptitude_front_runner: draft.value.aptitude_front_runner,
+        aptitude_pace_chaser: draft.value.aptitude_pace_chaser,
+        aptitude_late_surger: draft.value.aptitude_late_surger,
+        aptitude_end_closer: draft.value.aptitude_end_closer,
+    };
+    router.put(member.update_url, changes, rowVisit(member, changes));
 };
 
 const removeMember = (): void => {
     const member = editing.value;
-    if (member === null) {
+    if (!member || rowBusy.value || reread.value) {
         return;
     }
     if (!confirm(`Remove "${member.name}" from the team roster? This cannot be undone.`)) {
         return;
     }
 
-    rowBusy.value = true;
-    router.delete(member.destroy_url, {
-        preserveScroll: true,
-        onFinish: () => {
-            rowBusy.value = false;
-        },
-        onSuccess: () => {
-            closeEditor();
-        },
-    });
+    removing.value = true;
+    router.delete(member.destroy_url, rowVisit(member));
 };
 
 /* A member deleted elsewhere, or a save that re-rendered the list, leaves the editor pointing at a
  * row that no longer exists. Closing on that is the honest response; re-pointing at a different row
- * would silently swap the subject of an open form. */
+ * would silently swap the subject of an open form. Keep an ambiguous response visible
+ * in its locked dialog until the Trainer has read the warning. */
 watch(
     () => props.roster?.members,
     (members) => {
-        if (editing.value !== null && (members ?? []).every((member) => member.id !== editing.value?.id)) {
+        if (!reread.value && editing.value !== null && (members ?? []).every((member) => member.id !== editing.value?.id)) {
             closeEditor();
         }
     },
@@ -460,6 +488,7 @@ watch(
                 v-if="props.roster !== null && !adding && !rosterFull"
                 variant="secondary"
                 size="sm"
+                :disabled="rowBusy || reread || newMember.processing"
                 @click="openAdd"
             >
                 Add member
@@ -609,7 +638,7 @@ watch(
                     <BaseCheckbox id="roster_new_trainee" v-model="newMember.is_trainee" name="is_trainee" label="Trainee" :error="newMember.errors.is_trainee" />
                 </div>
                 <div class="flex gap-2 @2xl:col-span-2">
-                    <BaseButton type="submit" variant="primary" size="sm" :loading="newMember.processing">
+                    <BaseButton type="submit" variant="primary" size="sm" :disabled="rowBusy || reread || newMember.processing" :loading="newMember.processing">
                         {{ newMember.processing ? 'Adding…' : 'Add member' }}
                     </BaseButton>
                     <BaseButton type="button" variant="secondary" size="sm" @click="adding = false">Cancel</BaseButton>
@@ -791,7 +820,7 @@ watch(
                                 <span v-if="!member.is_ace && !member.is_trainee" class="text-ink-muted"><span aria-hidden="true">-</span><span class="sr-only">No flags</span></span>
                             </td>
                             <td class="whitespace-nowrap">
-                                <BaseButton variant="secondary" size="sm" @click="openEditor(member)">
+                                <BaseButton variant="secondary" size="sm" :disabled="rowBusy || newMember.processing || reread" @click="openEditor(member)">
                                     Edit<span class="sr-only"> {{ member.name }}</span>
                                 </BaseButton>
                             </td>
@@ -805,12 +834,14 @@ watch(
             </p>
         </template>
 
-        <!-- The contextual member editor. `closedby="any"` lets Escape and the backdrop close it; the
-             form is `method="dialog"` so the Cancel button closes without a handler and the focus
-             return is the platform's. -->
+        <!-- Keep the pending editor attached to the member whose request is in flight. -->
+        <p v-if="reread && !editing" role="alert" class="text-sm text-ink-strong">
+            Roster change not confirmed. <a :href="page.url" class="inline-flex min-h-11 items-center underline">Reload roster</a>
+        </p>
         <dialog
             ref="dialog"
-            closedby="any"
+            :closedby="rowBusy ? 'none' : 'any'"
+            @cancel="rowBusy && $event.preventDefault()"
             class="m-auto w-full max-w-2xl rounded-lg border-rule bg-panel p-4 text-ink backdrop:bg-scrim"
             :aria-label="editing !== null ? `Edit ${editing.name}` : 'Edit team member'"
             @close="editorClosed"
@@ -829,7 +860,7 @@ watch(
                     </BaseButton>
                 </div>
 
-                <fieldset class="flex flex-col gap-2">
+                <fieldset :disabled="rowBusy || reread" class="flex flex-col gap-2">
                     <legend class="text-xs font-extrabold uppercase tracking-wide text-ink-muted">Identity</legend>
                     <div class="grid grid-cols-1 gap-3 @2xl:grid-cols-2">
                         <label class="flex flex-col gap-1">
@@ -855,7 +886,7 @@ watch(
                     </p>
                 </fieldset>
 
-                <fieldset class="flex flex-col gap-2">
+                <fieldset :disabled="rowBusy || reread" class="flex flex-col gap-2">
                     <legend class="text-xs font-extrabold uppercase tracking-wide text-ink-muted">Current attributes</legend>
                     <div class="grid grid-cols-2 gap-3 @2xl:grid-cols-5">
                         <label class="flex flex-col gap-1">
@@ -913,7 +944,7 @@ watch(
                     </div>
                 </fieldset>
 
-                <fieldset class="flex flex-col gap-2">
+                <fieldset :disabled="rowBusy || reread" class="flex flex-col gap-2">
                     <legend class="text-xs font-extrabold uppercase tracking-wide text-ink-muted">Formation</legend>
                     <label class="flex flex-col gap-1">
                         <span class="text-ink-muted">Race category</span>
@@ -935,14 +966,15 @@ watch(
                     </p>
                 </fieldset>
 
-                <p v-if="rowError !== null" role="alert" class="rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
+                <p v-if="rowError !== null" ref="responseAlert" tabindex="-1" role="alert" class="rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
                     {{ rowError }}
+                    <a v-if="reread" :href="page.url" class="inline-flex min-h-11 items-center underline">Reload roster</a>
                 </p>
 
                 <div class="flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-3">
                     <div class="flex gap-2">
-                        <BaseButton type="submit" variant="primary" size="sm" :loading="rowBusy">
-                            {{ rowBusy ? 'Saving…' : 'Save member' }}
+                        <BaseButton type="submit" variant="primary" size="sm" :loading="rowBusy" :disabled="reread || rowBusy">
+                            {{ rowBusy ? (removing ? 'Removing…' : 'Saving…') : 'Save member' }}
                         </BaseButton>
                         <BaseButton type="button" variant="secondary" size="sm" :disabled="rowBusy" @click="closeEditor">
                             Cancel
@@ -950,7 +982,7 @@ watch(
                     </div>
                     <!-- Remove, demoted from every row to the member it belongs to. The confirmation and
                          the server's own rules are unchanged; only its prominence moved. -->
-                    <BaseButton type="button" variant="destructive" size="sm" :disabled="rowBusy" @click="removeMember">
+                    <BaseButton type="button" variant="destructive" size="sm" :disabled="reread || rowBusy" @click="removeMember">
                         Remove from roster
                     </BaseButton>
                 </div>

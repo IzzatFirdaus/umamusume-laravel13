@@ -281,7 +281,7 @@ const hasPreseasonRows = computed(() => (props.team.preseason_rounds?.length ?? 
                     :data-round-state="round.state"
                 >
                     <span class="text-ink-muted">Round {{ round.round }}</span>
-                    <span v-if="round.state === 'won'" class="font-semibold text-status-positive">
+                    <span v-if="round.state === 'won'" class="font-semibold text-green-deep">
                         {{ round.label }}
                     </span>
                     <span v-else-if="round.state === 'lost'" class="font-semibold text-risk">
