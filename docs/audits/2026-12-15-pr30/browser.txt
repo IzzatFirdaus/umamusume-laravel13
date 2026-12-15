@@ -1,0 +1,12 @@
+manifest 300c95c96777d00b8e06d0584756417b9d4ed5303890b77607c958dfc333a3ae 125
+Dashboard-standard Trainer Desk 1440
+Preferences-Edit-standard Preferences 1440
+Preferences-Edit-wide Preferences 1920
+Preferences-Edit-compact Preferences 390
+Career-Cockpit-standard Fixture Trainer Academy Long Display Name 1440
+Career-TrainingDetail-standard Pick this turn's action 1280
+ArrowRight selected second radio
+Career-SkillsPlanner-standard Spend 700 Skill Points 390
+Career-ScenarioSelect-standard Which scenario is this run? 1280
+Support-Builder-standard This run's six slots 390
+matched 41 []
