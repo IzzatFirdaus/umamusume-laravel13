@@ -1,0 +1,1878 @@
+{
+  "red-round-state": {
+    "receipt": "c3-red-round-state 1 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --round-state",
+    "cases": {
+      "Career-TeamEdit-standard-1440-light-open": {
+        "manifest": "57f1c811fda665f6f6869985efe564698a8df6fb5fc7a80ab977208419091796",
+        "browser": "156.0.8078.79",
+        "issues": [
+          "absent and explicitly unknown rounds conflated"
+        ],
+        "errors": [],
+        "checks": [
+          {
+            "key": "initial",
+            "values": [
+              "WIN",
+              "",
+              "",
+              "LOSS"
+            ]
+          }
+        ],
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19
+      },
+      "Career-TeamEdit-standard-320-light-open": {
+        "manifest": "57f1c811fda665f6f6869985efe564698a8df6fb5fc7a80ab977208419091796",
+        "browser": "156.0.8078.79",
+        "issues": [
+          "absent and explicitly unknown rounds conflated"
+        ],
+        "errors": [],
+        "checks": [
+          {
+            "key": "initial",
+            "values": [
+              "WIN",
+              "",
+              "",
+              "LOSS"
+            ]
+          }
+        ],
+        "viewport": [
+          320,
+          568
+        ],
+        "overflow": false,
+        "assetCount": 19
+      },
+      "Career-TeamEdit-standard-390-light-open": {
+        "manifest": "57f1c811fda665f6f6869985efe564698a8df6fb5fc7a80ab977208419091796",
+        "browser": "156.0.8078.79",
+        "issues": [
+          "absent and explicitly unknown rounds conflated"
+        ],
+        "errors": [],
+        "checks": [
+          {
+            "key": "initial",
+            "values": [
+              "WIN",
+              "",
+              "",
+              "LOSS"
+            ]
+          }
+        ],
+        "viewport": [
+          390,
+          844
+        ],
+        "overflow": false,
+        "assetCount": 19
+      }
+    },
+    "images": {
+      "Career-TeamEdit-standard-1440-light-open-initial.png": "cd12216d454cce7a55e44fd1c56842e61269a3d3658a3106938a3b4b6f57795e",
+      "Career-TeamEdit-standard-1440-light-open.png": "ef771f5c52f92fbfe575697f97930d6f3e909a7ae0a29761e2dab614dc8c0dd0",
+      "Career-TeamEdit-standard-320-light-open-initial.png": "4e718ad55fe360e374948b980d57c47af621e08ec5b13ae21409c1826f93e9b5",
+      "Career-TeamEdit-standard-320-light-open.png": "8ce211307e3e289fb2e70788cc47644babf6f230c8f513b6f29057d363bd8cd8",
+      "Career-TeamEdit-standard-390-light-open-initial.png": "74362bd4e0ef672991ed589f286bc95059432b0295dddada8881d9ca24e33c1b",
+      "Career-TeamEdit-standard-390-light-open.png": "3f20cb36b15f8cea5ae9e306436407111c816ea2d89dc4ff9a623f0b5732a448"
+    }
+  },
+  "red-eligibility": {
+    "receipt": "c3-red-eligibility 1 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --eligibility",
+    "cases": {
+      "Career-SkillsPlanner-standard-1440-light-open": {
+        "manifest": "57f1c811fda665f6f6869985efe564698a8df6fb5fc7a80ab977208419091796",
+        "browser": "156.0.8078.79",
+        "issues": [
+          "singular recommendation"
+        ],
+        "errors": [],
+        "checks": [],
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19
+      },
+      "Career-SkillsPlanner-standard-320-light-open": {
+        "manifest": "57f1c811fda665f6f6869985efe564698a8df6fb5fc7a80ab977208419091796",
+        "browser": "156.0.8078.79",
+        "issues": [
+          "singular recommendation"
+        ],
+        "errors": [],
+        "checks": [],
+        "viewport": [
+          320,
+          568
+        ],
+        "overflow": false,
+        "assetCount": 19
+      },
+      "Career-SkillsPlanner-standard-390-light-open": {
+        "manifest": "57f1c811fda665f6f6869985efe564698a8df6fb5fc7a80ab977208419091796",
+        "browser": "156.0.8078.79",
+        "issues": [
+          "singular recommendation"
+        ],
+        "errors": [],
+        "checks": [],
+        "viewport": [
+          390,
+          844
+        ],
+        "overflow": false,
+        "assetCount": 19
+      }
+    },
+    "images": {
+      "Career-SkillsPlanner-standard-1440-light-open-cost.png": "c9b7fbeca52095585787db4335541733a80baba45a780253199d587d65199bcd",
+      "Career-SkillsPlanner-standard-1440-light-open-eligibility.png": "c72281e859d0cb958c37400e927eb53deba52e3be6727344c6846d0e03e4fbf3",
+      "Career-SkillsPlanner-standard-1440-light-open-recommend.png": "57e2f4336f98e5b124457c98f7a227d8f4476743334b32bf9264a5212a84525b",
+      "Career-SkillsPlanner-standard-1440-light-open-wording.png": "1435e748b7253722bda4488617b0f5f378b7d7224ed36fb0150623b5def3eac2",
+      "Career-SkillsPlanner-standard-1440-light-open.png": "f1848014a79280c265bd7cb1148cfcbccdee033c5227f86562136c15fa848bb9",
+      "Career-SkillsPlanner-standard-320-light-open-cost.png": "7532ac3d60157dcaa769e7e87dd0d8f49979c17353668e4137bf7f50d51fbf4d",
+      "Career-SkillsPlanner-standard-320-light-open-eligibility.png": "539d6c3c6d41c5c376ef70328a50146a20ddde29504fa4b5254db8f52ee074eb",
+      "Career-SkillsPlanner-standard-320-light-open-recommend.png": "2b7dfe97e8f997e84391303d8019d0006c80975cb2455da3a71c31e12e0229a5",
+      "Career-SkillsPlanner-standard-320-light-open-wording.png": "fae3e0ba493e37bbf4d5d0d52227bef778c1a1e3900e227aaac1c68864170834",
+      "Career-SkillsPlanner-standard-320-light-open.png": "eed7a2467a12872a7254ee97922d58cd244f3c1f95b85b91d3bf515d12de82b9",
+      "Career-SkillsPlanner-standard-390-light-open-cost.png": "e489bf113e8df02c14c36dba36c4d927ce4c1a083f7ef2e7ba112169c71e927c",
+      "Career-SkillsPlanner-standard-390-light-open-eligibility.png": "93aa74a48723582e8861d7552790bea2b42e50229e39aa6c10fc0e2009817162",
+      "Career-SkillsPlanner-standard-390-light-open-recommend.png": "390227ff868a89569e2458a0fc997ff8f28ace410d5403acfbe1da3eda64b683",
+      "Career-SkillsPlanner-standard-390-light-open-wording.png": "6b2f1909af9cee70d4c1f04b89a6a0a72e926b9e36ee0577c2a6ac5db782d88f",
+      "Career-SkillsPlanner-standard-390-light-open.png": "f9867c340d04de72159626d063eca5bb99e753c4ee1dcd92e6441d8bd0f87bdc"
+    }
+  },
+  "green-round-state": {
+    "receipt": "c3-green-round-state 0 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --round-state --axe",
+    "cases": {
+      "Career-TeamEdit-standard-1440-light-open": {
+        "manifest": "2f7de65fb981002883fff9b0bb240f1b601188493a56a383f8e973e6248f56e0",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "key": "initial",
+            "values": [
+              "WIN",
+              "",
+              "UNKNOWN",
+              "LOSS"
+            ]
+          },
+          {
+            "stage": "reverted",
+            "rounds": {}
+          },
+          {
+            "stage": "explicit",
+            "rounds": {
+              "1": null,
+              "2": null
+            }
+          },
+          {
+            "stage": "unchanged",
+            "rounds": {}
+          },
+          {
+            "key": "confirmed",
+            "values": [
+              "UNKNOWN",
+              "UNKNOWN",
+              "UNKNOWN",
+              "LOSS"
+            ]
+          }
+        ],
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-TeamEdit-standard-320-light-open": {
+        "manifest": "2f7de65fb981002883fff9b0bb240f1b601188493a56a383f8e973e6248f56e0",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "key": "initial",
+            "values": [
+              "WIN",
+              "",
+              "UNKNOWN",
+              "LOSS"
+            ]
+          },
+          {
+            "stage": "reverted",
+            "rounds": {}
+          },
+          {
+            "stage": "explicit",
+            "rounds": {
+              "1": null,
+              "2": null
+            }
+          },
+          {
+            "stage": "unchanged",
+            "rounds": {}
+          },
+          {
+            "key": "confirmed",
+            "values": [
+              "UNKNOWN",
+              "UNKNOWN",
+              "UNKNOWN",
+              "LOSS"
+            ]
+          }
+        ],
+        "viewport": [
+          320,
+          568
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-TeamEdit-standard-390-light-open": {
+        "manifest": "2f7de65fb981002883fff9b0bb240f1b601188493a56a383f8e973e6248f56e0",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "key": "initial",
+            "values": [
+              "WIN",
+              "",
+              "UNKNOWN",
+              "LOSS"
+            ]
+          },
+          {
+            "stage": "reverted",
+            "rounds": {}
+          },
+          {
+            "stage": "explicit",
+            "rounds": {
+              "1": null,
+              "2": null
+            }
+          },
+          {
+            "stage": "unchanged",
+            "rounds": {}
+          },
+          {
+            "key": "confirmed",
+            "values": [
+              "UNKNOWN",
+              "UNKNOWN",
+              "UNKNOWN",
+              "LOSS"
+            ]
+          }
+        ],
+        "viewport": [
+          390,
+          844
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      }
+    },
+    "images": {
+      "Career-TeamEdit-standard-1440-light-open-confirmed.png": "06ea2823bb4e8cc2b3f60688e75f67c03b36fc67d1d01fb02675e2ff1ab4a1d9",
+      "Career-TeamEdit-standard-1440-light-open-initial.png": "4d69c0ea4f048e21ee1cfb3e3dd631fe81c72da139a3d16697b1aa743bca49f4",
+      "Career-TeamEdit-standard-1440-light-open.png": "ef771f5c52f92fbfe575697f97930d6f3e909a7ae0a29761e2dab614dc8c0dd0",
+      "Career-TeamEdit-standard-320-light-open-confirmed.png": "b04c4919b65d5550fa0f238753e62a6bd1b74f8917c155e785dfc47c0b440dcc",
+      "Career-TeamEdit-standard-320-light-open-initial.png": "4f278d252833a625f16207a59898ff8e4bdf62a67fc338dcd3608d667160aeae",
+      "Career-TeamEdit-standard-320-light-open.png": "8ce211307e3e289fb2e70788cc47644babf6f230c8f513b6f29057d363bd8cd8",
+      "Career-TeamEdit-standard-390-light-open-confirmed.png": "5b4663ca9aff646cc3e8fbe828793bf340a30f507e5d8adede153f70232b1b3c",
+      "Career-TeamEdit-standard-390-light-open-initial.png": "8ed1aba5d9e5517fd146dd868643532d5e55bd9637ecf9eb2e16d4391ba9541e",
+      "Career-TeamEdit-standard-390-light-open.png": "3f20cb36b15f8cea5ae9e306436407111c816ea2d89dc4ff9a623f0b5732a448"
+    }
+  },
+  "green-eligibility": {
+    "receipt": "c3-green-eligibility 0 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --eligibility --axe",
+    "cases": {
+      "Career-SkillsPlanner-standard-1440-light-open": {
+        "manifest": "2f7de65fb981002883fff9b0bb240f1b601188493a56a383f8e973e6248f56e0",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [],
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-SkillsPlanner-standard-320-light-open": {
+        "manifest": "2f7de65fb981002883fff9b0bb240f1b601188493a56a383f8e973e6248f56e0",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [],
+        "viewport": [
+          320,
+          568
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-SkillsPlanner-standard-390-light-open": {
+        "manifest": "2f7de65fb981002883fff9b0bb240f1b601188493a56a383f8e973e6248f56e0",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [],
+        "viewport": [
+          390,
+          844
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      }
+    },
+    "images": {
+      "Career-SkillsPlanner-standard-1440-light-open-cost.png": "7b90c705f1bf1f34e85122294676e7657881e2368750c0e4403d7714348efe44",
+      "Career-SkillsPlanner-standard-1440-light-open-eligibility.png": "c72281e859d0cb958c37400e927eb53deba52e3be6727344c6846d0e03e4fbf3",
+      "Career-SkillsPlanner-standard-1440-light-open-recommend.png": "80a39c6da74312317d73f248a8d64dd2e965cde5a339189c05c42e1f529c7e24",
+      "Career-SkillsPlanner-standard-1440-light-open-wording.png": "8247894051c86c1da4d8b314ebc092ee46c8444d87b305273c81485f46b663b7",
+      "Career-SkillsPlanner-standard-1440-light-open.png": "f1848014a79280c265bd7cb1148cfcbccdee033c5227f86562136c15fa848bb9",
+      "Career-SkillsPlanner-standard-320-light-open-cost.png": "95812a67c6c06083977961f277a79fc83dea594a77eddc86ce6b6059a7f0ed92",
+      "Career-SkillsPlanner-standard-320-light-open-eligibility.png": "539d6c3c6d41c5c376ef70328a50146a20ddde29504fa4b5254db8f52ee074eb",
+      "Career-SkillsPlanner-standard-320-light-open-recommend.png": "98a3d9393da920e1f6b6fbb2570dd03cd4f16f4ca7af1289f66e0d31cbdc8f86",
+      "Career-SkillsPlanner-standard-320-light-open-wording.png": "9ed30157de8b694b42498908d3a7f5210a7840977aa7f7e3320e5ab5130dd8c9",
+      "Career-SkillsPlanner-standard-320-light-open.png": "eed7a2467a12872a7254ee97922d58cd244f3c1f95b85b91d3bf515d12de82b9",
+      "Career-SkillsPlanner-standard-390-light-open-cost.png": "d2bc7d327e83e7b44f2bbfa3e5ff94e609ea5728daedc9fe2a0a2d4e4bd4231e",
+      "Career-SkillsPlanner-standard-390-light-open-eligibility.png": "93aa74a48723582e8861d7552790bea2b42e50229e39aa6c10fc0e2009817162",
+      "Career-SkillsPlanner-standard-390-light-open-recommend.png": "e21a31c60839e691693c5404906fa8a4373bc721fdb4889ac8b4531fd454807e",
+      "Career-SkillsPlanner-standard-390-light-open-wording.png": "f697f15e4b9bed739a690a95e38e5ab2e984ad83ec866d7f40f21527ced94d07",
+      "Career-SkillsPlanner-standard-390-light-open.png": "f9867c340d04de72159626d063eca5bb99e753c4ee1dcd92e6441d8bd0f87bdc"
+    }
+  },
+  "green-team-state": {
+    "receipt": "c3-green-team-state 0 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --team-state --axe",
+    "cases": {
+      "Career-TeamEdit-standard-1440-light-open": {
+        "manifest": "2f7de65fb981002883fff9b0bb240f1b601188493a56a383f8e973e6248f56e0",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "manual": false,
+            "body": {
+              "umamusume_id": "1",
+              "status": "active",
+              "team_name": null,
+              "team_motto": "Synthetic",
+              "team_league_placement": null,
+              "team_preseason_wins": null,
+              "unity_trainings_count": null,
+              "spirit_bursts_count": null,
+              "extreme_bursts_count": null,
+              "current_spirit_proxy": null,
+              "team_stat_grades": {},
+              "preseason_rounds": {}
+            }
+          },
+          {
+            "manual": true,
+            "body": {
+              "umamusume_id": "1",
+              "status": "active",
+              "team_name": null,
+              "team_motto": "Synthetic",
+              "team_league_placement": null,
+              "team_preseason_wins": null,
+              "unity_trainings_count": null,
+              "spirit_bursts_count": null,
+              "extreme_bursts_count": null,
+              "current_spirit_proxy": null,
+              "team_stat_grades": {},
+              "preseason_rounds": {
+                "2": "LOSS"
+              },
+              "team_rank": "S+"
+            }
+          }
+        ],
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-TeamEdit-standard-320-light-open": {
+        "manifest": "2f7de65fb981002883fff9b0bb240f1b601188493a56a383f8e973e6248f56e0",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "manual": false,
+            "body": {
+              "umamusume_id": "1",
+              "status": "active",
+              "team_name": null,
+              "team_motto": "Synthetic",
+              "team_league_placement": null,
+              "team_preseason_wins": null,
+              "unity_trainings_count": null,
+              "spirit_bursts_count": null,
+              "extreme_bursts_count": null,
+              "current_spirit_proxy": null,
+              "team_stat_grades": {},
+              "preseason_rounds": {}
+            }
+          },
+          {
+            "manual": true,
+            "body": {
+              "umamusume_id": "1",
+              "status": "active",
+              "team_name": null,
+              "team_motto": "Synthetic",
+              "team_league_placement": null,
+              "team_preseason_wins": null,
+              "unity_trainings_count": null,
+              "spirit_bursts_count": null,
+              "extreme_bursts_count": null,
+              "current_spirit_proxy": null,
+              "team_stat_grades": {},
+              "preseason_rounds": {
+                "2": "LOSS"
+              },
+              "team_rank": "S+"
+            }
+          }
+        ],
+        "viewport": [
+          320,
+          568
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-TeamEdit-standard-390-light-open": {
+        "manifest": "2f7de65fb981002883fff9b0bb240f1b601188493a56a383f8e973e6248f56e0",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "manual": false,
+            "body": {
+              "umamusume_id": "1",
+              "status": "active",
+              "team_name": null,
+              "team_motto": "Synthetic",
+              "team_league_placement": null,
+              "team_preseason_wins": null,
+              "unity_trainings_count": null,
+              "spirit_bursts_count": null,
+              "extreme_bursts_count": null,
+              "current_spirit_proxy": null,
+              "team_stat_grades": {},
+              "preseason_rounds": {}
+            }
+          },
+          {
+            "manual": true,
+            "body": {
+              "umamusume_id": "1",
+              "status": "active",
+              "team_name": null,
+              "team_motto": "Synthetic",
+              "team_league_placement": null,
+              "team_preseason_wins": null,
+              "unity_trainings_count": null,
+              "spirit_bursts_count": null,
+              "extreme_bursts_count": null,
+              "current_spirit_proxy": null,
+              "team_stat_grades": {},
+              "preseason_rounds": {
+                "2": "LOSS"
+              },
+              "team_rank": "S+"
+            }
+          }
+        ],
+        "viewport": [
+          390,
+          844
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      }
+    },
+    "images": {
+      "Career-TeamEdit-standard-1440-light-open-rank.png": "ec31929b941ec1532730d5a0f795a684f81a9e7b1b762515005fdefb9d36fda3",
+      "Career-TeamEdit-standard-1440-light-open.png": "21b03cc4cca384bbec38ca40dd11b8555db952850c5200c713efb8e7417ff78b",
+      "Career-TeamEdit-standard-320-light-open-rank.png": "52e981e4ef269085c968efb666021c4101f8a866544d8ce6b3d39e0555c75fa5",
+      "Career-TeamEdit-standard-320-light-open.png": "e6b78e3ff83b5a9b29ae02eabdf1a9f479ccf530665a286ee37712b4440cb67c",
+      "Career-TeamEdit-standard-390-light-open-rank.png": "87601b0b64d72ab233cddb834e6f95389df60213f8d874112dba2f1623a0416b",
+      "Career-TeamEdit-standard-390-light-open.png": "a6f560c03ef3f2a2bbfe7f159d8ddb5d23c9f7090ea49f01ee4899f91f4d6c2e"
+    }
+  },
+  "hintredlab": {
+    "receipt": "c3-hintredlab 1 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --hint-edit",
+    "cases": {
+      "Career-SkillsPlanner-standard-1440-light-open": {
+        "manifest": "2f7de65fb981002883fff9b0bb240f1b601188493a56a383f8e973e6248f56e0",
+        "browser": "156.0.8078.79",
+        "issues": [
+          "hint payload",
+          "hint response",
+          "hint payload"
+        ],
+        "errors": [],
+        "checks": [
+          {
+            "refuse": true,
+            "entry": {
+              "skill_id": 1,
+              "status": "Available",
+              "turn_acquired": null,
+              "current_level": null,
+              "hint_level": null
+            }
+          },
+          {
+            "refuse": false,
+            "entry": {
+              "skill_id": 1,
+              "status": "Available",
+              "turn_acquired": null,
+              "current_level": null,
+              "hint_level": null
+            }
+          }
+        ],
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19
+      },
+      "Career-SkillsPlanner-standard-320-light-open": {
+        "manifest": "2f7de65fb981002883fff9b0bb240f1b601188493a56a383f8e973e6248f56e0",
+        "browser": "156.0.8078.79",
+        "issues": [
+          "hint payload",
+          "hint response",
+          "hint payload"
+        ],
+        "errors": [],
+        "checks": [
+          {
+            "refuse": true,
+            "entry": {
+              "skill_id": 1,
+              "status": "Available",
+              "turn_acquired": null,
+              "current_level": null,
+              "hint_level": null
+            }
+          },
+          {
+            "refuse": false,
+            "entry": {
+              "skill_id": 1,
+              "status": "Available",
+              "turn_acquired": null,
+              "current_level": null,
+              "hint_level": null
+            }
+          }
+        ],
+        "viewport": [
+          320,
+          568
+        ],
+        "overflow": false,
+        "assetCount": 19
+      },
+      "Career-SkillsPlanner-standard-390-light-open": {
+        "manifest": "2f7de65fb981002883fff9b0bb240f1b601188493a56a383f8e973e6248f56e0",
+        "browser": "156.0.8078.79",
+        "issues": [
+          "hint payload",
+          "hint response",
+          "hint payload"
+        ],
+        "errors": [],
+        "checks": [
+          {
+            "refuse": true,
+            "entry": {
+              "skill_id": 1,
+              "status": "Available",
+              "turn_acquired": null,
+              "current_level": null,
+              "hint_level": null
+            }
+          },
+          {
+            "refuse": false,
+            "entry": {
+              "skill_id": 1,
+              "status": "Available",
+              "turn_acquired": null,
+              "current_level": null,
+              "hint_level": null
+            }
+          }
+        ],
+        "viewport": [
+          390,
+          844
+        ],
+        "overflow": false,
+        "assetCount": 19
+      }
+    },
+    "images": {
+      "Career-SkillsPlanner-standard-1440-light-open-hint-false.png": "98a25ad63c1c0917056743686353fc109f385dc236e36086380633d4351ba0e4",
+      "Career-SkillsPlanner-standard-1440-light-open-hint-true.png": "3d6191cb0709ec2daf226500edcff484ec929af8c3b217c8731eb54eaac02067",
+      "Career-SkillsPlanner-standard-1440-light-open.png": "168de77fc965619723cd498482a3c2caf28771400610ac2fdd4d5013b4068bab",
+      "Career-SkillsPlanner-standard-320-light-open-hint-false.png": "d9a22ccb0f5406187af692642901c4e46c9d82febcb0c4c07371fd82dec892d9",
+      "Career-SkillsPlanner-standard-320-light-open-hint-true.png": "9ed02886c8faf3bc70cff3c8b455951a84789cfea11b274c6694b7eec50c5bd7",
+      "Career-SkillsPlanner-standard-320-light-open.png": "cbf74da03e763ed323158d2cdf670d61093e09130887af03a720dc90321c87d3",
+      "Career-SkillsPlanner-standard-390-light-open-hint-false.png": "28fe92205ee0335da75af60115e15df53fdd5ad541a31365599e955182f48488",
+      "Career-SkillsPlanner-standard-390-light-open-hint-true.png": "11ee5913aaa2a08e481fc8771920263c83f809523a8008603468902baf7d1d45",
+      "Career-SkillsPlanner-standard-390-light-open.png": "3b45a2ce941e2473ba082e50d6480c6f8b34c137223e89caf12cb6cb216cd0ae"
+    }
+  },
+  "final-hint-edit": {
+    "receipt": "c3-final-hint-edit 0 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --hint-edit --axe",
+    "cases": {
+      "Career-SkillsPlanner-standard-1440-light-open": {
+        "manifest": "46c28b3fceae5367051d60ff861d13166e817f884518e23cd1bda80c84ce844e",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "refuse": true,
+            "entry": {
+              "skill_id": 1,
+              "status": "Suggested",
+              "hint_only": true,
+              "previous_hint": 1,
+              "hint_level": null
+            }
+          },
+          {
+            "refuse": false,
+            "entry": {
+              "skill_id": 1,
+              "status": "Suggested",
+              "hint_only": true,
+              "previous_hint": 1,
+              "hint_level": null
+            }
+          }
+        ],
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-SkillsPlanner-standard-320-light-open": {
+        "manifest": "46c28b3fceae5367051d60ff861d13166e817f884518e23cd1bda80c84ce844e",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "refuse": true,
+            "entry": {
+              "skill_id": 1,
+              "status": "Suggested",
+              "hint_only": true,
+              "previous_hint": 1,
+              "hint_level": null
+            }
+          },
+          {
+            "refuse": false,
+            "entry": {
+              "skill_id": 1,
+              "status": "Suggested",
+              "hint_only": true,
+              "previous_hint": 1,
+              "hint_level": null
+            }
+          }
+        ],
+        "viewport": [
+          320,
+          568
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-SkillsPlanner-standard-390-light-open": {
+        "manifest": "46c28b3fceae5367051d60ff861d13166e817f884518e23cd1bda80c84ce844e",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "refuse": true,
+            "entry": {
+              "skill_id": 1,
+              "status": "Suggested",
+              "hint_only": true,
+              "previous_hint": 1,
+              "hint_level": null
+            }
+          },
+          {
+            "refuse": false,
+            "entry": {
+              "skill_id": 1,
+              "status": "Suggested",
+              "hint_only": true,
+              "previous_hint": 1,
+              "hint_level": null
+            }
+          }
+        ],
+        "viewport": [
+          390,
+          844
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      }
+    },
+    "images": {
+      "Career-SkillsPlanner-standard-1440-light-open-hint-false.png": "98a25ad63c1c0917056743686353fc109f385dc236e36086380633d4351ba0e4",
+      "Career-SkillsPlanner-standard-1440-light-open-hint-true.png": "638e296dbb7ffba9447ca56d45e449d3b921798331e1c8ac3af6a51b95321217",
+      "Career-SkillsPlanner-standard-1440-light-open.png": "168de77fc965619723cd498482a3c2caf28771400610ac2fdd4d5013b4068bab",
+      "Career-SkillsPlanner-standard-320-light-open-hint-false.png": "d9a22ccb0f5406187af692642901c4e46c9d82febcb0c4c07371fd82dec892d9",
+      "Career-SkillsPlanner-standard-320-light-open-hint-true.png": "d425489237dacc2948c5d9f71799ff74a601088d7cd85d252cdbc8e00986fbe6",
+      "Career-SkillsPlanner-standard-320-light-open.png": "cbf74da03e763ed323158d2cdf670d61093e09130887af03a720dc90321c87d3",
+      "Career-SkillsPlanner-standard-390-light-open-hint-false.png": "28fe92205ee0335da75af60115e15df53fdd5ad541a31365599e955182f48488",
+      "Career-SkillsPlanner-standard-390-light-open-hint-true.png": "23975592bb1e6d0bf80da2e1a3f3f351bf3740ba9b80ff5c634cffe8aae91715",
+      "Career-SkillsPlanner-standard-390-light-open.png": "3b45a2ce941e2473ba082e50d6480c6f8b34c137223e89caf12cb6cb216cd0ae"
+    }
+  },
+  "final-purchase": {
+    "receipt": "c3-final-purchase 0 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --purchase --axe",
+    "cases": {
+      "Career-SkillsPlanner-standard-1440-light-open": {
+        "manifest": "46c28b3fceae5367051d60ff861d13166e817f884518e23cd1bda80c84ce844e",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "columns": 10,
+            "rows": 6
+          },
+          {
+            "button": {
+              "x": 1197,
+              "y": 313.09375,
+              "width": 174,
+              "height": 44
+            },
+            "error": {
+              "x": 850.484375,
+              "y": 368.59375,
+              "width": 520.515625,
+              "height": 38
+            },
+            "height": 900
+          },
+          "insufficient budget, lost response and changed plan",
+          {
+            "simulatedTransport": "Failed to load resource: net::ERR_CONNECTION_RESET"
+          }
+        ],
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-SkillsPlanner-standard-320-light-open": {
+        "manifest": "46c28b3fceae5367051d60ff861d13166e817f884518e23cd1bda80c84ce844e",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "columns": 10,
+            "rows": 6
+          },
+          {
+            "button": {
+              "x": 35,
+              "y": 197.9375,
+              "width": 174,
+              "height": 44
+            },
+            "error": {
+              "x": 35,
+              "y": 249.9375,
+              "width": 252,
+              "height": 78
+            },
+            "height": 568
+          },
+          "insufficient budget, lost response and changed plan",
+          {
+            "simulatedTransport": "Failed to load resource: net::ERR_CONNECTION_RESET"
+          }
+        ],
+        "viewport": [
+          320,
+          568
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-SkillsPlanner-standard-390-light-open": {
+        "manifest": "46c28b3fceae5367051d60ff861d13166e817f884518e23cd1bda80c84ce844e",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "columns": 10,
+            "rows": 6
+          },
+          {
+            "button": {
+              "x": 35,
+              "y": 368.265625,
+              "width": 174,
+              "height": 44
+            },
+            "error": {
+              "x": 35,
+              "y": 420.265625,
+              "width": 322,
+              "height": 58
+            },
+            "height": 844
+          },
+          "insufficient budget, lost response and changed plan",
+          {
+            "simulatedTransport": "Failed to load resource: net::ERR_CONNECTION_RESET"
+          }
+        ],
+        "viewport": [
+          390,
+          844
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      }
+    },
+    "images": {
+      "Career-SkillsPlanner-standard-1440-light-open-network.png": "546f9cd8289790fecf28755150b1656e4b1e7ff2aa425eafa36bb1da403615d2",
+      "Career-SkillsPlanner-standard-1440-light-open-refused.png": "335bee84d0c6fa31b65879447d633ae53e0d99118322712e128a3703f049165d",
+      "Career-SkillsPlanner-standard-1440-light-open.png": "097cd4c9c929d59ac1477e71ba6f83f1aee0cf61a3504cf7909b51cea7ecf860",
+      "Career-SkillsPlanner-standard-320-light-open-network.png": "a73ee494456c8ca134bab640db016885863bcc88a7b9b73e42fe1be4d83fffda",
+      "Career-SkillsPlanner-standard-320-light-open-refused.png": "00aeb5fa74772b9a4e6287d4740b72e8d30a99ecd1d5bf630054b0fd4aab28d1",
+      "Career-SkillsPlanner-standard-320-light-open.png": "72df55d7693150ddb595b0cb36ba327c7cab1d98cb4504eb8634e82182752a4f",
+      "Career-SkillsPlanner-standard-390-light-open-network.png": "fa383585e23149a112d364da0c7b907d2e50d1cb25fb87f8e9064eec1cadc0f5",
+      "Career-SkillsPlanner-standard-390-light-open-refused.png": "ee0b4ea452bc7568e0ef762d2423b9c324d372d2b5c9d627e33fe4f1b2f4714e",
+      "Career-SkillsPlanner-standard-390-light-open.png": "7c823b1ee353f0cd23e55309f4a49bd5ad11d526980b976d0ec6441822ab0612"
+    }
+  },
+  "final-eligibility": {
+    "receipt": "c3-final-eligibility 0 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --eligibility --axe",
+    "cases": {
+      "Career-SkillsPlanner-standard-1440-light-open": {
+        "manifest": "46c28b3fceae5367051d60ff861d13166e817f884518e23cd1bda80c84ce844e",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [],
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-SkillsPlanner-standard-320-light-open": {
+        "manifest": "46c28b3fceae5367051d60ff861d13166e817f884518e23cd1bda80c84ce844e",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [],
+        "viewport": [
+          320,
+          568
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-SkillsPlanner-standard-390-light-open": {
+        "manifest": "46c28b3fceae5367051d60ff861d13166e817f884518e23cd1bda80c84ce844e",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [],
+        "viewport": [
+          390,
+          844
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      }
+    },
+    "images": {
+      "Career-SkillsPlanner-standard-1440-light-open-cost.png": "7b90c705f1bf1f34e85122294676e7657881e2368750c0e4403d7714348efe44",
+      "Career-SkillsPlanner-standard-1440-light-open-eligibility.png": "c72281e859d0cb958c37400e927eb53deba52e3be6727344c6846d0e03e4fbf3",
+      "Career-SkillsPlanner-standard-1440-light-open-recommend.png": "80a39c6da74312317d73f248a8d64dd2e965cde5a339189c05c42e1f529c7e24",
+      "Career-SkillsPlanner-standard-1440-light-open-wording.png": "8247894051c86c1da4d8b314ebc092ee46c8444d87b305273c81485f46b663b7",
+      "Career-SkillsPlanner-standard-1440-light-open.png": "f1848014a79280c265bd7cb1148cfcbccdee033c5227f86562136c15fa848bb9",
+      "Career-SkillsPlanner-standard-320-light-open-cost.png": "95812a67c6c06083977961f277a79fc83dea594a77eddc86ce6b6059a7f0ed92",
+      "Career-SkillsPlanner-standard-320-light-open-eligibility.png": "539d6c3c6d41c5c376ef70328a50146a20ddde29504fa4b5254db8f52ee074eb",
+      "Career-SkillsPlanner-standard-320-light-open-recommend.png": "2b7dfe97e8f997e84391303d8019d0006c80975cb2455da3a71c31e12e0229a5",
+      "Career-SkillsPlanner-standard-320-light-open-wording.png": "9ed30157de8b694b42498908d3a7f5210a7840977aa7f7e3320e5ab5130dd8c9",
+      "Career-SkillsPlanner-standard-320-light-open.png": "eed7a2467a12872a7254ee97922d58cd244f3c1f95b85b91d3bf515d12de82b9",
+      "Career-SkillsPlanner-standard-390-light-open-cost.png": "d2bc7d327e83e7b44f2bbfa3e5ff94e609ea5728daedc9fe2a0a2d4e4bd4231e",
+      "Career-SkillsPlanner-standard-390-light-open-eligibility.png": "93aa74a48723582e8861d7552790bea2b42e50229e39aa6c10fc0e2009817162",
+      "Career-SkillsPlanner-standard-390-light-open-recommend.png": "e21a31c60839e691693c5404906fa8a4373bc721fdb4889ac8b4531fd454807e",
+      "Career-SkillsPlanner-standard-390-light-open-wording.png": "f697f15e4b9bed739a690a95e38e5ab2e984ad83ec866d7f40f21527ced94d07",
+      "Career-SkillsPlanner-standard-390-light-open.png": "f9867c340d04de72159626d063eca5bb99e753c4ee1dcd92e6441d8bd0f87bdc"
+    }
+  },
+  "fit": {
+    "receipt": "c3-fit 0 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --hint-edit --axe",
+    "cases": {
+      "Career-SkillsPlanner-standard-1440-light-open": {
+        "manifest": "cf2c6fe8f644877eb7f00fc576763cacc129f40641674d47c7acb7601f5c3d1a",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "refuse": true,
+            "entry": {
+              "skill_id": 1,
+              "status": "Suggested",
+              "hint_only": true,
+              "previous_hint": 1,
+              "hint_level": null
+            }
+          },
+          {
+            "refuse": false,
+            "entry": {
+              "skill_id": 1,
+              "status": "Suggested",
+              "hint_only": true,
+              "previous_hint": 1,
+              "hint_level": null
+            }
+          }
+        ],
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-SkillsPlanner-standard-320-light-open": {
+        "manifest": "cf2c6fe8f644877eb7f00fc576763cacc129f40641674d47c7acb7601f5c3d1a",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "refuse": true,
+            "entry": {
+              "skill_id": 1,
+              "status": "Suggested",
+              "hint_only": true,
+              "previous_hint": 1,
+              "hint_level": null
+            }
+          },
+          {
+            "refuse": false,
+            "entry": {
+              "skill_id": 1,
+              "status": "Suggested",
+              "hint_only": true,
+              "previous_hint": 1,
+              "hint_level": null
+            }
+          }
+        ],
+        "viewport": [
+          320,
+          568
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-SkillsPlanner-standard-390-light-open": {
+        "manifest": "cf2c6fe8f644877eb7f00fc576763cacc129f40641674d47c7acb7601f5c3d1a",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "refuse": true,
+            "entry": {
+              "skill_id": 1,
+              "status": "Suggested",
+              "hint_only": true,
+              "previous_hint": 1,
+              "hint_level": null
+            }
+          },
+          {
+            "refuse": false,
+            "entry": {
+              "skill_id": 1,
+              "status": "Suggested",
+              "hint_only": true,
+              "previous_hint": 1,
+              "hint_level": null
+            }
+          }
+        ],
+        "viewport": [
+          390,
+          844
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      }
+    },
+    "images": {
+      "Career-SkillsPlanner-standard-1440-light-open-hint-false.png": "83528d7158a06a5db1b1e94a925e6f2dad5c104b13e413b9620e55daf3434c7a",
+      "Career-SkillsPlanner-standard-1440-light-open-hint-true.png": "39c9511599b56162f584371500e36d17d91fd8e23bac24f424721563b8da3171",
+      "Career-SkillsPlanner-standard-1440-light-open.png": "168de77fc965619723cd498482a3c2caf28771400610ac2fdd4d5013b4068bab",
+      "Career-SkillsPlanner-standard-320-light-open-hint-false.png": "47a1ac186fd221509726c9c5aba01bf996c914c0eb8d59bbe030d1e972389955",
+      "Career-SkillsPlanner-standard-320-light-open-hint-true.png": "219027c3af12adda57c9bb30ae6906f129080c3d277b195e7781ef2281e24447",
+      "Career-SkillsPlanner-standard-320-light-open.png": "cbf74da03e763ed323158d2cdf670d61093e09130887af03a720dc90321c87d3",
+      "Career-SkillsPlanner-standard-390-light-open-hint-false.png": "15f51a49d766d7115010e4c5927da5f1665b397ef2e497f45dee5c47fb7fa2a6",
+      "Career-SkillsPlanner-standard-390-light-open-hint-true.png": "3f4980bb3e772c87b3b404d1249058933b807e648cd49e90cd059e265f9ad3b9",
+      "Career-SkillsPlanner-standard-390-light-open.png": "3b45a2ce941e2473ba082e50d6480c6f8b34c137223e89caf12cb6cb216cd0ae"
+    }
+  },
+  "finalspot": {
+    "receipt": "c3-finalspot 0 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --spot --axe",
+    "cases": {
+      "Career-BuildTarget-standard-1440-light-open": {
+        "manifest": "cf2c6fe8f644877eb7f00fc576763cacc129f40641674d47c7acb7601f5c3d1a",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "remove": {
+              "x": 1199.03125,
+              "y": 525.296875,
+              "width": 44,
+              "height": 44
+            }
+          }
+        ],
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 14,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-BuildTarget-standard-390-light-open": {
+        "manifest": "cf2c6fe8f644877eb7f00fc576763cacc129f40641674d47c7acb7601f5c3d1a",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "remove": {
+              "x": 177.359375,
+              "y": 441.40625,
+              "width": 44,
+              "height": 44
+            }
+          }
+        ],
+        "viewport": [
+          390,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 14,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-SkillsPlanner-standard-1440-light-open": {
+        "manifest": "cf2c6fe8f644877eb7f00fc576763cacc129f40641674d47c7acb7601f5c3d1a",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "columns": 10,
+            "rows": 6
+          },
+          {
+            "quotes": 1
+          },
+          {
+            "option": {
+              "x": 308,
+              "y": 917.8125,
+              "width": 303.640625,
+              "height": 44
+            }
+          }
+        ],
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-SkillsPlanner-standard-390-light-open": {
+        "manifest": "cf2c6fe8f644877eb7f00fc576763cacc129f40641674d47c7acb7601f5c3d1a",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "columns": 10,
+            "rows": 6
+          },
+          {
+            "quotes": 1
+          },
+          {
+            "option": {
+              "x": 36,
+              "y": 853.21875,
+              "width": 303.640625,
+              "height": 44
+            }
+          }
+        ],
+        "viewport": [
+          390,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Help-standard-390-light-open": {
+        "manifest": "cf2c6fe8f644877eb7f00fc576763cacc129f40641674d47c7acb7601f5c3d1a",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          "mobile disclosure"
+        ],
+        "viewport": [
+          390,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 12,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Preferences-Edit-compact-1280-eva01-open": {
+        "manifest": "cf2c6fe8f644877eb7f00fc576763cacc129f40641674d47c7acb7601f5c3d1a",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "section": "theme",
+            "outline": "solid",
+            "rect": {
+              "x": 432,
+              "y": 351.84375,
+              "width": 16,
+              "height": 16,
+              "top": 351.84375,
+              "right": 448,
+              "bottom": 367.84375,
+              "left": 432
+            },
+            "label": {
+              "x": 419,
+              "y": 338.84375,
+              "width": 335,
+              "height": 78,
+              "top": 338.84375,
+              "right": 754,
+              "bottom": 416.84375,
+              "left": 419
+            },
+            "ring": 4,
+            "visible": true
+          },
+          {
+            "section": "accents",
+            "outline": "solid",
+            "rect": {
+              "x": 777,
+              "y": 352.484375,
+              "width": 16,
+              "height": 16,
+              "top": 352.484375,
+              "right": 793,
+              "bottom": 368.484375,
+              "left": 777
+            },
+            "label": {
+              "x": 764,
+              "y": 339.484375,
+              "width": 335,
+              "height": 60.75,
+              "top": 339.484375,
+              "right": 1099,
+              "bottom": 400.234375,
+              "left": 764
+            },
+            "ring": 4,
+            "visible": true
+          },
+          {
+            "section": "dashboard",
+            "outline": "solid",
+            "rect": {
+              "x": 1057,
+              "y": 683.734375,
+              "width": 24,
+              "height": 24,
+              "top": 683.734375,
+              "right": 1081,
+              "bottom": 707.734375,
+              "left": 1057
+            },
+            "label": {
+              "x": 1047,
+              "y": 673.734375,
+              "width": 44,
+              "height": 44,
+              "top": 673.734375,
+              "right": 1091,
+              "bottom": 717.734375,
+              "left": 1047
+            },
+            "ring": 4,
+            "visible": true
+          },
+          "draft controls exercised"
+        ],
+        "viewport": [
+          1280,
+          720
+        ],
+        "overflow": false,
+        "assetCount": 18,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      }
+    },
+    "images": {
+      "Career-BuildTarget-standard-1440-light-open-choice.png": "19bafda986a6ed8eb964839c89de38205ca863e59219702409cf00992ce38182",
+      "Career-BuildTarget-standard-1440-light-open.png": "b8cbc1624e2d8af03819339fd0f5b8a6fca5e278b9593f3909510615b88191be",
+      "Career-BuildTarget-standard-390-light-open-choice.png": "b8332cc9bedf0802f531a30b9e22af4ed38ea8d5410648befbacfcd6cf4e1f01",
+      "Career-BuildTarget-standard-390-light-open.png": "c1e69ea67a99aa51fb4e20eea667fb54a2a26e0a3c454ba8998c49484752adfd",
+      "Career-SkillsPlanner-standard-1440-light-open-choice.png": "c1f0357959be171a5b71551d4201b091da68ad2d1f654b1ed7634c4109476742",
+      "Career-SkillsPlanner-standard-1440-light-open.png": "097cd4c9c929d59ac1477e71ba6f83f1aee0cf61a3504cf7909b51cea7ecf860",
+      "Career-SkillsPlanner-standard-390-light-open-choice.png": "417d3cd4f59aa6d0d1306302b97137af6403ff6e12db53965ee211f7a31179fc",
+      "Career-SkillsPlanner-standard-390-light-open.png": "820c61535dfbbfcb107756b7fd9f9459b88efaf41fa01a1881a48cf5f23ff7ab",
+      "Help-standard-390-light-open-more.png": "83ebe0b64cce46052a579f8ad7163a97929d1efde1bbde93017d555edb2f0ab6",
+      "Help-standard-390-light-open.png": "0702c54bc79aee9483230a2da6782f89fe8a54ca5331a5328ba4c99d593ace64",
+      "Preferences-Edit-compact-1280-eva01-open-focus.png": "300e2b350f312842f20c9959cb9a069fd1c7dd2d5f2643707357cdd6a517749b",
+      "Preferences-Edit-compact-1280-eva01-open.png": "765b6836db759b12b4c3116cb0d6b66d6520669d57821641e15c5755342591f7"
+    }
+  },
+  "finalround": {
+    "receipt": "c3-finalround 0 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --round-state --axe",
+    "cases": {
+      "Career-TeamEdit-standard-1440-light-open": {
+        "manifest": "cf2c6fe8f644877eb7f00fc576763cacc129f40641674d47c7acb7601f5c3d1a",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "key": "initial",
+            "values": [
+              "WIN",
+              "",
+              "UNKNOWN",
+              "LOSS"
+            ]
+          },
+          {
+            "stage": "reverted",
+            "rounds": {}
+          },
+          {
+            "stage": "explicit",
+            "rounds": {
+              "1": null,
+              "2": null
+            }
+          },
+          {
+            "stage": "unchanged",
+            "rounds": {}
+          },
+          {
+            "key": "confirmed",
+            "values": [
+              "UNKNOWN",
+              "UNKNOWN",
+              "UNKNOWN",
+              "LOSS"
+            ]
+          }
+        ],
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-TeamEdit-standard-320-light-open": {
+        "manifest": "cf2c6fe8f644877eb7f00fc576763cacc129f40641674d47c7acb7601f5c3d1a",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "key": "initial",
+            "values": [
+              "WIN",
+              "",
+              "UNKNOWN",
+              "LOSS"
+            ]
+          },
+          {
+            "stage": "reverted",
+            "rounds": {}
+          },
+          {
+            "stage": "explicit",
+            "rounds": {
+              "1": null,
+              "2": null
+            }
+          },
+          {
+            "stage": "unchanged",
+            "rounds": {}
+          },
+          {
+            "key": "confirmed",
+            "values": [
+              "UNKNOWN",
+              "UNKNOWN",
+              "UNKNOWN",
+              "LOSS"
+            ]
+          }
+        ],
+        "viewport": [
+          320,
+          568
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-TeamEdit-standard-390-light-open": {
+        "manifest": "cf2c6fe8f644877eb7f00fc576763cacc129f40641674d47c7acb7601f5c3d1a",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "key": "initial",
+            "values": [
+              "WIN",
+              "",
+              "UNKNOWN",
+              "LOSS"
+            ]
+          },
+          {
+            "stage": "reverted",
+            "rounds": {}
+          },
+          {
+            "stage": "explicit",
+            "rounds": {
+              "1": null,
+              "2": null
+            }
+          },
+          {
+            "stage": "unchanged",
+            "rounds": {}
+          },
+          {
+            "key": "confirmed",
+            "values": [
+              "UNKNOWN",
+              "UNKNOWN",
+              "UNKNOWN",
+              "LOSS"
+            ]
+          }
+        ],
+        "viewport": [
+          390,
+          844
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      }
+    },
+    "images": {
+      "Career-TeamEdit-standard-1440-light-open-confirmed.png": "06ea2823bb4e8cc2b3f60688e75f67c03b36fc67d1d01fb02675e2ff1ab4a1d9",
+      "Career-TeamEdit-standard-1440-light-open-initial.png": "4d69c0ea4f048e21ee1cfb3e3dd631fe81c72da139a3d16697b1aa743bca49f4",
+      "Career-TeamEdit-standard-1440-light-open.png": "ef771f5c52f92fbfe575697f97930d6f3e909a7ae0a29761e2dab614dc8c0dd0",
+      "Career-TeamEdit-standard-320-light-open-confirmed.png": "b04c4919b65d5550fa0f238753e62a6bd1b74f8917c155e785dfc47c0b440dcc",
+      "Career-TeamEdit-standard-320-light-open-initial.png": "4f278d252833a625f16207a59898ff8e4bdf62a67fc338dcd3608d667160aeae",
+      "Career-TeamEdit-standard-320-light-open.png": "8ce211307e3e289fb2e70788cc47644babf6f230c8f513b6f29057d363bd8cd8",
+      "Career-TeamEdit-standard-390-light-open-confirmed.png": "5b4663ca9aff646cc3e8fbe828793bf340a30f507e5d8adede153f70232b1b3c",
+      "Career-TeamEdit-standard-390-light-open-initial.png": "8ed1aba5d9e5517fd146dd868643532d5e55bd9637ecf9eb2e16d4391ba9541e",
+      "Career-TeamEdit-standard-390-light-open.png": "3f20cb36b15f8cea5ae9e306436407111c816ea2d89dc4ff9a623f0b5732a448"
+    }
+  },
+  "finalteam": {
+    "receipt": "c3-finalteam 0 env CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --team-state --axe",
+    "cases": {
+      "Career-TeamEdit-standard-1440-light-open": {
+        "manifest": "cf2c6fe8f644877eb7f00fc576763cacc129f40641674d47c7acb7601f5c3d1a",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "manual": false,
+            "body": {
+              "umamusume_id": "1",
+              "status": "active",
+              "team_name": null,
+              "team_motto": "Synthetic",
+              "team_league_placement": null,
+              "team_preseason_wins": null,
+              "unity_trainings_count": null,
+              "spirit_bursts_count": null,
+              "extreme_bursts_count": null,
+              "current_spirit_proxy": null,
+              "team_stat_grades": {},
+              "preseason_rounds": {}
+            }
+          },
+          {
+            "manual": true,
+            "body": {
+              "umamusume_id": "1",
+              "status": "active",
+              "team_name": null,
+              "team_motto": "Synthetic",
+              "team_league_placement": null,
+              "team_preseason_wins": null,
+              "unity_trainings_count": null,
+              "spirit_bursts_count": null,
+              "extreme_bursts_count": null,
+              "current_spirit_proxy": null,
+              "team_stat_grades": {},
+              "preseason_rounds": {
+                "2": "LOSS"
+              },
+              "team_rank": "S+"
+            }
+          }
+        ],
+        "viewport": [
+          1440,
+          900
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-TeamEdit-standard-320-light-open": {
+        "manifest": "cf2c6fe8f644877eb7f00fc576763cacc129f40641674d47c7acb7601f5c3d1a",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "manual": false,
+            "body": {
+              "umamusume_id": "1",
+              "status": "active",
+              "team_name": null,
+              "team_motto": "Synthetic",
+              "team_league_placement": null,
+              "team_preseason_wins": null,
+              "unity_trainings_count": null,
+              "spirit_bursts_count": null,
+              "extreme_bursts_count": null,
+              "current_spirit_proxy": null,
+              "team_stat_grades": {},
+              "preseason_rounds": {}
+            }
+          },
+          {
+            "manual": true,
+            "body": {
+              "umamusume_id": "1",
+              "status": "active",
+              "team_name": null,
+              "team_motto": "Synthetic",
+              "team_league_placement": null,
+              "team_preseason_wins": null,
+              "unity_trainings_count": null,
+              "spirit_bursts_count": null,
+              "extreme_bursts_count": null,
+              "current_spirit_proxy": null,
+              "team_stat_grades": {},
+              "preseason_rounds": {
+                "2": "LOSS"
+              },
+              "team_rank": "S+"
+            }
+          }
+        ],
+        "viewport": [
+          320,
+          568
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      },
+      "Career-TeamEdit-standard-390-light-open": {
+        "manifest": "cf2c6fe8f644877eb7f00fc576763cacc129f40641674d47c7acb7601f5c3d1a",
+        "browser": "156.0.8078.79",
+        "issues": [],
+        "errors": [],
+        "checks": [
+          {
+            "manual": false,
+            "body": {
+              "umamusume_id": "1",
+              "status": "active",
+              "team_name": null,
+              "team_motto": "Synthetic",
+              "team_league_placement": null,
+              "team_preseason_wins": null,
+              "unity_trainings_count": null,
+              "spirit_bursts_count": null,
+              "extreme_bursts_count": null,
+              "current_spirit_proxy": null,
+              "team_stat_grades": {},
+              "preseason_rounds": {}
+            }
+          },
+          {
+            "manual": true,
+            "body": {
+              "umamusume_id": "1",
+              "status": "active",
+              "team_name": null,
+              "team_motto": "Synthetic",
+              "team_league_placement": null,
+              "team_preseason_wins": null,
+              "unity_trainings_count": null,
+              "spirit_bursts_count": null,
+              "extreme_bursts_count": null,
+              "current_spirit_proxy": null,
+              "team_stat_grades": {},
+              "preseason_rounds": {
+                "2": "LOSS"
+              },
+              "team_rank": "S+"
+            }
+          }
+        ],
+        "viewport": [
+          390,
+          844
+        ],
+        "overflow": false,
+        "assetCount": 19,
+        "axe": {
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ],
+          "tableTargets": []
+        }
+      }
+    },
+    "images": {
+      "Career-TeamEdit-standard-1440-light-open-rank.png": "ec31929b941ec1532730d5a0f795a684f81a9e7b1b762515005fdefb9d36fda3",
+      "Career-TeamEdit-standard-1440-light-open.png": "21b03cc4cca384bbec38ca40dd11b8555db952850c5200c713efb8e7417ff78b",
+      "Career-TeamEdit-standard-320-light-open-rank.png": "52e981e4ef269085c968efb666021c4101f8a866544d8ce6b3d39e0555c75fa5",
+      "Career-TeamEdit-standard-320-light-open.png": "e6b78e3ff83b5a9b29ae02eabdf1a9f479ccf530665a286ee37712b4440cb67c",
+      "Career-TeamEdit-standard-390-light-open-rank.png": "87601b0b64d72ab233cddb834e6f95389df60213f8d874112dba2f1623a0416b",
+      "Career-TeamEdit-standard-390-light-open.png": "a6f560c03ef3f2a2bbfe7f159d8ddb5d23c9f7090ea49f01ee4899f91f4d6c2e"
+    }
+  }
+}
