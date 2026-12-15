@@ -412,24 +412,38 @@ function saveLevel(row: PlanRow, value: string): void {
     }, { preserveScroll: true });
 }
 
-/**
- * P2: save the hint level for a skill. The row's status and turn travel with it
- * because the sync rewrites the pivot row and the hint level together.
- */
+const hintPending = ref(false);
+const hintError = ref<{ id: number; message: string } | null>(null);
+
 function saveHint(row: PlanRow, value: number | null): void {
-    if (row.id === null || row.recorded === null) {
+    const id = row.id;
+    if (id === null || row.recorded === null || hintPending.value) {
         return;
     }
 
+    hintPending.value = true;
+    hintError.value = null;
+    const unconfirmed = () => {
+        hintError.value = { id, message: 'Hint change not confirmed. Refresh the planner before retrying.' };
+        return false;
+    };
     router.post(props.run.skills_sync_url, {
         skills: [{
-            skill_id: row.id,
-            status: row.recorded.status,
-            turn_acquired: row.recorded.turn,
-            current_level: row.recorded.current_level,
+            skill_id: id,
+            status: row.recorded.status === 'Available' ? 'Suggested' : row.recorded.status,
+            hint_only: true,
+            previous_hint: row.recorded.hint_level,
             hint_level: value,
         }],
-    }, { preserveScroll: true });
+    }, {
+        preserveScroll: true,
+        onError: (errors) => {
+            hintError.value = { id, message: Object.values(errors)[0] || 'Hint change refused.' };
+        },
+        onNetworkError: unconfirmed,
+        onHttpException: unconfirmed,
+        onFinish: () => { hintPending.value = false; },
+    });
 }
 
 function move(index: number, delta: number): void {
@@ -1111,6 +1125,8 @@ const coverageConstants = computed(() =>
                                     :row="row"
                                     :position="group.key === 'required' ? index + 1 : 1"
                                     :count="group.key === 'required' ? ordered.length : 1"
+                                    :hint-pending="hintPending"
+                                    :hint-error="hintError && hintError.id === row.id ? hintError.message : null"
                                     :movable="group.key === 'required'"
                                     @move="(delta: number) => move(index, delta)"
                                     @level="(value: string) => saveLevel(row, value)"

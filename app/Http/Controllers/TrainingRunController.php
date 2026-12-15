@@ -1289,6 +1289,18 @@ class TrainingRunController extends Controller
                 $hintLevel = array_key_exists('hint_level', $entry)
                     ? $entry['hint_level']
                     : ($evidence['hint_level'] ?? null);
+                if ($entry['hint_only'] ?? false) {
+                    // Never replay a browser's acquisition turn or overwrite a reached level.
+                    $hint = $hintLevel === null ? null : (int) $hintLevel;
+                    if ($run->skills->contains('id', $skill->id)) {
+                        $run->skills()->updateExistingPivot($skill->id, ['hint_level' => $hint]);
+                    } else {
+                        $run->setSkillStatus($skill, $status, null, $hint);
+                    }
+
+                    continue;
+                }
+
                 $run->setSkillStatus($skill, $status, $turn === null ? null : (int) $turn, $hintLevel === null ? null : (int) $hintLevel);
 
                 // ADR-0029 D4: the level lives in `skill_levels`, the acquisition status and turn stay

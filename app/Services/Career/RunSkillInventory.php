@@ -230,6 +230,18 @@ final class RunSkillInventory
             if (isset($postedKeys[$key]) || ($existing !== null && $existing->id !== $skill->id)) {
                 return ['total' => null, 'remaining' => null, 'refusal' => 'The plan contains a duplicate skill. Refresh the planner.'];
             }
+            // A hint edit is conditional on the observed hint and acquisition state. Imported
+            // availability has no acquisition enum until its first Suggested pivot is recorded.
+            if ($entry['hint_only'] ?? false) {
+                $status = $record['status'] === 'Available' ? SkillAcquisition::Suggested->value : $record['status'];
+                $previous = $entry['previous_hint'] ?? null;
+                if (! isset($this->records[$key]) || ! $record['available'] || $entry['status'] !== $status
+                    || ! array_key_exists('previous_hint', $entry) || ! array_key_exists('hint_level', $entry)
+                    || ($entry['purchase'] ?? false) || ($entry['add_only'] ?? false)
+                    || ($previous === null ? null : (int) $previous) !== $record['hint_level']) {
+                    return ['total' => null, 'remaining' => null, 'refusal' => 'Skill changed. Refresh the planner before editing the hint.'];
+                }
+            }
             // A suggestion from a stale picker must never reverse a recorded outcome.
             if (($entry['add_only'] ?? false) && ($entry['status'] !== SkillAcquisition::Suggested->value
                 || in_array($record['status'], [SkillAcquisition::Acquired->value, SkillAcquisition::Skipped->value], true))) {

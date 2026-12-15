@@ -61,6 +61,34 @@ function verifyGrid(s) {
 async function exercise(page, component, width, mode, issues, name) {
     page.setDefaultTimeout(3000);
     const checks = [];
+    if (component === 'Career/SkillsPlanner' && process.argv.includes('--hint-edit')) {
+        const url = routes[component][0];
+        await page.getByText('Build target and recorded skills', { exact: true }).click();
+        const hint = page.getByLabel('Hint level for Fixture Skill');
+        await hint.evaluate(el => el.scrollIntoView({ block: 'center' }));
+        for (const refuse of [true, false]) {
+            await page.route(origin + url, async route => {
+                const request = route.request();
+                const entry = request.postDataJSON().skills[0];
+                checks.push({ refuse, entry });
+                if (request.method() !== 'POST' || entry.status !== 'Suggested' || entry.hint_level !== null ||
+                    entry.previous_hint !== 1 || !entry.hint_only || 'current_level' in entry || 'turn_acquired' in entry)
+                    issues.push('hint payload');
+                const props = structuredClone(fixture(component, mode, 'light', null, url));
+                if (refuse) props.errors.skills = 'Skill changed. Refresh the planner.';
+                else props.groups[0].rows[0].recorded = { status: 'Suggested', hint_level: null, current_level: null, turn: null };
+                return route.fulfill({ headers: { 'X-Inertia': 'true' }, json: { component, props, url, version: 'lab' } });
+            }, { times: 1 });
+            await Promise.all([page.waitForResponse(r => r.url() === origin + url && r.request().method() === 'POST'), hint.selectOption('')]);
+            await page.waitForFunction(() => !document.querySelector('select[aria-label^="Hint level for"]').disabled);
+            await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+            if (await hint.inputValue() !== (refuse ? '1' : '') ||
+                await page.getByRole('alert').filter({hasText:'Skill changed.'}).count() !== Number(refuse))
+                issues.push('hint response');
+            await page.screenshot({ path: output + '/' + name + '-hint-' + refuse + '.png' });
+        }
+        return checks;
+    }
     if (component === 'Career/TeamEdit' && process.argv.includes('--round-state')) {
         const url = routes[component][0];
         await page.getByText('Team state form', { exact: true }).click();
@@ -1020,7 +1048,13 @@ async function render(browser, component, mode, width, height, theme = 'light', 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 try {
     const pages = () => JSON.parse(readFileSync(new URL('./frontend-lab-pages.json', import.meta.url)));
-    if (process.argv.includes('--eligibility')) {
+    if (process.argv.includes('--hint-edit')) {
+        Object.assign(routes['Career/SkillsPlanner'][1].groups[0].rows[0], {
+            in_pool: true, hint_level: 1, recorded: { status: 'Available', turn: null, current_level: null, hint_level: 1 },
+        });
+        for (const [w, h] of [[320, 568], [390, 844], [1440, 900]])
+            await render(browser, 'Career/SkillsPlanner', 'standard', w, h);
+    } else if (process.argv.includes('--eligibility')) {
         const rows = routes['Career/SkillsPlanner'][1].groups[0].rows;
         const priced = routes['Career/SkillsPlanner'][1].purchasable;
         priced.rows = [{ ...priced.rows[0], sp_cost: 300, hint_adjusted_cost: 270 }];

@@ -3,7 +3,10 @@
 declare(strict_types=1);
 
 // Standalone CLI only. No framework autoload, Eloquent, filesystem database or HTTP.
+
 namespace App\Models {
+    use App\Enums\TraineeGoalType;
+
     final class Skill
     {
         public function __construct(public int $id, public int $export_id, public ?int $sp_cost, public string $name = 'Fixture') {}
@@ -62,10 +65,12 @@ namespace App\Models {
     final class TraineeGoal
     {
         public bool $global_unreleased = false;
+
         public int $umamusume_id = 1;
+
         public string $source_url = 'fixture';
 
-        public function __construct(public int $turn, public int $career_year, public int $race_catalog_slot_id, public object $raceCatalogSlot, public int $required_placement, public \App\Enums\TraineeGoalType $goal_type) {}
+        public function __construct(public int $turn, public int $career_year, public int $race_catalog_slot_id, public object $raceCatalogSlot, public int $required_placement, public TraineeGoalType $goal_type) {}
     }
 }
 
@@ -141,8 +146,22 @@ namespace {
     verify($inventory->budgetRefusal([$buy(5)], 0) === null, 'zero');
     verify($inventory->budgetRefusal([$buy(4)], 500) !== null, 'unpriced');
     verify($inventory->budgetRefusal([['skill_id' => 3, 'status' => 'Acquired']], null) === null, 'manual recording');
+    $edit = ['skill_id' => 1, 'status' => 'Suggested', 'hint_only' => true, 'previous_hint' => null, 'hint_level' => 2];
+    verify($inventory->budgetRefusal([$edit], 0) === null, 'existing suggested hint');
+    $changed = $records;
+    $changed['export:1']['hint_level'] = 1;
+    $set($changed);
+    verify($inventory->budgetRefusal([$edit], 500) !== null, 'stale hint');
+    $changed['export:1']['status'] = 'Available';
+    $set($changed);
+    $reset = array_replace($edit, ['previous_hint' => 1, 'hint_level' => null]);
+    verify($inventory->budgetRefusal([$reset], 0) === null, 'imported hint reset');
+    $changed['export:1']['status'] = 'Skipped';
+    $set($changed);
+    verify($inventory->budgetRefusal([$reset], 500) !== null, 'stale skipped hint');
     $records['export:1']['status'] = 'Acquired';
     $set($records);
+    verify($inventory->budgetRefusal([$edit], 500) !== null, 'stale acquired hint');
     verify($inventory->budgetRefusal([['skill_id' => 1, 'status' => 'Suggested', 'add_only' => true]], 500) !== null, 'stale add');
     verify($inventory->quote([$buy(2)], 323)['remaining'] === 0, 'already acquired prerequisite');
     $records['export:1']['evidence'] = ['status' => 'Acquired'];

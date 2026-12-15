@@ -68,6 +68,8 @@ class StoreRunSkillRequest extends FormRequest
                         ->where('name_is_client', true),
                 ),
             ],
+            'skills.*.hint_only' => ['sometimes', 'boolean'],
+            'skills.*.previous_hint' => ['nullable', 'integer', 'between:1,5'],
             'skills.*.add_only' => ['sometimes', 'boolean'],
             'skills.*.purchase' => ['sometimes', 'boolean'],
             'skills.*.status' => ['required', Rule::enum(SkillAcquisition::class)],
