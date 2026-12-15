@@ -61,6 +61,87 @@ function verifyGrid(s) {
 async function exercise(page, component, width, mode, issues, name) {
     page.setDefaultTimeout(3000);
     const checks = [];
+    if (component === 'Career/ConfirmDelete' && process.argv.includes('--boundaries')) {
+        const confirmation = page.locator('#confirmed');
+        const submit = page.locator('form button[type=submit]').filter({hasText:/Delet/});
+        const requests = [];
+        let release;
+        const gate = new Promise(resolve => { release = resolve; });
+        await page.route(origin+'/fixture/delete', async route => {
+            const request = route.request();
+            requests.push([request.method(),request.postDataJSON()]);
+            const url = routes[component][0];
+            const props = fixture(component,mode,'light',null,url);
+            props.errors.confirmed = 'Fixture refusal. Review the career.';
+            await gate;
+            return route.fulfill({headers:{'X-Inertia':'true'},json:{component,props,url,version:'lab'}});
+        });
+        if (await submit.isEnabled()) issues.push('initially armed');
+        for(const armed of [true,false,true]) {
+            await confirmation.press('Space');
+            if (await submit.isEnabled() !== armed) issues.push('confirmation mismatch');
+        }
+        const started = page.waitForRequest(r => r.method()==='DELETE',{timeout:5000});
+        await submit.press('Enter');
+        await started;
+        try {
+            if(await submit.isEnabled() || !(await submit.innerText()).includes('Deleting')) issues.push('pending delete');
+            await submit.evaluate(el=>el.click());
+        } finally { release(); }
+        await page.getByRole('alert').filter({hasText:'Fixture refusal'}).waitFor();
+        if (!await page.locator('[role=alert]:focus').count()) issues.push('delete feedback focus');
+        await page.screenshot({path:output+'/'+name+'-refused.png'});
+        checks.push({requests,focus:await page.evaluate(()=>document.activeElement.tagName)});
+        if(requests.length!==1 || !requests[0][1].confirmed) issues.push('bad confirmation');
+        await confirmation.press('Space');
+        if(await submit.isEnabled()) issues.push('failed disarm');
+    }
+    if (component === 'Career/RacePlanner' && process.argv.includes('--boundaries')) {
+        const actions = page.getByRole('button', {name:/^Compare/});
+        for (let i = 0; i < 4; i++) await actions.nth(i).press('Enter');
+        const selected = await actions.evaluateAll(nodes => nodes.map(el => el.getAttribute('aria-pressed')));
+        if (selected.join() !== 'true,true,true,true,false') issues.push('selection identity');
+        if (await actions.nth(4).isEnabled() || !await page.locator('#compare-limit-hint').count())
+            issues.push('limit feedback');
+        checks.push({selected});
+        await actions.nth(3).press('Space');
+        if (await actions.nth(4).isDisabled()) issues.push('deselect');
+        await actions.nth(4).press('Enter');
+        await page.screenshot({path:output+'/'+name+'-four.png',fullPage:true});
+        await page.getByRole('button',{name:'Clear selection'}).press('Enter');
+        if (await page.locator('tr.is-current').count()) issues.push('clear selection');
+    }
+    if (component === 'Career/RaceDecision' && process.argv.includes('--boundaries')) {
+        const requests = [];
+        let release;
+        const gate = new Promise(resolve => { release = resolve; });
+        await page.route(origin+'/fixture/race', async route => {
+            requests.push(route.request().postDataJSON());
+            const url = routes[component][0];
+            const props = fixture(component,mode,'light',null,url);
+            props.errors.race_catalog_slot_id = 'Fixture refusal. Check the slot.';
+            await gate;
+            return route.fulfill({headers:{'X-Inertia':'true'},json:{component,props,url,version:'lab'}});
+        });
+        const button = page.getByRole('button',{name:'Enter',exact:true}).first();
+        const started = page.waitForRequest(r => r.method()==='POST',{timeout:5000});
+        await button.press('Enter');
+        await started;
+        try {
+            const pending = page.getByRole('button',{name:'Entering…',exact:true});
+            const disabled = await pending.evaluateAll(nodes => nodes.map(el => el.disabled));
+            checks.push({disabled});
+            if (!disabled.length || disabled.includes(false)) issues.push('entry pending');
+            await page.keyboard.press('Enter');
+            await page.screenshot({path:output+'/'+name+'-pending.png'});
+        } finally { release(); }
+        const alert = page.getByRole('alert').filter({hasText:'Fixture refusal'});
+        await alert.waitFor();
+        const focused = await alert.evaluate(el => document.activeElement === el);
+        if (!focused) issues.push('entry feedback focus');
+        checks.push({requests, focused});
+        if (requests.length!==1 || requests[0].race_catalog_slot_id!=='1') issues.push('entry count or slot');
+    }
     if (component === 'Career/ScenarioDetail' && process.argv.includes('--boards')) {
         const panel = page.locator('[data-region=scenario-panels]');
         const shop = routes[component][1].scenario.shop;
@@ -836,7 +917,31 @@ async function render(browser, component, mode, width, height, theme = 'light', 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 try {
     const pages = () => JSON.parse(readFileSync(new URL('./frontend-lab-pages.json', import.meta.url)));
-    if (process.argv.includes('--journey') || process.argv.includes('--complete')) {
+    if (process.argv.includes('--boundaries')) {
+        const source = pages();
+        for (const key of ['Career/ConfirmDelete','Career/RaceDecision','Career/RacePlanner'])
+            routes[key] = source[key];
+        Object.assign(routes['Career/ConfirmDelete'][1], {
+            counts:{turns:25,races:4},destroy_url:'/fixture/delete',index_url:'/fixture/index',
+        });
+        const decision = routes['Career/RaceDecision'][1];
+        decision.entry.action = '/fixture/race';
+        const races = Array.from({length:5}, (_,i) => ({
+            ...decision.races[0], id:i+1, title:'Fixture Mile '+(i+1), is_mandatory:false,
+            comparison:[{key:'fans',label:'Fans',value:null,title:'Unavailable'}], alignment:[],
+        }));
+        decision.races = races.slice(0,2);
+        const planner = routes['Career/RacePlanner'][1];
+        planner.nextTurn = decision.nextTurn;
+        planner.comparison.rows = [{key:'fans',label:'Fans'}];
+        planner.groups = Object.fromEntries(['mandatory','upcoming','optional','rival'].map(key => {
+            const rows = key==='optional' ? races : [];
+            return [key,{key,label:key,definition:'Fixture calendar',races:rows,total:rows.length,
+                truncated:null,empty:rows.length ? null : 'None'}];
+        }));
+        for (const key of ['Career/ConfirmDelete','Career/RaceDecision','Career/RacePlanner'])
+            for (const width of [320,1440]) await render(browser,key,'standard',width,900);
+    } else if (process.argv.includes('--journey') || process.argv.includes('--complete')) {
         for (const width of [320, 1440]) await render(browser, 'Career/ScenarioSelect', 'standard', width, 900);
     } else if (process.argv.includes('--text')) {
         for (const [w,h] of [[320,568],[390,844],[320,210]])

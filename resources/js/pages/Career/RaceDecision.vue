@@ -184,39 +184,10 @@ const undoableTurn = computed(() =>
 
 const enterForm = useForm({ turn_entry_id: '' });
 
-// Registered after `enterForm` exists. `watch` evaluates its source getter on registration, so a
-// watcher placed above this line throws `ReferenceError: Cannot access 'enterForm' before
-// initialization` inside that getter; Vue catches it, logs "Unhandled error during execution of
-// watcher getter", and the watcher simply never fires - the fix would sit in the file doing nothing
-// while the page still renders.
-watch(
-    () => enterForm.hasErrors,
-    async (hasErrors: boolean) => {
-        if (!hasErrors) {
-            return;
-        }
+// Both the calendar row and the action bar write through the same pending form.
+const enterFormFor = (race: Race | null): void => {
+    if (!race || race.blocked_reason !== null || enterForm.processing) return;
 
-        await nextTick();
-        enterAlertRef.value?.focus();
-    },
-);
-
-const enterRace = (): void => {
-    if (selected.value === null) {
-        return;
-    }
-
-    enterForm
-        .transform(() => ({
-            entry_mode: 'calendar',
-            race_catalog_slot_id: String(selected.value?.id),
-            status: 'Entered',
-            turn_entry_id: null,
-        }))
-        .post(props.entry.action, { preserveScroll: true });
-};
-
-const enterFormFor = (race: Race): void => {
     enterForm
         .transform(() => ({
             entry_mode: 'calendar',
@@ -224,7 +195,13 @@ const enterFormFor = (race: Race): void => {
             status: 'Entered',
             turn_entry_id: null,
         }))
-        .post(props.entry.action, { preserveScroll: true });
+        .post(props.entry.action, {
+            preserveScroll: true,
+            onError: async () => {
+                await nextTick();
+                enterAlertRef.value?.focus();
+            },
+        });
 };
 
 /*
@@ -398,6 +375,7 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
                                     v-if="race.blocked_reason === null"
                                     type="button"
                                     class="btn btn-primary btn-sm min-h-11" :class="buttonClasses('secondary', 'sm')"
+                                    :disabled="enterForm.processing"
                                     @click.stop="enterFormFor(race)"
                                 >{{ enterForm.processing ? 'Entering…' : 'Enter' }}</button>
                                 <template v-else>
@@ -542,7 +520,7 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
                         type="button"
                         class="btn btn-primary min-h-11" :class="buttonClasses('primary', 'sm')"
                         :disabled="selected === null || selected.blocked_reason !== null || enterForm.processing"
-                        @click="enterRace()"
+                        @click="enterFormFor(selected)"
                     >{{ enterForm.processing ? 'Entering…' : 'Enter a race' }}</button>
                 </div>
             </div>

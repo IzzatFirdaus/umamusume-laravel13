@@ -10,7 +10,7 @@
  * The DELETE itself stays on `runs.destroy`, which refuses a request with no confirmation flag.
  */
 import { Head, useForm } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 
 import CareerLayout from '../../layouts/CareerLayout.vue';
 import LinkButton from '../../components/Form/LinkButton.vue';
@@ -32,17 +32,23 @@ const props = defineProps<{
 }>();
 
 const acknowledged = ref(false);
+const refusal = ref<HTMLElement | null>(null);
 const form = useForm({ confirmed: true });
 
 /** What this page is for, in one line, under the one `h1`. */
 const lede = computed(() => `${props.counts.turns} turns and ${props.counts.races} races recorded on this career.`);
 
 const submit = (): void => {
-    if (!acknowledged.value) {
+    if (!acknowledged.value || form.processing) {
         return;
     }
 
-    form.delete(props.destroy_url);
+    form.delete(props.destroy_url, {
+        onError: async () => {
+            await nextTick();
+            refusal.value?.focus();
+        },
+    });
 };
 </script>
 
@@ -98,7 +104,7 @@ const submit = (): void => {
                     <span>I understand this cannot be undone.</span>
                 </label>
 
-                <p v-if="form.errors.confirmed" role="alert" class="text-sm text-risk">
+                <p v-if="form.errors.confirmed" ref="refusal" tabindex="-1" role="alert" class="text-sm text-risk">
                     {{ form.errors.confirmed }}
                 </p>
 
