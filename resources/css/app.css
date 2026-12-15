@@ -2600,26 +2600,24 @@ table.t tr.is-current td {
  * The wizard band's two-block row (`HFW-OVERRIDE (structure: wizard toolbar)`, `SetupLayout.vue`).
  *
  * The owner's single right toolbar carries six 44px chips, so title and toolbar share a row only where
- * the shell's `main` container is wide enough for both: past the wide layout's measure (~1248px of
- * canvas) the title keeps most of the row, and below it the toolbar wraps to its own right-aligned row
- * above the rule rather than squeezing the title into a column of wrapping words. The breakpoint is
- * the container's own width, not the viewport's, because the rail is a fixed 236px column.
+ * the shell's main container can fit both. Keep the heading next to its eyebrow and wrap the draft
+ * notice within the toolbar. An auto track gives the notice its full unwrapped width, leaving only
+ * 167px for the heading on Standard. On narrower canvases the toolbar gets its own row.
  */
 .wizard-hrow {
     display:grid;
     grid-template-columns:minmax(0,1fr);
     gap:12px 20px;
-    align-items:end;
+    align-items:start;
 }
 
-/* The toolbar column hugs the rule's right edge; its inner rows follow it. */
 .wizard-hrow > [data-region="hrow-actions"] {
     justify-self:end;
 }
 
 @container (min-width:1045px) {
     .wizard-hrow {
-        grid-template-columns:minmax(0,1fr) auto;
+        grid-template-columns:minmax(0,1fr) minmax(0,min(64%, 41rem));
     }
 }
 

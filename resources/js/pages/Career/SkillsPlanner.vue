@@ -749,13 +749,13 @@ const coverageConstants = computed(() =>
                     @search-change="pickedSkillId = null"
                     @select="onSkillPicked"
                 />
+                <p role="status" class="min-w-0 self-center text-sm text-ink-strong" data-picked-skill>
+                    <span v-if="pickedSkill" class="break-words">Selected: {{ pickedSkill.name }}</span>
+                </p>
                 <BaseButton type="submit" variant="secondary" size="md" :disabled="!canAddSkill">
                     Add to run
                 </BaseButton>
             </form>
-            <p role="status" class="text-sm text-ink-strong" data-picked-skill>
-                <span v-if="pickedSkill" class="mt-2 block break-words">Selected: {{ pickedSkill.name }}</span>
-            </p>
         </section>
 
         <details class="card mt-3.5">
