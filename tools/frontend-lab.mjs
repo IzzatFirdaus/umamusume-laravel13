@@ -197,6 +197,28 @@ async function exercise(page, component, width, mode, issues, name) {
         }
         return checks;
     }
+    if (component === 'Support/Builder' && process.argv.includes('--deck-focus')) {
+        // Use native Tab scrolling. A locator click or scrollIntoView would hide the regression.
+        const slots = page.locator('section[aria-labelledby="deck-slots-heading"] ul');
+        const buttons = slots.getByRole('button', { disabled: false });
+        const count = await buttons.count();
+        if (count !== 18) issues.push('expected three enabled controls per empty slot');
+        await page.getByRole('link', { name: 'Back to cockpit', exact: true }).focus();
+        for (let i = 0; i < count; i++) {
+            await page.keyboard.press('Tab');
+            const probe = await buttons.nth(i).evaluate(async button => {
+                await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+                const rect = button.getBoundingClientRect();
+                const x = rect.left + rect.width / 2;
+                const visible = [rect.top + 2, rect.top + rect.height / 2, rect.bottom - 2]
+                    .map(y => button.contains(document.elementFromPoint(x, y)));
+                return { focused: document.activeElement === button, visible };
+            });
+            checks.push({ index: i, ...probe });
+            if (!probe.focused || !probe.visible.every(Boolean)) issues.push('deck focus ' + i);
+        }
+        return checks;
+    }
     if (component === 'Support/Builder' && process.argv.includes('--deck')) {
         const level = page.getByLabel('Level for Slot 1');
         const save = page.getByRole('button', { name: 'Save and exit' });
@@ -825,6 +847,10 @@ try {
             routes['Career/ScenarioDetail'] = ['/training-runs/1/scenario', data];
             for (const width of [320,1440]) await render(browser,'Career/ScenarioDetail','standard',width,900,theme);
         }
+    } else if (process.argv.includes('--deck-focus')) {
+        routes['Support/Builder'] = pages()['Support/Builder'];
+        for (const [width, height] of [[320, 568], [390, 900], [768, 800], [1440, 900]])
+            await render(browser, 'Support/Builder', 'standard', width, height);
     } else if (process.argv.includes('--deck')) {
         const data = pages()['Support/Builder'][1];
         const card = {

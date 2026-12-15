@@ -436,7 +436,7 @@ function save(): void {
                 >
                     Could not update the card picker. Your deck edits are still here. Check the connection and try again.
                 </p>
-                <div class="savebar mt-4">
+                <div class="savebar deck-actions mt-4">
                     <span class="dirty" role="status">{{ slots.filter((slot) => slot.card !== null).length }} of 6 slots filled</span>
                     <a :href="run.run_url" class="btn min-h-11 inline-flex items-center" :class="buttonClasses('secondary', 'sm')">Cancel</a>
                     <!-- Walk-8 E-21 (R7-95): the button names what it does — this write persists the
