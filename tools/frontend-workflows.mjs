@@ -1,3 +1,4 @@
+import { lifecycle, prepareLifecycle, lifecycleProbe } from './frontend-lifecycle.mjs';
 import { prepareReview, reviewProbe, reviews } from './frontend-review.mjs';
 // Real compiled components, intercepted visits only. Run with --workflow manual|result|planner|turn|setup|confirm|legacy|veterans|builder|ledger|catalog|support|skill.
 import { fixture, routes } from './frontend-lab-fixtures.mjs';
@@ -8,6 +9,7 @@ import { prepareReference, referenceProbe, references } from './frontend-referen
 
 const corrections = {turn:'Career/TurnEdit',setup:'Career/Snapshot/Setup',confirm:'Career/Snapshot/Review'};
 export function prepare(pages) {
+    if (lifecycle.includes(task)) return prepareLifecycle(task,pages);
     if (reviews.includes(task)) return prepareReview(pages,task);
     if (Object.hasOwn(references,task)) return prepareReference(pages,task);
     if(task==='builder') {
@@ -104,6 +106,7 @@ export function prepare(pages) {
 }
 
 export async function probe({page,component,mode,theme,url,origin,issues,output,name,errors}) {
+    if (lifecycle.includes(task)) return lifecycleProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if (reviews.includes(task)) return reviewProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if (Object.hasOwn(references,task)) return referenceProbe({page,component,mode,theme,origin,issues,name,output});
     if(task==='builder') return builderProbe(page,issues,output,name,origin);

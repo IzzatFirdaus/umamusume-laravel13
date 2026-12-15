@@ -10,7 +10,7 @@
  * The DELETE itself stays on `runs.destroy`, which refuses a request with no confirmation flag.
  */
 import { Head, useForm } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 
 import CareerLayout from '../../layouts/CareerLayout.vue';
 import LinkButton from '../../components/Form/LinkButton.vue';
@@ -32,17 +32,48 @@ const props = defineProps<{
 }>();
 
 const acknowledged = ref(false);
+const refusal = ref<HTMLElement | null>(null);
 const form = useForm({ confirmed: true });
+const feedback = ref('');
+const uncertain = 'Deletion not confirmed. Check all careers before trying again.';
+
+watch(() => JSON.stringify([props.run.id, props.run.trainee, props.run.status, props.counts.turns, props.counts.races]),
+    () => { acknowledged.value = false; });
+
+function warn(message = uncertain): false {
+    acknowledged.value = false;
+    feedback.value = message;
+    void nextTick(() => refusal.value?.focus());
+    return false;
+}
 
 /** What this page is for, in one line, under the one `h1`. */
 const lede = computed(() => `${props.counts.turns} turns and ${props.counts.races} races recorded on this career.`);
 
 const submit = (): void => {
-    if (!acknowledged.value) {
+    if (!acknowledged.value || form.processing) {
         return;
     }
 
-    form.delete(props.destroy_url);
+    const id = props.run.id;
+    feedback.value = '';
+    form.clearErrors();
+    form.delete(props.destroy_url, {
+        onBeforeUpdate: page => {
+            const result = page.props as { runs?: { data: { id: number }[]; current_page: number } };
+            const accepted = page.component === 'Runs/Index' && page.props.flash?.status === 'Run deleted.'
+                && !page.props.flash.error && !Object.keys(page.props.errors ?? {}).length
+                && result.runs?.current_page === 1 && result.runs.data.every(row => row.id !== id);
+            if (!accepted) {
+                const here = page.component === 'Career/ConfirmDelete';
+                page.props.flash = { ...page.props.flash, status: here ? null : uncertain };
+                if (here) warn(Object.values(page.props.errors ?? {})[0] || uncertain);
+            }
+        },
+        onHttpException: () => warn(),
+        onNetworkError: () => warn(),
+        onCancel: () => warn(),
+    });
 };
 </script>
 
@@ -90,6 +121,7 @@ const submit = (): void => {
                 <label class="flex items-start gap-2 text-sm">
                     <input
                         v-model="acknowledged"
+                        :disabled="form.processing"
                         type="checkbox"
                         id="confirmed"
                         class="mt-0.5"
@@ -98,8 +130,8 @@ const submit = (): void => {
                     <span>I understand this cannot be undone.</span>
                 </label>
 
-                <p v-if="form.errors.confirmed" role="alert" class="text-sm text-risk">
-                    {{ form.errors.confirmed }}
+                <p v-if="feedback" ref="refusal" tabindex="-1" role="alert" class="text-sm text-risk">
+                    {{ feedback }}
                 </p>
 
                 <div class="flex flex-wrap items-center gap-3">

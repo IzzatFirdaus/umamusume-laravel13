@@ -27,7 +27,7 @@ import AbsenceNote from '../../components/ui/AbsenceNote.vue';
 import SparkChip from '../../components/legacy/SparkChip.vue';
 import { BaseButton, BaseInput, BaseTextarea } from '../../components/Form';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { computed, reactive, ref } from 'vue';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { useImeSafeSubmit } from '../../composables/useImeSafeSubmit';
 import { useVisitState } from '../../composables/useVisitState';
 
@@ -116,7 +116,9 @@ const runError = computed<string | null>(() => {
 /** Every tag the screen offers, in the server's order. Used to tell a suggestion from the Trainer's own word. */
 const suggestions = computed<string[]>(() => Object.values(props.suggested_tags).flat());
 
-const customTags = computed<string[]>(() => form.tags.filter((tag) => !suggestions.value.includes(tag)));
+// Match StoreVeteranRequest's trimmed, case-insensitive identity. Keep the first spelling.
+const tagKey = (tag: string): string => tag.trim().toLowerCase();
+const customTags = computed<string[]>(() => form.tags.filter((tag) => !suggestions.value.some((item) => tagKey(item) === tagKey(tag))));
 
 const statLabels: { key: string; label: string }[] = [
     { key: 'Speed', label: 'Speed' },
@@ -134,7 +136,7 @@ const everyStatAbsent = computed((): boolean =>
 );
 
 function isSelected(tag: string): boolean {
-    return form.tags.includes(tag);
+    return form.tags.some((item) => tagKey(item) === tagKey(tag));
 }
 
 const announcement = ref('');
@@ -144,7 +146,7 @@ function toggleTag(tag: string): void {
 
     form.tags = selecting
         ? [...form.tags, tag]
-        : form.tags.filter((selected) => selected !== tag);
+        : form.tags.filter((selected) => tagKey(selected) !== tagKey(tag));
 
     // Announced because `aria-pressed` alone is silent for a Trainer using a keyboard with the chip list
     // already focused: the state of the row they are looking at changed, and nothing moved.
@@ -154,14 +156,18 @@ function toggleTag(tag: string): void {
 const newTag = ref('');
 
 /**
- * Adds the Trainer's own word. Duplicated on purpose-case, because the server de-duplicates the same way
+ * Adds the Trainer's own word. Deduplicated without regard to case, because the server de-duplicates the same way
  * (`StoreVeteranRequest::prepareForValidation()`), and a chip that silently vanished on save would look like
  * the write failed.
  */
 function addCustomTag(): void {
     const tag = newTag.value.trim();
 
-    if (tag === '' || form.tags.includes(tag)) {
+    if (isSelected(tag)) {
+        announcement.value = `${tag} is already tagged.`;
+        return;
+    }
+    if (tag === '') {
         return;
     }
 
@@ -191,15 +197,56 @@ const saving = reactive({ busy: false });
  */
 const overwriteAcknowledged = ref(props.saved === null);
 
+const feedback = ref('');
+const alert = ref<HTMLElement | null>(null);
+const uncertain = 'Veteran save not confirmed. Check the Veteran library before trying again.';
+
+watch(() => JSON.stringify([props.run.id, props.saved?.tags, props.saved?.notes]), () => {
+    overwriteAcknowledged.value = props.saved === null;
+});
+watch(() => props.run.id, () => {
+    form.tags = [...(props.saved?.tags ?? [])];
+    form.notes = props.saved?.notes ?? '';
+    newTag.value = '';
+    form.clearErrors();
+});
+
+function warn(message = uncertain): false {
+    overwriteAcknowledged.value = props.saved === null;
+    feedback.value = message;
+    void nextTick(() => alert.value?.focus());
+    return false;
+}
+
 function save(): void {
-    if (!overwriteAcknowledged.value) {
+    if (!overwriteAcknowledged.value || saving.busy || form.processing || !props.run.recordable || props.blocked !== null) {
         return;
     }
 
     saving.busy = true;
-
+    feedback.value = '';
+    form.clearErrors();
+    const run = props.run.id;
+    const expected = `Veteran saved: ${props.run.trainee}.`;
+    const notes = form.notes.trim() || null;
+    const tags = [...form.tags];
     form.post(props.save_url, {
         preserveScroll: true,
+        onBeforeUpdate: page => {
+            const { veteran } = page.props as { veteran?: { run_id: number; tags: string[]; notes: string | null } };
+            const accepted = page.component === 'Veterans/Show' && page.props.flash?.status === expected
+                && !page.props.flash.error && !Object.keys(page.props.errors ?? {}).length
+                && veteran?.run_id === run && veteran.notes === notes
+                && JSON.stringify(veteran.tags) === JSON.stringify(tags);
+            if (!accepted) {
+                const here = page.component === 'Career/SaveVeteran';
+                page.props.flash = { ...page.props.flash, status: here ? null : uncertain };
+                if (here) warn(Object.values(page.props.errors ?? {})[0] || uncertain);
+            }
+        },
+        onHttpException: () => warn(),
+        onNetworkError: () => warn(),
+        onCancel: () => warn(),
         onFinish: () => {
             saving.busy = false;
         },
@@ -218,8 +265,13 @@ function save(): void {
         <template #title>Save Veteran</template>
 
         <p v-if="visiting" role="status" class="mb-4 text-sm text-ink-muted">Loading…</p>
-        <p v-if="visitFailed" role="alert" class="mb-4 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
-            This screen did not load. Nothing was saved; try again.
+        <p v-if="visitFailed && !feedback" role="alert" class="mb-4 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
+            This screen did not load. Check the Veteran library before trying again.
+        </p>
+
+        <p v-if="feedback" ref="alert" role="alert" tabindex="-1" class="my-3 rounded-md border border-risk bg-raised p-3 text-sm text-risk">
+            {{ feedback }}
+            <a v-if="feedback === uncertain" :href="props.library_url" class="inline-flex min-h-11 items-center underline">Veteran library</a>
         </p>
 
         <!-- A career that has not finished cannot be filed. The refusal names the status it actually holds
@@ -343,7 +395,8 @@ function save(): void {
             </section>
 
             <!-- Step 2: tag it. Suggestions first, grouped in the server's order, then the Trainer's own words. -->
-            <form ref="saveForm" class="mt-4 space-y-4" @submit.prevent="save">
+            <form ref="saveForm" class="mt-4" @submit.prevent="save">
+                <fieldset :disabled="saving.busy" class="min-w-0 space-y-4">
                 <section aria-labelledby="tags-heading" class="rounded-md border border-rule bg-panel p-4">
                     <h2 id="tags-heading" class="text-lg font-semibold text-ink-strong">Tags</h2>
                     <p id="tags-help" class="mt-1 text-sm text-ink-muted">
@@ -471,6 +524,7 @@ function save(): void {
                     <Link :href="props.library_url" class="inline-flex min-h-11 items-center text-sm text-ink underline">Open the library</Link>
                 </div>
                 </section>
+                </fieldset>
             </form>
 
             <!-- Step 3 is the save itself: the button above posts to `runs.veteran.store` and the library row
