@@ -1224,7 +1224,7 @@ Implemented.
 
 #### Open Questions / Gaps
 
-None found. (Bulk actions are not built and no story asks.)
+The queue also supports Reject only through `POST /review/bulk` (N2.8). Selection belongs to the returned filter scope and page. A batch response reports the requested count without individual identity receipts. Do not infer a verdict from a missing row alone. Reopening returns to the first unfiltered page, which may omit the candidate. Check the queue before repeating an unconfirmed write.
 
 ---
 

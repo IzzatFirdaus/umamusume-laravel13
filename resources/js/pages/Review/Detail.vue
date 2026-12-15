@@ -11,6 +11,8 @@
  * (`layout-grid.css:8-10`), and the back link now sits in the head band, which is where
  * `review-detail.html:61-63` puts it. An override records a deviation, not a translation.
  */
+import ReviewFeedback from '../../components/review/ReviewFeedback.vue';
+import { reviewReceipt } from '../../components/review/reviewReceipt';
 import AppLayout from '../../layouts/AppLayout.vue';
 import CandidateForm from '../../components/review/CandidateForm.vue';
 import AbsenceValue from '../../components/AbsenceValue.vue';
@@ -52,10 +54,23 @@ const props = defineProps<{
  * than carrying a second copy of the submit contract (`CandidateForm`'s exposed `chooseRecord`).
  * Typed narrowly to the one method the page uses.
  */
-const candidateForm = ref<{ chooseRecord: (id: number) => void } | null>(null);
+const candidateForm = ref<{ processing: boolean; chooseRecord: (id: number) => void } | null>(null);
+
+const feedback = ref<InstanceType<typeof ReviewFeedback> | null>(null);
+const pending = ref(false);
+function interrupted(): false {
+    feedback.value?.interrupted();
+    return false;
+}
 
 const reopen = (): void => {
-    router.post(props.reopenUrl);
+    if (pending.value || props.candidate.status === 'Pending') return;
+    pending.value = true;
+    router.post(props.reopenUrl, {}, {
+        onBeforeUpdate: reviewReceipt('reopen', [props.candidate.id]),
+        onCancel: interrupted, onHttpException: interrupted, onNetworkError: interrupted,
+        onFinish: () => { pending.value = false; },
+    });
 };
 
 
@@ -93,7 +108,8 @@ interface OtherForm {
  * "Race" - TD-02 in the 2026-11-22 browser review, still present at the 2026-12-07 baseline.
  */
 const heading = computed<string>(() =>
-    props.candidate.entity === 'race' ? 'Is this the right race?' : 'Is this the right trainee?',
+    props.candidate.entity === 'race' ? 'Is this the right race?' : props.candidate.entity === 'umamusume'
+        ? 'Is this the right trainee?' : 'Review an unknown record type',
 );
 
 /**
@@ -118,7 +134,7 @@ function badgeFor(tier: string, sourceKey: string): { state: 'estimated' | 'unkn
     return {
         state: estimated ? 'estimated' : 'unknown',
         title: estimated
-            ? `Fuzzy match from ${sourceKey}; confirm or reject it below.`
+            ? `Fuzzy match from ${sourceKey}.`
             : `No catalog row fuzzy-matches this name (source ${sourceKey}).`,
     };
 }
@@ -127,6 +143,7 @@ function badgeFor(tier: string, sourceKey: string): { state: 'estimated' | 'unkn
 <template>
     <AppLayout>
         <Head :title="heading" />
+        <ReviewFeedback ref="feedback" />
         <!--
             One `h1`, in the head band, with the way back in its action row.
 
@@ -341,7 +358,8 @@ function badgeFor(tier: string, sourceKey: string): { state: 'estimated' | 'unkn
                                      the submit contract (`CandidateForm`'s exposed `chooseRecord`). -->
                                 <button
                                     type="button"
-                                    v-if="props.candidate.status === 'Pending'"
+                                    v-if="props.candidate.status === 'Pending' && props.candidate.entity === 'umamusume'"
+                                    :disabled="candidateForm?.processing"
                                     :aria-label="`Confirm form ${form.name} as the match`"
                                     class="inline-flex min-h-11 items-center justify-center rounded-full border border-rule bg-raised px-3 text-sm font-semibold text-ink-strong transition-colors duration-150 ease-out hover:bg-panel"
                                     @click="candidateForm?.chooseRecord(form.id)"
@@ -374,7 +392,7 @@ function badgeFor(tier: string, sourceKey: string): { state: 'estimated' | 'unkn
                     </tbody>
                 </table>
 
-                <p class="note mt-3 text-xs text-ink-muted">{{ consequence }}</p>
+                <p v-if="props.candidate.entity === 'umamusume'" class="note mt-3 text-xs text-ink-muted">{{ consequence }}</p>
             </section>
 
             <!-- The verdict form is the screen's decision surface and appears once. The route exists
@@ -392,6 +410,7 @@ function badgeFor(tier: string, sourceKey: string): { state: 'estimated' | 'unkn
                 </div>
 
                 <CandidateForm
+                    @interrupted="interrupted"
                     v-if="props.candidate.status === 'Pending'"
                     :key="props.candidate.id"
                     ref="candidateForm"
@@ -408,9 +427,10 @@ function badgeFor(tier: string, sourceKey: string): { state: 'estimated' | 'unkn
                     <button
                         type="button"
                         class="inline-flex min-h-11 items-center justify-center rounded-md border border-rule bg-raised px-4 text-sm font-semibold text-ink hover:bg-panel"
+                        :disabled="pending"
                         @click="reopen"
                     >
-                        Return to Pending
+                        {{ pending ? 'Returning…' : 'Return to Pending' }}
                     </button>
                 </div>
             </section>

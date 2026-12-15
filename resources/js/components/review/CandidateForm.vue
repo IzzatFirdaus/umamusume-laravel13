@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { reviewReceipt } from './reviewReceipt';
 import { useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { BaseInput, BaseSelect } from '../Form';
@@ -33,6 +34,12 @@ const props = defineProps<{
 }>();
 
 /** A candidate the trainee promotion path can actually resolve. */
+const emit = defineEmits<{ interrupted: [] }>();
+function interrupted(): false {
+    emit('interrupted');
+    return false;
+}
+
 const promotable = computed<boolean>(() => props.candidate.entity === 'umamusume');
 
 const form = useForm({
@@ -69,13 +76,21 @@ const confirmLabel = computed(() =>
 );
 
 const canSubmit = computed(() =>
-    form.status !== '' && !form.processing
+    form.status !== '' && !form.processing && (promotable.value || form.status === 'Rejected')
     && (form.status !== 'Aliased' || (form.alias_language !== '' && form.umamusume_id !== '')),
 );
 
 function submit(): void {
     if (canSubmit.value) {
-        form.post(props.resolveUrl);
+        const requestedPage = Number(new URL(props.resolveUrl, window.location.href).searchParams.get('page') ?? 1);
+        form.transform(data => ({
+            status: data.status,
+            umamusume_id: data.status === 'Rejected' ? null : data.umamusume_id,
+            alias_language: data.status === 'Aliased' ? data.alias_language : null,
+        })).post(props.resolveUrl, {
+            onBeforeUpdate: reviewReceipt('resolve', [props.candidate.id], requestedPage),
+            onCancel: interrupted, onHttpException: interrupted, onNetworkError: interrupted,
+        });
     }
 }
 
@@ -100,6 +115,7 @@ const statusWord = computed((): string => {
  * a queue that only offers "confirm" is a rubber stamp.
  */
 function decide(status: 'Confirmed' | 'Rejected'): void {
+    if (form.processing) return;
     form.status = status;
     submit();
 }
@@ -112,11 +128,12 @@ function decide(status: 'Confirmed' | 'Rejected'): void {
  * this component owns the `useForm`, so the row calls in rather than duplicating the submit contract.
  */
 function chooseRecord(id: number): void {
+    if (form.processing || !promotable.value) return;
     form.umamusume_id = id;
     decide('Confirmed');
 }
 
-defineExpose({ chooseRecord });
+defineExpose({ chooseRecord, processing: computed(() => form.processing) });
 </script>
 
 <template>
@@ -148,7 +165,7 @@ defineExpose({ chooseRecord });
                 :model-value="form.status"
                 label="Verdict"
                 :aria-label="`Verdict for ${candidate.proposed_name}`"
-                :options="verdictOptions"
+                :options="promotable ? verdictOptions : verdictOptions.filter(option => !option.value || option.value === 'Rejected')"
                 :error="form.errors.status"
                 :disabled="form.processing"
                 muted-when-empty
@@ -213,19 +230,8 @@ defineExpose({ chooseRecord });
             >
                 Reject this match
             </button>
-            <!-- A race candidate has no verdict here. It can only be rejected: promoting one would
-                 build an `Umamusume` from a race record. The row still shows its name and its source,
-                 so the queue can be emptied; it just does not offer a door that refuses. -->
             <button
-                v-if="!promotable && form.status !== 'Rejected'"
-                type="button"
-                class="inline-flex min-h-11 items-center justify-center rounded-full primary-action-inset-border bg-primary-action px-4 font-semibold text-on-primary-action transition-colors duration-150 ease-out hover:bg-primary-action/90"
-                @click="decide('Rejected')"
-            >
-                Reject
-            </button>
-            <button
-                v-else-if="form.status === 'Aliased'"
+                v-if="promotable && form.status === 'Aliased'"
                 type="submit"
                 :disabled="!canSubmit"
                 class="inline-flex min-h-11 items-center justify-center rounded-full primary-action-inset-border bg-primary-action px-4 font-semibold text-on-primary-action transition-colors duration-150 ease-out hover:bg-primary-action/90 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -233,7 +239,7 @@ defineExpose({ chooseRecord });
                 Record alias
             </button>
             <button
-                v-else
+                v-else-if="promotable"
                 type="button"
                 :aria-label="`${confirmLabel} for ${candidate.proposed_name}`"
                 :disabled="form.processing"

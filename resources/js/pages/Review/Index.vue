@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import ReviewFeedback from '../../components/review/ReviewFeedback.vue';
+import { reviewReceipt } from '../../components/review/reviewReceipt';
 import AppLayout from '../../layouts/AppLayout.vue';
 // FQ-10: `CandidateForm` renders on `Review/Detail.vue`; the queue links to it instead.
 import ProvenanceBadge from '../../components/ProvenanceBadge.vue';
 import Pagination from '../../components/ui/Pagination.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 interface Candidate {
     id: number;
@@ -42,7 +44,11 @@ const props = defineProps<{
 }>();
 
 function goToPage(page: number): void {
-    router.get(props.queueUrl, { page }, { preserveState: true, preserveScroll: true });
+    if (pending.value) return;
+    pending.value = true;
+    router.get(props.queueUrl, { ...props.filters, page }, {
+        preserveState: true, preserveScroll: true, onFinish: () => { pending.value = false; },
+    });
 }
 
 /*
@@ -70,39 +76,55 @@ function badgeFor(tier: string, sourceKey: string): { state: 'estimated' | 'unkn
 // ADR-0037: the entity travels in the candidate payload, not in a schema column. Name the kind in
 // the client's own vocabulary so a race row cannot read as a trainee whose Confirm would 500.
 function entityLabel(entity: string): string {
-    return entity === 'race' ? 'Race' : 'Trainee Umamusume';
+    return entity === 'race' ? 'Race' : entity === 'umamusume' ? 'Trainee Umamusume' : 'Unknown kind';
 }
 
 // N2.8: the 304-row backlog is disposable without a Confirm button. Selection is local to this page;
 // the write is one Reject-only POST with a Form Request and a transaction on the server.
+const feedback = ref<InstanceType<typeof ReviewFeedback> | null>(null);
+const pending = ref(false);
+function interrupted(): false {
+    feedback.value?.interrupted();
+    return false;
+}
+
 const selected = ref<number[]>([]);
-const allSelected = computed(() =>
-    props.candidates.data.length > 0 && selected.value.length === props.candidates.data.length,
-);
+const visible = computed(() => props.candidates.data.map(row => row.id));
+const allSelected = computed(() => visible.value.length > 0 && visible.value.every(id => selected.value.includes(id)));
+
+watch([() => props.candidates.current_page, () => props.filters.entity, () => props.filters.match_tier, visible],
+    ([page, entity, tier, ids], [oldPage, oldEntity, oldTier]) => {
+        selected.value = page === oldPage && entity === oldEntity && tier === oldTier
+            ? selected.value.filter(id => ids.includes(id)) : [];
+    });
 
 function toggleAll(): void {
-    selected.value = allSelected.value ? [] : props.candidates.data.map((c) => c.id);
+    if (!pending.value) selected.value = allSelected.value ? [] : [...visible.value];
 }
 
 function bulkReject(): void {
-    if (selected.value.length === 0) {
-        return;
-    }
-    router.post('/review/bulk', {
-        ids: selected.value,
-        status: 'Rejected',
-        entity: props.filters.entity,
-        match_tier: props.filters.match_tier,
-    }, { preserveScroll: true, onSuccess: () => { selected.value = []; } });
+    const ids = selected.value.filter(id => visible.value.includes(id));
+    if (pending.value || !ids.length || ids.length !== selected.value.length) return;
+    pending.value = true;
+    router.post('/review/bulk', { ids, status: 'Rejected', ...props.filters }, {
+        preserveScroll: true,
+        onBeforeUpdate: reviewReceipt('bulk', ids),
+        onSuccess: page => {
+            if (page.component === 'Review/Index' && !page.props.reviewFeedback) selected.value = [];
+        },
+        onCancel: interrupted, onHttpException: interrupted, onNetworkError: interrupted,
+        onFinish: () => { pending.value = false; },
+    });
 }
 
 function applyFilters(event: Event): void {
-    const form = event.target as HTMLFormElement;
-    const data = new FormData(form);
-    router.get('/review', {
+    if (pending.value) return;
+    const data = new FormData(event.target as HTMLFormElement);
+    pending.value = true;
+    router.get(props.queueUrl, {
         entity: String(data.get('entity') ?? ''),
         match_tier: String(data.get('match_tier') ?? ''),
-    }, { preserveState: true });
+    }, { preserveState: true, onFinish: () => { pending.value = false; } });
 }
 </script>
 
@@ -131,7 +153,30 @@ function applyFilters(event: Event): void {
             </div>
         </dl>
 
+        <ReviewFeedback ref="feedback" />
+        <p v-if="pending" role="status" class="mt-3 text-sm text-ink">Updating queue…</p>
+        <form :key="JSON.stringify(props.filters)" class="mt-3 flex flex-wrap items-end gap-3" @submit.prevent="applyFilters">
+            <label class="text-xs font-medium text-ink-muted">
+                Entity
+                <select :disabled="pending" name="entity" class="mt-0.5 min-h-11 rounded-md border border-rule bg-raised px-2 text-sm text-ink">
+                    <option value="">All kinds</option>
+                    <option value="race" :selected="props.filters.entity === 'race'">Race</option>
+                    <option value="umamusume" :selected="props.filters.entity === 'umamusume'">Trainee Umamusume</option>
+                </select>
+            </label>
+            <label class="text-xs font-medium text-ink-muted">
+                Match tier
+                <select :disabled="pending" name="match_tier" class="mt-0.5 min-h-11 rounded-md border border-rule bg-raised px-2 text-sm text-ink">
+                    <option value="">All tiers</option>
+                    <option value="Fuzzy" :selected="props.filters.match_tier === 'Fuzzy'">Fuzzy</option>
+                    <option value="None" :selected="props.filters.match_tier === 'None'">None</option>
+                </select>
+            </label>
+            <button :disabled="pending" type="submit" class="min-h-11 rounded-md border border-rule bg-raised px-3 text-sm font-semibold text-ink">Apply filters</button>
+        </form>
+
         <Link
+            :inert="pending"
             v-if="nextReviewUrl"
             :href="nextReviewUrl"
             class="mt-3 inline-flex min-h-11 items-center rounded-md border border-rule bg-raised px-3 text-sm font-semibold text-ink-strong hover:bg-sunken"
@@ -148,6 +193,12 @@ function applyFilters(event: Event): void {
          >
             Nothing pending. This database has never been fetched, so there is nothing here yet. Run
             <code>php artisan uma:fetch</code> to populate.
+        </p>
+        <p
+             v-else-if="!candidates.data.length && (filters.entity || filters.match_tier)"
+             class="mt-4 text-sm text-ink-muted"
+        >
+            No pending candidates match these filters. Choose all kinds and tiers to see the full queue.
         </p>
         <p
              v-else-if="candidates.data.length === 0"
@@ -177,32 +228,12 @@ function applyFilters(event: Event): void {
 
             <h2 class="mt-5 text-lg font-semibold text-ink-strong">Pending cases</h2>
 
-            <form class="mt-3 flex flex-wrap items-end gap-3" @submit.prevent="applyFilters">
-                <label class="text-xs font-medium text-ink-muted">
-                    Entity
-                    <select name="entity" class="mt-0.5 min-h-11 rounded-md border border-rule bg-raised px-2 text-sm text-ink">
-                        <option value="">All kinds</option>
-                        <option value="race" :selected="props.filters.entity === 'race'">Race</option>
-                        <option value="umamusume" :selected="props.filters.entity === 'umamusume'">Trainee Umamusume</option>
-                    </select>
-                </label>
-                <label class="text-xs font-medium text-ink-muted">
-                    Match tier
-                    <select name="match_tier" class="mt-0.5 min-h-11 rounded-md border border-rule bg-raised px-2 text-sm text-ink">
-                        <option value="">All tiers</option>
-                        <option value="Fuzzy" :selected="props.filters.match_tier === 'Fuzzy'">Fuzzy</option>
-                        <option value="None" :selected="props.filters.match_tier === 'None'">None</option>
-                    </select>
-                </label>
-                <button type="submit" class="min-h-11 rounded-md border border-rule bg-raised px-3 text-sm font-semibold text-ink">Apply filters</button>
-            </form>
-
             <!-- Reject is the only bulk verdict: a race candidate cannot be promoted by this queue. -->
             <div class="mt-3 flex flex-wrap items-center gap-3 rounded-md border border-rule bg-panel px-3 py-2">
                 <button
                     type="button"
                     class="min-h-11 rounded-md border border-risk bg-raised px-3 text-sm font-semibold text-risk disabled:cursor-not-allowed disabled:opacity-50"
-                    :disabled="selected.length === 0"
+                    :disabled="pending || selected.length === 0"
                     data-testid="bulk-reject"
                     @click="bulkReject"
                 >
@@ -219,7 +250,7 @@ function applyFilters(event: Event): void {
                     <thead>
                         <tr>
                             <th scope="col" :class="th">
-                                <input type="checkbox" data-testid="select-all" :checked="allSelected" @change="toggleAll" aria-label="Select all rows on this page" class="h-11 w-11 shrink-0 -my-3" />
+                                <input :disabled="pending" type="checkbox" data-testid="select-all" :checked="allSelected" @change="toggleAll" aria-label="Select all rows on this page" class="block h-11 w-11 shrink-0" />
                                 <span class="sr-only">Select</span>
                             </th>
                             <th scope="col" :class="th">Imported record</th>
@@ -231,7 +262,7 @@ function applyFilters(event: Event): void {
                     <tbody id="review-results">
                         <tr v-for="candidate in props.candidates.data" :key="candidate.id">
                             <td :class="td">
-                                <input type="checkbox" :value="candidate.id" v-model="selected" :aria-label="`Select ${candidate.proposed_name}`" class="h-11 w-11 shrink-0 -my-3" />
+                                <input :disabled="pending" type="checkbox" :value="candidate.id" v-model="selected" :aria-label="`Select ${candidate.proposed_name}`" class="h-11 w-11 shrink-0 -my-3" />
                             </td>
                             <td :class="td">
                                 <b class="text-ink-strong">{{ candidate.proposed_name }}</b>
@@ -253,6 +284,7 @@ function applyFilters(event: Event): void {
                             </td>
                             <td :class="[td, 'text-right']">
                                 <Link
+                                    :inert="pending"
                                     :href="candidate.review_url"
                                     :aria-label="`Review ${candidate.proposed_name}`"
                                     data-testid="review-detail-link"
@@ -330,8 +362,8 @@ function applyFilters(event: Event): void {
                  `/review` scrolling to 1446px in a 1440px viewport (UX-07). The divider and the panel
                  background still run the band's full inner width; they stop at the padding the shell
                  actually guarantees. -->
-            <div
-                class="z-10 mt-6 border-t border-rule bg-panel py-3"
+            <fieldset :disabled="pending"
+                class="min-w-0 z-10 mt-6 border-t border-rule bg-panel py-3"
                 data-testid="review-pager"
             >
                 <Pagination
@@ -343,7 +375,7 @@ function applyFilters(event: Event): void {
                     noun="candidates"
                     @navigate="goToPage"
                 />
-            </div>
+            </fieldset>
         </template>
     </AppLayout>
 </template>
