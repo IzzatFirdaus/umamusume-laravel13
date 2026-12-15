@@ -61,6 +61,26 @@ function verifyGrid(s) {
 async function exercise(page, component, width, mode, issues, name) {
     page.setDefaultTimeout(3000);
     const checks = [];
+    if (component === 'Career/ScenarioDetail' && process.argv.includes('--boards')) {
+        const panel = page.locator('[data-region=scenario-panels]');
+        const shop = routes[component][1].scenario.shop;
+        const expected = shop ? 'Speed Notepad' : 'Fixture Academy Long Team Name';
+        if (!(await panel.innerText()).includes(expected)) issues.push('missing board data');
+        if (!shop && !((await panel.innerText()).includes("facility level 3") &&
+            (await panel.locator("[aria-current=step]").innerText()).includes("C"))) issues.push("rank identity");
+        if (shop) {
+            const rotation = await panel.locator('p').first().innerText();
+            checks.push({rotation});
+            if (!rotation.includes('Shop rotation · 6 turns') || !rotation.includes('Reset countdown not recorded'))
+                issues.push('missing rotation or countdown');
+            const item = page.locator('#purchase-item');
+            await item.fill('Vita 20');
+            await item.press('Tab');
+            if (!await page.locator("#purchase-cost").evaluate(el => el === document.activeElement)) issues.push("purchase focus");
+            checks.push({ item:await item.inputValue(), focus:await page.evaluate(() => document.activeElement.id) });
+            await page.screenshot({ path:output + '/' + name + '-item.png' });
+        }
+    }
     if (process.argv.includes('--text')) {
         const bar = page.getByLabel('Primary mobile');
         for (const size of [100, 150, 200]) {
@@ -761,6 +781,46 @@ try {
     } else if (process.argv.includes('--text')) {
         for (const [w,h] of [[320,568],[390,844],[320,210]])
             await render(browser, 'Preferences/Edit', 'standard', w, h, h === 210 ? 'dark' : 'light');
+    } else if (process.argv.includes('--boards')) {
+        for (const [theme, label, panels, extra] of [
+            ['light', 'Unity Cup', { team_rank_ladder: { on:true, label:'Team rank' } }, {
+                objectives: [], race_guidance:3,
+                team: {
+                    team_name:'Fixture Academy Long Team Name', team_motto:'One turn at a time',
+                    team_league_placement:null, team_preseason_wins:2, unity_trainings_count:8,
+                    spirit_bursts_count:3, extreme_bursts_count:null, current_spirit_proxy:null,
+                    combined_bursts:null, burst_band:null, rank:'C', facility_level:3,
+                    ladder:[['G',1],['F',1],['D',2],['E',2],['B',3],['C',3],['A',4],['S',5]]
+                        .map(([rank,level]) => ({rank,level})),
+                    stat_grades:[{key:'speed',label:'Speed',grade:'C'},{key:'wit',label:'Wit',grade:null}],
+                    roster:[], race_guidance:3, race_entries:[{title:'Fixture team race',tier:null,circles:3,placement:1}],
+                    bands:[], bands_source:null, bands_caveat:null, payout_timing:null,
+                    special_training:{energy_penalty_removed:null,wit_burst_energy_bonus:null},
+                    coverage:null, tournament:null,
+                },
+            }],
+            ['dark', 'Trackblazer', { shop:{on:true,label:'Pro Shop'} }, {
+                grade:null, rival:null, epithet:null,
+                shop:{
+                    // Partial catalogue from config/scenarios.php. Synthetic purchase, no projection.
+                    catalogue:[{name:'Speed Notepad',cost:10,effect:'+3 Speed'}, {name:'Vita 20',cost:35,effect:'Energy +20'}],
+                    purchases:[{item:'Speed Notepad',cost:10,effect:'+3 Speed',turn:24}],
+                    spend_total:10, max_copies:5, rotation_turns:6, rotation_resets_in:null,
+                    fill:'/fixture/purchase', select_action:'/fixture/shop',
+                    ledger:{
+                        items:[{name:'Speed Notepad',held:1,cap:5,worth:null,worth_badge:null,worth_title:'Unavailable'}],
+                        items_absence:null,cap:5,inflow:null,inflow_badge:null,inflow_title:'Unavailable',
+                        reserve:null,rated_count:0,rated_title:'Unavailable',
+                    },
+                },
+            }],
+        ]) {
+            const data = pages()['Career/ScenarioDetail'][1];
+            data.run.scenario_label = label;
+            Object.assign(data.scenario, { label, panels }, extra);
+            routes['Career/ScenarioDetail'] = ['/training-runs/1/scenario', data];
+            for (const width of [320,1440]) await render(browser,'Career/ScenarioDetail','standard',width,900,theme);
+        }
     } else if (process.argv.includes('--deck')) {
         const data = pages()['Support/Builder'][1];
         const card = {

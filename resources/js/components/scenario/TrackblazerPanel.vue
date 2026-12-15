@@ -652,19 +652,16 @@ const epithetToneClasses: Record<EpithetRow['state'], string> = {
             </div>
             <template v-else>
                 <div class="card p-3 text-sm">
-                    <p class="text-ink">
-                        <span class="font-semibold text-ink-strong">Rotation:</span>
-                        <template v-if="props.scenario.shop.rotation_resets_in === null">
-                            <span class="text-ink-muted">countdown not recorded</span>
-                        </template>
-                        <template v-else>
-                            <span class="font-mono tabular-nums">
-                                resets in {{ props.scenario.shop.rotation_resets_in }}
-                                {{ props.scenario.shop.rotation_resets_in === 1 ? 'turn' : 'turns' }}
-                            </span>
-                        </template>
-                        <span class="text-xs text-ink-muted">
-                            of a {{ props.scenario.shop.rotation_turns }}-turn rotation
+                    <p class="flex flex-wrap items-baseline gap-x-2 text-ink">
+                        <span class="font-semibold text-ink-strong">
+                            Shop rotation<span v-if="props.scenario.shop.rotation_turns !== null"> · {{ props.scenario.shop.rotation_turns }} turns</span>
+                        </span>
+                        <span v-if="props.scenario.shop.rotation_resets_in === null" class="text-ink-muted">
+                            Reset countdown not recorded
+                        </span>
+                        <span v-else class="font-mono tabular-nums">
+                            Resets in {{ props.scenario.shop.rotation_resets_in }}
+                            {{ props.scenario.shop.rotation_resets_in === 1 ? 'turn' : 'turns' }}
                         </span>
                     </p>
                     <p class="mt-1 text-xs text-ink-muted">
