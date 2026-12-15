@@ -734,7 +734,21 @@ async function render(browser, component, mode, width, height, theme = 'light', 
         const pref = component === 'Preferences/Edit';
         const issues = pref ? verifyGrid(state) : [];
         const probes = [];
-        if(zoom && await page.evaluate(()=>devicePixelRatio)!==zoom)issues.push('native zoom mismatch');
+        if (zoom) {
+            const scale = await page.evaluate(() => ({ dpr: devicePixelRatio, css: [innerWidth, innerHeight] }));
+            if (scale.dpr !== zoom) issues.push('native zoom mismatch');
+            // Full-page Playwright captures may clip the right side at native magnification.
+            // Capture the actual visible surface independently without a CSS-pixel clip.
+            const session = await context.newCDPSession(page);
+            try {
+                const capture = await session.send('Page.captureScreenshot', { format: 'png' });
+                const bytes = Buffer.from(capture.data, 'base64');
+                writeFileSync(output + '/' + name + '-viewport.png', bytes);
+                Object.assign(state, { zoom, ...scale, raster: [bytes.readUInt32BE(16), bytes.readUInt32BE(20)] });
+            } finally {
+                await session.detach();
+            }
+        }
         if (pref && (process.argv.includes('--pref-study')||process.argv.includes('--study-depth'))) {
             const { study } = await import('./preferences-study.mjs');
             probes.push(...await study(page, output + '/' + name));

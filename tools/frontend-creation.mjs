@@ -95,6 +95,14 @@ export async function creationProbe({task,page,component,mode,theme,url,origin,i
             await review.press('Enter');
             check('focus returns to priorities',await pick.evaluate(el=>el===document.activeElement));
         }else await pick.focus();
+        // Record the unassisted focus position before aligning both comparison frames.
+        checks.push({priorityFocus:await pick.evaluate(el=>{
+            const {top,bottom,left,width,height}=el.getBoundingClientRect();
+            const at=y=>document.elementFromPoint(left+width/2,y)===el;
+            return {top,bottom,height,screen:innerHeight,centerVisible:at(top+height/2),edgesVisible:at(top+2)&&at(bottom-2)};
+        })});
+        await pick.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+        await page.screenshot({path:output+'/'+task+'-'+name+'-first-refusal.png'});
         await startButton.dispatchEvent('click');
         await page.waitForTimeout(150);
         check('no missing priority submission',writes.length===1);
