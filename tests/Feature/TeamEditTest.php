@@ -43,6 +43,7 @@ it('carries every field the editor binds', function (): void {
 
     $this->get(route('runs.team', $run))
         ->assertInertia(fn (Assert $page) => $page
+            ->has('team.stored_rank')
             ->has('team.team_name')
             ->has('team.team_motto')
             ->has('team.team_league_placement')

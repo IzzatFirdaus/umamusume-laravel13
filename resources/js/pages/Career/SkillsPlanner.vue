@@ -961,7 +961,7 @@ const coverageConstants = computed(() =>
                         <section aria-labelledby="skills-purchasable-heading" class="mt-4 rounded-md border border-rule bg-panel p-4">
                             <h2 id="skills-purchasable-heading" class="flex items-center gap-2 text-lg font-semibold text-ink-strong">
                                 Purchasable skills
-                                <ProvenanceBadge state="calculated" title="Every priced skill the run has not acquired, sorted by base SP cost, against the available balance after purchases." />
+                                <ProvenanceBadge state="calculated" title="Every priced skill the run has not acquired, sorted by individual learning cost, against the available balance after purchases." />
                             </h2>
                             <p class="mt-1 text-sm text-ink">
                                 <span v-if="props.purchasable.count > props.purchasable.rows.length">Showing the cheapest </span>
@@ -977,7 +977,7 @@ const coverageConstants = computed(() =>
                                 >, a shortfall of <span class="font-mono tabular-nums">{{ props.purchasable.available_shortfall }}</span> SP</template></template>.
                             </p>
                             <p class="mt-1 text-xs text-ink-muted">
-                                This list reads the full catalogue, not this run's pool.
+                                Each price includes recorded discounts and any required prerequisite. The total counts shared prerequisites once.
                             </p>
                             <!-- Gold skill warning: warn if any white skill is selected while a gold skill is within 50 SP.
                                  The surface is the caution pair from `app.css` -- `--color-status-caution` behind
@@ -1012,7 +1012,7 @@ const coverageConstants = computed(() =>
                                     ]"
                                 >
                                     <span class="text-ink">{{ skill.name }}</span>
-                                    <span class="font-mono tabular-nums text-ink-strong">{{ skill.sp_cost }} SP</span>
+                                    <span class="font-mono tabular-nums text-ink-strong">{{ skill.hint_adjusted_cost }} SP</span>
                                     <span v-if="skill.is_gold" class="pill pill-yellow text-xs">Gold</span>
                                 </li>
                             </ol>

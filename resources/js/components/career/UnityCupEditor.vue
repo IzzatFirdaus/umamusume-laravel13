@@ -73,8 +73,9 @@ const props = defineProps<{
     status: string;
     /** The run's team payload as `CockpitController` sends it, every field nullable. */
     team: {
-        /** The run's current league letter, seeded into the select; null is "not stated". */
+        /** Effective display rank can include a legacy event. Only the manual rank seeds the select. */
         rank: string | null;
+        stored_rank: string | null;
         team_name: string | null;
         team_motto: string | null;
         team_league_placement: number | null;
@@ -112,7 +113,7 @@ const seededRound = (round: number): string =>
 const form = useForm({
     umamusume_id: String(props.umamusumeId),
     status: props.status,
-    team_rank: props.team.rank ?? '',
+    team_rank: props.team.stored_rank ?? '',
     team_name: text(props.team.team_name),
     team_motto: text(props.team.team_motto),
     team_league_placement: numeric(props.team.team_league_placement),
@@ -144,8 +145,10 @@ const save = (): void => {
             // number has no `trim`, which is how the first cut of this threw at submit.
             const figure = (value: string): number | null => (value === '' ? null : Number(value));
 
+            const { team_rank, ...fields } = data;
             return {
-                ...data,
+                ...fields,
+                ...(team_rank === (props.team.stored_rank ?? '') ? {} : { team_rank: team_rank || null }),
                 team_name: data.team_name.trim() === '' ? null : data.team_name,
                 team_motto: data.team_motto.trim() === '' ? null : data.team_motto,
                 team_league_placement: figure(data.team_league_placement),
@@ -332,8 +335,10 @@ const save = (): void => {
                     :options="RANK_OPTIONS"
                 />
                 <p class="mt-1 text-xs text-ink-muted">
-                    The run's current league standing, exactly as the client's board prints it. Blank
-                    means not stated, never a default letter.
+                    Enter the rank shown on the team board. Blank means no manual rank.
+                    <span v-if="!props.team.stored_rank && props.team.rank">
+                        The displayed rank ({{ props.team.rank }}) comes from a turn event.
+                    </span>
                 </p>
             </div>
 

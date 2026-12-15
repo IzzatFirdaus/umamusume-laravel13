@@ -61,6 +61,34 @@ function verifyGrid(s) {
 async function exercise(page, component, width, mode, issues, name) {
     page.setDefaultTimeout(3000);
     const checks = [];
+    if (component === 'Career/TeamEdit' && process.argv.includes('--team-state')) {
+        const url = routes[component][0];
+        await page.getByText('Team state form', { exact: true }).click();
+        await page.locator('#team_motto').fill('Synthetic');
+        const rank = page.locator('#team_rank');
+        const save = page.getByRole('button', { name: 'Save team state' });
+        await rank.evaluate(el => el.scrollIntoView({ block: 'center' }));
+        await page.screenshot({ path: output + '/' + name + '-rank.png' });
+        for (const manual of [false, true]) {
+            if (manual) {
+                await rank.selectOption('S+');
+                await page.locator('#preseason_round_2').selectOption('LOSS');
+            }
+            await page.route(origin + '/fixture', async route => {
+                const request = route.request();
+                const body = request.postDataJSON();
+                checks.push({ manual, body });
+                if (request.method() !== 'PUT' || body.team_motto !== 'Synthetic' ||
+                    (manual ? body.team_rank !== 'S+' || body.preseason_rounds[2] !== 'LOSS' : 'team_rank' in body)
+                    || Object.keys(body.preseason_rounds).length !== Number(manual)) issues.push('rank or round leakage');
+                const props = fixture(component, mode, 'light', null, url);
+                return route.fulfill({ headers: { 'X-Inertia': 'true' }, json: { component, props, url, version: 'lab' } });
+            }, { times: 1 });
+            await Promise.all([page.waitForResponse(r => r.url() === origin + '/fixture'), save.click()]);
+            await page.getByText('Saved.', { exact: true }).waitFor();
+        }
+        return checks;
+    }
     if (component === 'Career/ScenarioDetail' && process.argv.includes('--boards')) {
         const panel = page.locator('[data-region=scenario-panels]');
         const shop = routes[component][1].scenario.shop;
@@ -498,6 +526,10 @@ async function exercise(page, component, width, mode, issues, name) {
             await page.screenshot({ path: output + '/' + name + '-eligibility.png' });
             await page.getByText('Build target and recorded skills', { exact: true }).click();
             const url = routes[component][0];
+            const prices = page.getByRole('list', { name: 'Priced skills this run has not acquired' });
+            await prices.evaluate(el => el.scrollIntoView({ block: 'center' }));
+            if (!(await prices.innerText()).includes('270 SP')) issues.push('base cost shown');
+            await page.screenshot({ path: output + '/' + name + '-cost.png' });
             const refusal = 'Skill status changed. Refresh before adding it.';
             await page.route(origin + url, async route => {
                 if (!route.request().postDataJSON().skills[0].add_only) issues.push('unguarded add');
@@ -937,7 +969,10 @@ try {
     const pages = () => JSON.parse(readFileSync(new URL('./frontend-lab-pages.json', import.meta.url)));
     if (process.argv.includes('--eligibility')) {
         const rows = routes['Career/SkillsPlanner'][1].groups[0].rows;
-        Object.assign(routes['Career/SkillsPlanner'][1].recommended, { rows: [rows[0]], count: 1, total: 300 });
+        const priced = routes['Career/SkillsPlanner'][1].purchasable;
+        priced.rows = [{ ...priced.rows[0], sp_cost: 300, hint_adjusted_cost: 270 }];
+        priced.total = 270;
+        Object.assign(routes['Career/SkillsPlanner'][1].recommended, { rows: priced.rows, count: 1, total: 270 });
         for (const [id, status] of [[3, 'Suggested'], [4, 'Acquired']])
             rows.push({ ...rows[0], id, name: status + ' fixture', in_pool: id === 4,
                 recorded: { status, turn: null, current_level: null, hint_level: null } });
@@ -951,6 +986,12 @@ try {
     } else if (process.argv.includes('--text')) {
         for (const [w,h] of [[320,568],[390,844],[320,210]])
             await render(browser, 'Preferences/Edit', 'standard', w, h, h === 210 ? 'dark' : 'light');
+    } else if (process.argv.includes('--team-state')) {
+        const entry = routes['Career/TeamEdit'] = pages()['Career/TeamEdit'];
+        Object.assign(entry[1].run, { scenario_label: 'Unity Cup', umamusume_id: 1 });
+        Object.assign(entry[1].team, { rank: 'B', stored_rank: null, preseason_rounds: [{ round: 1, outcome: 'WIN' }] });
+        for (const [w, h] of [[320, 568], [390, 844], [1440, 900]])
+            await render(browser, 'Career/TeamEdit', 'standard', w, h);
     } else if (process.argv.includes('--boards')) {
         for (const [theme, label, panels, extra] of [
             ['light', 'Unity Cup', { team_rank_ladder: { on:true, label:'Team rank' } }, {
