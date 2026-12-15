@@ -452,9 +452,11 @@ async function exercise(page, component, width, mode, issues, name) {
         checks.push('draft controls exercised');
     }
     if (component === 'Dashboard') {
-        const toggle = page.getByRole('button', { name: 'Collapse navigation' });
-        await toggle.click();
-        await page.getByRole('button', { name: 'Expand navigation' }).click();
+        const collapsed = process.argv.includes('--matched') && width === 1440;
+        const collapse = page.getByRole('button', { name: 'Collapse navigation' });
+        const expand = page.getByRole('button', { name: 'Expand navigation' });
+        await (collapsed ? expand : collapse).click();
+        await (collapsed ? collapse : expand).click();
         checks.push('rail toggle');
     }
     if (component === 'Help' && width === 390) {
@@ -491,7 +493,19 @@ async function exercise(page, component, width, mode, issues, name) {
         const rows = await page.getByRole('rowheader').count();
         if (columns !== 10 || rows !== 6 || await page.getByRole('columnheader', {name:'' ,exact:true}).count())
             issues.push('table associations');
-        checks.push({columns, rows});
+        const tables = await page.getByRole('table').evaluateAll(items => items.map(table => ({
+            name: document.getElementById(table.getAttribute('aria-labelledby'))?.textContent.trim(),
+            labels: [...table.tHead.rows[0].cells].map(c => c.scope === 'col' && c.textContent.trim()),
+            rows: [...table.tBodies[0].rows].map(r => ({
+                cells: r.cells.length, label: r.querySelector('th[scope=row]')?.textContent.trim(),
+                skill: r.querySelector('th[scope=row] b')?.textContent.trim(),
+                action: r.querySelector('input[type=checkbox]')?.getAttribute('aria-label'),
+            })),
+        })));
+        if (tables.length !== 2 || tables[0].name !== 'Skills' || tables.some(t => !t.name || t.labels.some(l => !l) ||
+            t.rows.some(r => r.cells !== t.labels.length || !r.label ||
+                (t.name === 'Skills' && (!r.skill || r.action !== 'Plan ' + r.skill))))) issues.push('table relationships');
+        checks.push({columns, rows, tables});
         const picker = page.getByPlaceholder('Search and add a skill…');
         await picker.fill('Second');
         const option = page.getByRole('option').filter({ hasText: 'Second Skill' }).first();
@@ -1198,6 +1212,12 @@ try {
             if ([1440,320,390].includes(width))
                 await render(browser, 'Career/TrainingDetail', 'standard', width, 900, theme);
         }
+    } else if (process.argv.includes('--matched')) {
+        for (const mode of ['wide', 'standard', 'compact'])
+            for (const component of ['Preferences/Edit', 'Dashboard']) {
+                await render(browser, component, mode, 1536, 864, 'dark', false, 'symboli-rudolf');
+                await render(browser, component, mode, 1440, 900, 'light', true, 'symboli-rudolf');
+            }
     } else if (process.argv.includes('--boundary')) {
         await render(browser, 'Preferences/Edit', 'wide', 1920, 1080);
     } else if (process.argv.includes('--spot')) {
