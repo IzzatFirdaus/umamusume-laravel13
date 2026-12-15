@@ -9,6 +9,9 @@ const trainee = {
 const steps = ['ScenarioSelect', 'TraineeSelect', 'BuildTarget', 'LegacySelect', 'DeckSelect', 'Preflight'];
 
 export async function setupJourney(page, origin, stem, issues) {
+    const complete = process.argv.includes('--complete');
+    const creations = [];
+    let speed = null;
     const events = [];
     const frames = {};
     let scenario = null;
@@ -16,6 +19,13 @@ export async function setupJourney(page, origin, stem, issues) {
     let refusals = 0;
     let attempts = 0;
 
+    if (complete) await page.route(origin + '/', route => {
+        if (!route.request().headers()['x-inertia'] || route.request().method() !== 'GET') return route.fallback();
+        return route.fulfill({ headers:{'X-Inertia':'true'}, json:{
+            component:'Dashboard', props:fixture('Dashboard','standard','light',null,'/'), url:'/', version:'lab',
+            clearHistory:false, encryptHistory:false,
+        } });
+    });
     await page.route(origin + '/career/setup/**', async route => {
         const request = route.request();
         const path = new URL(request.url()).pathname;
@@ -36,6 +46,7 @@ export async function setupJourney(page, origin, stem, issues) {
                 else selected = body.umamusume_id;
             }
             if (path.endsWith('/target')) {
+                speed = body.targets.Speed;
                 if (attempts++ === 0) errors['targets.Speed'] = 'Fixture refusal. Check Speed.';
                 else component = 'Career/LegacySelect';
             }
@@ -65,6 +76,33 @@ export async function setupJourney(page, origin, stem, issues) {
         }
         if (component === 'Career/TraineeProfile') props.trainee = trainee;
 
+        if (complete && component === 'Career/Preflight') {
+            const build = {
+                trainee:{id:selected,name:trainee.name,name_ja:null,form_label:null},
+                scenario:{key:scenario,label:'Scenario '+scenario,variant:null,focus:null,focus_reason:null,
+                    asks:{facility_level_source:null,fan_gates:[],stamina_by_distance:{},speed_phrasing:null,duel:null}},
+                target:{purpose:'fixture',purpose_label:'Test target',distance:null,surface:null,style:null,targets:{Speed:speed}},
+                legacy:{affinity:null,members:[]},
+            };
+            props.contract = structuredClone(props.contract);
+            Object.assign(props.contract, {complete:true,build,deck:{
+                slots:routes['Career/DeckSelect'][1].slots, equipped:0,
+                analysis:{covered:0,categories:{},uncategorised:[],strengths:[],weaknesses:[]},
+            }});
+            props.contract.target.stats.find(s => s.key === 'Speed').value = speed;
+            props.careerTurns = 72;
+            props.saved = [1,2,3,4,5];
+            if (method === 'PUT') {
+                creations.push(body);
+                if (creations.length === 3) {
+                    await new Promise(resolve => setTimeout(resolve, 300));
+                    return route.abort('connectionreset');
+                }
+                errors.priority_skills = 'Fixture refusal ' + creations.length + '. Check your priorities.';
+            }
+            props.independent = {policies:[{value:'balanced',label:'Balanced'}],defaultPolicy:'balanced',maxPrioritySkills:10,
+                skills:[{id:1,name:'Fixture Skill'}, {id:2,name:'Second Skill'}].slice(creations.length >= 2 ? 1 : 0)};
+        }
         events.push({method, path, component, errors});
         await new Promise(resolve => setTimeout(resolve, 250));
         return route.fulfill({
@@ -107,12 +145,24 @@ export async function setupJourney(page, origin, stem, issues) {
     if (!frames.retry.radios[0][0]) issues.push('scenario retry');
     await activate(first, 'arrow', 'ArrowRight');
     if (!frames.arrow.radios[1][0]) issues.push('scenario arrows');
+    if (complete) {
+        await page.getByRole('link',{name:'Cancel',exact:true}).press('Enter');
+        const resume = page.getByRole('link',{name:'Start a career',exact:true});
+        await resume.waitFor();
+        await activate(resume,'resumed');
+        if (!frames.resumed.radios[1][0]) issues.push('lost scenario');
+    }
     await activate(button('Continue to trainee'), 'roster');
     await activate(page.locator('#trainee-1'), 'picked');
     if (frames.picked.focus !== 'trainee-1') issues.push('trainee focus');
     await activate(page.getByRole('link', {name: /Review .*aptitudes/}), 'profile');
     await activate(button('Continue to build target'), 'target');
+    if (complete) await page.locator('#targets_Speed').fill('690');
     await activate(button('Continue to legacy'), 'validation');
+    if (complete) {
+        if (await page.locator('#targets_Speed').inputValue() !== '690') issues.push('lost target');
+        await page.locator('#targets_Speed').fill('700');
+    }
     if (frames.validation.focus !== 'targets_Speed') issues.push('target error focus');
     await activate(button('Continue to legacy'), 'legacy');
     await activate(button('Continue to deck'), 'deck');
@@ -124,6 +174,43 @@ export async function setupJourney(page, origin, stem, issues) {
     await button('Create the run').waitFor();
     await capture('preflight');
     if (!frames.preflight.step?.startsWith('6')) issues.push('preflight step');
+    if (complete) {
+        if (Number(speed) !== 700 || !selected || !scenario || !frames.preflight.disabled.includes('Create the run'))
+            issues.push('draft or confirmation gate');
+        await page.locator('[data-independent-training] summary').press('Enter');
+        await page.locator('#independent').press('Space');
+        const priority = page.locator('#priority-skills');
+        await priority.selectOption('1');
+        await page.locator('#confirmed').press('Space');
+        const create = button('Create the run');
+        for (const n of [1,2,3]) {
+            const sent = page.waitForRequest(r => r.method() === 'PUT');
+            await create.press('Enter');
+            await sent;
+            const pending = button('Starting…');
+            if (!await pending.isDisabled()) issues.push('pending create');
+            await pending.evaluate(e => e.click());
+            await create.waitFor();
+            await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+            const alert = page.locator('[role=alert]').first();
+            const message = await alert.count() ? await alert.innerText() : '';
+            const focused = !!message && await alert.evaluate(e => e === document.activeElement);
+            if (!focused || !message.includes(n === 3 ? 'could not be confirmed' : 'Fixture refusal '+n))
+                issues.push('creation feedback '+n);
+            await capture('start'+n);
+            Object.assign(frames['start'+n],{message,focused});
+            if (n === 2) {
+                const notice = page.getByRole('status').filter({ hasText: 'An unavailable skill was removed' });
+                frames.start2.removalNotice = await notice.isVisible();
+                if (!frames.start2.removalNotice) issues.push('missing removal notice');
+                await priority.selectOption('2');
+            }
+        }
+        if (creations.length !== 3 || creations.some((body,i) => body.policy !== 'balanced' ||
+            !body.independent || JSON.stringify(body.priority_skills) !== JSON.stringify([i === 2 ? 2 : 1])))
+            issues.push('creation count or stale priority');
+        return {events,frames,creations};
+    }
     if (events.length !== 12) issues.push('unexpected setup request count');
     if (!frames.preflight.disabled.includes('Create the run')) issues.push('incomplete preflight');
     return {events, frames};

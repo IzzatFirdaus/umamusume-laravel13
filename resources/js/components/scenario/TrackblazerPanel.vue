@@ -48,7 +48,7 @@ import TrackblazerResourceLedger from './TrackblazerResourceLedger.vue';
 import TrackblazerRoutePlanner from './TrackblazerRoutePlanner.vue';
 import AlertRow from './AlertRow.vue';
 import { useForm } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { useImeSafeSubmit } from '../../composables/useImeSafeSubmit';
 import type { ProvenanceState } from '../../types';
 import { BaseInput } from '../Form';
@@ -385,6 +385,33 @@ const purchaseForm = useForm({
     cost: 0,
     effect: '',
 });
+
+const purchaseAlert = ref<HTMLElement | null>(null);
+const purchaseUnconfirmed = ref(false);
+
+function focusPurchaseError(): void {
+    void nextTick(() => purchaseAlert.value?.focus());
+}
+
+function unconfirmedPurchase(): false {
+    purchaseUnconfirmed.value = true;
+    focusPurchaseError();
+    return false;
+}
+
+function recordPurchase(): void {
+    const shop = props.scenario.shop;
+    if (!shop || purchaseForm.processing) return;
+
+    purchaseForm.clearErrors();
+    purchaseUnconfirmed.value = false;
+    purchaseForm.post(shop.fill, {
+        preserveScroll: true,
+        onError: focusPurchaseError,
+        onNetworkError: unconfirmedPurchase,
+        onHttpException: unconfirmedPurchase,
+    });
+}
 
 /* Track the Shop heading so the Cockpit's "Shop" jump button can scroll and focus it
  * (WCAG 2.4.11). `tabindex="-1"` lets it receive programmatic focus without entering the
@@ -754,7 +781,8 @@ const epithetToneClasses: Record<EpithetRow['state'], string> = {
                     method="POST"
                     :action="props.scenario.shop.fill"
                     class="mt-3 flex max-w-3xl flex-wrap items-end gap-3 card p-3 text-sm"
-                    @submit.prevent="purchaseForm.post(props.scenario.shop.fill, { preserveScroll: true })"
+                    @submit.prevent="recordPurchase"
+                    :aria-busy="purchaseForm.processing"
                 >
                     <div class="flex flex-col gap-1">
                         <label for="purchase-turn" class="font-medium text-ink">Turn</label>
@@ -819,9 +847,10 @@ const epithetToneClasses: Record<EpithetRow['state'], string> = {
                     </div>
                     <button
                         type="submit"
+                        :disabled="purchaseForm.processing"
                         class="inline-flex min-h-11 items-center rounded-full border-2 border-rule px-4 py-2 font-semibold text-ink-strong"
                     >
-                        Record purchase
+                        {{ purchaseForm.processing ? 'Recording…' : 'Record purchase' }}
                     </button>
 
                     <p class="w-full text-xs text-ink-muted">
@@ -832,11 +861,16 @@ const epithetToneClasses: Record<EpithetRow['state'], string> = {
                     </p>
 
                     <p
-                        v-if="purchaseForm.hasErrors"
+                        v-if="purchaseUnconfirmed || purchaseForm.hasErrors"
+                        ref="purchaseAlert"
+                        tabindex="-1"
                         class="w-full text-sm text-risk"
                         role="alert"
                     >
-                        The purchase was not recorded. See the field marked below.
+                        <template v-if="purchaseUnconfirmed">
+                            The purchase could not be confirmed. Reopen the run and check recorded purchases before trying again.
+                        </template>
+                        <template v-else>The purchase was not recorded. Check the marked fields above.</template>
                     </p>
                 </form>
             </template>

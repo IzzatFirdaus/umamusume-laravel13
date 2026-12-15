@@ -254,19 +254,16 @@ const form = useForm<{
 });
 const alert = ref<HTMLElement | null>(null);
 
-// A refused write comes back with the section's message. The alert is focused rather than left for a
-// Trainer to find, because the refusal is the whole answer to the press (WCAG 2.2, SC 3.3.1).
-watch(
-    () => form.hasErrors,
-    async (hasErrors: boolean) => {
-        if (!hasErrors) {
-            return;
-        }
-
-        await nextTick();
-        alert.value?.focus();
-    },
-);
+// Each refusal needs a fresh focus move, including consecutive validation failures.
+const startUnconfirmed = ref(false);
+function focusStartError(): void {
+    void nextTick(() => alert.value?.focus());
+}
+function unconfirmedStart(): false {
+    startUnconfirmed.value = true;
+    focusStartError();
+    return false;
+}
 
 /*
  * The scenario's own rules, as the configuration states them (`contract.build.scenario.asks`).
@@ -499,13 +496,23 @@ const prioritySkillRows = computed(() =>
         .filter((skill): skill is { id: number; name: string } => skill !== undefined),
 );
 
+// A server refresh can withdraw a priority. Keep the submitted IDs and the visible list identical.
+const prioritiesChanged = ref(false);
+watch(() => props.independent.skills.map(skill => skill.id), ids => {
+    const kept = prioritySkills.value.filter(id => ids.includes(id));
+    if (kept.length !== prioritySkills.value.length) {
+        prioritySkills.value = kept;
+        prioritiesChanged.value = true;
+    }
+});
+
 /** Add the skill the select named, then reset the control so the same list can offer it again later. */
 const addPrioritySkill = (event: Event): void => {
     const select = event.target as HTMLSelectElement;
     const id = Number(select.value);
     select.value = '';
 
-    if (! Number.isInteger(id) || id <= 0) {
+    if (!Number.isInteger(id) || id <= 0 || !props.independent.skills.some(skill => skill.id === id)) {
         return;
     }
 
@@ -525,7 +532,7 @@ const removePrioritySkill = (id: number): void => {
 };
 
 const start = (): void => {
-    if (form.processing || !acknowledged.value) {
+    if (!canStart.value || form.processing || !acknowledged.value) {
         return;
     }
 
@@ -534,9 +541,15 @@ const start = (): void => {
     // `independentConfig()` reads it as null.
     form.independent = independent.value;
     form.policy = independent.value ? policy.value : null;
-    form.priority_skills = independent.value ? prioritySkills.value : [];
-
-    form.put(props.startAction);
+    form.priority_skills = independent.value ? prioritySkillRows.value.map(skill => skill.id) : [];
+    form.clearErrors();
+    prioritiesChanged.value = false;
+    startUnconfirmed.value = false;
+    form.put(props.startAction, {
+        onError: focusStartError,
+        onNetworkError: unconfirmedStart,
+        onHttpException: unconfirmedStart,
+    });
 };
 
 /*
@@ -688,14 +701,17 @@ const CAREER_TURNS = props.careerTurns;
         <!-- The refusal, when the server finds a section that no longer validates. Nothing below blocks;
              this does, and it names the section so the next action is the step that owns it. -->
         <div
-            v-if="form.hasErrors"
+            v-if="startUnconfirmed || form.hasErrors"
             ref="alert"
             role="alert"
             tabindex="-1"
-            class="mt-4 rounded-md border border-risk bg-raised p-3 text-sm text-risk"
+            class="my-4 rounded-md border border-risk bg-raised p-3 text-sm text-risk"
         >
-            <p class="font-semibold">The career was not created.</p>
-            <ul class="mt-1 list-disc pl-5">
+            <p v-if="startUnconfirmed" class="font-semibold">
+                Career creation could not be confirmed. Check Careers for an active run before trying again.
+            </p>
+            <p v-else class="font-semibold">The career was not created.</p>
+            <ul v-if="form.hasErrors" class="mt-1 list-disc pl-5">
                 <li v-for="(message, key) in form.errors" :key="key">{{ message }}</li>
             </ul>
         </div>
@@ -1116,6 +1132,9 @@ const CAREER_TURNS = props.careerTurns;
                                         {{ skill.name }}
                                     </option>
                                 </select>
+                                <p v-if="prioritiesChanged" role="status" class="mt-2 text-sm text-ink">
+                                    An unavailable skill was removed. Review your priorities before starting.
+                                </p>
                                 <ul v-if="prioritySkills.length > 0" class="mt-2 space-y-1">
                                     <li
                                         v-for="skill in prioritySkillRows"

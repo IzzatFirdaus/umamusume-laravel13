@@ -79,6 +79,61 @@ async function exercise(page, component, width, mode, issues, name) {
             if (!await page.locator("#purchase-cost").evaluate(el => el === document.activeElement)) issues.push("purchase focus");
             checks.push({ item:await item.inputValue(), focus:await page.evaluate(() => document.activeElement.id) });
             await page.screenshot({ path:output + '/' + name + '-item.png' });
+            if (process.argv.includes('--purchase')) {
+                const form = panel.locator('form[action="/fixture/purchase"]');
+                const submit = form.locator('button[type=submit]');
+                const cost = form.locator('#purchase-cost');
+                const effect = form.locator('#purchase-effect');
+                await form.locator('#purchase-turn').fill('25');
+                await effect.fill('Energy +20');
+                const requests = [];
+                for (const amount of ['999','35']) {
+                    await cost.fill(amount);
+                    const requestUrl = origin + shop.fill;
+                    let release;
+                    const gate = new Promise(resolve => { release = resolve; });
+                    await page.route(requestUrl, async route => {
+                        const req = route.request();
+                        requests.push({method:req.method(), data:req.postDataJSON()});
+                        await gate;
+                        if (amount === '35') return route.abort('connectionreset');
+                        const url = routes[component][0];
+                        const props = fixture(component,mode,'dark',null,url);
+                        props.errors.cost = 'Fixture refusal. Check the cost.';
+                        return route.fulfill({headers:{'X-Inertia':'true'},json:{
+                            component,props,url,version:'lab',clearHistory:false,encryptHistory:false,
+                        }});
+                    });
+                    const sent = page.waitForRequest(requestUrl);
+                    await submit.press('Enter');
+                    await sent;
+                    try {
+                        await effect.press('Enter');
+                        await form.screenshot({path:output+'/'+name+'-pending-'+amount+'.png'});
+                        if (await submit.isEnabled() || !await submit.innerText().then(t => t.includes('Recording')))
+                            issues.push('purchase pending');
+                    } finally {
+                        release();
+                    }
+                    await page.waitForFunction(() => !document.querySelector('form[action="/fixture/purchase"] button[type=submit]').disabled);
+                    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+                    const alert = form.locator(':scope > [role=alert]').last();
+                    const message = await alert.count() ? await alert.innerText() : '';
+                    const focused = !!message && await alert.evaluate(e => document.activeElement === e);
+                    const invalid = await cost.getAttribute('aria-invalid');
+                    checks.push({amount, message, focused, invalid});
+                    if (!focused || (amount === '999' ? invalid !== 'true' : !message.includes('could not be confirmed') || invalid === 'true'))
+                        issues.push('purchase recovery');
+                    if (await item.inputValue() !== 'Vita 20' || await cost.inputValue() !== amount ||
+                        await effect.inputValue() !== 'Energy +20') issues.push('lost purchase');
+                    await form.screenshot({path:output+'/'+name+'-result-'+amount+'.png'});
+                    await page.unroute(requestUrl);
+                }
+                checks.push({requests});
+                if (requests.length !== 2 || requests.some(({method,data},i) => method !== 'POST' ||
+                    Number(data.cost) !== [999,35][i] || data.item !== 'Vita 20' || Number(data.turn) !== 25))
+                    issues.push('duplicate or wrong purchase');
+            }
         }
     }
     if (process.argv.includes('--text')) {
@@ -139,7 +194,7 @@ async function exercise(page, component, width, mode, issues, name) {
         return checks;
     }
 
-    if (process.argv.includes('--journey'))
+    if (process.argv.includes('--journey') || process.argv.includes('--complete'))
         return [await setupJourney(page, origin, output + '/' + name, issues)];
     if (component === 'Preferences/Edit' && process.argv.includes('--recovery')) {
         const save = page.locator('button[form=preferences-form]');
@@ -739,7 +794,8 @@ async function render(browser, component, mode, width, height, theme = 'light', 
         }
         const checks = await exercise(page, component, width, mode, issues, name);
         await Promise.all(received);
-        if (component === 'Support/Builder' && process.argv.includes('--deck')) {
+        if ((component === 'Support/Builder' && process.argv.includes('--deck')) || process.argv.includes('--complete') ||
+            (process.argv.includes('--purchase') && routes[component][1].scenario?.shop)) {
             const reset = errors.indexOf('Failed to load resource: net::ERR_CONNECTION_RESET');
             if (reset < 0) issues.push('missing simulated reset');
             else checks.push({ simulatedTransport: errors.splice(reset, 1)[0] });
@@ -780,7 +836,7 @@ async function render(browser, component, mode, width, height, theme = 'light', 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 try {
     const pages = () => JSON.parse(readFileSync(new URL('./frontend-lab-pages.json', import.meta.url)));
-    if (process.argv.includes('--journey')) {
+    if (process.argv.includes('--journey') || process.argv.includes('--complete')) {
         for (const width of [320, 1440]) await render(browser, 'Career/ScenarioSelect', 'standard', width, 900);
     } else if (process.argv.includes('--text')) {
         for (const [w,h] of [[320,568],[390,844],[320,210]])
