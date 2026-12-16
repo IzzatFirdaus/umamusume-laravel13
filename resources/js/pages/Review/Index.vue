@@ -90,21 +90,23 @@ function interrupted(): false {
 
 const selected = ref<number[]>([]);
 const visible = computed(() => props.candidates.data.map(row => row.id));
+// A repeated identity makes even one checkbox refer to multiple rows. Never silently deduplicate.
+const ambiguous = computed(() => new Set(visible.value).size !== visible.value.length);
 const allSelected = computed(() => visible.value.length > 0 && visible.value.every(id => selected.value.includes(id)));
 
 watch([() => props.candidates.current_page, () => props.filters.entity, () => props.filters.match_tier, visible],
     ([page, entity, tier, ids], [oldPage, oldEntity, oldTier]) => {
-        selected.value = page === oldPage && entity === oldEntity && tier === oldTier
+        selected.value = !ambiguous.value && page === oldPage && entity === oldEntity && tier === oldTier
             ? selected.value.filter(id => ids.includes(id)) : [];
     });
 
 function toggleAll(): void {
-    if (!pending.value) selected.value = allSelected.value ? [] : [...visible.value];
+    if (!pending.value && !ambiguous.value) selected.value = allSelected.value ? [] : [...visible.value];
 }
 
 function bulkReject(): void {
     const ids = selected.value.filter(id => visible.value.includes(id));
-    if (pending.value || !ids.length || ids.length !== selected.value.length) return;
+    if (pending.value || ambiguous.value || !ids.length || ids.length !== selected.value.length) return;
     pending.value = true;
     router.post('/review/bulk', { ids, status: 'Rejected', ...props.filters }, {
         preserveScroll: true,
@@ -228,12 +230,16 @@ function applyFilters(event: Event): void {
 
             <h2 class="mt-5 text-lg font-semibold text-ink-strong">Pending cases</h2>
 
+            <p v-if="ambiguous" role="alert" class="mt-3 text-sm text-risk">
+                This page lists the same candidate more than once. Selection is unavailable.
+                <a href="/review" class="inline-flex min-h-11 items-center underline">Reload queue</a>
+            </p>
             <!-- Reject is the only bulk verdict: a race candidate cannot be promoted by this queue. -->
             <div class="mt-3 flex flex-wrap items-center gap-3 rounded-md border border-rule bg-panel px-3 py-2">
                 <button
                     type="button"
                     class="min-h-11 rounded-md border border-risk bg-raised px-3 text-sm font-semibold text-risk disabled:cursor-not-allowed disabled:opacity-50"
-                    :disabled="pending || selected.length === 0"
+                    :disabled="pending || ambiguous || selected.length === 0"
                     data-testid="bulk-reject"
                     @click="bulkReject"
                 >
@@ -250,7 +256,7 @@ function applyFilters(event: Event): void {
                     <thead>
                         <tr>
                             <th scope="col" :class="th">
-                                <input :disabled="pending" type="checkbox" data-testid="select-all" :checked="allSelected" @change="toggleAll" aria-label="Select all rows on this page" class="block h-11 w-11 shrink-0" />
+                                <input :disabled="pending || ambiguous" type="checkbox" data-testid="select-all" :checked="allSelected" @change="toggleAll" aria-label="Select all rows on this page" class="block h-11 w-11 shrink-0" />
                                 <span class="sr-only">Select</span>
                             </th>
                             <th scope="col" :class="th">Imported record</th>
@@ -260,9 +266,9 @@ function applyFilters(event: Event): void {
                         </tr>
                     </thead>
                     <tbody id="review-results">
-                        <tr v-for="candidate in props.candidates.data" :key="candidate.id">
+                        <tr v-for="(candidate, index) in props.candidates.data" :key="ambiguous ? `row-${index}` : candidate.id">
                             <td :class="td">
-                                <input :disabled="pending" type="checkbox" :value="candidate.id" v-model="selected" :aria-label="`Select ${candidate.proposed_name}`" class="h-11 w-11 shrink-0 -my-3" />
+                                <input :disabled="pending || ambiguous" type="checkbox" :value="candidate.id" v-model="selected" :aria-label="`Select ${candidate.proposed_name}`" class="h-11 w-11 shrink-0 -my-3" />
                             </td>
                             <td :class="td">
                                 <b class="text-ink-strong">{{ candidate.proposed_name }}</b>

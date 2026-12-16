@@ -1,6 +1,6 @@
 import { fixture, routes } from './frontend-lab-fixtures.mjs';
 
-export const reviews = ['queue','reopen','decision','race-review','withdraw','review-reset','review-receipt','review-wrong','review-scope','review-success','review-page','review-cancel','review-stale'];
+export const reviews = ['review-return-duplicate','review-duplicate','review-route','reopen-offpage','queue','reopen','decision','race-review','withdraw','review-reset','review-receipt','review-wrong','review-scope','review-success','review-page','review-cancel','review-stale'];
 const index = 'Review/Index';
 const detail = 'Review/Detail';
 const row = id => ({
@@ -15,8 +15,9 @@ function list(start, size=25, current_page=1, total=50) {
 }
 export function prepareReview(pages,task) {
     Object.assign(routes[index][1],{candidates:list(1),neverFetched:false});
-    if (!['reopen','decision','race-review','review-wrong','review-success','review-page'].includes(task)) return index;
-    const candidate={...row(7),status:task==='reopen'?'Rejected':'Pending',external_ref:null,suggested_umamusume_id:null};
+    if(task==='review-duplicate') routes[index][1].candidates.data[1].id=1;
+    if (!['reopen-offpage','reopen','decision','race-review','review-wrong','review-success','review-page'].includes(task)) return index;
+    const candidate={...row(7),status:task.startsWith('reopen')?'Rejected':'Pending',external_ref:null,suggested_umamusume_id:null};
     const props=pages[detail][1];
     Object.assign(props,{candidate,queueUrl:'/review',resolveUrl:'/review/7',reopenUrl:'/review/7/reopen'});
     if(task==='decision' || task==='review-success') {
@@ -80,7 +81,26 @@ export async function reviewProbe({task,page,component,mode,theme,url,origin,iss
         const focused=await page.evaluate(()=>document.activeElement.matches('[role=alert]')?document.activeElement.innerText:'');
         log(text,focused.includes(text),{focused});
     }
-    if(task==='review-cancel') {
+    if(task==='review-duplicate') {
+        response=queue();
+        response.props.errors={ids:'Invalid selection'};
+        if(await all.isEnabled())await all.check();
+        await reject.evaluate(el=>el.click());
+        await page.waitForTimeout(250);
+        log('ambiguous IDs block the whole selection',writes.length===0 && await all.isDisabled() && await reject.isDisabled(),{writes});
+        log('recovery link',await page.locator('main [role=alert] a[href="/review"]').isVisible());
+    } else if(task==='review-route'||task==='review-return-duplicate') {
+        await rows.first().check();
+        response=queue();
+        response.props.candidates=list(2);
+        if(task==='review-route')response.url='/review?page=2';
+        else response.props.candidates.data[1].id=2;
+        response.props.flash={status:'1 candidates rejected.'};
+        await write(reject,task);
+        if(task==='review-return-duplicate')log('repeated ID disables selection',await all.isDisabled() && await reject.isDisabled());
+        await feedback('not confirmed');
+        log('suppress inconsistent receipt',!(await page.locator('body').innerText()).includes('1 candidates rejected.'));
+    } else if(task==='review-cancel') {
         await rows.first().check();
         response=queue();
         await write(reject,'cancelled');
@@ -173,7 +193,7 @@ export async function reviewProbe({task,page,component,mode,theme,url,origin,iss
             log('selection cleared',await reject.isDisabled() && !await page.locator('[data-review-feedback]').count());
         }
     } else {
-        const control=task==='reopen'?button(/Return to Pending|Returning…/):task==='decision' || task==='review-success'?button(/Confirm form Alternative/):button(/Reject this match/);
+        const control=task.startsWith('reopen')?button(/Return to Pending|Returning…/):task==='decision' || task==='review-success'?button(/Confirm form Alternative/):button(/Reject this match/);
         response=make();
         response.props.errors={status:'Fixture refusal'};
         await write(control,'first');
@@ -183,7 +203,7 @@ export async function reviewProbe({task,page,component,mode,theme,url,origin,iss
             !await button(/Confirm this match|Create catalog record/).count() && writes[0].body.status==='Rejected');
         if(task==='decision') log('alternative ID',Number(writes[0].body.umamusume_id)===72 && writes[0].body.status==='Confirmed');
         response=queue();
-        response.props.flash={status:task==='reopen'?'Candidate returned to Pending.':'Candidate resolved.'};
+        response.props.flash={status:task.startsWith('reopen')?'Candidate returned to Pending.':'Candidate resolved.'};
         if(task==='review-wrong') {
             response=make(detail,'/review/8');
             response.props.candidate.id=8;
@@ -195,10 +215,15 @@ export async function reviewProbe({task,page,component,mode,theme,url,origin,iss
             response.url='/review?page=2';
             response.props.candidates=list(26,25,2);
         }
-        if(task==='review-success') response.props.candidates=list(8);
+        if(task==='review-success'||task==='reopen-offpage') response.props.candidates=list(8);
+        if(task==='reopen')response.props.candidates.data.reverse();
         await write(control,'return');
-        if(task==='reopen') log('reopened row',await rows.nth(6).isVisible() && !await page.locator('[data-review-feedback]').count());
-        else if(task==='review-success') log('resolution receipt',writes.at(-1).body.status==='Confirmed' && Number(writes.at(-1).body.umamusume_id)===72 && (await page.locator('body').innerText()).includes('Candidate resolved.'));
+        if(task==='reopen-offpage'){
+            await feedback('not confirmed');
+            log('no invented failure or success',writes.at(-1).path==='/review/7/reopen' && !await rows.and(page.locator('[value="7"]')).count() && !(await page.locator('body').innerText()).includes('Candidate returned to Pending.'));
+        }
+        else if(task==='reopen') log('reopened row',writes.at(-1).path==='/review/7/reopen' && await rows.and(page.locator('[value="7"]')).isVisible() && !await page.locator('[data-review-feedback]').count());
+        else if(task==='review-success') log('resolution receipt',writes.at(-1).path==='/review/7' && writes.at(-1).body.status==='Confirmed' && Number(writes.at(-1).body.umamusume_id)===72 && (await page.locator('body').innerText()).includes('Server reports “Candidate resolved.”'));
         else await feedback('not confirmed');
     }
     return checks;

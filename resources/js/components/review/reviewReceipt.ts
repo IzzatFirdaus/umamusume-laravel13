@@ -20,14 +20,14 @@ export function reviewReceipt(action: 'bulk' | 'resolve' | 'reopen', ids: number
         const refusal = page.props.flash?.error || Object.values(page.props.errors ?? {})[0];
         const scope = page.component === 'Review/Index' && props.filters?.entity === ''
             && props.filters.match_tier === '' && props.candidates !== undefined
-            && props.candidates.current_page === Math.min(requestedPage, props.candidates.last_page);
+            && props.candidates.current_page === Math.min(requestedPage, props.candidates.last_page)
+            && page.url === (props.candidates.current_page === 1 ? '/review' : '/review?page=' + props.candidates.current_page)
+            && Array.isArray(rows) && new Set(rows.map(row => row.id)).size === rows.length;
         const visible = rows?.some(row => ids.includes(row.id));
         const consistent = scope && !refusal && page.props.flash?.status === expected
             && visible === (action === 'reopen');
         if (consistent) {
-            if (action === 'bulk') {
-                page.props.flash = { ...page.props.flash, status: `Server reports ${expected} Check the updated queue.` };
-            }
+            page.props.flash = { ...page.props.flash, status: `Server reports “${expected}” Check the updated queue.` };
             return;
         }
 
