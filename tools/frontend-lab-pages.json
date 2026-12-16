@@ -988,7 +988,14 @@
       "catalogueCount": 0,
       "hintLadder": {
         "measuredAt": "Fixture",
-        "rows": []
+        "rows": [
+          {"key": "none", "label": "None", "discount": 0, "price": null},
+          {"key": "lv1", "label": "Lv1", "discount": 10, "price": null},
+          {"key": "lv2", "label": "Lv2", "discount": 20, "price": null},
+          {"key": "lv3", "label": "Lv3", "discount": 30, "price": null},
+          {"key": "lv4", "label": "Lv4", "discount": 35, "price": null},
+          {"key": "max", "label": "Lv Max", "discount": 40, "price": null}
+        ]
       },
       "related": {
         "sameCondition": null,
@@ -1130,7 +1137,15 @@
       "typeWords": {},
       "availabilities": [],
       "sorts": {},
-      "typeCounts": [],
+      "typeCounts": [
+        {"type": "speed", "label": "Speed", "r": 0, "sr": 0, "ssr": 0, "global_ssr": 0},
+        {"type": "stamina", "label": "Stamina", "r": 0, "sr": 0, "ssr": 0, "global_ssr": 0},
+        {"type": "power", "label": "Power", "r": 0, "sr": 0, "ssr": 0, "global_ssr": 0},
+        {"type": "guts", "label": "Guts", "r": 0, "sr": 0, "ssr": 0, "global_ssr": 0},
+        {"type": "intelligence", "label": "Wit", "r": 0, "sr": 0, "ssr": 0, "global_ssr": 0},
+        {"type": "friend", "label": "Pal", "r": 0, "sr": 0, "ssr": 0, "global_ssr": 0},
+        {"type": "group", "label": "Group", "r": 0, "sr": 0, "ssr": 0, "global_ssr": 0}
+      ],
       "decidingEffects": [],
       "uncoveredEffects": [],
       "totalCount": 0,

@@ -15,6 +15,7 @@ export function prepareReference(pages, task) {
     if (task === 'skill') {
         routes[component][0]=fromSearch;
         Object.assign(props.skill,{id:81,name:'Zero cost',sp_cost:0,description:'Synthetic description'});
+        props.hintLadder.rows.forEach(row=>row.price=0);
         routes['Database/Skills'] = pages['Database/Skills'];
         Object.assign(routes['Database/Skills'][1],{search:'Zero',searchKey:'zero'});
     } else if (task === 'catalog') {
@@ -29,6 +30,7 @@ export function prepareReference(pages, task) {
         ]};
         routes['Skills/Show'] = pages['Skills/Show'];
         Object.assign(routes['Skills/Show'][1].skill,{id:81,name:'Zero cost',sp_cost:0,description:'Synthetic description'});
+        routes['Skills/Show'][1].hintLadder.rows.forEach(row=>row.price=0);
     } else {
         const base = {url:source, note:'Synthetic observation',conflicts:[],open_conflict_count:0,
             in_open_conflict:false,history_involvement:'none',resolved_conflicts:[],history_involvement_note:'No record'};

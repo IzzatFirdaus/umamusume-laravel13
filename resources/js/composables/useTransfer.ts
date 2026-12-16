@@ -32,7 +32,16 @@ export function useTransfer() {
     function announce(message: string, hold = false) {
         uncertain.value = hold;
         feedback.value = message;
-        void nextTick(() => notice.value?.focus());
+        void nextTick(() => {
+            const alert = notice.value;
+            if (!alert) return;
+            alert.focus();
+            // Repeated refusals can leave an already focused outline just above the viewport.
+            const rect = alert.getBoundingClientRect();
+            if (rect.top < 8 || rect.bottom > window.innerHeight - 8) {
+                alert.scrollIntoView({ block: 'center', behavior: 'instant' });
+            }
+        });
     }
 
     // Inertia cancels the previous write when a second visit starts. Block competing visits

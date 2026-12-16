@@ -383,20 +383,20 @@ const isPal = (card: Card): boolean => card.type === 'friend';
 
             <div class="mt-4 grid gap-4 g-2">
                 <div class="card overflow-x-auto" role="region" tabindex="0" aria-label="The seven types, scrollable">
-                    <h2>The seven types</h2>
-                    <table class="w-full border-collapse">
+                    <h2 id="support-types">The seven types</h2>
+                    <table aria-labelledby="support-types" class="w-full border-collapse">
                         <thead>
                             <tr>
-                                <th :class="th">Type</th>
-                                <th :class="thNum">JP R/SR/SSR</th>
-                                <th :class="thNum">Global SSR</th>
+                                <th scope="col" :class="th">Type</th>
+                                <th scope="col" :class="thNum">JP R/SR/SSR</th>
+                                <th scope="col" :class="thNum">Global SSR</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr v-for="row in props.typeCounts" :key="row.type">
-                                <td :class="td" data-region="type-chip">
+                                <th scope="row" class="text-left font-normal" :class="td" data-region="type-chip">
                                     <SupportTypeMark :type="row.type" :label="row.label" />
-                                </td>
+                                </th>
                                 <td :class="tdNum">{{ row.r }} / {{ row.sr }} / {{ row.ssr }}</td>
                                 <td :class="tdNum">{{ row.global_ssr }}</td>
                             </tr>

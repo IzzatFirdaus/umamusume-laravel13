@@ -37,7 +37,7 @@ import Tile from '../../components/ui/Tile.vue';
 import ArtworkSlot from '../../components/ArtworkSlot.vue';
 import AbsenceValue from '../../components/AbsenceValue.vue';
 import { BaseInput, BaseSelect, BaseButton, BaseCheckbox, LinkButton } from '../../components/Form';
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, usePage, useRemember } from '@inertiajs/vue3';
 import { computed, nextTick, ref } from 'vue';
 
 interface Veteran {
@@ -124,7 +124,7 @@ const loading = ref(false);
  * page draws only the comparison. The compare surface used to carry its own picker, which meant
  * choosing careers and reading them were the same screen and the same screen could not be linked to.
  */
-const selected = ref<number[]>([]);
+const selected = ref(useRemember<number[]>([], 'Veterans/Index:comparison'));
 
 const isChosen = (id: number): boolean => selected.value.includes(id);
 
@@ -408,7 +408,7 @@ const factorGrades: { family: string; note: string }[] = [
             <!-- `relative` is load-bearing, not decoration: the table's `sr-only` spans are absolutely
                  positioned, and without a positioned scroll container they resolve against the initial
                  containing block and add their static offset to the document's scrollable overflow. -->
-            <div class="relative min-w-0 overflow-x-auto scroll-p-2" role="region" tabindex="0" aria-label="Veterans, scrollable">
+            <div scroll-region class="relative min-w-0 overflow-x-auto scroll-p-2" role="region" tabindex="0" aria-label="Veterans, scrollable">
                 <table class="t min-w-2xl">
                     <caption class="sr-only">Filed careers and their recorded Sparks</caption>
                     <thead>

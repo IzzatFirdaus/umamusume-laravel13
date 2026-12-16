@@ -85,6 +85,8 @@ export async function helpProbe({page,mode,theme,origin,issues,name,output}) {
     await page.goBack();
     await history.waitFor();
     checks.push({returnedFilter:await history.inputValue(),rows:await rows.count()});
+    if(await history.inputValue()!=='unknown'||await rows.count()!==1)issues.push('provenance filter lost on Back');
+    await captureStep(page,{path:output+'/'+name+'-back.png',fullPage:true});
     await page.goForward();
     await tiles.getByRole('link',{name:'Data sources'}).press('Enter');
     await history.waitFor();

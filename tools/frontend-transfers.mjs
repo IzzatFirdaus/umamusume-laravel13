@@ -154,7 +154,21 @@ export async function transferProbe({task,page,component,mode,theme,url,origin,i
             await visit(button);
             check('focused refusal',(await message()).includes('whole number') && await notice.evaluate(el=>el===document.activeElement));
         }
+        const bounds=async label=>{
+            const data=await notice.evaluate(el=>{
+                const r=el.getBoundingClientRect(),st=getComputedStyle(el),edge=parseFloat(st.outlineWidth)+parseFloat(st.outlineOffset);
+                const clear=y=>el.contains(document.elementFromPoint(r.left+r.width/2,y));
+                return {dpr:devicePixelRatio,h:innerHeight,w:innerWidth,top:r.top,bottom:r.bottom,edge,topClear:clear(r.top+1),bottomClear:clear(r.bottom-1),focus:el===document.activeElement};
+            });
+            checks.push({label,...data});
+            check(label+' visible',data.focus && data.top>=data.edge && data.bottom+data.edge<=data.h && data.topClear && data.bottomClear);
+        };
+        await bounds('refused');
         await capture('refused');
+        await page.keyboard.press('Tab');
+        await page.waitForTimeout(300);
+        checks.push({next:await page.evaluate(()=>{const el=document.activeElement,r=el.getBoundingClientRect();return {name:el.innerText,top:r.top,bottom:r.bottom,visible:el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};})});
+        await capture('next');
         stage='complete';
     }
     await visit(button,true);
@@ -176,6 +190,23 @@ export async function transferProbe({task,page,component,mode,theme,url,origin,i
         check('uncertain',text.includes('not confirmed') && !result.includes('marked completed') &&
             !(await page.locator('[data-transfer-row] button:enabled').count()),{result});
         if(task==='transfer-reset'){
+            const measure=async step=>{
+                const metrics=await notice.evaluate(el=>{
+                    const box=el.getBoundingClientRect(),link=el.querySelector('a'),b=link.getBoundingClientRect();
+                    const test=(node,rect,y)=>node.contains(document.elementFromPoint(rect.left+rect.width/2,y));
+                    return {h:innerHeight,w:innerWidth,dpr:devicePixelRatio,focus:document.activeElement===el?'notice':document.activeElement===link?'link':'other',
+                        top:box.top,bottom:box.bottom,linkTop:b.top,linkBottom:b.bottom,
+                        topClear:test(el,box,box.top+2),bottomClear:test(el,box,box.bottom-2),
+                        linkClear:[b.top+2,b.top+b.height/2,b.bottom-2].every(y=>test(link,b,y))};
+                });
+                checks.push({step,...metrics});
+                check(step+' visible',metrics.topClear&&metrics.bottomClear&&metrics.linkClear&&metrics.focus===(step==='alert'?'notice':'link'));
+                await captureStep(page,{path:output+'/'+task+'-'+name+'-'+step+'.png'});
+            };
+            await measure('alert');
+            await page.keyboard.press('Tab');
+            await page.waitForTimeout(250);
+            await measure('link');
             const index=errors.indexOf('Failed to load resource: net::ERR_CONNECTION_RESET');
             check('transport reset',index>=0);
             if(index>=0)errors.splice(index,1);

@@ -361,13 +361,14 @@ function relatedCount(type: 'sameCondition' | 'sameClassCode' | 'sameClassCodeAn
 
                 <section aria-labelledby="hint-ladder" class="card mt-4">
                     <h2 id="hint-ladder">Displayed cost at each hint level</h2>
-                    <p class="sub">The client's published ladder, priced from this skill's own base.</p>
+                    <p v-if="props.skill.sp_cost !== null" class="sub">The client's published ladder, priced from this skill's own base.</p>
+                    <p v-else class="sub">Only discounts are shown because this skill has no recorded base cost.</p>
 
-                    <table class="t table-fixed">
-                        <caption class="sr-only">Hint level, discount and displayed cost</caption>
+                    <table class="t">
+                        <caption class="sr-only">Hint level and discount<template v-if="props.skill.sp_cost !== null"> with displayed cost</template></caption>
                         <thead>
                             <tr>
-                                <th scope="col" class="w-1/2">Hint</th>
+                                <th scope="col">Hint</th>
                                 <th scope="col" class="n">Discount</th>
                                 <th v-if="props.skill.sp_cost !== null" scope="col" class="n">Displayed cost</th>
                             </tr>
@@ -589,110 +590,110 @@ function relatedCount(type: 'sameCondition' | 'sameClassCode' | 'sameClassCodeAn
                         >Open the source</a>
                     </p>
                 </section>
-
-                <!-- P5: Side-by-side comparison panel, shown when ?compare=<skillId> is present. -->
-                <section v-if="props.compareSkill" aria-labelledby="compare" class="card mt-4">
-                    <div class="flex items-center justify-between mb-3">
-                        <h2 id="compare" class="text-lg font-semibold text-ink-strong">Compare with {{ props.compareSkill.name }}</h2>
-                        <a
-                            :href="`/skills/${props.compareSkill.id}?from=${encodeURIComponent(backHref ?? '/skills')}`"
-                            class="text-sm text-brand-chrome hover:underline"
-                        >
-                            View {{ props.compareSkill.name }} alone →
-                        </a>
-                    </div>
-                    <div class="overflow-x-auto" role="region" tabindex="0" aria-label="Skill comparison, scrollable">
-                        <table class="t w-full table-fixed border-collapse text-sm">
-                            <thead>
-                                <tr class="border-b border-rule">
-                                    <th class="w-1/3 py-2 px-3 text-left font-semibold text-ink-muted">Property</th>
-                                    <th class="py-2 px-3 text-center font-semibold text-ink-strong">{{ displayName }}</th>
-                                    <th class="py-2 px-3 text-center font-semibold text-ink-strong">{{ props.compareSkill.name }}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr class="border-b border-rule-soft">
-                                    <th scope="row" class="w-1/3 py-2 px-3 font-normal text-ink-muted">Type<span v-if="props.skill.type !== props.compareSkill?.type" class="ml-2 text-brand-chrome font-semibold text-xs" data-differs><span aria-hidden="true">≠ </span>differs</span></th>
-                                    <td class="py-2 px-3 text-center">{{ props.skill.type ?? 'N/A' }}</td>
-                                    <td class="py-2 px-3 text-center">{{ props.compareSkill.type ?? 'N/A' }}</td>
-                                </tr>
-                                <tr class="border-b border-rule-soft">
-                                    <th scope="row" class="w-1/3 py-2 px-3 font-normal text-ink-muted">Class code<span v-if="props.skill.rarity !== props.compareSkill?.rarity" class="ml-2 text-brand-chrome font-semibold text-xs" data-differs><span aria-hidden="true">≠ </span>differs</span></th>
-                                    <td class="py-2 px-3 text-center font-mono">{{ props.skill.rarity ?? 'N/A' }}</td>
-                                    <td class="py-2 px-3 text-center font-mono">{{ props.compareSkill.rarity ?? 'N/A' }}</td>
-                                </tr>
-                                <tr class="border-b border-rule-soft">
-                                    <th scope="row" class="w-1/3 py-2 px-3 font-normal text-ink-muted">Unique<span v-if="props.skill.is_unique !== props.compareSkill?.is_unique" class="ml-2 text-brand-chrome font-semibold text-xs" data-differs><span aria-hidden="true">≠ </span>differs</span></th>
-                                    <td class="py-2 px-3 text-center">{{ props.skill.is_unique ? '✦ Yes' : 'No' }}</td>
-                                    <td class="py-2 px-3 text-center">{{ props.compareSkill.is_unique ? '✦ Yes' : 'No' }}</td>
-                                </tr>
-                                <tr class="border-b border-rule-soft">
-                                    <th scope="row" class="w-1/3 py-2 px-3 font-normal text-ink-muted">Base SP cost<span v-if="props.skill.sp_cost !== props.compareSkill?.sp_cost" class="ml-2 text-brand-chrome font-semibold text-xs" data-differs><span aria-hidden="true">≠ </span>differs</span></th>
-                                    <td class="py-2 px-3 text-center font-mono">{{ props.skill.sp_cost ?? 'N/A' }}</td>
-                                    <td class="py-2 px-3 text-center font-mono">{{ props.compareSkill.sp_cost ?? 'N/A' }}</td>
-                                </tr>
-                                <tr class="border-b border-rule-soft">
-                                    <th scope="row" class="w-1/3 py-2 px-3 font-normal text-ink-muted">Condition<span v-if="compareCondition(props.skill) !== compareCondition(props.compareSkill)" class="ml-2 text-brand-chrome font-semibold text-xs" data-differs><span aria-hidden="true">≠ </span>differs</span></th>
-                                    <td class="py-2 px-3 text-center font-mono text-xs break-all">
-                                        <span v-if="compareCondition(props.skill)">{{ compareCondition(props.skill) }}</span>
-                                        <span v-else class="text-ink-muted">not recorded</span>
-                                    </td>
-                                    <td class="py-2 px-3 text-center font-mono text-xs break-all">
-                                        <span v-if="compareCondition(props.compareSkill)">{{ compareCondition(props.compareSkill) }}</span>
-                                        <span v-else class="text-ink-muted">not recorded</span>
-                                    </td>
-                                </tr>
-                                <tr class="border-b border-rule-soft">
-                                    <th scope="row" class="w-1/3 py-2 px-3 font-normal text-ink-muted">Precondition<span v-if="comparePrecondition(props.skill) !== comparePrecondition(props.compareSkill)" class="ml-2 text-brand-chrome font-semibold text-xs" data-differs><span aria-hidden="true">≠ </span>differs</span></th>
-                                    <td class="py-2 px-3 text-center font-mono text-xs break-all">
-                                        <span v-if="comparePrecondition(props.skill)">{{ comparePrecondition(props.skill) }}</span>
-                                        <span v-else class="text-ink-muted">not recorded</span>
-                                    </td>
-                                    <td class="py-2 px-3 text-center font-mono text-xs break-all">
-                                        <span v-if="comparePrecondition(props.compareSkill)">{{ comparePrecondition(props.compareSkill) }}</span>
-                                        <span v-else class="text-ink-muted">not recorded</span>
-                                    </td>
-                                </tr>
-                                <tr class="border-b border-rule-soft">
-                                    <th scope="row" class="w-1/3 py-2 px-3 font-normal text-ink-muted">Cost ladder</th>
-                                    <td class="py-2 px-3 text-center text-xs">
-                                        <span v-for="row in hintLadderRows(props.skill)" :key="row.key" class="block">
-                                            {{ row.label }}: <strong>{{ row.price ?? 'N/A' }} SP</strong> ({{ row.discount }}%)
-                                        </span>
-                                    </td>
-                                    <td class="py-2 px-3 text-center text-xs">
-                                        <span v-for="row in hintLadderRows(props.compareSkill)" :key="row.key" class="block">
-                                            {{ row.label }}: <strong>{{ row.price ?? 'N/A' }} SP</strong> ({{ row.discount }}%)
-                                        </span>
-                                    </td>
-                                </tr>
-                                <tr class="border-b border-rule-soft">
-                                    <th scope="row" class="w-1/3 py-2 px-3 font-normal text-ink-muted">Same condition</th>
-                                    <td class="py-2 px-3 text-center font-mono">{{ relatedCount('sameCondition', 'primary') }}</td>
-                                    <td class="py-2 px-3 text-center font-mono">{{ relatedCount('sameCondition', 'compare') }}</td>
-                                </tr>
-                                <tr class="border-b border-rule-soft">
-                                    <th scope="row" class="w-1/3 py-2 px-3 font-normal text-ink-muted">Same class code</th>
-                                    <td class="py-2 px-3 text-center font-mono">{{ relatedCount('sameClassCode', 'primary') }}</td>
-                                    <td class="py-2 px-3 text-center font-mono">{{ relatedCount('sameClassCode', 'compare') }}</td>
-                                </tr>
-                                <tr>
-                                    <th scope="row" class="w-1/3 py-2 px-3 font-normal text-ink-muted">Same class code + type</th>
-                                    <td class="py-2 px-3 text-center font-mono">{{ relatedCount('sameClassCodeAndType', 'primary') }}</td>
-                                    <td class="py-2 px-3 text-center font-mono">{{ relatedCount('sameClassCodeAndType', 'compare') }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <p class="note mt-3">
-                        <span class="g" aria-hidden="true">○</span>
-                        <span class="flex-1">
-                            Rows where the two skills differ are marked <span class="text-brand-chrome font-semibold"><span aria-hidden="true">≠ </span>differs</span>.
-                            Engine tokens are printed as-is; N/A means the source records nothing for that property.
-                        </span>
-                    </p>
-                </section>
             </div>
         </div>
+
+        <!-- P5: Side-by-side comparison panel, shown when ?compare=<skillId> is present. -->
+        <section v-if="props.compareSkill" aria-labelledby="compare" class="card mt-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 id="compare" class="text-lg font-semibold text-ink-strong">Compare with {{ props.compareSkill.name }}</h2>
+                <a
+                    :href="`/skills/${props.compareSkill.id}?from=${encodeURIComponent(backHref ?? '/skills')}`"
+                    class="inline-flex min-h-11 items-center text-sm text-ink-strong underline"
+                >
+                    View {{ props.compareSkill.name }} alone →
+                </a>
+            </div>
+            <div class="overflow-x-auto" role="region" tabindex="0" aria-label="Skill comparison, scrollable">
+                <table aria-labelledby="compare" class="t w-full min-w-80 table-fixed break-words border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b border-rule">
+                            <th scope="col" class="w-1/3 py-2 px-3 text-left font-semibold text-ink-muted">Property</th>
+                            <th scope="col" class="py-2 px-3 text-center font-semibold text-ink-strong">{{ displayName }}</th>
+                            <th scope="col" class="py-2 px-3 text-center font-semibold text-ink-strong">{{ props.compareSkill.name }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-rule-soft">
+                            <th scope="row" class="w-1/3 py-2 px-3 font-normal text-ink-muted">Type<span v-if="props.skill.type !== props.compareSkill?.type" class="ml-2 text-ink-strong font-semibold text-xs" data-differs><span aria-hidden="true">≠ </span>differs</span></th>
+                            <td class="py-2 px-3 text-center">{{ props.skill.type ?? 'N/A' }}</td>
+                            <td class="py-2 px-3 text-center">{{ props.compareSkill.type ?? 'N/A' }}</td>
+                        </tr>
+                        <tr class="border-b border-rule-soft">
+                            <th scope="row" class="w-1/3 py-2 px-3 font-normal text-ink-muted">Class code<span v-if="props.skill.rarity !== props.compareSkill?.rarity" class="ml-2 text-ink-strong font-semibold text-xs" data-differs><span aria-hidden="true">≠ </span>differs</span></th>
+                            <td class="py-2 px-3 text-center font-mono">{{ props.skill.rarity ?? 'N/A' }}</td>
+                            <td class="py-2 px-3 text-center font-mono">{{ props.compareSkill.rarity ?? 'N/A' }}</td>
+                        </tr>
+                        <tr class="border-b border-rule-soft">
+                            <th scope="row" class="w-1/3 py-2 px-3 font-normal text-ink-muted">Unique<span v-if="props.skill.is_unique !== props.compareSkill?.is_unique" class="ml-2 text-ink-strong font-semibold text-xs" data-differs><span aria-hidden="true">≠ </span>differs</span></th>
+                            <td class="py-2 px-3 text-center">{{ props.skill.is_unique ? '✦ Yes' : 'No' }}</td>
+                            <td class="py-2 px-3 text-center">{{ props.compareSkill.is_unique ? '✦ Yes' : 'No' }}</td>
+                        </tr>
+                        <tr class="border-b border-rule-soft">
+                            <th scope="row" class="w-1/3 py-2 px-3 font-normal text-ink-muted">Base SP cost<span v-if="props.skill.sp_cost !== props.compareSkill?.sp_cost" class="ml-2 text-ink-strong font-semibold text-xs" data-differs><span aria-hidden="true">≠ </span>differs</span></th>
+                            <td class="py-2 px-3 text-center font-mono">{{ props.skill.sp_cost ?? 'N/A' }}</td>
+                            <td class="py-2 px-3 text-center font-mono">{{ props.compareSkill.sp_cost ?? 'N/A' }}</td>
+                        </tr>
+                        <tr class="border-b border-rule-soft">
+                            <th scope="row" class="w-1/3 py-2 px-3 font-normal text-ink-muted">Condition<span v-if="compareCondition(props.skill) !== compareCondition(props.compareSkill)" class="ml-2 text-ink-strong font-semibold text-xs" data-differs><span aria-hidden="true">≠ </span>differs</span></th>
+                            <td class="py-2 px-3 text-center font-mono text-xs break-all">
+                                <span v-if="compareCondition(props.skill)">{{ compareCondition(props.skill) }}</span>
+                                <span v-else class="text-ink-muted">not recorded</span>
+                            </td>
+                            <td class="py-2 px-3 text-center font-mono text-xs break-all">
+                                <span v-if="compareCondition(props.compareSkill)">{{ compareCondition(props.compareSkill) }}</span>
+                                <span v-else class="text-ink-muted">not recorded</span>
+                            </td>
+                        </tr>
+                        <tr class="border-b border-rule-soft">
+                            <th scope="row" class="w-1/3 py-2 px-3 font-normal text-ink-muted">Precondition<span v-if="comparePrecondition(props.skill) !== comparePrecondition(props.compareSkill)" class="ml-2 text-ink-strong font-semibold text-xs" data-differs><span aria-hidden="true">≠ </span>differs</span></th>
+                            <td class="py-2 px-3 text-center font-mono text-xs break-all">
+                                <span v-if="comparePrecondition(props.skill)">{{ comparePrecondition(props.skill) }}</span>
+                                <span v-else class="text-ink-muted">not recorded</span>
+                            </td>
+                            <td class="py-2 px-3 text-center font-mono text-xs break-all">
+                                <span v-if="comparePrecondition(props.compareSkill)">{{ comparePrecondition(props.compareSkill) }}</span>
+                                <span v-else class="text-ink-muted">not recorded</span>
+                            </td>
+                        </tr>
+                        <tr class="border-b border-rule-soft">
+                            <th scope="row" class="w-1/3 py-2 px-3 font-normal text-ink-muted">Cost ladder</th>
+                            <td class="py-2 px-3 text-center text-xs">
+                                <span v-for="row in hintLadderRows(props.skill)" :key="row.key" class="block">
+                                    {{ row.label }}: <strong>{{ row.price ?? 'N/A' }} SP</strong> ({{ row.discount }}%)
+                                </span>
+                            </td>
+                            <td class="py-2 px-3 text-center text-xs">
+                                <span v-for="row in hintLadderRows(props.compareSkill)" :key="row.key" class="block">
+                                    {{ row.label }}: <strong>{{ row.price ?? 'N/A' }} SP</strong> ({{ row.discount }}%)
+                                </span>
+                            </td>
+                        </tr>
+                        <tr class="border-b border-rule-soft">
+                            <th scope="row" class="w-1/3 py-2 px-3 font-normal text-ink-muted">Same condition</th>
+                            <td class="py-2 px-3 text-center font-mono">{{ relatedCount('sameCondition', 'primary') }}</td>
+                            <td class="py-2 px-3 text-center font-mono">{{ relatedCount('sameCondition', 'compare') }}</td>
+                        </tr>
+                        <tr class="border-b border-rule-soft">
+                            <th scope="row" class="w-1/3 py-2 px-3 font-normal text-ink-muted">Same class code</th>
+                            <td class="py-2 px-3 text-center font-mono">{{ relatedCount('sameClassCode', 'primary') }}</td>
+                            <td class="py-2 px-3 text-center font-mono">{{ relatedCount('sameClassCode', 'compare') }}</td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="w-1/3 py-2 px-3 font-normal text-ink-muted">Same class code + type</th>
+                            <td class="py-2 px-3 text-center font-mono">{{ relatedCount('sameClassCodeAndType', 'primary') }}</td>
+                            <td class="py-2 px-3 text-center font-mono">{{ relatedCount('sameClassCodeAndType', 'compare') }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="note mt-3">
+                <span class="g" aria-hidden="true">○</span>
+                <span class="flex-1">
+                    Rows where the two skills differ are marked <span class="text-ink-strong font-semibold"><span aria-hidden="true">≠ </span>differs</span>.
+                    Engine tokens are printed as-is; N/A means the source records nothing for that property.
+                </span>
+            </p>
+        </section>
     </AppLayout>
 </template>

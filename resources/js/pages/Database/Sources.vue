@@ -44,8 +44,8 @@ import AppLayout from '../../layouts/AppLayout.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import DatabaseNav from '../../components/database/DatabaseNav.vue';
 import BaseSelect from '../../components/Form/BaseSelect.vue';
-import { Head } from '@inertiajs/vue3';
-import { computed, nextTick, ref } from 'vue';
+import { Head, useRemember } from '@inertiajs/vue3';
+import { computed, nextTick, ref, toRefs } from 'vue';
 
 /**
  * The five historical involvement states (TD-08). `unknown` is missing evidence, never a clean bill.
@@ -177,11 +177,10 @@ const rows = computed((): LedgerRow[] => {
  */
 const ALL = 'all';
 
-const kindFilter = ref<string>(ALL);
-const tierFilter = ref<string>(ALL);
-const readFilter = ref<string>(ALL);
-const conflictFilter = ref<string>(ALL);
-const historyFilter = ref<string>(ALL);
+// Scope the Trainer's view to this history entry. A fresh visit starts unfiltered.
+const { kindFilter, tierFilter, readFilter, conflictFilter, historyFilter } = toRefs(ref(useRemember({
+    kindFilter: ALL, tierFilter: ALL, readFilter: ALL, conflictFilter: ALL, historyFilter: ALL,
+}, 'Database/Sources:filters')).value);
 
 /** The tier classes the corpus itself records, in weight order. No tier is invented here. */
 const TIERS = ['S', 'A', 'B', 'C'] as const;
@@ -477,6 +476,7 @@ const conflictsById = computed((): Map<string, string> => {
             <p role="status" aria-atomic="true" class="mt-3 text-sm text-ink-muted">{{ statusText }}</p>
 
             <table
+                v-if="filtered.length > 0"
                 class="t mt-2"
                 aria-label="Every source this tool reads, fetched or transcribed, with the date it was read"
             >
@@ -610,7 +610,7 @@ const conflictsById = computed((): Map<string, string> => {
             -->
             <div class="card" role="region" aria-labelledby="conflicts-heading">
                 <h2 id="conflicts-heading">Open conflicts</h2>
-                <table class="t" aria-label="Disagreements between sources that this build leaves open">
+                <table v-if="props.conflicts.length > 0" class="t" aria-label="Disagreements between sources that this build leaves open">
                     <thead>
                         <tr>
                             <th scope="col">Question</th>
@@ -668,8 +668,7 @@ const conflictsById = computed((): Map<string, string> => {
                     <span class="g" aria-hidden="true">○</span>
                     <span>
                         A conflict is printed as a conflict. The app does not pick a side on the Trainer's
-                        behalf, because the side that is wrong will cost a run. The
-                        {{ props.conflicts.length }} rows above are the ones still open.
+                        behalf, because the side that is wrong will cost a run.
                     </span>
                 </p>
 

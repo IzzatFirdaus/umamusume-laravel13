@@ -1,3 +1,4 @@
+import {tableTasks, prepareTables, tableProbe} from './frontend-tables.mjs';
 import { prepareHistory, probeHistory } from "./frontend-history.mjs";
 import { prepareHelp, helpProbe } from "./frontend-help.mjs";
 import { preparePaging, pagingProbe } from "./frontend-paging.mjs";
@@ -16,6 +17,7 @@ import { prepareReference, referenceProbe, references } from './frontend-referen
 
 const corrections = {turn:'Career/TurnEdit',setup:'Career/Snapshot/Setup',confirm:'Career/Snapshot/Review'};
 export function prepare(pages) {
+    if(tableTasks.includes(task)) return prepareTables(pages,task);
     if (creation.includes(task)) return prepareCreation(task,pages);
     if(task==='unity-siblings') return prepareUnity(pages);
     if(task.startsWith('team-')) return prepareTeam(pages);
@@ -126,6 +128,7 @@ export function prepare(pages) {
 export async function probe({page,component,mode,theme,url,origin,issues,output,name,errors}) {
     if (creation.includes(task)) return creationProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if(task==='unity-siblings') return unityProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
+    if(tableTasks.includes(task)) return tableProbe({task,page,issues,output,name});
     if(task.startsWith('team-')) return teamProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if (task.startsWith("page-")) return pagingProbe({page,component,mode,theme,url,origin,issues,output,name});
     if(task==="help-ledger") return helpProbe({page,mode,theme,origin,issues,name,output});
@@ -263,7 +266,7 @@ async function correctionProbe({page,component,mode,theme,url,origin,issues,outp
         if (step !== 'second') {
             if (review) {
                 if (await button.isEnabled()) issues.push('missing acknowledgement gate');
-                await page.locator('#snapshot-acknowledged').check();
+                await page.locator('#snapshot-acknowledged').press('Space');
             }
             else await field.fill('0');
             if (!turn && !review) {
@@ -282,7 +285,7 @@ async function correctionProbe({page,component,mode,theme,url,origin,issues,outp
             if (step === 'changed') {
                 props.errors.speed = 'Check speed';
                 props.payload.speed = 10;
-                Object.assign(props.fields[0],{value:10,display:'10'});
+                Object.assign(props.fields[0],{value:10,display:'Known · Speed 10'});
             }
             if (step === 'first' || step === 'second') props.errors.speed = 'Check speed ' + step;
             if (['contradiction','mismatch','missing','confirmed'].includes(step)) {
