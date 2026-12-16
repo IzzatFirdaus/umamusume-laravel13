@@ -1,0 +1,9 @@
+test('selection quote observation',async context=>{
+ const {default:Planner,posts}=await loadPlanner(context);
+ const root=element('#root'), app=renderer().createApp(Planner,fixture()); app.mount(root); context.after(()=>app.unmount()); await nextTick();
+ const check=()=>descendants(root).find(n=>n.props?.['aria-label']==='Plan Fixture Skill');
+ const learn=()=>descendants(root).find(n=>n.nodeType===1 && ownText(n)==='Learn planned skills');
+ const state=()=>console.log(check().props.checked,valueAfterLabel(root,'Planned spend'),valueAfterLabel(root,'Remaining'),learn().props.disabled,posts.length);
+ state();check().props.onChange();await nextTick();state();
+ learn().props.onClick();await nextTick();console.log(posts[0]?.skills,check().props.disabled);
+});

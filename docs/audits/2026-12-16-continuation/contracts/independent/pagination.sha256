@@ -1,0 +1,9 @@
+2205f52d941e60016202d99ef30b14a2a9a7035ed07540101b95edf912b0161f  vendor/laravel/framework/src/Illuminate/Pagination/resources/views/bootstrap-3.blade.php
+1d23c366f66dc8550df37a12fcdd289fe70d515ea342823c6384dc1c560ef576  vendor/laravel/framework/src/Illuminate/Pagination/resources/views/bootstrap-4.blade.php
+2244fd7e496ee95bc1f77de488aa2175cf41421bfe1b98325cd1104e6fb55463  vendor/laravel/framework/src/Illuminate/Pagination/resources/views/bootstrap-5.blade.php
+65c3c25864a35c7cca8db328a26cd63be69d1313e455c2021bbea5dfcc940ce6  vendor/laravel/framework/src/Illuminate/Pagination/resources/views/semantic-ui.blade.php
+292420c1e358e01e13ec8ac540b2d17f7812d058d46da1f720c5463c7aa55aee  vendor/laravel/framework/src/Illuminate/Pagination/resources/views/simple-bootstrap-3.blade.php
+d3d6c6816c024f603d5273987c22bdccc84dc77e3bb2a3c8b8dc4fa20adc72c0  vendor/laravel/framework/src/Illuminate/Pagination/resources/views/simple-bootstrap-4.blade.php
+d528ba0779bfb7f1b0a89d09c1ca39d733a20ebf0fc421b226f41dfe11c2c8a6  vendor/laravel/framework/src/Illuminate/Pagination/resources/views/simple-bootstrap-5.blade.php
+b3980b073195d6231bb36b51349e17baf1c9d2380e372648119878b6a515bbb4  vendor/laravel/framework/src/Illuminate/Pagination/resources/views/simple-tailwind.blade.php
+b2479608dfe0277fd8d0da3624fe64d1c4e89d220ef2b02e4a94bdd0b44988f6  vendor/laravel/framework/src/Illuminate/Pagination/resources/views/tailwind.blade.php
