@@ -24,6 +24,14 @@ const comparisonError = computed(() => Object.entries(page.props.errors ?? {})
     .find(([key]) => key === 'runs' || key.startsWith('runs.'))?.[1]);
 onMounted(() => refusal.value?.focus());
 
+// Native focus can stop as soon as part of the action enters the table viewport.
+function revealAction(event: FocusEvent) {
+    const link = event.currentTarget;
+    if (link instanceof HTMLElement && link.matches(':focus-visible')) {
+        link.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    }
+}
+
 interface SavedPair {
     run_id: number;
     trainee: string;
@@ -111,7 +119,7 @@ const tdNum = 'border-b border-rule px-2 py-3 text-right align-top font-mono tex
                                 </td>
                                 <td :class="tdNum">{{ pair.blue_grades }}</td>
                                 <td :class="[td, 'text-right']">
-                                    <LinkButton :href="pair.builder_url" variant="secondary" size="sm">Open</LinkButton>
+                                    <LinkButton :href="pair.builder_url" variant="secondary" size="sm" class="scroll-m-1" @focus="revealAction">Open</LinkButton>
                                 </td>
                             </tr>
                         </tbody>

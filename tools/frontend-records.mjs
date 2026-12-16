@@ -80,10 +80,11 @@ export async function recordProbe({task,page,origin,issues,output,name}) {
     await page.keyboard.press('Tab');
     const focused = await link.evaluate(el=>{
         const r=el.getBoundingClientRect();
-        return el===document.activeElement && el.matches(':focus-visible') &&
-            el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+        const points = [r.left+2, r.left+r.width/2, r.right-2];
+        return {visible:el===document.activeElement && el.matches(':focus-visible'),
+            hits:points.map(x=>el.contains(document.elementFromPoint(x,r.top+r.height/2)))};
     });
-    check('keyboard destination',focused && await link.getAttribute('href')===path,path);
+    check('keyboard destination',focused.visible && focused.hits.every(Boolean) && await link.getAttribute('href')===path,{path,...focused});
     await page.screenshot({path:output+'/'+name+'-destination.png'});
     // Stop at the outgoing GET. Do not infer destination rendering from the placeholder.
     await page.route(origin+path,route=>route.fulfill({status:204}),{times:1});
