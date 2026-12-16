@@ -52,9 +52,17 @@ try {
                 'path.txt empty'
             } else {
                 $binary = Join-Path (Join-Path $electronDir 'dist') $target
-                $resolved = [IO.Path]::GetFullPath($binary)
-                $distRoot = [IO.Path]::GetFullPath((Join-Path $electronDir 'dist'))
-                if (!$resolved.StartsWith($distRoot, [StringComparison]::OrdinalIgnoreCase)) {
+                $resolved = if ([IO.Path]::IsPathRooted($target)) {
+                    [IO.Path]::GetFullPath($target)
+                } else {
+                    [IO.Path]::GetFullPath($binary)
+                }
+                # Compare with a trailing separator so a sibling directory sharing the
+                # dist prefix (dist-other\) cannot pass as a descendant of dist\.
+                $distRoot = [IO.Path]::GetFullPath((Join-Path $electronDir 'dist')).TrimEnd([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
+                if (![IO.Path]::IsPathRooted($resolved) -or $resolved -eq $distRoot) {
+                    "path.txt invalid ($target does not name a file under dist)"
+                } elseif (!$resolved.StartsWith($distRoot, [StringComparison]::OrdinalIgnoreCase)) {
                     "path.txt invalid ($target escapes dist)"
                 } elseif (!(Test-Path -LiteralPath $resolved -PathType Leaf)) {
                     "executable missing ($target)"
