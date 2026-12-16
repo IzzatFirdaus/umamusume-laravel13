@@ -10,12 +10,12 @@
     "license": "MIT",
     "require": {
         "php": "^8.4.1",
-        "inertiajs/inertia-laravel": "*",
+        "inertiajs/inertia-laravel": "^3.5",
         "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0",
-        "league/commonmark": "2.10.2",
-        "nativephp/desktop": "2.3",
-        "nativephp/php-bin": "1.2"
+        "league/commonmark": "^2.10.2",
+        "nativephp/desktop": "~2.3.0",
+        "nativephp/php-bin": "~1.2.0"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
