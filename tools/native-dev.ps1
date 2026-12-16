@@ -38,6 +38,17 @@ try {
 
     if ($phpLine -ne '8.5 x64') { throw 'NativePHP development on Windows uses PHP 8.5 x64.' }
     if ($nodeLine -notmatch '^v2[4-9]\.') { throw 'NativePHP development uses Node 24 or newer.' }
+    if (Test-Path -LiteralPath 'nativephp/electron/node_modules') {
+        # A half-finished electron install still exits 0 from npm, then electron-vite reports
+        # "Electron uninstall" because path.txt and the binary are missing.
+        $marker = 'nativephp/electron/node_modules/electron/path.txt'
+        $binary = if (Test-Path -LiteralPath $marker) {
+            Join-Path 'nativephp/electron/node_modules/electron/dist' (Get-Content -LiteralPath $marker -Raw).Trim()
+        }
+        if (!$binary -or !(Test-Path -LiteralPath $binary)) {
+            Write-Warning 'The Electron runtime is incomplete (path.txt or the binary is missing). Remove nativephp/electron/node_modules/electron and rerun so npm reinstalls it.'
+        }
+    }
     if (!(Test-Path -LiteralPath 'public/build/manifest.json')) {
         Write-Warning 'public/build/manifest.json is missing; run npm run build first if the window renders unstyled.'
     }
