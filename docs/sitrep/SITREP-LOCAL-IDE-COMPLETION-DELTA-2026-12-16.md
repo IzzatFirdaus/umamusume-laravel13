@@ -12,7 +12,7 @@ PARTIAL - HOLD - DO NOT INTEGRATE - NOT RELEASE QUALIFIED.
 | End of this round | see section H (committed record) |
 | Roadmap | `7a236890` (tree `997e3ac9`), unchanged; no newer published evidence |
 | Master / master-candidate | `9520fc7a` / `581cef3a`, unchanged |
-| Local unique changed paths | six: `README.md`, `tools/native-dev.ps1`, four `docs/sitrep/SITREP-*2026-12-16*.md` |
+| Local unique changed paths | seven: `README.md`, `tools/native-dev.ps1`, five `docs/sitrep/SITREP-*2026-12-16*.md` (the count of six was taken before this delta record was committed) |
 | Overlap with Cloud changed paths | 0 |
 
 Seven commits existed at `c7ed8921`; this round adds two (launcher correction, this record).
