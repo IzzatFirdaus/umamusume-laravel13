@@ -1,0 +1,98 @@
+90fc8900e3c071b83318efda0b2360a1b6cb868a v24.22.3
+workspace 9160e48a21a2f2efc82469cab9fc8959a97ed2cfbe44863c492e6095dd0fb20c assets/app-Bol6Gijj.css f29a1faf52cd4a534a2f8a01cc704fd1ad273ea4ea391600d5cc64eb46b5aed5 129
+export 9160e48a21a2f2efc82469cab9fc8959a97ed2cfbe44863c492e6095dd0fb20c assets/app-Bol6Gijj.css f29a1faf52cd4a534a2f8a01cc704fd1ad273ea4ea391600d5cc64eb46b5aed5 129
+with generated views and docs 9160e48a21a2f2efc82469cab9fc8959a97ed2cfbe44863c492e6095dd0fb20c assets/app-Bol6Gijj.css f29a1faf52cd4a534a2f8a01cc704fd1ad273ea4ea391600d5cc64eb46b5aed5 129
+application source controls 79b581f6aae101a0d7b49877e0781d0a0f0fefb109003762124b2ba185772ca6 assets/app-Bsip2PD3.css a3a17d42552d76d58db3201631f12150c51df49194ae75e8b83c71ff5ef644bc 129
+public/build/assets/backdrop-daybreak-1920-D76h5JqI.webp                                      48.75 kB
+public/build/assets/backdrop-eva01-1920-9IDm56G6.webp                                         59.74 kB
+public/build/assets/backdrop-daybreak-2560-DZTOeyJo.webp                                      71.99 kB
+public/build/assets/backdrop-eva01-2560-DSQIRg_T.webp                                         89.51 kB
+public/build/assets/backdrop-midnight-1920-DKAwPVV8.webp                                     264.90 kB
+public/build/assets/backdrop-midnight-2560-Cc6Tsiyc.webp                                     349.27 kB
+public/build/assets/backdrop-dreamers-dawn-CTJXSFXH.png                                    2,832.04 kB
+
+> typecheck
+> vue-tsc -p tsconfig.vue.json --noEmit && tsc --noEmit
+
+✔ an Advisor request survives prefetch and can be retried after real navigation (67.066539ms)
+✔ all ten accents resolve in both ordinary bases and remain retained in both standalone bases (80.008772ms)
+✔ an incomplete response is never treated as an explicit null reset (0.413081ms)
+✔ history prefetch and delayed snapshots cannot regress a confirmed revision (0.353795ms)
+✔ revision parsing is exact and supports counters beyond Number precision (1.680459ms)
+✔ inconsistent effective/requested pairs and unknown IDs are refused (0.311821ms)
+✔ accent-only changes send the exact sparse set and reset bodies (0.416714ms)
+✔ ordinary changes omit an unchanged accent and include only an intentional accent change (0.333022ms)
+✔ only the exact dispatch receipt and immediate revision successor confirm a save (0.437255ms)
+✔ legacy receipts require an explicit null revision rather than a missing field (0.306631ms)
+✔ the real composable reacts to OS changes at an unchanged revision, owns one listener and disposes it (4.779264ms)
+✔ the resolver safely tolerates a server environment without browser APIs (0.308319ms)
+✔ SkillsPlanner renders the server whole-plan quote instead of recomputing it on the client (522.147935ms)
+✔ SkillsPlanner only posts a current selection once while adding a skill (295.547821ms)
+✔ committed Wide falls back, then gains tracks without sacrificing the tile floor (4.176179ms)
+✔ detects shifted cards, incorrect second row and overflow (0.954033ms)
+✔ distinguishes absent resources, mismatched filenames and a development client (0.383703ms)
+✔ the client search key is byte-for-byte equivalent to NameNormalizer on shared fixtures (185.820728ms)
+✔ the shared picker filters on the normalized key and keeps its select payload (282.351771ms)
+✔ the shared picker keeps its keyboard selection bound to a visible enabled option (136.599678ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1426.871041
+
+> test:mjs
+> node --test tests/Unit/career-skills-planner-quote.test.mjs tests/Unit/preferences-evidence.test.mjs
+
+✔ SkillsPlanner renders the server whole-plan quote instead of recomputing it on the client (513.685688ms)
+✔ SkillsPlanner only posts a current selection once while adding a skill (191.739248ms)
+✔ committed Wide falls back, then gains tracks without sacrificing the tile floor (4.458596ms)
+✔ detects shifted cards, incorrect second row and overflow (0.808243ms)
+✔ distinguishes absent resources, mismatched filenames and a development client (0.37758ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1052.585777
+✔ removing an existing violation passes (55.230818ms)
+✔ introducing a new violation fails (48.398959ms)
+✔ one violation added while another is removed still fails (56.012511ms)
+✔ moving a finding to another line is not a regression (49.816026ms)
+✔ a repeated identical violation is counted, not collapsed (77.734095ms)
+✔ a fatal rule stays fatal without --strict (88.755936ms)
+✔ approved token declarations in every family are not reported (40.549588ms)
+✔ a literal leaking into a nested rule inside a token block is still reported (46.817331ms)
+✔ a finding reports its true line after a multiline comment (78.29396ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 637.498687
+
+> test:ime
+> node tools/ime-attach-harness.mjs
+
+  PASS  attaches when the form exists at mount
+  PASS  a plain Enter is not suppressed
+  PASS  detaches on unmount
+  PASS  ref is null at mount (precondition)
+  PASS  the form appears only after the flip (precondition)
+  PASS  attaches to a form that appears AFTER mount
+  PASS  a composing Enter on the late form is suppressed
+  PASS  detaches when the form is removed
+  PASS  re-attaches on re-render without stacking
+
+IME ATTACH: all cases passed
+
+> lint:ui
+> node tools/ui-framework-check.mjs
+
+ui-framework-check: 448 finding(s)
