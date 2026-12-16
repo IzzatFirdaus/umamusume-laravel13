@@ -188,7 +188,7 @@ export async function probe({page,component,mode,theme,url,origin,issues,output,
         if (await placement.inputValue()!=='11') issues.push('lost original placement');
     }
     const writes = [];
-    for (const [i,step] of ['first','second','contradiction','disconnect','confirmed'].entries()) {
+    for (const [i,step] of ['first','second','contradiction','disconnect',...(manual ? [] : ['wrong-suffix']),'confirmed'].entries()) {
         const gate = Promise.withResolvers();
         await page.route(origin+'/fixture/race',async route=>{
             const request=route.request(), data=request.postDataJSON();
@@ -200,6 +200,10 @@ export async function probe({page,component,mode,theme,url,origin,issues,output,
             if(step==='contradiction') {
                 props.flash.status='Race recorded.';
                 Object.assign(props.races[0],{status:'Completed',placement:'11.5'});
+            }
+            if (step==='wrong-suffix') {
+                props.flash.status='Race recorded.';
+                Object.assign(props.races[0],{status:'Completed',placement:'11st'});
             }
             if(step==='confirmed') {
                 props.flash.status='Race recorded.';
@@ -226,7 +230,7 @@ export async function probe({page,component,mode,theme,url,origin,issues,output,
             const r=el.getBoundingClientRect();
             return [el.innerText,el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))];
         }));
-        if (step==='contradiction' && await page.getByText('Race recorded.',{exact:true}).count())
+        if (['contradiction','wrong-suffix'].includes(step) && await page.getByText('Race recorded.',{exact:true}).count())
             issues.push('contradictory success flash');
         const value=await placement.inputValue();
         checks.push({step,message,value,writes:writes.length,current});
@@ -234,6 +238,10 @@ export async function probe({page,component,mode,theme,url,origin,issues,output,
             if (value!=='' || message.length) issues.push('confirmation');
         } else if (value!=='11' || !message[0]?.[1] || !message[0][0].includes(i<2?'Check placement '+step:'not confirmed'))
             issues.push(step+' feedback or draft');
+        if (step==='wrong-suffix') {
+            await capture(step);
+            if (value!=='11') await placement.fill('11'); // keep the following positive control independent
+        }
         if(step==='disconnect') {
             const n=errors.indexOf('Failed to load resource: net::ERR_CONNECTION_RESET');
             if(n<0) issues.push('missing disconnect'); else errors.splice(n,1);

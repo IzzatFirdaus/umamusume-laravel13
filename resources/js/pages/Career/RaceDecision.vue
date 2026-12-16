@@ -283,8 +283,12 @@ const recordResult = (): void => {
                 const row = data.races?.find(race => race.id === id);
                 if (row?.status !== 'Completed') return false;
                 if (!placement) return row.placement === 'no placement';
-                const ordinal = row.placement?.match(/^(\d+)(?:st|nd|rd|th)$/);
-                return !!ordinal && Number(ordinal[1]) === Number(placement);
+                // RaceEntry::placementOrdinal() returns a canonical English ordinal.
+                // A matching numeric prefix alone cannot confirm the submitted result.
+                const rank = Number(placement);
+                if (!Number.isInteger(rank) || rank < 1 || rank > 99) return false;
+                const suffix = rank >= 11 && rank <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][rank % 10] ?? 'th');
+                return row.placement === `${rank}${suffix}`;
             }),
             onSuccess: page => {
                 if (page.props.flash?.status === 'Race recorded.') {
