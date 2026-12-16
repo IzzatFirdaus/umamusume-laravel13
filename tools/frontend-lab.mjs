@@ -1,5 +1,5 @@
 // Run from a private checkout after npm run build. No web server, PHP, or Playwright test config.
-import { prepare, probe } from './frontend-workflows.mjs';
+import { prepare, probe, task } from './frontend-workflows.mjs';
 import { fixture, routes, status } from './frontend-lab-fixtures.mjs';
 import { cockpit, training } from './frontend-lab-career.mjs';
 import { setupJourney } from './frontend-lab-setup.mjs';
@@ -28,6 +28,7 @@ function html(component, mode, theme, accent, url) {
     const props = fixture(component, mode, theme, accent, url);
     if (process.argv.includes('--recovery')) props.preferencesRevision = props.app.preferencesRevision = 'lab-7';
     const payload = JSON.stringify({
+        ...(task === 'retry-performance' ? { rescuedProps: ['performance'] } : {}),
         component,
         props,
         url,

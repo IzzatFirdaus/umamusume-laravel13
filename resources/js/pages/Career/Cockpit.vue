@@ -55,7 +55,7 @@ import BaseRadio from '@/components/Form/BaseRadio.vue';
 import { LinkButton, BaseButton } from '@/components/Form';
 import { Deferred, Head, router } from '@inertiajs/vue3';
 import { TURN_ENTRY_ENERGY_BANDS as energyBands, TURN_ENTRY_ENERGY_STATES as energyStates, TURN_ENTRY_STAT_FIELDS as statFields } from '../../domain/turnEntryFields';
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useVisitState } from '../../composables/useVisitState';
 
 interface Header {
@@ -255,8 +255,25 @@ onMounted(() => {
  * Inertia's defaults (`preserveState`, `preserveScroll`) are already what a retry wants, so a Trainer
  * who scrolled to the card does not land back at the top of the page.
  */
-const reloadPerformance = (): void => {
-    router.reload({ only: ['performance'] });
+const performanceHeading = ref<HTMLElement | null>(null);
+
+const reloadPerformance = (event: MouseEvent): void => {
+    const retry = event.currentTarget;
+    const restore = event.detail === 0 && retry instanceof HTMLElement && retry === document.activeElement;
+
+    router.reload({
+        only: ['performance'],
+        onFinish: async (visit) => {
+            // Deferred disables Retry while loading and removes it on recovery.
+            // Wait for its finish listener and Vue's patch. Respect focus moved elsewhere.
+            await nextTick();
+            await nextTick();
+            if (!restore || visit.cancelled || visit.interrupted || document.activeElement !== document.body) return;
+
+            if (retry.isConnected) retry.focus();
+            else performanceHeading.value?.focus();
+        },
+    });
 };
 
 const empty = computed(() => props.header.turn === 0);
@@ -1040,14 +1057,14 @@ const jumpToShop = (): void => {
                                     size="sm"
                                     :loading="reloading"
                                     label="Retry"
-                                    @click="reloadPerformance()"
+                                    @click="reloadPerformance"
                                 />
                             </section>
                         </template>
 
                         <template v-if="props.performance?.enabled">
                             <section aria-labelledby="career-performance-heading" class="card">
-                                <h2 id="career-performance-heading" class="text-lg font-semibold text-ink-strong">Performance</h2>
+                                <h2 ref="performanceHeading" tabindex="-1" id="career-performance-heading" class="text-lg font-semibold text-ink-strong">Performance</h2>
                                 <p class="sub">
                                     Five types, earned from training. No starting value, per-turn amount or Lesson
                                     cost is published, so no total is shown.

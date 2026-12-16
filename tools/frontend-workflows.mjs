@@ -1,3 +1,4 @@
+import { rescueFixture, retryPerformance } from './frontend-rescue.mjs';
 import {records, prepareRecords, recordProbe} from './frontend-records.mjs';
 import {captureStep} from './frontend-capture.mjs';
 import {runInputs,prepareRunInputs,runInputProbe} from './frontend-run-input.mjs';
@@ -21,6 +22,7 @@ import { prepareReference, referenceProbe, references } from './frontend-referen
 
 const corrections = {turn:'Career/TurnEdit',setup:'Career/Snapshot/Setup',confirm:'Career/Snapshot/Review'};
 export function prepare(pages) {
+    if (task === 'retry-performance') return rescueFixture();
     if (records.includes(task)) return prepareRecords(task,pages);
     if (runInputs.includes(task)) return prepareRunInputs(task,pages);
     if(tableTasks.includes(task)) return prepareTables(pages,task);
@@ -132,6 +134,7 @@ export function prepare(pages) {
 }
 
 export async function probe({page,component,mode,theme,url,origin,issues,output,name,errors}) {
+    if (task === 'retry-performance') return retryPerformance({page,component,url,origin,issues,output,name});
     if (records.includes(task)) return recordProbe({task,page,origin,issues,output,name});
     if (runInputs.includes(task)) return runInputProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if (creation.includes(task)) return creationProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
