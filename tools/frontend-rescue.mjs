@@ -1,3 +1,4 @@
+import { captureStep } from './frontend-capture.mjs';
 import { cockpit } from './frontend-lab-career.mjs';
 import { routes } from './frontend-lab-fixtures.mjs';
 
@@ -49,14 +50,19 @@ export async function retryPerformance({page, component, url, origin, issues, ou
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
         await page.unroute(endpoint);
         const target = step === 'moved' ? elsewhere : recovered ? heading : button;
-        const focused = await target.evaluate(el=>el===document.activeElement);
+        const focused = await target.evaluate((el,step)=>{
+            const r=el.getBoundingClientRect();
+            if (step === 'moved') return el===document.activeElement;
+            return el===document.activeElement && [r.top+2, r.bottom-2].every(y=>
+                el.contains(document.elementFromPoint(r.left+r.width/2,y)));
+        },step);
         const content = await panel.innerText();
         checks.push({step,seen,focused,content});
         if (!focused) issues.push(step+' focus');
         if (JSON.stringify(seen)!=='[["GET","performance"]]') issues.push('wrong reload');
         if (recovered ? !content.includes('+3') || await panel.getByText('Not recorded',{exact:true}).count()!==4 || await panel.getByRole('alert').count()!==0 :
             !await button.isEnabled() || !await panel.getByRole('alert').isVisible()) issues.push('wrong panel');
-        await page.screenshot({path:output+'/'+name+'-'+step+'.png'});
+        await captureStep(page,{path:output+'/'+name+'-'+step+'.png'});
     }
     return checks;
 }

@@ -1,3 +1,4 @@
+import { captureStep } from './frontend-capture.mjs';
 // Keyboard journeys for recorded careers. Never forward a request to a server.
 import { routes } from './frontend-lab-fixtures.mjs';
 import { prepareHistory } from './frontend-history.mjs';
@@ -73,7 +74,7 @@ export async function recordProbe({task,page,origin,issues,output,name}) {
         const expected = {'compare-axis':['A','B'],'compare-date':['Jan 1, 2026','Jan 2, 2026'],
             'compare-zero':['0','N/A'],'compare-equal':['A','A']}[task];
         const row = main.getByRole('rowheader',{name:field,exact:true}).locator('..');
-        const narrow = page.viewportSize().width<1024;
+        const narrow = await page.evaluate(() => window.innerWidth < 1024);
         const read = async index=>{
             const headings=await main.locator('thead th:visible a').allInnerTexts();
             const cells=(await row.locator('td:visible').allInnerTexts()).map(t=>t.split(', No Legacy')[0].trim());
@@ -101,7 +102,7 @@ export async function recordProbe({task,page,origin,issues,output,name}) {
         const finishes = await region.locator('tbody tr td:nth-child(3)').allInnerTexts();
         check('known and unrecorded finishes', finishes.join('|') === '1st|N/A', finishes);
         check('separate absent count', (await main.getByText('Finishes not recorded',{exact:true}).locator('..').locator('dd').innerText()).trim()==='1');
-        await page.screenshot({path:output+'/'+name+'-finishes.png'});
+        await captureStep(page,{path:output+'/'+name+'-finishes.png'});
         link = main.getByRole('link',{name:'Back to Cockpit',exact:true}).last();
         path = '/training-runs/1/cockpit';
     } else if (task.startsWith('entry-')) {
@@ -135,7 +136,7 @@ export async function recordProbe({task,page,origin,issues,output,name}) {
             hits:points.map(x=>el.contains(document.elementFromPoint(x,r.top+r.height/2)))};
     });
     check('keyboard destination',focused.visible && focused.hits.every(Boolean) && await link.getAttribute('href')===path,{path,...focused});
-    await page.screenshot({path:output+'/'+name+'-destination.png'});
+    await captureStep(page,{path:output+'/'+name+'-destination.png'});
     // Stop at the outgoing GET. Do not infer destination rendering from the placeholder.
     await page.route(origin+path,route=>route.fulfill({status:204}),{times:1});
     const [request] = await Promise.all([page.waitForRequest(origin+path,{timeout:4000}),page.keyboard.press('Enter')]);
