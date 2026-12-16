@@ -2,7 +2,7 @@ import { fixture, routes } from './frontend-lab-fixtures.mjs';
 import { cockpit } from './frontend-lab-career.mjs';
 import { createHash } from 'node:crypto';
 
-export const creation=['start-priorities','start-incomplete','start-contradiction','start-readback','start-reset','start-refusal','import-reset','import-refusal','import-preview','import-readback','import-contradiction','import-source','import-count'];
+export const creation=['start-review','start-changed','start-priorities','start-incomplete','start-contradiction','start-readback','start-reset','start-refusal','import-reset','import-refusal','import-preview','import-readback','import-contradiction','import-source','import-count'];
 const urlImport='/training-runs/import';
 const headers='turn,speed,stamina,power,guts,wit,sp,condition,energy,mood,fans'.split(',');
 const line='1,100,98,112,88,90,0,,72,,0';
@@ -29,7 +29,7 @@ export function prepareCreation(task,pages){
                 {label:'Holiday Season',year_label:'Senior',timing:'late December',turf:120000,dirt:80000,effect:'Unique Skill level up'},
             ],stamina_by_distance:{Sprint:{min:350,max:450},Mile:{min:450,max:550},Medium:{min:600,max:700},Long:{min:700,max:800}},
             speed_phrasing:null,duel:{win_sp:30,loss_sp:15,cap_points:4,gains:'stat gains, and +4 on the cap of the stat dueled',escalation_wins:6}}};
-        if(task==='start-priorities'){
+        if(task==='start-priorities'||task==='start-review'){
             const data=routes[key][1];
             data.saved=[1,2,4,5];
             data.independent={maxPrioritySkills:10,defaultPolicy:'balanced',
@@ -65,12 +65,71 @@ export async function creationProbe({task,page,component,mode,theme,url,origin,i
     const checks=[],writes=[];
     const check=(test,pass,info={})=>{checks.push({test,pass,...info});if(!pass)issues.push(test);};
     const props=structuredClone(fixture(component,mode,theme,null,url));
+    if(task==='start-review'){
+        const button=page.getByRole('button',{name:'Create the run',exact:true});
+        const ack=page.locator('#confirmed');
+        const policy=page.locator('#policy');
+        const endpoint=origin+'/career/setup/preflight';
+        const arm=async()=>{await ack.check();await button.waitFor();};
+        const blocked=async step=>{
+            const count=writes.length;
+            check(step+' disarmed',await button.isDisabled()&&!await ack.isChecked());
+            await button.dispatchEvent('click');
+            await page.waitForTimeout(180);
+            check(step+' forced activation blocked',writes.length===count);
+        };
+        const edits=[
+            ['unchanged',()=>{}],['repeated',()=>{}],
+            ['scenario',p=>Object.assign(p.contract.build.scenario,{key:'unity_cup',label:'Unity Cup'})],
+            ['form',p=>p.contract.build.trainee.form_label='Festival uniform'],
+            ['target',p=>p.contract.build.target={purpose:'race',purpose_label:'Race',distance:'Mile',surface:'Turf',style:null,targets:{Speed:650}}],
+            ['legacy',p=>p.contract.build.legacy.members[0].name='Alternate parent'],
+            ['deck',p=>Object.assign(p.contract.deck.slots[0].card,{id:87,name:'Updated relay'})],
+        ];
+        let step=0;
+        await page.route(endpoint,async route=>{
+            writes.push(route.request().postDataJSON());
+            edits[step][1](props);
+            props.errors={umamusume_id:'Review your draft.'};
+            await route.fulfill({headers:{'X-Inertia':'true'},json:{component,props,url,version:'lab'}});
+        });
+        await page.locator('[data-independent-training] summary').press('Enter');
+        await arm();
+        await page.locator('#independent').check();
+        await blocked('mode');
+        await arm();
+        await policy.selectOption('sprint');
+        await blocked('policy');
+        await arm();
+        await policy.selectOption('balanced');
+        await policy.selectOption('sprint');
+        await blocked('policy edit and undo');
+        await arm();
+        await page.locator('#priority-skills').selectOption('45');
+        await blocked('priority');
+        for(const [label] of edits){
+            const before=writes.length;
+            await arm();
+            await page.evaluate(()=>{window.finished=false;document.addEventListener('inertia:finish',()=>window.finished=true,{once:true});});
+            await button.press('Enter');
+            await page.waitForFunction(()=>window.finished);
+            await page.waitForTimeout(120);
+            const focus=await page.evaluate(()=>document.activeElement.closest('[role=alert]')?.innerText);
+            check(label+' focused refusal',!!focus?.includes('Review your draft.')&&focus.includes('confirm again'),{focus});
+            check(label+' retained choices',await policy.inputValue()==='sprint'&&await page.getByRole('button',{name:'Remove Steady Pace'}).count()===1);
+            check(label+' exact payload',writes.length===before+1 && writes[before].independent===true && writes[before].policy==='sprint'
+                && String(writes[before].priority_skills)==='45' && Object.keys(writes[before]).length===3,{body:writes[before]});
+            if(label==='repeated')await page.screenshot({path:output+'/'+name+'-repeated.png'});
+            await blocked(label);
+            step++;
+        }
+        return checks;
+    }
     if(task==='start-priorities'){
         const startButton=page.getByRole('button',{name:'Create the run'});
         const pick=page.locator('#priority-skills');
         await page.locator('[data-independent-training] summary').press('Enter');
         await page.locator('#independent').check();
-        await page.locator('#confirmed').check();
         await pick.selectOption('42');
         await pick.selectOption('45');
         await page.getByRole('button',{name:'Remove Steady Pace'}).press('Enter');
@@ -87,6 +146,7 @@ export async function creationProbe({task,page,component,mode,theme,url,origin,i
             await finished;
             await page.waitForTimeout(300);
         };
+        await page.locator('#confirmed').check();
         await attempt();
         check('independent payload',writes[0].independent===true&&writes[0].policy==='balanced'&&String(writes[0].priority_skills)==='42,45',{body:writes[0]});
         const review=page.getByRole('link',{name:'Review unavailable priority skills'});
@@ -109,7 +169,15 @@ export async function creationProbe({task,page,component,mode,theme,url,origin,i
         await page.screenshot({path:output+'/'+task+'-'+name+'-returned.png'});
         const missing=page.getByRole('button',{name:/Remove .*42/});
         check('withdrawn priority remains removable',await missing.count()===1 && await startButton.isDisabled());
+        check('refusal requires acknowledgement',!await page.locator('#confirmed').isChecked());
+        await page.locator('#confirmed').check();
+        check('unavailable still blocks',await startButton.isDisabled());
+        await startButton.dispatchEvent('click');
+        await page.waitForTimeout(150);
+        check('acknowledgement cannot bypass missing skill',writes.length===1);
         if(await missing.count()) await missing.press('Enter');
+        check('removal requires fresh acknowledgement',!await page.locator('#confirmed').isChecked());
+        await page.locator('#confirmed').check();
         if(await startButton.isEnabled())await attempt();
         check('retry retains only current priority',String(writes[1]?.priority_skills)==='45',{body:writes[1]});
         return checks;
@@ -141,6 +209,7 @@ export async function creationProbe({task,page,component,mode,theme,url,origin,i
             props.flash={status:start?message:null,error:null};
             return route.fulfill({headers:{'X-Inertia':'true'},json:{component,props,url,version:'lab'}});
         }
+        if(task==='start-changed') props.contract.build.trainee={...trainee,id:18,name:'Replacement trainee'};
         props.errors={[start?'umamusume_id':preview?'turns.0.speed':'notes']:refusal};
         if(!start){
             props.preview=null;
@@ -150,7 +219,17 @@ export async function creationProbe({task,page,component,mode,theme,url,origin,i
     });
     const button=start?page.getByRole('button',{name:'Create the run'}):page.locator('form button[type=submit]');
     if(start){
+        if(task==='start-changed'){
+            const ack=page.locator('#confirmed');
+            await ack.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+            const text=await ack.evaluate(el=>el.labels[0].innerText);
+            check('creation consequences',text.includes('separate confirmation')&&!text.includes('only exit'),{text});
+            await page.screenshot({path:output+'/'+task+'-'+name+'-consent.png'});
+        }
         check('ack required',await button.isDisabled());
+        if(task==='start-incomplete'){
+            check('no misleading enable hint',!(await page.locator('body').innerText()).includes('Confirm these details to enable'));
+        }
         await page.locator('#confirmed').check();
         if(task==='start-incomplete'){
             check('missing trainee and scenario block',await button.isDisabled());
@@ -194,6 +273,14 @@ export async function creationProbe({task,page,component,mode,theme,url,origin,i
         check('reconciliation visible',/not confirmed|could not confirm|check (?:all |the |your )?careers|may have|couldn.t confirm/i.test(await page.locator('body').innerText()));
     }else{
         check('visible refusal',(await page.locator('body').innerText()).includes(refusal));
+        if(task==='start-changed'){
+            const ack=page.locator('#confirmed');
+            check('new identity needs acknowledgement',await button.isDisabled()&&!await ack.isChecked());
+            await button.dispatchEvent('click');
+            await page.waitForTimeout(350);
+            check('unacknowledged replacement blocked',writes.length===1,{count:writes.length});
+            await ack.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+        }
         if(!start&&!preview){
             const retained=(await page.locator('#import-notes').inputValue()).length;
             check('retain latest notes',retained===5001&&writes[0].notes.length===5001,{retained,submitted:writes[0].notes.length});

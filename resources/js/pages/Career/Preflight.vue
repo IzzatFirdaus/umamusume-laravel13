@@ -254,20 +254,6 @@ const form = useForm<{
 });
 const alert = ref<HTMLElement | null>(null);
 
-// A refused write comes back with the section's message. The alert is focused rather than left for a
-// Trainer to find, because the refusal is the whole answer to the press (WCAG 2.2, SC 3.3.1).
-watch(
-    () => form.hasErrors,
-    async (hasErrors: boolean) => {
-        if (!hasErrors) {
-            return;
-        }
-
-        await nextTick();
-        alert.value?.focus();
-    },
-);
-
 /*
  * The scenario's own rules, as the configuration states them (`contract.build.scenario.asks`).
  *
@@ -454,8 +440,6 @@ const attention = computed((): { sentence: string; tone: 'clear' | 'attention' }
 /** What `StartCareerRequest` refuses without, and nothing else: a scenario and a trainee. */
 const canStart = computed((): boolean => props.contract.build.scenario !== null && props.contract.build.trainee !== null);
 
-const acknowledged = ref(false);
-
 const startBlocker = computed((): string | null => {
     const absent: string[] = [];
 
@@ -500,6 +484,22 @@ const prioritySkillRows = computed(() => prioritySkills.value.map(id => {
     return { id, name: skill?.name ?? 'Unavailable skill #' + id, unavailable: !skill };
 }));
 const missingPriority = computed(() => independent.value && prioritySkillRows.value.some(row => row.unavailable));
+
+// Local comparison only. The session draft has no revision and some commit-time
+// values (including card levels) are absent from the reviewed contract.
+const review = computed(() => JSON.stringify([
+    props.contract.build, props.contract.deck, props.contract.target,
+    independent.value, independent.value ? policy.value : null,
+    independent.value ? prioritySkillRows.value : [],
+]));
+const confirmedReview = ref<string | null>(null);
+const acknowledged = computed({
+    get: () => confirmedReview.value === review.value,
+    set: (checked: boolean) => { confirmedReview.value = checked ? review.value : null; },
+});
+
+// A change followed by an undo must not silently restore consent.
+watch(review, () => { acknowledged.value = false; }, { flush: 'sync' });
 
 /** Add the skill the select named, then reset the control so the same list can offer it again later. */
 const addPrioritySkill = (event: Event): void => {
@@ -551,6 +551,9 @@ const start = (): void => {
     // The three idle-mode facts ride on this same PUT, which is the page's only write: a second form
     // would be a second door to one act (`SHR-1`). Absent `independent` is the ordinary career, and
     // `independentConfig()` reads it as null.
+    // Consume consent before dispatch, including repeated refusals of identical facts.
+    acknowledged.value = false;
+    form.clearErrors();
     form.independent = independent.value;
     form.policy = independent.value ? policy.value : null;
     form.priority_skills = independent.value ? prioritySkills.value : [];
@@ -707,7 +710,7 @@ const CAREER_TURNS = props.careerTurns;
                  break that invariant. Gated on `canStart` so it does not compete with
                  `startBlocker`'s own sentence when a required step is missing. -->
             <p
-                v-if="canStart && !acknowledged"
+                v-if="canStart && !acknowledged && !form.processing && !uncertain && !missingPriority"
                 data-ack-hint
                 class="basis-full text-xs text-ink-muted sm:order-first sm:basis-auto sm:mr-auto"
             >
@@ -733,7 +736,7 @@ const CAREER_TURNS = props.careerTurns;
             class="mt-4 rounded-md border border-risk bg-raised p-3 text-sm text-risk"
         >
             <p v-if="uncertain">{{ warning }} <a href="/training-runs" class="inline-flex min-h-11 items-center underline">All careers</a></p>
-            <p v-else class="font-semibold">The career was not created.</p>
+            <p v-else class="font-semibold">The career was not created. Review the details and confirm again.</p>
             <a v-if="missingPriority" href="#priority-skills" class="inline-flex min-h-11 items-center underline"
                 @click.prevent="revealPriorities">Review unavailable priority skills</a>
             <ul class="mt-1 list-disc pl-5">
@@ -1209,13 +1212,14 @@ const CAREER_TURNS = props.careerTurns;
                             v-model="acknowledged"
                             type="checkbox"
                             id="confirmed"
+                            :disabled="form.processing || uncertain"
                             class="mt-0.5"
                         />
-                        <span>I understand this creates an Active run that cannot be un-created; retirement is the only exit.</span>
+                        <span>I understand this creates an Active run. I can complete or retire it later. Deletion requires separate confirmation and permanently removes the run and its records.</span>
                     </label>
 
-                    <p v-if="!acknowledged" role="status" class="mt-2 text-sm text-ink-muted">
-                        Acknowledge the above to enable "Create the run".
+                    <p v-if="canStart && !acknowledged && !form.processing && !uncertain" role="status" class="mt-2 text-sm text-ink-muted">
+                        {{ missingPriority ? 'Remove unavailable priority skills before creating the run.' : 'Confirm these details to enable “Create the run”.' }}
                     </p>
 
                     <!--

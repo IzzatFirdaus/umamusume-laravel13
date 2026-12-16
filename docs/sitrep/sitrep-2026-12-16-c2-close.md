@@ -1,0 +1,13 @@
+# Trainer Desk v3.0.0 · Cloud handoff and C2 evidence · 16 December 2026
+
+**PARTIAL — HOLD — DO NOT INTEGRATE — NOT RELEASE QUALIFIED**
+
+## Preflight consent checkpoint
+
+Owner confirmed mcode stopped writing and Cloud is sole writer. GitHub and local base caae98ec0f0baf8b3850ffc77d4f91010f9af1a7, tree 9a8afd08831c099dbb09dcccc9e3c791402b9e09, Preflight blob f67c30c93e9d030421ee38bcc84fde1cdc21d662. No newer mcode commit found. Continued the prior Cloud session's two uncommitted files. Main retains integration.
+
+[Matched results and full-resolution screenshots](../audits/2026-12-16-c2-close/consent/). Standard, open navigation preference, dark 390×900 and light 1440×900, synthetic Inertia PUT only. Four baseline mounts on 4aa6633f…88421, sixteen corrected mounts on 18139aa1707c013fb713b347d49fec01429624ea1f1bd0b99213205f0b2f88aa. Replay frontend-lab.mjs --workflow NAME --axe for start-review, start-changed, start-priorities, start-refusal, start-readback, start-contradiction, start-incomplete and start-reset. Red review2 and red correspond to start-review and start-changed against the earlier compiled assets.
+
+- A previous confirmation survived a refused write returning another trainee. Repeated synthetic dispatch submitted that replacement. The new guard consumes consent before dispatch, checks the material currently displayed, and invalidates edits even after undo. The alert asks for another review. Cancellation and transport ambiguity require checking existing careers. R6-27 copy now distinguishes completion, retirement and separately confirmed permanent deletion.
+- 198 check records including focus measurements. Tested repeated identical refusals, form, scenario, target, parent and deck changes, training mode, policy, undo, retained priorities and forced clicks, missing skill 42 with a retry containing only 45, pending, interruption and contradictory identity. Refusal tests exercise returned facts together with the write guard. They do not isolate a background server change. Independent review examined both widths, found a misleading incomplete hint and challenged assertion placement. The corrected assertion failed on the intermediate build and passed before ticking the box on the final build. Strict Vue/TypeScript and Vite passed.
+- SetupDraft exposes no draft revision. StartCareerRequest composes session facts, including deck card_level, which PreflightController does not expose in deckSection. The local comparison cannot protect another tab, invisible facts or exactly-once creation. The browser still sends only independent, policy and priority_skills. No server change, persistent creation, kernel or database execution.
