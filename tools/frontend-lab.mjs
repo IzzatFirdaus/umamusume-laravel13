@@ -648,6 +648,9 @@ async function render(browser, component, mode, width, height, theme = 'light', 
             return route.abort();
         });
         const page = await context.newPage();
+        if (process.argv.includes('--forced')) await page.emulateMedia({
+            forcedColors:'active', colorScheme:theme === 'light' ? 'light' : 'dark', reducedMotion:'reduce',
+        });
         page.on('pageerror', (e) => errors.push(e.message));
         page.on('console', (m) => {
             if (m.type() === 'error') errors.push(m.text());
@@ -670,6 +673,7 @@ async function render(browser, component, mode, width, height, theme = 'light', 
         });
         await page.evaluate(() => document.fonts.ready);
         const name = [component.replaceAll('/', '-'), mode, width, theme || 'os', collapsed ? 'rail' : 'open',
+            ...(process.argv.includes('--forced') ? ['forced'] : []),
             ...(zoom ? ['zoom'+zoom] : []),
             ...(process.argv.includes('--edges') && accent ? [accent] : [])].join(
             '-',
@@ -734,6 +738,10 @@ async function render(browser, component, mode, width, height, theme = 'light', 
         const pref = component === 'Preferences/Edit';
         const issues = pref ? verifyGrid(state) : [];
         const probes = [];
+        if (process.argv.includes('--states') || component === 'Career/Snapshot/Review') {
+            const { inspectAccess } = await import('./frontend-access.mjs');
+            state.access = await inspectAccess(page,component,issues);
+        }
         if (zoom) {
             const scale = await page.evaluate(() => ({ dpr: devicePixelRatio, css: [innerWidth, innerHeight] }));
             if (scale.dpr !== zoom) issues.push('native zoom mismatch');
@@ -1199,6 +1207,23 @@ try {
             [1920,'standard','light',false], [1440,'wide','dark',false], [1440,'wide','light',true],
             [1280,'compact','eva01',false], [390,'standard','dark',false], [320,'compact','light',false],
         ]) await render(browser, 'Preferences/Edit', mode, width, 1080, theme, rail, 'symboli-rudolf');
+    } else if (process.argv.includes('--states') || process.argv.includes('--empty-snapshot')) {
+        if (process.argv.includes('--empty-snapshot')) {
+            const snapshot = pages()['Career/Snapshot/Review'];
+            Object.assign(snapshot[1].fields[0],{state:'not_provided',display:'Not provided · Speed'});
+            routes['Career/Snapshot/Review'] = snapshot;
+        }
+        for (const component of Object.keys(routes).filter(key => process.argv.includes('--states')
+            ? routes[key][0].startsWith('/career/setup') : key === 'Career/Snapshot/Review')) {
+            if (process.argv.includes('--states')) Object.assign(routes[component][1], {saved:[1,3], visited:[1,2,3,4]});
+            if (process.argv.includes('--workflow-zoom')) {
+                for (const zoom of [1,2,4]) await render(browser,component,'standard',1280,960,'dark',false,null,zoom);
+            } else {
+                for (const mode of process.argv.includes('--layouts') ? ['standard','wide','compact'] : ['standard'])
+                    for (const width of [320,1280]) for (const theme of ['light','dark'])
+                        await render(browser,component,mode,width,900,theme);
+            }
+        }
     } else if (process.argv.includes('--workflow')) {
         const component = prepare(pages());
         if (process.argv.includes('--preflight-matrix')) {

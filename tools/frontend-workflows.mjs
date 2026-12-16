@@ -89,7 +89,11 @@ export function prepare(pages) {
         routes[corrections.confirm] = pages[corrections.confirm];
         routes['Career/Cockpit'] = ['/training-runs/1/cockpit',cockpit()];
         Object.assign(routes['Career/Cockpit'][1].run,{umamusume_id:1,scenario:'ura_finale'});
-        Object.assign(pages[corrections.confirm][1].fields[0],{value:0,state:'known',state_label:'Known',display:'0'});
+        Object.assign(pages[corrections.confirm][1].fields[0],{value:0,state:'known',state_label:'Known',display:'Known · Speed 0'});
+        pages[corrections.confirm][1].fields.push(
+            {key:'wit',label:'Wit',state:'unknown',state_label:'Unknown',value:null,display:'Unknown · Wit'},
+            {key:'guts',label:'Guts',state:'not_provided',state_label:'Not provided',value:null,display:'Not provided · Guts'},
+        );
         Object.assign(pages[corrections.confirm][1],{has_draft:true,payload:{
             ...pages[corrections.setup][1].draft,
             speed:0,field_states:{speed:'known',wit:'unknown'},notes:'Fixture note',

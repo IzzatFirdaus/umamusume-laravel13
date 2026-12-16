@@ -173,6 +173,7 @@ const treatment = (state: string): string => {
         </p>
 
         <section aria-labelledby="snapshot-review-heading" class="mt-6 max-w-3xl rounded-md border border-rule bg-panel p-4">
+            <h2 id="snapshot-review-heading" class="sr-only">Snapshot fields</h2>
             <ul class="mt-3 grid gap-2 g-2">
                 <li
                     v-for="field in props.fields"
