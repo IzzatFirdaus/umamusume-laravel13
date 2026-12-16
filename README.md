@@ -102,6 +102,28 @@ form and the POST that submits it, so every form in the pass comes back a 419. `
 `array` for the test suite, which is the right choice there and the wrong one for a browser. The
 shared database stays untouched, so the before-and-after fingerprint comparison means something.
 
+### NativePHP desktop development
+
+The desktop target is the real NativePHP/Electron application, not `artisan serve`. One
+repository-owned launcher, IDE-agnostic (works from PowerShell, Windows Terminal, VS Code,
+PhpStorm, Cursor or an agent shell):
+
+```powershell
+pwsh -NoProfile -File tools/native-dev.ps1            # launch the desktop app
+pwsh -NoProfile -File tools/native-dev.ps1 -CheckOnly # diagnose prerequisites, launch nothing
+```
+
+It removes `ELECTRON_RUN_AS_NODE` (even empty: the variable makes Electron behave as Node and
+hangs packaging on a locked `.asar`) from the process only, never the global environment, then
+runs `php artisan native:run` (`native:serve` is deprecated). The electron scaffold lives in
+`nativephp/electron`; first run installs its node_modules and compiles the plugin.
+
+Data boundary (verified in the installed NativePHP source, not assumed): in development
+(`APP_DEBUG=true`) NativePHP switches the default SQLite connection to `database/nativephp.sqlite`
+and migrates it on first launch, so the Trainer database `database/database.sqlite` is never the
+target. Packaged builds use `%APPDATA%/Trainer Desk/database/database.sqlite` instead. Backend
+edits (PHP, Blade, config) need an app restart; frontend edits go through the Vite dev server.
+
 ## Fetch Engine
 
 Thirteen sources are declared in `config/uma.php`: `gametora-characters`, `gametora-character-cards`, `gametora-race-catalog`, `gametora-racetracks`, `gametora-races`, `gametora-race-fans`, `gametora-race-rewards`, `gametora-skills`, `gametora-character-profiles`, `gametora-support-cards`, `gametora-support-effects`, `gametora-ura-objectives`, `gametora-artwork`. Twelve have a parser and a document to parse. The thirteenth is an **asset host** (`ADR-0021`): it declares directory shapes rather than a document, has no parser and no seed file, `uma:fetch` steps over it, and `uma:fetch-art` is its only reader. It lives in this array so the SSRF allowlist covers the host every request goes to, rather than leaving a second place a URL could hide.
