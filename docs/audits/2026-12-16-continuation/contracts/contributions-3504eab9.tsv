@@ -1,0 +1,199 @@
+line	path	content vs roadmap	action
+candidate	.github/workflows/nativephp-windows.yml	unique	manual review
+candidate	app/Services/Advisor/AdvisorSnapshot.php	already integrated	retain
+candidate	resources/js/pages/Career/Cockpit.vue	conflicting or unresolved	manual review
+candidate	tools/check-electron-env.php	unique	manual review
+candidate	tools/provision-browser-eval.ps1	unique	manual review
+c3	app/Http/Controllers/Career/SkillsPlannerController.php	unique	whole C3
+c3	app/Http/Controllers/TrainingRunController.php	unique	whole C3
+c3	app/Http/Requests/StoreRunSkillRequest.php	unique	whole C3
+c3	app/Services/Career/CareerGoalEvidence.php	unique	whole C3
+c3	app/Services/Career/RunSkillInventory.php	unique	whole C3
+c3	app/Services/Career/TeamPanelBuilder.php	unique	whole C3
+c3	config/imported_run_evidence.php	unique	whole C3
+c3	database/seeders/RosyDreamsRiceShowerSeeder.php	unique	whole C3
+c3	resources/js/components/career/SkillPlanRow.vue	unique	whole C3
+c3	resources/js/components/career/TeamOverview.vue	conflicting or unresolved	whole C3
+c3	resources/js/components/career/UnityCupEditor.vue	conflicting or unresolved	whole C3
+c3	resources/js/pages/Career/SkillsPlanner.vue	unique	whole C3
+c3	resources/js/pages/Career/TeamEdit.vue	conflicting or unresolved	whole C3
+c3	routes/web.php	unique	whole C3
+c3	tests/Feature/CareerSkillsPlannerTest.php	unique	whole C3
+c3	tests/Feature/ImportedCareerGoalEvidenceTest.php	unique	whole C3
+c3	tests/Feature/ImportedRunSkillEvidenceTest.php	unique	whole C3
+c3	tests/Feature/RunSkillInventoryTest.php	unique	whole C3
+c3	tests/Feature/SeededProvenanceNoteRefreshTest.php	unique	whole C3
+c3	tests/Feature/TeamEditTest.php	unique	whole C3
+c3	tests/Feature/UnityCupRosterSeedTest.php	unique	whole C3
+c3	tests/Unit/CareerSkillsPlannerQuoteConsumptionTest.php	unique	whole C3
+c3	tests/Unit/career-skills-planner-quote.test.mjs	unique	whole C3
+c3	tools/c3-source-check.php	unique	whole C3
+c3	tools/frontend-lab-fixtures.mjs	unique	whole C3
+c3	tools/frontend-lab.mjs	conflicting or unresolved	whole C3
+appearance	app/Actions/UpdatePreferences.php	unique	after C3
+appearance	app/Http/Controllers/PreferenceController.php	unique	after C3
+appearance	app/Models/Preference.php	unique	after C3
+appearance	package.json	unique	owner-gated
+appearance	resources/js/composables/useAppearance.ts	unique	after C3
+appearance	resources/js/layouts/AppLayout.vue	unique	after C3
+appearance	resources/js/pages/Preferences/Edit.vue	unique	after C3
+appearance	resources/js/pages/Preferences/preferencePayload.ts	unique	after C3
+appearance	tests/Feature/PreferenceAppearanceContractTest.php	unique	after C3
+appearance	tests/Unit/appearance-state.test.mjs	unique	after C3
+appearance	tools/frontend-lab.mjs	conflicting or unresolved	after C3
+retry	app/Actions/UpdatePreferences.php	unique	after C2 reconciliation
+retry	app/Http/Controllers/PreferenceController.php	unique	after C2 reconciliation
+retry	app/Models/Preference.php	unique	after C2 reconciliation
+retry	package.json	unique	owner-gated
+retry	resources/js/composables/useAppearance.ts	unique	after C2 reconciliation
+retry	resources/js/layouts/AppLayout.vue	unique	after C2 reconciliation
+retry	resources/js/pages/Preferences/Edit.vue	unique	after C2 reconciliation
+retry	resources/js/pages/Preferences/preferencePayload.ts	unique	after C2 reconciliation
+retry	tests/Feature/PreferenceAppearanceContractTest.php	unique	after C2 reconciliation
+retry	tests/Unit/appearance-state.test.mjs	unique	after C2 reconciliation
+retry	tools/frontend-lab.mjs	conflicting or unresolved	after C2 reconciliation
+boundaries	resources/js/components/support/DeckSummary.vue	equivalent	retain
+boundaries	resources/js/components/support/SupportSlot.vue	equivalent	retain
+boundaries	resources/js/pages/Career/DeckSelect.vue	equivalent	retain
+boundaries	resources/js/pages/Career/TrainingDetail.vue	equivalent	retain
+boundaries	tools/frontend-lab.mjs	conflicting or unresolved	compare overlapping fixes
+boundaries	tools/verify-appearance.py	equivalent	retain
+cloud	ARCHITECTURE-ESSENTIALS.md	unique	isolate variant
+cloud	app/Actions/StoreSupportCards.php	unique	isolate variant
+cloud	app/Http/Controllers/Career/SaveVeteranController.php	unique	isolate variant
+cloud	app/Http/Controllers/CatalogController.php	unique	isolate variant
+cloud	app/Http/Controllers/DatabaseController.php	unique	isolate variant
+cloud	app/Http/Controllers/SkillController.php	unique	isolate variant
+cloud	app/Http/Controllers/SupportCardController.php	unique	isolate variant
+cloud	app/Http/Controllers/VeteranController.php	unique	isolate variant
+cloud	app/Http/Resources/SupportCardResource.php	unique	isolate variant
+cloud	app/Http/Resources/UmamusumeResource.php	unique	isolate variant
+cloud	app/Models/SupportCard.php	unique	isolate variant
+cloud	app/Services/Advisor/AdvisorAnalysis.php	unique	isolate variant
+cloud	app/Services/Advisor/AdvisorExplainer.php	unique	isolate variant
+cloud	app/Services/Advisor/CloudflareExplanationProvider.php	unique	isolate variant
+cloud	app/Services/Advisor/RaceOutcomeClaim.php	unique	isolate variant
+cloud	app/Services/DataPipeline/PipelineRunner.php	unique	isolate variant
+cloud	app/Services/DataPipeline/SnapshotReference.php	unique	isolate variant
+cloud	app/Services/DatabaseSafety/DatabaseGuard.php	unique	isolate variant
+cloud	app/Services/Legacy/StartingCapProjection.php	unique	isolate variant
+cloud	composer.json	unique	owner-gated
+cloud	composer.lock	unique	owner-gated
+cloud	config/database-safety.php	unique	isolate variant
+cloud	database/migrations/2026_12_14_120000_add_snapshot_provenance_to_support_cards.php	unique	isolate variant
+cloud	package.json	already integrated	retain
+cloud	resources/css/app.css	conflicting or unresolved	isolate variant
+cloud	resources/js/components/Form/SearchableSkillPicker.vue	already integrated	retain
+cloud	resources/js/components/career/NextDecision.vue	already integrated	retain
+cloud	resources/js/components/career/TeamRoster.vue	already integrated	retain
+cloud	resources/js/components/career/UnityCupEditor.vue	already integrated	retain
+cloud	resources/js/components/scenario/TrackblazerPanel.vue	unique	isolate variant
+cloud	resources/js/components/ui/PageHeader.vue	already integrated	retain
+cloud	resources/js/layouts/AppLayout.vue	already integrated	retain
+cloud	resources/js/pages/Career/BuildTarget.vue	already integrated	retain
+cloud	resources/js/pages/Career/Cockpit.vue	already integrated	retain
+cloud	resources/js/pages/Career/ConfirmDelete.vue	conflicting or unresolved	isolate variant
+cloud	resources/js/pages/Career/EventDecision.vue	already integrated	retain
+cloud	resources/js/pages/Career/InheritanceEvent.vue	already integrated	retain
+cloud	resources/js/pages/Career/Preflight.vue	conflicting or unresolved	isolate variant
+cloud	resources/js/pages/Career/RaceDecision.vue	conflicting or unresolved	isolate variant
+cloud	resources/js/pages/Career/RacePlanner.vue	conflicting or unresolved	isolate variant
+cloud	resources/js/pages/Career/Result.vue	already integrated	retain
+cloud	resources/js/pages/Career/ScenarioSelect.vue	already integrated	retain
+cloud	resources/js/pages/Career/SkillsPlanner.vue	already integrated	retain
+cloud	resources/js/pages/Career/TraineeProfile.vue	already integrated	retain
+cloud	resources/js/pages/Career/TraineeSelect.vue	already integrated	retain
+cloud	resources/js/pages/Career/TrainingDetail.vue	already integrated	retain
+cloud	resources/js/pages/Catalog/Show.vue	unique	isolate variant
+cloud	resources/js/pages/Database/Sparks.vue	already integrated	retain
+cloud	resources/js/pages/Legacy/Builder.vue	already integrated	retain
+cloud	resources/js/pages/Preferences/Edit.vue	already integrated	retain
+cloud	resources/js/pages/Skills/Show.vue	conflicting or unresolved	isolate variant
+cloud	resources/js/pages/Support/Builder.vue	unique	isolate variant
+cloud	resources/js/pages/SupportCards/Show.vue	unique	isolate variant
+cloud	resources/js/pages/Veterans/Compare.vue	already integrated	retain
+cloud	tests/Feature/AdvisorRevisionTest.php	unique	isolate variant
+cloud	tests/Feature/DatabaseSafetyTest.php	unique	isolate variant
+cloud	tests/Feature/StoreSupportCardsTest.php	unique	isolate variant
+cloud	tests/Unit/ProvenanceAndForecastTest.php	unique	isolate variant
+cloud	tests/Unit/career-skills-planner-quote.test.mjs	already integrated	retain
+cloud	tests/Unit/preferences-evidence.test.mjs	already integrated	retain
+cloud	tests/Unit/skill-search-key.test.mjs	already integrated	retain
+cloud	tests/browser/career-training-detail.spec.ts	unique	isolate variant
+cloud	tests/browser/career-training-leave-guard.spec.ts	already integrated	retain
+cloud	tools/frontend-lab-career.mjs	already integrated	retain
+cloud	tools/frontend-lab-fixtures.mjs	already integrated	retain
+cloud	tools/frontend-lab-pages.json	already integrated	retain
+cloud	tools/frontend-lab-setup.mjs	unique	isolate variant
+cloud	tools/frontend-lab.mjs	conflicting or unresolved	isolate variant
+cloud	tools/frontend-preview.mjs	already integrated	retain
+cloud	tools/preferences-evidence.mjs	already integrated	retain
+roadmap	SCREEN_SPEC.md	unique	review together
+roadmap	project-status.md	unique	review together
+roadmap	resources/css/app.css	unique	review together
+roadmap	resources/js/components/Form/BaseInput.vue	unique	review together
+roadmap	resources/js/components/career/TeamGradeStrip.vue	unique	review together
+roadmap	resources/js/components/career/TeamOverview.vue	unique	review together
+roadmap	resources/js/components/career/TeamRoster.vue	unique	review together
+roadmap	resources/js/components/career/UnityCupEditor.vue	unique	review together
+roadmap	resources/js/components/catalog/TraineeCatalog.vue	unique	review together
+roadmap	resources/js/components/database/DatabaseNav.vue	unique	review together
+roadmap	resources/js/components/legacy/AncestryNode.vue	unique	review together
+roadmap	resources/js/components/review/CandidateForm.vue	unique	review together
+roadmap	resources/js/components/review/ReviewFeedback.vue	unique	review together
+roadmap	resources/js/components/review/reviewReceipt.ts	unique	review together
+roadmap	resources/js/components/skills/SkillCatalog.vue	unique	review together
+roadmap	resources/js/components/support/DeckSummary.vue	unique	review together
+roadmap	resources/js/components/support/SupportSlot.vue	unique	review together
+roadmap	resources/js/components/ui/Pagination.vue	unique	review together
+roadmap	resources/js/composables/useTransfer.ts	unique	review together
+roadmap	resources/js/pages/Career/Cockpit.vue	unique	review together
+roadmap	resources/js/pages/Career/ConfirmDelete.vue	unique	review together
+roadmap	resources/js/pages/Career/DeckSelect.vue	unique	review together
+roadmap	resources/js/pages/Career/Preflight.vue	unique	review together
+roadmap	resources/js/pages/Career/RaceDecision.vue	unique	review together
+roadmap	resources/js/pages/Career/RacePlanner.vue	unique	review together
+roadmap	resources/js/pages/Career/RunSettings.vue	unique	review together
+roadmap	resources/js/pages/Career/SaveVeteran.vue	unique	review together
+roadmap	resources/js/pages/Career/Snapshot/Review.vue	unique	review together
+roadmap	resources/js/pages/Career/Snapshot/Setup.vue	unique	review together
+roadmap	resources/js/pages/Career/TeamEdit.vue	unique	review together
+roadmap	resources/js/pages/Career/Timeline.vue	unique	review together
+roadmap	resources/js/pages/Career/TrainingDetail.vue	unique	review together
+roadmap	resources/js/pages/Career/TurnEdit.vue	unique	review together
+roadmap	resources/js/pages/Database/Sources.vue	unique	review together
+roadmap	resources/js/pages/Help.vue	unique	review together
+roadmap	resources/js/pages/Legacy/Builder.vue	unique	review together
+roadmap	resources/js/pages/Legacy/Compare.vue	unique	review together
+roadmap	resources/js/pages/Legacy/Index.vue	unique	review together
+roadmap	resources/js/pages/Review/Detail.vue	unique	review together
+roadmap	resources/js/pages/Review/Index.vue	unique	review together
+roadmap	resources/js/pages/Runs/Create.vue	unique	review together
+roadmap	resources/js/pages/Runs/Import.vue	unique	review together
+roadmap	resources/js/pages/Skills/Show.vue	unique	review together
+roadmap	resources/js/pages/SupportCards/Index.vue	unique	review together
+roadmap	resources/js/pages/Veterans/Index.vue	unique	review together
+roadmap	resources/js/pages/Veterans/Show.vue	unique	review together
+roadmap	resources/js/pages/Veterans/TransferRequests.vue	unique	review together
+roadmap	tools/check-frontend-build.mjs	unique	review together
+roadmap	tools/frontend-access.mjs	unique	review together
+roadmap	tools/frontend-capture.mjs	unique	review together
+roadmap	tools/frontend-creation.mjs	unique	review together
+roadmap	tools/frontend-help.mjs	unique	review together
+roadmap	tools/frontend-history.mjs	unique	review together
+roadmap	tools/frontend-lab-pages.json	unique	review together
+roadmap	tools/frontend-lab.mjs	unique	review together
+roadmap	tools/frontend-lifecycle.mjs	unique	review together
+roadmap	tools/frontend-paging.mjs	unique	review together
+roadmap	tools/frontend-records.mjs	unique	review together
+roadmap	tools/frontend-reference.mjs	unique	review together
+roadmap	tools/frontend-review.mjs	unique	review together
+roadmap	tools/frontend-run-input.mjs	unique	review together
+roadmap	tools/frontend-tables.mjs	unique	review together
+roadmap	tools/frontend-team-add.mjs	unique	review together
+roadmap	tools/frontend-team-unity.mjs	unique	review together
+roadmap	tools/frontend-team.mjs	unique	review together
+roadmap	tools/frontend-transfers.mjs	unique	review together
+roadmap	tools/frontend-workflows.mjs	unique	review together
+roadmap	tools/preferences-study.mjs	unique	review together
+roadmap	tools/verify-appearance.py	unique	review together
