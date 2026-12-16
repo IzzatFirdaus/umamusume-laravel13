@@ -3,7 +3,7 @@
 // Never read workspace storage or run PHP. Pass a new, disposable output path.
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync, realpathSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { resolve, relative, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 
@@ -21,10 +21,11 @@ function inventory(label,dir) {
     const path=resolve(dir,'public/build');
     const files=Object.fromEntries(readdirSync(path,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>{
         const file=resolve(f.parentPath,f.name);
-        return [file.slice(path.length+1),hash(readFileSync(file))];
+        return [relative(path,file).split(sep).join('/'),hash(readFileSync(file))];
     }));
     const file=JSON.parse(readFileSync(path+'/manifest.json'))['resources/css/app.css'].file;
     const css=readFileSync(path+'/'+file,'utf8');
+    assert.ok(files[file], 'CSS missing from inventory: '+file);
     console.log(label,files['manifest.json'],file,files[file],Object.keys(files).length);
     for(const utility of ['.justify-items-center{','.sr-only{','.min-h-11{']) assert.ok(css.includes(utility),utility);
     assert.doesNotMatch(css,/\/img\/backdrop\.webp|z-index:17030[12]/);
