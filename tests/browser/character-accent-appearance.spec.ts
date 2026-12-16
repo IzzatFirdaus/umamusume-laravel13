@@ -31,9 +31,9 @@ const ACCENTS: readonly AccentId[] = ['special-week', 'rice-shower', 'gold-ship'
  */
 type Palette = { accent: string; ink: string; action: string; on: string };
 const LIGHT: Record<AccentId, Palette> = {
-    'special-week': { accent: '#9C287E', ink: '#8C2471', action: '#9C287E', on: '#FFFFFF' },
+    'special-week': { accent: '#8C2471', ink: '#8C2471', action: '#8C2471', on: '#FFFFFF' },
     'rice-shower': { accent: '#384A86', ink: '#384A86', action: '#384A86', on: '#FFFFFF' },
-    'gold-ship': { accent: '#AB2340', ink: '#9A203A', action: '#AB2340', on: '#FFFFFF' },
+    'gold-ship': { accent: '#991F39', ink: '#9A203A', action: '#991F39', on: '#FFFFFF' },
     'silence-suzuka': { accent: '#087A46', ink: '#065F37', action: '#087342', on: '#FFFFFF' },
     'tokai-teio': { accent: '#366CB1', ink: '#1F5294', action: '#245EAA', on: '#FFFFFF' },
     'mejiro-mcqueen': { accent: '#00787F', ink: '#005C62', action: '#006F75', on: '#FFFFFF' },

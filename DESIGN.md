@@ -835,13 +835,16 @@ untouched. `--color-brand-accent-soft`, `--color-ring`, and every gameplay, focu
 and provenance role are preserved.
 
 All twenty character-mode combinations (10 × light/dark) use the same four approved semantic roles.
-The three pilot palettes are preserved unchanged from their accepted values; the seven added
-characters carry their own approved pairs.
+The three pilot palettes are preserved from their accepted values, with one owner O-8 Option C
+amendment (2026-12-17): the light Special Week and Gold Ship `--color-brand-accent` and
+`--color-primary-action` values move to `#8C2471` and `#991F39` for the 1.2:1 stripe guard, ink
+roles preserved; every other palette value is unchanged. The seven added characters carry their own
+approved pairs.
 
 | Base | Character | `--color-brand-accent` | `--color-brand-accent-ink` | `--color-primary-action` | `--color-on-primary-action` |
 |---|---|---|---|---|---|
-| light | `special-week` | `#9C287E` | `#8C2471` | `#9C287E` | `#FFFFFF` |
-| light | `gold-ship` | `#AB2340` | `#9A203A` | `#AB2340` | `#FFFFFF` |
+| light | `special-week` | `#8C2471` | `#8C2471` | `#8C2471` | `#FFFFFF` |
+| light | `gold-ship` | `#991F39` | `#9A203A` | `#991F39` | `#FFFFFF` |
 | light | `agnes-tachyon` | `#1A777B` | `#115A5E` | `#156E73` | `#FFFFFF` |
 | dark | `special-week` | `#EE6DCB` | `#EE6DCB` | `#EE6DCB` | `#050A1B` |
 | dark | `gold-ship` | `#FF8098` | `#FF8098` | `#FF8098` | `#050A1B` |

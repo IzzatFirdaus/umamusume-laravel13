@@ -23,9 +23,9 @@ ROLES = {"brand-accent", "brand-accent-ink", "primary-action", "on-primary-actio
 SURFACES = ("page", "panel", "raised", "sunken", "brand-accent-soft")
 PILOT = {
     "light": {
-        "special-week": ("#9C287E", "#8C2471", "#9C287E", "#FFFFFF"),
+        "special-week": ("#8C2471", "#8C2471", "#8C2471", "#FFFFFF"),
         "rice-shower": ("#384A86", "#384A86", "#384A86", "#FFFFFF"),
-        "gold-ship": ("#AB2340", "#9A203A", "#AB2340", "#FFFFFF"),
+        "gold-ship": ("#991F39", "#9A203A", "#991F39", "#FFFFFF"),
     },
     "dark": {
         "special-week": ("#EE6DCB", "#EE6DCB", "#EE6DCB", "#050A1B"),
