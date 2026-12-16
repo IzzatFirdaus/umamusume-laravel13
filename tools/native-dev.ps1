@@ -38,16 +38,34 @@ try {
 
     if ($phpLine -ne '8.5 x64') { throw 'NativePHP development on Windows uses PHP 8.5 x64.' }
     if ($nodeLine -notmatch '^v2[4-9]\.') { throw 'NativePHP development uses Node 24 or newer.' }
-    if (Test-Path -LiteralPath 'nativephp/electron/node_modules') {
+    if (Test-Path -LiteralPath 'nativephp/electron/node_modules/electron') {
         # A half-finished electron install still exits 0 from npm, then electron-vite reports
-        # "Electron uninstall" because path.txt and the binary are missing.
-        $marker = 'nativephp/electron/node_modules/electron/path.txt'
-        $binary = if (Test-Path -LiteralPath $marker) {
-            Join-Path 'nativephp/electron/node_modules/electron/dist' (Get-Content -LiteralPath $marker -Raw).Trim()
+        # "Electron uninstall" because path.txt or the binary is missing. Report the exact state;
+        # repairing it is left to an authorised dependency operation.
+        $electronDir = 'nativephp/electron/node_modules/electron'
+        $marker = Join-Path $electronDir 'path.txt'
+        $state = if (!(Test-Path -LiteralPath $marker)) {
+            'path.txt missing'
+        } else {
+            $target = "$(Get-Content -LiteralPath $marker -Raw)".Trim()
+            if ($target -ceq '') {
+                'path.txt empty'
+            } else {
+                $binary = Join-Path (Join-Path $electronDir 'dist') $target
+                $resolved = [IO.Path]::GetFullPath($binary)
+                $distRoot = [IO.Path]::GetFullPath((Join-Path $electronDir 'dist'))
+                if (!$resolved.StartsWith($distRoot, [StringComparison]::OrdinalIgnoreCase)) {
+                    "path.txt invalid ($target escapes dist)"
+                } elseif (!(Test-Path -LiteralPath $resolved -PathType Leaf)) {
+                    "executable missing ($target)"
+                }
+            }
         }
-        if (!$binary -or !(Test-Path -LiteralPath $binary)) {
-            Write-Warning 'The Electron runtime is incomplete (path.txt or the binary is missing). Remove nativephp/electron/node_modules/electron and rerun so npm reinstalls it.'
+        if ($state) {
+            Write-Warning "The Electron runtime is incomplete: $state. Repair it with an authorised dependency operation (npm ci in nativephp/electron); the launcher does not modify dependencies."
         }
+    } else {
+        Write-Warning 'nativephp/electron/node_modules/electron is absent; native:run installs dependencies on launch.'
     }
     if (!(Test-Path -LiteralPath 'public/build/manifest.json')) {
         Write-Warning 'public/build/manifest.json is missing; run npm run build first if the window renders unstyled.'
