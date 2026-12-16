@@ -1,0 +1,34 @@
+1 node tools/frontend-lab.mjs --workflow create-withdrawn
+Runs-Create-standard-390-dark-open [
+  'notes locked during /training-runs',
+  'withdrawn card cannot be retried',
+  'reselection explained'
+] []
+Runs-Create-standard-1440-light-open [
+  'notes locked during /training-runs',
+  'withdrawn card cannot be retried',
+  'reselection explained'
+] []
+1 node tools/frontend-lab.mjs --workflow file-remap
+Runs-Import-standard-390-dark-open [ 'row edit retains mapping' ] []
+Runs-Import-standard-1440-light-open [ 'row edit retains mapping' ] []
+1 node tools/frontend-lab.mjs --workflow file-source
+Runs-Import-standard-390-dark-open [
+  'notes locked during /training-runs/import/preview',
+  'notes locked during /training-runs/import/preview',
+  'notes locked during /training-runs/import'
+] []
+Runs-Import-standard-1440-light-open [
+  'notes locked during /training-runs/import/preview',
+  'notes locked during /training-runs/import/preview',
+  'notes locked during /training-runs/import'
+] []
+1 node tools/frontend-lab.mjs --workflow file-remap
+Runs-Import-standard-390-dark-open [ 'row edit retains mapping', 'quoted comma is one column' ] []
+Runs-Import-standard-1440-light-open [ 'row edit retains mapping', 'quoted comma is one column' ] []
+1 node tools/frontend-lab.mjs --workflow table-compare
+Skills-Show-standard-390-dark-open [ 'comparison marker scope' ] []
+Skills-Show-standard-1440-light-open [ 'comparison marker scope' ] []
+1 node tools/frontend-lab.mjs --workflow file-remap
+Runs-Import-standard-390-dark-open [ 'merged header needs mapping' ] []
+Runs-Import-standard-1440-light-open [ 'merged header needs mapping' ] []
