@@ -690,7 +690,7 @@ function relatedCount(type: 'sameCondition' | 'sameClassCode' | 'sameClassCodeAn
             <p class="note mt-3">
                 <span class="g" aria-hidden="true">○</span>
                 <span class="flex-1">
-                    Rows where the two skills differ are marked <span class="text-ink-strong font-semibold"><span aria-hidden="true">≠ </span>differs</span>.
+                    Only Type, Class code, Unique, Base SP cost, Condition and Precondition can be marked <span class="text-ink-strong font-semibold"><span aria-hidden="true">≠ </span>differs</span>.
                     Engine tokens are printed as-is; N/A means the source records nothing for that property.
                 </span>
             </p>

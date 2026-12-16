@@ -4,7 +4,7 @@ import {cockpit} from './frontend-lab-career.mjs';
 import {prepareCreation} from './frontend-creation.mjs';
 import {createHash} from 'node:crypto';
 
-export const runInputs=['create-direct','create-card','create-stale','create-path','file-prefix','create-reset','create-conflict','file-source','file-reset','file-refuse','file-switch','file-conflict'];
+export const runInputs=['create-withdrawn','file-remap','create-direct','create-card','create-stale','create-path','file-prefix','create-reset','create-conflict','file-source','file-reset','file-refuse','file-switch','file-conflict'];
 const headers='turn,speed,stamina,power,guts,wit,sp,condition,energy,mood,fans';
 const line='1,100,98,112,88,90,0,,72,,0', csv=headers+'\n'+line;
 const run={umamusume_id:'7',scenario:'ura_finale',status:'Active',notes:'Edited notes'};
@@ -47,12 +47,14 @@ export async function runInputProbe({task,page,component,mode,theme,url,origin,i
         try{
             await button.press('Enter');
             await request;
-            if(target.endsWith('/preview') && task!=='file-switch'){
+            if(target.endsWith('/preview') && !['file-switch','file-remap'].includes(task)){
                 const paste=page.getByRole('button',{name:'Paste',exact:true});
                 check('source locked while reading',await paste.isDisabled() && await file.isDisabled());
                 if(await paste.isDisabled())await paste.evaluate(el=>el.click());
                 check('upload retained',await file.count()===1);
             }
+            const notes=page.locator(!upload?'#create-notes':target.endsWith('/preview')?'#import-notes':'#preview-notes');
+            check('notes locked during '+target,await notes.isDisabled());
             if(burst)await button.evaluate(el=>el.form.requestSubmit());
             await page.waitForTimeout(180);
         }finally{release()}
@@ -70,6 +72,7 @@ export async function runInputProbe({task,page,component,mode,theme,url,origin,i
         if(refuse){
             const props=returned(component);
             props.old=body;
+            if(task==='create-withdrawn') props.roster[0].cards[0].selectionId=72;
             props.errors={notes:'The notes field must not be greater than 5000 characters.'};
             return reply(route,component,props);
         }
@@ -84,6 +87,7 @@ export async function runInputProbe({task,page,component,mode,theme,url,origin,i
             if(task==='create-stale')props.header.logged_turns=1;
             props.flash={status:'Run created.',error:null};
         }
+        if(task==='create-withdrawn')props.run.notes='Corrected';
         return reply(route,destination,props,task==='create-path'?'/wrong/training-runs/1/cockpit':undefined);
     });
     if(upload){
@@ -94,18 +98,43 @@ export async function runInputProbe({task,page,component,mode,theme,url,origin,i
             const file=form.get('file');
             const text=file?.name?await file.text():form.get('csv');
             const metadata={filename:file?.name??null,notes:form.get('notes'),csv:text};
+            const mapped=task==='file-remap'?headers.split(',').map((_,i)=>form.get('mapping['+i+']')):null;
+            if(mapped)check('preview mapping',mapped.join(',')===headers);
             uploads.push(metadata);
             await gate;
             const props=returned(component);
             // Chromium serializes textarea line breaks as CRLF in multipart fields.
-            if(text!==(file?.name?csv:headers+'\r\n'+line)){
+            if(text!==(file?.name?csv:(mapped?headers.replace('turn,','round,'):headers)+'\r\n'+line)){
                 props.errors={turns:'That file has no usable turn rows. The first line must be the header: '+headers.split(',').join(', ')+'.'};
                 return reply(route,component,props);
             }
             props.preview={run:{...run,notes:metadata.notes},source:file?.name||'pasted CSV ('+createHash('md5').update(text).digest('hex').slice(0,8)+')',
-                csv:text,turns:[Object.fromEntries(line.split(',').map((v,i)=>[headers.split(',')[i],v||null]))],mapping:null};
+                csv:text,turns:[Object.fromEntries(line.split(',').map((v,i)=>[headers.split(',')[i],v||null]))],mapping:mapped};
             return reply(route,component,props,preview);
         });
+        if(task==='file-remap'){
+            const input=page.locator('#import-csv');
+            const mapping=page.locator('#import-mapping-0');
+            const custom=csv.replace('turn,','round,');
+            await input.fill(custom);
+            await mapping.selectOption('turn');
+            await input.fill(custom+'1');
+            check('row edit retains mapping',await mapping.inputValue()==='turn');
+            await input.fill(custom.replace('round,','different,'));
+            check('header change resets mapping',await mapping.inputValue()==='');
+            await input.fill(csv.replace('turn,','"Round, number",'));
+            check('quoted comma is one column',await page.locator('select[id^=import-mapping-]').count()===headers.split(',').length);
+            await input.fill(csv.replace('turn,speed','"turn,speed"'));
+            check('merged header needs mapping',await page.locator('select[id^=import-mapping-]').count()===headers.split(',').length-1);
+            await input.fill(custom+'1');
+            await mapping.selectOption('turn');
+            await input.fill(custom);
+            await post(preview);
+            await page.locator('#preview-notes').fill('Edited notes');
+            await post(target);
+            check('commit retains mapped CSV',writes[0]?.mapping?.join(',')===headers && writes[0]?.csv===custom.replace('\n','\r\n'));
+            return checks;
+        }
         await page.getByRole('button',{name:'Upload',exact:true}).click();
         await pick('bad.csv',headers+'\n');
         if(task==='file-switch'){
@@ -128,13 +157,29 @@ export async function runInputProbe({task,page,component,mode,theme,url,origin,i
         if(task==='file-refuse')refuse=true;
     }else{
         check('cancel targets careers',await page.getByRole('link',{name:'Cancel',exact:true}).first().getAttribute('href')==='/training-runs');
-        if(task==='create-direct'){
+        if(task==='create-direct'||task==='create-withdrawn'){
             refuse=true;
             await page.locator('#create-notes').fill('x'.repeat(5001));
             await post(target,true);
             check('refused edit retained',(await page.locator('#create-notes').inputValue()).length===5001);
             check('refusal focused',await page.evaluate(()=>document.activeElement?.matches('[role=alert], [aria-invalid=true]')));
             await capture('refusal');
+            if(task==='create-withdrawn'){
+                await page.locator('#create-notes').fill('Corrected');
+                await button.evaluate(el=>el.form.requestSubmit());
+                await page.waitForTimeout(350);
+                check('withdrawn card cannot be retried',writes.length===1);
+                check('reselection explained',/choose.*again|select.*again/i.test(await page.locator('main').innerText()));
+                const picker=page.locator('#trainee-combobox');
+                check('empty picker focused',await picker.inputValue()==='' && await picker.evaluate(el=>el===document.activeElement));
+                await picker.fill('Test');
+                await picker.press('ArrowDown');
+                await picker.press('Enter');
+                refuse=false;
+                await post(target);
+                check('new selection sent',writes.length===2 && String(writes.at(-1).character_card_id)==='72' && writes.at(-1).notes==='Corrected');
+                return checks;
+            }
             refuse=false;
         }
         await page.locator('#create-notes').fill('Edited notes');

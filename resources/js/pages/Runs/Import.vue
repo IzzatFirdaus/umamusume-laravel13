@@ -117,7 +117,7 @@ function onFile(event: Event): void {
     void file.text().then((text) => {
         if (form.file !== file) return;
         const first = text.split(/\r?\n/).find((line) => line.trim() !== '') ?? '';
-        fileHeaders.value = first.trim() === '' ? [] : first.split(',').map((cell) => cell.trim().toLowerCase());
+        fileHeaders.value = headerCells(first);
     });
 }
 
@@ -143,6 +143,31 @@ const CANONICAL = ['turn', 'speed', 'stamina', 'power', 'guts', 'wit', 'sp', 'co
 
 const fileHeaders = ref<string[]>([]);
 
+// Match the server's single header line, including quoted commas and doubled quotes.
+function headerCells(line: string): string[] {
+    if (!line.trim()) return [];
+    const cells: string[] = [];
+    let value = '';
+    let quoted = false;
+    for (let i = 0; i < line.length; i++) {
+        const char = line[i];
+        if (char === '"' && (quoted || !value.trim())) {
+            if (quoted && line[i + 1] === '"') {
+                value += '"';
+                i++;
+            } else {
+                quoted = !quoted;
+            }
+        } else if (char === ',' && !quoted) {
+            cells.push(value.trim().toLowerCase());
+            value = '';
+        } else {
+            value += char;
+        }
+    }
+    return [...cells, value.trim().toLowerCase()];
+}
+
 const sourceHeaders = computed<string[]>(() => {
     if (mode.value === 'upload') {
         return fileHeaders.value;
@@ -150,21 +175,24 @@ const sourceHeaders = computed<string[]>(() => {
 
     const first = form.csv.split(/\r?\n/).find((line) => line.trim() !== '') ?? '';
 
-    return first.trim() === '' ? [] : first.split(',').map((cell) => cell.trim().toLowerCase());
+    return headerCells(first);
 });
 
 const mapping = ref<string[]>([]);
 
 watch(
     sourceHeaders,
-    (headers) => {
+    (headers, previous) => {
+        if (previous?.length === headers.length && headers.every((name, i) => name === previous[i])) return;
         mapping.value = headers.map((header) => (CANONICAL.includes(header) ? header : ''));
     },
     { immediate: true },
 );
 
 const needsMapping = computed(
-    () => sourceHeaders.value.length > 0 && sourceHeaders.value.join(',') !== CANONICAL.join(','),
+    () => sourceHeaders.value.length > 0 && (
+        sourceHeaders.value.length !== CANONICAL.length || sourceHeaders.value.some((name, index) => name !== CANONICAL[index])
+    ),
 );
 
 const mappingProblem = computed<string | null>(() => {
@@ -550,7 +578,7 @@ const breadcrumb = computed(() =>
                 :aria-busy="submitting"
                 @submit.prevent="confirmImport"
             >
-                <div class="min-w-0 flex flex-col gap-4 xl:col-span-2">
+                <fieldset :disabled="submitting" class="min-w-0 flex flex-col gap-4 xl:col-span-2">
                     <Card>
                         <h2>Identity and position</h2>
 
@@ -725,7 +753,7 @@ const breadcrumb = computed(() =>
                             </table>
                         </div>
                     </Card>
-                </div>
+                </fieldset>
 
                 <div class="flex flex-col gap-4">
                     <Card>
@@ -758,7 +786,7 @@ const breadcrumb = computed(() =>
                             <BaseButton type="submit" variant="primary" :disabled="uncertain || submitting" :loading="submitting">
                                 {{ submitting ? 'Importing…' : `Import ${preview.turns.length} turn${preview.turns.length === 1 ? '' : 's'}` }}
                             </BaseButton>
-                            <LinkButton href="/training-runs/import" variant="secondary">Start over</LinkButton>
+                            <LinkButton :inert="submitting" href="/training-runs/import" variant="secondary">Start over</LinkButton>
                         </div>
                     </Card>
                 </div>
@@ -779,7 +807,7 @@ const breadcrumb = computed(() =>
                 :aria-busy="form.processing"
                 @submit.prevent="previewImport"
             >
-                <div class="min-w-0 xl:col-span-2">
+                <fieldset :disabled="form.processing" class="min-w-0 xl:col-span-2">
                     <Card padding="lg">
                         <h2>Source</h2>
 
@@ -929,7 +957,7 @@ const breadcrumb = computed(() =>
                             <BaseButton type="submit" variant="primary" :disabled="uncertain || form.processing" :loading="form.processing">
                                 {{ form.processing ? 'Reading the file…' : 'Preview import' }}
                             </BaseButton>
-                            <LinkButton href="/training-runs" variant="secondary">Cancel</LinkButton>
+                            <LinkButton :inert="form.processing" href="/training-runs" variant="secondary">Cancel</LinkButton>
                         </div>
 
                         <p class="note mt-4">
@@ -940,7 +968,7 @@ const breadcrumb = computed(() =>
                             </span>
                         </p>
                     </Card>
-                </div>
+                </fieldset>
 
                 <div class="flex flex-col gap-4">
                     <Card>

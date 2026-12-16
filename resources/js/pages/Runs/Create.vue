@@ -9,7 +9,7 @@ import Textarea from '../../components/ui/Textarea.vue';
 import Select from '../../components/ui/Select.vue';
 import { BaseButton, LinkButton } from '../../components/Form';
 import { Head, useForm } from '@inertiajs/vue3';
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 
 interface CardRow {
     selectionId: number;
@@ -104,6 +104,7 @@ const parentOptions = computed(() => [
 ]);
 
 function onCommit(hit: { trainee: TraineeRow; card: CardRow }): void {
+    withdrawn.value = false;
     form.umamusume_id = String(hit.trainee.umamusumeId);
     // A cardless row writes nothing: `character_card_id` is nullable and the request accepts a run
     // naming the trainee alone, which is the only claim she can honestly make with nothing confirmed.
@@ -114,6 +115,18 @@ function onClear(): void {
     form.umamusume_id = '';
     form.character_card_id = '';
 }
+
+// A refusal can refresh the roster while Inertia preserves the old input and picker.
+const withdrawn = ref(false);
+const pickerVersion = ref(0);
+watch(() => props.roster, roster => {
+    if (!form.character_card_id && !form.umamusume_id) return;
+    const trainee = roster.find(row => String(row.umamusumeId) === form.umamusume_id);
+    if (trainee && (!form.character_card_id || trainee.cards.some(card => String(card.selectionId) === form.character_card_id))) return;
+    onClear();
+    withdrawn.value = true;
+    pickerVersion.value++;
+}, { immediate: true });
 
 const pending = ref(false);
 const uncertain = ref(false);
@@ -132,6 +145,10 @@ function interrupt(): false {
 
 function submit(): void {
     if (pending.value || form.processing || uncertain.value) return;
+    if (withdrawn.value) {
+        document.getElementById('trainee-combobox')?.focus();
+        return;
+    }
     pending.value = true;
     const sent = form.data();
     const trainee = props.roster.find(row => row.umamusumeId === Number(sent.umamusume_id));
@@ -200,7 +217,7 @@ function submit(): void {
                 <template v-if="uncertain">{{ warning }} <a href="/training-runs" class="inline-flex min-h-11 items-center underline">All careers</a></template>
                 <template v-else>{{ Object.values(form.errors)[0] }}</template>
             </div>
-            <Card padding="lg">
+            <Card as="fieldset" class="min-w-0" :disabled="pending" padding="lg">
                 <h2>Career</h2>
 
                 <div>
@@ -215,9 +232,10 @@ function submit(): void {
 
                     <div class="mt-1">
                         <TraineeCombobox
+                            :key="pickerVersion"
                             :roster="roster"
-                            :initial-trainee-id="previous('umamusume_id')"
-                            :initial-card-id="previous('character_card_id')"
+                            :initial-trainee-id="form.umamusume_id"
+                            :initial-card-id="form.character_card_id"
                             :invalid="form.errors.umamusume_id !== undefined"
                             @commit="onCommit"
                             @clear="onClear"
@@ -229,6 +247,7 @@ function submit(): void {
                         confirmed records the trainee alone.
                     </p>
 
+                    <p v-if="withdrawn" role="alert" class="mt-1 text-sm text-risk">This selection is no longer available. Choose a trainee and costume again.</p>
                     <p v-if="form.errors.umamusume_id" id="create-umamusume_id-error" role="alert" class="mt-1 text-xs font-semibold text-risk">{{ form.errors.umamusume_id }}</p>
                     <p v-if="form.errors.character_card_id" id="create-character_card_id-error" role="alert" class="mt-1 text-xs font-semibold text-risk">{{ form.errors.character_card_id }}</p>
                 </div>
@@ -358,7 +377,7 @@ function submit(): void {
                     <BaseButton type="submit" variant="primary" :disabled="pending || uncertain" :loading="form.processing">
                         {{ form.processing ? 'Creating…' : 'Create run' }}
                     </BaseButton>
-                    <LinkButton href="/training-runs" variant="secondary">Cancel</LinkButton>
+                    <LinkButton :inert="pending" href="/training-runs" variant="secondary">Cancel</LinkButton>
                 </div>
             </Card>
         </form>

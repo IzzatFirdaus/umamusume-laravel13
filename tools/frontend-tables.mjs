@@ -79,6 +79,10 @@ export async function tableProbe({page,task,issues,output,name}) {
         if(!after[1]||(before[1]>before[0]&&after[0]<=before[2]))issues.push('keyboard region');
     }
     if(task==='table-compare'){
+        const comparison=page.locator('section[aria-labelledby="compare"]');
+        const legend=await comparison.locator('p').last().innerText();
+        if(!['Type','Class code','Unique','Base SP cost','Condition','Precondition'].every(label=>legend.includes(label))
+            ||await comparison.locator('[data-differs]').count()!==2)issues.push('comparison marker scope');
         const inks=await page.locator('[aria-labelledby="compare"] a,[data-differs]').evaluateAll(els=>els.map(el=>{
             const layers=[];
             for(let p=el;p;p=p.parentElement){
