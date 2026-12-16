@@ -1,0 +1,482 @@
+[
+  {
+    "frame": "Career-TeamEdit-standard-1280-dark-open-zoom1",
+    "text": "Win",
+    "size": "14px",
+    "foreground": [
+      127.0,
+      233.0,
+      207.0
+    ],
+    "background": [
+      18.0,
+      34.0,
+      79.0
+    ],
+    "ratio": 10.573802632035317
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1280-dark-open-zoom1",
+    "text": "Speed",
+    "size": "14px",
+    "foreground": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "background": [
+      26.0,
+      47.0,
+      102.0
+    ],
+    "ratio": 12.786241844655486
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1280-dark-open-zoom1",
+    "text": "Stamina",
+    "size": "14px",
+    "foreground": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "background": [
+      26.0,
+      47.0,
+      102.0
+    ],
+    "ratio": 12.786241844655486
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1280-dark-open-zoom1",
+    "text": "Power",
+    "size": "14px",
+    "foreground": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "background": [
+      26.0,
+      47.0,
+      102.0
+    ],
+    "ratio": 12.786241844655486
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1280-dark-open-zoom1",
+    "text": "Guts",
+    "size": "14px",
+    "foreground": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "background": [
+      26.0,
+      47.0,
+      102.0
+    ],
+    "ratio": 12.786241844655486
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1280-dark-open-zoom1",
+    "text": "Wit",
+    "size": "14px",
+    "foreground": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "background": [
+      26.0,
+      47.0,
+      102.0
+    ],
+    "ratio": 12.786241844655486
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1280-dark-open-zoom2",
+    "text": "Win",
+    "size": "14px",
+    "foreground": [
+      127.0,
+      233.0,
+      207.0
+    ],
+    "background": [
+      18.0,
+      34.0,
+      79.0
+    ],
+    "ratio": 10.573802632035317
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1280-dark-open-zoom2",
+    "text": "Speed",
+    "size": "14px",
+    "foreground": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "background": [
+      26.0,
+      47.0,
+      102.0
+    ],
+    "ratio": 12.786241844655486
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1280-dark-open-zoom2",
+    "text": "Stamina",
+    "size": "14px",
+    "foreground": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "background": [
+      26.0,
+      47.0,
+      102.0
+    ],
+    "ratio": 12.786241844655486
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1280-dark-open-zoom2",
+    "text": "Power",
+    "size": "14px",
+    "foreground": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "background": [
+      26.0,
+      47.0,
+      102.0
+    ],
+    "ratio": 12.786241844655486
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1280-dark-open-zoom2",
+    "text": "Guts",
+    "size": "14px",
+    "foreground": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "background": [
+      26.0,
+      47.0,
+      102.0
+    ],
+    "ratio": 12.786241844655486
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1280-dark-open-zoom2",
+    "text": "Wit",
+    "size": "14px",
+    "foreground": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "background": [
+      26.0,
+      47.0,
+      102.0
+    ],
+    "ratio": 12.786241844655486
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1280-dark-open-zoom4",
+    "text": "Win",
+    "size": "14px",
+    "foreground": [
+      127.0,
+      233.0,
+      207.0
+    ],
+    "background": [
+      18.0,
+      34.0,
+      79.0
+    ],
+    "ratio": 10.573802632035317
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1280-dark-open-zoom4",
+    "text": "Speed",
+    "size": "14px",
+    "foreground": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "background": [
+      26.0,
+      47.0,
+      102.0
+    ],
+    "ratio": 12.786241844655486
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1280-dark-open-zoom4",
+    "text": "Stamina",
+    "size": "14px",
+    "foreground": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "background": [
+      26.0,
+      47.0,
+      102.0
+    ],
+    "ratio": 12.786241844655486
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1280-dark-open-zoom4",
+    "text": "Power",
+    "size": "14px",
+    "foreground": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "background": [
+      26.0,
+      47.0,
+      102.0
+    ],
+    "ratio": 12.786241844655486
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1280-dark-open-zoom4",
+    "text": "Guts",
+    "size": "14px",
+    "foreground": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "background": [
+      26.0,
+      47.0,
+      102.0
+    ],
+    "ratio": 12.786241844655486
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1280-dark-open-zoom4",
+    "text": "Wit",
+    "size": "14px",
+    "foreground": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "background": [
+      26.0,
+      47.0,
+      102.0
+    ],
+    "ratio": 12.786241844655486
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1440-light-open",
+    "text": "Win",
+    "size": "14px",
+    "foreground": [
+      15.0,
+      107.0,
+      82.0
+    ],
+    "background": [
+      228.0,
+      241.0,
+      253.0
+    ],
+    "ratio": 5.638827131531027
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1440-light-open",
+    "text": "Speed",
+    "size": "14px",
+    "foreground": [
+      8.0,
+      31.0,
+      56.0
+    ],
+    "background": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "ratio": 16.621496647752934
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1440-light-open",
+    "text": "Stamina",
+    "size": "14px",
+    "foreground": [
+      8.0,
+      31.0,
+      56.0
+    ],
+    "background": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "ratio": 16.621496647752934
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1440-light-open",
+    "text": "Power",
+    "size": "14px",
+    "foreground": [
+      8.0,
+      31.0,
+      56.0
+    ],
+    "background": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "ratio": 16.621496647752934
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1440-light-open",
+    "text": "Guts",
+    "size": "14px",
+    "foreground": [
+      8.0,
+      31.0,
+      56.0
+    ],
+    "background": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "ratio": 16.621496647752934
+  },
+  {
+    "frame": "Career-TeamEdit-standard-1440-light-open",
+    "text": "Wit",
+    "size": "14px",
+    "foreground": [
+      8.0,
+      31.0,
+      56.0
+    ],
+    "background": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "ratio": 16.621496647752934
+  },
+  {
+    "frame": "Career-TeamEdit-standard-390-dark-open",
+    "text": "Win",
+    "size": "14px",
+    "foreground": [
+      127.0,
+      233.0,
+      207.0
+    ],
+    "background": [
+      18.0,
+      34.0,
+      79.0
+    ],
+    "ratio": 10.573802632035317
+  },
+  {
+    "frame": "Career-TeamEdit-standard-390-dark-open",
+    "text": "Speed",
+    "size": "14px",
+    "foreground": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "background": [
+      26.0,
+      47.0,
+      102.0
+    ],
+    "ratio": 12.786241844655486
+  },
+  {
+    "frame": "Career-TeamEdit-standard-390-dark-open",
+    "text": "Stamina",
+    "size": "14px",
+    "foreground": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "background": [
+      26.0,
+      47.0,
+      102.0
+    ],
+    "ratio": 12.786241844655486
+  },
+  {
+    "frame": "Career-TeamEdit-standard-390-dark-open",
+    "text": "Power",
+    "size": "14px",
+    "foreground": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "background": [
+      26.0,
+      47.0,
+      102.0
+    ],
+    "ratio": 12.786241844655486
+  },
+  {
+    "frame": "Career-TeamEdit-standard-390-dark-open",
+    "text": "Guts",
+    "size": "14px",
+    "foreground": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "background": [
+      26.0,
+      47.0,
+      102.0
+    ],
+    "ratio": 12.786241844655486
+  },
+  {
+    "frame": "Career-TeamEdit-standard-390-dark-open",
+    "text": "Wit",
+    "size": "14px",
+    "foreground": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "background": [
+      26.0,
+      47.0,
+      102.0
+    ],
+    "ratio": 12.786241844655486
+  }
+]
