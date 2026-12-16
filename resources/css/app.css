@@ -1,4 +1,5 @@
-@import 'tailwindcss';
+/* Pin application sources. Documentation and compiled view caches vary by checkout. */
+@import 'tailwindcss' source(none);
 
 @layer base {
     /* Tailwind's translucent placeholder loses contrast over the themed form surfaces. */
@@ -9,7 +10,7 @@
 }
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@source '../**/*.ts';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 @source '../**/*.vue';
