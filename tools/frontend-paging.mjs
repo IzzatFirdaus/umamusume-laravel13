@@ -1,3 +1,4 @@
+import {captureStep} from './frontend-capture.mjs';
 import { fixture, routes } from './frontend-lab-fixtures.mjs';
 
 const total=process.argv.includes('--single')?1:5;
@@ -67,12 +68,12 @@ export async function pagingProbe({page,component,mode,theme,url,origin,issues,o
         for(const [key,value] of expected) if(actual.searchParams.get(key)!==value) issues.push('lost '+key);
         if(!status?.toLowerCase().includes('page '+n+' of 3')||!body.includes('Fixture '+(2*n-1))) {
             issues.push('wrong page slice '+n);
-            await page.screenshot({path:output+'/'+name+'-failure.png',fullPage:true});
+            await captureStep(page,{path:output+'/'+name+'-failure.png',fullPage:true});
             break;
         }
         if(n===3&&checks.at(-1).focused==='BODY')issues.push('pager focus lost');
         if(n===3&&!(await pager.getByRole('button',{name:'Next'}).isDisabled())) issues.push('last page Next enabled');
-        if(index===1) await page.screenshot({path:output+'/'+name+'-second.png',fullPage:true});
+        if(index===1) await captureStep(page,{path:output+'/'+name+'-second.png',fullPage:true});
     }
     return checks;
 }

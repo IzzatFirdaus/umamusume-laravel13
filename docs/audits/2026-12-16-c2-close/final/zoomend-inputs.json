@@ -1,0 +1,23 @@
+{
+  "package-lock.json": "2f075950186b8a17505ecbe8204edf8225f8fad50d75b4fd58b809f46c093a11",
+  "tools/frontend-capture.mjs": "ca0d5d2b912fe348b908fde88ff0453fbf5765fc3cc99b210b5e226b5f039034",
+  "tools/frontend-creation.mjs": "d79eb32e7e71ef463981e82c4a1caae5d96a9d56640f3004624e28872791f0bc",
+  "tools/frontend-help.mjs": "9eace34aa7c2c3045ba5955865b24aeb0e92e74e101ca0d6c613bdeb10fce470",
+  "tools/frontend-history.mjs": "e7d79f5712b783a0fd3c8236ba8a02394ce21b907288a376ba1b18b9df206f17",
+  "tools/frontend-lab-career.mjs": "10289edf386bbf9e5590a1e6801b29e57b95f997aff9b70b983ea12cc28f55f5",
+  "tools/frontend-lab-fixtures.mjs": "0151e82dc34d0db8f90f9458549495993e9f07ab4a2bc070d690c951bde31f2d",
+  "tools/frontend-lab-pages.json": "d9e5e93f4b2de1d667297748cd852bf6dc8b4538b078649c076bce9230fdcf95",
+  "tools/frontend-lab-setup.mjs": "0ef540b8c83374896f58988c03ce92d7ba439240a67ee875cc0db3bef419f42a",
+  "tools/frontend-lab.mjs": "db7af60bb0d3c648866edbf911bae8c2993157c96f7535bd917a7a2610754b85",
+  "tools/frontend-lifecycle.mjs": "92c91a67f754582fecccab6a0e3844f9dc2e47edccb81b15049c06c832b33fca",
+  "tools/frontend-paging.mjs": "b6f4fdd73111a3de86186850cd6103b717392e637af10ab180c781d1eaccc0b7",
+  "tools/frontend-preview.mjs": "5c042e84b52c0d35f0fc66f987f683e8cbaea3829a759ed10872b8703da2cd55",
+  "tools/frontend-reference.mjs": "77959cee1f1649eda57310ba13b87ae0b55e76ce9d22eac0d8bd66a0e81676d2",
+  "tools/frontend-review.mjs": "a49f12551799ca6fd60f2ff3fd4eed2bea0f9c5c4e0093df5207e085efa86f55",
+  "tools/frontend-team-unity.mjs": "33b14171f86ad871805dc9dc8e57e2676961f027fdd5356c264d36a769f48a54",
+  "tools/frontend-team.mjs": "8acaf3d84cd2e3ed98c5ddb0a402f14b5716e6e548899e2d6d4906b53a10f8a5",
+  "tools/frontend-transfers.mjs": "de4716cc585a09cae186ba38fbbf288ebb479dce140b58eb1a38320c25a5e9e9",
+  "tools/frontend-workflows.mjs": "fcbb8b05cbae4fded5598cc9031a005daebe1627124c2b167e8b0bc018de9350",
+  "tools/preferences-evidence.mjs": "680e5f5c3ddc82fed7ac75fd317f976b97b11480cb6bb343da346230addfb624",
+  "tools/preferences-study.mjs": "df351b651e8ae71d5c631a2fb4956838ddb02e5b52662a45c6635465cfc326c1"
+}

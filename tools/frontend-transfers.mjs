@@ -1,3 +1,4 @@
+import {captureStep} from './frontend-capture.mjs';
 import { fixture, routes } from './frontend-lab-fixtures.mjs';
 
 const board = 'Veterans/TransferRequests', detail = 'Veterans/Show', library = 'Veterans/Index';
@@ -49,7 +50,7 @@ export function prepareTransfers(task,pages) {
 export async function transferProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors}) {
     const checks=[],visits=[],dialogs=[];
     const check=(test,pass,info={})=>{checks.push({test,pass,...info});if(!pass)issues.push(test);};
-    const capture=key=>page.screenshot({path:output+'/'+task+'-'+name+'-'+key+'.png'});
+    const capture=key=>captureStep(page,{path:output+'/'+task+'-'+name+'-'+key+'.png'});
     const response=key=>structuredClone(fixture(key,mode,theme,null,routes[key][0]));
     const tabs=page.getByRole('tab');
     const row=id=>page.locator('[data-transfer-row="'+id+'"]');

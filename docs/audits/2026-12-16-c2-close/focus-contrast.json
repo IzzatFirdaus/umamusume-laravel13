@@ -1,0 +1,140 @@
+[
+  {
+    "image": "green-start-review-Career-Preflight-standard-390-dark-open-repeated.png",
+    "purpose": "focus outer",
+    "foreground": [
+      180,
+      544
+    ],
+    "background": [
+      180,
+      543
+    ],
+    "ink": [
+      34,
+      200,
+      255
+    ],
+    "surface": [
+      6,
+      13,
+      30
+    ],
+    "ratio": 9.938306537327902
+  },
+  {
+    "image": "green-start-review-Career-Preflight-standard-390-dark-open-repeated.png",
+    "purpose": "focus inner",
+    "foreground": [
+      180,
+      545
+    ],
+    "background": [
+      180,
+      546
+    ],
+    "ink": [
+      34,
+      200,
+      255
+    ],
+    "surface": [
+      6,
+      13,
+      30
+    ],
+    "ratio": 9.938306537327902
+  },
+  {
+    "image": "green-start-review-Career-Preflight-standard-390-dark-open-repeated.png",
+    "purpose": "text",
+    "foreground": [
+      71,
+      574
+    ],
+    "background": [
+      180,
+      552
+    ],
+    "ink": [
+      255,
+      111,
+      59
+    ],
+    "surface": [
+      26,
+      47,
+      102
+    ],
+    "ratio": 4.620661127175411
+  },
+  {
+    "image": "green-start-review-Career-Preflight-standard-1440-light-open-repeated.png",
+    "purpose": "focus outer",
+    "foreground": [
+      800,
+      286
+    ],
+    "background": [
+      800,
+      285
+    ],
+    "ink": [
+      36,
+      85,
+      201
+    ],
+    "surface": [
+      217,
+      232,
+      250
+    ],
+    "ratio": 5.243736250746963
+  },
+  {
+    "image": "green-start-review-Career-Preflight-standard-1440-light-open-repeated.png",
+    "purpose": "focus inner",
+    "foreground": [
+      800,
+      287
+    ],
+    "background": [
+      800,
+      288
+    ],
+    "ink": [
+      36,
+      85,
+      201
+    ],
+    "surface": [
+      217,
+      232,
+      250
+    ],
+    "ratio": 5.243736250746963
+  },
+  {
+    "image": "green-start-review-Career-Preflight-standard-1440-light-open-repeated.png",
+    "purpose": "text",
+    "foreground": [
+      403,
+      314
+    ],
+    "background": [
+      800,
+      294
+    ],
+    "ink": [
+      178,
+      35,
+      35
+    ],
+    "surface": [
+      255,
+      255,
+      255
+    ],
+    "ratio": 6.650456374672373
+  }
+]

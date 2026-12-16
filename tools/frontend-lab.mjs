@@ -1201,7 +1201,14 @@ try {
         ]) await render(browser, 'Preferences/Edit', mode, width, 1080, theme, rail, 'symboli-rudolf');
     } else if (process.argv.includes('--workflow')) {
         const component = prepare(pages());
-        if (process.argv.includes('--workflow-zoom')) {
+        if (process.argv.includes('--preflight-matrix')) {
+            if (component !== 'Career/Preflight') throw Error('Expected Preflight');
+            for (const theme of ['light','dark','dreamers-dawn','eva01']) {
+                for (const width of [1280,768,390,320]) {
+                    await render(browser, component, 'standard', width, 900, theme);
+                }
+            }
+        } else if (process.argv.includes('--workflow-zoom')) {
             for (const zoom of [1,2,4]) await render(browser,component,'standard',1280,960,'dark',false,null,zoom);
         } else {
             const narrow = component === 'Help' || process.argv.includes('history' + component.split('/')[1]);

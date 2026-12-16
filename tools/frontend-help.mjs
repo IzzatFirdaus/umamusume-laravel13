@@ -1,3 +1,4 @@
+import {captureStep} from './frontend-capture.mjs';
 import { fixture, routes } from './frontend-lab-fixtures.mjs';
 import { prepareReference } from './frontend-reference.mjs';
 
@@ -57,7 +58,7 @@ export async function helpProbe({page,mode,theme,origin,issues,name,output}) {
             if(metrics.navTargets.length!==10 || metrics.navTargets.some(h=>h<44)) issues.push('area targets '+step);
         }
         if(metrics.doc>metrics.width) issues.push('overflow '+step);
-        await page.screenshot({path:output+'/'+name+'-'+step+'.png',fullPage:true});
+        await captureStep(page,{path:output+'/'+name+'-'+step+'.png',fullPage:true});
     };
     const nav=page.getByRole('navigation',{name:'Reference data areas'});
     const history=page.locator('#sources-history-filter');

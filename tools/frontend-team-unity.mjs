@@ -1,3 +1,4 @@
+import {captureStep} from './frontend-capture.mjs';
 import {fixture,routes} from './frontend-lab-fixtures.mjs';
 import {prepareTeam} from './frontend-team.mjs';
 
@@ -42,7 +43,7 @@ export async function unityProbe({page,component,mode,theme,url,origin,issues,ou
             const currentRound=await page.locator('#preseason_round_2').inputValue();
             check('Fresh siblings after redirect',currentMotto===props.team.team_motto && currentRound==='LOSS',{currentMotto,currentRound,returnedMotto:props.team.team_motto,returnedRound:'LOSS'});
             await field.focus();
-            await page.screenshot({path:output+'/unity-'+name+'-returned.png'});
+            await captureStep(page,{path:output+'/unity-'+name+'-returned.png'});
         }
     }
     const second=writes[1].body;

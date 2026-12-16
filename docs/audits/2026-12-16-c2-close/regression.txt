@@ -1,0 +1,90 @@
+3dfd5e2d74b7260384a473cfed3a44f08aa33544 production sources, isolated unit archive with matching Composer lock, then repository frontend commands
+node --test tests/Unit/*.test.mjs
+✔ an Advisor request survives prefetch and can be retried after real navigation (139.569ms)
+✔ all ten accents resolve in both ordinary bases and remain retained in both standalone bases (135.133752ms)
+✔ an incomplete response is never treated as an explicit null reset (0.375659ms)
+✔ history prefetch and delayed snapshots cannot regress a confirmed revision (0.233348ms)
+✔ revision parsing is exact and supports counters beyond Number precision (9.425684ms)
+✔ inconsistent effective/requested pairs and unknown IDs are refused (0.279412ms)
+✔ accent-only changes send the exact sparse set and reset bodies (0.410762ms)
+✔ ordinary changes omit an unchanged accent and include only an intentional accent change (0.693781ms)
+✔ only the exact dispatch receipt and immediate revision successor confirm a save (0.4338ms)
+✔ legacy receipts require an explicit null revision rather than a missing field (0.191338ms)
+✔ the real composable reacts to OS changes at an unchanged revision, owns one listener and disposes it (9.213141ms)
+✔ the resolver safely tolerates a server environment without browser APIs (0.220992ms)
+✔ SkillsPlanner renders the server whole-plan quote instead of recomputing it on the client (998.921415ms)
+✔ SkillsPlanner only posts a current selection once while adding a skill (584.075131ms)
+✔ committed Wide falls back, then gains tracks without sacrificing the tile floor (6.805088ms)
+✔ detects shifted cards, incorrect second row and overflow (2.734353ms)
+✔ distinguishes absent resources, mismatched filenames and a development client (0.63561ms)
+✔ the client search key is byte-for-byte equivalent to NameNormalizer on shared fixtures (410.89022ms)
+✔ the shared picker filters on the normalized key and keeps its select payload (748.220097ms)
+✔ the shared picker keeps its keyboard selection bound to a visible enabled option (399.098635ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2919.581838
+
+> test:mjs
+> node --test tests/Unit/career-skills-planner-quote.test.mjs tests/Unit/preferences-evidence.test.mjs
+
+✔ SkillsPlanner renders the server whole-plan quote instead of recomputing it on the client (1020.625721ms)
+✔ SkillsPlanner only posts a current selection once while adding a skill (410.451047ms)
+✔ committed Wide falls back, then gains tracks without sacrificing the tile floor (47.98173ms)
+✔ detects shifted cards, incorrect second row and overflow (7.596334ms)
+✔ distinguishes absent resources, mismatched filenames and a development client (0.317744ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2580.075047
+
+> test:ime
+> node tools/ime-attach-harness.mjs
+
+  PASS  attaches when the form exists at mount
+  PASS  a plain Enter is not suppressed
+  PASS  detaches on unmount
+  PASS  ref is null at mount (precondition)
+  PASS  the form appears only after the flip (precondition)
+  PASS  attaches to a form that appears AFTER mount
+  PASS  a composing Enter on the late form is suppressed
+  PASS  detaches when the form is removed
+  PASS  re-attaches on re-render without stacking
+
+IME ATTACH: all cases passed
+✔ removing an existing violation passes (190.060474ms)
+✔ introducing a new violation fails (169.949189ms)
+✔ one violation added while another is removed still fails (313.181544ms)
+✔ moving a finding to another line is not a regression (220.868746ms)
+✔ a repeated identical violation is counted, not collapsed (172.08226ms)
+✔ a fatal rule stays fatal without --strict (162.010457ms)
+✔ approved token declarations in every family are not reported (118.318947ms)
+✔ a literal leaking into a nested rule inside a token block is still reported (87.791177ms)
+✔ a finding reports its true line after a multiline comment (96.001732ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1714.488224
+
+> lint:ui
+> node tools/ui-framework-check.mjs
+
+ui-framework-check: 448 finding(s)
+
+> typecheck
+> vue-tsc -p tsconfig.vue.json --noEmit && tsc --noEmit
+
+18139aa1707c013fb713b347d49fec01429624ea1f1bd0b99213205f0b2f88aa  .scratch-uma/ack2/public/build/manifest.json
+18139aa1707c013fb713b347d49fec01429624ea1f1bd0b99213205f0b2f88aa  .scratch-uma/verified2026/public/build/manifest.json

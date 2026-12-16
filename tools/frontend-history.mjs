@@ -1,3 +1,4 @@
+import {captureStep} from './frontend-capture.mjs';
 import {routes} from './frontend-lab-fixtures.mjs';
 export function prepareHistory(pages,task){
  const key='Career/'+task.slice(7);
@@ -36,7 +37,7 @@ export async function probeHistory({page,component,issues,output,name}){
  if(!checks[0].first.includes('Speed 123')||!checks[0].rev.includes('Speed 109'))issues.push('correction readings');
  const next=page.getByRole('button',{name:'Next',exact:true});
  await next.focus();await next.press('Enter');await page.waitForTimeout(300);await snap('second');
- await page.screenshot({path:output+'/'+name+'-second.png'});
+ await captureStep(page,{path:output+'/'+name+'-second.png'});
  await next.press('Space');await page.waitForTimeout(300);await snap('end');
  if(!checks[1].focus.startsWith('H2')||!checks[2].focus.startsWith('H2')||checks[1].pager===checks[0].pager)issues.push('pagination feedback');
  await page.locator('select[name=kind]').selectOption({label:'Race'});await snap('race');

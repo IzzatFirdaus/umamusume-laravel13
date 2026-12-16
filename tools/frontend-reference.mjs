@@ -1,3 +1,4 @@
+import {captureStep} from './frontend-capture.mjs';
 // Synthetic, loopback-only consumers. No source URL is fetched.
 import { fixture, routes } from './frontend-lab-fixtures.mjs';
 
@@ -101,7 +102,7 @@ export async function referenceProbe({page,component,mode,theme,origin,issues,na
         }
     }
     if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)) issues.push('reference overflow');
-    await page.screenshot({path:output+'/'+name+'-after.png'});
+    await captureStep(page,{path:output+'/'+name+'-after.png'});
     return checks;
 }
 

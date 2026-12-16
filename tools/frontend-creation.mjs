@@ -1,3 +1,4 @@
+import {captureStep} from './frontend-capture.mjs';
 import { fixture, routes } from './frontend-lab-fixtures.mjs';
 import { cockpit } from './frontend-lab-career.mjs';
 import { createHash } from 'node:crypto';
@@ -119,7 +120,33 @@ export async function creationProbe({task,page,component,mode,theme,url,origin,i
             check(label+' retained choices',await policy.inputValue()==='sprint'&&await page.getByRole('button',{name:'Remove Steady Pace'}).count()===1);
             check(label+' exact payload',writes.length===before+1 && writes[before].independent===true && writes[before].policy==='sprint'
                 && String(writes[before].priority_skills)==='45' && Object.keys(writes[before]).length===3,{body:writes[before]});
-            if(label==='repeated')await page.screenshot({path:output+'/'+name+'-repeated.png'});
+            if(label==='repeated'){
+                await captureStep(page,{path:output+'/'+name+'-repeated.png'});
+                if(process.argv.includes('--preflight-matrix')){
+                    const measure=()=>page.evaluate(()=>{
+                        const alert=document.activeElement;
+                        const r=alert.getBoundingClientRect();
+                        const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+                        const style=getComputedStyle(alert);
+                        const box=document.querySelector('#confirmed').labels[0].getBoundingClientRect();
+                        return {theme:document.documentElement.dataset.theme,ink:style.color,outline:style.outlineColor,
+                            ringWidth:style.outlineWidth,rect:[r.x,r.y,r.width,r.height],label:[box.width,box.height],
+                            visible:alert.contains(hit)&&r.top>=0&&r.bottom<=innerHeight,
+                            overflow:document.documentElement.scrollWidth>innerWidth,
+                            reduced:matchMedia('(prefers-reduced-motion:reduce)').matches};
+                    });
+                    const reading=await measure();
+                    check('visible refusal and consent label',reading.visible&&!reading.overflow&&reading.reduced
+                        &&reading.theme===theme&&reading.label[1]>=44,{reading});
+                    if(theme==='dark'&&[320,1280].includes(page.viewportSize().width)){
+                        await page.emulateMedia({forcedColors:'active'});
+                        const forced=await measure();
+                        check('forced colour reflow',!forced.overflow&&forced.visible,{forced});
+                        await captureStep(page,{path:output+'/'+name+'-forced.png'});
+                        await page.emulateMedia({forcedColors:'none'});
+                    }
+                }
+            }
             await blocked(label);
             step++;
         }
@@ -162,11 +189,11 @@ export async function creationProbe({task,page,component,mode,theme,url,origin,i
             return {top,bottom,height,screen:innerHeight,centerVisible:at(top+height/2),edgesVisible:at(top+2)&&at(bottom-2)};
         })});
         await pick.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
-        await page.screenshot({path:output+'/'+task+'-'+name+'-first-refusal.png'});
+        await captureStep(page,{path:output+'/'+task+'-'+name+'-first-refusal.png'});
         await startButton.dispatchEvent('click');
         await page.waitForTimeout(150);
         check('no missing priority submission',writes.length===1);
-        await page.screenshot({path:output+'/'+task+'-'+name+'-returned.png'});
+        await captureStep(page,{path:output+'/'+task+'-'+name+'-returned.png'});
         const missing=page.getByRole('button',{name:/Remove .*42/});
         check('withdrawn priority remains removable',await missing.count()===1 && await startButton.isDisabled());
         check('refusal requires acknowledgement',!await page.locator('#confirmed').isChecked());
@@ -224,7 +251,7 @@ export async function creationProbe({task,page,component,mode,theme,url,origin,i
             await ack.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
             const text=await ack.evaluate(el=>el.labels[0].innerText);
             check('creation consequences',text.includes('separate confirmation')&&!text.includes('only exit'),{text});
-            await page.screenshot({path:output+'/'+task+'-'+name+'-consent.png'});
+            await captureStep(page,{path:output+'/'+task+'-'+name+'-consent.png'});
         }
         check('ack required',await button.isDisabled());
         if(task==='start-incomplete'){
@@ -237,7 +264,7 @@ export async function creationProbe({task,page,component,mode,theme,url,origin,i
             await button.dispatchEvent('click');
             await page.waitForTimeout(400);
             check('handler blocks missing draft',writes.length===0,{count:writes.length});
-            await page.screenshot({path:output+'/'+task+'-'+name+'.png'});
+            await captureStep(page,{path:output+'/'+task+'-'+name+'.png'});
             return checks;
         }
         check('ack enables',await button.isEnabled());
@@ -288,14 +315,14 @@ export async function creationProbe({task,page,component,mode,theme,url,origin,i
         if(preview)check('malformed row retained',writes[0].malformed&&(await page.locator('#import-csv').inputValue()).includes('1,,98,'));
     }
     checks.push({focus:await page.evaluate(()=>document.activeElement.id||document.activeElement.tagName)});
-    await page.screenshot({path:output+'/'+task+'-'+name+'.png'});
+    await captureStep(page,{path:output+'/'+task+'-'+name+'.png'});
     if(preview){
         const count=writes.length;
         await page.locator('#import-csv').fill(csv);
         await button.press('Enter');
         await page.locator('#preview-notes').waitFor({timeout:6000});
         check('correction opens a single preview',writes.length===count+1&&!writes[count].malformed&&await page.locator('#preview-notes').inputValue()===run.notes);
-        await page.screenshot({path:output+'/'+task+'-'+name+'-corrected.png'});
+        await captureStep(page,{path:output+'/'+task+'-'+name+'-corrected.png'});
     }
     return checks;
 }

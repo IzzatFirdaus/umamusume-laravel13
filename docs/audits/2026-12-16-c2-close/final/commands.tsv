@@ -1,0 +1,59 @@
+suite	key	arguments
+ack2	screens	--screens
+ack2	career	--career
+ack2	prefs	(none)
+ack2	remaining	--remaining
+ack2	transfer-board	--workflow transfer-board --axe
+ack2	transfer-conflict	--workflow transfer-conflict --axe
+ack2	transfer-reset	--workflow transfer-reset --axe
+ack2	transfer-pages	--workflow transfer-pages --axe
+ack2	offer-detail	--workflow offer-detail --axe
+ack2	offer-library	--workflow offer-library --axe
+ack2	import-preview	--workflow import-preview --axe
+ack2	import-refusal	--workflow import-refusal --axe
+ack2	import-source	--workflow import-source --axe
+ack2	import-reset	--workflow import-reset --axe
+ack2	team-refuse	--workflow team-refuse --axe
+ack2	team-repeat	--workflow team-repeat --axe
+ack2	team-removed	--workflow team-removed --axe
+ack2	unity-siblings	--workflow unity-siblings --axe
+ack2	page-skills	--workflow page-skills --axe
+ack2	page-support	--workflow page-support --axe
+ack2	page-trainees	--workflow page-trainees --axe
+ack2	page-veterans	--workflow page-veterans --axe
+ack2	help-ledger	--workflow help-ledger --axe
+ack2	historyTimeline	--workflow historyTimeline --axe
+ack2	historyTurnEdit	--workflow historyTurnEdit --axe
+ack2	historyResult	--workflow historyResult --axe
+ack2	queue	--workflow queue --axe
+ack2	decision	--workflow decision --axe
+ack2	reopen	--workflow reopen --axe
+ack2	delete-run	--workflow delete-run --axe
+ack2	file-veteran	--workflow file-veteran --axe
+ack2	run-settings	--workflow run-settings --axe
+ack2	turn	--workflow turn --axe
+ack2	setup	--workflow setup --axe
+ack2	confirm	--workflow confirm --axe
+ack2	builder-clear	--workflow builder-clear --axe
+ack2	veterans	--workflow veterans --axe
+ack2	legacy	--workflow legacy --axe
+ack2	ledger	--workflow ledger --axe
+ack2	skill	--workflow skill --axe
+ack2	start-review	--workflow start-review --axe
+ack2	start-changed	--workflow start-changed --axe
+ack2	start-priorities	--workflow start-priorities --axe
+ack2	start-refusal	--workflow start-refusal --axe
+ack2	start-readback	--workflow start-readback --axe
+ack2	start-contradiction	--workflow start-contradiction --axe
+ack2	start-incomplete	--workflow start-incomplete --axe
+ack2	start-reset	--workflow start-reset --axe
+zoomend	zoom-help	--workflow help-ledger --workflow-zoom
+zoomend	zoom-timeline	--workflow historyTimeline --workflow-zoom
+zoomend	zoom-unity	--workflow unity-siblings --workflow-zoom
+zoomend	zoom-board	--workflow transfer-board --workflow-zoom
+zoomend	zoom-preflight	--workflow start-priorities --workflow-zoom
+zoomend	zoom-import	--workflow import-refusal --workflow-zoom
+zoomend	zoom-source	--workflow ledger --workflow-zoom
+zoomend	zoom-skills	--workflow page-skills --workflow-zoom
+zoomend	zoom-review	--workflow start-review --workflow-zoom
+matrix	matrix	--workflow start-review --preflight-matrix --axe
