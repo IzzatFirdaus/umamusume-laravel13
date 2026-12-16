@@ -2,9 +2,30 @@
 import { routes } from './frontend-lab-fixtures.mjs';
 import { prepareHistory } from './frontend-history.mjs';
 
-export const records = ['career-list', 'career-result', 'entry-empty', 'entry-draft', 'saved-pairs'];
+export const records = ['compare-date', 'compare-axis', 'compare-equal', 'compare-zero', 'career-list', 'career-result', 'entry-empty', 'entry-draft', 'saved-pairs'];
 
 export function prepareRecords(task, pages) {
+    if (task.startsWith('compare-')) {
+        const key = 'Veterans/Compare';
+        const axes = ['Turf','Dirt','Sprint','Mile','Medium','Long','Front Runner','Pace Chaser','Late surger','End closer']
+            .map(label=>({label,key:label.toLowerCase().replace(' ','_')}));
+        const columns = [1,2].map(id=>{
+            const recorded = task === 'compare-zero' && id === 2;
+            return {
+                id, run_id:id, label:'Fixture '+id, trainee:'Fixture '+id, trainee_ja:null,
+                scenario_label:'URA Finale', status_label:'Completed',
+                saved_at:task==='compare-date' && id===1 ? 'Jan 2, 2026' : 'Jan 1, 2026',
+                blue:0, pink:0, unique:0, tags:[], notes:null, hasSelection:recorded,
+                builder_url:recorded?'/legacy/'+id:null, veteran_url:'/veterans/'+id,
+                career:{turns:72,energy:null,fans:0}, stats:{Speed:300,Stamina:300,Power:300,Guts:300,Wit:300},
+                counts:{skills:0,races:0}, aptitudes:axes.map(axis=>({...axis,
+                    letter:axis.key==='turf' ? (task==='compare-axis' && id===1?'B':'A') : null})),
+            };
+        });
+        routes[key]=['/veterans/compare?veterans%5B%5D=2&veterans%5B%5D=1',
+            {...pages[key][1],columns,selected:[2,1],aptitude_axes:axes,library_url:'/veterans'}];
+        return key;
+    }
     if (task === 'career-result') {
         const key = prepareHistory(pages, 'historyResult');
         const { races } = routes[key][1];
@@ -44,6 +65,35 @@ export async function recordProbe({task,page,origin,issues,output,name}) {
         if (!pass) issues.push(label);
     };
     const main = page.locator('main');
+    if (task.startsWith('compare-')) {
+        const equal = task==='compare-equal';
+        const summaries = await main.getByRole('note').filter({hasText:/share every value/}).allTextContents();
+        check('summary agrees with matrix', equal ? summaries.some(t=>t.includes('Nothing decisive')) : summaries.length===0, summaries);
+        const field = {'compare-axis':'Turf','compare-date':'Saved','compare-zero':'Blue Sparks','compare-equal':'Turf'}[task];
+        const expected = {'compare-axis':['A','B'],'compare-date':['Jan 1, 2026','Jan 2, 2026'],
+            'compare-zero':['0','N/A'],'compare-equal':['A','A']}[task];
+        const row = main.getByRole('rowheader',{name:field,exact:true}).locator('..');
+        const narrow = page.viewportSize().width<1024;
+        const read = async index=>{
+            const headings=await main.locator('thead th:visible a').allInnerTexts();
+            const cells=(await row.locator('td:visible').allInnerTexts()).map(t=>t.split(', No Legacy')[0].trim());
+            const count=narrow?1:2;
+            check('career order and values '+index, headings.length===count && headings.every((h,i)=>
+                h==='Fixture '+(2-index-i) && cells[i]===expected[index+i]),{headings,cells});
+            if(!narrow)check('matrix verdict',equal?cells[2]==='same':!!cells[2] && cells[2]!=='same',cells[2]);
+        };
+        await read(0);
+        if(narrow){
+            const next=main.getByRole('button',{name:'Next career'});
+            await next.focus();
+            for(const i of [1,0]){
+                await page.keyboard.press('Enter');
+                await read(i);
+                check('pager focus retained',await next.evaluate(el=>el===document.activeElement));
+            }
+        }
+        return checks;
+    }
     let link, path;
     if (task === 'career-result') {
         const region = main.getByRole('region',{name:'Completed races'});

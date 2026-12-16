@@ -104,32 +104,6 @@ const orderedColumns = computed<Column[]>(() => {
     );
 });
 
-/** Every value the selected careers share, so the table can say so rather than repeating itself silently. */
-const isEmptyDiff = computed<boolean>(() => {
-    const columns = orderedColumns.value;
-
-    if (columns.length < 2) {
-        return false;
-    }
-
-    const first = columns[0];
-
-    return columns.every(
-        (column) =>
-            column.scenario_label === first.scenario_label &&
-            column.status_label === first.status_label &&
-            column.career.turns === first.career.turns &&
-            column.career.energy === first.career.energy &&
-            column.career.fans === first.career.fans &&
-            statKeys.every((key) => column.stats[key] === first.stats[key]) &&
-            column.counts.skills === first.counts.skills &&
-            column.counts.races === first.counts.races &&
-            JSON.stringify(column.tags) === JSON.stringify(first.tags) &&
-            column.notes === first.notes &&
-            column.builder_url === first.builder_url,
-    );
-});
-
 /*
  * The difference column (`veterans-compare.html`, keyboxes 1–4). One verdict per stored property:
  * `same` when every selected career agrees, a side-tagged gap when two numeric columns differ, and a
@@ -248,6 +222,22 @@ const differences = computed<Difference[]>(() => {
             verdict: verdictOf(of((column) => (column.builder_url === null ? null : 'recorded'))),
         },
     ];
+});
+
+// A summary must agree with every displayed verdict, including filing dates and
+// aptitude letters. Keep the exact checks for notes, tag boundaries and read-back
+// identity that a formatted value or a presence-only verdict cannot distinguish.
+const isEmptyDiff = computed(() => {
+    const columns = orderedColumns.value;
+    const first = columns[0];
+
+    return columns.length >= 2 &&
+        differences.value.every((row) => row.verdict === 'same') &&
+        columns.every((column) =>
+            JSON.stringify(column.tags) === JSON.stringify(first.tags) &&
+            column.notes === first.notes &&
+            column.builder_url === first.builder_url,
+        );
 });
 
 /*
