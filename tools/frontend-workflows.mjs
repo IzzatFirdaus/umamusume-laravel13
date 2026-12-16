@@ -1,3 +1,4 @@
+import {teamAddProbe} from './frontend-team-add.mjs';
 import {tableTasks, prepareTables, tableProbe} from './frontend-tables.mjs';
 import { prepareHistory, probeHistory } from "./frontend-history.mjs";
 import { prepareHelp, helpProbe } from "./frontend-help.mjs";
@@ -129,6 +130,7 @@ export async function probe({page,component,mode,theme,url,origin,issues,output,
     if (creation.includes(task)) return creationProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if(task==='unity-siblings') return unityProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if(tableTasks.includes(task)) return tableProbe({task,page,issues,output,name});
+    if(task.startsWith('team-add-')) return teamAddProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if(task.startsWith('team-')) return teamProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if (task.startsWith("page-")) return pagingProbe({page,component,mode,theme,url,origin,issues,output,name});
     if(task==="help-ledger") return helpProbe({page,mode,theme,origin,issues,name,output});

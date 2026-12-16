@@ -156,9 +156,10 @@ const rosterPayload = (): RosterPayload | null => props.roster ?? null;
         </div>
 
         <TeamFormation
+            v-if="props.roster != null"
             class="mt-3.5"
             :coverage="props.team.coverage ?? null"
-            :members="rosterPayload()?.members ?? []"
+            :members="props.roster.members"
         />
 
         <TeamRoster

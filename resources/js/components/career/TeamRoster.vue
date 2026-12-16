@@ -219,48 +219,100 @@ const openAdd = (): void => {
     adding.value = true;
     newMember.clearErrors();
     newMember.reset();
+    addError.value = '';
+    void nextTick(() => addForm.value?.querySelector<HTMLInputElement>('#roster_new_name')?.focus());
 };
+
+const addError = ref('');
+const addAlert = ref<HTMLElement | null>(null);
+
+function reportAdd(message: string): void {
+    addError.value = message;
+    void nextTick(() => addAlert.value?.focus());
+}
 
 const submitAdd = (): void => {
     if (props.roster === null || newMember.processing || editing.value || rowBusy.value || reread.value || rosterFull.value) {
         return;
     }
 
-    newMember
-        .transform((data) => ({
-            name: data.name.trim(),
-            grade: data.grade === '' ? null : data.grade,
-            speed: figure(data.speed),
-            stamina: figure(data.stamina),
-            power: figure(data.power),
-            guts: figure(data.guts),
-            wit: figure(data.wit),
-            speed_cap: figure(data.speed_cap),
-            stamina_cap: figure(data.stamina_cap),
-            power_cap: figure(data.power_cap),
-            guts_cap: figure(data.guts_cap),
-            wit_cap: figure(data.wit_cap),
-            distance_assignment: data.distance_assignment === '' ? null : data.distance_assignment,
-            is_ace: data.is_ace,
-            is_trainee: data.is_trainee,
-            aptitude_turf: data.aptitude_turf,
-            aptitude_dirt: data.aptitude_dirt,
-            aptitude_sprint: data.aptitude_sprint,
-            aptitude_mile: data.aptitude_mile,
-            aptitude_medium: data.aptitude_medium,
-            aptitude_long: data.aptitude_long,
-            aptitude_front_runner: data.aptitude_front_runner,
-            aptitude_pace_chaser: data.aptitude_pace_chaser,
-            aptitude_late_surger: data.aptitude_late_surger,
-            aptitude_end_closer: data.aptitude_end_closer,
-        }))
-        .post(props.roster.store_url, {
-            preserveScroll: true,
-            onSuccess: () => {
-                adding.value = false;
-                newMember.reset();
-            },
-        });
+    const runId = (page.props.run as { id: number }).id;
+    const { store_url, members } = props.roster;
+    const data = newMember.data();
+    const sent = {
+        name: data.name.trim(),
+        grade: data.grade === '' ? null : data.grade,
+        speed: figure(data.speed),
+        stamina: figure(data.stamina),
+        power: figure(data.power),
+        guts: figure(data.guts),
+        wit: figure(data.wit),
+        speed_cap: figure(data.speed_cap),
+        stamina_cap: figure(data.stamina_cap),
+        power_cap: figure(data.power_cap),
+        guts_cap: figure(data.guts_cap),
+        wit_cap: figure(data.wit_cap),
+        distance_assignment: data.distance_assignment === '' ? null : data.distance_assignment,
+        is_ace: data.is_ace,
+        is_trainee: data.is_trainee,
+        aptitude_turf: data.aptitude_turf,
+        aptitude_dirt: data.aptitude_dirt,
+        aptitude_sprint: data.aptitude_sprint,
+        aptitude_mile: data.aptitude_mile,
+        aptitude_medium: data.aptitude_medium,
+        aptitude_long: data.aptitude_long,
+        aptitude_front_runner: data.aptitude_front_runner,
+        aptitude_pace_chaser: data.aptitude_pace_chaser,
+        aptitude_late_surger: data.aptitude_late_surger,
+        aptitude_end_closer: data.aptitude_end_closer,
+    };
+    const warning = 'Addition not confirmed. Reload the roster before adding another member.';
+    const interrupt = () => {
+        reread.value = true;
+        reportAdd(warning);
+        return false;
+    };
+    let verified = false;
+    rowBusy.value = true;
+    addError.value = '';
+    newMember.transform(() => sent).post(store_url, {
+        preserveScroll: true,
+        onBeforeUpdate: result => {
+            const roster = result.props.roster as RosterPayload | undefined;
+            const rows = roster?.members;
+            // Manual entries have no character or card key. A matching name alone proves nothing.
+            const stable = result.component === 'Career/TeamEdit' && (result.props.run as { id?: number })?.id === runId
+                && roster?.store_url === store_url && Array.isArray(rows) && members.every((old, i) =>
+                    rows[i] && (Object.keys(old) as (keyof RosterMemberRow)[]).every(key => rows[i][key] === old[key]));
+            const added = rows?.[members.length];
+            const refused = Object.keys(result.props.errors ?? {}).length > 0;
+            const status = result.props.flash?.status;
+            verified = stable && !refused && !result.props.flash?.error && status === 'Team member added.'
+                && rows?.length === members.length + 1 && !!added && Number.isSafeInteger(added.id) && added.id > 0
+                && members.every(old => old.id !== added.id)
+                && added.position === Math.max(0, ...members.map(old => old.position)) + 1
+                && added.update_url === store_url + '/' + added.id && added.destroy_url === added.update_url
+                && added.support_card_url === null && added.origin === 'unknown' && added.umamusume_id === null && added.support_card_id === null
+                && Object.entries(sent).every(([key, value]) =>
+                    added[key as keyof RosterMemberRow] === (value === '' ? null : value));
+            if (!verified && !(stable && refused && !status && rows?.length === members.length)) {
+                result.props.flash = { ...result.props.flash, status: result.component === page.component ? null : warning };
+                interrupt();
+            }
+        },
+        onSuccess: () => {
+            if (!verified) return;
+            adding.value = false;
+            newMember.reset();
+        },
+        onError: errors => {
+            if (!reread.value) reportAdd(String(Object.values(errors)[0] ?? 'Check the new member.'));
+        },
+        onNetworkError: interrupt,
+        onHttpException: interrupt,
+        onCancel: interrupt,
+        onFinish: () => { rowBusy.value = false; },
+    });
 };
 
 /* ---- The contextual editor -------------------------------------------------------------- */
@@ -495,6 +547,11 @@ watch(
             </BaseButton>
         </div>
 
+        <p v-if="adding && addError" ref="addAlert" tabindex="-1" role="alert" class="mt-3 rounded-md border border-risk bg-raised p-3 text-sm text-ink-strong">
+            {{ addError }}
+            <a v-if="reread" :href="page.url" class="inline-flex min-h-11 items-center underline">Reload roster</a>
+        </p>
+
         <!-- The panel the page was not given: a write form with no submit target is a lie about what
              the server will accept, so this says so instead. -->
         <div v-if="props.roster === null" class="mt-3 rounded-md border border-rule bg-sunken p-3 text-sm text-ink-muted">
@@ -549,100 +606,102 @@ watch(
             <form
                 v-if="adding"
                 ref="addForm"
-                class="mt-3 grid grid-cols-1 gap-3 rounded-md border border-rule bg-raised p-3 @2xl:grid-cols-2"
+                :aria-busy="newMember.processing"
                 @submit.prevent="submitAdd"
             >
-                <h3 class="text-sm font-semibold text-ink-strong @2xl:col-span-2">New member</h3>
-                <label class="flex flex-col gap-1">
-                    <span class="text-ink-muted">Name <span class="text-risk" aria-hidden="true">*</span></span>
-                    <BaseInput
-                        id="roster_new_name"
-                        v-model="newMember.name"
-                        name="name"
-                        type="text"
-                        maxlength="100"
-                        required
-                        :error="newMember.errors.name"
-                    />
-                </label>
-                <label class="flex flex-col gap-1">
-                    <span class="text-ink-muted">Grade</span>
-                    <BaseSelect
-                        id="roster_new_grade"
-                        v-model="newMember.grade"
-                        name="grade"
-                        :options="GRADE_OPTIONS"
-                        :error="newMember.errors.grade"
-                    />
-                </label>
-                <label class="flex flex-col gap-1">
-                    <span class="text-ink-muted">Race category</span>
-                    <BaseSelect
-                        id="roster_new_distance"
-                        v-model="newMember.distance_assignment"
-                        name="distance_assignment"
-                        :options="DISTANCE_OPTIONS"
-                        :error="newMember.errors.distance_assignment"
-                    />
-                </label>
-                <div class="flex flex-wrap items-end gap-3">
-                    <label class="flex w-24 flex-col gap-1">
-                        <span class="text-ink-muted">Speed</span>
-                        <BaseInput id="roster_new_speed" v-model="newMember.speed" name="speed" type="number" min="0" max="2000" :error="newMember.errors.speed" />
+                <fieldset :disabled="rowBusy || reread || newMember.processing" class="mt-3 grid min-w-0 grid-cols-1 gap-3 rounded-md border border-rule bg-raised p-3 @2xl:grid-cols-2">
+                    <h3 class="text-sm font-semibold text-ink-strong @2xl:col-span-2">New member</h3>
+                    <label class="flex flex-col gap-1">
+                        <span class="text-ink-muted">Name <span class="text-risk" aria-hidden="true">*</span></span>
+                        <BaseInput
+                            id="roster_new_name"
+                            v-model="newMember.name"
+                            name="name"
+                            type="text"
+                            maxlength="100"
+                            required
+                            :error="newMember.errors.name"
+                        />
                     </label>
-                    <label class="flex w-24 flex-col gap-1">
-                        <span class="text-ink-muted">Stamina</span>
-                        <BaseInput id="roster_new_stamina" v-model="newMember.stamina" name="stamina" type="number" min="0" max="2000" :error="newMember.errors.stamina" />
+                    <label class="flex flex-col gap-1">
+                        <span class="text-ink-muted">Grade</span>
+                        <BaseSelect
+                            id="roster_new_grade"
+                            v-model="newMember.grade"
+                            name="grade"
+                            :options="GRADE_OPTIONS"
+                            :error="newMember.errors.grade"
+                        />
                     </label>
-                    <label class="flex w-24 flex-col gap-1">
-                        <span class="text-ink-muted">Power</span>
-                        <BaseInput id="roster_new_power" v-model="newMember.power" name="power" type="number" min="0" max="2000" :error="newMember.errors.power" />
+                    <label class="flex flex-col gap-1">
+                        <span class="text-ink-muted">Race category</span>
+                        <BaseSelect
+                            id="roster_new_distance"
+                            v-model="newMember.distance_assignment"
+                            name="distance_assignment"
+                            :options="DISTANCE_OPTIONS"
+                            :error="newMember.errors.distance_assignment"
+                        />
                     </label>
-                    <label class="flex w-24 flex-col gap-1">
-                        <span class="text-ink-muted">Guts</span>
-                        <BaseInput id="roster_new_guts" v-model="newMember.guts" name="guts" type="number" min="0" max="2000" :error="newMember.errors.guts" />
-                    </label>
-                    <label class="flex w-24 flex-col gap-1">
-                        <span class="text-ink-muted">Wit</span>
-                        <BaseInput id="roster_new_wit" v-model="newMember.wit" name="wit" type="number" min="0" max="2000" :error="newMember.errors.wit" />
-                    </label>
-                </div>
-                <!-- The ceilings. Optional at record time: a member added to the roster before her
-                     caps were read is a legal row, and filling these in later is what the editor is
-                     for. Kept in the same five-stat order as the stats above so the two rows read as
-                     pairs rather than as two unrelated groups. -->
-                <div class="flex flex-wrap items-end gap-3">
-                    <label class="flex w-24 flex-col gap-1">
-                        <span class="text-ink-muted">Speed cap</span>
-                        <BaseInput id="roster_new_speed_cap" v-model="newMember.speed_cap" name="speed_cap" type="number" min="0" max="2000" :error="newMember.errors.speed_cap" />
-                    </label>
-                    <label class="flex w-24 flex-col gap-1">
-                        <span class="text-ink-muted">Stamina cap</span>
-                        <BaseInput id="roster_new_stamina_cap" v-model="newMember.stamina_cap" name="stamina_cap" type="number" min="0" max="2000" :error="newMember.errors.stamina_cap" />
-                    </label>
-                    <label class="flex w-24 flex-col gap-1">
-                        <span class="text-ink-muted">Power cap</span>
-                        <BaseInput id="roster_new_power_cap" v-model="newMember.power_cap" name="power_cap" type="number" min="0" max="2000" :error="newMember.errors.power_cap" />
-                    </label>
-                    <label class="flex w-24 flex-col gap-1">
-                        <span class="text-ink-muted">Guts cap</span>
-                        <BaseInput id="roster_new_guts_cap" v-model="newMember.guts_cap" name="guts_cap" type="number" min="0" max="2000" :error="newMember.errors.guts_cap" />
-                    </label>
-                    <label class="flex w-24 flex-col gap-1">
-                        <span class="text-ink-muted">Wit cap</span>
-                        <BaseInput id="roster_new_wit_cap" v-model="newMember.wit_cap" name="wit_cap" type="number" min="0" max="2000" :error="newMember.errors.wit_cap" />
-                    </label>
-                </div>
-                <div class="flex flex-wrap items-center gap-4 @2xl:col-span-2">
-                    <BaseCheckbox id="roster_new_ace" v-model="newMember.is_ace" name="is_ace" label="ACE" :error="newMember.errors.is_ace" />
-                    <BaseCheckbox id="roster_new_trainee" v-model="newMember.is_trainee" name="is_trainee" label="Trainee" :error="newMember.errors.is_trainee" />
-                </div>
-                <div class="flex gap-2 @2xl:col-span-2">
-                    <BaseButton type="submit" variant="primary" size="sm" :disabled="rowBusy || reread || newMember.processing" :loading="newMember.processing">
-                        {{ newMember.processing ? 'Adding…' : 'Add member' }}
-                    </BaseButton>
-                    <BaseButton type="button" variant="secondary" size="sm" @click="adding = false">Cancel</BaseButton>
-                </div>
+                    <div class="flex flex-wrap items-end gap-3">
+                        <label class="flex w-24 flex-col gap-1">
+                            <span class="text-ink-muted">Speed</span>
+                            <BaseInput id="roster_new_speed" v-model="newMember.speed" name="speed" type="number" min="0" max="2000" :error="newMember.errors.speed" />
+                        </label>
+                        <label class="flex w-24 flex-col gap-1">
+                            <span class="text-ink-muted">Stamina</span>
+                            <BaseInput id="roster_new_stamina" v-model="newMember.stamina" name="stamina" type="number" min="0" max="2000" :error="newMember.errors.stamina" />
+                        </label>
+                        <label class="flex w-24 flex-col gap-1">
+                            <span class="text-ink-muted">Power</span>
+                            <BaseInput id="roster_new_power" v-model="newMember.power" name="power" type="number" min="0" max="2000" :error="newMember.errors.power" />
+                        </label>
+                        <label class="flex w-24 flex-col gap-1">
+                            <span class="text-ink-muted">Guts</span>
+                            <BaseInput id="roster_new_guts" v-model="newMember.guts" name="guts" type="number" min="0" max="2000" :error="newMember.errors.guts" />
+                        </label>
+                        <label class="flex w-24 flex-col gap-1">
+                            <span class="text-ink-muted">Wit</span>
+                            <BaseInput id="roster_new_wit" v-model="newMember.wit" name="wit" type="number" min="0" max="2000" :error="newMember.errors.wit" />
+                        </label>
+                    </div>
+                    <!-- The ceilings. Optional at record time: a member added to the roster before her
+                         caps were read is a legal row, and filling these in later is what the editor is
+                         for. Kept in the same five-stat order as the stats above so the two rows read as
+                         pairs rather than as two unrelated groups. -->
+                    <div class="flex flex-wrap items-end gap-3">
+                        <label class="flex w-24 flex-col gap-1">
+                            <span class="text-ink-muted">Speed cap</span>
+                            <BaseInput id="roster_new_speed_cap" v-model="newMember.speed_cap" name="speed_cap" type="number" min="0" max="2000" :error="newMember.errors.speed_cap" />
+                        </label>
+                        <label class="flex w-24 flex-col gap-1">
+                            <span class="text-ink-muted">Stamina cap</span>
+                            <BaseInput id="roster_new_stamina_cap" v-model="newMember.stamina_cap" name="stamina_cap" type="number" min="0" max="2000" :error="newMember.errors.stamina_cap" />
+                        </label>
+                        <label class="flex w-24 flex-col gap-1">
+                            <span class="text-ink-muted">Power cap</span>
+                            <BaseInput id="roster_new_power_cap" v-model="newMember.power_cap" name="power_cap" type="number" min="0" max="2000" :error="newMember.errors.power_cap" />
+                        </label>
+                        <label class="flex w-24 flex-col gap-1">
+                            <span class="text-ink-muted">Guts cap</span>
+                            <BaseInput id="roster_new_guts_cap" v-model="newMember.guts_cap" name="guts_cap" type="number" min="0" max="2000" :error="newMember.errors.guts_cap" />
+                        </label>
+                        <label class="flex w-24 flex-col gap-1">
+                            <span class="text-ink-muted">Wit cap</span>
+                            <BaseInput id="roster_new_wit_cap" v-model="newMember.wit_cap" name="wit_cap" type="number" min="0" max="2000" :error="newMember.errors.wit_cap" />
+                        </label>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-4 @2xl:col-span-2">
+                        <BaseCheckbox id="roster_new_ace" v-model="newMember.is_ace" name="is_ace" label="ACE" :error="newMember.errors.is_ace" />
+                        <BaseCheckbox id="roster_new_trainee" v-model="newMember.is_trainee" name="is_trainee" label="Trainee" :error="newMember.errors.is_trainee" />
+                    </div>
+                    <div class="flex gap-2 @2xl:col-span-2">
+                        <BaseButton type="submit" variant="primary" size="sm" :disabled="rowBusy || reread || newMember.processing" :loading="newMember.processing">
+                            {{ newMember.processing ? 'Adding…' : 'Add member' }}
+                        </BaseButton>
+                        <BaseButton type="button" variant="secondary" size="sm" @click="adding = false">Cancel</BaseButton>
+                    </div>
+                </fieldset>
             </form>
 
             <!-- Reading controls. Search, one category filter, one origin filter: the three cuts the
@@ -835,7 +894,7 @@ watch(
         </template>
 
         <!-- Keep the pending editor attached to the member whose request is in flight. -->
-        <p v-if="reread && !editing" role="alert" class="text-sm text-ink-strong">
+        <p v-if="reread && !editing && !adding" role="alert" class="text-sm text-ink-strong">
             Roster change not confirmed. <a :href="page.url" class="inline-flex min-h-11 items-center underline">Reload roster</a>
         </p>
         <dialog
