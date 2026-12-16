@@ -28,7 +28,8 @@ Ledger: `ADVISORY-LEDGER-2026-12-16.md` (56 rows), machine source
 | Combined | 10 | 34 | 12 | 56 |
 
 High by package: symfony/http-foundation 3, symfony/mime 3, amphp/http-server 2,
-symfony/http-kernel 1, amphp/websocket 1 (the last three dev/transitive).
+symfony/http-kernel 1, amphp/websocket 1. `symfony/http-kernel` is a production dependency
+(transitive via laravel/framework); only the two amphp packages are development-only.
 
 Applicability versus exposure: every row is package-level applicability against the locked
 version. Demonstrated application exposure is established only where code uses the package:
@@ -39,15 +40,16 @@ markdown path invokes them. Severity is the audit's own field; no exploitability
 
 Historical versus current: 30 advisories predate 2026-12-16; **26 Symfony advisories were
 published on 2026-12-16**, after the nine-package proposal was authored. Fixed releases exist:
-Symfony v8.1.15 and v8.2.2, phpdotnet 5.8.1, amphp/http-server 3.4.9, guzzle 8.6.4, commonmark
-2.10.13, framework 13.46.0+, amphp/websocket 2.0.5, mcp 1.4.0, pint 1.32.4. `nesbot/carbon`
-3.15.1 is the newest release and is still affected.
+Symfony v8.1.15 and v8.2.2, vlucas/phpdotenv 5.8.1, amphp/http-server 3.4.9, guzzle 8.6.4, commonmark
+2.10.13, framework 13.46.0+, amphp/websocket 2.0.5, mcp 1.4.0, pint 1.32.4, and nesbot/carbon
+3.15.2 (released 2026-12-02; addresses CVE-2026-140253 and CVE-2026-141398; an earlier statement
+that no fix was published was wrong).
 
 Nine-package proposal recovered from commit `42f00d19` (proposal against `770c5356`, lock
 `255fd5bd...`): guzzle 8.7.0, promises 3.2.0, psr7 3.6.1, framework 13.46.0, commonmark 2.10.12,
 carbon 3.15.2, amphp/websocket 2.0.5, mcp 1.4.0, pint 1.32.4. It clears **25 of 56** current
 advisories; the unresolved remainder is amphp/http-server (3), all six Symfony packages (26),
-phpdotnet (2). It is not complete coverage.
+phpdotenv (2, package vlucas/phpdotenv). It is not complete coverage.
 
 Prioritised remediation (recommendation only; nothing adopted):
 1. Symfony security set to 8.2.2 (clears 26, all six packages, includes 7 production highs).
