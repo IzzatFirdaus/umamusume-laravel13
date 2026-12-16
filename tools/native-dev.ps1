@@ -50,17 +50,16 @@ try {
             $target = "$(Get-Content -LiteralPath $marker -Raw)".Trim()
             if ($target -ceq '') {
                 'path.txt empty'
+            } elseif ([IO.Path]::IsPathRooted($target)) {
+                # Upstream writes a bare relative name (electron.exe); a rooted target is never
+                # combined with or resolved against dist, even when it would land inside it.
+                "path.txt invalid ($target is rooted)"
             } else {
-                $binary = Join-Path (Join-Path $electronDir 'dist') $target
-                $resolved = if ([IO.Path]::IsPathRooted($target)) {
-                    [IO.Path]::GetFullPath($target)
-                } else {
-                    [IO.Path]::GetFullPath($binary)
-                }
+                $resolved = [IO.Path]::GetFullPath((Join-Path (Join-Path $electronDir 'dist') $target))
                 # Compare with a trailing separator so a sibling directory sharing the
                 # dist prefix (dist-other\) cannot pass as a descendant of dist\.
                 $distRoot = [IO.Path]::GetFullPath((Join-Path $electronDir 'dist')).TrimEnd([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
-                if (![IO.Path]::IsPathRooted($resolved) -or $resolved -eq $distRoot) {
+                if ($resolved -eq $distRoot) {
                     "path.txt invalid ($target does not name a file under dist)"
                 } elseif (!$resolved.StartsWith($distRoot, [StringComparison]::OrdinalIgnoreCase)) {
                     "path.txt invalid ($target escapes dist)"
