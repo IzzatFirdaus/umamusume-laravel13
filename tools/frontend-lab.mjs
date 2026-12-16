@@ -1,3 +1,4 @@
+import { startPerformanceLoad } from './frontend-rescue.mjs';
 // Run from a private checkout after npm run build. No web server, PHP, or Playwright test config.
 import { prepare, probe, task } from './frontend-workflows.mjs';
 import { fixture, routes, status } from './frontend-lab-fixtures.mjs';
@@ -29,6 +30,7 @@ function html(component, mode, theme, accent, url) {
     if (process.argv.includes('--recovery')) props.preferencesRevision = props.app.preferencesRevision = 'lab-7';
     const payload = JSON.stringify({
         ...(task === 'retry-performance' ? { rescuedProps: ['performance'] } : {}),
+        ...(task === 'load-performance' ? { deferredProps: { 'cockpit-secondary': ['performance'] } } : {}),
         component,
         props,
         url,
@@ -960,6 +962,7 @@ async function render(browser, component, mode, width, height, theme = 'light', 
                 );
         });
         if (collapsed) await page.addInitScript(() => localStorage.setItem('trainer-desk.nav-rail', 'compact'));
+        const loadPerformance = task === 'load-performance' ? await startPerformanceLoad(page, origin + url, component, url) : null;
         await page.goto(origin + url);
         await page.waitForSelector('h1', { timeout: 6000 }).catch(async (e) => {
             console.log(errors, Object.keys(assets), await page.locator('body').innerText());
@@ -1441,7 +1444,7 @@ async function render(browser, component, mode, width, height, theme = 'light', 
                 }
             }
         }
-        const checks = process.argv.includes('--workflow')
+        const checks = loadPerformance ? await loadPerformance(issues, output, name) : process.argv.includes('--workflow')
             ? await probe({page,component,mode,theme,url,origin,issues,output,name,errors})
             : await exercise(page, component, width, mode, issues, name);
         await Promise.all(received);

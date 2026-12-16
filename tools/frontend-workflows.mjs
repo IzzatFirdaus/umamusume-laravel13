@@ -22,7 +22,7 @@ import { prepareReference, referenceProbe, references } from './frontend-referen
 
 const corrections = {turn:'Career/TurnEdit',setup:'Career/Snapshot/Setup',confirm:'Career/Snapshot/Review'};
 export function prepare(pages) {
-    if (task === 'retry-performance') return rescueFixture();
+    if (task === 'retry-performance' || task === 'load-performance') return rescueFixture();
     if (records.includes(task)) return prepareRecords(task,pages);
     if (runInputs.includes(task)) return prepareRunInputs(task,pages);
     if(tableTasks.includes(task)) return prepareTables(pages,task);

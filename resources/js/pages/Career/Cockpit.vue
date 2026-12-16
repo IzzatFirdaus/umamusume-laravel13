@@ -258,6 +258,7 @@ onMounted(() => {
 const performanceHeading = ref<HTMLElement | null>(null);
 
 const reloadPerformance = (event: MouseEvent): void => {
+    const runId = props.run.id;
     const retry = event.currentTarget;
     const restore = event.detail === 0 && retry instanceof HTMLElement && retry === document.activeElement;
 
@@ -268,10 +269,10 @@ const reloadPerformance = (event: MouseEvent): void => {
             // Wait for its finish listener and Vue's patch. Respect focus moved elsewhere.
             await nextTick();
             await nextTick();
-            if (!restore || visit.cancelled || visit.interrupted || document.activeElement !== document.body) return;
+            if (!restore || props.run.id !== runId || visit.interrupted || document.activeElement !== document.body) return;
 
             if (retry.isConnected) retry.focus();
-            else performanceHeading.value?.focus();
+            else if (!visit.cancelled) performanceHeading.value?.focus();
         },
     });
 };

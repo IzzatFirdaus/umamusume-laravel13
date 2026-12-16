@@ -66,3 +66,79 @@ export async function retryPerformance({page, component, url, origin, issues, ou
     }
     return checks;
 }
+
+// Simulate the initial deferred request and hold the cancelled retry until its
+// successor is pending. Never forward any of the partial GETs to a server.
+export async function startPerformanceLoad(page, endpoint, component, url) {
+    const requests = [];
+    const holds = [0,1,2].map(() => Promise.withResolvers());
+    const arrived = holds.map(() => Promise.withResolvers());
+    const finished = holds.map(() => Promise.withResolvers());
+    await page.route(endpoint, async route => {
+        const request = route.request();
+        if (request.isNavigationRequest()) return route.fallback();
+        const index = requests.length;
+        requests.push([request.method(), request.headers()['x-inertia-partial-data']]);
+        if (index >= holds.length) return route.abort();
+        arrived[index].resolve();
+        await holds[index].promise;
+        const props = {};
+        if (index !== 0) {
+            props.performance = cockpit('GOOD').performance;
+            props.performance.types = ['Dance','Passion','Vocals','Visuals','Composure'];
+            if (index === 1) props.performance.observations[0].delta = 99;
+        }
+        try {
+            await route.fulfill({headers:{'X-Inertia':'true'},json:{
+                component,url,version:'lab',props,rescuedProps:index===0?['performance']:[],
+            }});
+        } finally {
+            finished[index].resolve();
+        }
+    });
+    return async (issues, output, name) => {
+        const panel = page.getByRole('region',{name:'Performance',exact:true});
+        const retry = panel.getByRole('button',{name:'Retry'});
+        page.setDefaultTimeout(4500);
+        const wait = async promise => {
+            let timer;
+            try {
+                await Promise.race([promise, new Promise((_,reject)=>{
+                    timer=setTimeout(()=>reject(Error('missing partial visit')),4500);
+                })]);
+            } finally { clearTimeout(timer); }
+        };
+        const frames = () => page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        await wait(arrived[0].promise);
+        await panel.getByText('Loading performance readings.',{exact:true}).waitFor();
+        holds[0].resolve();
+        await panel.getByRole('alert').waitFor();
+        await retry.focus();
+        await page.evaluate(()=>{
+            window.retryCancelled=false;
+            document.addEventListener('inertia:finish',e=>{if(e.detail.visit.cancelled) window.retryCancelled=true;});
+        });
+        await retry.press('Enter');
+        await wait(arrived[1].promise);
+        await page.waitForFunction(()=>document.querySelector("[aria-labelledby=career-performance-heading] button:disabled"));
+        await frames();
+        await page.evaluate(()=>document.querySelector('#app').__vue_app__.config.globalProperties.$inertia.cancelAll({async:true,sync:false,prefetch:false}));
+        await page.waitForFunction(()=>window.retryCancelled);
+        await frames();
+        const retained=await retry.evaluate(el=>el===document.activeElement && !el.disabled);
+        if(!retained) issues.push('retry focus after cancellation');
+        await captureStep(page,{path:output+'/'+name+'-cancelled.png'});
+        await retry.press('Enter');
+        await wait(arrived[2].promise);
+        holds[1].resolve();
+        await wait(finished[1].promise);
+        await frames();
+        if(!await retry.isDisabled() || await panel.getByText(/\+99/).count()) issues.push('cancelled response changed successor');
+        holds[2].resolve();
+        await panel.getByText(/\+3 at turn 27/).waitFor();
+        await frames();
+        if(await panel.getByText(/\+99/).count() || await panel.getByRole('alert').count()) issues.push('stale reading');
+        if(requests.length!==3 || requests.some(([verb,key])=>verb!=='GET'||key!=='performance')) issues.push('unexpected reloads');
+        return [{requests,retained,content:await panel.innerText()}];
+    };
+}
