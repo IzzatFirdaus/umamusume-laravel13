@@ -218,6 +218,7 @@ export async function reviewProbe({task,page,component,mode,theme,url,origin,iss
         if(task==='review-success'||task==='reopen-offpage') response.props.candidates=list(8);
         if(task==='reopen')response.props.candidates.data.reverse();
         await write(control,'return');
+        if(task.startsWith('reopen')) log('displayed verdict',writes.length===2 && writes.every(w=>w.body.expected_status==='Rejected'));
         if(task==='reopen-offpage'){
             await feedback('not confirmed');
             log('no invented failure or success',writes.at(-1).path==='/review/7/reopen' && !await rows.and(page.locator('[value="7"]')).count() && !(await page.locator('body').innerText()).includes('Candidate returned to Pending.'));

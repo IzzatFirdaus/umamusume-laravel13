@@ -66,7 +66,7 @@ function interrupted(): false {
 const reopen = (): void => {
     if (pending.value || props.candidate.status === 'Pending') return;
     pending.value = true;
-    router.post(props.reopenUrl, {}, {
+    router.post(props.reopenUrl, { expected_status: props.candidate.status }, {
         onBeforeUpdate: reviewReceipt('reopen', [props.candidate.id]),
         onCancel: interrupted, onHttpException: interrupted, onNetworkError: interrupted,
         onFinish: () => { pending.value = false; },

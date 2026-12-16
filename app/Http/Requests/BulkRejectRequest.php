@@ -29,7 +29,12 @@ class BulkRejectRequest extends FormRequest
     {
         return [
             'ids' => ['required', 'array', 'min:1', 'max:500'],
-            'ids.*' => ['integer', Rule::exists('match_candidates', 'id')],
+            'ids.*' => ['bail', 'required', 'integer', 'min:1', 'distinct',
+                static function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (! is_int($value) && ! is_string($value)) {
+                        $fail('Choose a numeric candidate ID.');
+                    }
+                }, Rule::exists('match_candidates', 'id')],
             'status' => ['required', Rule::in([CandidateStatus::Rejected->value])],
         ];
     }
@@ -39,6 +44,6 @@ class BulkRejectRequest extends FormRequest
      */
     public function candidateIds(): array
     {
-        return array_map('intval', (array) $this->validated('ids'));
+        return array_values(array_map('intval', (array) $this->validated('ids')));
     }
 }

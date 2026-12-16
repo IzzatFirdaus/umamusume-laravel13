@@ -23,13 +23,55 @@ final class ResolveMatchCandidate
     public function __construct(private readonly PromoteMatchedRecord $promote) {}
 
     /**
+     * @param  list<int>  $ids
+     */
+    public function rejectBatch(array $ids): int
+    {
+        if ($ids === [] || count($ids) > 500 || count(array_unique($ids)) !== count($ids)) {
+            throw ValidationException::withMessages(['ids' => 'Choose 1 to 500 different candidates.']);
+        }
+
+        return DB::transaction(function () use ($ids): int {
+            // Write first. SQLite has no FOR UPDATE. Each primary key can contribute
+            // at most once, so the count proves exact membership for distinct IDs.
+            $affected = MatchCandidate::query()
+                ->whereIn('id', $ids)
+                ->where('status', CandidateStatus::Pending->value)
+                ->update(['status' => CandidateStatus::Rejected->value]);
+
+            if ($affected !== count($ids)) {
+                throw ValidationException::withMessages([
+                    'ids' => 'The queue changed. No candidates were rejected. Reload and check your selection.',
+                ]);
+            }
+
+            return $affected;
+        });
+    }
+
+    /**
      * @param  array{status: string, umamusume_id?: int|null, alias_language?: string|null}  $input
      */
     public function handle(MatchCandidate $candidate, array $input): MatchCandidate
     {
         $status = CandidateStatus::from($input['status']);
 
-        return DB::transaction(function () use ($candidate, $status, $input): MatchCandidate {
+        $resolved = DB::transaction(function () use ($candidate, $status, $input): MatchCandidate {
+            // Claim the verdict before any promotion or alias writes. A refusal
+            // later in this transaction also rolls back the claim.
+            if ($status === CandidateStatus::Pending || MatchCandidate::query()
+                ->whereKey($candidate->getKey())
+                ->where('status', CandidateStatus::Pending->value)
+                ->update(['status' => $status->value]) !== 1) {
+                throw ValidationException::withMessages([
+                    'status' => 'Only a pending candidate can be resolved. Reload the queue.',
+                ]);
+            }
+
+            $candidate = $candidate->fresh() ?? throw ValidationException::withMessages([
+                'status' => 'This candidate is no longer available.',
+            ]);
+
             $target = isset($input['umamusume_id'])
                 ? Umamusume::findOrFail((int) $input['umamusume_id'])
                 : $candidate->suggestedUmamusume;
@@ -68,14 +110,13 @@ final class ResolveMatchCandidate
                 CandidateStatus::Confirmed => $this->confirm($candidate, $target),
                 CandidateStatus::Aliased => $this->alias($candidate, $target, $input),
                 CandidateStatus::Rejected => null,
-                CandidateStatus::Pending => null,
             };
-
-            $candidate->status = $status;
-            $candidate->save();
 
             return $candidate;
         });
+
+        // Preserve caller identity without reading a later decision after commit.
+        return $candidate->unsetRelations()->setRawAttributes($resolved->getAttributes(), true);
     }
 
     private function confirm(MatchCandidate $candidate, ?Umamusume $target): void

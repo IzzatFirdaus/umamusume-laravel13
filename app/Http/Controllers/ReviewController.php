@@ -17,7 +17,7 @@ use App\Models\UmamusumeAlias;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -263,10 +263,15 @@ class ReviewController extends Controller
     /**
      * Returns a resolved candidate to Pending (reversal for ReviewDetail-F-01, SHR-6/H3).
      */
-    public function reopen(MatchCandidate $candidate): RedirectResponse
+    public function reopen(Request $request, MatchCandidate $candidate): RedirectResponse
     {
-        $candidate->status = CandidateStatus::Pending;
-        $candidate->save();
+        $previous = $candidate->status;
+        if ($previous === CandidateStatus::Pending || $request->input('expected_status') !== $previous->value || MatchCandidate::query()
+            ->whereKey($candidate->getKey())
+            ->where('status', $previous->value)
+            ->update(['status' => CandidateStatus::Pending->value]) !== 1) {
+            throw ValidationException::withMessages(['status' => 'This verdict changed. Reload the queue before reopening.']);
+        }
 
         return redirect()->route('review.index')->with('status', 'Candidate returned to Pending.');
     }
@@ -293,26 +298,12 @@ class ReviewController extends Controller
             ->with('reviewContinuation', ['candidate_id' => $nextId]);
     }
 
-    /**
-     * Dispose of a batch of candidates with one Reject verdict.
-     *
-     * Reject-only by contract: the backlog this endpoint exists to clear is race candidates, which
-     * `ResolveMatchCandidate` refuses to promote. Each row goes through that same action inside one
-     * transaction, so a failure on any row rolls the whole batch back and no half-disposed queue can
-     * be observed. Per-row provenance is the action's existing stamp — nothing here writes directly.
-     */
     public function bulk(BulkRejectRequest $request, ResolveMatchCandidate $action): RedirectResponse
     {
-        $ids = $request->candidateIds();
-
-        DB::transaction(function () use ($ids, $action): void {
-            foreach (MatchCandidate::query()->whereIn('id', $ids)->lockForUpdate()->get() as $candidate) {
-                $action->handle($candidate, ['status' => CandidateStatus::Rejected->value]);
-            }
-        });
+        $count = $action->rejectBatch($request->candidateIds());
 
         return redirect()->route('review.index')
-            ->with('status', sprintf('%d candidates rejected.', count($ids)));
+            ->with('status', sprintf('%d candidates rejected.', $count));
     }
 
     /**

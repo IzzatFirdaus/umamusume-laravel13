@@ -2,10 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Actions\ResolveMatchCandidate;
 use App\Enums\CandidateStatus;
 use App\Enums\MatchTier;
 use App\Models\MatchCandidate;
 use App\Models\Umamusume;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /*
@@ -77,4 +80,66 @@ it('filters the queue by entity and match tier and echoes them in pagination lin
             ->where('filters.entity', 'race')
             ->where('filters.match_tier', 'Fuzzy')
             ->where('candidates.total', 1));
+});
+
+it('rejects repeated numeric identities without closing the candidate', function (bool $string): void {
+    $row = MatchCandidate::factory()->create(['status' => CandidateStatus::Pending]);
+
+    test()->post(route('review.bulk'), [
+        'ids' => [$row->id, $string ? (string) $row->id : $row->id],
+        'status' => CandidateStatus::Rejected->value,
+    ])->assertSessionHasErrors('ids.*')->assertSessionMissing('status');
+
+    expect($row->refresh()->status)->toBe(CandidateStatus::Pending);
+})->with([false, true]);
+
+it('rolls back eligible rows if any requested verdict was decided', function (CandidateStatus $prior): void {
+    $pending = MatchCandidate::factory()->create(['status' => CandidateStatus::Pending]);
+    $decided = MatchCandidate::factory()->create(['status' => $prior]);
+    $snapshot = static fn () => collect(['match_candidates', 'umamusume', 'umamusume_aliases', 'data_sources'])
+        ->map(fn ($table) => DB::table($table)->orderBy('id')->get()->toJson())->all();
+    $before = $snapshot();
+
+    test()->post(route('review.bulk'), [
+        'ids' => [$pending->id, $decided->id],
+        'status' => CandidateStatus::Rejected->value,
+    ])->assertSessionHasErrors('ids')->assertSessionMissing('status');
+
+    expect($snapshot())->toBe($before);
+})->with([CandidateStatus::Confirmed, CandidateStatus::Aliased, CandidateStatus::Rejected]);
+
+it('rejects a disappearing id after request validation and refuses stale individual actions', function (): void {
+    $action = app(ResolveMatchCandidate::class);
+    $first = MatchCandidate::factory()->create(['status' => CandidateStatus::Pending]);
+    $second = MatchCandidate::factory()->create(['status' => CandidateStatus::Pending]);
+    $ids = [$first->id, $second->id];
+    $second->delete();
+
+    expect(fn () => $action->rejectBatch($ids))->toThrow(ValidationException::class);
+    expect($first->fresh()->status)->toBe(CandidateStatus::Pending);
+    expect($action->rejectBatch([$first->id]))->toBe(1);
+    foreach (CandidateStatus::cases() as $status) {
+        expect(fn () => $action->handle($first, ['status' => $status->value]))->toThrow(ValidationException::class);
+    }
+
+    expect($first->fresh()->status)->toBe(CandidateStatus::Rejected);
+    test()->post(route('review.reopen', $first), ['expected_status' => 'Rejected'])->assertSessionHasNoErrors();
+    expect($first->fresh()->status)->toBe(CandidateStatus::Pending);
+});
+
+it('reports only the committed transition count and refuses replay', function (): void {
+    $rows = MatchCandidate::factory()->count(2)->create(['status' => CandidateStatus::Pending]);
+    $payload = ['ids' => array_reverse($rows->modelKeys()), 'status' => CandidateStatus::Rejected->value];
+
+    test()->post(route('review.bulk'), $payload)->assertSessionHas('status', '2 candidates rejected.');
+    test()->post(route('review.bulk'), $payload)->assertSessionHasErrors('ids')->assertSessionMissing('status');
+    expect(MatchCandidate::query()->whereKey($payload['ids'])->where('status', CandidateStatus::Rejected->value)->count())->toBe(2);
+});
+
+it('does not reopen a different verdict from the one displayed', function (): void {
+    $row = MatchCandidate::factory()->create(['status' => CandidateStatus::Confirmed]);
+    foreach ([[], ['expected_status' => 'Rejected']] as $payload) {
+        test()->post(route('review.reopen', $row), $payload)->assertSessionHasErrors('status');
+        expect($row->refresh()->status)->toBe(CandidateStatus::Confirmed);
+    }
 });
