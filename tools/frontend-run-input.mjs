@@ -4,7 +4,7 @@ import {cockpit} from './frontend-lab-career.mjs';
 import {prepareCreation} from './frontend-creation.mjs';
 import {createHash} from 'node:crypto';
 
-export const runInputs=['create-withdrawn','file-remap','create-direct','create-card','create-stale','create-path','file-prefix','create-reset','create-conflict','file-source','file-reset','file-refuse','file-switch','file-conflict'];
+export const runInputs=['file-lines','file-preview-reset','create-withdrawn','file-remap','create-direct','create-card','create-stale','create-path','file-prefix','create-reset','create-conflict','file-source','file-reset','file-refuse','file-switch','file-conflict'];
 const headers='turn,speed,stamina,power,guts,wit,sp,condition,energy,mood,fans';
 const line='1,100,98,112,88,90,0,,72,,0', csv=headers+'\n'+line;
 const run={umamusume_id:'7',scenario:'ura_finale',status:'Active',notes:'Edited notes'};
@@ -102,6 +102,7 @@ export async function runInputProbe({task,page,component,mode,theme,url,origin,i
             if(mapped)check('preview mapping',mapped.join(',')===headers);
             uploads.push(metadata);
             await gate;
+            if(task==='file-preview-reset' && uploads.length===1)return route.abort('connectionreset');
             const props=returned(component);
             // Chromium serializes textarea line breaks as CRLF in multipart fields.
             if(text!==(file?.name?csv:(mapped?headers.replace('turn,','round,'):headers)+'\r\n'+line)){
@@ -136,6 +137,31 @@ export async function runInputProbe({task,page,component,mode,theme,url,origin,i
             return checks;
         }
         await page.getByRole('button',{name:'Upload',exact:true}).click();
+        if(task==='file-lines'){
+            const column=page.locator('#import-mapping-0');
+            await pick('lines.csv',headers.replace('turn','"Round ""A"", number"')+'\r'+line+'\r'+line.replace(/^1/,'2'));
+            await column.waitFor();
+            check('header only across CR rows',await page.locator('select[id^=import-mapping-]').count()===headers.split(',').length);
+            check('escaped label',(await column.locator('..').innerText()).includes('round "a", number'));
+            await column.selectOption('turn');
+            check('no writes during mapping',!uploads.length&&!writes.length);
+            return checks;
+        }
+        if(task==='file-preview-reset'){
+            await pick('corrected.csv',csv);
+            await page.locator('#import-notes').fill('Keep me');
+            await post(preview,true);
+            const failure=errors.indexOf('Failed to load resource: net::ERR_CONNECTION_RESET');
+            check('reset intercepted',failure>=0);
+            if(failure>=0)errors.splice(failure,1);
+            check('preview retry announced',await page.locator('main [role=alert]:focus').filter({hasText:/preview.*try again/i}).count()===1);
+            check('retry enabled',await button.isEnabled());
+            check('retry preserves notes',await page.locator('#import-notes').inputValue()==='Keep me');
+            check('retry displays selected file',await file.evaluate(el=>el.files[0]?.name==='corrected.csv'));
+            await post(preview);
+            check('retry previews without creating',!writes.length&&uploads.length===2&&await page.locator('#preview-notes').inputValue()==='Keep me'&&!await page.locator('main [role=alert]').count());
+            return checks;
+        }
         await pick('bad.csv',headers+'\n');
         if(task==='file-switch'){
             await page.getByRole('button',{name:'Paste',exact:true}).click();

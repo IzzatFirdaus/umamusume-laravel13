@@ -116,7 +116,7 @@ function onFile(event: Event): void {
 
     void file.text().then((text) => {
         if (form.file !== file) return;
-        const first = text.split(/\r?\n/).find((line) => line.trim() !== '') ?? '';
+        const first = text.split(/\r\n|[\r\n]/).find((line) => line.trim() !== '') ?? '';
         fileHeaders.value = headerCells(first);
     });
 }
@@ -173,7 +173,7 @@ const sourceHeaders = computed<string[]>(() => {
         return fileHeaders.value;
     }
 
-    const first = form.csv.split(/\r?\n/).find((line) => line.trim() !== '') ?? '';
+    const first = form.csv.split(/\r\n|[\r\n]/).find((line) => line.trim() !== '') ?? '';
 
     return headerCells(first);
 });
@@ -431,9 +431,24 @@ function interrupt(): false {
     return false;
 }
 
+// Preview only parses input. It can be retried without implying a failed commit.
+const previewInterrupted = ref(false);
+function previewUnavailable(): false {
+    previewInterrupted.value = true;
+    focusFailure();
+    return false;
+}
+
 function previewImport() {
     if (uncertain.value || form.processing || submitting.value || props.preview) return;
-    form.post('/training-runs/import/preview', { forceFormData: true, onError: focusFailure });
+    previewInterrupted.value = false;
+    form.post('/training-runs/import/preview', {
+        forceFormData: true,
+        onError: focusFailure,
+        onNetworkError: previewUnavailable,
+        onHttpException: previewUnavailable,
+        onCancel: previewUnavailable,
+    });
 }
 
 function confirmImport(): void {
@@ -541,9 +556,10 @@ const breadcrumb = computed(() =>
             />
         </template>
 
-        <div v-if="uncertain || Object.keys(errors).length" ref="failure" role="alert" tabindex="-1"
+        <div v-if="uncertain || previewInterrupted || Object.keys(errors).length" ref="failure" role="alert" tabindex="-1"
             class="my-3 rounded-md border border-risk bg-raised p-3 text-sm text-ink-strong">
             <p v-if="uncertain">{{ warning }} <a href="/training-runs" class="inline-flex min-h-11 items-center underline">All careers</a></p>
+            <p v-else-if="previewInterrupted">Preview interrupted. Check the source and try again. No import was submitted.</p>
             <p v-else>{{ Object.values(errors)[0] }}</p>
             <p v-if="!uncertain && mode === 'upload' && !form.file">Choose the CSV file again before previewing.</p>
         </div>

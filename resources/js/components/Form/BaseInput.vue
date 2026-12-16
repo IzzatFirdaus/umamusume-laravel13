@@ -99,6 +99,8 @@ function onInput(event: Event): void {
 }
 
 function onChange(event: Event): void {
+    // File inputs must omit the value binding entirely. Even undefined clears
+    // the native selection on a disabled-state patch while the parent still holds the File.
     if (props.type === 'file') {
         emit('change', event);
     }
@@ -124,7 +126,6 @@ function onKeydown(event: KeyboardEvent): void {
                 :id="inputId"
                 :type="type ?? 'text'"
                 :name="name"
-                :value="type === 'file' ? undefined : modelValue"
                 :placeholder="placeholder"
                 :required="required"
                 :disabled="disabled"
@@ -149,7 +150,7 @@ function onKeydown(event: KeyboardEvent): void {
                 @blur="onBlur"
                 @focus="onFocus"
                 @keydown="onKeydown"
-                v-bind="$attrs"
+                v-bind="type === 'file' ? $attrs : { value: modelValue, ...$attrs }"
                 :class="valueClass"
                 class="mt-1 block w-full min-h-11 rounded-md border border-rule bg-raised px-2 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring transition-colors duration-150 ease-out disabled:bg-sunken disabled:text-ink-muted disabled:cursor-not-allowed"
             />
@@ -159,7 +160,6 @@ function onKeydown(event: KeyboardEvent): void {
         :id="inputId"
         :type="type ?? 'text'"
         :name="name"
-        :value="type === 'file' ? undefined : modelValue"
         :placeholder="placeholder"
         :required="required"
         :disabled="disabled"
@@ -184,7 +184,7 @@ function onKeydown(event: KeyboardEvent): void {
         @blur="onBlur"
         @focus="onFocus"
         @keydown="onKeydown"
-        v-bind="$attrs"
+        v-bind="type === 'file' ? $attrs : { value: modelValue, ...$attrs }"
         :class="valueClass"
         class="mt-1 block w-full min-h-11 rounded-md border border-rule bg-raised px-2 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring transition-colors duration-150 ease-out disabled:bg-sunken disabled:text-ink-muted disabled:cursor-not-allowed"
     />
