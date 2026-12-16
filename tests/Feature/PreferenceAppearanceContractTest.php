@@ -203,3 +203,18 @@ it('returns the complete appearance snapshot through nested partial projections'
     ['X-Inertia-Partial-Except', 'app.requestedCharacterAccent'],
     ['X-Inertia-Partial-Except', 'app'],
 ]);
+
+it('preserves a numeric-only settings object through accent removal and another save', function (): void {
+    Preference::put('settings', '{"0":{"flags":[false,0,null,{},[]]},"character_accent":"gold-ship"}');
+    submitAppearanceContract(['settings' => ['character_accent' => null]])->assertSessionHasNoErrors();
+    expect(Preference::get('settings'))->toBe('{"0":{"flags":[false,0,null,{},[]]}}');
+    submitAppearanceContract(['settings' => ['character_accent' => 'rice-shower']], 'epoch-1')->assertSessionHasNoErrors();
+    expect(Preference::get('settings'))->toBe('{"0":{"flags":[false,0,null,{},[]]},"character_accent":"rice-shower"}');
+});
+
+it('refuses to round an opaque integer and rolls back the revision', function (): void {
+    Preference::put('settings', '{"opaque":{"id":9223372036854775808}}');
+    $before = appearanceStoredRows();
+    submitAppearanceContract(['settings' => ['character_accent' => 'rice-shower']])->assertSessionHasErrors('preferences');
+    expect(appearanceStoredRows())->toBe($before);
+});

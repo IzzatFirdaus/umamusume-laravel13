@@ -9,7 +9,7 @@
         "typecheck:vue": "vue-tsc -p tsconfig.vue.json --noEmit",
         "typecheck:ts": "tsc --noEmit",
         "lint:ui": "node tools/ui-framework-check.mjs",
-        "test:mjs": "node --test tests/Unit/career-skills-planner-quote.test.mjs tests/Unit/preferences-evidence.test.mjs",
+        "test:mjs": "node --test tests/Unit/career-skills-planner-quote.test.mjs tests/Unit/preferences-evidence.test.mjs tests/Unit/appearance-state.test.mjs",
         "test:ime": "node tools/ime-attach-harness.mjs",
         "test:a11y": "playwright test accessibility.spec.ts",
         "test:browser": "playwright test"

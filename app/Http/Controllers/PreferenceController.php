@@ -41,7 +41,7 @@ class PreferenceController extends Controller
 
         return Inertia::render('Preferences/Edit', [
             'theme' => $appearance['theme'],
-            'failureEstimate' => Preference::get('failure_estimate') ?? 'off',
+            'failureEstimate' => $appearance['failureEstimate'],
             // D18b (SCREEN-024): the stored structured preferences, normalised so the page never
             // tests for a missing offset. `stat_target_defaults` carries the matrix's own stat
             // names as keys, exactly as the blob was validated to.

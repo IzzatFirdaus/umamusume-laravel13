@@ -194,3 +194,15 @@ test('the resolver safely tolerates a server environment without browser APIs', 
     try { assert.doesNotThrow(() => scope.run(() => useAppearance())); }
     finally { scope.stop(); globalThis.window = savedWindow; }
 });
+
+test('a correlated receipt cannot clear a draft against a newer or different applied appearance', () => {
+    const accepted = state.readAppearance(snapshot({ preferencesRevision: 'epoch-1' }));
+    const receipt = { preferencesOutcome: 'committed', appearanceReadId: 'current', preferencesSavedRevision: 'epoch-1' };
+    const validate = (root, submitted = draft()) =>
+        payload.committedReceipt(receipt, accepted, 'current', 'epoch-0', { root, submitted });
+    assert.equal(validate(accepted), true);
+    assert.equal(validate({ ...accepted, preferencesRevision: 'epoch-2' }), false);
+    assert.equal(validate({ ...accepted, preferencesRevision: 'other-0' }), false);
+    assert.equal(validate({ ...accepted, requestedCharacterAccent: 'rice-shower' }), false);
+    assert.equal(validate(accepted, { ...draft(), theme: 'dark' }), false);
+});

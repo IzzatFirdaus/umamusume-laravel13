@@ -37,9 +37,19 @@ export function buildPreferencePayload(current: PreferenceDraft, baseline: Prefe
 }
 
 /** A receipt belongs to this dispatch and the exact committed snapshot, not just any success. */
-export function committedReceipt(flash: Record<string, unknown>, snapshot: AppearanceSnapshot | null, requestId: string, expected: string | null): boolean {
+export function committedReceipt(flash: Record<string, unknown>, snapshot: AppearanceSnapshot | null, requestId: string, expected: string | null,
+    editor?: { root: AppearanceSnapshot | null; submitted: PreferenceDraft },
+): boolean {
     if (snapshot === null || flash.preferencesOutcome !== 'committed' || flash.appearanceReadId !== requestId
         || !Object.hasOwn(flash, 'preferencesSavedRevision') || flash.preferencesSavedRevision !== snapshot.preferencesRevision) return false;
+    if (editor) {
+        const { root, submitted } = editor;
+        if (snapshot.theme !== (submitted.theme || null)
+            || snapshot.requestedCharacterAccent !== (submitted.settings.character_accent || null)) return false;
+        if (root && root.preferencesRevision !== expected && root.preferencesRevision !== snapshot.preferencesRevision) return false;
+        if (root && root.preferencesRevision === snapshot.preferencesRevision &&
+            (root.theme !== snapshot.theme || root.requestedCharacterAccent !== snapshot.requestedCharacterAccent)) return false;
+    }
     if (expected === null) return snapshot.preferencesRevision === null;
     if (snapshot.preferencesRevision === null) return false;
     const before = revisionRank(expected);

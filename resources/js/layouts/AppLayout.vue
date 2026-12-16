@@ -59,6 +59,7 @@ const bandClass = computed(() => `mx-auto w-full ${layoutWidthClass.value} px-4 
 const props = withDefaults(
     defineProps<{
         /** Optional explicit trail. The last part is the current screen and renders unlinked. */
+        confirmedSaveId?: string;
         breadcrumb?: { label: string; href?: string }[];
     }>(),
     { breadcrumb: () => [] },
@@ -83,7 +84,15 @@ const activeCareerCount = computed<number>(() => {
 // The banner itself lives in `ui/Flash.vue`: the region is always mounted, it arms its own
 // five-second timer, and it keys on `page.props` identity rather than on the message text, so two
 // saves in a row flash twice. This layout only hands it the current status.
-const flashStatus = computed(() => page.props.flash?.status ?? null);
+// The editor confirms saves against a correlated receipt before announcing success.
+const confirmedFlash = computed(() => page.component === 'Preferences/Edit' &&
+    page.props.flash?.preferencesOutcome === 'committed' && !!props.confirmedSaveId &&
+    props.confirmedSaveId === page.props.flash.appearanceReadId);
+const flashStatus = computed(() => {
+    const status = page.props.flash?.status ?? null;
+    if (page.component === 'Preferences/Edit' && status === 'Preferences saved.' && !confirmedFlash.value) return null;
+    return status;
+});
 
 // The mobile bar's More disclosure. `<details>` is the native widget, so the expanded state, the
 // `aria-expanded` announcement and the keyboard path come from the platform rather than from focus code
@@ -650,7 +659,7 @@ const moreIsCurrent = computed(() =>
                 :class="layoutWidthClass"
             >
                 <!-- Always mounted, so the live region exists before its message does (WCAG 4.1.3). -->
-                <Flash :status="flashStatus" :token="page.props" />
+                <Flash :status="flashStatus" :token="confirmedFlash ? props.confirmedSaveId : page.props" />
                 <div data-shell-band :class="[bandClass, 'pt-4 pb-16']">
                     <slot />
                 </div>
