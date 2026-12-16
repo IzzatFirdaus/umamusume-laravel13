@@ -78,6 +78,11 @@
        name in two places: the roster row and the selection echo. */
     --text-card-name: 15px;
 
+    /* Forced-color progress key and chip. A double line needs at least three pixels. */
+    --setup-key-size: 13px;
+    --setup-current-border: 3px;
+    --setup-current-outline: 2px;
+
     /* Stat tiles never squeeze below a readable value: `auto-fit` folds the row count instead of
        shrinking "1,910" or "Support cards" past the point where they ellipsis. A token because
        §2.3 forbids an arbitrary value at the call site. */
@@ -2834,8 +2839,8 @@ table.t tr.is-current td {
    Current takes precedence even when revisiting a saved or unfinished stage. */
 @media (forced-colors: active) {
     .step-legend i {
-        width:13px;
-        height:13px;
+        width:var(--setup-key-size);
+        height:var(--setup-key-size);
         display:inline-grid;
         place-items:center;
     }
@@ -2851,14 +2856,14 @@ table.t tr.is-current td {
     }
 
     .step[aria-current="step"] .n, .step-legend .l-current {
-        border:3px double CanvasText;
+        border:var(--setup-current-border) double CanvasText;
         border-radius:0;
         line-height:1;
     }
 
     .step[aria-current="step"] {
-        outline:2px solid CanvasText;
-        outline-offset:-2px;
+        outline:var(--setup-current-outline) solid CanvasText;
+        outline-offset:calc(-1 * var(--setup-current-outline));
     }
 }
 
