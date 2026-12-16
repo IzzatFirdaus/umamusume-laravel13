@@ -35,6 +35,30 @@ final class CareerGoalEvidence
         );
     }
 
+    /** @param  array<string, mixed>  $snapshot */
+    private static function matchesObjective(TraineeGoal $goal, array $snapshot): bool
+    {
+        $expected = $snapshot['goals'][$goal->turn] ?? null;
+        if ($expected === null || $goal->race_catalog_slot_id === null) {
+            return false;
+        }
+
+        $slot = $goal->raceCatalogSlot;
+        $turn = (($goal->turn - 1) % TrainingRun::TURNS_PER_YEAR) + 1;
+
+        return $slot !== null && $slot->id === $goal->race_catalog_slot_id
+            && $slot->scenario_key === null
+            && $slot->race_id === $expected['race_id']
+            && $slot->title === $expected['title']
+            && $slot->year === $goal->career_year
+            && $slot->year === intdiv($goal->turn - 1, TrainingRun::TURNS_PER_YEAR) + 1
+            && $slot->turn === $turn
+            && $slot->month === intdiv($turn + 1, 2)
+            && $slot->half === ($turn % 2 === 0 ? 'Late' : 'Early')
+            && $goal->required_placement === $expected['placement']
+            && $goal->goal_type === ($expected['placement'] === 0 ? TraineeGoalType::Participate : TraineeGoalType::Placement);
+    }
+
     /**
      * @return array{kind: string, label: string, source: string, description: string}|null
      */
@@ -47,7 +71,7 @@ final class CareerGoalEvidence
 
         $snapshot = ImportedRunEvidence::forRun($run);
 
-        if ($snapshot === null || ! in_array($goal->turn, $snapshot['goal_turns'], true)
+        if ($snapshot === null || ! self::matchesObjective($goal, $snapshot)
             || $goal->turn >= $snapshot['snapshot_turn']) {
             return null;
         }
@@ -121,7 +145,7 @@ final class CareerGoalEvidence
         $run->loadMissing(['raceEntries', 'preseasonRounds']);
         $goals = TraineeGoal::query()
             ->where('umamusume_id', $run->umamusume_id)
-            ->whereIn('turn', $snapshot['goal_turns'])
+            ->whereIn('turn', array_keys($snapshot['goals']))
             ->where('global_unreleased', false)
             ->whereIn('goal_type', [TraineeGoalType::Participate->value, TraineeGoalType::Placement->value])
             ->with('raceCatalogSlot')
@@ -132,6 +156,10 @@ final class CareerGoalEvidence
         $rows = [];
 
         foreach ($goals as $goal) {
+            if (! self::matchesObjective($goal, $snapshot)) {
+                continue;
+            }
+
             if ($goal->race_catalog_slot_id !== null
                 && $run->raceEntries->contains('race_catalog_slot_id', $goal->race_catalog_slot_id)) {
                 continue;

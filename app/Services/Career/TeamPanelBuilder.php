@@ -40,6 +40,7 @@ use Illuminate\Support\Collection;
  *
  * @phpstan-type TeamSectionShape array{
  *     rank: string|null,
+ *     stored_rank: string|null,
  *     facility_level: int|null,
  *     ladder: list<array{rank: string, level: int}>,
  *     stat_grades: list<array{key: string, label: string, grade: string|null}>,
@@ -675,6 +676,7 @@ final class TeamPanelBuilder
 
         return [
             'rank' => $rank,
+            'stored_rank' => $run->team_rank,
             'facility_level' => $run->facilityLevel($rank),
             'ladder' => $ladder,
             'stat_grades' => array_map(

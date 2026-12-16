@@ -2,13 +2,16 @@
 
 declare(strict_types=1);
 
+use App\Enums\RaceEntryStatus;
 use App\Models\CharacterCard;
 use App\Models\RaceCatalogSlot;
+use App\Models\RosterMember;
 use App\Models\Skill;
 use App\Models\SupportCard;
 use App\Models\TrainingRun;
 use App\Models\Umamusume;
 use Database\Seeders\RosyDreamsRiceShowerSeeder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -65,28 +68,44 @@ beforeEach(function (): void {
         DB::table('support_cards')->where('id', $created->id)->update(['id' => $card['card_id']]);
     }
 
-    // The five race slots the Rosy run has entered or completed, Senior (year-3) instances of the
-    // races §1.6 names. Same re-keying: `race_catalog_slots.id` is not fillable either.
+    // Local row IDs deliberately differ from the original installation. Classic repeats
+    // cannot substitute for the Senior races in the report.
     $slots = [
-        264 => 'Nikkei Sho',
-        280 => 'Tenno Sho (Spring)',
-        310 => 'Takarazuka Kinen',
-        355 => 'Kyoto Daishoten',
-        400 => 'Arima Kinen',
+        ['Nikkei Sho', 201101, 6],
+        ['Tenno Sho (Spring)', 100601, 8],
+        ['Takarazuka Kinen', 101201, 12],
+        ['Kyoto Daishoten', 202701, 19],
+        ['Arima Kinen', 102301, 24],
     ];
 
-    foreach ($slots as $slotId => $title) {
-        if (RaceCatalogSlot::find($slotId) !== null) {
-            continue;
-        }
-
-        $created = RaceCatalogSlot::factory()->create([
+    foreach (array_reverse($slots) as [$title, $raceId, $turn]) {
+        RaceCatalogSlot::factory()->create([
             'year' => RaceCatalogSlot::YEAR_SENIOR,
             'title' => $title,
+            'race_id' => $raceId,
+            'turn' => $turn,
+            'month' => intdiv($turn + 1, 2),
+            'half' => $turn % 2 === 0 ? 'Late' : 'Early',
         ]);
-
-        DB::table('race_catalog_slots')->where('id', $created->id)->update(['id' => $slotId]);
     }
+});
+
+it('links the five Senior race instances independently of local keys', function (): void {
+    $arima = RaceCatalogSlot::where('race_id', 102301)->sole();
+    $arima->replicate()->fill(['year' => RaceCatalogSlot::YEAR_CLASSIC, 'external_ref' => 'classic-arima'])->save();
+    $this->seed(RosyDreamsRiceShowerSeeder::class);
+
+    $ids = TrainingRun::query()->sole()->raceEntries()->pluck('race_catalog_slot_id');
+    expect($ids)->toHaveCount(5)
+        ->and(RaceCatalogSlot::whereKey($ids->all())->where('year', 3)->pluck('race_id')->all())
+        ->toEqualCanonicalizing([201101, 100601, 101201, 202701, 102301]);
+});
+
+it('refuses a mismatched Senior date before writing any imported run', function (): void {
+    RaceCatalogSlot::where('race_id', 102301)->sole()->update(['half' => 'Early']);
+
+    expect(fn () => (new RosyDreamsRiceShowerSeeder)->run())->toThrow(ModelNotFoundException::class);
+    expect(TrainingRun::where('import_source', ROSY_SOURCE)->exists())->toBeFalse();
 });
 
 it('seeds the eighteen members the report names', function (): void {
@@ -180,4 +199,44 @@ it('leaves the roster at eighteen on a second seed', function (): void {
     expect($before)->toBe(18)
         ->and($reseeded->rosterMembers()->count())->toBe(18)
         ->and($reseeded->rosterMembers()->where('position', 1)->sole()->name)->toBe('Haru Urara');
+});
+
+it('rolls back the career on a late roster failure and permits a complete retry', function (): void {
+    $attempts = 0;
+    RosterMember::creating(function () use (&$attempts): void {
+        if (++$attempts === 2) {
+            throw new RuntimeException('Synthetic second roster row failure');
+        }
+    });
+
+    expect(fn () => (new RosyDreamsRiceShowerSeeder)->run())
+        ->toThrow(RuntimeException::class, 'Synthetic second roster row failure');
+    expect($attempts)->toBe(2)
+        ->and(TrainingRun::where('import_source', ROSY_SOURCE)->exists())->toBeFalse()
+        ->and(RosterMember::query()->count())->toBe(0);
+
+    $this->seed(RosyDreamsRiceShowerSeeder::class);
+    expect(TrainingRun::where('import_source', ROSY_SOURCE)->sole()->rosterMembers()->count())->toBe(18);
+});
+
+it('retains Trainer edits and the two scheduled Senior identities across two reseeds', function (): void {
+    $this->seed(RosyDreamsRiceShowerSeeder::class);
+    $run = TrainingRun::where('import_source', ROSY_SOURCE)->sole();
+    $run->update(['team_motto' => 'Synthetic edit']);
+    $member = $run->rosterMembers()->where('position', 1)->sole();
+    $member->update(['name' => 'Edited member']);
+    $scheduled = $run->raceEntries()->where('status', RaceEntryStatus::Scheduled->value)
+        ->pluck('race_catalog_slot_id', 'id')->all();
+    expect(RaceCatalogSlot::whereKey(array_values($scheduled))->pluck('race_id')->all())
+        ->toEqualCanonicalizing([202701, 102301]);
+
+    foreach ([1, 2] as $attempt) {
+        $this->seed(RosyDreamsRiceShowerSeeder::class);
+        $saved = TrainingRun::where('import_source', ROSY_SOURCE)->sole();
+        expect($saved->id)->toBe($run->id)
+            ->and($saved->team_motto)->toBe('Synthetic edit')
+            ->and($saved->rosterMembers()->whereKey($member->id)->sole()->name)->toBe('Edited member')
+            ->and($saved->raceEntries()->where('status', RaceEntryStatus::Scheduled->value)
+                ->pluck('race_catalog_slot_id', 'id')->all())->toEqual($scheduled);
+    }
 });

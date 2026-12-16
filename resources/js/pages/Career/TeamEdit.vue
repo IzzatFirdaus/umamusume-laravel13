@@ -52,6 +52,7 @@ const props = defineProps<{
     team: {
         /** The run's current league letter (ADR-0034); null is "not stated". */
         rank: string | null;
+        stored_rank: string | null;
         facility_level: number | null;
         team_name: string | null;
         team_motto: string | null;

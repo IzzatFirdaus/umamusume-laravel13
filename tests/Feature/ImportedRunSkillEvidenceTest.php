@@ -234,7 +234,7 @@ it('prices a gold priority and its separately selected prerequisite once in ever
 });
 
 it('preserves original and superseded rows and resolves live SP across correction chains (PR28-02)', function (): void {
-    ['run' => $run] = importedSkillsFixture();
+    ['run' => $run, 'skills' => $skills] = importedSkillsFixture();
 
     $original = $run->turnEntries()->where('turn', 67)->firstOrFail();
     $original->update(['sp' => 173, 'superseded_by' => null, 'corrected_from' => null]);
@@ -290,7 +290,17 @@ it('preserves original and superseded rows and resolves live SP across correctio
         'superseded_by' => null,
     ]);
     $props = test()->get(route('runs.skills.planner', $run))->assertOk()->viewData('page')['props'];
-    expect($props['purchasable']['sp'])->toBe(0);
+    expect($props['purchasable']['sp'])->toBe(0)
+        ->and($props['coverage']['available'])->toBe(0)
+        ->and($props['recommended']['available'])->toBe(0);
+    $skill = $skills[200371];
+    $this->getJson(route('runs.skills.quote', [$run, 'skill_ids' => [$skill->id]]))
+        ->assertOk()->assertJsonPath('available', 0)->assertJsonPath('remaining', -323)
+        ->assertJsonPath('total', 323);
+    $this->post(route('runs.skills.sync', $run), ['skills' => [
+        ['skill_id' => $skill->id, 'status' => 'Acquired', 'purchase' => true],
+    ]])->assertSessionHasErrors('skills');
+    expect($run->skills()->whereKey($skill->id)->exists())->toBeFalse();
 });
 
 function correctedImportedSkillTurn(TurnEntry $original, ?int $sp): TurnEntry
@@ -403,3 +413,98 @@ it('uses the same effective Skill Points for the planner and a 172 SP acquisitio
     'same-turn correction reaches threshold' => [171, 172, 172],
     'cleared same-turn reading falls back to an earlier live correction' => [173, null, 172],
 ]);
+
+it('uses the final prerequisite state in either batch order without changing the inventory', function (): void {
+    ['run' => $run, 'skills' => $skills] = importedSkillsFixture();
+    $run->setSkillStatus($skills[200372], SkillAcquisition::Acquired);
+    $inventory = new RunSkillInventory($run->fresh());
+    $before = $inventory->rows();
+    $gold = ['skill_id' => $skills[200371]->id, 'status' => 'Acquired'];
+    $drop = ['skill_id' => $skills[200372]->id, 'status' => 'Skipped'];
+
+    foreach ([[$drop, $gold], [$gold, $drop]] as $entries) {
+        expect($inventory->budgetRefusal($entries, 173))->toContain('323 planned')
+            ->and($inventory->quote($entries, 323))->toBe(['total' => 323, 'remaining' => 0, 'refusal' => null])
+            ->and($inventory->quote($entries, null))->toBe(['total' => 323, 'remaining' => null, 'refusal' => null]);
+        $this->post(route('runs.skills.sync', $run), ['skills' => $entries])->assertSessionHasErrors('skills');
+    }
+
+    expect($inventory->budgetRefusal([$gold + ['hint_level' => 4]], 0))->not->toBeNull()
+        ->and($inventory->rows())->toBe($before)
+        ->and($inventory->quote([$gold], 323)['total'])->toBe(323)
+        ->and($run->skills()->wherePivot('status', 'Acquired')->count())->toBe(12)
+        ->and($run->skills()->wherePivot('status', 'Acquired')->whereKey($skills[200372]->id)->exists())->toBeTrue();
+});
+
+it('does not attach a second catalogue identity for an inherited skill already on the run', function (): void {
+    ['run' => $run, 'skills' => $skills] = importedSkillsFixture();
+    $other = Skill::factory()->create([
+        'export_id' => 900041, 'name' => 'Alternate Inherited Row', 'sp_cost' => 100,
+        'release_status' => ReleaseStatus::GlobalReleased, 'name_is_client' => true,
+    ]);
+
+    $this->post(route('runs.skills.sync', $run), ['skills' => [
+        ['skill_id' => $other->id, 'status' => 'Acquired'],
+    ]])->assertSessionHasErrors('skills');
+
+    expect($run->skills()->whereKey($skills[900041]->id)->exists())->toBeTrue()
+        ->and($run->skills()->whereKey($other->id)->exists())->toBeFalse();
+});
+
+it('prices skills without an export ID independently of the imported evidence', function (): void {
+    ['run' => $run] = importedSkillsFixture();
+    $skill = Skill::factory()->create([
+        'export_id' => null, 'name' => 'Local Skill', 'sp_cost' => 174,
+        'release_status' => ReleaseStatus::GlobalReleased, 'name_is_client' => true,
+    ]);
+    $inventory = new RunSkillInventory($run);
+
+    expect($inventory->forSkill($skill))->toBeNull()
+        ->and($inventory->budgetRefusal([['skill_id' => $skill->id, 'status' => 'Acquired']], 173))->toContain('174 planned');
+});
+
+it('clears an imported hint and refuses to replay it over a newer acquisition', function (): void {
+    ['run' => $run, 'skills' => $skills] = importedSkillsFixture();
+    $skill = $skills[200371];
+    $edit = [
+        'skill_id' => $skill->id, 'status' => 'Suggested',
+        'hint_only' => true, 'previous_hint' => 1, 'hint_level' => null,
+    ];
+    $url = route('runs.skills.sync', $run);
+    $this->post($url, ['skills' => [$edit]])->assertSessionHasNoErrors();
+    $pivot = $run->skills()->whereKey($skill->id)->firstOrFail()->pivot;
+    expect($pivot->status)->toBe('Suggested')->and($pivot->hint_level)->toBeNull();
+
+    $run->setSkillStatus($skill, SkillAcquisition::Acquired, 67, 1);
+    $run->skillLevels()->updateOrCreate(['skill_id' => $skill->id], ['current_level' => 2]);
+    $this->post($url, ['skills' => [$edit]])->assertSessionHasErrors('skills');
+    $pivot = $run->skills()->whereKey($skill->id)->firstOrFail()->pivot;
+    expect($pivot->status)->toBe('Acquired')->and($pivot->turn_acquired)->toBe(67)
+        ->and($pivot->hint_level)->toBe(1)
+        ->and($run->skillLevels()->where('skill_id', $skill->id)->value('current_level'))->toBe(2);
+
+    // A fresh hint correction on a learned skill keeps the recorded facts.
+    $run->turnEntries()->where('turn', 67)->update(['sp' => 1000]);
+    $edit['status'] = 'Acquired';
+    $edit['hint_level'] = 2;
+    $this->post($url, ['skills' => [$edit]])->assertSessionHasNoErrors();
+    $pivot = $run->skills()->whereKey($skill->id)->firstOrFail()->pivot;
+    expect($pivot->status)->toBe('Acquired')->and($pivot->turn_acquired)->toBe(67)
+        ->and($pivot->hint_level)->toBe(2)
+        ->and($run->skillLevels()->where('skill_id', $skill->id)->value('current_level'))->toBe(2);
+});
+
+it('keeps a skipped priority out of recommendations even when affordable', function (): void {
+    ['run' => $run, 'skills' => $skills] = importedSkillsFixture();
+    $run->turnEntries()->where('turn', 67)->update(['sp' => 10000]);
+    $run->update(['build_target' => [
+        'purpose' => 'StoryClear', 'distance' => 'Medium', 'surface' => 'Turf', 'style' => 'Pace Chaser',
+        'targets' => ['Speed' => 900, 'Stamina' => 800, 'Power' => 700, 'Guts' => 600, 'Wit' => 500],
+        'skill_priorities' => ['Rushing Gale!'],
+    ]]);
+    $ids = fn () => array_column($this->get(route('runs.skills.planner', $run))->assertOk()
+        ->viewData('page')['props']['recommended']['rows'], 'id');
+    expect($ids())->toContain($skills[200371]->id);
+    $run->setSkillStatus($skills[200371], SkillAcquisition::Skipped);
+    expect($ids())->not->toContain($skills[200371]->id);
+});

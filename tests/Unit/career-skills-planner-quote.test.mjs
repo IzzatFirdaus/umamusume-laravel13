@@ -42,9 +42,13 @@ export const router = {
 export const posts = [];
 export function useForm(initial = {}) {
     const form = reactive({ ...initial, errors: {}, processing: false, hasErrors: false });
+    form.clearErrors = () => { form.errors = {}; };
     form.post = (url, options) => {
         form.processing = true;
-        posts.push({ url, skills: form.skills, finish() {
+        posts.push({ url, skills: form.skills, refuse() {
+            form.processing = false;
+            form.errors = { 'skills.0.skill_id': 'Rejected purchase' };
+        }, finish() {
             form.processing = false;
             options.onSuccess();
         } });
@@ -106,13 +110,16 @@ function fixture() {
             skills_sync_url: '/training-runs/7/skills',
         },
         target: null,
+        quote_url: '/training-runs/7/skills/quote',
         coverage: {
+            available: 700,
             sp: 700,
             sp_title: 'Server-recorded Skill Points',
             state: 'cost',
             total: 431,
             total_title: 'Server whole-plan quote',
-            remaining: 269,
+            remaining: 319,
+            available_remaining: 269,
             absent: null,
             warn: false,
             text: 'Server-priced whole plan',
@@ -130,6 +137,8 @@ function fixture() {
             total: 300,
             count: 1,
             sp: 700,
+            available: 700,
+            available_shortfall: 0,
             shortfall: 0,
         },
         recommended: {
@@ -137,6 +146,8 @@ function fixture() {
             total: 0,
             count: 0,
             sp: 700,
+            available: 700,
+            available_shortfall: 0,
             shortfall: 0,
         },
         groups: [{
@@ -348,7 +359,7 @@ test('SkillsPlanner only posts a current selection once while adding a skill', a
     assert.equal(button().props.disabled, true);
     assert.equal(picker().props.disabled, true);
     assert.equal(posts[0].url, props.run.skills_sync_url);
-    assert.deepEqual(posts[0].skills, [{ skill_id: 42, status: 'Suggested', turn_acquired: null, hint_level: null }]);
+    assert.deepEqual(posts[0].skills, [{ skill_id: 42, status: 'Suggested', add_only: true, turn_acquired: null }]);
     posts[0].finish();
     await nextTick();
     assert.equal(button().props.disabled, true);
@@ -366,4 +377,69 @@ test('SkillsPlanner only posts a current selection once while adding a skill', a
     await nextTick();
     submit();
     assert.equal(posts.length, 1, 'editing the query invalidates the old selection');
+});
+
+test('checked purchases require a fresh matching quote, independent of priority coverage', async (context) => {
+    const { default: Planner, posts } = await loadPlanner(context);
+    const requests = [];
+    // The transport intentionally ignores cancellation so late responses reach the consumer.
+    context.mock.method(globalThis, 'fetch', (url) => new Promise((resolve, reject) => {
+        requests.push({ url, resolve, reject });
+    }));
+    const props = reactive(fixture());
+    Object.assign(props.coverage, { sp: 120, available: 70 });
+    props.groups[0].rows.push({ ...props.groups[0].rows[0], id: 2, name: 'Second' });
+    const app = renderer().createApp({ render: () => h(Planner, { ...props }) });
+    const root = element('#root');
+    app.mount(root);
+    context.after(() => app.unmount());
+    const learn = () => descendants(root).find((node) => ownText(node).trim() === 'Learn planned skills' && node.tag === 'button');
+    const toggle = async (name) => {
+        descendants(root).find((node) => node.props?.['aria-label'] === 'Plan ' + name).props.onChange();
+        await nextTick();
+    };
+    const answer = async (index, payload) => {
+        requests[index].resolve({ ok: true, json: async () => payload });
+        await new Promise((done) => setImmediate(done));
+    };
+    const quote = { skill_ids: [1, 2], total: 70, available: 70, remaining: 0, refusal: null };
+    await toggle('Fixture Skill');
+    assert.equal(valueAfterLabel(root, 'Planned spend'), 'N/A');
+    await toggle('Second');
+    assert.equal(requests.length, 2);
+    assert.deepEqual(new URL(requests[1].url, 'https://example.test').searchParams.getAll('skill_ids[]'), ['1', '2']);
+    assert.equal(learn().props.disabled, true);
+    await answer(1, quote);
+    assert.equal(valueAfterLabel(root, 'Skill Points'), '120');
+    assert.equal(valueAfterLabel(root, 'Available'), '70');
+    assert.equal(valueAfterLabel(root, 'Planned spend'), '70');
+    assert.equal(valueAfterLabel(root, 'Remaining'), '0');
+    assert.equal(learn().props.disabled, false);
+    await answer(0, { ...quote, skill_ids: [1], total: 11, remaining: 59 });
+    assert.equal(valueAfterLabel(root, 'Planned spend'), '70');
+    await toggle('Second');
+    requests[2].reject(new Error('offline'));
+    await new Promise((done) => setImmediate(done));
+    assert.equal(learn().props.disabled, true);
+    assert.equal(valueAfterLabel(root, 'Remaining'), 'N/A');
+    learn().props.onClick();
+    assert.equal(posts.length, 0);
+    await toggle('Second');
+    await answer(3, { ...quote, skill_ids: [1] });
+    assert.equal(learn().props.disabled, true);
+    await toggle('Second');
+    await answer(4, { ...quote, skill_ids: [1], refusal: 'Refused' });
+    assert.equal(learn().props.disabled, true);
+    await toggle('Second');
+    await answer(5, quote);
+    learn().props.onClick();
+    assert.deepEqual(posts[0].skills, [1, 2].map((skill_id) => ({ skill_id, status: 'Acquired', turn_acquired: null, purchase: true })));
+    posts[0].refuse();
+    await nextTick();
+    const budget = descendants(root).find(node => node.props?.['aria-labelledby'] === 'skills-budget-heading');
+    const alerts = () => descendants(budget).filter(node => node.props?.role === 'alert');
+    assert.deepEqual(alerts().map(ownText), ['Rejected purchase']);
+    assert.equal(learn().props['aria-describedby'], alerts()[0].props.id);
+    await toggle('Second');
+    assert.equal(alerts().length, 0);
 });

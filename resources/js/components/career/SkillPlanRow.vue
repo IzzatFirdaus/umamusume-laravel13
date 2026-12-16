@@ -44,6 +44,8 @@ const props = defineProps<{
     position: number;
     count: number;
     movable: boolean;
+    hintPending?: boolean;
+    hintError?: string | null;
 }>();
 
 const emit = defineEmits<{ move: [delta: number]; level: [value: string]; hint: [value: number | null] }>();
@@ -155,11 +157,12 @@ async function move(delta: number): Promise<void> {
              no "hints do not apply" copy. Skills outside the pool show no selector. -->
         <label
             v-if="props.row.id !== null && props.row.recorded !== null && props.row.in_pool"
-            class="mt-1 flex items-center gap-2 text-xs text-ink-muted"
+            class="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-muted"
         >
             <span>Hint level</span>
             <select
-                class="min-h-11 w-28 rounded-md border border-rule bg-raised px-2 text-sm text-ink"
+                class="min-h-11 w-44 max-w-full rounded-md border border-rule bg-raised px-2 text-sm text-ink"
+                :disabled="props.hintPending"
                 :value="props.row.recorded.hint_level ?? ''"
                 :aria-label="`Hint level for ${props.row.name}`"
                 @change="onHint"
@@ -172,6 +175,7 @@ async function move(delta: number): Promise<void> {
                 <option value="5">Lvl Max (40% off)</option>
             </select>
         </label>
+        <p v-if="props.hintError" role="alert" class="mt-2 text-sm text-risk">{{ props.hintError }}</p>
         <p
             v-if="props.row.recorded !== null && props.row.in_pool && props.row.sp_cost === null"
             class="mt-1 text-xs text-ink-muted"

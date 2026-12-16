@@ -16,11 +16,13 @@ it('consumes backend whole-plan quotes without recomputing the plan price', func
     assert(is_string($source));
 
     expect($source)
-        ->toContain('const plannedSpend = computed(() => props.coverage.total);')
-        ->toContain('const remaining = computed(() => props.coverage.remaining);')
+        ->toContain('const plannedSpend = computed(() => planned.value.length ? selection.value?.total ?? null : props.coverage.total);')
+        ->toContain('const remaining = computed(() => planned.value.length ? selection.value?.remaining ?? null : props.coverage.available_remaining);')
+        ->toContain('selection.value?.refusal === null')
+        ->toContain('controller.signal.aborted')
         ->toContain('row.cost === null')
         ->toContain('props.coverage.total !== null')
-        ->toContain('props.coverage.remaining !== null')
+        ->toContain('props.coverage.available_remaining !== null')
         ->toContain('unpricedPlanned.value.length === 0')
         ->not->toContain('rowCost')
         ->not->toContain('plannedExportIds')

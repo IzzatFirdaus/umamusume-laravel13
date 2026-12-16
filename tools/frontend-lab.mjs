@@ -61,9 +61,142 @@ function verifyGrid(s) {
     return issues;
 }
 
+// Return the synthetic write as the server would, preserving omitted readings.
+// A fresh clone per viewport prevents a prior test from supplying the next rank.
+function acceptTeam(team, body) {
+    team.team_motto = body.team_motto;
+    if ('team_rank' in body) team.rank = team.stored_rank = body.team_rank;
+    for (const [key, outcome] of Object.entries(body.preseason_rounds)) {
+        const round = Number(key);
+        const existing = team.preseason_rounds.find(row => row.round === round);
+        if (existing) existing.outcome = outcome;
+        else team.preseason_rounds.push({round, outcome});
+    }
+    return team;
+}
+
 async function exercise(page, component, width, mode, issues, name) {
     page.setDefaultTimeout(3000);
     const checks = [];
+    if (component === 'Career/SkillsPlanner' && process.argv.includes('--hint-edit')) {
+        const url = routes[component][0];
+        await page.getByText('Build target and recorded skills', { exact: true }).click();
+        const hint = page.getByLabel('Hint level for Fixture Skill');
+        await hint.evaluate(el => el.scrollIntoView({ block: 'center' }));
+        for (const refuse of [true, false]) {
+            await page.route(origin + url, async route => {
+                const request = route.request();
+                const entry = request.postDataJSON().skills[0];
+                checks.push({ refuse, entry });
+                if (request.method() !== 'POST' || entry.status !== 'Suggested' || entry.hint_level !== null ||
+                    entry.previous_hint !== 1 || !entry.hint_only || 'current_level' in entry || 'turn_acquired' in entry)
+                    issues.push('hint payload');
+                const props = structuredClone(fixture(component, mode, 'light', null, url));
+                if (refuse) props.errors.skills = 'Skill changed. Refresh the planner.';
+                else props.groups[0].rows[0].recorded = { status: 'Suggested', hint_level: null, current_level: null, turn: null };
+                return route.fulfill({ headers: { 'X-Inertia': 'true' }, json: { component, props, url, version: 'lab' } });
+            }, { times: 1 });
+            await Promise.all([page.waitForResponse(r => r.url() === origin + url && r.request().method() === 'POST'), hint.selectOption('')]);
+            await page.waitForFunction(() => !document.querySelector('select[aria-label^="Hint level for"]').disabled);
+            await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+            if (await hint.inputValue() !== (refuse ? '1' : '') ||
+                await page.getByRole('alert').filter({hasText:'Skill changed.'}).count() !== Number(refuse))
+                issues.push('hint response');
+            await page.screenshot({ path: output + '/' + name + '-hint-' + refuse + '.png' });
+        }
+        return checks;
+    }
+    if (component === 'Career/TeamEdit' && process.argv.includes('--round-state')) {
+        const url = routes[component][0];
+        const team = structuredClone(routes[component][1].team);
+        await page.getByText('Team state form', { exact: true }).click();
+        const round = n => page.locator('#preseason_round_' + n);
+        const values = () => page.locator('select[id^="preseason_round_"]').evaluateAll(es => es.map(e => e.value));
+        const snapshot = async key => {
+            await round(2).evaluate(el => el.scrollIntoView({ block: 'center' }));
+            checks.push({ key, values: await values() });
+            await page.screenshot({ path: output + '/' + name + '-' + key + '.png' });
+        };
+        await snapshot('initial');
+        if ((await values()).join('|') !== 'WIN||UNKNOWN|LOSS') {
+            issues.push('absent and explicitly unknown rounds conflated');
+            return checks;
+        }
+        await round(2).selectOption('WIN');
+        await round(2).selectOption('');
+        const save = page.getByRole('button', { name: 'Save team state' });
+
+        for (const stage of ['reverted', 'explicit', 'unchanged']) {
+            if (stage === 'explicit') {
+                await round(1).selectOption('UNKNOWN');
+                await round(2).selectOption('UNKNOWN');
+            }
+            await page.locator('#team_motto').fill(stage);
+            await page.route(origin + '/fixture', async route => {
+                const request = route.request();
+                const body = request.postDataJSON();
+                checks.push({ stage, rounds: body.preseason_rounds });
+                const expected = stage === 'explicit' ? { 1: null, 2: null } : {};
+                if (request.method() !== 'PUT' || 'team_rank' in body ||
+                    JSON.stringify(body.preseason_rounds) !== JSON.stringify(expected)) issues.push('round payload ' + stage);
+                if (body.team_motto !== stage) issues.push('motto payload ' + stage);
+                const props = fixture(component, mode, 'light', null, url);
+                props.team = acceptTeam(team, body);
+                return route.fulfill({ headers: { 'X-Inertia': 'true' }, json: { component, props, url, version: 'lab' } });
+            }, { times: 1 });
+            await page.evaluate(() => {
+                window.teamFinished = false;
+                document.addEventListener('inertia:finish', () => { window.teamFinished = true; }, { once: true });
+            });
+            await Promise.all([page.waitForResponse(r => r.url() === origin + '/fixture'), save.click()]);
+            await page.waitForFunction(() => window.teamFinished);
+            await page.waitForFunction(expected => document.querySelector('#team_motto').value === expected &&
+                Array.from(document.querySelectorAll('button')).some(el => el.textContent.trim() === 'Save team state' && !el.disabled), stage);
+            await page.getByText('Saved.', { exact: true }).waitFor();
+        }
+        await snapshot('confirmed');
+        if ((await values()).join('|') !== 'UNKNOWN|UNKNOWN|UNKNOWN|LOSS') issues.push('stored outcome drift');
+        return checks;
+    }
+    if (component === 'Career/TeamEdit' && process.argv.includes('--team-state')) {
+        const url = routes[component][0];
+        const team = structuredClone(routes[component][1].team);
+        await page.getByText('Team state form', { exact: true }).click();
+        await page.locator('#team_motto').fill('Synthetic');
+        const rank = page.locator('#team_rank');
+        const save = page.getByRole('button', { name: 'Save team state' });
+        await rank.evaluate(el => el.scrollIntoView({ block: 'center' }));
+        await page.screenshot({ path: output + '/' + name + '-rank.png' });
+        for (const manual of [false, true]) {
+            if (manual) {
+                await rank.selectOption('S+');
+                await page.locator('#preseason_round_2').selectOption('LOSS');
+            }
+            await page.route(origin + '/fixture', async route => {
+                const request = route.request();
+                const body = request.postDataJSON();
+                checks.push({ manual, body });
+                if (request.method() !== 'PUT' || body.team_motto !== 'Synthetic' ||
+                    (manual ? body.team_rank !== 'S+' || body.preseason_rounds[2] !== 'LOSS' : 'team_rank' in body)
+                    || Object.keys(body.preseason_rounds).length !== Number(manual)) issues.push('rank or round leakage');
+                const props = fixture(component, mode, 'light', null, url);
+                props.team = acceptTeam(team, body);
+                return route.fulfill({ headers: { 'X-Inertia': 'true' }, json: { component, props, url, version: 'lab' } });
+            }, { times: 1 });
+            await page.evaluate(() => {
+                window.teamFinished = false;
+                document.addEventListener('inertia:finish', () => { window.teamFinished = true; }, { once: true });
+            });
+            await Promise.all([page.waitForResponse(r => r.url() === origin + '/fixture'), save.click()]);
+            await page.waitForFunction(() => window.teamFinished);
+            await page.getByText('Saved.', { exact: true }).waitFor();
+            if (await page.locator('#team_motto').inputValue() !== 'Synthetic' ||
+                await rank.inputValue() !== (manual ? 'S+' : '') ||
+                await page.locator('#preseason_round_2').inputValue() !== (manual ? 'LOSS' : ''))
+                issues.push('team response drift');
+        }
+        return checks;
+    }
     if (component === 'Career/ScenarioDetail' && process.argv.includes('--boards')) {
         const panel = page.locator('[data-region=scenario-panels]');
         const shop = routes[component][1].scenario.shop;
@@ -544,9 +677,48 @@ async function exercise(page, component, width, mode, issues, name) {
         if (await remove.count()) issues.push('remove skill');
     }
     if (component === 'Career/SkillsPlanner') {
+        if (process.argv.includes('--eligibility')) {
+            const eligible = page.getByRole('checkbox', { name: 'Plan Fixture Skill' });
+            if (!await eligible.isEnabled()) issues.push('available blocked');
+            for (const status of ['Suggested', 'Acquired']) {
+                const control = page.getByRole('checkbox', { name: 'Plan ' + status + ' fixture' });
+                if (!await control.isDisabled()) issues.push(status + ' selectable');
+            }
+            await eligible.evaluate(el => el.scrollIntoView({ block: 'center' }));
+            await page.screenshot({ path: output + '/' + name + '-eligibility.png' });
+            await page.getByText('Build target and recorded skills', { exact: true }).click();
+            const url = routes[component][0];
+            const prices = page.getByRole('list', { name: 'Priced skills this run has not acquired' });
+            await prices.evaluate(el => el.scrollIntoView({ block: 'center' }));
+            if (!(await prices.innerText()).includes('270 SP')) issues.push('base cost shown');
+            await page.screenshot({ path: output + '/' + name + '-cost.png' });
+            if (!/1 priced skill not yet acquired costs 270 SP/.test((await prices.locator('..').innerText()).replace(/\s+/g, ' ')))
+                issues.push('singular purchasable');
+            const recommended = page.locator('[aria-labelledby="skills-recommended-heading"]');
+            if (!/1 recommended skill costs 270 SP/.test((await recommended.innerText()).replace(/\s+/g, ' ')))
+                issues.push('singular recommendation');
+            await recommended.evaluate(el => el.scrollIntoView({ block: 'center' }));
+            await page.screenshot({ path: output + '/' + name + '-wording.png' });
+            const refusal = 'Skill status changed. Refresh before adding it.';
+            await page.route(origin + url, async route => {
+                if (!route.request().postDataJSON().skills[0].add_only) issues.push('unguarded add');
+                const props = fixture(component, mode, 'light', null, url);
+                props.errors['skills.0.skill_id'] = refusal;
+                await route.fulfill({ headers: { 'X-Inertia': 'true' }, json: { component, props, url, version: 'lab' } });
+            }, { times: 1 });
+            const add = page.getByRole('button', { name: 'Add recommendation to plan' });
+            await Promise.all([page.waitForResponse(r => r.url() === origin + url), add.click()]);
+            await page.waitForFunction(() => !document.body.innerText.includes('Adding…'));
+            const panel = page.locator('[aria-labelledby="skills-recommended-heading"]');
+            if (await eligible.isChecked() || !await panel.getByRole('alert').filter({ hasText: refusal }).count())
+                issues.push('refused recommendation');
+            await add.evaluate(el => el.scrollIntoView({ block: 'center' }));
+            await page.screenshot({ path: output + '/' + name + '-recommend.png' });
+            return checks;
+        }
         const columns = await page.getByRole('columnheader').count();
         const rows = await page.getByRole('rowheader').count();
-        if (columns !== 10 || rows !== 6 || await page.getByRole('columnheader', {name:'' ,exact:true}).count())
+        if (columns !== 10 || rows !== 6 || await page.getByRole('columnheader', {name:'' ,exact: true}).count())
             issues.push('table associations');
         const tables = await page.getByRole('table').evaluateAll(items => items.map(table => ({
             name: document.getElementById(table.getAttribute('aria-labelledby'))?.textContent.trim(),
@@ -561,6 +733,110 @@ async function exercise(page, component, width, mode, issues, name) {
             t.rows.some(r => r.cells !== t.labels.length || !r.label ||
                 (t.name === 'Skills' && (!r.skill || r.action !== 'Plan ' + r.skill))))) issues.push('table relationships');
         checks.push({columns, rows, tables});
+        const plan = page.getByRole('checkbox', { name: 'Plan Fixture Skill' });
+        const learn = page.getByRole('button', { name: 'Learn planned skills' });
+        const budget = page.locator('section[aria-labelledby="skills-budget-heading"]');
+        const quoteUrl = origin + '/training-runs/7/skills/quote?*';
+        let quotes = 0;
+        await page.route(quoteUrl, async (route) => {
+            const request = route.request();
+            if (request.method() !== 'GET' || new URL(request.url()).searchParams.getAll('skill_ids[]').join() !== '1') {
+                issues.push('incorrect checked selection');
+                return route.abort();
+            }
+            quotes++;
+            return route.fulfill({ json: { skill_ids: [1], available: 650, total: 270, remaining: 380, refusal: null } });
+        });
+        await plan.check();
+        await budget.getByText('380', { exact: true }).waitFor({ timeout: 5000 });
+        if (quotes !== 1 || !await learn.isEnabled() || !await budget.getByText('270', { exact: true }).isVisible())
+            issues.push('checked purchase quote');
+        if (process.argv.includes('--purchase')) {
+            const url = routes[component][0];
+            const action = budget.getByRole('button');
+            const message = 'Purchase refused. Remove a skill and check your available Skill Points.';
+            const post = async (refuse) => {
+
+                const release = Promise.withResolvers();
+                await page.route(origin + url, async (route) => {
+                    const request = route.request();
+                    const row = request.postDataJSON().skills[0];
+                    if (request.method() !== 'POST' || row.skill_id !== 1 || row.purchase !== true)
+                        issues.push('wrong purchase');
+                    await release.promise;
+                    const props = fixture(component, mode, 'light', null, url);
+                    if (refuse) props.errors['skills.0.skill_id'] = message;
+                    return route.fulfill({
+                        headers: { 'X-Inertia': 'true' },
+                        json: { component, props, url, version: 'lab' },
+                    });
+                }, { times: 1 });
+                await action.evaluate(el => el.scrollIntoView({ block: 'center' }));
+                try {
+                    await Promise.all([
+                        page.waitForRequest(r => r.url() === origin + url && r.method() === 'POST'),
+                        learn.click(),
+                    ]);
+                    await budget.getByRole('button', { name: 'Learning…' }).waitFor();
+                    if (!await action.isDisabled() || !await plan.isDisabled() ||
+                        !await page.getByRole('button', { name: 'Clear plan' }).isDisabled() ||
+                        await page.locator('button:enabled').filter({ hasText: 'Add recommendation to plan' }).count())
+                        issues.push('editable plan during purchase');
+                } finally {
+                    release.resolve();
+                }
+            };
+            await post(true);
+            const alert = page.getByRole('alert').filter({ hasText: message });
+            await alert.waitFor();
+            await budget.getByText('380', { exact: true }).waitFor();
+            await page.screenshot({ path: output + '/' + name + '-refused.png' });
+            const error = await alert.boundingBox();
+            const button = await action.boundingBox();
+            const height = page.viewportSize().height;
+            checks.push({ button, error, height });
+            if (await page.getByRole('alert').count() !== 1 ||
+                await action.getAttribute('aria-describedby') !== await alert.getAttribute('id') ||
+                !await alert.evaluate(el => {
+                    const r = el.getBoundingClientRect();
+                    return el.contains(document.elementFromPoint(r.x + 8, r.bottom - 6));
+                }) ||
+                await budget.getByRole('alert').filter({ hasText: message }).count() !== 1 ||
+                error.y < button.y + button.height - 1 || error.y - button.y - button.height > 24 ||
+                button.y < 0 || error.y + error.height > height || !await plan.isChecked() ||
+                await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
+                issues.push('purchase refusal outside action context');
+            await post(false);
+            await page.getByText('No skill planned', { exact: true }).waitFor();
+            if (await alert.count() || await plan.isChecked()) issues.push('purchase recovery');
+            // A negative quote disables the action before a purchase can be posted.
+            await page.route(quoteUrl, route => route.fulfill({
+                json: { skill_ids: [1], available: 100, total: 270, remaining: -170, refusal: null },
+            }), { times: 1 });
+            await plan.check();
+            await budget.getByText('Not enough Skill Points.').waitFor();
+            if (!await action.isDisabled()) issues.push('overspend enabled');
+            await plan.uncheck();
+
+            // Never infer a successful debit or a safe retry from a lost response.
+            await plan.check();
+            await budget.getByText('380', { exact: true }).waitFor();
+            await page.route(origin + url, route => route.abort('connectionreset'), { times: 1 });
+            await learn.click();
+            const unknown = budget.getByRole('alert').filter({ hasText: 'Purchase not confirmed' });
+            await unknown.waitFor();
+            await page.screenshot({ path: output + '/' + name + '-network.png' });
+            if (!await plan.isChecked() || await page.getByRole('alert').count() !== 1)
+                issues.push('lost plan or duplicate announcement');
+            await plan.uncheck();
+            if (await unknown.count()) issues.push('obsolete purchase warning');
+            checks.push('insufficient budget, lost response and changed plan');
+            return checks;
+        }
+        await plan.uncheck();
+        if (await learn.isEnabled() || !await budget.getByText('350', { exact: true }).isVisible())
+            issues.push('priority budget restoration');
+        checks.push({ quotes });
         const picker = page.getByPlaceholder('Search and add a skill…');
         await picker.fill('Second');
         const option = page.getByRole('option').filter({ hasText: 'Second Skill' }).first();
@@ -1152,7 +1428,8 @@ async function render(browser, component, mode, width, height, theme = 'light', 
             ? await probe({page,component,mode,theme,url,origin,issues,output,name,errors})
             : await exercise(page, component, width, mode, issues, name);
         await Promise.all(received);
-        if (component === 'Support/Builder' && process.argv.includes('--deck')) {
+        if ((component === 'Support/Builder' && process.argv.includes('--deck')) ||
+            (component === 'Career/SkillsPlanner' && process.argv.includes('--purchase'))) {
             const reset = errors.indexOf('Failed to load resource: net::ERR_CONNECTION_RESET');
             if (reset < 0) issues.push('missing simulated reset');
             else checks.push({ simulatedTransport: errors.splice(reset, 1)[0] });
@@ -1241,11 +1518,46 @@ try {
             for (const width of narrow ? [320,390,1440] : [390,1440])
                 await render(browser,component,'standard',width,900,width===1440?'light':'dark');
         }
+    } else if (process.argv.includes('--hint-edit')) {
+        Object.assign(routes['Career/SkillsPlanner'][1].groups[0].rows[0], {
+            in_pool: true, hint_level: 1, recorded: { status: 'Available', turn: null, current_level: null, hint_level: 1 },
+        });
+        for (const [w, h] of [[320, 568], [390, 844], [1440, 900]])
+            await render(browser, 'Career/SkillsPlanner', 'standard', w, h);
+    } else if (process.argv.includes('--eligibility')) {
+        const rows = routes['Career/SkillsPlanner'][1].groups[0].rows;
+        const priced = routes['Career/SkillsPlanner'][1].purchasable;
+        priced.rows = [{ ...priced.rows[0], sp_cost: 300, hint_adjusted_cost: 270 }];
+        priced.total = 270;
+        Object.assign(routes['Career/SkillsPlanner'][1].recommended, { rows: priced.rows, count: 1, total: 270 });
+        for (const [id, status] of [[3, 'Suggested'], [4, 'Acquired']])
+            rows.push({ ...rows[0], id, name: status + ' fixture', in_pool: id === 4,
+                recorded: { status, turn: null, current_level: null, hint_level: null } });
+        for (const [w, h] of [[320, 568], [390, 844], [1440, 900]])
+            await render(browser, 'Career/SkillsPlanner', 'standard', w, h);
+    } else if (process.argv.includes('--purchase')) {
+        for (const [w, h] of [[320, 568], [390, 844], [1440, 900]])
+            await render(browser, 'Career/SkillsPlanner', 'standard', w, h);
     } else if (process.argv.includes('--journey')) {
         for (const width of [320, 1440]) await render(browser, 'Career/ScenarioSelect', 'standard', width, 900);
     } else if (process.argv.includes('--text')) {
         for (const [w,h] of [[320,568],[390,844],[320,210]])
             await render(browser, 'Preferences/Edit', 'standard', w, h, h === 210 ? 'dark' : 'light');
+    } else if (process.argv.includes('--round-state')) {
+        for (const [w,h] of [[320,568],[390,844],[1440,900]]) {
+            const entry = routes['Career/TeamEdit'] = pages()['Career/TeamEdit'];
+            Object.assign(entry[1].run, { scenario_label: 'Unity Cup', umamusume_id: 1 });
+            Object.assign(entry[1].team, { rank: 'B', stored_rank: null, preseason_rounds: [
+                { round: 1, outcome: 'WIN' }, { round: 3, outcome: null }, { round: 4, outcome: 'LOSS' },
+            ] });
+            await render(browser, 'Career/TeamEdit', 'standard', w, h);
+        }
+    } else if (process.argv.includes('--team-state')) {
+        const entry = routes['Career/TeamEdit'] = pages()['Career/TeamEdit'];
+        Object.assign(entry[1].run, { scenario_label: 'Unity Cup', umamusume_id: 1 });
+        Object.assign(entry[1].team, { rank: 'B', stored_rank: null, preseason_rounds: [{ round: 1, outcome: 'WIN' }] });
+        for (const [w, h] of [[320, 568], [390, 844], [1440, 900]])
+            await render(browser, 'Career/TeamEdit', 'standard', w, h);
     } else if (process.argv.includes('--boards')) {
         for (const [theme, label, panels, extra] of [
             ['light', 'Unity Cup', { team_rank_ladder: { on:true, label:'Team rank' } }, {

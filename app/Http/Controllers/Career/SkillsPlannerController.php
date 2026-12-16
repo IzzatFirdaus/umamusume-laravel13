@@ -12,6 +12,8 @@ use App\Models\TrainingRun;
 use App\Services\Career\RunSkillInventory;
 use App\Services\HintDiscount;
 use App\Services\SkillSpendCoverage;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -34,10 +36,43 @@ final class SkillsPlannerController extends Controller
 
     private RunSkillInventory $inventory;
 
+    private ?int $recorded;
+
+    private ?int $available;
+
+    /** Price the checked change against the same inventory and budget as the write. */
+    public function quote(Request $request, TrainingRun $run): JsonResponse
+    {
+        $input = $request->validate([
+            'skill_ids' => ['required', 'array', 'list', 'min:1'],
+            'skill_ids.*' => ['required', 'integer', 'min:1', 'distinct'],
+        ]);
+        $ids = array_map('intval', $input['skill_ids']);
+        $entries = array_map(static fn (int $id): array => [
+            'skill_id' => $id, 'status' => SkillAcquisition::Acquired->value, 'purchase' => true,
+        ], $ids);
+
+        $inventory = new RunSkillInventory($run);
+        $sp = $this->runSkillPoints($run);
+        $before = $inventory->quote([], $sp);
+        $after = $inventory->quote($entries, $sp);
+
+        return response()->json([
+            'skill_ids' => $ids,
+            'available' => $before['remaining'],
+            'total' => $after['total'] === null || $before['total'] === null
+                ? null : $after['total'] - $before['total'],
+            'remaining' => $after['remaining'],
+            'refusal' => $after['refusal'],
+        ])->header('Cache-Control', 'private, no-store');
+    }
+
     public function show(TrainingRun $run): Response
     {
         $run->load(['umamusume', 'turnEntries', 'skills', 'characterCard', 'skillLevels']);
         $this->inventory = new RunSkillInventory($run);
+        $this->recorded = $this->runSkillPoints($run);
+        $this->available = $this->inventory->quote([], $this->recorded)['remaining'];
 
         $target = $run->buildTarget();
         $catalog = $this->catalogFor($run);
@@ -45,6 +80,7 @@ final class SkillsPlannerController extends Controller
 
         return Inertia::render('Career/SkillsPlanner', [
             'run' => $this->runSection($run),
+            'quote_url' => route('runs.skills.quote', $run),
             'target' => $this->targetSection($run, $target),
             'coverage' => $this->coverageSection($run, $required),
             // A-0.8: the priced skills the run has not acquired, sorted by cost, with the sum and the
@@ -93,11 +129,11 @@ final class SkillsPlannerController extends Controller
      * Every priced, unpurchased skill with confirmed availability, including over-budget rows.
      * Observed Learn prices and recorded hint levels come from the same reader as the write guard.
      *
-     * @return array{rows: list<array<string, mixed>>, total: int, count: int, sp: int|null, shortfall: int|null}
+     * @return array{rows: list<array<string, mixed>>, total: int, count: int, sp: int|null, available: int|null, available_shortfall: int|null, shortfall: int|null}
      */
     private function purchasableSection(TrainingRun $run): array
     {
-        $sp = $this->runSkillPoints($run);
+        $sp = $this->available;
         $rows = [];
 
         foreach ($this->inventory->rows() as $record) {
@@ -134,8 +170,10 @@ final class SkillsPlannerController extends Controller
             'rows' => $rows,
             'total' => $total,
             'count' => count($rows),
-            'sp' => $sp,
-            'shortfall' => $sp === null ? null : max(0, $total - $sp),
+            'sp' => $this->recorded,
+            'available' => $sp,
+            'shortfall' => $this->recorded === null ? null : max(0, $total - $this->recorded),
+            'available_shortfall' => $sp === null ? null : max(0, $total - $sp),
         ];
     }
 
@@ -177,24 +215,32 @@ final class SkillsPlannerController extends Controller
      * catalogue base the row prints as "base", `hint_adjusted_cost` is what the plan spends.
      *
      * @param  list<array<string, mixed>>  $required
-     * @return array{rows: list<array<string, mixed>>, total: int, count: int, sp: int|null, shortfall: int|null}
+     * @return array{rows: list<array<string, mixed>>, total: int, count: int, sp: int|null, available: int|null, available_shortfall: int|null, shortfall: int|null}
      */
     private function recommendedSection(TrainingRun $run, array $required): array
     {
-        $sp = $this->runSkillPoints($run);
+        $sp = $this->available;
 
         if ($sp === null) {
             return [
                 'rows' => [],
                 'total' => 0,
                 'count' => 0,
-                'sp' => null,
+                'sp' => $this->recorded,
+                'available' => null,
+                'available_shortfall' => null,
                 'shortfall' => null,
             ];
         }
 
-        // Get pool skill IDs for this run
-        $poolSkillIds = $this->poolSkillIds($run);
+        // Do not suggest changing a recorded decision through an add-only action.
+        $excluded = [];
+        foreach ($this->inventory->rows() as $record) {
+            if ($record['skill'] !== null && in_array($record['status'], [SkillAcquisition::Acquired->value, SkillAcquisition::Skipped->value], true)) {
+                $excluded[$record['skill']->id] = true;
+            }
+        }
+        $required = array_filter($required, static fn (array $row): bool => $row['id'] !== null && $row['in_pool'] && ! isset($excluded[$row['id']]));
 
         // Step 1: Build a map of required skills with their hint-adjusted costs
         $requiredCosts = [];
@@ -221,7 +267,7 @@ final class SkillsPlannerController extends Controller
 
         // Step 3: Fill with cheapest remaining skills from the pool
         $fillCandidates = collect($this->purchasableSection($run)['rows'])
-            ->filter(static fn (array $row): bool => $row['id'] !== null && ! in_array($row['id'], $requiredIds, true))
+            ->filter(static fn (array $row): bool => $row['id'] !== null && ! isset($excluded[$row['id']]) && ! in_array($row['id'], $requiredIds, true))
             ->values()->all();
 
         $fillRows = [];
@@ -266,8 +312,10 @@ final class SkillsPlannerController extends Controller
             'rows' => $allRows,
             'total' => $allTotal,
             'count' => count($allRows),
-            'sp' => $sp,
-            'shortfall' => $allShortfall,
+            'sp' => $this->recorded,
+            'available' => $sp,
+            'shortfall' => $this->recorded === null ? null : max(0, $allTotal - $this->recorded),
+            'available_shortfall' => $allShortfall,
         ];
     }
 
@@ -334,7 +382,7 @@ final class SkillsPlannerController extends Controller
         $unpriced = array_keys(array_filter($costs, static fn (?int $cost): bool => $cost === null));
 
         $latest = $run->turnEntries->sortByDesc('turn')->first();
-        $sp = $this->runSkillPoints($run);
+        $sp = $this->available;
 
         $state = match (true) {
             $this->priorityNames($run) === [] => 'no_priorities',
@@ -368,18 +416,20 @@ final class SkillsPlannerController extends Controller
                 ." ({$names}), so the total cannot be stated.";
             $absent = "Cost not recorded for: {$names}.";
         } elseif ($coverage !== null && $sp !== null) {
-            $text = "The skills still to learn cost {$coverage['total_cost']} SP and the run holds {$sp}.";
+            $text = "The skills still to learn cost {$coverage['total_cost']} SP. Of {$this->recorded} recorded SP, {$sp} SP remain available.";
         }
 
         return [
-            'sp' => $sp,
-            'sp_title' => $sp === null ? 'No turn has been logged, so the run has never recorded a Skill Point total.' : null,
+            'sp' => $this->recorded,
+            'available' => $sp,
+            'sp_title' => $this->recorded === null ? 'No turn has been logged, so the run has never recorded a Skill Point total.' : null,
             // Which of the four states the figures are in, so the page never has to infer it from a
             // number that means the opposite in two of them.
             'state' => $state,
             'total' => $coverage['total_cost'] ?? null,
             'total_title' => $totalTitle,
-            'remaining' => $coverage['remaining'] ?? null,
+            'remaining' => $coverage === null || $this->recorded === null ? null : $this->recorded - $coverage['total_cost'],
+            'available_remaining' => $coverage['remaining'] ?? null,
             // The rendered sentence when the total is refused: the named skills, or the reason
             // there is nothing to price. Null while the figures resolve, so the page prints them.
             'absent' => $absent,

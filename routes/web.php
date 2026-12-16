@@ -200,6 +200,7 @@ Route::get('/training-runs/{run}/races/planner', [RacePlannerController::class, 
  * build target; its one write is the existing `runs.build-target.update` below (the priority list
  * lives there), so no second target-write route exists.
  */
+Route::get('/training-runs/{run}/skills/quote', [SkillsPlannerController::class, 'quote'])->name('runs.skills.quote');
 Route::get('/training-runs/{run}/skills', [SkillsPlannerController::class, 'show'])->name('runs.skills.planner');
 /*
  * The Training Decision detail (SCREEN-010, `SCR-CAR-012`, plan §8 D9). Read-only: its one write is the

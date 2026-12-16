@@ -235,3 +235,54 @@ it('accepts an acquisition whose catalogue cost is known to be zero', function (
 
     expect((new RunSkillInventory($run))->budgetRefusal($entries, 0))->toBeNull();
 });
+
+it('rejects a stale checked purchase without clearing the Trainer acquisition', function (): void {
+    $run = inventoryRun();
+    $skill = inventorySkill('Existing Purchase');
+    TurnEntry::factory()->for($run)->create(['turn' => 6, 'sp' => 120]);
+    $run->setSkillStatus($skill, SkillAcquisition::Acquired, 5, 2);
+
+    $this->post(route('runs.skills.sync', $run), ['skills' => [
+        ['skill_id' => $skill->id, 'status' => 'Acquired', 'purchase' => true, 'turn_acquired' => null],
+    ]])->assertSessionHasErrors('skills');
+
+    $pivot = $run->fresh()->skills->sole()->pivot;
+    expect($pivot->status)->toBe('Acquired')
+        ->and($pivot->turn_acquired)->toBe(5)
+        ->and($pivot->hint_level)->toBe(2);
+});
+
+it('requires confirmed availability and known SP for checked purchases only', function (): void {
+    $run = inventoryRun();
+    $skill = inventorySkill('Unconfirmed');
+    $run->setSkillStatus($skill, SkillAcquisition::Suggested);
+    $purchase = ['skill_id' => $skill->id, 'status' => 'Acquired', 'purchase' => true];
+    $url = route('runs.skills.quote', $run).'?'.http_build_query(['skill_ids' => [$skill->id]]);
+
+    foreach ([null, 150] as $sp) {
+        if ($sp !== null) {
+            TurnEntry::factory()->create(['training_run_id' => $run->id, 'turn' => 1, 'sp' => $sp]);
+        }
+        $this->getJson($url)->assertOk()->assertJsonPath('refusal', fn ($value): bool => is_string($value) && $value !== '');
+        $this->post(route('runs.skills.sync', $run), ['skills' => [$purchase]])->assertSessionHasErrors('skills');
+        expect($run->fresh()->skills->sole()->pivot->status)->toBe('Suggested');
+    }
+
+    $run->setSkillStatus($skill, SkillAcquisition::Suggested, null, 1);
+    $this->getJson($url)->assertOk()->assertJsonPath('total', 90)->assertJsonPath('remaining', 60);
+    $this->post(route('runs.skills.sync', $run), ['skills' => [$purchase + ['hint_level' => 5]]])
+        ->assertSessionHasErrors('skills');
+    expect($run->fresh()->skills->sole()->pivot->hint_level)->toBe(1);
+});
+
+it('protects a learned skill from a stale add-only submission', function (): void {
+    $run = inventoryRun();
+    $skill = inventorySkill('Stale suggestion');
+    $run->setSkillStatus($skill, SkillAcquisition::Acquired, 5, 2);
+    $this->post(route('runs.skills.sync', $run), ['skills' => [
+        ['skill_id' => $skill->id, 'status' => 'Suggested', 'add_only' => true],
+    ]])->assertSessionHasErrors('skills');
+
+    $pivot = $run->fresh()->skills->sole()->pivot;
+    expect($pivot->status)->toBe('Acquired')->and($pivot->turn_acquired)->toBe(5)->and($pivot->hint_level)->toBe(2);
+});
