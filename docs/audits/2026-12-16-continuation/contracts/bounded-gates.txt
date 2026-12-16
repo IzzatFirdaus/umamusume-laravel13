@@ -1,0 +1,2 @@
+0 node --test --test-name-pattern="selection quote observation" tests/Unit/scratch-coverage.mjs
+0 CHROMIUM=/usr/bin/chromium node tools/frontend-lab.mjs --summary --slot-overlap
