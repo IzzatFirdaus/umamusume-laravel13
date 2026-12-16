@@ -1,5 +1,10 @@
 # Local IDE completion SITREP 2026-12-16 (supersedes the 2026-12-16 local-dev SITREP as the session record)
 
+Correction note 2026-12-16 (after independent review of commit `c7ed8921`): the "no further work"
+conclusion was not accepted and the mixed Composer configuration had not been measured. That work
+is recorded in `SITREP-LOCAL-IDE-COMPLETION-DELTA-2026-12-16.md`; this file keeps the original
+session content unchanged below the note, with its claims marked where the delta corrected them.
+
 Branch `nativephp/local-dev-20261216`. Checkpoint confirmed unchanged at session start:
 `bdc2b824` (tree `e5efa88c`), origin master `9520fc7a`, master-candidate `581cef3a`,
 roadmap `7a236890` (tree `997e3ac9`). Roadmap worktree clean and matching origin.
@@ -24,17 +29,19 @@ Electron startup limitation, evidence-bounded classification:
 - A minimal `app.whenReady()` probe (no NativePHP, no Trainer Desk code) never reaches ready and
   exits 139, with `--no-sandbox`, GPU-disabled, software-rendering and single-process variants alike,
   and Electron's own `default_app` fails too. Without `--no-sandbox` the binary exits 3 immediately.
-- Classification: process-level GUI initialisation failure in the agent session environment,
-  cause not further identifiable from inside the session (no debugger or crash dump captured).
-  Sandbox helper exit code 3 suggests helper spawning is restricted here, but that is a hypothesis,
-  not a proven cause.
+- Classification: process-level GUI initialisation failure observed in this session's environment.
+  The underlying cause is NOT established; the agent environment is a plausible but unproven factor.
+  No debugger or crash dump was captured. Sandbox helper exit code 3 suggests helper spawning is
+  restricted here, which remains a hypothesis.
 - Not established by this: Windows desktop compatibility in an ordinary interactive session.
   Needs the owner's desktop execution.
 
-Launcher review (commit `27c6694e`): adds a warning when `node_modules/electron` is half-installed
-(exit 0 from npm, then "Electron uninstall"); parse-check and `-CheckOnly` pass. Existing
-behaviour kept: root discovery, in-process `ELECTRON_RUN_AS_NODE` removal, plugin compilation,
-PHP 8.5 x64 and Node 24+ checks, exit propagation, `finally` working-directory restore.
+Launcher review (correction `436d647c` supersedes `27c6694e`): the incomplete-Electron diagnostic now
+classifies missing, empty or whitespace-only `path.txt`, a missing executable and a path escaping
+`dist`, is null-safe, and points to an authorised `npm ci` repair instead of suggesting directory
+removal. Six fixture states exercised correctly. Existing behaviour kept: root discovery,
+in-process `ELECTRON_RUN_AS_NODE` removal, plugin compilation, PHP 8.5 x64 and Node 24+ checks,
+exit propagation, `finally` working-directory restore.
 
 Packaging readiness (source-level): version propagates from `NATIVEPHP_APP_VERSION` (build script
 sets 3.0.0; scaffold package.json 0.1.0 is the copied skeleton, not the app version); target
@@ -51,9 +58,11 @@ script. Unverified remain: installer identity, packaged acceptance, signing, con
   exits or focus assertions; earlier manifests do not transfer.
 - The existing lab already replays focus retention, cancellation, stale-response rejection and
   recovery (`tools/frontend-rescue.mjs` `retryPerformance`, `startPerformanceLoad`).
-- A scratch-only extension covering pointer retry, repeated attempts and failed-retry focus was
-  written and syntax-checked: `.scratch-uma/nativephp-20261216/ki174-replay/retry-edge-cases.mjs`.
-  NOT EXECUTED; browser execution is not authorised in this assignment.
+- A scratch-only extension covering pointer retry, disconnected Retry, failed retry, repeated
+  attempts, unmount during pending recovery and keyboard access was rewritten with explicit
+  per-scenario contracts and syntax-checked:
+  `.scratch-uma/nativephp-20261216/ki174-replay/retry-edge-cases.mjs`. NOT EXECUTED; browser
+  execution is not authorised in this assignment.
 - Disposition: IMPLEMENTATION PRESENT, SOURCE CONFIRMED, EXECUTION ACCEPTANCE UNVERIFIED.
 
 ## Cloud / local compatibility (Priority 7)
