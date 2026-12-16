@@ -1,3 +1,5 @@
+import {captureStep} from './frontend-capture.mjs';
+import {runInputs,prepareRunInputs,runInputProbe} from './frontend-run-input.mjs';
 import {teamAddProbe} from './frontend-team-add.mjs';
 import {tableTasks, prepareTables, tableProbe} from './frontend-tables.mjs';
 import { prepareHistory, probeHistory } from "./frontend-history.mjs";
@@ -18,6 +20,7 @@ import { prepareReference, referenceProbe, references } from './frontend-referen
 
 const corrections = {turn:'Career/TurnEdit',setup:'Career/Snapshot/Setup',confirm:'Career/Snapshot/Review'};
 export function prepare(pages) {
+    if (runInputs.includes(task)) return prepareRunInputs(task,pages);
     if(tableTasks.includes(task)) return prepareTables(pages,task);
     if (creation.includes(task)) return prepareCreation(task,pages);
     if(task==='unity-siblings') return prepareUnity(pages);
@@ -127,6 +130,7 @@ export function prepare(pages) {
 }
 
 export async function probe({page,component,mode,theme,url,origin,issues,output,name,errors}) {
+    if (runInputs.includes(task)) return runInputProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if (creation.includes(task)) return creationProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if(task==='unity-siblings') return unityProbe({task,page,component,mode,theme,url,origin,issues,output,name,errors});
     if(tableTasks.includes(task)) return tableProbe({task,page,issues,output,name});
@@ -356,7 +360,16 @@ async function correctionProbe({page,component,mode,theme,url,origin,issues,outp
         if (step==='disconnect') {
             const n=errors.indexOf('Failed to load resource: net::ERR_CONNECTION_RESET');
             if(n<0) issues.push('expected disconnect'); else errors.splice(n,1);
-            await page.screenshot({path:output+'/'+name+'-disconnect.png'});
+            if (review) {
+                const bounds=await page.locator('[role=alert]:focus').evaluate(el=>{
+                    const r=el.getBoundingClientRect();
+                    const clear=y=>el.contains(document.elementFromPoint(r.left+r.width/2,y));
+                    return {height:innerHeight,top:r.top,bottom:r.bottom,clear:clear(r.top+2)&&clear(r.bottom-2)};
+                });
+                if (!bounds.clear || bounds.top<4 || bounds.bottom+4>bounds.height) issues.push('snapshot warning clearance');
+                checks.at(-1).bounds=bounds;
+            }
+            await captureStep(page,{path:output+'/'+name+'-disconnect.png'});
         }
     }
     return checks;

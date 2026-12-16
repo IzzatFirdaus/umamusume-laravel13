@@ -105,6 +105,7 @@ const importStatusOptions = computed(() =>
 function onFile(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0] ?? null;
     form.file = file;
+    fileHeaders.value = [];
 
     // Only the first line is read, and only to draw the mapping selectors: the request still reads
     // the uploaded file itself, so this is a display aid and never the value that gets imported.
@@ -114,6 +115,7 @@ function onFile(event: Event): void {
     }
 
     void file.text().then((text) => {
+        if (form.file !== file) return;
         const first = text.split(/\r?\n/).find((line) => line.trim() !== '') ?? '';
         fileHeaders.value = first.trim() === '' ? [] : first.split(',').map((cell) => cell.trim().toLowerCase());
     });
@@ -124,7 +126,10 @@ function onFile(event: Event): void {
  * this build keeps the same pair, because the textarea and the filename picker were both always shown
  * and the Trainer had to work out which one the request would read.
  */
-const mode = ref<'paste' | 'upload'>('paste');
+// A restored preview has a source label but no restorable native File.
+const mode = ref<'paste' | 'upload'>(
+    props.preview && !/^pasted CSV \([a-f0-9]{8}\)$/.test(props.preview.source) ? 'upload' : 'paste',
+);
 
 /*
  * Column mapping (import.html "Map the columns"). The file's own first line is read in the browser
@@ -178,7 +183,18 @@ const mappingProblem = computed<string | null>(() => {
     return missing.length === 0 ? null : `Still unmapped: ${missing.join(', ')}.`;
 });
 
-form.transform((data) => (needsMapping.value ? { ...data, mapping: mapping.value } : data));
+// An upload takes precedence on the server. Never send a hidden file or fall back
+// to stale paste text when the browser has cleared an upload.
+watch(mode, () => {
+    form.file = null;
+    fileHeaders.value = [];
+});
+form.transform((data) => ({
+    ...data,
+    csv: mode.value === 'paste' ? data.csv : '',
+    file: mode.value === 'upload' ? data.file : null,
+    ...(needsMapping.value ? { mapping: mapping.value } : {}),
+}));
 
 function previewRow(row: string | null): string {
     return row ?? '';
@@ -409,6 +425,9 @@ function confirmImport(): void {
     const source = props.preview.source;
     // A refused commit returns to the original useForm instance with no preview.
     Object.assign(form, sent);
+    // The preview unmounts the native input. A refused commit needs a new selection.
+    form.file = null;
+    fileHeaders.value = [];
     form.clearErrors();
 
     /*
@@ -421,6 +440,8 @@ function confirmImport(): void {
     router.post('/training-runs/import', {
         ...runEdits.value,
         csv: props.preview.csv,
+        // Pasted CSV gets its hash from the server on both visits.
+        ...(mode.value === 'upload' ? { source_name: source } : {}),
         turns: props.preview.turns as unknown as Record<string, string | null>[],
         // The preview's own payload carries the mapping it was read with, so a remapped file commits
         // under the same reading the preview showed instead of failing the strict header check.
@@ -436,15 +457,20 @@ function confirmImport(): void {
             // runs.show redirects again. The original flash may have expired by the Cockpit.
             const run = page.props.run as { id: number; umamusume_id: number; scenario: string | null; status: string; import_label: string | null; notes: string | null } | undefined;
             const status = page.props.flash?.status;
-            const matches = page.component === 'Career/Cockpit' && run && run.import_label
-                && Number.isSafeInteger(run.id) && run.id > 0 && page.url.endsWith('/training-runs/' + run.id + '/cockpit')
-                && run.umamusume_id === Number(sent.umamusume_id) && (run.scenario ?? '') === sent.scenario
+            const matches = page.component === 'Career/Cockpit' && run && typeof run.import_label === 'string'
+                && Number.isSafeInteger(run.id) && run.id > 0 && page.url === '/training-runs/' + run.id + '/cockpit'
+                && run.umamusume_id === Number(sent.umamusume_id) && run.scenario === (sent.scenario || null)
                 && (page.props.header as { logged_turns?: number } | undefined)?.logged_turns === count
-                && (run.notes ?? '').trim() === sent.notes.trim()
-                && (!/^pasted CSV \([a-f0-9]{8}\)$/.test(source) || run.import_label.endsWith(' from ' + source))
+                && run.notes === (sent.notes.trim() || null)
+                && !!source && /^Imported \d{4}-\d{2}-\d{2} from ([\s\S]+)$/.exec(run.import_label)?.[1] === source
                 && run.status === sent.status && !refused && !page.props.flash?.error
                 && (!status || status === 'Imported ' + count + ' turns.');
-            if (!matches) page.props.flash = { ...page.props.flash, status: warning };
+            if (!matches) {
+                // Keep reconciliation guidance available beyond the shell flash timeout.
+                const cockpit = page.component === 'Career/Cockpit';
+                if (cockpit) page.props.entryWarning = 'Import not confirmed.';
+                page.props.flash = { ...page.props.flash, status: cockpit ? null : warning };
+            }
         },
         onError: focusFailure,
         onNetworkError: interrupt,
@@ -491,6 +517,7 @@ const breadcrumb = computed(() =>
             class="my-3 rounded-md border border-risk bg-raised p-3 text-sm text-ink-strong">
             <p v-if="uncertain">{{ warning }} <a href="/training-runs" class="inline-flex min-h-11 items-center underline">All careers</a></p>
             <p v-else>{{ Object.values(errors)[0] }}</p>
+            <p v-if="!uncertain && mode === 'upload' && !form.file">Choose the CSV file again before previewing.</p>
         </div>
         <template v-if="preview !== null">
             <Head title="Import preview" />
@@ -766,6 +793,7 @@ const breadcrumb = computed(() =>
                                 type="button"
                                 class="inline-flex min-h-11 items-center rounded px-3 text-sm font-medium transition-colors duration-150 ease-out"
                                 :class="mode === 'paste' ? 'primary-action-inset-border bg-primary-action text-on-primary-action' : 'text-ink'"
+                                :disabled="form.processing"
                                 :aria-pressed="mode === 'paste'"
                                 @click="mode = 'paste'"
                             >Paste</button>
@@ -773,6 +801,7 @@ const breadcrumb = computed(() =>
                                 type="button"
                                 class="inline-flex min-h-11 items-center rounded px-3 text-sm font-medium transition-colors duration-150 ease-out"
                                 :class="mode === 'upload' ? 'primary-action-inset-border bg-primary-action text-on-primary-action' : 'text-ink'"
+                                :disabled="form.processing"
                                 :aria-pressed="mode === 'upload'"
                                 @click="mode = 'upload'"
                             >Upload</button>
@@ -783,6 +812,7 @@ const breadcrumb = computed(() =>
                         <BaseTextarea
                             v-if="mode === 'paste'"
                             :model-value="form.csv"
+                            :disabled="form.processing"
                             id="import-csv"
                             name="csv"
                             label="Paste the CSV"
@@ -800,6 +830,7 @@ const breadcrumb = computed(() =>
                         <div v-if="mode === 'upload'" class="mt-4">
                             <BaseInput
                                 type="file"
+                                :disabled="form.processing"
                                 id="import-file"
                                 name="file"
                                 :model-value="null"

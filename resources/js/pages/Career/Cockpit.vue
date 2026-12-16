@@ -55,7 +55,7 @@ import BaseRadio from '@/components/Form/BaseRadio.vue';
 import { LinkButton, BaseButton } from '@/components/Form';
 import { Deferred, Head, router } from '@inertiajs/vue3';
 import { TURN_ENTRY_ENERGY_BANDS as energyBands, TURN_ENTRY_ENERGY_STATES as energyStates, TURN_ENTRY_STAT_FIELDS as statFields } from '../../domain/turnEntryFields';
-import { computed } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useVisitState } from '../../composables/useVisitState';
 
 interface Header {
@@ -119,6 +119,8 @@ interface Performance {
 }
 
 const props = defineProps<{
+    /** Visit-local reconciliation guidance from a creation or import response. */
+    entryWarning?: string;
     run: { id: number; trainee: string; trainee_ja: string | null; notes: string | null; umamusume_id: number; scenario: string | null; status: string; status_label: string; scenario_label: string;
         /** The scenario's own caveat about where its figures come from, or null when it declares none. */
         support_data_note: { lead: string; body: string } | null; run_url: string; skills_url: string; index_url: string; timeline_url: string; result_url: string; training_url: string; deck_url: string; status_labels: Record<string, string>; scenarios: Record<string, string>; update_url: string; destroy_url: string; export_csv_url: string; export_json_url: string; current_objective_index: number | null;
@@ -236,6 +238,11 @@ const props = defineProps<{
 }>();
 
 const { visiting, visitFailed } = useVisitState();
+const entryAlert = ref<HTMLElement | null>(null);
+// Let the shell finish its navigation heading focus before announcing this exception.
+onMounted(() => {
+    if (props.entryWarning) requestAnimationFrame(() => entryAlert.value?.focus());
+});
 
 /**
  * KI-174: `<Deferred>`'s rescue slot needs a way to refetch the prop that failed.
@@ -873,6 +880,11 @@ const jumpToShop = (): void => {
             </PageHeader>
         </template>
 
+        <p v-if="props.entryWarning" ref="entryAlert" role="alert" tabindex="-1"
+            class="mt-3 mb-4 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-ink-strong">
+            {{ props.entryWarning }}
+            <a href="/training-runs" class="inline-flex min-h-11 items-center underline">Check all careers</a> before trying again.
+        </p>
         <p v-if="visiting" role="status" class="mb-4 text-sm text-ink-muted">Loading…</p>
         <p v-if="visitFailed" role="alert" class="mb-4 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
             That screen did not load. Nothing was saved; try again.

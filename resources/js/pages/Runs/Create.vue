@@ -9,7 +9,7 @@ import Textarea from '../../components/ui/Textarea.vue';
 import Select from '../../components/ui/Select.vue';
 import { BaseButton, LinkButton } from '../../components/Form';
 import { Head, useForm } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 
 interface CardRow {
     selectionId: number;
@@ -115,8 +115,63 @@ function onClear(): void {
     form.character_card_id = '';
 }
 
+const pending = ref(false);
+const uncertain = ref(false);
+const failure = ref<HTMLElement | null>(null);
+const warning = 'Creation not confirmed. Check all careers before trying again.';
+
+function focusFailure(): void {
+    void nextTick(() => failure.value?.focus());
+}
+
+function interrupt(): false {
+    uncertain.value = true;
+    focusFailure();
+    return false;
+}
+
 function submit(): void {
-    form.post('/training-runs');
+    if (pending.value || form.processing || uncertain.value) return;
+    pending.value = true;
+    const sent = form.data();
+    const trainee = props.roster.find(row => row.umamusumeId === Number(sent.umamusume_id));
+    const card = trainee?.cards.find(row => row.selectionId === Number(sent.character_card_id));
+    form.post('/training-runs', {
+        onBeforeUpdate: page => {
+            const refused = Object.keys(page.props.errors ?? {}).length > 0;
+            const status = page.props.flash?.status;
+            if (page.component === 'Runs/Create') {
+                if (!refused || status) interrupt();
+                page.props.flash = { ...page.props.flash, status: null };
+                return;
+            }
+            // This route has no Preflight receipt. Reconcile only fields returned by Cockpit.
+            const run = page.props.run as {
+                id: number; umamusume_id: number; scenario: string | null; status: string;
+                notes: string | null; import_label: string | null; current_objective_index: number | null;
+            } | undefined;
+            const confirmed = page.component === 'Career/Cockpit' && run && Number.isSafeInteger(run.id) && run.id > 0
+                && page.url === '/training-runs/' + run.id + '/cockpit'
+                && (page.props.header as { logged_turns?: number } | undefined)?.logged_turns === 0
+                && run.umamusume_id === Number(sent.umamusume_id) && run.scenario === (sent.scenario || null)
+                && !!trainee && (sent.character_card_id === '' || !!card)
+                && (page.props.identity as { card_title?: string | null } | undefined)?.card_title === (card?.title ?? null)
+                && run.status === sent.status && run.import_label === null && run.notes === (sent.notes.trim() || null)
+                && run.current_objective_index === (sent.current_objective_index === '' ? null : Number(sent.current_objective_index))
+                && status === 'Run created.' && !page.props.flash?.error && !refused;
+            if (!confirmed) {
+                // Keep reconciliation guidance available beyond the shell flash timeout.
+                const cockpit = page.component === 'Career/Cockpit';
+                if (cockpit) page.props.entryWarning = 'Creation not confirmed.';
+                page.props.flash = { ...page.props.flash, status: cockpit ? null : warning };
+            }
+        },
+        onError: focusFailure,
+        onNetworkError: interrupt,
+        onHttpException: interrupt,
+        onCancel: interrupt,
+        onFinish: () => { pending.value = false; },
+    });
 }
 </script>
 
@@ -140,6 +195,11 @@ function submit(): void {
             :aria-busy="form.processing"
             @submit.prevent="submit"
         >
+            <div v-if="uncertain || form.hasErrors" ref="failure" role="alert" tabindex="-1"
+                class="mb-3 rounded-md border border-risk bg-raised p-3 text-sm text-ink-strong">
+                <template v-if="uncertain">{{ warning }} <a href="/training-runs" class="inline-flex min-h-11 items-center underline">All careers</a></template>
+                <template v-else>{{ Object.values(form.errors)[0] }}</template>
+            </div>
             <Card padding="lg">
                 <h2>Career</h2>
 
@@ -295,7 +355,7 @@ function submit(): void {
                 </FormField>
 
                 <div class="mt-5 flex flex-wrap gap-3">
-                    <BaseButton type="submit" variant="primary" :loading="form.processing">
+                    <BaseButton type="submit" variant="primary" :disabled="pending || uncertain" :loading="form.processing">
                         {{ form.processing ? 'Creating…' : 'Create run' }}
                     </BaseButton>
                     <LinkButton href="/training-runs" variant="secondary">Cancel</LinkButton>
