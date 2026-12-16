@@ -47,6 +47,16 @@ try {
         Remove-Item -LiteralPath 'Env:ELECTRON_RUN_AS_NODE'
         'Removed ELECTRON_RUN_AS_NODE from this process only.'
     }
+    # electron-vite resolves "#plugin" to electron-plugin/dist/index.js; native:run installs
+    # dependencies but never compiles the plugin, so a fresh scaffold dies before Electron starts.
+    if (!(Test-Path -LiteralPath 'nativephp/electron/electron-plugin/dist/index.js')) {
+        'Compiling the Electron plugin (npm run plugin:build)...'
+        Push-Location -LiteralPath 'nativephp/electron'
+        try {
+            & $npm run plugin:build
+            if ($LASTEXITCODE -ne 0) { throw "plugin:build exited with $LASTEXITCODE." }
+        } finally { Pop-Location }
+    }
     & $php artisan native:run @args
     $exit = $LASTEXITCODE
     if ($exit -ne 0) { throw "native:run exited with $exit." }
