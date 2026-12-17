@@ -39,7 +39,6 @@ declare(strict_types=1);
  *     empty fetch, fixture changed or hash failure after measurement)
  *   4 contended   worst sample >= 2000 ms
  */
-
 const PREFLIGHT_QUALIFICATION_MS = 500.0;
 
 const PREFLIGHT_CONTENTION_MS = 2000.0;
@@ -67,6 +66,7 @@ function preflight_normalize_path(string $path): string
         }
         if ($segment === '..' && $parts !== [] && end($parts) !== '..') {
             array_pop($parts);
+
             continue;
         }
         $parts[] = $segment;

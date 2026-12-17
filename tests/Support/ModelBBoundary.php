@@ -238,6 +238,7 @@ final class ModelBBoundary
             }
             if ($segment === '..' && $parts !== [] && end($parts) !== '..') {
                 array_pop($parts);
+
                 continue;
             }
             $parts[] = $segment;
