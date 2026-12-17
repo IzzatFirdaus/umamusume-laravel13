@@ -240,6 +240,68 @@ it('leaves a foreign boundary root file untouched when preparation fails', funct
     }
 });
 
+it('refuses duplicate and interrupted run directories without emitting PHP warnings', function () {
+    $fixture = modelBBoundaryFixtureFile($this->repoRoot, 'unit-nowarn-'.bin2hex(random_bytes(6)).'.sqlite');
+    $this->fixtures[] = $fixture;
+    $runId = 'unit-nowarn-'.bin2hex(random_bytes(6));
+    $boundary = ModelBBoundary::prepare($this->repoRoot, $fixture, $runId);
+    $runDir = $boundary->runDirectory();
+    $this->ownedRuns[] = $runDir;
+
+    $warnings = [];
+    set_error_handler(static function (int $errno, string $errstr) use (&$warnings): bool {
+        $warnings[] = $errstr;
+
+        return true;
+    }, E_WARNING | E_USER_WARNING);
+
+    try {
+        expect(fn () => ModelBBoundary::prepare($this->repoRoot, $fixture, $runId))
+            ->toThrow(RuntimeException::class, 'already exists');
+
+        unlink($runDir.'/owner');
+
+        expect(fn () => ModelBBoundary::prepare($this->repoRoot, $fixture, $runId))
+            ->toThrow(RuntimeException::class, 'already exists');
+    } finally {
+        restore_error_handler();
+    }
+
+    expect($warnings)->toBe([]);
+});
+
+it('refuses a foreign boundary root file without emitting PHP warnings', function () {
+    $fixture = modelBBoundaryFixtureFile($this->repoRoot, 'unit-nowarn-root-'.bin2hex(random_bytes(6)).'.sqlite');
+    $this->fixtures[] = $fixture;
+    if (file_exists($this->boundaryRoot)) {
+        if (is_dir($this->boundaryRoot)) {
+            rmdir($this->boundaryRoot);
+        } else {
+            unlink($this->boundaryRoot);
+        }
+    }
+    file_put_contents($this->boundaryRoot, 'foreign-resource');
+
+    $warnings = [];
+    set_error_handler(static function (int $errno, string $errstr) use (&$warnings): bool {
+        $warnings[] = $errstr;
+
+        return true;
+    }, E_WARNING | E_USER_WARNING);
+
+    try {
+        expect(fn () => ModelBBoundary::prepare($this->repoRoot, $fixture, 'unit-nowarn-root-'.bin2hex(random_bytes(4))))
+            ->toThrow(RuntimeException::class, 'boundary root could not be created');
+    } finally {
+        restore_error_handler();
+        if (is_file($this->boundaryRoot)) {
+            unlink($this->boundaryRoot);
+        }
+    }
+
+    expect($warnings)->toBe([]);
+});
+
 /*
  * R1: filesystem identity uses a runtime case-sensitivity probe, never an
  * OS-name branch. normalize() preserves case; pathsEqual() and pathWithinScope()

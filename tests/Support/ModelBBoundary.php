@@ -84,7 +84,13 @@ final class ModelBBoundary
         $boundaryRoot = $root.'/'.self::BOUNDARY_ROOT;
         $createdBoundaryRoot = false;
         if (! is_dir($boundaryRoot)) {
-            if (! @mkdir($boundaryRoot, 0700, true) && ! is_dir($boundaryRoot)) {
+            // Refuse an existing non-directory before mkdir so the expected
+            // refusal does not raise a PHP warning; a race still fails closed
+            // because a failed mkdir is re-checked with is_dir.
+            if (file_exists($boundaryRoot) || is_link($boundaryRoot)) {
+                throw new RuntimeException('Model B boundary: boundary root could not be created.');
+            }
+            if (! mkdir($boundaryRoot, 0700, true) && ! is_dir($boundaryRoot)) {
                 throw new RuntimeException('Model B boundary: boundary root could not be created.');
             }
             $createdBoundaryRoot = true;
@@ -101,11 +107,18 @@ final class ModelBBoundary
         }
 
         $runDir = $boundaryRoot.'/'.$runId;
-        if (! @mkdir($runDir, 0700)) {
+        // Refuse an existing path before mkdir so the expected refusal does
+        // not raise a PHP warning; a racing creator still fails closed because
+        // a failed mkdir takes the same refusal branch.
+        if (file_exists($runDir) || is_link($runDir)) {
+            throw new RuntimeException('Model B boundary: run directory already exists.');
+        }
+        if (! mkdir($runDir, 0700)) {
             throw new RuntimeException('Model B boundary: run directory already exists.');
         }
 
-        if (! @mkdir($runDir.'/'.self::LOCK_DIR, 0700)) {
+        $lockDir = $runDir.'/'.self::LOCK_DIR;
+        if (file_exists($lockDir) || is_link($lockDir) || ! mkdir($lockDir, 0700)) {
             @rmdir($runDir);
             throw new RuntimeException('Model B boundary: exclusive lock is already held.');
         }
