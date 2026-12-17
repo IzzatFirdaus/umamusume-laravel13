@@ -908,6 +908,6 @@ it('refuses to purge when the recorded scratchPath is malformed', function (mixe
 })->with([
     'null' => [null],
     'integer' => [42],
-    'array' => [['not', 'a', 'path']],
+    'array' => [[['not', 'a', 'path']]],
     'empty string' => [''],
 ]);
