@@ -71,35 +71,14 @@ class AgentSessionGuard
 
     /**
      * Whether the operator explicitly authorised a canonical write for this
-     * session. Requires the same acknowledgement pair the destructive-command
-     * override uses, so an agent reading the error message cannot self-authorise.
+     * session.
+     *
+     * Decision 4 / O-3 amendment (2026-12-17): the former operator-acknowledgement
+     * path (UMA_OPERATOR_ACKNOWLEDGED=yes) is retired. There is no override for
+     * any role, shell or session; this method always denies.
      */
     public function isOperatorAuthorised(): bool
     {
-        // An agent session never inherits operator authority. Even when a parent
-        // operator shell set UMA_OPERATOR_ACKNOWLEDGED=yes, a child agent process
-        // must not be able to use it to authorise a canonical write. This denial
-        // is independent of the caller: isAgentSession() already returned true
-        // before isOperatorAuthorised() is reached, so this is the containment
-        // boundary that keeps the operator escape hatch for the Trainer only.
-        if ($this->isAgentSession()) {
-            return false;
-        }
-
-        $values = [
-            isset($_SERVER['UMA_OPERATOR_ACKNOWLEDGED']) ? $_SERVER['UMA_OPERATOR_ACKNOWLEDGED'] : null,
-            isset($_ENV['UMA_OPERATOR_ACKNOWLEDGED']) ? $_ENV['UMA_OPERATOR_ACKNOWLEDGED'] : null,
-            getenv('UMA_OPERATOR_ACKNOWLEDGED'),
-        ];
-
-        foreach ($values as $value) {
-            // Check each source independently. No ?? short-circuit: an empty
-            // string in $_SERVER must not hide 'yes' in $_ENV or getenv().
-            if (is_string($value) && strtolower($value) === 'yes') {
-                return true;
-            }
-        }
-
         return false;
     }
 

@@ -87,11 +87,10 @@ if ((! is_dir($scratchDir) && ! mkdir($scratchDir, 0700, true) && ! is_dir($scra
 }
 
 $scratch = $scratchDir.'/session-'.$sessionKey.'.sqlite';
-// Strip any operator-authorisation variables the agent process may have
-// inherited from its parent shell. An agent child carrying UMA_OPERATOR_ACKNOWLEDGED=yes
-// and UMA_ALLOW_CANONICAL_DESTRUCTIVE=true must not gain canonical write or
-// destructive access merely by inheritance (FS-INT-3 Check #4). Only the Trainer's
-// own interactive process (no agent marker) may set these.
+// Strip legacy operator-authorisation variables as defence in depth: the
+// operator acknowledgement path is retired (Decision 4 / O-3, 2026-12-17), so
+// the guard ignores them, but inherited values are still removed before the
+// payload runs (behaviour unchanged from FS-INT-3 Check #4).
 foreach (['UMA_OPERATOR_ACKNOWLEDGED', 'UMA_ALLOW_CANONICAL_DESTRUCTIVE'] as $var) {
     unset($_SERVER[$var]);
     unset($_ENV[$var]);
