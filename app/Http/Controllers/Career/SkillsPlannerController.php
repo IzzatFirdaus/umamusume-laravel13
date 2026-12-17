@@ -248,9 +248,6 @@ final class SkillsPlannerController extends Controller
         $quotedRequiredCosts = RunSkillInventory::quotedCosts($required);
 
         foreach ($required as $row) {
-            if ($row['id'] === null || ! $row['in_pool']) {
-                continue; // no confirmed, linked availability
-            }
             $baseCost = $row['sp_cost'] === null ? null : (int) $row['sp_cost'];
             $hintLevel = $row['recorded']['hint_level'] ?? null;
             $cost = $quotedRequiredCosts[$row['name']];
@@ -272,7 +269,7 @@ final class SkillsPlannerController extends Controller
 
         $fillRows = [];
         $fillTotal = 0;
-        $selectedQuotes = array_values(array_filter($required, static fn (array $row): bool => $row['id'] !== null && $row['in_pool']));
+        $selectedQuotes = array_values($required);
 
         foreach ($fillCandidates as $candidate) {
             $quoted = RunSkillInventory::quotedCosts([...$selectedQuotes, $candidate]);
@@ -289,7 +286,7 @@ final class SkillsPlannerController extends Controller
 
         // Step 4: Combine priority rows and fill rows
         $priorityRows = collect($required)
-            ->filter(fn ($row) => isset($requiredCosts[$row['id'] ?? -1]))
+            ->filter(fn ($row) => isset($requiredCosts[$row['id']]))
             ->map(fn ($row) => [
                 'id' => (int) $row['id'],
                 'name' => (string) $row['name'],
