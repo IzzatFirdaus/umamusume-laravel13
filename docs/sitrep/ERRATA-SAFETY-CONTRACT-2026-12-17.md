@@ -55,8 +55,8 @@ the former interactive-shell helper is removed; refusal messages offer no overri
 
 Dated erratum — 2026-12-17 — **B1 case 8 markerless interactive simulation (owner correction).**
 Markerless interactive simulation both formerly valid signals. Refuse all five registered canonical
-destructive commands. supported interactive condition cannot exercised, record case unavailable
-and unaccepted. The refusal assertions cover all five registered commands; the interactive-positive
+destructive commands. If the supported interactive condition cannot be exercised, record the
+case as unavailable and unaccepted. The refusal assertions cover all five registered commands; the interactive-positive
 condition is not exercised and the case is recorded as unavailable and unaccepted, not as a
 positive decision.
 
@@ -73,8 +73,8 @@ audited for the same defect and normalised on both sides as well.
 Not applied by this batch. Proposed wording for `project-status.md` §4.2 and the roadmap register:
 
 - §4.2 case 8 row → "Markerless interactive simulation both formerly valid signals. Refuse all
-  five registered canonical destructive commands. supported interactive condition cannot exercised,
-  record case unavailable and unaccepted. Interactive escape hatch retired under Decision 4 / O-3
+  five registered canonical destructive commands. If the supported interactive condition cannot be
+  exercised, record the case as unavailable and unaccepted. Interactive escape hatch retired under Decision 4 / O-3
   (2026-12-17)."
 - §4.2 note → "B1-4 and B1-6 are distinct positive controls and are not substitutes for case 8;
   case 8 is a refusal case."

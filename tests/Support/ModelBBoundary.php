@@ -32,6 +32,7 @@ final class ModelBBoundary
         private readonly string $runDir,
         private readonly string $fixture,
         private readonly string $token,
+        private readonly bool $caseInsensitive,
     ) {}
 
     public static function prepare(string $repoRoot, string $syntheticFixturePath, ?string $runId = null): self
@@ -42,20 +43,25 @@ final class ModelBBoundary
         }
         $root = self::normalize($root);
 
+        // Filesystem case sensitivity comes from a runtime probe of the real
+        // root path, never from an OS-name branch. Inconclusive probes fail closed.
+        $caseInsensitive = self::detectCaseSensitivity($root);
+        if ($caseInsensitive === null) {
+            throw new RuntimeException('Model B boundary: filesystem case sensitivity could not be established; refusing.');
+        }
+
         if (! self::isAbsolutePath($syntheticFixturePath)) {
             throw new RuntimeException('Model B boundary: fixture path must be absolute.');
         }
         $fixture = self::normalize($syntheticFixturePath);
 
         $canonical = $root.'/database/database.sqlite';
-        if (strcasecmp($fixture, $canonical) === 0) {
+        if (self::pathsEqual($fixture, $canonical, $caseInsensitive)) {
             throw new RuntimeException('Model B boundary: fixture path names the canonical database.');
         }
 
         $scope = $root.'/'.self::SYNTHETIC;
-        $inScope = str_starts_with(strtolower($fixture), strtolower($scope.'/'))
-            || strcasecmp($fixture, $scope) === 0;
-        if (! $inScope) {
+        if (! self::pathWithinScope($fixture, $scope, $caseInsensitive)) {
             throw new RuntimeException('Model B boundary: fixture path resolves outside the synthetic fixture scope.');
         }
         $realFixture = realpath($fixture);
@@ -65,8 +71,8 @@ final class ModelBBoundary
             throw new RuntimeException('Model B boundary: fixture path does not resolve.');
         }
         $realFixture = self::normalize($realFixture);
-        if (strcasecmp($realFixture, $canonical) === 0
-            || str_starts_with(strtolower($realFixture), strtolower($scope.'/')) === false) {
+        if (self::pathsEqual($realFixture, $canonical, $caseInsensitive)
+            || ! self::pathWithinScope($realFixture, $scope, $caseInsensitive)) {
             throw new RuntimeException('Model B boundary: fixture resolves to a refused identity.');
         }
 
@@ -87,7 +93,7 @@ final class ModelBBoundary
         // Windows realpath() returns backslash separators, while $boundaryRoot is
         // built with forward slashes; normalise both sides before comparing.
         if ($resolvedBoundaryRoot === false
-            || strcasecmp(self::normalize($resolvedBoundaryRoot), self::normalize($boundaryRoot)) !== 0) {
+            || ! self::pathsEqual($resolvedBoundaryRoot, $boundaryRoot, $caseInsensitive)) {
             if ($createdBoundaryRoot) {
                 @rmdir($boundaryRoot);
             }
@@ -111,7 +117,7 @@ final class ModelBBoundary
             throw new RuntimeException('Model B boundary: could not write ownership marker.');
         }
 
-        return new self($root, $runDir, $fixture, $token);
+        return new self($root, $runDir, $fixture, $token, $caseInsensitive);
     }
 
     public function recordParentIdentity(): void
@@ -126,7 +132,7 @@ final class ModelBBoundary
 
     public function assertExpected(string $expected, string $resolved): void
     {
-        if (strcasecmp(self::normalize($expected), self::normalize($resolved)) !== 0) {
+        if (! self::pathsEqual($expected, $resolved, $this->caseInsensitive)) {
             throw new RuntimeException('Model B boundary: resolved database identity differs from expected.');
         }
     }
@@ -213,7 +219,7 @@ final class ModelBBoundary
         return str_starts_with($path, '/') || preg_match('/^[A-Za-z]:\//', $path) === 1;
     }
 
-    private static function normalize(string $path): string
+    public static function normalize(string $path): string
     {
         $path = str_replace('\\', '/', trim($path));
         $prefix = '';
@@ -238,5 +244,92 @@ final class ModelBBoundary
         }
 
         return $prefix.implode('/', $parts);
+    }
+
+    /**
+     * Whether two paths name the same location after normalisation. Case is
+     * preserved by normalize(); the caller supplies the filesystem case mode.
+     */
+    public static function pathsEqual(string $a, string $b, bool $caseInsensitive): bool
+    {
+        $na = self::normalize($a);
+        $nb = self::normalize($b);
+
+        return $caseInsensitive ? strcasecmp($na, $nb) === 0 : strcmp($na, $nb) === 0;
+    }
+
+    /**
+     * Whether a path sits inside a scope directory (or equals it) after
+     * normalisation, using the filesystem case mode. A case-differing sibling
+     * prefix (synthetic-evil vs synthetic, or SYNTHETIC-EVIL) is never inside.
+     */
+    public static function pathWithinScope(string $path, string $scope, bool $caseInsensitive): bool
+    {
+        $np = self::normalize($path);
+        $ns = self::normalize($scope);
+        if (self::pathsEqual($np, $ns, $caseInsensitive)) {
+            return true;
+        }
+        $prefix = $ns.'/';
+
+        return $caseInsensitive
+            ? str_starts_with(strtolower($np), strtolower($prefix))
+            : str_starts_with($np, $prefix);
+    }
+
+    /**
+     * Runtime probe of an existing real path: true when the filesystem treats
+     * case-differing names as the same file, false when it distinguishes them,
+     * null when the probe is inconclusive (the caller fails closed).
+     */
+    public static function detectCaseSensitivity(string $existingPath): ?bool
+    {
+        $real = realpath($existingPath);
+        if ($real === false) {
+            return null;
+        }
+        $resolved = self::normalize($real);
+        $flipped = self::toggleSegmentCase($resolved);
+        if ($flipped === null) {
+            return null;
+        }
+        $flippedReal = realpath($flipped);
+        if ($flippedReal === false) {
+            return false;
+        }
+        if (strcmp(self::normalize($flippedReal), $resolved) === 0) {
+            return true;
+        }
+        $originalStat = @stat($real);
+        $flippedStat = @stat($flippedReal);
+        if (is_array($originalStat) && is_array($flippedStat)) {
+            return $originalStat['ino'] === $flippedStat['ino'] && $originalStat['dev'] === $flippedStat['dev'];
+        }
+
+        return null;
+    }
+
+    /**
+     * Flip the case of the last path segment that contains a letter; null when
+     * no segment carries a letter (the probe cannot be made).
+     */
+    private static function toggleSegmentCase(string $normalizedPath): ?string
+    {
+        $parts = explode('/', $normalizedPath);
+        for ($i = count($parts) - 1; $i >= 0; $i--) {
+            if (preg_match('/[A-Za-z]/', $parts[$i]) !== 1) {
+                continue;
+            }
+            $parts[$i] = strtr(
+                $parts[$i],
+                'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',
+                'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+            );
+            $flipped = implode('/', $parts);
+
+            return strcmp($flipped, $normalizedPath) === 0 ? null : $flipped;
+        }
+
+        return null;
     }
 }

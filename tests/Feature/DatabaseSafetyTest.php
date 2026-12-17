@@ -581,7 +581,7 @@ it('does not cache a connection refused by a ConnectionEstablished listener', fu
 // "0" counts; absent/false/null/empty-string do not. No ?? short-circuit,
 // no truthiness, no comparison against null alone.
 
-it('detects "0" as a valid agent marker in isAgentSession', function () {
+it('detects "0" as a valid agent marker in isAgentSession via container resolution', function () {
     guardEnv('CLAUDE_SESSION_ID', '0');
     Config::set('database.connections.sqlite.database', config('database-safety.canonical'));
 
@@ -645,7 +645,7 @@ it('detects either agent marker independently in isAgentSession', function () {
     guardEnv('CODEBUDDY_SESSION_ID', null);
 });
 
-it('detects "0" as a valid agent marker in isAgentSession', function () {
+it('detects "0" as a valid agent marker in isAgentSession as an independent marker', function () {
     foreach (['CLAUDE_SESSION_ID', 'CODEBUDDY_SESSION_ID'] as $marker) {
         putenv($marker);
         unset($_ENV[$marker], $_SERVER[$marker]);

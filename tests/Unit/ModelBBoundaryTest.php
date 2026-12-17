@@ -239,3 +239,55 @@ it('leaves a foreign boundary root file untouched when preparation fails', funct
         }
     }
 });
+
+/*
+ * R1: filesystem identity uses a runtime case-sensitivity probe, never an
+ * OS-name branch. normalize() preserves case; pathsEqual() and pathWithinScope()
+ * take the mode explicitly so both branches are deterministic here.
+ */
+
+it('preserves path case during normalisation and separator/segment folding', function () {
+    expect(ModelBBoundary::normalize('D:\Mixed\Case\File.SQLite'))->toBe('D:/Mixed/Case/File.SQLite')
+        ->and(ModelBBoundary::normalize('D:/Mixed/./Case/../Case/File.SQLite'))->toBe('D:/Mixed/Case/File.SQLite')
+        ->and(ModelBBoundary::normalize('/Tmp/MixedCase/x.sqlite'))->toBe('/Tmp/MixedCase/x.sqlite');
+});
+
+it('compares paths exactly on case-sensitive filesystems and case-insensitively on case-insensitive ones', function () {
+    $lower = 'D:/repo/.scratch-uma/synthetic/fixture.sqlite';
+    $upper = 'D:/repo/.SCRATCH-UMA/SYNTHETIC/FIXTURE.SQLITE';
+
+    expect(ModelBBoundary::pathsEqual($lower, $lower, false))->toBeTrue()
+        ->and(ModelBBoundary::pathsEqual($lower, 'D:\repo\.scratch-uma\synthetic\fixture.sqlite', false))->toBeTrue()
+        ->and(ModelBBoundary::pathsEqual($lower, $upper, false))->toBeFalse()
+        ->and(ModelBBoundary::pathsEqual($lower, $upper, true))->toBeTrue()
+        ->and(ModelBBoundary::pathsEqual($lower, 'D:/repo/.scratch-uma/synthetic/other.sqlite', true))->toBeFalse();
+});
+
+it('refuses a case-differing sibling scope on a case-sensitive filesystem and keeps siblings out in both modes', function () {
+    $scope = 'D:/repo/.scratch-uma/synthetic';
+
+    // Case-sensitive: the case-differing sibling directory is a distinct escape.
+    expect(ModelBBoundary::pathWithinScope('D:/repo/.scratch-uma/SYNTHETIC/fixture.sqlite', $scope, false))->toBeFalse()
+        ->and(ModelBBoundary::pathWithinScope('D:/repo/.scratch-uma/synthetic-evil/fixture.sqlite', $scope, false))->toBeFalse()
+        ->and(ModelBBoundary::pathWithinScope('D:/repo/.scratch-uma/synthetic/fixture.sqlite', $scope, false))->toBeTrue()
+        ->and(ModelBBoundary::pathWithinScope($scope, $scope, false))->toBeTrue();
+
+    // Case-insensitive: the same directory in another case is in scope; a
+    // distinct sibling prefix still is not.
+    expect(ModelBBoundary::pathWithinScope('D:/repo/.scratch-uma/SYNTHETIC/fixture.sqlite', $scope, true))->toBeTrue()
+        ->and(ModelBBoundary::pathWithinScope('D:/repo/.scratch-uma/synthetic-evil/fixture.sqlite', $scope, true))->toBeFalse()
+        ->and(ModelBBoundary::pathWithinScope('D:/repo/.scratch-uma/SYNTHETIC-EVIL/fixture.sqlite', $scope, true))->toBeFalse();
+});
+
+it('refuses a case-differing canonical alias only on case-insensitive filesystems', function () {
+    $canonical = 'D:/repo/database/database.sqlite';
+    $alias = 'D:/repo/DATABASE/Database.SQLite';
+
+    expect(ModelBBoundary::pathsEqual($alias, $canonical, false))->toBeFalse()
+        ->and(ModelBBoundary::pathsEqual($alias, $canonical, true))->toBeTrue();
+});
+
+it('probes filesystem case sensitivity from a real path and fails closed on an unresolvable path', function () {
+    expect(ModelBBoundary::detectCaseSensitivity($this->repoRoot))->toBeBool()
+        ->and(ModelBBoundary::detectCaseSensitivity($this->repoRoot.'/missing-root-'.bin2hex(random_bytes(6))))->toBeNull();
+});

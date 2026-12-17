@@ -213,8 +213,9 @@ it('D5 cached connection reuse and purge/reconnect distinctions live in Database
 it('D7 markerless interactive simulation refuses all five commands (B1-8, unavailable and unaccepted)', function () {
     // Layer (7): markerless, no role, both formerly valid signals. Markerless
     // interactive simulation both formerly valid signals. Refuse all five
-    // registered canonical destructive commands. supported interactive condition
-    // cannot exercised, record case unavailable and unaccepted. No operational
+    // registered canonical destructive commands. If the supported interactive
+    // condition cannot be exercised, record the case as unavailable and
+    // unaccepted. No operational
     // credit: B1 stays 0/8 witnessed.
     distinctionEnv('UMA_ALLOW_CANONICAL_DESTRUCTIVE', 'true');
     distinctionEnv('UMA_OPERATOR_ACKNOWLEDGED', 'yes');

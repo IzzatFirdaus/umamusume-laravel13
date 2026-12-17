@@ -282,8 +282,9 @@ it('B1-7 refuses every destructive command for a markerless operator with missin
 
 it('B1-8 refuses every destructive command for a markerless operator holding both former valid signals', function () {
     // Markerless interactive simulation both formerly valid signals. Refuse all
-    // five registered canonical destructive commands. supported interactive
-    // condition cannot exercised, record case unavailable and unaccepted.
+    // five registered canonical destructive commands. If the supported
+    // interactive condition cannot be exercised, record the case as unavailable
+    // and unaccepted.
     // The former interactive escape hatch is retired, so both former valid
     // signals still refuse every destructive command against the canonical
     // target. B1 stays 0/8 witnessed; this refusal grants no operational credit.
