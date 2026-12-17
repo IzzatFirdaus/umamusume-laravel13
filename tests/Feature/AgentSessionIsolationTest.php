@@ -836,7 +836,7 @@ PHP);
     }
 });
 
-it('purges a scratch whose recorded path uses the other Windows separator form', function (string $transform): void {
+it('purges a scratch whose recorded path uses the other Windows separator form', function (Closure $transform): void {
     // The provenance receipt is written from a different path-string mix than the
     // test's own base_path(), so the raw `===` never matched an owned scratch on
     // Windows. Forward-slash, backslash, and mixed forms all name the same file
