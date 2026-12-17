@@ -291,3 +291,54 @@ it('probes filesystem case sensitivity from a real path and fails closed on an u
     expect(ModelBBoundary::detectCaseSensitivity($this->repoRoot))->toBeBool()
         ->and(ModelBBoundary::detectCaseSensitivity($this->repoRoot.'/missing-root-'.bin2hex(random_bytes(6))))->toBeNull();
 });
+
+it('treats a zero ino/dev stat identity as inconclusive instead of trusting equality', function () {
+    expect(ModelBBoundary::statIdentity(['ino' => 0, 'dev' => 0], ['ino' => 0, 'dev' => 0]))->toBeNull()
+        ->and(ModelBBoundary::statIdentity(['ino' => 0, 'dev' => 0], ['ino' => 5, 'dev' => 2]))->toBeNull()
+        ->and(ModelBBoundary::statIdentity(['ino' => 5, 'dev' => 2], ['ino' => 0, 'dev' => 0]))->toBeNull()
+        ->and(ModelBBoundary::statIdentity(['ino' => 5, 'dev' => 2], ['ino' => 5, 'dev' => 2]))->toBeTrue()
+        ->and(ModelBBoundary::statIdentity(['ino' => 5, 'dev' => 2], ['ino' => 6, 'dev' => 2]))->toBeFalse();
+});
+
+it('matches the observed host behaviour for a real case-flipped directory and prepares case-differing scope consistently', function () {
+    $scratch = $this->repoRoot.'/.scratch-uma';
+    if (! is_dir($scratch) && ! mkdir($scratch, 0700, true) && ! is_dir($scratch)) {
+        throw new RuntimeException('Unable to create the scratch directory for the case probe.');
+    }
+    $dirName = 'CaseProbe'.bin2hex(random_bytes(3));
+    $dir = $scratch.'/'.$dirName;
+    if (! mkdir($dir, 0700)) {
+        throw new RuntimeException('Unable to create the mixed-case probe directory.');
+    }
+
+    try {
+        $flipped = $scratch.'/'.strtr($dirName, 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz');
+        $realDir = realpath($dir);
+        $realFlipped = realpath($flipped);
+        // Observed host behaviour: independent of the probe under test.
+        $observedInsensitive = $realDir !== false && $realFlipped !== false && $realDir === $realFlipped;
+
+        expect(ModelBBoundary::detectCaseSensitivity($dir))->toBe($observedInsensitive);
+
+        // prepare() against an actual case-differing scope path behaves the
+        // same way as the observed host mode.
+        $fixture = modelBBoundaryFixtureFile($this->repoRoot, 'unit-hostcase-'.bin2hex(random_bytes(6)).'.sqlite');
+        $this->fixtures[] = $fixture;
+        $casedScopeFixture = $this->repoRoot.'/.scratch-uma/SYNTHETIC/'.basename($fixture);
+
+        if ($observedInsensitive) {
+            $boundary = ModelBBoundary::prepare($this->repoRoot, $casedScopeFixture, 'unit-hostcase-'.bin2hex(random_bytes(4)));
+            $this->ownedRuns[] = $boundary->runDirectory();
+            expect($boundary->assertExpected($casedScopeFixture, $fixture))->toBeNull();
+            $boundary->cleanup();
+            $this->ownedRuns = [];
+        } else {
+            expect(fn () => ModelBBoundary::prepare($this->repoRoot, $casedScopeFixture, 'unit-hostcase-'.bin2hex(random_bytes(4))))
+                ->toThrow(RuntimeException::class);
+        }
+    } finally {
+        if (is_dir($dir)) {
+            rmdir($dir);
+        }
+    }
+});

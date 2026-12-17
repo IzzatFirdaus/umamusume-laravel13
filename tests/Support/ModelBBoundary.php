@@ -303,10 +303,29 @@ final class ModelBBoundary
         $originalStat = @stat($real);
         $flippedStat = @stat($flippedReal);
         if (is_array($originalStat) && is_array($flippedStat)) {
-            return $originalStat['ino'] === $flippedStat['ino'] && $originalStat['dev'] === $flippedStat['dev'];
+            return self::statIdentity($originalStat, $flippedStat);
         }
 
         return null;
+    }
+
+    /**
+     * Compare two stat arrays for identity. An ino===0 with dev===0 stat
+     * identity (filesystems that do not report inode/device, e.g. some
+     * Windows/FAT/virtual filesystems) cannot establish identity and is
+     * inconclusive: fail closed with null instead of trusting equality.
+     *
+     * @param  array{ino: int, dev: int}  $originalStat
+     * @param  array{ino: int, dev: int}  $flippedStat
+     */
+    public static function statIdentity(array $originalStat, array $flippedStat): ?bool
+    {
+        if (($originalStat['ino'] === 0 && $originalStat['dev'] === 0)
+            || ($flippedStat['ino'] === 0 && $flippedStat['dev'] === 0)) {
+            return null;
+        }
+
+        return $originalStat['ino'] === $flippedStat['ino'] && $originalStat['dev'] === $flippedStat['dev'];
     }
 
     /**
