@@ -306,6 +306,146 @@ final class CareerSkillsPlannerRecommendationTest extends TestCase
         $this->assertNull($recommended['shortfall']);
     }
 
+    /**
+     * A skipped priority or fill skill leaves the recommendation entirely: neither the priority
+     * block nor the cheapest-fill loop may propose a skill the Trainer recorded as Skipped.
+     */
+    public function test_skipped_skill_is_excluded_from_priority_and_fill_recommendations(): void
+    {
+        $run = $this->plannerRun();
+        $skippedPriority = $this->skill('Skipped Priority', 100);
+        $skippedFill = $this->skill('Skipped Fill', 40);
+        $live = $this->skill('Live Fill', 60);
+
+        $run->characterCard()->update([
+            'skills_unique' => [$skippedPriority->export_id],
+            'skills_innate' => [$skippedFill->export_id, $live->export_id],
+        ]);
+        $run->update(['build_target' => $this->target(['skill_priorities' => ['Skipped Priority']])]);
+
+        $run->setSkillStatus($skippedPriority, SkillAcquisition::Skipped);
+        $run->setSkillStatus($skippedFill, SkillAcquisition::Skipped);
+        TurnEntry::factory()->create(['training_run_id' => $run->id, 'turn' => 1, 'sp' => 500]);
+
+        $rows = $this->recommended($run)['rows'];
+
+        $this->assertNotContains('Skipped Priority', array_column($rows, 'name'));
+        $this->assertNotContains('Skipped Fill', array_column($rows, 'name'));
+        $this->assertSame(['Live Fill'], array_column($rows, 'name'));
+    }
+
+    /**
+     * A priority naming a skill outside the run's pool is not included: the recommendation
+     * cannot charge on a phantom pick or displace an eligible pool pick.
+     */
+    public function test_out_of_pool_priority_is_excluded_with_no_phantom_charge(): void
+    {
+        $run = $this->plannerRun();
+        $inPool = $this->skill('In Pool Fill', 80);
+        $outside = $this->skill('Outside Pool Priority', 150);
+
+        $run->characterCard()->update(['skills_innate' => [$inPool->export_id]]);
+        $run->update(['build_target' => $this->target([
+            'skill_priorities' => ['Outside Pool Priority', 'In Pool Fill'],
+        ])]);
+
+        TurnEntry::factory()->create(['training_run_id' => $run->id, 'turn' => 1, 'sp' => 500]);
+
+        $recommended = $this->recommended($run);
+        $names = array_column($recommended['rows'], 'name');
+
+        $this->assertNotContains('Outside Pool Priority', $names);
+        $this->assertContains('In Pool Fill', $names);
+        $this->assertSame(80, $recommended['total']);
+    }
+
+    /**
+     * A repeated priority name is deduplicated: one stable recommendation row and one charge.
+     */
+    public function test_duplicate_priority_name_produces_one_recommendation_and_one_charge(): void
+    {
+        $run = $this->plannerRun();
+        $dup = $this->skill('Repeated Priority', 120);
+        $fill = $this->skill('Fill Skill', 50);
+
+        $run->characterCard()->update([
+            'skills_unique' => [$dup->export_id],
+            'skills_innate' => [$fill->export_id],
+        ]);
+        $run->update(['build_target' => $this->target([
+            'skill_priorities' => ['Repeated Priority', 'Repeated Priority'],
+        ])]);
+
+        TurnEntry::factory()->create(['training_run_id' => $run->id, 'turn' => 1, 'sp' => 500]);
+
+        $recommended = $this->recommended($run);
+        $names = array_column($recommended['rows'], 'name');
+
+        $this->assertSame(['Repeated Priority', 'Fill Skill'], $names);
+        $this->assertSame(170, $recommended['total']);
+    }
+
+    /**
+     * A priority skill with no published price is not converted to a free acquisition: it is
+     * absent from the recommendation and no zero charge is invented.
+     */
+    public function test_unpriced_priority_is_not_recommended_as_free(): void
+    {
+        $run = $this->plannerRun();
+        $unpriced = $this->skill('Unpriced Priority', 100);
+        $unpriced->update(['sp_cost' => null]);
+        $priced = $this->skill('Priced Fill', 90);
+
+        $run->characterCard()->update([
+            'skills_unique' => [$unpriced->export_id],
+            'skills_innate' => [$priced->export_id],
+        ]);
+        $run->update(['build_target' => $this->target([
+            'skill_priorities' => ['Unpriced Priority'],
+        ])]);
+
+        TurnEntry::factory()->create(['training_run_id' => $run->id, 'turn' => 1, 'sp' => 500]);
+
+        $recommended = $this->recommended($run);
+        $names = array_column($recommended['rows'], 'name');
+
+        $this->assertNotContains('Unpriced Priority', $names);
+        $this->assertSame(['Priced Fill'], $names);
+        $this->assertSame(90, $recommended['total']);
+    }
+
+    /**
+     * An already-acquired priority or fill skill is absent from the proposed additions and its
+     * recorded acquisition is not modified by reading the planner.
+     */
+    public function test_acquired_skill_is_absent_from_recommendations_without_touching_acquisition(): void
+    {
+        $run = $this->plannerRun();
+        $acquiredPriority = $this->skill('Learned Priority', 100);
+        $acquiredFill = $this->skill('Learned Fill', 40);
+        $live = $this->skill('Live Fill', 70);
+
+        $run->characterCard()->update([
+            'skills_unique' => [$acquiredPriority->export_id],
+            'skills_innate' => [$acquiredFill->export_id, $live->export_id],
+        ]);
+        $run->update(['build_target' => $this->target([
+            'skill_priorities' => ['Learned Priority'],
+        ])]);
+
+        $run->setSkillStatus($acquiredPriority, SkillAcquisition::Acquired, 1);
+        $run->setSkillStatus($acquiredFill, SkillAcquisition::Acquired, 1);
+        TurnEntry::factory()->create(['training_run_id' => $run->id, 'turn' => 1, 'sp' => 500]);
+
+        $rows = $this->recommended($run)['rows'];
+
+        $this->assertSame(['Live Fill'], array_column($rows, 'name'));
+
+        $run->refresh();
+        $this->assertSame('Acquired', $run->skills->firstWhere('id', $acquiredPriority->id)->pivot->status);
+        $this->assertSame('Acquired', $run->skills->firstWhere('id', $acquiredFill->id)->pivot->status);
+    }
+
     private function plannerRun(): TrainingRun
     {
         $run = TrainingRun::factory()->create(['scenario' => 'unity_cup']);
