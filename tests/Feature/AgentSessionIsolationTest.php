@@ -176,8 +176,11 @@ function purgeOwnedSessionScratch(string $marker): void
     clearstatcache();
     $target = is_file($scratch) && ! is_link($scratch) ? stat($scratch) : false;
     $owner = is_file($anchor) && ! is_link($anchor) ? stat($anchor) : false;
+    // Windows path strings mix \\ and / in the same string (see sessionOwnsScratch in
+    // tools/agent-run.php), so compare separators-normalised; a raw === never purged.
+    $normalize = static fn (mixed $path): mixed => is_string($path) ? str_replace('\\', '/', $path) : $path;
     if (! is_array($data) || ($data['sessionKey'] ?? null) !== sessionKeyFor($marker)
-        || ($data['scratchPath'] ?? null) !== $scratch || $target === false || $owner === false
+        || $normalize($data['scratchPath'] ?? null) !== $normalize($scratch) || $target === false || $owner === false
         || $target['ino'] === 0 || $target['ino'] !== $owner['ino'] || $target['dev'] !== $owner['dev']
         || ($data['identity'] ?? null) !== ['device' => $target['dev'], 'inode' => $target['ino']]) {
         return;
