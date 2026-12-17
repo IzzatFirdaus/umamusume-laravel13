@@ -257,8 +257,8 @@ it('B1-6 allows markerless non-isolated ordinary Trainer use against simulated c
 });
 
 it('B1-7 refuses every destructive command for a markerless operator with missing or wrong signals', function (?string $override, ?string $acknowledgement) {
-    // The PHPUnit process has no interactive console; the signals below are
-    // also missing or invalid, and either condition refuses unconditionally.
+    // The signals below are missing or invalid; either condition refuses
+    // unconditionally. B1 stays 0/8 witnessed.
     if ($override !== null) {
         safetyContractEnv('UMA_ALLOW_CANONICAL_DESTRUCTIVE', $override);
     }
@@ -281,10 +281,12 @@ it('B1-7 refuses every destructive command for a markerless operator with missin
 ]);
 
 it('B1-8 refuses every destructive command for a markerless operator holding both former valid signals', function () {
-    // The PHPUnit process has no attached interactive console. That condition
-    // is unaccepted here and changes nothing: the interactive escape hatch is
-    // retired, so both former valid signals still refuse every destructive
-    // command against the canonical target.
+    // Markerless interactive simulation both formerly valid signals. Refuse all
+    // five registered canonical destructive commands. supported interactive
+    // condition cannot exercised, record case unavailable and unaccepted.
+    // The former interactive escape hatch is retired, so both former valid
+    // signals still refuse every destructive command against the canonical
+    // target. B1 stays 0/8 witnessed; this refusal grants no operational credit.
     safetyContractEnv('UMA_ALLOW_CANONICAL_DESTRUCTIVE', 'true');
     safetyContractEnv('UMA_OPERATOR_ACKNOWLEDGED', 'yes');
 

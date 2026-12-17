@@ -30,12 +30,22 @@ latency was 3417 ms. The qualification ceiling is 500 ms and the legacy `tools/g
 threshold is 2000 ms (contended). The legacy tool reads the development database; it is subordinate
 to the AGENTS 2026-12-10 erratum. `tools/gates.sh --fast` does not call the pre-flight tool (it
 only omits the PHP suite). `tools/preflight-qualification.php` (B02-08) is the qualification
-pre-flight: it targets only an explicit synthetic fixture and documents exit codes 0/1/2/3/4.
+pre-flight: it targets only an explicit synthetic fixture, opens read-only, never writes, and
+documents exit codes 0/1/2/3/4. Its technical timing classification (qualified <= 500 ms,
+unqualified, contended >= 2000 ms, invalid) is reported separately from the overall qualification
+disposition, which requires a witness (`--witness`), verified comparability
+(`--comparability=verified`, default unsupported), unchanged fixture identity (sha256 + stat before
+and after), a complete sample set, a schema check on `training_runs(id)`, and an optional
+`--expected-sha256` provenance match. Without those prerequisites the overall disposition is
+blocked/unqualified even when timing is within the ceiling.
 
 Dated erratum — 2026-12-17 — **O-6c and master.** The verified zero-advisory trial lock
 (SHA-256 `6f43de8aa1026667ef14c95539a4933d889e3a635380bcfa8191278305d11a5c`) reached `master`
-through merge `3746916f` as Batch 01 material. That merge is not protected O-6c adoption. No fresh
-audit, platform, install, Pest, build, or packaged evidence exists yet for the trial lock.
+through merge `3746916f` as Batch 01 material. That merge is not protected O-6c adoption. The
+zero-advisory result belongs to the historical isolated dependency trial (trial lock `6f43de8a`,
+2026-12-16 no-install trial); it is not a candidate-specific result. A fresh candidate-specific
+audit remains outstanding and has not been performed. No fresh platform, install, Pest, build, or
+packaged evidence exists yet for the trial lock.
 
 Dated erratum — 2026-12-17 — **positive-operator wording superseded.** Positive-operator wording in
 source comments, configuration comments, test titles, and prior records is superseded by O-3.
@@ -43,13 +53,29 @@ Remediation is applied on branch `forge/v3.0.0-qualification-02`: `allowsCanonic
 and `isOperatorAuthorised()` always deny; the `allow_canonical_destructive` config key is removed;
 the former interactive-shell helper is removed; refusal messages offer no override.
 
+Dated erratum — 2026-12-17 — **B1 case 8 markerless interactive simulation (owner correction).**
+Markerless interactive simulation both formerly valid signals. Refuse all five registered canonical
+destructive commands. supported interactive condition cannot exercised, record case unavailable
+and unaccepted. The refusal assertions cover all five registered commands; the interactive-positive
+condition is not exercised and the case is recorded as unavailable and unaccepted, not as a
+positive decision.
+
+Dated erratum — 2026-12-17 — **Model B Windows realpath defect (correction cycle).** The Model B
+boundary harness (`tests/Support/ModelBBoundary.php`) compared a raw `realpath()` result against a
+forward-slash path, which fails on Windows where `realpath()` returns backslash separators. Fixed
+in the corrective commit(s) on `forge/v3.0.0-qualification-02`: both sides are normalised with
+`normalize()` before comparison, the newly created boundary root is removed on a failed check, and
+an unresolvable fixture path now fails closed. The pre-flight tool's realpath comparisons were
+audited for the same defect and normalised on both sides as well.
+
 ## Proposed shared-register patch (not applied)
 
 Not applied by this batch. Proposed wording for `project-status.md` §4.2 and the roadmap register:
 
-- §4.2 case 8 row → "Markerless operator, both former valid signals (interactive condition
-  unavailable on host) | Destructive authorization denied for all five commands; interactive
-  escape hatch retired under Decision 4 / O-3 (2026-12-17)."
+- §4.2 case 8 row → "Markerless interactive simulation both formerly valid signals. Refuse all
+  five registered canonical destructive commands. supported interactive condition cannot exercised,
+  record case unavailable and unaccepted. Interactive escape hatch retired under Decision 4 / O-3
+  (2026-12-17)."
 - §4.2 note → "B1-4 and B1-6 are distinct positive controls and are not substitutes for case 8;
   case 8 is a refusal case."
 - §4.3 Check #8 row → keep incident OPEN; note "Decision 5 closes only historical evidence
