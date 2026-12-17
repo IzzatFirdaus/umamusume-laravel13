@@ -73,8 +73,21 @@ final class ModelBBoundary
         }
 
         $boundaryRoot = $root.'/'.self::BOUNDARY_ROOT;
-        if ((! is_dir($boundaryRoot) && ! mkdir($boundaryRoot, 0700, true) && ! is_dir($boundaryRoot))
-            || realpath($boundaryRoot) !== $boundaryRoot) {
+        $createdBoundaryRoot = false;
+        if (! is_dir($boundaryRoot)) {
+            if (! mkdir($boundaryRoot, 0700, true) && ! is_dir($boundaryRoot)) {
+                throw new RuntimeException('Model B boundary: boundary root could not be created.');
+            }
+            $createdBoundaryRoot = true;
+        }
+        $resolvedBoundaryRoot = realpath($boundaryRoot);
+        // Windows realpath() returns backslash separators, while $boundaryRoot is
+        // built with forward slashes; normalise both sides before comparing.
+        if ($resolvedBoundaryRoot === false
+            || strcasecmp(self::normalize($resolvedBoundaryRoot), self::normalize($boundaryRoot)) !== 0) {
+            if ($createdBoundaryRoot) {
+                @rmdir($boundaryRoot);
+            }
             throw new RuntimeException('Model B boundary: boundary root is outside the disposable scope.');
         }
 

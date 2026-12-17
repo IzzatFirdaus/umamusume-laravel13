@@ -128,8 +128,8 @@ function preflight_main(array $argv, string $repoRoot): int
             $fixture = substr($arg, strlen('--fixture='));
         } elseif (str_starts_with($arg, '--samples=')) {
             $raw = substr($arg, strlen('--samples='));
-            if (preg_match('/^[0-9]+$/', $raw) !== 1 || (int) $raw < 1) {
-                fwrite(STDERR, "preflight-qualification: --samples must be an integer >= 1\n");
+            if (preg_match('/^[0-9]+$/', $raw) !== 1 || (int) $raw < 1 || (int) $raw > 10000) {
+                fwrite(STDERR, "preflight-qualification: --samples must be an integer between 1 and 10000\n");
 
                 return 2;
             }

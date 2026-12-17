@@ -297,9 +297,9 @@ it('treats a misleading role as no isolation when the resolved path is canonical
 it('refuses the connection when the operator explicitly acknowledges', function () use (&$currentSyntheticCanonical) {
     // FS-INT-3 hardened model: an agent session can never self-authorise a
     // canonical write. UMA_OPERATOR_ACKNOWLEDGED=yes set inside an agent process
-    // (or inherited from a parent operator shell) grants nothing — only the
-    // Trainer's own interactive process (no agent marker) may use the escape
-    // hatch. The agent-marker fail-safe therefore still refuses.
+    // (or inherited from a parent operator shell) grants nothing. Decision 4 /
+    // O-3 (2026-12-17) retired the former interactive escape hatch entirely;
+    // the agent-marker fail-safe therefore still refuses.
     setAgentMarkers(true);
     putenv('UMA_OPERATOR_ACKNOWLEDGED=yes');
     putenv('UMA_ALLOW_CANONICAL_DESTRUCTIVE=true');

@@ -216,6 +216,7 @@ it('B1-3 refuses a markerless isolated role with both former signals on simulate
     expect($guard->allowsCanonicalDestructive())->toBeFalse();
     expect(fn () => $guard->assertIsolatedContext('o3 isolated with signals'))
         ->toThrow(DatabaseSafetyViolation::class);
+    safetyContractExpectAllDestructiveRefused($guard);
 });
 
 it('B1-4 allows an isolated role whose expected identity matches disposable scratch A', function () {

@@ -23,11 +23,12 @@ use Symfony\Component\Console\Input\InputInterface;
  * surviving write-ahead log held 96 of the 856 pages the final committed
  * database had. See `config/database-safety.php` for the record.
  *
- * Role, expected identity and the destructive override are read from the
- * environment rather than from config on purpose. `php artisan config:cache`
- * bakes resolved values into `bootstrap/cache/config.php`, and a baked `false`
- * override is exactly the way a guard gets silently disarmed while still
- * looking configured.
+ * Role and expected identity are read from the environment rather than from
+ * config on purpose. `php artisan config:cache` bakes resolved values into
+ * `bootstrap/cache/config.php`, and a baked value is exactly the way a guard
+ * gets silently disarmed while still looking configured. Canonical destructive
+ * maintenance is refused unconditionally (Decision 4 / O-3, 2026-12-17): there
+ * is no destructive override to read.
  */
 class DatabaseGuard
 {

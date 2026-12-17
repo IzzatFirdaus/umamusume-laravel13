@@ -70,8 +70,8 @@ class AgentSessionGuard
     }
 
     /**
-     * Whether the operator explicitly authorised a canonical write for this
-     * session.
+     * Retired: whether the operator explicitly authorised a canonical write for
+     * this session (always false).
      *
      * Decision 4 / O-3 amendment (2026-12-17): the former operator-acknowledgement
      * path (UMA_OPERATOR_ACKNOWLEDGED=yes) is retired. There is no override for
