@@ -117,8 +117,7 @@ final class ModelBBoundary
             throw new RuntimeException('Model B boundary: run directory already exists.');
         }
 
-        $lockDir = $runDir.'/'.self::LOCK_DIR;
-        if (file_exists($lockDir) || is_link($lockDir) || ! mkdir($lockDir, 0700)) {
+        if (! @mkdir($runDir.'/'.self::LOCK_DIR, 0700)) {
             @rmdir($runDir);
             throw new RuntimeException('Model B boundary: exclusive lock is already held.');
         }
