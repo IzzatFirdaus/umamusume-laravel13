@@ -47,24 +47,27 @@ final class ModelBBoundary
         }
         $fixture = self::normalize($syntheticFixturePath);
 
+        $canonical = $root.'/database/database.sqlite';
+        if (strcasecmp($fixture, $canonical) === 0) {
+            throw new RuntimeException('Model B boundary: fixture path names the canonical database.');
+        }
+
         $scope = $root.'/'.self::SYNTHETIC;
         $inScope = str_starts_with(strtolower($fixture), strtolower($scope.'/'))
             || strcasecmp($fixture, $scope) === 0;
         if (! $inScope) {
             throw new RuntimeException('Model B boundary: fixture path resolves outside the synthetic fixture scope.');
         }
-
-        $canonical = $root.'/database/database.sqlite';
-        if (strcasecmp($fixture, $canonical) === 0) {
-            throw new RuntimeException('Model B boundary: fixture path names the canonical database.');
-        }
         $realFixture = realpath($fixture);
-        if ($realFixture !== false) {
-            $realFixture = self::normalize($realFixture);
-            if (strcasecmp($realFixture, $canonical) === 0
-                || str_starts_with(strtolower($realFixture), strtolower($scope.'/')) === false) {
-                throw new RuntimeException('Model B boundary: fixture resolves to a refused identity.');
-            }
+        // Fail closed: an unresolvable fixture path (missing file or missing parent)
+        // is refused rather than accepted as a future placeholder.
+        if ($realFixture === false) {
+            throw new RuntimeException('Model B boundary: fixture path does not resolve.');
+        }
+        $realFixture = self::normalize($realFixture);
+        if (strcasecmp($realFixture, $canonical) === 0
+            || str_starts_with(strtolower($realFixture), strtolower($scope.'/')) === false) {
+            throw new RuntimeException('Model B boundary: fixture resolves to a refused identity.');
         }
 
         $runId = $runId ?? bin2hex(random_bytes(8));
@@ -75,7 +78,7 @@ final class ModelBBoundary
         $boundaryRoot = $root.'/'.self::BOUNDARY_ROOT;
         $createdBoundaryRoot = false;
         if (! is_dir($boundaryRoot)) {
-            if (! mkdir($boundaryRoot, 0700, true) && ! is_dir($boundaryRoot)) {
+            if (! @mkdir($boundaryRoot, 0700, true) && ! is_dir($boundaryRoot)) {
                 throw new RuntimeException('Model B boundary: boundary root could not be created.');
             }
             $createdBoundaryRoot = true;
@@ -92,7 +95,7 @@ final class ModelBBoundary
         }
 
         $runDir = $boundaryRoot.'/'.$runId;
-        if (! mkdir($runDir, 0700)) {
+        if (! @mkdir($runDir, 0700)) {
             throw new RuntimeException('Model B boundary: run directory already exists.');
         }
 

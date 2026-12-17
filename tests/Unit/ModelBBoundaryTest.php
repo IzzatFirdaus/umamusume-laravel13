@@ -5,14 +5,33 @@ declare(strict_types=1);
 use Tests\Support\ModelBBoundary;
 
 /*
- * B02-07 Model B disposable boundary harness: fail-closed path checks, the
- * exclusive run lock and owned cleanup. No database file is created or opened.
+ * B02-07 / B02-C01 Model B disposable boundary harness: fail-closed path
+ * checks (Windows forward-slash and backslash forms, equivalent paths,
+ * sibling-prefix escapes, relative and traversal aliases, missing and
+ * unresolvable fixtures, canonical target), the exclusive run lock, failed
+ * preparation cleanup and interrupted-prepare ownership refusal. No database
+ * file is created or opened; placeholder fixture files are plain empty files.
  */
+
+function modelBBoundaryFixtureFile(string $repoRoot, string $name): string
+{
+    $directory = $repoRoot.'/.scratch-uma/synthetic';
+    if (! is_dir($directory) && ! mkdir($directory, 0700, true) && ! is_dir($directory)) {
+        throw new RuntimeException('Unable to create the synthetic fixture directory.');
+    }
+    $path = $directory.'/'.$name;
+    if (file_put_contents($path, '') === false) {
+        throw new RuntimeException('Unable to write the placeholder fixture file.');
+    }
+
+    return $path;
+}
 
 beforeEach(function (): void {
     $this->repoRoot = dirname(__DIR__, 2);
     $this->boundaryRoot = $this->repoRoot.'/.scratch-uma/forge-b02-boundary';
     $this->ownedRuns = [];
+    $this->fixtures = [];
 });
 
 afterEach(function (): void {
@@ -29,7 +48,28 @@ afterEach(function (): void {
         if (is_dir($runDir)) {
             rmdir($runDir);
         }
-        $this->ownedRuns = array_values(array_diff($this->ownedRuns, [$runDir]));
+    }
+    $this->ownedRuns = [];
+
+    foreach ($this->fixtures as $fixture) {
+        if (is_file($fixture)) {
+            unlink($fixture);
+        }
+    }
+    $this->fixtures = [];
+
+    if (is_dir($this->boundaryRoot)) {
+        $entries = scandir($this->boundaryRoot);
+        if (is_array($entries) && count($entries) === 2) {
+            @rmdir($this->boundaryRoot);
+        }
+    }
+    $synthetic = $this->repoRoot.'/.scratch-uma/synthetic';
+    if (is_dir($synthetic)) {
+        $entries = scandir($synthetic);
+        if (is_array($entries) && count($entries) === 2) {
+            @rmdir($synthetic);
+        }
     }
 });
 
@@ -40,28 +80,87 @@ it('refuses a fixture path outside the synthetic scope', function () {
         ->toThrow(RuntimeException::class, 'outside the synthetic fixture scope');
 });
 
+it('refuses a sibling-prefix synthetic directory as an escape', function () {
+    expect(fn () => ModelBBoundary::prepare($this->repoRoot, $this->repoRoot.'/.scratch-uma/synthetic-evil/fixture.sqlite'))
+        ->toThrow(RuntimeException::class, 'outside the synthetic fixture scope');
+});
+
 it('refuses the canonical database path and relative paths', function () {
     expect(fn () => ModelBBoundary::prepare($this->repoRoot, $this->repoRoot.'/database/database.sqlite'))
-        ->toThrow(RuntimeException::class);
+        ->toThrow(RuntimeException::class, 'names the canonical database');
     expect(fn () => ModelBBoundary::prepare($this->repoRoot, '.scratch-uma/synthetic/fixture.sqlite'))
         ->toThrow(RuntimeException::class, 'must be absolute');
 });
 
-it('refuses a second acquisition of the same run lock', function () {
-    $runId = 'unit-lock-'.bin2hex(random_bytes(6));
-    $boundary = ModelBBoundary::prepare($this->repoRoot, $this->repoRoot.'/.scratch-uma/synthetic/fixture-unit.sqlite', $runId);
+it('accepts forward-slash and backslash representations of an in-scope fixture', function () {
+    $fixture = modelBBoundaryFixtureFile($this->repoRoot, 'unit-forms-'.bin2hex(random_bytes(6)).'.sqlite');
+    $this->fixtures[] = $fixture;
+    $backslash = str_replace('/', '\\', $fixture);
+
+    $forward = ModelBBoundary::prepare($this->repoRoot, $fixture, 'unit-forms-a-'.bin2hex(random_bytes(4)));
+    $this->ownedRuns[] = $forward->runDirectory();
+    expect($forward->assertExpected($fixture, $backslash))->toBeNull();
+
+    $back = ModelBBoundary::prepare($this->repoRoot, $backslash, 'unit-forms-b-'.bin2hex(random_bytes(4)));
+    $this->ownedRuns[] = $back->runDirectory();
+    expect($back->assertExpected($backslash, $fixture))->toBeNull();
+
+    $forward->cleanup();
+    $back->cleanup();
+    $this->ownedRuns = [];
+});
+
+it('accepts equivalent in-scope paths and refuses a distinct sibling after normalisation', function () {
+    $fixture = modelBBoundaryFixtureFile($this->repoRoot, 'unit-equiv-'.bin2hex(random_bytes(6)).'.sqlite');
+    $this->fixtures[] = $fixture;
+
+    $boundary = ModelBBoundary::prepare($this->repoRoot, $fixture, 'unit-equiv-'.bin2hex(random_bytes(4)));
     $this->ownedRuns[] = $boundary->runDirectory();
 
-    expect(fn () => ModelBBoundary::prepare($this->repoRoot, $this->repoRoot.'/.scratch-uma/synthetic/fixture-unit.sqlite', $runId))
+    $equivalent = $this->repoRoot.'/.scratch-uma/synthetic/../synthetic/./'.basename($fixture);
+    expect($boundary->assertExpected($fixture, $equivalent))->toBeNull();
+    expect(fn () => $boundary->assertExpected($fixture, $this->repoRoot.'/.scratch-uma/synthetic-evil/'.basename($fixture)))
         ->toThrow(RuntimeException::class);
 
     $boundary->cleanup();
     $this->ownedRuns = [];
 });
 
+it('refuses a missing fixture and an unresolvable parent', function () {
+    expect(fn () => ModelBBoundary::prepare($this->repoRoot, $this->repoRoot.'/.scratch-uma/synthetic/missing-'.bin2hex(random_bytes(4)).'.sqlite'))
+        ->toThrow(RuntimeException::class, 'does not resolve');
+    expect(fn () => ModelBBoundary::prepare($this->repoRoot, $this->repoRoot.'/.scratch-uma/synthetic/missing-parent-'.bin2hex(random_bytes(4)).'/fixture.sqlite'))
+        ->toThrow(RuntimeException::class, 'does not resolve');
+});
+
+it('refuses traversal aliases that escape the scope or name the canonical', function () {
+    $escape = $this->repoRoot.'/.scratch-uma/synthetic/../synthetic-evil/x.sqlite';
+    expect(fn () => ModelBBoundary::prepare($this->repoRoot, $escape))
+        ->toThrow(RuntimeException::class, 'outside the synthetic fixture scope');
+
+    $canonical = $this->repoRoot.'/.scratch-uma/synthetic/../../database/database.sqlite';
+    expect(fn () => ModelBBoundary::prepare($this->repoRoot, $canonical))
+        ->toThrow(RuntimeException::class, 'names the canonical database');
+});
+
+it('refuses a second acquisition of the same run lock', function () {
+    $fixture = modelBBoundaryFixtureFile($this->repoRoot, 'unit-lock-'.bin2hex(random_bytes(6)).'.sqlite');
+    $this->fixtures[] = $fixture;
+    $runId = 'unit-lock-'.bin2hex(random_bytes(6));
+    $boundary = ModelBBoundary::prepare($this->repoRoot, $fixture, $runId);
+    $this->ownedRuns[] = $boundary->runDirectory();
+
+    expect(fn () => ModelBBoundary::prepare($this->repoRoot, $fixture, $runId))
+        ->toThrow(RuntimeException::class, 'already exists');
+
+    $boundary->cleanup();
+    $this->ownedRuns = [];
+});
+
 it('records identity receipts and checks expected identity', function () {
+    $fixture = modelBBoundaryFixtureFile($this->repoRoot, 'unit-receipt-'.bin2hex(random_bytes(6)).'.sqlite');
+    $this->fixtures[] = $fixture;
     $runId = 'unit-receipt-'.bin2hex(random_bytes(6));
-    $fixture = $this->repoRoot.'/.scratch-uma/synthetic/fixture-unit-'.$runId.'.sqlite';
     $boundary = ModelBBoundary::prepare($this->repoRoot, $fixture, $runId);
     $this->ownedRuns[] = $boundary->runDirectory();
 
@@ -82,8 +181,10 @@ it('records identity receipts and checks expected identity', function () {
 });
 
 it('refuses cleanup when the ownership marker does not match', function () {
+    $fixture = modelBBoundaryFixtureFile($this->repoRoot, 'unit-owner-'.bin2hex(random_bytes(6)).'.sqlite');
+    $this->fixtures[] = $fixture;
     $runId = 'unit-owner-'.bin2hex(random_bytes(6));
-    $boundary = ModelBBoundary::prepare($this->repoRoot, $this->repoRoot.'/.scratch-uma/synthetic/fixture-owner-'.$runId.'.sqlite', $runId);
+    $boundary = ModelBBoundary::prepare($this->repoRoot, $fixture, $runId);
     $runDir = $boundary->runDirectory();
     $this->ownedRuns[] = $runDir;
 
@@ -91,4 +192,50 @@ it('refuses cleanup when the ownership marker does not match', function () {
 
     expect(fn () => $boundary->cleanup())->toThrow(RuntimeException::class, 'ownership marker');
     expect(is_dir($runDir))->toBeTrue();
+});
+
+it('refuses inspect ownership and cleanup for an interrupted run directory without an owner file', function () {
+    $fixture = modelBBoundaryFixtureFile($this->repoRoot, 'unit-interrupted-'.bin2hex(random_bytes(6)).'.sqlite');
+    $this->fixtures[] = $fixture;
+    $runId = 'unit-interrupted-'.bin2hex(random_bytes(6));
+    $boundary = ModelBBoundary::prepare($this->repoRoot, $fixture, $runId);
+    $runDir = $boundary->runDirectory();
+    $this->ownedRuns[] = $runDir;
+
+    unlink($runDir.'/owner');
+
+    expect($boundary->inspect()['owned'])->toBeFalse()
+        ->and($boundary->inspect()['locked'])->toBeTrue();
+
+    expect(fn () => $boundary->cleanup())->toThrow(RuntimeException::class, 'ownership marker');
+    expect(is_dir($runDir))->toBeTrue()
+        ->and(is_dir($runDir.'/.lock'))->toBeTrue();
+
+    expect(fn () => ModelBBoundary::prepare($this->repoRoot, $fixture, $runId))
+        ->toThrow(RuntimeException::class, 'already exists');
+    expect(is_dir($runDir))->toBeTrue();
+});
+
+it('leaves a foreign boundary root file untouched when preparation fails', function () {
+    if (file_exists($this->boundaryRoot)) {
+        if (is_dir($this->boundaryRoot)) {
+            rmdir($this->boundaryRoot);
+        } else {
+            unlink($this->boundaryRoot);
+        }
+    }
+    file_put_contents($this->boundaryRoot, 'foreign-resource');
+    $fixture = modelBBoundaryFixtureFile($this->repoRoot, 'unit-rootfile-'.bin2hex(random_bytes(6)).'.sqlite');
+    $this->fixtures[] = $fixture;
+
+    try {
+        expect(fn () => ModelBBoundary::prepare($this->repoRoot, $fixture, 'unit-rootfile-'.bin2hex(random_bytes(4))))
+            ->toThrow(RuntimeException::class, 'boundary root could not be created');
+        expect(is_file($this->boundaryRoot))->toBeTrue()
+            ->and(file_get_contents($this->boundaryRoot))->toBe('foreign-resource');
+    } finally {
+        if (is_file($this->boundaryRoot)) {
+            unlink($this->boundaryRoot);
+        }
+    }
 });
