@@ -395,8 +395,8 @@ function onSkillPrioritySelect(payload: { id: number; name: string }): void {
               blocks sit at their existing indentation so the move reads as two wrapper lines rather
               than a re-indent of the form.
             -->
-            <div class="grid g-side gap-3.5">
-            <div class="space-y-3.5">
+            <div class="grid items-start g-side gap-3.5">
+            <div class="grid min-w-0 grid-cols-1 content-start gap-3.5">
             <!--
               HFW-OVERRIDE (required by the write): purpose, surface and style are asked for here although
               `career-target.html` draws no such fieldset.
@@ -415,7 +415,7 @@ function onSkillPrioritySelect(payload: { id: number; name: string }): void {
             <section data-region="card" class="card" aria-labelledby="target-purpose-heading">
                 <h2 id="target-purpose-heading">What the career is for</h2>
 
-                <div class="mt-2 grid g-2 gap-4">
+                <div class="mt-2 grid g-3 gap-3.5">
                     <div>
                         <BaseSelect
                             v-model="form.purpose"
@@ -600,7 +600,7 @@ function onSkillPrioritySelect(payload: { id: number; name: string }): void {
             <!-- The right column of the wireframe's `.g-side`: Distance, then Stamina floor. The 1400 m
                  row is the wireframe's `.note` inside the Distance card (career-target.html:159), not a
                  warning band: the page states a source disagreement rather than refusing a submit. -->
-            <div class="space-y-3.5">
+            <div class="grid min-w-0 grid-cols-1 content-start gap-3.5">
             <section data-region="card" class="card" aria-labelledby="distance-bands">
                 <h2 id="distance-bands">Distance</h2>
                 <p class="sub">Sets the stamina floor the advisor warns about before a race.</p>
@@ -624,7 +624,7 @@ function onSkillPrioritySelect(payload: { id: number; name: string }): void {
                         <label
                             v-for="(band, bandIndex) in props.distanceBands"
                             :key="band"
-                            class="flex items-center gap-2 text-sm text-ink"
+                            class="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink"
                         >
                             <input
                                 :id="bandIndex === 0 ? 'distance' : `distance-${bandIndex}`"

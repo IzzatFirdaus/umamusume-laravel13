@@ -744,16 +744,12 @@ const CAREER_TURNS = props.careerTurns;
             </ul>
         </div>
 
-        <!-- `career-preflight.html:87-189`: a two-column shell, the run and its checks on the left, what the
-             scenario asks and what is missing on the right. `g-side` is 2.1fr / 1fr above 820px and one
-             column below it (shell.css:404-406), so the breakpoints are media queries and not container
-             queries: the columns must follow the window, not the shell's content box. -->
-        <div class="grid grid-cols-1 gap-3.5 min-[821px]:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)]">
-            <div class="space-y-3.5">
+        <div class="grid items-start gap-3.5 g-side">
+            <div class="grid min-w-0 grid-cols-1 content-start gap-3.5">
                 <section class="card" aria-labelledby="run-heading">
                     <h2 id="run-heading">This run</h2>
 
-                    <div class="mt-2.5 grid grid-cols-2 gap-2.5 min-[1081px]:grid-cols-4">
+                    <div class="mt-2.5 grid grid-cols-2 gap-2.5 @4xl:grid-cols-4">
                         <div class="tile">
                             <p class="k">Trainee</p>
                             <p class="v">
@@ -904,7 +900,7 @@ const CAREER_TURNS = props.careerTurns;
                 </section>
             </div>
 
-            <div class="space-y-3.5">
+            <div class="grid min-w-0 grid-cols-1 content-start gap-3.5">
                 <!-- What the run will be measured against. Every row is a fact the draft or the ruleset
                      holds; a row this tool cannot answer is absent rather than invented. -->
                 <section class="card" aria-labelledby="asks-heading">

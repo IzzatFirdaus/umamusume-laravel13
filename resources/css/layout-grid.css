@@ -104,6 +104,78 @@
     padding-inline: 0.5rem;
 }
 
+/* Keep a single gutter between the setup progress bar and each step. */
+.setup-canvas {
+    padding-block-start: 0.875rem;
+}
+
+.setup-canvas > :first-child {
+    margin-block-start: 0;
+}
+
+/* Inline values in prose must wrap with the surrounding sentence. */
+.setup-canvas p.note:not(:has(> .g)) {
+    display: block;
+}
+
+.setup-slots {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+.setup-slots > .card {
+    box-shadow: none;
+    border-inline-start-width: 1px;
+}
+
+@container (min-width: 60rem) {
+    [data-layout='wide'] .wizard-hrow {
+        grid-template-columns: minmax(0, 1fr) minmax(0, min(66%, var(--container-wizard-actions)));
+    }
+
+    [data-layout='wide'] .wizard-hrow .step {
+        padding-inline: 0.5rem;
+    }
+
+    [data-layout='wide'] .setup-filters [data-region='field'] {
+        flex-basis: 9rem;
+    }
+
+    /* Keep the last row balanced when the scenario count is odd. */
+    [data-layout='wide'] .setup-scenarios {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    [data-layout='wide'] .setup-scenarios > .card {
+        flex: 1 1 30%;
+        min-width: 0;
+    }
+}
+
+@container (max-width: 38rem) {
+    .wizard-hrow > [data-region='hrow-actions'] {
+        justify-self: stretch;
+    }
+
+    .wizard-hrow [data-setup-steps] {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .wizard-hrow .step {
+        flex-wrap: wrap;
+        padding-block: 0.25rem;
+    }
+
+    .wizard-hrow .step-legend {
+        justify-content: flex-start;
+    }
+
+    .setup-filters [data-region='field'] {
+        flex: 1 1 100%;
+    }
+}
+
 .veteran-filters :is(input, select) {
     font-size: 0.875rem;
     font-weight: normal;

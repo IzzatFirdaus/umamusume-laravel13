@@ -543,11 +543,7 @@ function setOwnership(position: number, ownership: 'OWNED' | 'RENTED'): void {
             {{ form.errors.deck }}
         </p>
 
-        <!-- `g-side`: the deck on the left, the checks and the type table on the right. Page-level
-             grids use viewport media queries, not `@container`: the shell's content box is 1088px at a
-             1440px viewport, so an `@3xl` page grid would collapse a column at a width the page reads as
-             desktop (`docs/research-scratch/PROCESS-PLANS.md`, container-query note). -->
-        <div class="mt-5 grid gap-5 min-[1081px]:grid-cols-[minmax(0,1fr)_22rem]">
+        <div class="mt-3.5 grid items-start gap-3.5 g-side">
             <section class="card" aria-labelledby="draft-slots-heading">
                 <h2 id="draft-slots-heading">
                     Deck
@@ -579,7 +575,7 @@ function setOwnership(position: number, ownership: 'OWNED' | 'RENTED'): void {
                      761px, because each slot card carries a level field and an owned/rented pair and a
                      third track at Standard width leaves neither legible. The compact mode still
                      collapses it to one column through the shell's own width cap. -->
-                <ul class="mt-3 grid list-none grid-cols-1 gap-4 min-[761px]:grid-cols-2">
+                <ul class="setup-slots mt-3 grid list-none gap-3.5">
                     <SupportSlot
                         v-for="slot in props.slots"
                         :key="slot.position"
@@ -640,7 +636,7 @@ function setOwnership(position: number, ownership: 'OWNED' | 'RENTED'): void {
                 />
             </section>
 
-            <div class="flex flex-col gap-4">
+            <div class="grid min-w-0 grid-cols-1 content-start gap-3.5">
                 <section class="card" aria-labelledby="deck-diagnostics-heading">
                     <h2 id="deck-diagnostics-heading" class="text-lg font-semibold text-ink-strong">Deck diagnostics</h2>
 
