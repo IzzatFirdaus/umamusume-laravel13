@@ -913,9 +913,11 @@ const jumpToShop = (): void => {
 
         <!-- The empty state names what is missing, why it matters and what to do (plan §10). It sits
              above the grid rather than replacing it: the grid's own entries are still the doors, and
-             the advisor's refusal is a real state rather than a blank. -->
+             the advisor's refusal is a real state rather than a blank. Gated by `isActive` so a
+             closed career with no recorded turn states its outcome instead of offering a first turn
+             (UX audit U4). -->
         <Section
-            v-if="empty"
+            v-if="empty && isActive"
             id="career-empty-heading"
             title="No turn recorded yet"
             class="rounded-lg border border-dashed border-rule bg-panel p-4"

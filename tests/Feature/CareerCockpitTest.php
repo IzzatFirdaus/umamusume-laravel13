@@ -484,15 +484,55 @@ it('404s a correction to a turn belonging to another run', function (): void {
     ])->assertNotFound();
 });
 
-it('reports the cockpit as an Inertia page for a retired run too, with no write routes invented', function (): void {
+it('reports the cockpit as an Inertia page for a completed or retired run too, with no write routes invented', function (RunStatus $status): void {
     // The cockpit is a read surface over any run, whatever its status: nothing here gates on Active.
-    $run = cockpitRun(['scenario' => 'ura_finale', 'status' => RunStatus::Completed], turns: 2, energy: 70);
+    // The dataset covers both closed statuses, so Retired is exercised rather than only Completed.
+    $run = cockpitRun(['scenario' => 'ura_finale', 'status' => $status], turns: 2, energy: 70);
 
     $this->get(route('runs.cockpit', $run))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Career/Cockpit')
-            ->where('run.status', 'Completed'));
+            ->where('run.status', $status->value)
+            ->where('run.status_label', $status->label()));
+})->with([
+    'Completed' => [RunStatus::Completed],
+    'Retired' => [RunStatus::Retired],
+]);
+
+it('delivers the zero-turn and one-turn header for every run status', function (RunStatus $status, int $turns): void {
+    // UX audit U4: cross Active, Completed and Retired with zero and one recorded turn. The wire
+    // carries the two inputs the page branches on: `header.turn` (`empty`) and `run.status` (`isActive`).
+    $run = cockpitRun(['scenario' => 'ura_finale', 'status' => $status], turns: $turns, energy: 70);
+
+    $props = $this->get(route('runs.cockpit', $run))->assertOk()->inertiaProps();
+
+    expect($props['run']['status'])->toBe($status->value)
+        ->and($props['header']['turn'])->toBe($turns)
+        ->and($props['header']['logged_turns'])->toBe($turns);
+})->with([
+    'Active, zero turns' => [RunStatus::Active, 0],
+    'Active, one turn' => [RunStatus::Active, 1],
+    'Completed, zero turns' => [RunStatus::Completed, 0],
+    'Completed, one turn' => [RunStatus::Completed, 1],
+    'Retired, zero turns' => [RunStatus::Retired, 0],
+    'Retired, one turn' => [RunStatus::Retired, 1],
+]);
+
+it('shows the empty-career state only while the career is active and the closed summary otherwise', function (): void {
+    // The rendered sections are client-side Vue, so this is a source assertion against the template
+    // that makes both branches true at once. `empty` is `header.turn === 0` and `!isActive` is every
+    // Completed or Retired run; an ungated `v-if="empty"` rendered the empty-state panel beside the
+    // closed summary for a closed run with no recorded turn (UX audit U4). The empty panel is now
+    // gated by `isActive`; Active with zero turns still matches (both terms true).
+    $source = (string) file_get_contents(base_path('resources/js/pages/Career/Cockpit.vue'));
+
+    expect($source)->toContain('const empty = computed(() => props.header.turn === 0);')
+        ->and($source)->toContain("const isActive = computed((): boolean => props.run.status === 'Active');")
+        ->and($source)->toContain('v-if="empty && isActive"')
+        ->and($source)->not->toContain('v-if="empty"')
+        // Positive control: the closed summary keeps its own `!isActive` gate.
+        ->and($source)->toContain('v-if="!isActive"');
 });
 
 it('names no scenario the run never chose, while the picker still lists every scenario', function (): void {
