@@ -2,6 +2,10 @@
 
 Central index for all audit artifacts in this repository. Organized by audit type and date.
 
+## 18 December 2026 · Trainer Desk UX
+
+[Audit AUD-20261218-001](2026-12-18-trainer-desk-ux/TRAINER-DESK-UX-AUDIT-2026-12-18.md) covers all 58 routed Vue pages at four widths in one theme. Full state and accessibility verification remains open.
+
 ## Directory Structure
 
 | Category | Path | Description |
