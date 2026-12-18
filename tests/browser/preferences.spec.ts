@@ -548,3 +548,81 @@ test('passes an axe scan at WCAG A and AA', async ({ page }) => {
     const results = await axe.analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
 });
+
+test('the Data card names the export groups and points full recovery at a backup (D22)', async ({ page }) => {
+    await ready(page);
+
+    const card = page.locator('.card', { has: page.getByRole('heading', { name: 'Data', exact: true }) }).first();
+    const exportLink = card.getByRole('link', { name: 'Download JSON export' });
+    await expect(exportLink).toHaveAttribute('href', /export/);
+    await expect(card.getByText(/careers, turn entries, Veterans and saved settings/)).toBeVisible();
+    await expect(card.getByText(/Full recovery uses a backup/)).toBeVisible();
+    await expect(card.getByRole('link', { name: /Export everything/ })).toHaveCount(0);
+});
+
+test('a dashboard toggle writes its one canonical visibility key and the Dashboard honors it (D18)', async ({ page }) => {
+    await ready(page);
+    const needsYou = page.getByRole('checkbox', { name: 'Needs you' });
+
+    try {
+        await needsYou.uncheck();
+        await page.getByRole('button', { name: 'Save changes' }).click();
+        await expect(page.getByRole('status').filter({ hasText: 'Preferences saved.' })).toBeVisible();
+
+        await page.goto('/');
+        await page.locator('#app > *').first().waitFor();
+        await expect(page.locator('[data-card="needs_you"]')).toBeHidden();
+
+        await ready(page);
+        await expect(needsYou).not.toBeChecked();
+    } finally {
+        try {
+            await ready(page);
+            if (!(await needsYou.isChecked())) {
+                await needsYou.check();
+                await page.getByRole('button', { name: 'Save changes' }).click();
+                await expect(page.getByRole('status').filter({ hasText: 'Preferences saved.' })).toBeVisible();
+            }
+        } catch {
+            // A failed restore must not replace the assertion failure that caused it.
+        }
+    }
+});
+
+test('a layout reset preserves unrelated unsaved edits and announces pending then confirmed (D23)', async ({ page }) => {
+    await ready(page);
+    const save = page.getByRole('button', { name: 'Save changes' });
+    const saved = page.getByRole('status').filter({ hasText: 'Preferences saved.' });
+
+    // Stage a dirty unrelated edit (a default scenario) and leave it unsaved.
+    const scenario = page.locator('#field-settings_default_scenario');
+    const original = await scenario.inputValue();
+    await scenario.selectOption({ index: (await scenario.locator('option').count()) > 1 ? 1 : 0 });
+    await expect(page.getByText('Unsaved changes')).toBeVisible();
+
+    try {
+        await page.getByRole('button', { name: 'Reset layout to defaults' }).click();
+        await page.getByRole('button', { name: 'Reset?' }).click();
+
+        // The confirmed reset is announced only after the matching receipt.
+        await expect(page.getByRole('status').filter({ hasText: 'Layout reset to defaults.' })).toBeVisible();
+
+        // The unrelated edit stays in the draft and dirty: the reset submitted only layout fields.
+        await expect(scenario).not.toHaveValue(original);
+        await expect(page.getByText('Unsaved changes')).toBeVisible();
+    } finally {
+        try {
+            await ready(page);
+            await expect(page.getByText('All changes saved', { exact: true })).toBeVisible();
+            if ((await page.locator('#field-settings_default_scenario').inputValue()) !== original) {
+                await page.locator('#field-settings_default_scenario').selectOption({ index: 0 });
+                if (await save.isEnabled()) {
+                    await save.click();
+                    await expect(saved).toBeVisible();
+                }
+            }
+        } catch {
+            // A failed restore must not replace the assertion failure that caused it.
+        }
+    }
+});

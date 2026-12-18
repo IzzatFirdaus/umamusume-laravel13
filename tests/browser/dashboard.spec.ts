@@ -308,7 +308,7 @@ test('the recent veterans card names its rows, its footer and its door', async (
         await expect(card.getByRole('columnheader', { name: 'Trainee' })).toBeVisible();
         await expect(card.getByRole('columnheader', { name: 'Scenario' })).toBeVisible();
         await expect(card.getByRole('columnheader', { name: 'Saved' })).toBeVisible();
-        await expect(rows.first().getByRole('link', { name: 'Open' })).toBeVisible();
+        await expect(rows.first().getByRole('link', { name: /^Open career/ })).toBeVisible();
     }
 
     // index.html:170-173: "N veterans · N shown" beside the library door.
@@ -343,4 +343,61 @@ test('the chrome is the wireframe blue with its accent stripe on this page', asy
     // index.html:47 -- the crumb names the screen, and the product name lives in the rail.
     await expect(page.locator('[data-shell-crumb]')).toContainText('Dashboard');
     await expect(page.locator('[data-shell-crumb]')).not.toContainText('TRAINER DESK');
+});
+
+test('one canonical hidden key hides the Needs you section, and all four hide the dashboard (D18)', async ({ page }) => {
+    await ready(page);
+
+    // The section and its data-status card render together when nothing is hidden.
+    await expect(page.locator('[data-card="needs_you"]')).toBeVisible();
+    await expect(page.locator('[data-needs-you="data_status"]')).toBeVisible();
+
+    // The retired roster key still reads as the same section on an older stored row. Save through
+    // the Preferences toggles: one canonical key (data_status) hides the whole Needs you section.
+    await page.goto('/preferences');
+    await page.locator('#app > *').first().waitFor();
+    const needsYou = page.getByRole('checkbox', { name: 'Needs you' });
+    const cards = ['Active career', 'Needs you', 'Recent veterans', 'Quick actions'];
+
+    try {
+        await needsYou.uncheck();
+        await page.getByRole('button', { name: 'Save changes' }).click();
+        await expect(page.getByRole('status').filter({ hasText: 'Preferences saved.' })).toBeVisible();
+
+        await ready(page);
+        await expect(page.locator('[data-card="needs_you"]')).toBeHidden();
+
+        // Hide every section: the all-hidden state derives from the same visible section list.
+        await page.goto('/preferences');
+        await page.locator('#app > *').first().waitFor();
+        for (const name of cards) {
+            const box = page.getByRole('checkbox', { name });
+            if (await box.isChecked()) {
+                await box.uncheck();
+            }
+        }
+        await page.getByRole('button', { name: 'Save changes' }).click();
+        await expect(page.getByRole('status').filter({ hasText: 'Preferences saved.' })).toBeVisible();
+
+        await ready(page);
+        await expect(page.getByRole('heading', { name: 'No cards are shown on the Trainer Desk.' })).toBeVisible();
+    } finally {
+        try {
+            await page.goto('/preferences');
+            await page.locator('#app > *').first().waitFor();
+            const save = page.getByRole('button', { name: 'Save changes' });
+            for (const name of cards) {
+                const box = page.getByRole('checkbox', { name });
+                if (!(await box.isChecked())) {
+                    await box.check();
+                }
+            }
+            if (await save.isEnabled()) {
+                await save.click();
+                await expect(page.getByRole('status').filter({ hasText: 'Preferences saved.' })).toBeVisible();
+            }
+        } catch {
+            // A failed restore must not replace the assertion failure that caused it.
+        }
+    }
 });

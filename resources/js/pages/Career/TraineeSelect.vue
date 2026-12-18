@@ -565,7 +565,7 @@ const sortLabel = computed(
                 Back
             </Link>
             <LinkButton v-if="props.profileUrl" :href="props.profileUrl" variant="primary">
-                Review {{ props.selectedName ?? 'her' }}'s aptitudes and choose a form
+                Review profile
             </LinkButton>
             <BaseButton
                 v-else

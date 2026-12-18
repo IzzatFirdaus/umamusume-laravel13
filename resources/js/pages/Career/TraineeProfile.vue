@@ -207,10 +207,23 @@ interface AptitudeGroup {
 }
 
 /*
- * The base-stat and growth blocks sit once on the page, so they read the debut form — the form the
- * wireframe marks as current — falling back to the first form when no debut form is confirmed.
+ * D09: the base-stat and growth blocks follow the form the draft actually selected (`selectedCardId`),
+ * not a hard-wired debut form. When no form is selected the debut form (or the first confirmed form)
+ * stands in as a clearly labelled preview; a selected form is marked Selected from the same id.
  */
-const primaryForm = computed<FormEntry | null>(() => props.forms.find((f) => f.is_debut_form) ?? props.forms[0] ?? null);
+const selectedForm = computed<FormEntry | null>(
+    () => props.forms.find((f) => f.id === props.selectedCardId) ?? null,
+);
+const isPreview = computed<boolean>(() => selectedForm.value === null);
+const primaryForm = computed<FormEntry | null>(
+    () => selectedForm.value ?? props.forms.find((f) => f.is_debut_form) ?? props.forms[0] ?? null,
+);
+const formLabel = (card: FormEntry): string | null => {
+    if (card.id === props.selectedCardId) {
+        return 'Selected';
+    }
+    return isPreview.value && card.id === primaryForm.value?.id ? 'Preview' : null;
+};
 
 const baseStats = computed<Record<string, number> | null>(() => primaryForm.value?.base_stats ?? null);
 
@@ -329,7 +342,10 @@ function remainingLetters(group: AptitudeGroup): string {
                 <section class="card" aria-labelledby="growth">
                     <h2 id="growth">Growth row</h2>
 
-                    <p class="sub mt-2">The place this trainee's training gains are weighted.</p>
+                    <p class="sub mt-2">
+                        The place this trainee's training gains are weighted.
+                        <span v-if="isPreview && primaryForm" class="font-semibold">Preview: no form is selected yet, so this shows {{ primaryForm.title }}.</span>
+                    </p>
 
                     <!-- N3.26: the five growth values are one row at wide widths and stack narrow.
                          Scoped to this block rather than the shared `.tiles` primitive, which other
@@ -375,7 +391,10 @@ function remainingLetters(group: AptitudeGroup): string {
                 <section class="card" aria-labelledby="base-stats">
                     <h2 id="base-stats">Base stats</h2>
 
-                    <p class="sub mt-2">What the card starts with, before any training.</p>
+                    <p class="sub mt-2">
+                        What the card starts with, before any training.
+                        <span v-if="isPreview && primaryForm" class="font-semibold">Preview: no form is selected yet, so this shows {{ primaryForm.title }}.</span>
+                    </p>
 
                     <!-- The rows keep their place and the empty rail the wireframe draws, because a missing row
                          and a missing figure are different claims. No fill is painted: a zero-width bar would
@@ -420,7 +439,8 @@ function remainingLetters(group: AptitudeGroup): string {
                                 v-for="card in props.forms"
                                 :key="card.id"
                                 class="border-b border-rule align-top"
-                                :class="card.is_debut_form ? 'is-current' : ''"
+                                :class="formLabel(card) === 'Selected' ? 'is-current' : ''"
+                                :data-form-label="formLabel(card) ?? undefined"
                             >
                                 <th scope="row" class="py-2 pr-3 text-left font-normal">
                                     <span class="flex items-center gap-2">
@@ -436,7 +456,8 @@ function remainingLetters(group: AptitudeGroup): string {
                                 </th>
                                 <td class="pr-3"><RarityChip :label="card.rarity_label" :stars="card.rarity_stars" /></td>
                                 <td class="text-right">
-                                    <span v-if="card.is_debut_form" class="pill pill-positive">Selected</span>
+                                    <span v-if="formLabel(card) === 'Selected'" class="pill pill-positive">Selected</span>
+                                    <span v-else-if="formLabel(card) === 'Preview'" class="pill pill-outline">Preview</span>
                                 </td>
                             </tr>
                         </tbody>

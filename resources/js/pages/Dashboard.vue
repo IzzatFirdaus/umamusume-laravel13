@@ -5,6 +5,7 @@ import { LinkButton } from '../components/Form';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useVisitState } from '../composables/useVisitState';
+import { allSectionsHidden, normalizeHiddenCards } from './Preferences/dashboardVisibility';
 import { useLayout } from '../composables/useLayout';
 import ArtworkSlot from '../components/ArtworkSlot.vue';
 import AbsenceValue from '../components/AbsenceValue.vue';
@@ -132,25 +133,15 @@ const { mode: dashboardLayout } = useLayout();
 const savedSettings = computed(() => (page.props.preferences?.settings ?? {}) as Record<string, unknown>);
 
 /*
- * The Settings toggles still hide the regions they named. `roster` and `data_status` keep their ids
- * although the sections they used to switch are gone or moved, so a saved row keeps meaning: both
- * now switch the "Needs you" column, which carries the data status line and the catalogue figures.
+ * D18: one shared visibility mapping with Preferences/Edit (`dashboardVisibility.ts`). A legacy
+ * `roster` id normalises to its canonical `data_status` on read; the all-hidden state derives from
+ * the same visible section list, so the Settings toggle and the Dashboard cannot disagree.
  */
 const hiddenCards = computed<string[]>(() =>
-    Array.isArray(savedSettings.value.dashboard_hidden_cards)
-        ? (savedSettings.value.dashboard_hidden_cards as string[])
-        : [],
+    normalizeHiddenCards(savedSettings.value.dashboard_hidden_cards),
 );
 const isCardHidden = (cardId: string): boolean => hiddenCards.value.includes(cardId);
-
-const DASHBOARD_CARD_IDS: ReadonlyArray<string> = [
-    'active_career',
-    'quick_actions',
-    'recent_veterans',
-    'roster',
-    'data_status',
-];
-const allCardsHidden = computed<boolean>(() => DASHBOARD_CARD_IDS.every((id) => hiddenCards.value.includes(id)));
+const allCardsHidden = computed<boolean>(() => allSectionsHidden(hiddenCards.value));
 
 const group = (n: number): string => n.toLocaleString('en-US');
 
@@ -519,7 +510,7 @@ const veteransShown = computed<number>(() => props.recentVeterans.rows.length);
                 <!-- The wireframe's three stacked tiles (index.html:110-130): `.k` key, a 14px value,
                      a muted subline, and one underlined door each. -->
                 <section
-                    v-show="!isCardHidden('roster') || !isCardHidden('data_status')"
+                    v-show="!isCardHidden('data_status')"
                     role="region"
                     aria-labelledby="needs-you-heading"
                     class="card"
@@ -573,7 +564,6 @@ const veteransShown = computed<number>(() => props.recentVeterans.rows.length);
                         </div>
 
                         <div
-                            v-show="!isCardHidden('roster')"
                             class="flex items-center justify-between gap-3 rounded-sm border border-rule bg-raised px-2.5 py-2"
                             data-needs-you="review"
                         >
@@ -725,7 +715,7 @@ const veteransShown = computed<number>(() => props.recentVeterans.rows.length);
                                     <th class="border-b border-rule-soft px-[9px] py-[7px] text-left text-xs font-extrabold uppercase tracking-[0.06em] text-ink-muted">Trainee</th>
                                     <th class="border-b border-rule-soft px-[9px] py-[7px] text-left text-xs font-extrabold uppercase tracking-[0.06em] text-ink-muted">Scenario</th>
                                     <th class="border-b border-rule-soft px-[9px] py-[7px] text-left text-xs font-extrabold uppercase tracking-[0.06em] text-ink-muted">Saved</th>
-                                    <th class="border-b border-rule-soft px-[9px] py-[7px] text-right text-xs font-extrabold uppercase tracking-[0.06em] text-ink-muted"><span class="sr-only">Open the veteran</span></th>
+                                    <th class="border-b border-rule-soft px-[9px] py-[7px] text-right text-xs font-extrabold uppercase tracking-[0.06em] text-ink-muted"><span class="sr-only">Open the career</span></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -746,7 +736,9 @@ const veteransShown = computed<number>(() => props.recentVeterans.rows.length);
                                         <template v-else>{{ veteran.saved_date }}</template>
                                     </td>
                                     <td class="border-b border-rule-soft px-[9px] py-[7px] text-right align-top">
-                                        <LinkButton :href="veteran.run_url" variant="secondary" size="sm">Open</LinkButton>
+                                        <!-- D14: the destination is the career cockpit, so the action names a career
+                                             and each link carries its record label so duplicate-name rows stay distinct. -->
+                                        <LinkButton :href="veteran.run_url" variant="secondary" size="sm">Open career<span class="sr-only"> {{ veteran.label }}</span></LinkButton>
                                     </td>
                                 </tr>
                             </tbody>

@@ -483,7 +483,7 @@ test.describe('Trainee Selection and Profile', () => {
         await page.locator('[data-trainee-card]').first().click();
         await expect(page.getByText(/Trainee set:/)).toBeVisible();
 
-        const forward = page.getByRole('link', { name: /^Review .* aptitudes and choose a form$/ });
+        const forward = page.getByRole('link', { name: 'Review profile', exact: true });
         await expect(forward).toHaveAttribute('href', /\/career\/setup\/trainee\/admire-vega$/);
         await forward.click();
         await page.waitForURL(/\/career\/setup\/trainee\/admire-vega$/);
@@ -778,4 +778,16 @@ test('the Selected headline never names a form the Trainer has not picked (N3.25
     // Picking a form replaces the invitation with its name; the single-form path stays auto-selected.
     await selected.locator('select#selected-form').selectOption({ index: 1 });
     await expect(selected).not.toContainText('Choose a form');
+});
+
+test('the roster forward door is labelled Review profile (D09)', async ({ page }) => {
+    await page.goto('/career/setup/trainee');
+    await page.locator('#app > *').first().waitFor();
+
+    await page.locator('[data-trainee-card]').first().click();
+    await expect(page.getByText(/Trainee set:/)).toBeVisible();
+
+    const forward = page.getByRole('link', { name: 'Review profile', exact: true });
+    await expect(forward).toBeVisible();
+    await expect(forward).toHaveAttribute('href', /\/career\/setup\/trainee\/admire-vega$/);
 });
