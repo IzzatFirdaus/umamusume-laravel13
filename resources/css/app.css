@@ -1302,29 +1302,32 @@ html[data-theme='dark'][data-character-accent='gold-ship'] {
 }
 
 .prefs-bento {
-    display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.875rem;
-    align-items: start;
 }
 
-/*
- * Every child resets its own margin. The card primitive and the retired two-column stacks supplied
- * a 14px top margin, which is correct for a vertical stack and wrong here: in a grid the gap is the
- * only separation, and a leftover margin pushes every card but the first down by 14px. Measured
- * before this reset: Theme sat 14px below Layout width in the same row (PREF-VIS-01).
- *
- * The offending rule is `.card + .card { margin-top: 14px }`, a sibling rhythm from the stacked
- * layout that outranks a plain child reset. It is neutralised on both axes here and nowhere else,
- * so every other screen keeps the rhythm it was designed around.
- */
+/* Dashboard's .grid supplies row stretch and cancels the stacked-card margin. */
 .prefs-bento > * {
-    margin-block: 0;
     min-width: 0;
 }
 
-.prefs-bento > .card + .card {
-    margin-top: 0;
+.prefs-bento > [role='alert'] {
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+}
+
+/* Share spare row height among the choices, keeping the notes next to their group. */
+.prefs-bento > :is([data-prefs-section='theme'], [data-prefs-section='accents']) {
+    display: flex;
+    flex-direction: column;
+    container-type: inline-size;
+}
+
+.prefs-bento [role='radiogroup'] {
+    flex-grow: 1;
+}
+
+.prefs-bento [role='radiogroup'] > label {
+    align-items: center;
 }
 
 /* Standard and Wide: two columns, with Character accents owning the full row. */
@@ -1357,8 +1360,6 @@ html[data-theme='dark'][data-character-accent='gold-ship'] {
  * Theme tiles: one column by default, two when the card itself has room. The card is the query
  * container so a narrow bento cell does not squeeze four full labels onto one line.
  */
-.prefs-bento [data-prefs-section='theme'] { container-type: inline-size; }
-
 .prefs-bento [data-prefs-section='theme'] > [role='radiogroup'] {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -1415,8 +1416,6 @@ html[data-theme='dark'][data-character-accent='gold-ship'] {
  * readable tile floor and an equal share of this row (including gaps), limited to the
  * available width for a lone tile. Wide inherits Standard's cap until the outer grid changes.
  */
-.prefs-bento [data-prefs-section='accents'] { container-type: inline-size; }
-
 .prefs-bento [data-prefs-section='accents'] > [role='radiogroup'] {
     --columns: 3;
     --tile-gap: 0.625rem;
