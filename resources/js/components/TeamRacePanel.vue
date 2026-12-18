@@ -26,7 +26,7 @@ defineProps<{
              keeps its title and the run's recorded-absence state below, because that state is this
              run's current team-race status and this card is the page's top-of-run announcement.
              `guidance` still arrives: the rows below read it for their at/above-margin verdicts. -->
-        <p v-if="entries.length === 0" class="card mt-3 px-3 py-2 text-sm text-ink-muted" role="status">
+        <p v-if="entries.length === 0" class="mt-3 text-sm text-ink-muted" role="status">
             No team races recorded. Circles are entered on the race form as the number the
             client showed before you committed.
         </p>
@@ -34,7 +34,7 @@ defineProps<{
             <li
                 v-for="(entry, index) in entries"
                 :key="index"
-                class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 card px-3 py-2 text-sm"
+                class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-rule-soft py-2 text-sm last:border-0"
             >
                 <span class="font-semibold text-ink-strong">{{ entry.title ?? 'a team race with no calendar row' }}</span>
                 <span class="flex flex-wrap gap-x-3 font-mono text-xs tabular-nums text-ink-muted">

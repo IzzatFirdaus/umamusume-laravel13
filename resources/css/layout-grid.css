@@ -70,6 +70,40 @@
     }
 }
 
+/* Wide pairs adjacent scenario readings in document order. A missing
+   counter or goal lets the remaining card occupy the available row. */
+@container (min-width: 54rem) {
+    [data-layout='wide'] [data-bento='scenario-cards'] {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    [data-layout='wide'] [data-bento='scenario-cards'] > [data-panel] {
+        flex: 1 1 30%;
+        min-width: 0;
+    }
+
+    [data-layout='wide'] [data-bento='scenario-cards'] > :is(
+        [data-panel='team-race'], [data-panel='burst-bands'], [data-panel='stat-grades']
+    ) {
+        flex: 2 1 64%;
+    }
+
+    [data-layout='wide'] [data-bento='scenario-cards'] > :is(
+        [data-panel^='goal-group-'], [data-panel='coverage'], [data-panel='shape']
+    ) {
+        flex-basis: 48%;
+    }
+}
+
+.result-metrics {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+}
+
+.result-metrics > div {
+    padding-inline: 0.5rem;
+}
+
 /* Database pages share Dashboard's wide main/side proportions. Keep the
    navigation and any follow-up sections on their own full-width rows. */
 @container (min-width: 64rem) {
