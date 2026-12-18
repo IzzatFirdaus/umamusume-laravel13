@@ -23,14 +23,15 @@ declare(strict_types=1);
  * page cannot observe. This case covers exactly that gap.
  */
 it('wires the light-dismiss fallback into every dialog that uses closedby', function (): void {
-    /**
-     * @var array<string, array{subject: string, closedby: string, composable: string}> dialog-bearing
-     *      component => the exact wiring it must carry. Two dialogs ask for light dismiss with a
-     *      static attribute; TeamRoster suspends it while a roster request is in flight
-     *      (`:closedby="rowBusy ? 'none' : 'any'"`), so its binding is dynamic and the fallback is
-     *      bound to the dialog only while it is not busy. Each wiring must name the element it
-     *      actually attaches to: a dynamic binding still counts only when the composable receives
-     *      the same ref that gates the attribute.
+    /*
+     * The dialog-bearing components and the exact wiring each must carry. Two dialogs ask for
+     * light dismiss with a static attribute; TeamRoster suspends it while a roster request is in
+     * flight (`:closedby="rowBusy ? 'none' : 'any'"`), so its binding is dynamic and the fallback
+     * is bound to the dialog only while it is not busy. Each wiring must name the element it
+     * actually attaches to: a dynamic binding still counts only when the composable receives
+     * the same ref that gates the attribute.
+     *
+     * @var array<string, array{subject: string, closedby: string, composable: string}>
      */
     $dialogs = [
         'resources/js/components/support/CardPicker.vue' => [
