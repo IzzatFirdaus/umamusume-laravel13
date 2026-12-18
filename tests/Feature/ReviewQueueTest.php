@@ -164,6 +164,65 @@ it('re-promoting after a reopen rewrites the same catalog and provenance rows', 
         ->and($provenanceAfter)->toBe($provenanceBefore + 1);
 });
 
+/*
+ * I-1 (UX audit U8): reopen is a status-only reversal. `ReviewController::reopen()` returns the
+ * candidate to Pending (reversal for ReviewDetail-F-01) and deliberately leaves the effects of the
+ * earlier verdict in place: a promotion keeps its promoted record and provenance, an alias keeps
+ * the alias. These cases pin the current contract; they change no behaviour.
+ */
+it('reopening a confirmed candidate reverses only the status and keeps the promoted record', function (): void {
+    $candidate = MatchCandidate::factory()->create([
+        'status' => CandidateStatus::Pending,
+        'proposed_name' => 'Reopen Confirmed Trainee',
+        'payload' => ['name' => 'Reopen Confirmed Trainee', 'entity' => 'umamusume', 'url' => 'https://example.test/reopen-confirmed'],
+        'suggested_umamusume_id' => null,
+    ]);
+
+    test()->post(route('review.resolve', $candidate), [
+        'status' => CandidateStatus::Confirmed->value,
+    ])->assertRedirect();
+
+    expect($candidate->fresh()->status)->toBe(CandidateStatus::Confirmed);
+    $promoted = Umamusume::query()->where('name', 'Reopen Confirmed Trainee')->firstOrFail();
+    $provenance = DB::table('data_sources')->where('umamusume_id', $promoted->id)->get();
+
+    test()->post(route('review.reopen', $candidate), ['expected_status' => CandidateStatus::Confirmed->value])
+        ->assertRedirect(route('review.index'))
+        ->assertSessionHas('status', 'Candidate returned to Pending.');
+
+    // Status is reversed; the promotion and its provenance row are still there.
+    expect($candidate->fresh()->status)->toBe(CandidateStatus::Pending)
+        ->and(Umamusume::query()->whereKey($promoted->id)->exists())->toBeTrue()
+        ->and(DB::table('data_sources')->where('umamusume_id', $promoted->id)->get()->toJson())
+        ->toBe($provenance->toJson());
+});
+
+it('reopening an aliased candidate reverses only the status and keeps the alias', function (): void {
+    $trainee = Umamusume::factory()->create(['name' => 'Reopen Alias Trainee']);
+    $candidate = MatchCandidate::factory()->create([
+        'status' => CandidateStatus::Pending,
+        'proposed_name' => 'Reopen Alias Alias',
+        'payload' => ['name' => 'Reopen Alias Trainee', 'entity' => 'umamusume'],
+        'suggested_umamusume_id' => $trainee->id,
+    ]);
+
+    test()->post(route('review.resolve', $candidate), [
+        'status' => CandidateStatus::Aliased->value,
+        'umamusume_id' => $trainee->id,
+        'alias_language' => AliasLanguage::English->value,
+    ])->assertRedirect();
+
+    expect($candidate->fresh()->status)->toBe(CandidateStatus::Aliased)
+        ->and(UmamusumeAlias::query()->where('umamusume_id', $trainee->id)->where('alias', 'Reopen Alias Alias')->exists())->toBeTrue();
+
+    test()->post(route('review.reopen', $candidate), ['expected_status' => CandidateStatus::Aliased->value])
+        ->assertRedirect(route('review.index'))
+        ->assertSessionHas('status', 'Candidate returned to Pending.');
+
+    expect($candidate->fresh()->status)->toBe(CandidateStatus::Pending)
+        ->and(UmamusumeAlias::query()->where('umamusume_id', $trainee->id)->where('alias', 'Reopen Alias Alias')->exists())->toBeTrue();
+});
+
 it('continues at the next pending case on the page of the manual verdict', function (): void {
     $candidates = MatchCandidate::factory()->count(28)->create([
         'status' => CandidateStatus::Pending,
