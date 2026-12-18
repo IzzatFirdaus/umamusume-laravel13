@@ -213,11 +213,11 @@ function goToPage(page: number): void {
         -->
         <form
             v-if="props.totalCount > 0"
-            class="mt-4 flex flex-wrap items-end gap-3 rounded-md border border-rule-soft bg-panel p-3"
+            class="race-filters card mt-4 flex flex-wrap items-end gap-3"
             :aria-busy="loading"
             @submit.prevent="apply"
         >
-            <label class="flex min-w-0 flex-1 basis-56 flex-col gap-1 text-xs font-semibold text-ink-muted">
+            <label class="flex min-w-0 grow basis-56 flex-col gap-1 text-sm font-semibold text-ink">
                 Search
                 <BaseInput
                     id="race-q"
@@ -231,7 +231,7 @@ function goToPage(page: number): void {
                     placeholder="Race name"
                 />
             </label>
-            <label class="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
+            <label class="flex flex-col gap-1 text-sm font-semibold text-ink">
                 Grade
                 <BaseSelect
                     id="race-grade"
@@ -241,7 +241,7 @@ function goToPage(page: number): void {
                     @update:model-value="grade = facet($event)"
                 />
             </label>
-            <label class="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
+            <label class="flex flex-col gap-1 text-sm font-semibold text-ink">
                 Surface
                 <BaseSelect
                     id="race-surface"
@@ -251,7 +251,7 @@ function goToPage(page: number): void {
                     @update:model-value="surface = facet($event)"
                 />
             </label>
-            <label class="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
+            <label class="flex flex-col gap-1 text-sm font-semibold text-ink">
                 Distance
                 <BaseSelect
                     id="race-distance"
@@ -261,19 +261,21 @@ function goToPage(page: number): void {
                     @update:model-value="distance = facet($event)"
                 />
             </label>
-            <BaseButton type="submit" variant="primary" size="md" :loading="loading">
-                Filter
-            </BaseButton>
-            <a
-                href="/database/races"
-                class="inline-flex min-h-11 items-center px-2 text-sm text-ink-muted hover:underline transition-colors duration-150 ease-out"
-            >Clear</a>
+            <div class="flex items-center gap-3">
+                <BaseButton type="submit" variant="primary" size="md" :loading="loading">
+                    Filter
+                </BaseButton>
+                <a
+                    href="/database/races"
+                    class="inline-flex min-h-11 items-center justify-center px-2 text-sm text-ink underline underline-offset-4 hover:text-ink-strong"
+                >Clear</a>
+            </div>
             <span v-if="props.slots.total === 0" class="basis-full text-sm text-ink-muted">
                 No race matches these facets. Clear returns the full calendar.
             </span>
         </form>
 
-        <div v-if="props.totalCount > 0" class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <div v-if="props.totalCount > 0" class="race-status mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
             <p role="status" aria-atomic="true" class="text-sm text-ink-muted">
                 <template v-if="loading">Loading results…</template>
                 <template v-else>{{ props.slots.total }} matching slots · {{ orderLabel }}</template>
@@ -306,7 +308,8 @@ function goToPage(page: number): void {
         </section>
 
         <template v-else>
-            <div class="card mt-4">
+            <div class="race-results card mt-4 min-w-0">
+                <p class="mb-2 text-xs text-ink-muted sm:hidden">Scroll right for distance, band and fans.</p>
                 <div
                     class="relative overflow-x-auto scroll-p-2"
                     role="region"
@@ -334,7 +337,7 @@ function goToPage(page: number): void {
                                     <button
                                         v-if="column.sort"
                                         type="button"
-                                        class="inline-flex min-h-11 min-w-11 items-center gap-1 rounded-sm px-1 hover:bg-sunken hover:text-ink-strong"
+                                        class="inline-flex min-h-11 min-w-11 items-center gap-1 rounded-sm uppercase tracking-wide underline decoration-dotted underline-offset-4 hover:bg-sunken hover:text-ink-strong"
                                         :aria-disabled="loading ? 'true' : undefined"
                                         @click="!loading && sortBy(column.sort)"
                                     >
@@ -397,7 +400,7 @@ function goToPage(page: number): void {
             </div>
         </template>
 
-        <details ref="raceReference" class="mt-4 rounded-md border border-rule-soft bg-panel p-3">
+        <details ref="raceReference" class="race-reference mt-3.5 min-w-0 rounded-md border border-rule-soft bg-panel p-3">
             <summary id="race-reference" class="min-h-11 cursor-pointer py-2 text-lg font-semibold text-ink-strong">
                 Race reference
             </summary>
@@ -406,8 +409,8 @@ function goToPage(page: number): void {
                 The catalog cutoff places it in Sprint. The source export codes it as Mile
                 (<code class="font-mono">distance_type==2</code>). N/A marks a field the source records nothing for.
             </p>
-            <div class="mt-4 grid gap-4 g-2">
-                <section class="card" aria-labelledby="race-bands">
+            <div class="mt-3.5 grid gap-3.5 g-2">
+                <section class="card" tabindex="0" aria-labelledby="race-bands">
                     <h2 id="race-bands">Distance bands</h2>
                     <table class="t">
                         <thead>
@@ -441,7 +444,7 @@ function goToPage(page: number): void {
                     </p>
                 </section>
 
-                <section class="card" aria-labelledby="race-payout">
+                <section class="card" tabindex="0" aria-labelledby="race-payout">
                     <h2 id="race-payout">What a race pays</h2>
                     <table class="t">
                         <thead>
@@ -481,6 +484,7 @@ function goToPage(page: number): void {
                          which dataset they came from and when the guide was read, the same row every other
                          transcribed reference view carries. -->
                     <SourceNote
+                        class="flex flex-wrap items-center gap-x-1"
                         :section="props.source.section"
                         :anchor="props.source.anchor"
                         :recheck="props.recheck"

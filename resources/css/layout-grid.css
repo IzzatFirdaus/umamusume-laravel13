@@ -34,6 +34,105 @@
     }
 }
 
+/* Database pages share Dashboard's wide main/side proportions. Keep the
+   navigation and any follow-up sections on their own full-width rows. */
+@container (min-width: 64rem) {
+    [data-layout='wide'] [data-shell-band]:has(> .shop-items, > .race-filters) {
+        display: grid;
+        grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+        column-gap: 0.875rem;
+        align-items: start;
+    }
+
+    [data-layout='wide'] [data-shell-band]:has(> .shop-items, > .race-filters) > .subnav,
+    [data-layout='wide'] .shop-guide ~ * {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+
+    [data-layout='wide'] .shop-items {
+        display: grid;
+        grid-template-rows: 1fr auto;
+        grid-template-columns: minmax(0, 1fr);
+        align-self: stretch;
+    }
+
+    [data-layout='wide'] .shop-items table.t :is(th, td) {
+        vertical-align: middle;
+    }
+
+    [data-layout='wide'] .race-results {
+        grid-column: 1;
+        grid-row: 2 / 5;
+    }
+
+    [data-layout='wide'] .race-filters,
+    [data-layout='wide'] .race-status,
+    [data-layout='wide'] .race-reference {
+        grid-column: 2;
+    }
+
+    [data-layout='wide'] [data-shell-band]:has(> .race-filters) {
+        grid-template-rows: auto auto auto 1fr;
+    }
+
+    [data-layout='wide'] .race-filters > :is(label:first-child, div) {
+        flex-basis: 100%;
+    }
+
+    [data-layout='wide'] .race-reference > .grid,
+    [data-layout='wide'] .shop-guide {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.race-filters label {
+    flex-grow: 1;
+}
+
+.race-results table.t :is(th, td) {
+    vertical-align: middle;
+}
+
+.race-results table.t thead button {
+    font: inherit;
+    letter-spacing: inherit;
+}
+
+.shop-guide .note,
+[aria-labelledby^='scenario-'] > .note {
+    flex-wrap: nowrap;
+}
+
+/* Each matrix needs room for five comparison columns and the row heading. */
+@container (min-width: 72rem) {
+    [data-layout='wide'] [data-shell-band]:has(> [aria-labelledby='scenario-caps']) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 0.875rem;
+    }
+
+    [data-layout='wide'] [data-shell-band]:has(> [aria-labelledby='scenario-caps']) > .subnav,
+    [data-layout='wide'] [aria-labelledby='scenario-panels'] ~ * {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+
+    [data-layout='wide'] [aria-labelledby='scenario-caps'] {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    [data-layout='wide'] [aria-labelledby='scenario-caps'] table.t :is(th, td) {
+        vertical-align: middle;
+    }
+
+    [data-layout='wide'] [aria-labelledby='scenario-panels'].card {
+        margin-top: 1rem;
+    }
+}
+
 /* Keep the two value tables together. Wide has room for the loop beside them
    once each reference table can have roughly a third of the canvas. */
 @container (min-width: 64rem) {
