@@ -179,7 +179,7 @@ final class RaceStripBuilder
             'absences' => $absences,
             'empty' => [
                 'run' => $recorded === []
-                    ? 'No race is recorded for this run yet, so there is no history to read here. Record the turn from the action grid, or open Race Decision to enter one at the turn you are in.'
+                    ? 'No race is recorded for this run yet.'
                     : null,
                 'this_turn' => match (true) {
                     $next === null => 'This run has no turn being decided, so there is no turn to read a race against. The Race planner draws the whole calendar.',

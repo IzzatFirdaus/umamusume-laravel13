@@ -142,7 +142,7 @@ test('renders the team races panel with the configured margin and its empty stat
 
     // The calendar flag's renderer points at the column that draws it rather than the fallback
     // E1 showed before E3 registered.
-    await expect(section.getByText(/The race calendar renders in this screen's Races in this run column/)).toBeVisible();
+    await expect(section.getByText(/Open Races in this run on the Cockpit/)).toBeVisible();
     await expect(section.getByText(/cannot draw yet/)).toHaveCount(0);
 });
 

@@ -21,8 +21,8 @@ defineProps<{
 <template>
     <AlertRow
         glyph="○"
-        text="The race calendar renders in this screen's Races in this run column: this run's recorded races, the turn being decided, and the mandatory races still to come."
-        detail="The matrix turns this flag on, and the Cockpit draws it once, in its own left column."
+        text="Open Races in this run on the Cockpit."
+        detail="Check recorded races, the current turn and upcoming mandatory races."
         tone="note"
     />
 </template>

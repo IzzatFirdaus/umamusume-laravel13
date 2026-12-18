@@ -288,7 +288,7 @@ const finaleText = computed(() => {
              career's own record, and it never claims the career did any of it. -->
         <CareerReferencePanel :reference="props.reference ?? null" />
 
-        <div class="grid gap-3 g-4">
+        <div class="mt-3.5 grid gap-3.5 g-4">
             <div class="card"><div class="text-xs font-extrabold uppercase tracking-[0.06em] text-ink-muted">Turns recorded</div><div class="font-mono text-kpi font-extrabold text-ink-strong">{{ recordedTurns }}</div></div>
             <div class="card"><div class="text-xs font-extrabold uppercase tracking-[0.06em] text-ink-muted">Races entered</div><div class="font-mono text-kpi font-extrabold text-ink-strong">{{ raceCount }}</div></div>
             <div class="card"><div class="text-xs font-extrabold uppercase tracking-[0.06em] text-ink-muted">Events</div><div class="font-mono text-kpi font-extrabold text-ink-strong">{{ eventCount }}</div></div>

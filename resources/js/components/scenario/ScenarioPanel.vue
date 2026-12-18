@@ -225,12 +225,12 @@ const emptyText = computed<string>(() =>
 </script>
 
 <template>
-    <div class="flex flex-col gap-3">
+    <div class="scenario-boards grid gap-3.5">
         <!-- The panels this scenario composes, drawn first. The Cockpit's own reading order is decision,
              then what the scenario says about it, then the scenario's identity strip below; an OFF flag
              still draws nothing at all, because the region names the composition, never the absence of a
              system the scenario does not use. -->
-        <ul v-if="onPanels.length > 0" data-region="scenario-panels" class="flex flex-col gap-3">
+        <ul v-if="onPanels.length > 0" data-region="scenario-panels" class="grid gap-3.5">
             <li v-for="panel in onPanels" :key="panel.flag">
                 <!-- When the team grid composes this scenario's cards it draws the goal groups itself,
                      at the HFW's positions 4 and 5, so the `career_goals` registration stands down
@@ -252,33 +252,33 @@ const emptyText = computed<string>(() =>
              the floor a fifth scenario gets for one config entry. The heading says "version" because the
              scenario's own rule family is a different fact, printed under that name on the setup
              wizard's card (R2-05); this strip holds only the version, which no source defines. -->
-        <div data-region="scenario" class="card p-3">
+        <div data-region="scenario" class="card">
             <h2 class="text-lg font-semibold text-ink-strong">{{ props.scenario.label }}</h2>
             <div class="mt-2 flex flex-wrap items-baseline gap-2">
                 <ScenarioStatusBadge :documented="props.scenario.documented" />
             </div>
+
+            <!-- DESIGN.md §5 (a), 2026-10-17: one absence channel, reachable without a mouse. The reason
+                 used to ride a `title` on the marker plus a loose sentence after it, so the sentence was
+                 printed twice and the marker itself announced nothing. `AbsenceValue` owns it now: the
+                 summary carries the reason as its accessible name and the disclosure opens with no
+                 script. The sentence is no longer repeated beside the marker, because the marker states
+                 it. -->
+            <p class="mt-2 text-xs text-ink-muted">
+                Ruleset version:
+                <AbsenceValue compact :reason="props.scenario.version_title" />.
+            </p>
+
+            <!-- The scenario's own ruleset date: a sourced fact per scenario (its launch or rework
+                 instant), carried beside — never inside — the null version line above. Hidden rather
+                 than drawn as an absence when no scenario is set: a date that dates nothing is not a
+                 fact this strip owes a row for. -->
+            <p v-if="props.scenario.ruleset_date !== null" class="mt-2 text-xs text-ink-muted" data-region="scenario-ruleset-date">
+                Scenario ruleset date:
+                <span :title="props.scenario.ruleset_date_title">{{ props.scenario.ruleset_date }}</span>.
+                {{ props.scenario.ruleset_date_title }}
+            </p>
         </div>
-
-        <!-- DESIGN.md §5 (a), 2026-10-17: one absence channel, reachable without a mouse. The reason
-             used to ride a `title` on the marker plus a loose sentence after it, so the sentence was
-             printed twice and the marker itself announced nothing. `AbsenceValue` owns it now: the
-             summary carries the reason as its accessible name and the disclosure opens with no
-             script. The sentence is no longer repeated beside the marker, because the marker states
-             it. -->
-        <p class="text-xs text-ink-muted">
-            Ruleset version:
-            <AbsenceValue compact :reason="props.scenario.version_title" />.
-        </p>
-
-        <!-- The scenario's own ruleset date: a sourced fact per scenario (its launch or rework
-             instant), carried beside — never inside — the null version line above. Hidden rather
-             than drawn as an absence when no scenario is set: a date that dates nothing is not a
-             fact this strip owes a row for. -->
-        <p v-if="props.scenario.ruleset_date !== null" class="text-xs text-ink-muted" data-region="scenario-ruleset-date">
-            Scenario ruleset date:
-            <span :title="props.scenario.ruleset_date_title">{{ props.scenario.ruleset_date }}</span>.
-            {{ props.scenario.ruleset_date_title }}
-        </p>
 
         <!-- The scenario's own resources, by the same subtraction the header uses: the baseline
              three are the header's figures and are not repeated here. -->
@@ -302,7 +302,7 @@ const emptyText = computed<string>(() =>
         <!-- The baseline strip: the render for a scenario that composes no panel at all (plan §9 E6,
              D-241, gate G-41). It is one branch for every scenario, so a fifth one that leaves every
              flag off reaches it for one config entry and no edit here. -->
-        <div v-if="careerGoalsOn || onPanels.length === 0" class="flex flex-col gap-3">
+        <div v-if="careerGoalsOn || onPanels.length === 0" class="grid content-start gap-3.5">
             <!-- The generic sentence, only where the scenario declares no line of its own: a specific
                  reason beats a generic one, and printing both would say the same thing twice.
 

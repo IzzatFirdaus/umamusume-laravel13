@@ -34,6 +34,42 @@
     }
 }
 
+.career-links {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+
+.career-links > li > a {
+    width: 100%;
+    justify-content: center;
+}
+
+.scenario-boards,
+.scenario-boards > ul[data-region='scenario-panels'] {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* The team board can already include the goals, leaving their list item empty. */
+.scenario-boards > ul > li:empty {
+    display: none;
+}
+
+@container (min-width: 64rem) {
+    [data-layout='wide'] .career-state > .tiles {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    /* Keep scenario-specific boards full width. Pair the guide with the
+       published caps only when no resource widgets separate them. */
+    [data-layout='wide'] .scenario-boards:has(> [data-region='scenario'] + div) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
+        align-items: start;
+    }
+
+    [data-layout='wide'] .scenario-boards > ul {
+        grid-column: 1 / -1;
+    }
+}
+
 /* Database pages share Dashboard's wide main/side proportions. Keep the
    navigation and any follow-up sections on their own full-width rows. */
 @container (min-width: 64rem) {
