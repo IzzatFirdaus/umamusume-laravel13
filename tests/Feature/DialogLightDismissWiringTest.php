@@ -23,24 +23,49 @@ declare(strict_types=1);
  * page cannot observe. This case covers exactly that gap.
  */
 it('wires the light-dismiss fallback into every dialog that uses closedby', function (): void {
-    /** @var array<string, string> dialog-bearing component => the ref it owns */
+    /**
+     * @var array<string, array{subject: string, closedby: string, composable: string}> dialog-bearing
+     *      component => the exact wiring it must carry. Two dialogs ask for light dismiss with a
+     *      static attribute; TeamRoster suspends it while a roster request is in flight
+     *      (`:closedby="rowBusy ? 'none' : 'any'"`), so its binding is dynamic and the fallback is
+     *      bound to the dialog only while it is not busy. Each wiring must name the element it
+     *      actually attaches to: a dynamic binding still counts only when the composable receives
+     *      the same ref that gates the attribute.
+     */
     $dialogs = [
-        'resources/js/components/support/CardPicker.vue' => 'dialog',
-        'resources/js/components/career/RaceCard.vue' => 'dialog',
-        'resources/js/components/career/TeamRoster.vue' => 'dialog',
+        'resources/js/components/support/CardPicker.vue' => [
+            'subject' => 'dialog',
+            'closedby' => 'closedby="any"',
+            'composable' => 'useDialogLightDismiss(dialog);',
+        ],
+        'resources/js/components/career/RaceCard.vue' => [
+            'subject' => 'dialog',
+            'closedby' => 'closedby="any"',
+            'composable' => 'useDialogLightDismiss(dialog);',
+        ],
+        'resources/js/components/career/TeamRoster.vue' => [
+            'subject' => 'dialog',
+            'closedby' => ':closedby="rowBusy ? \'none\' : \'any\'"',
+            'composable' => 'useDialogLightDismiss(computed(() => rowBusy.value ? null : dialog.value));',
+        ],
     ];
 
-    foreach ($dialogs as $path => $ref) {
+    foreach ($dialogs as $path => $wiring) {
         $source = (string) file_get_contents(base_path($path));
 
         // The dialog must still ask the browser to light-dismiss...
-        expect($source)->toContain('closedby="any"');
+        expect($source)->toContain($wiring['closedby']);
 
         // ...and must carry the fallback for the engines that ignore the request.
         expect($source)->toContain("import { useDialogLightDismiss } from '../../composables/useDialogLightDismiss';");
-        expect($source)->toContain('const '.$ref.' = ref<HTMLDialogElement | null>(null);');
-        expect($source)->toContain('useDialogLightDismiss('.$ref.');');
+        expect($source)->toContain('const '.$wiring['subject'].' = ref<HTMLDialogElement | null>(null);');
+        expect($source)->toContain($wiring['composable']);
     }
+
+    // A static light-dismiss attribute on the busy-gated roster dialog would re-enable backdrop
+    // dismissal while a request is in flight: the dynamic binding is the contract, not a variant.
+    $teamRoster = (string) file_get_contents(base_path('resources/js/components/career/TeamRoster.vue'));
+    expect($teamRoster)->not->toContain("\n            closedby=\"any\"\n");
 
     /*
      * And the composable must attach reactively, for the same reason the IME guard does: a dialog

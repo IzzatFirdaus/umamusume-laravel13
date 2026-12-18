@@ -420,6 +420,21 @@ it('names why there is no decision to make, in each of the three ways there is n
             ->where('empty', fn (string $empty): bool => str_contains($empty, 'No race on this scenario')));
 });
 
+/**
+ * The rendered-copy part of a single-file component: the whole file with its `<script>` and
+ * `<style>` blocks removed. A percent sign in script arithmetic (a modulo for the ordinal suffix,
+ * for example) is not rendered copy and must not trip the percent guard; a percent sign in the
+ * template or any static copy is what the guard is for. This mirrors the controller-source carve-out
+ * the test's own comment already records: the guard is about what a Trainer can read, not about the
+ * character appearing in an arithmetic expression.
+ */
+function renderedPercentSurface(string $source): string
+{
+    $withoutScripts = preg_replace('/<script\b[^>]*>.*?<\/script>/s', '', $source) ?? $source;
+
+    return preg_replace('/<style\b[^>]*>.*?<\/style>/s', '', $withoutScripts) ?? $withoutScripts;
+}
+
 it('renders no win figure and no percentage anywhere in the slice', function (): void {
     // A percentage is the shape a win estimate takes, and the brief's three risk thresholds
     // (`< 10` / `10-30` / `> 30`) are percentages too. Neither is built (ADR-0016), so the rendered
@@ -430,8 +445,19 @@ it('renders no win figure and no percentage anywhere in the slice', function ():
     ];
 
     foreach ($surfaces as $file) {
-        expect(file_get_contents($file), $file)->not->toContain('%');
+        $source = (string) file_get_contents($file);
+        $rendered = renderedPercentSurface($source);
+
+        // A floor on the scan: the template text survives the script/style strip, so an empty
+        // result cannot pass as "no percentage".
+        expect(trim($rendered), $file)->not->toBe('');
+
+        expect($rendered, $file)->not->toContain('%');
     }
+
+    // The guard still detects a percent sign in rendered copy: a template carrying one is caught by
+    // the same function the loop uses (negative control for the script/style strip above).
+    expect(renderedPercentSurface('<template><p>Win chance 42%</p></template>'))->toContain('%');
 
     // And the props carry none. The controller's own source is not grepped for the character: it
     // holds a modulo in the month arithmetic and a docblock quoting the brief's thresholds, so a

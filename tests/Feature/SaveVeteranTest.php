@@ -242,8 +242,12 @@ it('guards the save form against a mid-composition Enter submitting it', functio
         ->toContain('useImeSafeSubmit(saveForm)');
 
     // And the form carries that ref, so the listeners have something to bind to. Without this the
-    // composable is inert: it attaches in onMounted only if the ref resolves.
-    expect($source)->toContain('<form ref="saveForm" class="mt-4 space-y-4" @submit.prevent="save">');
+    // composable is inert: it attaches in onMounted only if the ref resolves. The spacing sits on
+    // the fieldset inside the form (`mt-4` on the form, `space-y-4` on the fieldset): the fieldset
+    // is also what disables the whole step while saving, so it is the layout block, not the form.
+    expect($source)
+        ->toContain('<form ref="saveForm" class="mt-4" @submit.prevent="save">')
+        ->toContain('<fieldset :disabled="saving.busy" class="min-w-0 space-y-4">');
 
     // The composable itself must keep both signals: the composition window and the 229 key.
     $composable = (string) file_get_contents(base_path('resources/js/composables/useImeSafeSubmit.ts'));

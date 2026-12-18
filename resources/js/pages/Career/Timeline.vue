@@ -407,7 +407,7 @@ const finaleText = computed(() => {
                 <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm">
                     <span class="text-ink-muted" role="status">
                         {{ filteredEntries.length }} {{ entryWord(filteredEntries.length) }} · showing
-                        {{ (page - 1) * PAGE_SIZE + 1 }}–{{ (page - 1) * PAGE_SIZE + visibleEntries.length }}
+                        {{ (page - 1) * PAGE_SIZE + 1 }}-{{ (page - 1) * PAGE_SIZE + visibleEntries.length }}
                     </span>
                     <div class="flex gap-2">
                         <button type="button" class="btn btn-sm min-h-11" :disabled="page <= 1" @click="movePage(page - 1)">Previous</button>

@@ -235,7 +235,17 @@ it('reads no team system into a run that names no scenario, although the keys re
         'umamusume_id' => Umamusume::factory()->create()->id,
     ]);
 
-    unityRecorded($run, 1, TeamRankPayload::make('S')->toArray());
+    // Seed the rank-shaped event past the `saving` guard: the write path refuses a team rank
+    // on a run that composes no team ladder (TeamRankPayload::fromArray), so a test that pins
+    // the read-side gate must persist the aliased event directly. The guard's refusal is
+    // covered by the write-path tests.
+    TurnEvent::withoutEvents(fn () => TurnEvent::create([
+        'training_run_id' => $run->id,
+        'turn' => 1,
+        'event_type' => TurnEventType::Scenario,
+        'source_name' => 'Unity Training',
+        'deltas' => TeamRankPayload::make('S')->toArray(),
+    ]));
 
     $this->get(route('runs.cockpit', $run))
         ->assertOk()
