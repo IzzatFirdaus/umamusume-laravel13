@@ -89,11 +89,11 @@ const rules: { name: string; fact: string }[] = [    { name: 'Energy', fact: '50
 const keys: { key: string; does: string }[] = [
     { key: 'Tab / Shift+Tab', does: 'Move between controls. The focus ring is always visible.' },
     { key: 'Enter / Space', does: 'Activate the focused control, including a card that is itself the button.' },
-    { key: 'Esc', does: 'Close the mobile More disclosure and return focus to it.' },
+    { key: 'Esc', does: 'Close the mobile More disclosure and return focus to it. The page shortcut does not also run.' },
     { key: 'Skip to content', does: 'The first control on every screen; it lands in the page body, past the navigation.' },
-    { key: '1 to 5 (training decisions only)', does: 'Pick the matching option on a training decision. Ignored while typing in a field.' },
+    { key: '1 to 5 (training decisions only)', does: 'While focus is in the Disciplines chooser, pick the matching option on a training decision. Ignored while typing in a field, with a modifier key, or during text composition.' },
     { key: 'Enter (training decisions only)', does: 'Record the focused choice on a training decision.' },
-    { key: 'Esc (training decisions only)', does: 'Go back from a training decision.' },
+    { key: 'Esc (training decisions only)', does: 'Go back from a training decision when the More disclosure is closed.' },
 ];
 </script>
 

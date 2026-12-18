@@ -126,6 +126,8 @@ test('marks the advisor\'s recommendation once', async ({ page }) => {
 test('selects a discipline with the printed 1-5 accelerator', async ({ page }) => {
     await openTrainingDetail(page);
 
+    // D21: the digit shortcuts are scoped to the Disciplines chooser, so focus enters it first.
+    await page.locator('input[name="pick"]').first().focus();
     await page.keyboard.press('3');
 
     await expect(page.getByRole('radio', { name: 'Power training' })).toBeChecked();
@@ -342,4 +344,63 @@ test('asserts no Energy reading before one is taken (walk-8 E-17/R7-56)', async 
     await page.locator('select[name="energy_state"]').selectOption('exact');
     await page.locator('input[name="energy"]').fill('62');
     await expect(page.locator('input[name="energy"]')).toHaveValue('62');
+});
+
+/*
+ * D03/D21: Escape belongs to the More disclosure while it is open, and the digit shortcuts 1-5 are
+ * scoped to the Disciplines chooser and stand down on handled events, modifiers, typing targets and
+ * IME composition. A held choice and summary focus survive Escape in More.
+ */
+test('Escape in the open More disclosure keeps Training, the choice and summary focus (D03)', async ({ page }) => {
+    const runUrl = await openTrainingDetail(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+
+    await page.getByRole('radio', { name: 'Power training' }).check();
+    await expect(page.locator('.savebar')).toContainText('Power selected');
+
+    const moreSummary = page.locator('nav[aria-label="Primary mobile"] summary', { hasText: 'More' });
+    await moreSummary.click();
+
+    // Tab into a link inside More, then press Escape on it.
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Escape');
+
+    await expect(page).toHaveURL((url) => url.pathname === new URL(runUrl).pathname + '/training');
+    await expect(page.getByRole('radio', { name: 'Power training' })).toBeChecked();
+    await expect(page.locator('.savebar')).toContainText('Power selected');
+    await expect(moreSummary).toBeFocused();
+    await expect(moreSummary).toHaveAccessibleName('More');
+
+    // Escape again with More closed still steps back (the page shortcut is not disabled globally).
+    await page.keyboard.press('Escape');
+    await page.waitForURL(/\/cockpit$/);
+});
+
+test('digit shortcuts stay inside the Disciplines chooser and ignore typing, modifiers and composition (D21)', async ({ page }) => {
+    await openTrainingDetail(page);
+
+    // Typing a digit into a field elsewhere on the page picks nothing.
+    const input = page.locator('input[name="turn"]');
+    await input.focus();
+    await page.keyboard.press('3');
+    await expect(page.getByRole('radio', { name: 'Power training' })).not.toBeChecked();
+
+    // A modifier chord is ignored even when focus is inside the chooser.
+    const firstRadio = page.locator('input[name="pick"]').first();
+    await firstRadio.focus();
+    await firstRadio.evaluate((el) => {
+        el.dispatchEvent(new KeyboardEvent('keydown', { key: '2', ctrlKey: true, bubbles: true }));
+    });
+    await expect(page.getByRole('radio', { name: 'Stamina training' })).not.toBeChecked();
+
+    // Composition events are ignored.
+    await firstRadio.evaluate((el) => {
+        el.dispatchEvent(new KeyboardEvent('keydown', { key: '4', bubbles: true, isComposing: true }));
+    });
+    await expect(page.getByRole('radio', { name: 'Guts training' })).not.toBeChecked();
+
+    // Focus inside the chooser: the digit works.
+    await page.locator('input[name="pick"]').first().focus();
+    await page.keyboard.press('3');
+    await expect(page.getByRole('radio', { name: 'Power training' })).toBeChecked();
 });

@@ -465,12 +465,24 @@ const typing = (target: EventTarget | null): boolean => {
     return tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || el?.isContentEditable === true;
 };
 
+const shortcutField = ref<HTMLElement | null>(null);
+
 function onKeydown(event: KeyboardEvent): void {
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || typing(event.target)) {
+    // Every page-wide shortcut stands down on an already-handled event (for example the shell's More
+    // disclosure consuming Escape, D03), on a modifier chord, while typing, and during IME composition
+    // (D21). The digit shortcuts are scoped further, to the discipline chooser below.
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || typing(event.target)
+        || event.isComposing || event.keyCode === 229) {
         return;
     }
 
     if (/^[1-5]$/.test(event.key)) {
+        // WCAG 2.1.4: digits choose a discipline only while focus is inside the chooser, so a digit
+        // pressed on Help's keyboard table, in the menu or on another part of the page picks nothing.
+        if (shortcutField.value === null || !(event.target instanceof Node) || !shortcutField.value.contains(event.target)) {
+            return;
+        }
+
         const option = props.options[Number(event.key) - 1];
 
         if (option !== undefined) {
@@ -479,14 +491,6 @@ function onKeydown(event: KeyboardEvent): void {
             recordHeading.value?.focus();
         }
 
-        return;
-    }
-
-    // IME composition must not be interrupted: isComposing is the native check, and
-    // keyCode 229 catches Safari's compositionend/keydown ordering inversion (MWG
-    // ime-safe-enter-submit, strategy 1). Legacy keyCode 13 handlers were immune; this
-    // handler migrated to event.key, so without the guard it would now submit early.
-    if (event.isComposing || event.keyCode === 229) {
         return;
     }
 
@@ -744,7 +748,7 @@ const energyBandNote = computed(() =>
         <form ref="recordForm" id="training-record-form" @submit.prevent="recordTurn">
             <div class="grid gap-4 g-side">
                 <div class="flex flex-col gap-4">
-                    <section class="card" aria-labelledby="disciplines-heading">
+                    <section ref="shortcutField" class="card" aria-labelledby="disciplines-heading" tabindex="-1">
                         <h2 id="disciplines-heading">Disciplines</h2>
                         <p class="sub">
                             {{ energyBandNote }} Wit costs no Energy. Figures are the published Lv base the
@@ -1035,9 +1039,11 @@ const energyBandNote = computed(() =>
                     </template>
                 </div>
                 <p class="mt-2 text-xs text-ink-muted">
-                    Keyboard: <span class="kbd">1</span>-<span class="kbd">5</span> pick a discipline,
+                    Keyboard: <span class="kbd">1</span>-<span class="kbd">5</span> pick a discipline while
+                    focus is in the Disciplines chooser,
                     <span class="kbd">Enter</span> records the held choice, <span class="kbd">Esc</span> steps
-                    back. Keys stand down while a field has focus.
+                    back while the More menu is closed. Keys stand down while a field has focus, with a
+                    modifier key, or during text composition.
                 </p>
             </details>
 
