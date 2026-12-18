@@ -34,6 +34,34 @@
     }
 }
 
+/* Keep the two value tables together. Wide has room for the loop beside them
+   once each reference table can have roughly a third of the canvas. */
+@container (min-width: 64rem) {
+    [data-layout='wide'] .spark-reference,
+    [data-layout='wide'] [data-shell-band]:has(> .spark-values) {
+        display: grid;
+        grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+        column-gap: 0.875rem;
+    }
+
+    [data-layout='wide'] [data-shell-band]:has(> .spark-values) > :not(.spark-values, [aria-labelledby='spark-inheritance-loop']) {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+
+    [data-layout='wide'] .spark-values > .card,
+    [data-layout='wide'] [aria-labelledby='spark-inheritance-loop'] {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.spark-values .note,
+[aria-labelledby='spark-inheritance-loop'] .note {
+    flex-wrap: nowrap;
+}
+
 @container (min-width: 845px) {
     .g-3 {
         grid-template-columns: repeat(3, minmax(0, 1fr));
