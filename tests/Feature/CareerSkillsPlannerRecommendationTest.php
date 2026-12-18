@@ -564,6 +564,66 @@ final class CareerSkillsPlannerRecommendationTest extends TestCase
     }
 
     /**
+     * S-1: after a turn correction, the recommendation reads the corrected live SP, not the superseded
+     * original row. `runSkillPoints()` filters to live rows (`superseded_by IS NULL`) before taking the
+     * newest turn, so a correction appended at the same turn number wins. This case drives the real
+     * `runs.turns.update` route: turn 2 records 100 SP, the Trainer corrects it to 400 SP.
+     *
+     * Discrimination: with the superseded row selected instead, the budget would be 100, the fill
+     * would be skipped and the shortfall would read 50; with the corrected figure it is 400, the
+     * 60 SP fill fits and the shortfall is 0.
+     */
+    public function test_reads_the_corrected_sp_after_a_turn_correction(): void
+    {
+        $run = $this->plannerRun();
+        $priority = $this->skill('Budgeted Skill', 150);
+        $fill = $this->skill('Cheap Fill', 60);
+
+        $run->characterCard()->update([
+            'skills_unique' => [$priority->export_id],
+            'skills_innate' => [$fill->export_id],
+        ]);
+        $run->update(['build_target' => $this->target([
+            'skill_priorities' => ['Budgeted Skill'],
+        ])]);
+
+        $original = TurnEntry::factory()->create([
+            'training_run_id' => $run->id,
+            'turn' => 2,
+            'sp' => 100,
+            'speed' => 600,
+            'stamina' => 600,
+            'power' => 600,
+            'guts' => 600,
+            'wit' => 600,
+        ]);
+
+        $this->put(route('runs.turns.update', [$run, $original]), [
+            'turn' => 2,
+            'speed' => 600,
+            'stamina' => 600,
+            'power' => 600,
+            'guts' => 600,
+            'wit' => 600,
+            'sp' => 400,
+        ])->assertSessionHasNoErrors();
+
+        // ADR-0027: the original row is kept and superseded; the correction is the live row at turn 2.
+        $revision = TurnEntry::query()->where('corrected_from', $original->id)->firstOrFail();
+        $this->assertSame(100, $original->fresh()->sp);
+        $this->assertNotNull($original->fresh()->superseded_by);
+        $this->assertSame(400, $revision->sp);
+
+        $recommended = $this->recommended($run);
+
+        $this->assertSame(400, $recommended['sp'], 'the corrected live SP is the budget, not the superseded 100');
+        $this->assertNotSame(100, $recommended['sp']);
+        $this->assertSame(['Budgeted Skill', 'Cheap Fill'], array_column($recommended['rows'], 'name'));
+        $this->assertSame(210, $recommended['total']);
+        $this->assertSame(0, $recommended['shortfall'], 'a 400 SP budget covers the 210 SP recommendation');
+    }
+
+    /**
      * R7-85: the Purchasable panel listed the whole Global catalogue -- 476 priced skills and a 7140 SP
      * total on a run whose own pool is a handful -- because it queried `availableOnGlobal()` without the
      * pool filter the recommendation has always applied. The shortfall it stated was the catalogue's,
