@@ -104,6 +104,43 @@
     padding-inline: 0.5rem;
 }
 
+.veteran-filters :is(input, select) {
+    font-size: 0.875rem;
+    font-weight: normal;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+@container (max-width: 38rem) {
+    .veteran-filters > label {
+        flex-basis: 100%;
+    }
+}
+
+.veteran-reference .tiles {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.veteran-reference .tile {
+    flex: 1 1 6.5rem;
+}
+
+/* Leave room for the library's seven columns before adding a reference rail. */
+@container (min-width: 60rem) {
+    [data-layout='wide'] .veteran-library {
+        grid-template-columns: minmax(44.5rem, 2.1fr) minmax(0, 1fr);
+    }
+
+    [data-layout='wide'] .veteran-reference {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    [data-layout='wide'] .race-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 /* Database pages share Dashboard's wide main/side proportions. Keep the
    navigation and any follow-up sections on their own full-width rows. */
 @container (min-width: 64rem) {
