@@ -14,12 +14,20 @@ import { router } from '@inertiajs/vue3';
  * already ended. The `prefetch` guard below is the whole reason this lives in one place instead of
  * being copied per page.
  *
+ * **A failure is not proof of "nothing saved" (D04).** `networkError` and `httpException` fire for
+ * any non-2xx or dropped response — including a write whose response was lost after the server had
+ * already committed it. The state therefore names the outcome UNKNOWN (`visitFailed` plus
+ * `visitOutcome`), and the consumers of a write offer a history check rather than promising that
+ * nothing was saved and inviting a blind retry.
+ *
  * `exception` and `invalid` return `false` so Inertia suppresses its own error modal and the page's
  * single `role="alert"` stays the only surface (`Cockpit.vue`'s note).
  */
-export function useVisitState(): { visiting: Ref<boolean>; visitFailed: Ref<boolean> } {
+export function useVisitState(): { visiting: Ref<boolean>; visitFailed: Ref<boolean>; visitOutcome: Ref<'unknown' | null> } {
     const visiting = ref(false);
     const visitFailed = ref(false);
+    // Always `unknown`: a transport failure cannot tell a committed write from an uncommitted one.
+    const visitOutcome = ref<'unknown' | null>(null);
 
     const stopStart = router.on('start', (event) => {
         if (event.detail.visit.prefetch) {
@@ -28,6 +36,7 @@ export function useVisitState(): { visiting: Ref<boolean>; visitFailed: Ref<bool
 
         visiting.value = true;
         visitFailed.value = false;
+        visitOutcome.value = null;
     });
     const stopFinish = router.on('finish', () => {
         visiting.value = false;
@@ -35,12 +44,14 @@ export function useVisitState(): { visiting: Ref<boolean>; visitFailed: Ref<bool
     const stopException = router.on('networkError', () => {
         visiting.value = false;
         visitFailed.value = true;
+        visitOutcome.value = 'unknown';
 
         return false;
     });
     const stopInvalid = router.on('httpException', () => {
         visiting.value = false;
         visitFailed.value = true;
+        visitOutcome.value = 'unknown';
 
         return false;
     });
@@ -52,5 +63,5 @@ export function useVisitState(): { visiting: Ref<boolean>; visitFailed: Ref<bool
         stopInvalid();
     });
 
-    return { visiting, visitFailed };
+    return { visiting, visitFailed, visitOutcome };
 }

@@ -226,3 +226,63 @@ test('holds the primary disabled until the required fields are filled (R7-35)', 
     // `choice_label` is nullable on the request, so an event with no choice named still records.
     await expect(primary).toBeEnabled();
 });
+
+/*
+ * D04/D07: Choice is optional (matching StoreInheritanceEventRequest); a valid unnamed Choice
+ * records once. Omitting Source reveals the required write disclosure and focuses the invalid field
+ * on refusal. A lost reply shows the unconfirmed outcome with the history link and retained input.
+ */
+test('records a valid inheritance event with a blank Choice exactly once (D07)', async ({ page }) => {
+    const runId = await openInheritanceEvent(page);
+
+    await page.getByText('Record what this moment granted (required to record)').click();
+    await expect(page.locator('input[name="choice_label"]')).not.toHaveAttribute('required', '');
+    await page.locator('input[name="source_name"]').fill('Classic Early April');
+
+    await page.getByRole('button', { name: 'Record inheritance' }).click();
+    await expect(page.getByText('Inheritance event recorded.')).toBeVisible(WRITE);
+
+    await page.goto(`/training-runs/${runId}/inheritance`, { waitUntil: 'domcontentloaded' });
+    await page.locator('#app > *').first().waitFor();
+    await page.getByText(/^Observed inheritance events/).click();
+    await expect(page.getByText(/Classic Early April/)).toHaveCount(1);
+    await expect(page.getByText(/choice not recorded/)).toHaveCount(1);
+});
+
+test('a refused submission opens the write disclosure and focuses the invalid required field (D07)', async ({ page }) => {
+    await openInheritanceEvent(page);
+
+    // The disclosure starts closed. Fill a turn but leave Source empty and force the native submit
+    // path (the disabled primary still gates normal clicks) so the server refusal is what lands.
+    const disclosure = page.locator('details').filter({ hasText: 'Record what this moment granted (required to record)' });
+    await expect(disclosure).not.toHaveAttribute('open', '');
+
+    await disclosure.locator('summary').click();
+    await page.locator('input[name="source_name"]').fill('');
+    await page.locator('form').evaluate((form) => (form as HTMLFormElement).requestSubmit());
+
+    await expect(page.getByRole('alert').filter({ hasText: 'The server refused this event. Nothing was saved.' })).toBeVisible();
+    await expect(page.locator('input[name="source_name"]')).toBeFocused();
+});
+
+test('a lost write reply shows an unconfirmed outcome, keeps entries and links history (D04)', async ({ page }) => {
+    const runId = await openInheritanceEvent(page);
+
+    await page.getByText('Record what this moment granted (required to record)').click();
+    await page.locator('input[name="source_name"]').fill('Classic Early April');
+    await page.locator('input[name="choice_label"]').fill('Blue · Speed ★3');
+
+    const writePattern = `**/training-runs/${runId}/inheritance`;
+    await page.route(writePattern, (route) => route.request().method() === 'POST' ? route.abort() : route.continue());
+
+    await page.getByRole('button', { name: 'Record inheritance' }).click();
+
+    const alert = page.getByRole('alert').filter({ hasText: 'Inheritance event not confirmed. It may already be saved.' });
+    await expect(alert).toBeVisible();
+    await expect(alert.getByRole('link', { name: 'the career timeline' })).toHaveAttribute('href', `/training-runs/${runId}/timeline`);
+    await page.getByText('Record what this moment granted (required to record)').click();
+    await expect(page.locator('input[name="source_name"]')).toHaveValue('Classic Early April');
+    await expect(page.locator('input[name="choice_label"]')).toHaveValue('Blue · Speed ★3');
+
+    await page.unroute(writePattern);
+});

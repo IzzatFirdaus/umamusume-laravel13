@@ -414,6 +414,44 @@ it('validates the observed event form', function (): void {
         ->assertInvalid(['turn', 'source_name']);
 });
 
+it('records one event with a null Choice when Turn and Source are valid (D07)', function (): void {
+    // D07: Choice is optional on StoreInheritanceEventRequest, so a valid Turn and Source with a
+    // blank Choice saves exactly one event whose choice_label is null. The screen no longer marks
+    // Choice required.
+    $run = inheritanceRun(['scenario' => 'ura_finale'], turns: 26);
+    $run->update(['legacy_selection' => inheritanceLegacyPayload()]);
+
+    $this->post(route('runs.inheritance.store', $run), [
+        'turn' => 25,
+        'source_name' => 'Classic Early April',
+        'choice_label' => null,
+    ])
+        ->assertRedirect(route('runs.inheritance', $run))
+        ->assertSessionHasNoErrors()
+        ->assertSessionHas('status', 'Inheritance event recorded.');
+
+    $events = TurnEvent::query()
+        ->where('training_run_id', $run->id)
+        ->where('event_type', TurnEventType::Inheritance)
+        ->get();
+
+    expect($events)->toHaveCount(1)
+        ->and($events->first()->choice_label)->toBeNull()
+        ->and($events->first()->source_name)->toBe('Classic Early April');
+
+    // The same write is refused when Source is omitted, proving the required pair stays required.
+    $this->post(route('runs.inheritance.store', $run), [
+        'turn' => 25,
+        'source_name' => '',
+        'choice_label' => null,
+    ])->assertInvalid(['source_name']);
+
+    expect(TurnEvent::query()
+        ->where('training_run_id', $run->id)
+        ->where('event_type', TurnEventType::Inheritance)
+        ->count())->toBe(1);
+});
+
 it('carries no predicted total or numeric confidence anywhere in the payload', function (): void {
     $run = inheritanceRun(['scenario' => 'trackblazer'], turns: 18);
     $run->update(['legacy_selection' => inheritanceLegacyPayload()]);

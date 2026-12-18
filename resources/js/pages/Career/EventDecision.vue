@@ -38,6 +38,7 @@ interface RunSection {
     status_label: string;
     run_url: string;
     cockpit_url: string;
+    timeline_url: string;
     career_position: { year: number; month: number; phase: string; turn_index: number } | null;
 }
 
@@ -142,6 +143,20 @@ form.turn = String(initialTurn);
 
 const alert = ref<HTMLElement | null>(null);
 
+/*
+ * D04: a lost reply is not a refusal. A validation refusal (`form.hasErrors`) proves the server
+ * checked the request and stored nothing; a transport or HTTP failure on the write proves only that
+ * the reply did not arrive, and the event may already be saved. `unconfirmed` is that second state:
+ * it retains every entered field, points at the history, and never replays the request.
+ */
+const unconfirmed = ref(false);
+
+function markUnconfirmed(): false {
+    unconfirmed.value = true;
+    void nextTick(() => alert.value?.focus());
+    return false;
+}
+
 watch(
     () => form.hasErrors,
     async (hasErrors: boolean) => {
@@ -168,9 +183,11 @@ const submitChoice = (): void => {
     if (!requiredFilled.value || form.processing) {
         return;
     }
+    unconfirmed.value = false;
     form.post(props.write.action, {
         preserveScroll: true,
         onSuccess: () => {
+            unconfirmed.value = false;
             // Only the per-choice fields clear. The source and event name stay put so the
             // just-recorded choice reappears in the picker as a known outcome, and nothing
             // is left selected.
@@ -181,6 +198,9 @@ const submitChoice = (): void => {
             form.origin_note = '';
             nextTick(() => document.getElementById('event-submit')?.focus());
         },
+        onHttpException: markUnconfirmed,
+        onNetworkError: markUnconfirmed,
+        onCancel: markUnconfirmed,
     });
 };
 
@@ -267,7 +287,9 @@ const metaTitle = (item: { value: number | string | null; band_text?: string | n
 
         <p v-if="visiting" role="status" class="mb-3 text-sm text-ink-muted">Loading…</p>
         <p v-if="visitFailed" role="alert" class="mb-3 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
-            That screen did not load. Nothing was saved; try again.
+            That screen did not load. If you were recording an event, its outcome is unknown: check
+            <a class="underline" :href="props.run.timeline_url">the career timeline</a>
+            before trying again. Nothing was resent.
         </p>
 
         <section class="card mb-4" aria-labelledby="career-event-catalog-heading">
@@ -441,10 +463,19 @@ const metaTitle = (item: { value: number | string | null; band_text?: string | n
             </section>
 
                     <div v-if="form.hasErrors" ref="alert" role="alert" tabindex="-1" class="rounded-md border border-risk bg-raised p-3 text-sm text-risk">
-                        <p class="font-semibold">The event was not recorded.</p>
+                        <p class="font-semibold">The server refused this event. Nothing was saved.</p>
                         <ul class="mt-1 list-disc pl-5">
                             <li v-for="(message, key) in form.errors" :key="key">{{ message }}</li>
                         </ul>
+                    </div>
+                    <div v-else-if="unconfirmed" ref="alert" role="alert" tabindex="-1" class="rounded-md border border-risk bg-raised p-3 text-sm text-risk">
+                        <p class="font-semibold">Event not confirmed. It may already be saved.</p>
+                        <p class="mt-1">
+                            The reply did not arrive, so this tool cannot tell whether the event was recorded.
+                            Your entries are still here. Check
+                            <a class="underline" :href="props.run.timeline_url">the career timeline</a>
+                            before recording it again.
+                        </p>
                     </div>
 
                     <div class="savebar">

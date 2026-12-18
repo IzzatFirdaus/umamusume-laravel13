@@ -40,8 +40,9 @@
         <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Server error</p>
         <h1 class="mt-1 text-3xl font-semibold text-ink-strong">Something went wrong on our side</h1>
         <p class="mt-2 max-w-3xl text-sm text-ink-muted">
-            The screen could not be built. This is not something you did, and no data was
-            changed by the failed request.
+            The screen could not be built. This is not something you did. A request that failed while
+            the screen was drawing may already have saved its change, so check the record you changed
+            before trying it again.
         </p>
 
         <div class="mt-6 rounded-md border border-dashed border-rule bg-panel p-6 text-center">
@@ -76,7 +77,10 @@
                 <tbody>
                     <tr class="border-b border-rule">
                         <th scope="row" class="py-2 pr-3 text-left font-semibold text-ink-strong">Your data</th>
-                        <td class="py-2 text-ink-muted">Unchanged by the failed request.</td>
+                        <td class="py-2 text-ink-muted">
+                            Not guaranteed to be unchanged. The failed request may already have saved its
+                            change; check the record before trying again.
+                        </td>
                     </tr>
                     <tr class="border-b border-rule">
                         <th scope="row" class="py-2 pr-3 text-left font-semibold text-ink-strong">Error detail</th>

@@ -417,17 +417,20 @@ function onSkillPrioritySelect(payload: { id: number; name: string }): void {
 
                 <div class="mt-2 grid g-2 gap-4">
                     <div>
+                        <!-- D20: BaseSelect renders the one `role="alert"` paragraph with id
+                             `${id}-error` and points aria-describedby at it when `error` is set, so
+                             each alert has a unique id, is referenced once, and the select carries
+                             aria-invalid. A second inline alert here would duplicate the message. -->
                         <BaseSelect
                             v-model="form.purpose"
                             :id="controlId('purpose')"
                             name="purpose"
                             label="Purpose"
                             :options="[{ value: '', label: 'Not chosen yet' }, ...props.purposeOptions]"
-                            :aria-describedby="describedBy('purpose')"
+                            :error="errorOf('purpose')"
                             required
                             show-required-marker
                         />
-                        <p v-if="errorOf('purpose')" role="alert" class="mt-1 text-sm text-risk">{{ errorOf('purpose') }}</p>
                     </div>
                     <div>
                         <BaseSelect
@@ -436,11 +439,10 @@ function onSkillPrioritySelect(payload: { id: number; name: string }): void {
                             name="surface"
                             label="Surface"
                             :options="[{ value: '', label: 'Not chosen yet' }, ...props.surfaces.map(s => ({ value: s, label: s }))]"
-                            :aria-describedby="describedBy('surface')"
+                            :error="errorOf('surface')"
                             required
                             show-required-marker
                         />
-                        <p v-if="errorOf('surface')" role="alert" class="mt-1 text-sm text-risk">{{ errorOf('surface') }}</p>
                     </div>
                     <div>
                         <BaseSelect
@@ -449,21 +451,22 @@ function onSkillPrioritySelect(payload: { id: number; name: string }): void {
                             name="style"
                             label="Style"
                             :options="[{ value: '', label: 'Not chosen yet' }, ...props.styles.map(s => ({ value: s, label: s }))]"
-                            :aria-describedby="describedBy('style')"
+                            :error="errorOf('style')"
                             required
                             show-required-marker
                         />
-                        <p v-if="errorOf('style')" role="alert" class="mt-1 text-sm text-risk">{{ errorOf('style') }}</p>
                     </div>
                 </div>
 
                 <!-- The three refusals used to print as one run of alerts below the whole grid, so an
-                     error under 'Style' sat directly beneath a control it did not describe (UX-10). Each
-                     message now sits in its own select's cell. The group also states that it is required:
-                     `StoreBuildTargetRequest` refuses the write without all three the moment any stat
-                     carries a number, and the form gave no sign of that until the refusal came back. -->
+                     error under 'Style' sat directly beneath a control it did not describe (UX-10).
+                     D20: each BaseSelect now owns its alert through the `error` prop (one id
+                     `${id}-error`, aria-describedby and aria-invalid), rather than a second inline
+                     paragraph. The group also states that it is required: `StoreBuildTargetRequest`
+                     refuses the write without all three the moment any stat target carries a number,
+                     and the form gave no sign of that until the refusal came back. -->
                 <p class="mt-2 text-xs text-ink-muted">
-                    All three are required once any stat target carries a number.
+                    All three are required once any stat target or skill priority carries a value.
                 </p>
             </section>
 

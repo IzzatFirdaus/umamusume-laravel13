@@ -45,6 +45,7 @@ interface RunSection {
     status_label: string;
     run_url: string;
     cockpit_url: string;
+    timeline_url: string;
     career_position: { year: number; month: number; phase: string; turn_index: number } | null;
 }
 
@@ -264,6 +265,70 @@ const initialTurn = props.write.prefill_turn;
 form.turn = String(initialTurn);
 
 const alert = ref<HTMLElement | null>(null);
+const writeFields = ref<HTMLDetailsElement | null>(null);
+const turnInput = ref<{ $el?: HTMLElement } | HTMLElement | null>(null);
+const sourceInput = ref<{ $el?: HTMLElement } | HTMLElement | null>(null);
+
+/** The DOM element behind a component ref (a component exposes its root through `$el`). */
+const domElement = (target: unknown): HTMLElement | null => {
+    if (target instanceof HTMLElement) {
+        return target;
+    }
+    const inner = (target as { $el?: unknown } | null)?.$el;
+
+    return inner instanceof HTMLElement ? inner : null;
+};
+
+/** The input itself, whether the component exposes its root input or a wrapping element. */
+const inputControl = (target: unknown): HTMLElement | null => {
+    const el = domElement(target);
+
+    if (el === null) {
+        return null;
+    }
+
+    return el.matches('input, select, textarea') ? el : el.querySelector<HTMLElement>('input, select, textarea');
+};
+
+/*
+ * D07: the required write fields live inside a collapsed disclosure below the submit area. On a
+ * refusal, open it, bring the first invalid required field into view and focus it, so a Trainer who
+ * submitted with Source empty sees the field that blocked the record rather than an alert above a
+ * shut disclosure. Choice is optional (matching `StoreInheritanceEventRequest`'s nullable rule), so
+ * only Turn and Source are revealed and focused here.
+ */
+async function revealInvalidField(): Promise<void> {
+    if (writeFields.value !== null && !writeFields.value.open) {
+        writeFields.value.open = true;
+    }
+    await nextTick();
+
+    const candidate = form.errors.turn ? inputControl(turnInput.value)
+        : form.errors.source_name ? inputControl(sourceInput.value)
+            : null;
+
+    if (candidate !== null) {
+        candidate.scrollIntoView({ block: 'center' });
+        candidate.focus();
+
+        return;
+    }
+
+    alert.value?.focus();
+}
+
+/*
+ * D04: a transport or HTTP failure on the write leaves the outcome unknown (the event may already
+ * be stored), which is a different state from the server's validation refusal. `unconfirmed`
+ * retains the entered fields, points at the history, and never replays the request.
+ */
+const unconfirmed = ref(false);
+
+function markUnconfirmed(): false {
+    unconfirmed.value = true;
+    void nextTick(() => alert.value?.focus());
+    return false;
+}
 
 watch(
     () => form.hasErrors,
@@ -271,8 +336,7 @@ watch(
         if (!hasErrors) {
             return;
         }
-        await nextTick();
-        alert.value?.focus();
+        await revealInvalidField();
     },
 );
 
@@ -286,11 +350,19 @@ const eventForm = ref<HTMLFormElement | null>(null);
 useImeSafeSubmit(eventForm);
 
 const submitEvent = (): void => {
+    if (form.processing) {
+        return;
+    }
+    unconfirmed.value = false;
     form.post(props.write.action, {
         preserveScroll: true,
         onSuccess: () => {
+            unconfirmed.value = false;
             nextTick(() => document.getElementById('inheritance-submit')?.focus());
         },
+        onHttpException: markUnconfirmed,
+        onNetworkError: markUnconfirmed,
+        onCancel: markUnconfirmed,
     });
 };
 
@@ -377,8 +449,26 @@ const statusGlyphClass = (status: Milestone['status']): string => {
 
         <p v-if="visiting" role="status" class="mb-3 text-sm text-ink-muted">Loading…</p>
         <p v-if="visitFailed" role="alert" class="mb-3 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
-            That screen did not load. Nothing was saved; try again.
+            That screen did not load. If you were recording an inheritance event, its outcome is unknown:
+            check <a class="underline" :href="props.run.timeline_url">the career timeline</a> before trying
+            again. Nothing was resent.
         </p>
+
+        <div v-if="form.hasErrors" ref="alert" role="alert" tabindex="-1" class="mb-3 rounded-md border border-risk bg-raised p-3 text-sm text-risk">
+            <p class="font-semibold">The server refused this event. Nothing was saved.</p>
+            <ul class="mt-1 list-disc pl-5">
+                <li v-for="(message, key) in form.errors" :key="key">{{ message }}</li>
+            </ul>
+        </div>
+        <div v-else-if="unconfirmed" ref="alert" role="alert" tabindex="-1" class="mb-3 rounded-md border border-risk bg-raised p-3 text-sm text-risk">
+            <p class="font-semibold">Inheritance event not confirmed. It may already be saved.</p>
+            <p class="mt-1">
+                The reply did not arrive, so this tool cannot tell whether the event was recorded.
+                Your entries are still here. Check
+                <a class="underline" :href="props.run.timeline_url">the career timeline</a> before
+                recording it again.
+            </p>
+        </div>
 
         <form ref="eventForm" @submit.prevent="submitEvent">
             <section class="card" aria-labelledby="ancestry-heading">
@@ -543,20 +633,20 @@ const statusGlyphClass = (status: Milestone['status']): string => {
 
             <!-- HFW OVERRIDE (write fields): recording this moment writes a TurnEvent; the wireframe's
                  savebar is a pick, but the schema holds the event, so the keying fields live here. -->
-            <details class="card mt-3.5">
+            <details ref="writeFields" class="card mt-3.5">
                 <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-ink-strong">Record what this moment granted (required to record)</summary>
                 <div class="mt-2 grid max-w-3xl grid-cols-2 gap-3 text-sm @4xl:grid-cols-4">
                     <label class="flex flex-col gap-1">
                         <span class="text-ink-muted">Turn *</span>
-                        <BaseInput v-model="form.turn" type="number" name="turn" min="1" max="72" required :error="form.errors.turn" />
+                        <BaseInput ref="turnInput" v-model="form.turn" type="number" name="turn" min="1" max="72" required :error="form.errors.turn" />
                     </label>
                     <label class="flex flex-col gap-1">
                         <span class="text-ink-muted">Source *</span>
-                        <BaseInput v-model="form.source_name" name="source_name" maxlength="100" required :error="form.errors.source_name" />
+                        <BaseInput ref="sourceInput" v-model="form.source_name" name="source_name" maxlength="100" required :error="form.errors.source_name" />
                     </label>
                     <label class="flex flex-col gap-1">
-                        <span class="text-ink-muted">Choice *</span>
-                        <BaseInput v-model="form.choice_label" name="choice_label" maxlength="200" required :error="form.errors.choice_label" />
+                        <span class="text-ink-muted">Choice (optional)</span>
+                        <BaseInput v-model="form.choice_label" name="choice_label" maxlength="200" :error="form.errors.choice_label" />
                     </label>
                     <label class="flex flex-col gap-1">
                         <span class="text-ink-muted">Note</span>

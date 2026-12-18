@@ -79,6 +79,8 @@ class BuildTargetController extends Controller
             'enteredCaps' => SetupDraft::caps(),
             // The stats that may carry an entered ceiling, in the matrix's own order. The page iterates
             // this rather than naming a stat, so a fifth entered ceiling shows up without an edit here.
+            // D05: the store() redirect flash separates a target that was saved from one left
+            // unset, so a null payload never reads as an acknowledged save.
             'capStats' => array_keys(ScenarioCaps::ENTERED_CAPS),
             // The engine ceiling an entered figure may not pass. The page states it as an input's `max`;
             // the request enforces it, because the page's own bound is never the trust boundary.
@@ -170,17 +172,23 @@ class BuildTargetController extends Controller
      */
     public function store(StoreDraftBuildTargetRequest $request): RedirectResponse
     {
+        $payload = $request->payload();
+
         // The target whole, the ceilings beside it whole. A ceiling is a run column, not a payload key
         // (`BuildTargetPayload::assertKeys()` refuses a seventh), so it goes under its own draft key and
         // Preflight writes it onto the run it creates (`ADR-0025`).
         SetupDraft::write([
-            'build_target' => $request->payload(),
+            'build_target' => $payload,
             'caps' => $request->postedCaps(),
         ]);
 
         SetupDraft::clearReviewRequired();
 
-        return redirect()->route('career.legacy')->with('status', 'Build target saved.');
+        // D05: a null payload is an intentionally unset target, not a saved one. Acknowledging it as
+        // "saved" told the Trainer something was stored when the draft holds nothing.
+        $status = $payload === null ? 'Build target left unset.' : 'Build target saved.';
+
+        return redirect()->route('career.legacy')->with('status', $status);
     }
 
     /**

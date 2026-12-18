@@ -207,3 +207,36 @@ test('the Alarm Clock explanation appears once at rest (N3.9)', async ({ page })
     await page.getByText('Why an event cannot be retried').click();
     await expect(page.getByText(/does not re-open an event choice/)).toBeVisible();
 });
+
+/*
+ * D04: a lost reply is not proof that nothing was saved. A validation refusal keeps its distinct
+ * message; a transport/HTTP failure while recording shows the unconfirmed outcome, keeps every
+ * entered field, offers the career timeline to check history, and never auto-replays the write.
+ */
+test('a lost write reply shows an unconfirmed outcome, keeps the entries and links the history check (D04)', async ({ page }) => {
+    const runUrl = await openEventDecision(page);
+
+    await page.getByText('Where this event came from (required to record)').click();
+    await page.selectOption('select[name="event_type"]', { value: 'SupportCard' });
+    await page.locator('input[name="source_name"]').fill('The reporter asks for a quote');
+    await page.locator('input[name="choice_label"]').fill('Say something kind.');
+
+    // Simulate a dropped reply on the write request only.
+    const runId = runUrl.match(/\/training-runs\/(\d+)/)?.[1] ?? '';
+    const writePattern = `**/training-runs/${runId}/events`;
+    await page.route(writePattern, (route) => route.request().method() === 'POST' ? route.abort() : route.continue());
+
+    await page.getByRole('button', { name: 'Record event' }).click();
+
+    const alert = page.getByRole('alert').filter({ hasText: 'Event not confirmed. It may already be saved.' });
+    await expect(alert).toBeVisible();
+    await expect(alert.getByRole('link', { name: 'the career timeline' })).toHaveAttribute('href', `${runUrl}/timeline`);
+    await expect(alert).toContainText('Your entries are still here');
+
+    // The entered values are retained; nothing was cleared and nothing re-posted.
+    await page.getByText('Where this event came from (required to record)').click();
+    await expect(page.locator('input[name="source_name"]')).toHaveValue('The reporter asks for a quote');
+    await expect(page.locator('input[name="choice_label"]')).toHaveValue('Say something kind.');
+
+    await page.unroute(writePattern);
+});
