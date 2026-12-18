@@ -383,11 +383,23 @@ it('carries no published row and no scenario risk reason when the run declares n
 });
 
 it('resolves a published row for every discipline on every scenario the matrix composes, keyed to the recorded level', function (): void {
-    // The wiring brief's grid check: 4 scenarios by 5 disciplines, each reading the row its own
-    // recorded facility level names. The expected text is composed here from the same config the
-    // controller reads, so a wrong routing or a wrong level key fails per cell, and the one
-    // per-server divergence note appears only where the matrix records it.
-    foreach (array_keys((array) config('scenarios.scenarios')) as $scenarioKey) {
+    // The wiring brief's grid check: every scenario that publishes a training table, by 5
+    // disciplines, each reading the row its own recorded facility level names. The expected text is
+    // composed here from the same config the controller reads, so a wrong routing or a wrong level
+    // key fails per cell, and the one per-server divergence note appears only where the matrix
+    // records it.
+    //
+    // Scoped to entries carrying `training_tables` (the 4 that do) rather than every registered key:
+    // a registered scenario without a table (grand_masters, deferred and unpublished in mechanics)
+    // is a named absence in the controller, not a missing row to assert. See the absence case below.
+    $publishing = array_filter(
+        (array) config('scenarios.scenarios'),
+        static fn (mixed $definition): bool => is_array($definition) && is_array($definition['training_tables'] ?? null),
+    );
+
+    expect(array_keys($publishing))->toHaveCount(4);
+
+    foreach (array_keys($publishing) as $scenarioKey) {
         $run = decisionRun(['scenario' => $scenarioKey, 'status' => RunStatus::Active], turns: 1, energy: 80);
         TurnEntry::query()->where('training_run_id', $run->id)->update([
             'facility_speed' => 3, 'facility_stamina' => 3, 'facility_power' => 3,
@@ -439,6 +451,25 @@ it('resolves a published row for every discipline on every scenario the matrix c
                     return true;
                 }));
     }
+});
+
+it('names the absence rather than inventing a training table for a registered scenario that publishes none', function (): void {
+    // grand_masters is registered in the scenario matrix (its caps, panels and metadata are
+    // historical scenario information) but publishes no `training_tables` entry: the owner's
+    // 2026-12-14 ruling defers its mechanics from v3.0.0 scope. The controller already answers that
+    // case with a named absence, and this pins it so a later edit cannot substitute zeros or a
+    // borrowed table for a deferred scenario.
+    $run = decisionRun(['scenario' => 'grand_masters', 'status' => RunStatus::Active], turns: 1, energy: 80);
+
+    $this->get(route('runs.training', $run))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->count('options', 5)
+            ->where('options.0.published.gains', null)
+            ->where('options.0.published.cost', null)
+            ->where('options.0.published.gains_absence', 'The grand_masters scenario records no published training table.')
+            ->where('options.4.published.gains', null)
+            ->where('options.4.published.gains_absence', 'The grand_masters scenario records no published training table.'));
 });
 
 it('states the scenario effects from the matrix alone, and names the absence for a run with no scenario', function (): void {

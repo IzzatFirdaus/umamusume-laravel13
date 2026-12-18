@@ -31,7 +31,9 @@ it('renders the setup form the entry screen leads to', function (): void {
         ->assertInertia(fn (Assert $page) => $page
             ->component('Career/Snapshot/Setup')
             ->has('trainees')
-            ->has('scenarios', 4)
+            // The setup list is every registered scenario's label, read from the matrix: a snapshot
+            // records an existing career, so the list follows config rather than a literal count.
+            ->has('scenarios', count((array) config('scenarios.scenarios')))
             ->has('years', 3)
             ->has('phases', 2));
 });

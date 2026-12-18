@@ -1524,8 +1524,11 @@ return [
                 | promote player advice into a publisher statement, which ADR-0009's boundary forbids
                 | in the same words it forbids promoting an unverified export row.
                 */
-                'planning_focus_reason' => 'No source names a planning focus for this scenario. docs/scenarios/08-grand-masters.md was searched on 2026-12-11 and holds one player-heuristics section that it files as "Player heuristics, not engine guarantees", so that advice is not printed as a planning focus.',
-                'recommended_use_reason' => 'No source names a recommended use for this scenario. docs/scenarios/08-grand-masters.md was searched on 2026-12-11: it states the release boundary, the resource cycle and the trial schedule, and names no publisher recommendation for when a Trainer should pick this scenario over another.',
+                // Source: docs/scenarios/08-grand-masters.md, searched 2026-12-11. The path stays in
+                // this comment (maintainer citation); both strings below print to a Trainer, so they
+                // name "the scenario guide" rather than the repository file.
+                'planning_focus_reason' => 'No source names a planning focus for this scenario. The scenario guide was searched on 2026-12-11 and holds one player-heuristics section that it files as "Player heuristics, not engine guarantees", so that advice is not printed as a planning focus.',
+                'recommended_use_reason' => 'No source names a recommended use for this scenario. The scenario guide was searched on 2026-12-11: it states the release boundary, the resource cycle and the trial schedule, and names no publisher recommendation for when a Trainer should pick this scenario over another.',
             ],
             /*
             | The one line the baseline strip prints where a panel would be. A fifth scenario that leaves

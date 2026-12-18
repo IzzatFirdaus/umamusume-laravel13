@@ -383,7 +383,56 @@ it('bounds every diagnostic line, so a minified capture cannot overflow the buff
 
     // 33.7 MB and a 5,957,985-byte line before the fix; every line is now a bounded
     // window, and the hit count on the last line still covers every match found.
+    //
+    // Batch 05: the report deduplicates by diagnostic text and lists every location per
+    // text, which cut the docs report from ~3.5 MB to ~1.47 MB without dropping a hit.
+    // The ceiling is unchanged; the summary is still the last line and still the total.
     expect(strlen($output))->toBeLessThan(2_000_000)
         ->and($longest)->toBeLessThan(600)
-        ->and($output)->toMatch('/lore-docs: \d+ hit\(s\)/');
+        ->and($output)->toMatch('/lore-docs: \d+ hit\(s\)/')
+        ->and(trim(substr($output, strrpos(rtrim($output), "\n") + 1)))->toMatch('/^lore-docs: \d+ hit\(s\)/');
+});
+
+it('prints each distinct diagnostic once and still lists every location it matched (Batch 05)', function (): void {
+    // The dedupe must lose nothing: every hit line the sweeps found is represented by one
+    // of the distinct texts plus a location entry. A synthetic two-file repository with a
+    // repeated line and a repeated location proves the multiplicity marker and the count.
+    $dir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'lore-dedupe-'.bin2hex(random_bytes(4));
+    mkdir($dir.'/docs', 0777, true);
+
+    try {
+        $ambient = getenv();
+        $env = array_filter(
+            is_array($ambient) ? $ambient : [],
+            static fn (string $key): bool => ! str_starts_with($key, 'GIT_'),
+            ARRAY_FILTER_USE_KEY,
+        );
+
+        // The banned words are assembled at runtime so this test's own source is not a hit.
+        // One line per file, identical text, matching two sweeps (`hor`+`se` in the first,
+        // `d`+`am` as a whole word in the second): four hits total, one distinct text, two
+        // locations, each recorded twice (the x2 multiplicity marker).
+        $line = 'a hor'.'se and a d'.'am';
+        file_put_contents($dir.'/docs/a.md', $line."\n");
+        file_put_contents($dir.'/docs/b.md', $line."\n");
+
+        runLoreCommand(['git', 'init', '-q'], $env, $dir);
+        runLoreCommand(['git', 'add', 'docs'], $env, $dir);
+        runLoreCommand(['git', '-c', 'user.name=t', '-c', 'user.email=t@local', 'commit', '-q', '-m', 'seed'], $env, $dir);
+
+        $env['LORE_ROOT'] = $dir;
+        [$code, $out, $err] = runLoreCommand(['php', base_path('tools/lore.php')], $env);
+
+        expect($code)->toBe(0)
+            ->and($err)->toBe('')
+            ->and($out)->toContain('lore-docs file legend')
+            ->and($out)->toContain('docs/a.md')
+            ->and($out)->toContain('docs/b.md')
+            ->and(substr_count($out, $line))->toBe(1)
+            ->and($out)->toMatch('/\n {2}1:1x2 2:1x2\n/')
+            ->and(substr_count($out, 'distinct diagnostic line(s)'))->toBe(1)
+            ->and(trim(substr($out, strrpos(rtrim($out), "\n") + 1)))->toBe('lore-docs: 4 hit(s), 0 exempt line(s)');
+    } finally {
+        File::deleteDirectory($dir);
+    }
 });

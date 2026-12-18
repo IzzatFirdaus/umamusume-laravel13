@@ -48,7 +48,7 @@ function shippedPhpLines(string $source): array
     $out = [];
     $inBlock = false;
 
-    foreach (preg_split('/\R/', $source) ?: [] as $index => $line) {
+    foreach (preg_split('/\R/u', $source) ?: [] as $index => $line) {
         $trimmed = ltrim($line);
 
         if (! $inBlock && str_starts_with($trimmed, '/*')) {
@@ -115,6 +115,21 @@ function stripTrailingPhpComment(string $line): string
 
     return $line;
 }
+
+it('numbers a PHP hit by physical line when an earlier line carries a 0x85 UTF-8 continuation byte (T-F2)', function (): void {
+    // `\R` without `/u` works in bytes, and byte 0x85 (NEL) is a common continuation byte of
+    // CJK characters — 全 is E5 85 A8. Splitting on it invented an extra line and shifted every
+    // later reported line number. The physical line is the one a reader opens.
+    $source = "<?php\n// 全 is three bytes, the middle one 0x85\n\$a = 1;\n\$b = 'docs/example';\n";
+
+    $hit = array_values(array_filter(
+        shippedPhpLines($source),
+        static fn (array $entry): bool => str_contains($entry['text'], 'docs/'),
+    ));
+
+    expect($hit)->toHaveCount(1)
+        ->and($hit[0]['line'])->toBe(4);
+});
 
 /**
  * The `<template>` block of a Vue SFC, with HTML comments removed.
@@ -226,7 +241,7 @@ it('never ships a repository identifier to a Trainer', function (): void {
             continue;
         }
 
-        foreach (preg_split('/\R/', $template['text']) ?: [] as $index => $line) {
+        foreach (preg_split('/\R/u', $template['text']) ?: [] as $index => $line) {
             foreach ($patterns as $what => $pattern) {
                 if (preg_match($pattern, $line) === 1) {
                     $violations[] = sprintf(
@@ -278,7 +293,7 @@ it('never renders a visible N/A without a title, and never as a disclosure summa
             continue;
         }
 
-        foreach (preg_split('/\R/', $template['text']) ?: [] as $index => $line) {
+        foreach (preg_split('/\R/u', $template['text']) ?: [] as $index => $line) {
             if (preg_match('/>\s*N\/A\s*</', $line) !== 1 && preg_match("/\{\{\s*'N\/A'\s*\}\}/", $line) !== 1) {
                 continue;
             }
@@ -305,7 +320,7 @@ it('never renders a visible N/A without a title, and never as a disclosure summa
             // `DESIGN.md` §5 names as sufficient — "a caller that already prints the reason as visible
             // prose beside the marker keeps doing that and needs no component" — and the suffix list
             // simply did not name it, so a conformant screen read as a violation.
-            $lines = preg_split('/\R/', $template['text']) ?: [];
+            $lines = preg_split('/\R/u', $template['text']) ?: [];
             $context = implode("\n", array_slice($lines, max(0, $index - 2), 9));
 
             if (str_contains($context, 'title=') || str_contains($context, 'sr-only')) {
@@ -423,7 +438,7 @@ it('never locates a test by a repository identifier', function (): void {
         }
 
         $relative = str_replace(base_path().DIRECTORY_SEPARATOR, '', $file->getPathname());
-        $lines = preg_split('/\R/', (string) file_get_contents($file->getPathname())) ?: [];
+        $lines = preg_split('/\R/u', (string) file_get_contents($file->getPathname())) ?: [];
 
         foreach ($lines as $index => $line) {
             $trimmed = ltrim($line);

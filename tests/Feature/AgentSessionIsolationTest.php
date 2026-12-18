@@ -845,6 +845,12 @@ it('purges a scratch whose recorded path uses the other Windows separator form',
     $scratch = base_path('.scratch-uma/agent-sessions/session-'.sessionKeyFor($marker).'.sqlite');
     $recorded = $transform($scratch);
 
+    // The case must record a DIFFERENT spelling, or it proves nothing: on POSIX base_path() has
+    // no backslashes, so the Windows-style "forward slashes" transform would be a no-op there and
+    // the raw === it exists to defeat would never be exercised (T-F8). The dataset injects the
+    // host's other separator form instead, and this pins that the rewrite really happened.
+    expect($recorded)->not->toBe($scratch);
+
     $files = seedOwnedSessionScratchForSeparatorProbe($marker, $recorded);
 
     try {
@@ -861,7 +867,13 @@ it('purges a scratch whose recorded path uses the other Windows separator form',
         }
     }
 })->with([
-    'forward slashes' => [static fn (string $path): string => str_replace('\\', '/', $path)],
+    // On Windows base_path() mixes separators, so forward slashes are the other form. On POSIX
+    // the path is already all forward slashes and the transform would be a no-op, so that host
+    // falls back to a backslash in the last segment: the only other separator the normaliser
+    // handles, which keeps this case discriminating on both platforms (T-F8).
+    'forward slashes' => [static fn (string $path): string => ($slashed = str_replace('\\', '/', $path)) !== $path
+        ? $slashed
+        : str_replace('agent-sessions/', 'agent-sessions\\', $path)],
     'backslashes' => [static fn (string $path): string => str_replace('/', '\\', $path)],
     'mixed form' => [static fn (string $path): string => str_replace('agent-sessions/', 'agent-sessions\\', str_replace('\\', '/', $path))],
 ]);

@@ -80,7 +80,8 @@ function shippedCopyCode(string $source): string
  *
  * `shippedCopyCode()` collapses the line numbering, so a guard built on it reports line 195 for a
  * defect sitting on line 222 and the reader goes looking in the wrong place. Guards that name a line
- * use this one; the dash guard keeps the original because it reports files, not lines.
+ * use this one; the dash guard does too since Batch 05 (T-F3): it reports the file's own line
+ * numbers, so its diagnostics point at the source line a reader can open.
  */
 function shippedCopyText(string $source): string
 {
@@ -110,6 +111,24 @@ function decodedCharacterReferences(string $source): string
 }
 
 /**
+ * The lines of one source that carry a rendered dash, numbered in the file's own lines.
+ *
+ * @return list<int>
+ */
+function renderedDashLinesIn(string $source): array
+{
+    $lines = [];
+
+    foreach (preg_split('/\R/u', decodedCharacterReferences(shippedCopyText($source))) ?: [] as $index => $line) {
+        if (preg_match('/[\x{2013}\x{2014}]/u', $line) === 1) {
+            $lines[] = $index + 1;
+        }
+    }
+
+    return $lines;
+}
+
+/**
  * @return array<string, list<int>> file => line numbers holding a rendered dash
  */
 function renderedDashLines(): array
@@ -117,13 +136,7 @@ function renderedDashLines(): array
     $hits = [];
 
     foreach (shippedCopySources() as $path => $source) {
-        $lines = [];
-
-        foreach (preg_split('/\R/', decodedCharacterReferences(shippedCopyCode($source))) ?: [] as $index => $line) {
-            if (preg_match('/[\x{2013}\x{2014}]/u', $line) === 1) {
-                $lines[] = $index + 1;
-            }
-        }
+        $lines = renderedDashLinesIn($source);
 
         if ($lines !== []) {
             $hits[$path] = $lines;
@@ -132,6 +145,15 @@ function renderedDashLines(): array
 
     return $hits;
 }
+
+it('maps a rendered dash to its physical source line after a multi-line comment (T-F3)', function (): void {
+    // The dash guard used to strip comments by deletion, so one multi-line comment above a
+    // defect moved the reported line up (Timeline.vue reported 351 for a dash on 410). The
+    // newline-preserving strip keeps the line a reader opens, and the dash is still detected.
+    $source = "<template>\n  <!--\n    a comment\n  -->\n  <p>{{ a }}\u{2013}{{ b }}</p>\n</template>\n";
+
+    expect(renderedDashLinesIn($source))->toBe([5]);
+});
 
 it('scans every view and component, not just the top directory', function (): void {
     $sources = shippedCopySources();
@@ -201,7 +223,7 @@ it('ships no comment form the template engine does not understand', function ():
     // nobody reads the prose. The dash guard strips `{{-- --}}` and the two PHP forms; this
     // catches the form that is not a comment at all.
     foreach (shippedCopySources() as $path => $source) {
-        foreach (preg_split('/\R/', $source) ?: [] as $index => $line) {
+        foreach (preg_split('/\R/u', $source) ?: [] as $index => $line) {
             if (preg_match('/^\s*(\{#|#})\s*$/', $line) === 1) {
                 $offenders[] = $path.':'.($index + 1);
             }
@@ -265,7 +287,7 @@ it('ships no double-encoded UTF-8 in rendered copy', function (): void {
     $offenders = [];
 
     foreach (shippedCopySources() as $path => $source) {
-        foreach (preg_split('/\R/', shippedCopyText($source)) ?: [] as $index => $line) {
+        foreach (preg_split('/\R/u', shippedCopyText($source)) ?: [] as $index => $line) {
             if (preg_match('/[\x{00C2}\x{00C3}\x{00E2}]/u', $line) === 1) {
                 $offenders[] = $path.':'.($index + 1).': '.trim($line);
             }
@@ -321,7 +343,7 @@ it('ships no dt or dd outside a dl in any view or component', function (): void 
     foreach (shippedCopySources() as $path => $source) {
         $depth = 0;
 
-        foreach (preg_split('/\R/', shippedCopyText($source)) ?: [] as $index => $line) {
+        foreach (preg_split('/\R/u', shippedCopyText($source)) ?: [] as $index => $line) {
             $depth += substr_count($line, '<dl');
             $depth -= substr_count($line, '</dl');
 

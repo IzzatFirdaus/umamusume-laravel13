@@ -174,11 +174,15 @@ it('renders the Scenarios matrix with the config values and PARTIALLY DOCUMENTED
             ->where('baseCap', 1200)
             ->has('verifiedAt')
             ->where('verifiedAt', '2026-11-02')
-            ->has('scenarios', 4)
+            // The matrix is the config's scenario list, read as it is (D-240): the count is its
+            // size rather than a hardcoded four, so a registered entry is never silently dropped
+            // from the reference screen and a removed one is not reported as present.
+            ->has('scenarios', count((array) config('scenarios.scenarios')))
             ->where('scenarios.ura_finale.label', 'URA Finale')
             ->where('scenarios.unity_cup.label', 'Unity Cup')
             ->where('scenarios.trackblazer.label', 'Trackblazer')
             ->where('scenarios.our_grand_concert.label', 'Our Grand Concert')
+            ->where('scenarios.grand_masters.label', 'Grandmasters')
             ->where('scenarios.our_grand_concert.partially_documented', true)
             ->where('scenarios.ura_finale.caps.0.stat', 'Speed')
             ->where('scenarios.ura_finale.caps.0.bonus', 200)
