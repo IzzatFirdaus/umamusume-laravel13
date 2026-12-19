@@ -5,7 +5,7 @@
     },
     "features": {
         "ghcr.io/devcontainers/features/node:1": {
-            "version": "20"
+            "version": "24"
         },
         "ghcr.io/devcontainers/features/sshd:1": {}
     },
@@ -13,7 +13,13 @@
     "remoteEnv": {
         "XDEBUG_MODE": "off"
     },
-    "forwardPorts": [8000, 5173],
+    "forwardPorts": [8000, 5173, 18080],
+    "portsAttributes": {
+        "18080": {
+            "label": "Trainer Desk (Codespaces)",
+            "visibility": "private"
+        }
+    },
     "postCreateCommand": "bash .devcontainer/post-create.sh",
     "customizations": {
         "vscode": {

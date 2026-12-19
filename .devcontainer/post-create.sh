@@ -8,7 +8,7 @@ if [[ ! -e .env ]]; then
     cp .env.example .env
 fi
 composer install --prefer-dist --no-interaction --no-progress
-if grep -qx 'APP_KEY=' .env; then
+if ! grep -q '^APP_KEY=base64:' .env; then
     php artisan key:generate --no-interaction
 fi
 npm ci --no-audit --no-fund
