@@ -41,11 +41,14 @@ interface Scenario {
     widgets: { label: string }[];
     panels: { label: string; enabled: boolean }[];
     partially_documented: boolean;
+    verified_at: string;
+    key_mechanics: string[];
     notes: string;
 }
 
 const props = defineProps<{
     baseCap: number;
+    hardCap: number;
     verifiedAt: string;
     scenarios: Record<string, Scenario>;
 }>();
@@ -87,8 +90,8 @@ const panelRows = (scenario: Scenario): Record<string, unknown>[] =>
  * the caps with each row's outlier marked, the panel composition as a matrix, and the ruleset date.
  */
 const entries = computed<[string, Scenario][]>(() => Object.entries(props.scenarios));
-const statNames = computed<string[]>(() => entries.value[0]?.[1].caps.map((cap) => cap.stat) ?? []);
-const panelNames = computed<string[]>(() => entries.value[0]?.[1].panels.map((panel) => panel.label) ?? []);
+const statNames = computed<string[]>(() => [...new Set(entries.value.flatMap(([, row]) => row.caps.map(item => item.stat)))]);
+const panelNames = computed<string[]>(() => [...new Set(entries.value.flatMap(([, row]) => row.panels.map(item => item.label)))]);
 
 /** The published cap, or the word for a stat this scenario's row does not carry. */
 const capText = (scenario: Scenario, stat: string): string => {
@@ -112,8 +115,8 @@ const outlier = (scenario: Scenario): string | null => {
     return caps[0].stat;
 };
 
-const panelState = (scenario: Scenario, label: string): boolean =>
-    scenario.panels.find((panel) => panel.label === label)?.enabled ?? false;
+const panelState = (scenario: Scenario, label: string): boolean | undefined =>
+    scenario.panels.find((panel) => panel.label === label)?.enabled;
 </script>
 
 <template>
@@ -163,6 +166,7 @@ const panelState = (scenario: Scenario, label: string): boolean =>
                         <tr>
                             <th scope="col">Scenario</th>
                             <th scope="col">Live on Global</th>
+                            <th scope="col">Caps verified</th>
                             <th v-for="stat in statNames" :key="stat" scope="col" class="n">{{ stat }}</th>
                         </tr>
                     </thead>
@@ -170,6 +174,7 @@ const panelState = (scenario: Scenario, label: string): boolean =>
                         <tr v-for="[key, scenario] in entries" :key="key">
                             <th scope="row">{{ scenario.label }}</th>
                             <td class="whitespace-nowrap font-mono">{{ scenario.live_on_global }}</td>
+                            <td class="whitespace-nowrap font-mono">{{ scenario.verified_at }}</td>
                             <td
                                 v-for="stat in statNames"
                                 :key="stat"
@@ -187,9 +192,10 @@ const panelState = (scenario: Scenario, label: string): boolean =>
                 <p class="note mt-3">
                     <span class="g" aria-hidden="true">○</span>
                     <span>
-                        Each stat starts from a base cap of {{ props.baseCap }} and has a hard ceiling of 2000.
+                        Each stat starts from a base cap of {{ props.baseCap }} and has a hard ceiling of {{ props.hardCap }}.
+                        Your Career may show higher caps than the published values above.
                         Bold marks a single highest cap. Ties have no highlight.
-                        Verified {{ props.verifiedAt }} against GameTora and
+                        Default cap data · Verified {{ props.verifiedAt }} against GameTora and
                         <Link
                             href="/database/sources"
                             class="text-ink-strong underline hover:text-ink-muted"
@@ -222,7 +228,8 @@ const panelState = (scenario: Scenario, label: string): boolean =>
                     <tr v-for="panel in panelNames" :key="panel">
                         <th scope="row">{{ panel }}</th>
                         <td v-for="[key, scenario] in entries" :key="key" class="n" :class="panelState(scenario, panel) ? 'font-semibold text-ink-strong' : 'text-ink-muted'">
-                            {{ panelState(scenario, panel) ? 'Included' : 'Not included' }}
+                            <span v-if="panelState(scenario, panel) === undefined" title="No panel setting is recorded for this scenario.">N/A</span>
+                            <template v-else>{{ panelState(scenario, panel) ? 'Included' : 'Not included' }}</template>
                         </td>
                     </tr>
                 </tbody>
@@ -301,16 +308,21 @@ const panelState = (scenario: Scenario, label: string): boolean =>
                         <span
                             v-if="scenario.partially_documented"
                             class="rounded-full bg-sunken px-2 py-0.5 text-xs text-ink-strong"
-                            title="Mechanics are sourced, but the client strings behind the panels are not, so the panels render off."
+                            title="Some mechanics lack confirmed client details. See the panel list for available features."
                         >
                             PARTIALLY DOCUMENTED
                         </span>
                     </div>
                 </div>
 
+                <ul v-if="scenario.key_mechanics.length" class="mt-3 list-disc space-y-1 pl-5 text-sm" aria-label="Scenario mechanics">
+                    <li v-for="fact in scenario.key_mechanics" :key="fact">{{ fact }}</li>
+                </ul>
+
                 <div class="mt-3.5 grid gap-3.5 g-2">
                     <div>
                         <h4 class="text-lg font-semibold text-ink-strong">Caps</h4>
+                        <p class="text-sm text-ink-muted">Verified {{ scenario.verified_at }}</p>
 
                         <DataTable
                             class="mt-2"

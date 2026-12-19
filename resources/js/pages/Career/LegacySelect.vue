@@ -714,7 +714,8 @@ const pickOptions = (): { value: string; label: string }[] => [
                         <tr v-for="stat in props.statOrder" :key="stat" class="border-b border-rule">
                             <td class="py-2 pr-3 text-ink">{{ stat }}</td>
                             <td class="pr-3 text-right font-mono tabular-nums text-ink-muted">
-                                {{ props.scenarioCaps[stat] ?? '-' }}
+                                <span v-if="props.scenarioCaps[stat] == null" title="No cap is recorded for this stat.">N/A</span>
+                                <template v-else>{{ props.scenarioCaps[stat] }}</template>
                             </td>
                             <td class="pr-3 text-right font-mono tabular-nums text-ink">
                                 <template v-if="form.legacies[0]?.sparks.some((s) => s.kind === 'blue' && s.target === stat)">

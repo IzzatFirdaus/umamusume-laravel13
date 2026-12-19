@@ -604,16 +604,16 @@ return [
             | card rather than repeated here as prose.
             */
             'metadata' => [
-                'summary' => 'A team career: facility level follows the team rank, a team race arrives every six months, and Spirit Bursts from teammates grant exclusive skills.',
-                'planning_focus' => 'Wit carries the scenario\'s own cap bonus; team rank and Spirit Burst counts decide the exclusive-skill payout.',
+                'summary' => 'Each facility follows the team grade for its stat. Team races take place every six months, and Spirit Bursts unlock skill rewards.',
+                'planning_focus' => 'Wit has the largest cap bonus. Track Spirit Bursts for the skill reward. Sources disagree on whether Extreme Bursts count.',
                 // Recovered by the 2026-10-16 fresh publisher search, which replaces the artifact's
                 // recorded search for this cell. The row's `title` prints the source below.
-                'recommended_use' => 'Its guide names it the go-to scenario for building strong, competitive aces, temporarily until Grand Live releases.',
+                'recommended_use' => 'The July 2026 guide recommended this scenario for competitive aces before the next scenario launched.',
                 'recommended_use_source' => 'Game8, Unity Cup Update Guide (archives/545572), page updated 2026-07-07',
                 'key_mechanics' => [
                     'A team race every six months against one of three NPC teams, strongest to weakest; a loss lowers league rank.',
-                    // D-222: facility level is a team property, set by the team rank.
-                    'Facility level is a team property, set by the team rank from G through S.',
+                    // Global Team Info grades, Rice Shower run report §2.6.
+                    'Each facility uses its own team stat grade. For example, grade A in Speed gives level 4 for Speed training.',
                     'Spirit Bursts from teammates charge and spend, and the burst count sets the exclusive-skill reward band.',
                 ],
             ],
@@ -752,7 +752,7 @@ return [
                here so a fifth scenario declares its own note and no page knows a scenario name. */
             'support_data_note' => [
                 'lead' => 'Illustrative support data.',
-                'body' => 'The Trackblazer figures on this screen are what the scenario matrix records, and that matrix was verified on 2026-09-27. Anything the matrix does not carry prints as an absence rather than an estimate.',
+                'body' => 'The scenario matrix lists published caps and their verification dates. Missing figures are not estimated.',
             ],
             'scenario_links' => [],
             'facility_level_source' => 'repetition_plus_purchases',
@@ -1180,7 +1180,7 @@ return [
                 // artifact's recorded searches. 'Grandmasters', the scenario Game8 names as the four
                 // month window's end, is not printed: that scenario is [JP-Only] here (§3), and the
                 // Speed cap clause is the notice-905 framing the guide carries beside it.
-                'recommended_use' => 'Its guide files it as the main training scenario for four months, with the Speed cap raised by 400.',
+                'recommended_use' => 'The launch guide recommended this scenario for Speed training during its first four months.',
                 'recommended_use_source' => 'Game8, Grand Live (Grand Concert) Scenario Guide (archives/607337), page updated 2026-07-26',
                 'planning_focus' => 'Its guide says to focus on training rather than stacking races.',
                 'planning_focus_source' => 'Game8, Grand Live (Grand Concert) Scenario Guide (archives/607337), page updated 2026-07-26',
@@ -1261,7 +1261,7 @@ return [
             // Same contract as Trackblazer's above: the caveat is config, not a name test in a page.
             'support_data_note' => [
                 'lead' => 'Illustrative support data.',
-                'body' => 'The concert loop and its payouts are what the scenario matrix records, and that matrix was verified on 2026-09-27. A performance type the run has not recorded prints Not recorded rather than a zero.',
+                'body' => 'The scenario matrix lists published caps and their verification dates. A missing Performance value is distinct from zero.',
             ],
             'documented' => true,
             /*
@@ -1317,11 +1317,7 @@ return [
             'panel_absence' => 'The mechanics for this scenario are sourced, but no capture of the client\'s own screens exists yet, so nothing the concert itself is on draws here. The trainee\'s own objective ladder is the one panel this entry composes, and that is a career fact rather than a concert mechanic.',
             // Source: docs/scenarios/07-grand-concert.md.
             'panel_absence_title' => 'Sourced in the Grand Concert scenario guide. The client\'s own screen text is not measured in this build.',
-            'notes' => 'Live on `[Global]` since 2026-07-22 and caps Speed highest of any scenario here. '
-                .'Mechanics sourced 2026-10-05 by a primary read; every panel stays off because the client '
-                .'strings behind them are still third-party renderings, so the strip renders baseline plus the '
-                // D-241 / gate G-41: the panels stay off while the client strings are third-party renderings.
-                .'published caps.',
+            'notes' => 'Career goals are available. Concert mechanics are documented, but the client labels for concert panels remain unconfirmed.',
 
             /*
             | The published per-level training table, transcribed from the 2026-10-15
@@ -1512,7 +1508,7 @@ return [
                     'Insight Fragment, Insight Crystal and Insight Tree resource cycle with three goddess colours',
                     'Divine Wisdom absorbed to raise a goddess Insight Level, whose bonus lasts that Career only',
                     'Three annual trials (Growth Race, World Breeders Cup, Super World Breeders Cup) with per-goddess thresholds',
-                    'Skill Evolution as the scenario\'s late-Career skill mechanic, distinct from the trials',
+                    'Skill Evolution became available across Career alongside this scenario for eligible Rare Skills unlocked through Potential Level',
                 ],
                 /*
                 | Both planning cells stay named absences, and each says what was searched. The

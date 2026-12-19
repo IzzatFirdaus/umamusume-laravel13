@@ -50,12 +50,12 @@ it('renders one card per scenario the matrix composes, each derived from config'
             // Five of the six cells the artifact recorded as searched-and-not-found were recovered by
             // the 2026-10-16 publisher pass. A recovered cell carries its value and its source and
             // drops the reason, so the row prints a published line and names where it came from.
-            ->where('scenarios.1.metadata.recommended_use', 'Its guide names it the go-to scenario for building strong, competitive aces, temporarily until Grand Live releases.')
+            ->where('scenarios.1.metadata.recommended_use', 'The July 2026 guide recommended this scenario for competitive aces before the next scenario launched.')
             ->where('scenarios.1.metadata.recommended_use_source', 'Game8, Unity Cup Update Guide (archives/545572), page updated 2026-07-07')
             ->where('scenarios.1.metadata.recommended_use_reason', null)
             ->where('scenarios.2.metadata.planning_focus', 'Its guide has the player focus the training strategy around Races and the Pro Shop to reach the best results.')
             ->where('scenarios.2.metadata.recommended_use', 'Its guide calls it a more open career with no race goal restrictions.')
-            ->where('scenarios.3.metadata.recommended_use', 'Its guide files it as the main training scenario for four months, with the Speed cap raised by 400.')
+            ->where('scenarios.3.metadata.recommended_use', 'The launch guide recommended this scenario for Speed training during its first four months.')
             ->where('scenarios.3.metadata.planning_focus', 'Its guide says to focus on training rather than stacking races.')
             ->where('scenarios.3.metadata.planning_focus_source', 'Game8, Grand Live (Grand Concert) Scenario Guide (archives/607337), page updated 2026-07-26')
             // The one cell no publisher names stays an absence, and it carries the recorded search
@@ -130,6 +130,9 @@ it('derives the documentation badge from the matrix flag, not from a scenario na
         ->assertInertia(fn (Assert $page) => $page
             ->where('scenarios.3.key', 'our_grand_concert')
             ->where('scenarios.3.documented', true)
+            ->where('scenarios.3.partially_documented', true)
+            ->where('scenarios.3.verified_at', '2026-11-02')
+            ->where('scenarios.4.verified_at', '2026-12-11')
             ->where('scenarios.3.systems', ['Career goals'])
             ->where('scenarios.3.resources', []));
 

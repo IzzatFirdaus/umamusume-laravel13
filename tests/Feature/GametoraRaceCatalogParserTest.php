@@ -80,7 +80,7 @@ it('drops a row the export flags as unreleased on the English server', function 
         ->and(parseRaceRows([raceInstanceRow(details: ['unreleased_servers' => ['ko']])]))->toHaveCount(1);
 });
 
-it('drops the [JP-Only] Grand Masters final and keeps the four [Global] finals', function (string $slot, ?string $scenarioKey): void {
+it('excludes the unverified Grandmasters slot and keeps the four verified Global finals', function (string $slot, ?string $scenarioKey): void {
     $row = parseRaceRow(['id' => $slot, 'year' => 4, 'month' => 99999, 'half' => 3], [
         'id' => 999999,
         'name_en' => 'A final',

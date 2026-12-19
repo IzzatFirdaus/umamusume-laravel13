@@ -68,8 +68,8 @@ final class GametoraRaceCatalogParser implements RaceCatalogSourceParser
      *
      * `09` §"Scenario differences" establishes that the scenarios share every
      * monthly slot and differ only here, so `scenario_key` is null everywhere
-     * except on these rows. `final_masters` is deliberately absent: Grand Masters
-     * carries no `start_en` and is `[JP-Only]` (`docs/scenarios/08`).
+     * except on these rows. Grandmasters launched on Global, but the local export
+     * lacks a verified Global mapping for `final_masters` (ADR-0009, docs/scenarios/08).
      */
     private const GLOBAL_FINALS_BY_SLOT = [
         'final' => 'ura_finale',

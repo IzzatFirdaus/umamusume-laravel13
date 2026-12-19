@@ -962,7 +962,7 @@ const CAREER_TURNS = props.careerTurns;
                                         Rise by repetition: four uses per level, capped at Lv5.
                                     </template>
                                     <template v-else-if="asks?.facility_level_source === 'team_rank'">
-                                        Rise with the team rank, not by repeated training.
+                                        Each facility follows the team grade for its stat.
                                     </template>
                                     <AbsenceValue
                                         v-else

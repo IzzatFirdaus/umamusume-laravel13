@@ -749,13 +749,11 @@ function setOwnership(position: number, ownership: 'OWNED' | 'RENTED'): void {
                         </tbody>
                     </table>
 
-                    <!-- The seven types, the group type's standing as a type of its own and the two
-                         catalogues' SSR counts are UMAMUSUME_REFERENCE.md §1.4.1, and the counts match
-                         this tree's own imported rows. -->
+                    <!-- Global Group cards, UMAMUSUME_REFERENCE.md §1.4.1, December update. -->
                     <p class="mt-3 text-xs text-ink-muted">
                         Seven types in total, and {{ typeLabel('group') }} is a type rather than a flag on another one.
-                        Global holds 115 SSR cards against JP's 312, so the two catalogues are not
-                        interchangeable.
+                        A {{ typeLabel('group') }} card takes one deck slot, even when it features several characters.
+                        Global and JP have different card pools.
                     </p>
                 </section>
             </div>

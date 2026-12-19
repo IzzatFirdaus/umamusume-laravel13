@@ -541,7 +541,7 @@ const veteransShown = computed<number>(() => props.recentVeterans.rows.length);
                                 </div>
                                 <p class="text-xs text-ink-muted">
                                     <template v-if="props.needsYou.dataStatus.verified_at">
-                                        Verified {{ props.needsYou.dataStatus.verified_at }} &middot; {{ props.needsYou.dataStatus.source }}
+                                        Default scenario data verified {{ props.needsYou.dataStatus.verified_at }} &middot; {{ props.needsYou.dataStatus.source }}
                                     </template>
                                     <AbsenceValue
                                         v-else
