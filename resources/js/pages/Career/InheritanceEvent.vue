@@ -632,11 +632,11 @@ const statusGlyphClass = (status: Milestone['status']): string => {
                 <div class="mt-2 grid max-w-3xl grid-cols-2 gap-3 text-sm @4xl:grid-cols-4">
                     <label class="flex flex-col gap-1">
                         <span class="text-ink-muted">Turn *</span>
-                        <BaseInput ref="turnInput" v-model="form.turn" type="number" name="turn" min="1" max="72" required :error="form.errors.turn" />
+                        <BaseInput v-model="form.turn" type="number" name="turn" min="1" max="72" required :error="form.errors.turn" />
                     </label>
                     <label class="flex flex-col gap-1">
                         <span class="text-ink-muted">Source *</span>
-                        <BaseInput ref="sourceInput" v-model="form.source_name" name="source_name" maxlength="100" required :error="form.errors.source_name" />
+                        <BaseInput v-model="form.source_name" name="source_name" maxlength="100" required :error="form.errors.source_name" />
                     </label>
                     <label class="flex flex-col gap-1">
                         <span class="text-ink-muted">Choice (optional)</span>
