@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   test-packaged-exe:
-    if: ${{ github.event.repository.private && vars.TRAINERDESK_E1_PRIVATE_RUN == 'enabled' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)) }}
+    if: ${{ github.event.repository.private && vars.TRAINERDESK_E1_PRIVATE_RUN == 'enabled' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && contains(fromJSON('["push","workflow_dispatch","workflow_call"]'), github.event.workflow_run.event))) }}
     runs-on: windows-latest
     timeout-minutes: 30
     outputs:
@@ -105,7 +105,7 @@ jobs:
           if-no-files-found: ignore
 
   qualification:
-    if: ${{ always() && github.event.repository.private && vars.TRAINERDESK_E1_PRIVATE_RUN == 'enabled' }}
+    if: ${{ always() && github.event.repository.private && vars.TRAINERDESK_E1_PRIVATE_RUN == 'enabled' && (github.event_name != 'workflow_run' || contains(fromJSON('["push","workflow_dispatch","workflow_call"]'), github.event.workflow_run.event)) }}
     needs: [test-packaged-exe, gates]
     runs-on: windows-latest
     outputs:
@@ -137,7 +137,13 @@ jobs:
   # job to this tracked workflow keeps the gate under version control without changing that
   # repository policy.
   gates:
-    name: Repository gates (fast)
+    # Post-merge name: must stay unique across workflows so a required status
+    # check can never be satisfied by a different run.
+    name: Repository gates (fast, post-merge)
+    # On workflow_run, execute only for intended upstream events and from this
+    # repository. The gates job checks out the upstream head SHA, so it needs
+    # the same trust check as the artifact consumers below.
+    if: ${{ github.event_name != 'workflow_run' || (contains(fromJSON('["push","workflow_dispatch","workflow_call"]'), github.event.workflow_run.event) && github.event.workflow_run.head_repository.full_name == github.repository) }}
     runs-on: windows-latest
     timeout-minutes: 30
 
@@ -145,6 +151,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
         with:
+          persist-credentials: false
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           sparse-checkout-cone-mode: false
           sparse-checkout: |
