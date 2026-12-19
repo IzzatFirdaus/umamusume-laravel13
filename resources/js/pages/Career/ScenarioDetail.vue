@@ -29,13 +29,14 @@ const props = defineProps<{
         scenario: string | null;
         scenario_label: string;
         run_url: string;
+        timeline_url: string;
     };
     /** The scenario section `ScenarioSectionBuilder::scenarioSection()` composes for this run. */
     scenario: Record<string, unknown>;
     backUrl: string;
 }>();
 
-const { visiting, visitFailed } = useVisitState();
+const { visiting, visitFailed, visitOutcome } = useVisitState();
 
 const lede = `Review this run’s ${props.run.scenario_label} goals, rules and recorded progress.`;
 </script>
@@ -62,8 +63,10 @@ const lede = `Review this run’s ${props.run.scenario_label} goals, rules and r
         </template>
 
         <p v-if="visiting" role="status" class="mb-3 text-sm text-ink-muted">Loading…</p>
-        <p v-if="visitFailed" role="alert" class="mb-3 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
-            That screen did not load. Nothing was saved; try again.
+        <p v-if="visitFailed && visitOutcome === 'unknown'" role="alert" class="mb-3 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
+            That screen did not load. If you were recording a purchase, its outcome is unknown: check
+            <a class="underline" :href="props.run.timeline_url">the career timeline</a>
+            before trying again. Nothing was resent.
         </p>
 
         <!-- The region name is load-bearing, not decoration: the panel specs anchor on `region

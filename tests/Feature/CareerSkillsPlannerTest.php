@@ -887,4 +887,38 @@ final class CareerSkillsPlannerTest extends TestCase
         $this->assertStringNotContainsString('ground_type', $conditions);
         $this->assertStringNotContainsString('==', $conditions);
     }
+
+    /**
+     * U5: quote recovery for an unchanged selection. The source watch aborts a superseded request,
+     * discards a late response after abort, validates the quote shape, and gates purchase on a
+     * verified selection with no refusal. The node runner (tests/Unit/career-skills-planner-quote.test.mjs)
+     * proves the same flow against the real SFC; this source guard keeps the recovery rules visible here.
+     */
+    public function test_quote_recovery_drops_a_superseded_response_and_gates_purchase(): void
+    {
+        $source = (string) file_get_contents(base_path('resources/js/pages/Career/SkillsPlanner.vue'));
+
+        $this->assertStringContainsString('const controller = new AbortController();', $source);
+        $this->assertStringContainsString('onCleanup(() => controller.abort());', $source);
+        $this->assertStringContainsString('if (controller.signal.aborted) {', $source);
+        $this->assertStringContainsString("cache: 'no-store'", $source);
+        $this->assertStringContainsString("quoteState.value = 'failed';", $source);
+        $this->assertStringContainsString('selection.value?.refusal === null', $source);
+        // The failed state never renders a stale total: spend and remaining stay N/A until a fresh quote lands.
+        $this->assertStringContainsString('Could not price this selection. Change the selection to try again.', $source);
+    }
+
+    /**
+     * F9: the Skills planner ships its own URL so an unconfirmed write's copy can point the Trainer
+     * at the saved planner state without inventing a route on the client.
+     */
+    public function test_run_section_ships_the_planner_url_for_unconfirmed_write_verification(): void
+    {
+        $run = TrainingRun::factory()->create(['scenario' => 'trackblazer']);
+
+        $this->get(route('runs.skills.planner', $run))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('run.skills_url', route('runs.skills.planner', $run)));
+    }
 }

@@ -200,3 +200,29 @@ test('the catalog footer states that ADR-0030 stores base stats per form (N6.8)'
     await expect(footer).toBeVisible();
     await expect(page.getByText(/are not stored in this catalogue/)).toHaveCount(0);
 });
+
+/*
+ * D15 (source-only; browser runner not executed in this stage): the trainee list carries its
+ * applied query and its own list path onto each card's detail link, so the detail's Back link can
+ * restore the same filters and page on either entry URL.
+ */
+test('carries the applied trainee query and list origin onto the card detail link (D15)', async ({ page }) => {
+    await page.goto('/umamusume?search=special');
+    await page.locator('#app > *').first().waitFor();
+
+    const card = page.locator('#catalog-results > li').first();
+    if ((await card.count()) === 0) return;
+
+    const href = await card.getByRole('link').first().getAttribute('href');
+    expect(href).toBeTruthy();
+    const url = new URL(href as string, 'http://127.0.0.1');
+    expect(url.searchParams.get('search')).toBe('special');
+    expect(url.searchParams.get('from')).toBe('/umamusume');
+
+    await page.goto('/database/trainees?search=special');
+    await page.locator('#app > *').first().waitFor();
+    const databaseCard = page.locator('#catalog-results > li').first();
+    if ((await databaseCard.count()) === 0) return;
+    const databaseHref = await databaseCard.getByRole('link').first().getAttribute('href');
+    expect(new URL(databaseHref as string, 'http://127.0.0.1').searchParams.get('from')).toBe('/database/trainees');
+});

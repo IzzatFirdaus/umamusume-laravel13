@@ -350,8 +350,8 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
         <template #head>
             <PageHeader
                 eyebrow="Race decision"
-                title="Enter a race, or skip the turn"
-                description="Races pay fans, Skill Points and stat gains; a training turn usually pays more stats. Pick the race or close this screen."
+                title="Enter a race or train instead"
+                description="Races pay fans, Skill Points and stat gains; a training turn usually pays more stats. Pick the race, or train this turn on the Training screen."
             >
                 <template #actions>
                     <a
@@ -590,7 +590,7 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
                         {{ selected !== null ? selected.title + ' selected' : 'No race chosen' }}
                     </span>
                     <button type="button" class="btn btn-quiet min-h-11" :class="buttonClasses('ghost', 'sm')" disabled title="Undo is not available in this build; this screen proposes one.">Undo turn {{ undoableTurn }}</button>
-                    <a :href="trainingUrl" class="btn min-h-11 inline-flex items-center" :class="buttonClasses('secondary', 'sm')">Train instead</a>
+                    <a :href="trainingUrl" class="btn min-h-11 inline-flex items-center" :class="buttonClasses('secondary', 'sm')" title="Opens Training for this turn; no turn or race is recorded">Train instead</a>
                     <button
                         type="button"
                         class="btn btn-primary min-h-11" :class="buttonClasses('primary', 'sm')"

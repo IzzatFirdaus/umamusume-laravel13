@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import { careerHasEnded, RESULT_UNAVAILABLE_REASON } from '../../lib/career/resultAvailability';
 
 /*
  * The career stepper: the nine sections a run walks, in the wireframe's own shape
@@ -67,7 +68,8 @@ const STEPS: { key: string; label: string; href: (base: string) => string }[] = 
  * `training` does not, because the decision screen is the one a finished career has no turns left to
  * reach. Everything else stays reachable.
  */
-const hasEnded = (status: string): boolean => status === 'Completed' || status === 'Retired';
+// D11: one availability rule shared with the Timeline header and the Result screen.
+const hasEnded = (status: string): boolean => careerHasEnded(status);
 
 const reachable = (key: string): boolean => {
     if (props.status === undefined || props.status === '') {
@@ -87,7 +89,7 @@ const reachable = (key: string): boolean => {
     return true;
 };
 
-const UNAVAILABLE_REASON = 'Available when the career is completed';
+const UNAVAILABLE_REASON = RESULT_UNAVAILABLE_REASON;
 
 /**
  * The link's accessible name where the visible label collides with the global rail at mobile

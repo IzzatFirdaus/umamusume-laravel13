@@ -315,3 +315,37 @@ it('ships the turn the form opens on, one past the last logged (R7-32)', functio
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('write.prefill_turn', 68));
 });
+
+it('clears the bond change on a recorded event and keeps it on refusal or unconfirmed reply (U6)', function (): void {
+    $source = (string) file_get_contents(resource_path('js/pages/Career/EventDecision.vue'));
+
+    // The bond change is a per-event outcome like the note: the onSuccess block resets it beside
+    // the four fields it already cleared. Left behind, a nullable integer would ride onto the next
+    // event recorded with a blank field and the server would store the old value.
+    $successStart = strpos($source, 'onSuccess: () => {');
+    expect($successStart)->not->toBeFalse();
+
+    $successEnd = strpos($source, 'onHttpException: markUnconfirmed', $successStart);
+    expect($successEnd)->not->toBeFalse();
+
+    $onSuccess = substr($source, $successStart, $successEnd - $successStart);
+
+    // Only the success handler settles the draft, and only with `'confirmed'`: a validation refusal
+    // (no success callback), an unconfirmed transport/lost-reply reply (markUnconfirmed) and a
+    // cancel all keep the entered value. The clearing rule itself lives in
+    // `resources/js/lib/career/eventDecisionOutcome.ts` and is proved by
+    // tests/Unit/career-event-decision-outcome.test.mjs.
+    expect($onSuccess)
+        ->toContain("Object.assign(form, settledChoiceDraft(currentChoiceDraft(), 'confirmed'));")
+        ->not->toContain("'unconfirmed'")
+        ->and(substr_count($source, 'settledChoiceDraft('))->toBe(1);
+
+    $outcome = (string) file_get_contents(resource_path('js/lib/career/eventDecisionOutcome.ts'));
+    expect($outcome)->toContain('if (outcome !== \'confirmed\')')
+        ->and($outcome)->toContain("bond_delta: '',");
+
+    $draftStart = strpos($source, 'const currentChoiceDraft = (): ChoiceDraft => ({');
+    expect($draftStart)->not->toBeFalse();
+    $draft = substr($source, $draftStart, $successStart - $draftStart);
+    expect($draft)->toContain('bond_delta: form.bond_delta,');
+});

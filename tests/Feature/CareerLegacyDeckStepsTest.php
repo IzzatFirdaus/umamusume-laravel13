@@ -643,3 +643,47 @@ it('keeps every scenario name and deck vocabulary out of the two new components'
         expect($violations)->toBe([], "{$path} repeats: ".implode(', ', $violations));
     }
 });
+
+it('redirects to the deck only when the request asks for next=deck, and stays otherwise (U3)', function (): void {
+    $fixture = wizardFixture();
+    SetupDraft::write(['umamusume_id' => $fixture['trainee']->id, 'scenario' => 'ura_finale']);
+
+    $payload = draftLegacyPayload([
+        'legacies' => [
+            array_merge(draftLegacyPayload()['legacies'][0], ['legacy_id' => $fixture['parents'][0]]),
+            draftLegacyPayload()['legacies'][1],
+        ],
+    ]);
+
+    // Continue to deck: the allowlisted next value advances the wizard.
+    $this->put(route('career.legacy.store'), array_merge($payload, ['next' => 'deck']))
+        ->assertRedirect(route('career.deck'))
+        ->assertSessionHas('status', 'Legacy recorded.');
+
+    // Save and stay: no next (or a null next) stays on the step.
+    $this->put(route('career.legacy.store'), $payload)
+        ->assertRedirect(route('career.legacy'))
+        ->assertSessionHas('status', 'Legacy recorded.');
+
+    $this->put(route('career.legacy.store'), array_merge($payload, ['next' => null]))
+        ->assertRedirect(route('career.legacy'));
+
+    // Anything outside the allowlist is refused before the controller runs and stores nothing new.
+    $this->put(route('career.legacy.store'), array_merge($payload, ['next' => 'preflight']))
+        ->assertSessionHasErrors('next');
+});
+
+it('keeps the next step per press so Save and stay cannot inherit a refused Continue (U3)', function (): void {
+    $source = (string) file_get_contents(base_path('resources/js/pages/Career/LegacySelect.vue'));
+
+    // The next step is an argument of the save call, not shared form state set by a click.
+    expect($source)->toContain('const saving = (next: string | null = null): void => {')
+        ->and($source)->toContain('form.next = next;')
+        ->and($source)->toContain("@click=\"saving('deck')\"")
+        ->and($source)->toContain('@click="saving(null)"')
+        // The old shared-state assignment is gone: a refused Continue can no longer leave
+        // `form.next` holding 'deck' for the next press.
+        ->and($source)->not->toContain("form.next = 'deck'")
+        // The request contract is unchanged: the same `next` key rides the transform.
+        ->and($source)->toContain('next: data.next ?? null,');
+});

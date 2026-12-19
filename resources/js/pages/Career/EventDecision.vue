@@ -27,6 +27,7 @@ import { Head, useForm } from '@inertiajs/vue3';
 import { computed, nextTick, ref, watch } from 'vue';
 import { useVisitState } from '../../composables/useVisitState';
 import { undoTurnLabel } from '../../lib/career/turnDisplay';
+import { settledChoiceDraft, type ChoiceDraft } from '../../lib/career/eventDecisionOutcome';
 import { useImeSafeSubmit } from '../../composables/useImeSafeSubmit';
 import { BaseInput, BaseRadio, BaseSelect, BaseTextarea } from '../../components/Form';
 
@@ -179,23 +180,35 @@ watch(
 const choiceForm = ref<HTMLFormElement | null>(null);
 useImeSafeSubmit(choiceForm);
 
+const currentChoiceDraft = (): ChoiceDraft => ({
+    choice_index: form.choice_index,
+    choice_label: form.choice_label,
+    support_card_name: form.support_card_name,
+    origin_note: form.origin_note,
+    bond_delta: form.bond_delta,
+});
+
 const submitChoice = (): void => {
     if (!requiredFilled.value || form.processing) {
         return;
     }
     unconfirmed.value = false;
+    // F1F9 review 1: a retry must not inherit the previous refusal's error bag. The template shows
+    // `form.hasErrors` before `unconfirmed`, and Inertia keeps errors until a success or a new
+    // onError, so an aborted or 5xx retry would keep claiming the stale "server refused" state
+    // instead of the unconfirmed one. Clearing at dispatch lets a fresh refusal repopulate it.
+    form.clearErrors();
     form.post(props.write.action, {
         preserveScroll: true,
         onSuccess: () => {
             unconfirmed.value = false;
             // Only the per-choice fields clear. The source and event name stay put so the
             // just-recorded choice reappears in the picker as a known outcome, and nothing
-            // is left selected.
+            // is left selected. U6: the bond change is a per-event outcome like the note, so it
+            // clears with them; `settledChoiceDraft` is the one rule for what a confirmed write
+            // clears and what a refusal or unconfirmed reply keeps.
             form.clearErrors();
-            form.choice_index = null;
-            form.choice_label = '';
-            form.support_card_name = '';
-            form.origin_note = '';
+            Object.assign(form, settledChoiceDraft(currentChoiceDraft(), 'confirmed'));
             nextTick(() => document.getElementById('event-submit')?.focus());
         },
         onHttpException: markUnconfirmed,

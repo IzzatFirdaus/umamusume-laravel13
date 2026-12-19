@@ -266,29 +266,6 @@ form.turn = String(initialTurn);
 
 const alert = ref<HTMLElement | null>(null);
 const writeFields = ref<HTMLDetailsElement | null>(null);
-const turnInput = ref<{ $el?: HTMLElement } | HTMLElement | null>(null);
-const sourceInput = ref<{ $el?: HTMLElement } | HTMLElement | null>(null);
-
-/** The DOM element behind a component ref (a component exposes its root through `$el`). */
-const domElement = (target: unknown): HTMLElement | null => {
-    if (target instanceof HTMLElement) {
-        return target;
-    }
-    const inner = (target as { $el?: unknown } | null)?.$el;
-
-    return inner instanceof HTMLElement ? inner : null;
-};
-
-/** The input itself, whether the component exposes its root input or a wrapping element. */
-const inputControl = (target: unknown): HTMLElement | null => {
-    const el = domElement(target);
-
-    if (el === null) {
-        return null;
-    }
-
-    return el.matches('input, select, textarea') ? el : el.querySelector<HTMLElement>('input, select, textarea');
-};
 
 /*
  * D07: the required write fields live inside a collapsed disclosure below the submit area. On a
@@ -296,6 +273,12 @@ const inputControl = (target: unknown): HTMLElement | null => {
  * submitted with Source empty sees the field that blocked the record rather than an alert above a
  * shut disclosure. Choice is optional (matching `StoreInheritanceEventRequest`'s nullable rule), so
  * only Turn and Source are revealed and focused here.
+ *
+ * The native control is found by its own `id`/`name` in the document rather than through a component
+ * ref: `BaseInput` is multi-root (label/input, hint and error paragraphs), so Vue's `$el` is a
+ * fragment anchor Text node, not the input. The disclosure is opened and rendered first (nextTick),
+ * so the element exists and is visible before the focus attempt. The error paragraph's id (the
+ * `error-<id>` BaseInput owns) is already associated through `aria-describedby` when `:error` is set.
  */
 async function revealInvalidField(): Promise<void> {
     if (writeFields.value !== null && !writeFields.value.open) {
@@ -303,9 +286,11 @@ async function revealInvalidField(): Promise<void> {
     }
     await nextTick();
 
-    const candidate = form.errors.turn ? inputControl(turnInput.value)
-        : form.errors.source_name ? inputControl(sourceInput.value)
-            : null;
+    const candidate = (form.errors.turn
+        ? document.querySelector<HTMLElement>('input[name="turn"]')
+        : form.errors.source_name
+            ? document.querySelector<HTMLElement>('input[name="source_name"]')
+            : null) ?? writeFields.value?.querySelector<HTMLElement>('input[aria-invalid="true"]') ?? null;
 
     if (candidate !== null) {
         candidate.scrollIntoView({ block: 'center' });
@@ -354,6 +339,11 @@ const submitEvent = (): void => {
         return;
     }
     unconfirmed.value = false;
+    // F1F9 review 1: drop the previous refusal's error bag before dispatching, so an aborted or
+    // 5xx retry shows the unconfirmed state instead of the stale refusal alert (same template
+    // precedence as the Event Decision). A fresh refusal repopulates errors via onError and the
+    // hasErrors watch still reveals and focuses the first invalid field.
+    form.clearErrors();
     form.post(props.write.action, {
         preserveScroll: true,
         onSuccess: () => {
@@ -470,7 +460,11 @@ const statusGlyphClass = (status: Milestone['status']): string => {
             </p>
         </div>
 
-        <form ref="eventForm" @submit.prevent="submitEvent">
+        <!-- `novalidate` on purpose (BuildTarget.vue precedent): the server's Form Request is the
+             authority and its refusal is rendered in the page's own alert with the invalid field
+             revealed and focused. Native constraint validation would cancel the submit first with a
+             browser bubble, so `required` stays as semantics/AT hint while the server answers. -->
+        <form ref="eventForm" novalidate @submit.prevent="submitEvent">
             <section class="card" aria-labelledby="ancestry-heading">
                 <h2 id="ancestry-heading">Inheritance</h2>
                 <p class="sub">Two parents and two grandparents behind each, per the six-ancestor rule. A repeated ancestor contributes compatibility 0.</p>

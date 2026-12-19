@@ -433,3 +433,13 @@ it('keeps the guide path off every reference view it used to ship on', function 
             ->assertInertia(fn (Assert $page) => $page->missing('source.doc'));
     }
 });
+
+it('round-trips the race list query through the detail breadcrumb (D15)', function (): void {
+    $races = (string) file_get_contents(base_path('resources/js/pages/Database/Races.vue'));
+    $detail = (string) file_get_contents(base_path('resources/js/pages/Database/RaceDetail.vue'));
+
+    expect($races)->toContain('detailHrefWithOrigin(`/database/races/${id}`, page.url, \'/database/races\')')
+        ->and($races)->toContain(':href="detailHref(slot.id)"')
+        ->and($detail)->toContain("returnHref(page.url, ['/database/races'], '/database/races')")
+        ->and($detail)->toContain("{ label: 'Races', href: racesHref }");
+});

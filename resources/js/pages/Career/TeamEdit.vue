@@ -103,7 +103,7 @@ const props = defineProps<{
     scenarioDetailUrl: string;
 }>();
 
-const { visiting, visitFailed } = useVisitState();
+const { visiting, visitFailed, visitOutcome } = useVisitState();
 
 const lede = `Recorded team state for ${props.run.scenario_label}. `
     + 'Every figure is what this run recorded; a blank stays blank rather than reading as a zero.';
@@ -135,8 +135,9 @@ const rosterPayload = (): RosterPayload | null => props.roster ?? null;
         </template>
 
         <p v-if="visiting" role="status" class="mb-3 text-sm text-ink-muted">Loading…</p>
-        <p v-if="visitFailed" role="alert" class="mb-3 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
-            That screen did not load. Nothing was saved; try again.
+        <p v-if="visitFailed && visitOutcome === 'unknown'" role="alert" class="mb-3 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
+            That screen did not load. If you were saving team changes, their outcome is unknown: reload
+            this page to check the saved team before trying again. Nothing was resent.
         </p>
 
         <!-- The bento: a two-column grid that reflows to one column on a narrow measure. The overview

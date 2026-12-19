@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Legacy;
 
+use App\Enums\RunStatus;
 use App\Models\CharacterCard;
 use App\Models\Legacy\LegacySelectionPayload;
 use App\Models\TrainingRun;
@@ -37,7 +38,7 @@ final class VeteranRow
     /**
      * @return array{id: int, run_id: int, label: string, trainee: string, trainee_ja: string|null, scenario_label: string,
      *               status: string, status_label: string, tags: list<string>, notes: string|null,
-     *               hasSelection: bool, builder_url: string|null, veteran_url: string, portrait_url: string|null,
+     *               hasSelection: bool, builder_url: string|null, record_url: string|null, veteran_url: string, portrait_url: string|null,
      *               saved_at: string|null, blue: int, pink: int, unique: int, compare_url: string,
      *               transfer_url: string|null}
      *
@@ -71,7 +72,12 @@ final class VeteranRow
             'tags' => array_values(array_filter($veteran->tags ?? [], 'is_string')),
             'notes' => $veteran->notes,
             'hasSelection' => $payload !== null,
-            'builder_url' => $payload === null ? null : route('legacy.builder', $run),
+            'record_url' => $payload === null ? null : route('legacy.compare', ['runs' => [$run->id]]),
+            // A finished run's builder only redirects back to the Veteran (D13), so the row opens the
+            // read-only record instead; the editable builder is offered only on an Active run.
+            'builder_url' => $payload === null || $run->status !== RunStatus::Active
+                ? null
+                : route('legacy.builder', $run),
             'veteran_url' => route('veterans.show', $veteran),
             // The frame of the form this career was trained in, resolved server-side by the helper below.
             // The url is never composed in Vue (`ADR-0021` read half, `DESIGN.md` §4.7).

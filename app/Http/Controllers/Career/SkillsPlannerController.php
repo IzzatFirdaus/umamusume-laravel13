@@ -108,7 +108,7 @@ final class SkillsPlannerController extends Controller
     }
 
     /**
-     * @return array{id: int, trainee: string, trainee_ja: string|null, scenario_label: string, status_label: string, run_url: string, skills_sync_url: string}
+     * @return array{id: int, trainee: string, trainee_ja: string|null, scenario_label: string, status_label: string, run_url: string, skills_url: string, skills_sync_url: string}
      */
     private function runSection(TrainingRun $run): array
     {
@@ -121,6 +121,9 @@ final class SkillsPlannerController extends Controller
                 : 'No scenario set',
             'status_label' => $run->status->label(),
             'run_url' => route('runs.cockpit', $run),
+            // D04/F9: where the Trainer reloads the planner to verify an unconfirmed skills or
+            // build-target write before trying again. Skill and target state is not on the timeline.
+            'skills_url' => route('runs.skills.planner', $run),
             'skills_sync_url' => route('runs.skills.sync', $run),
         ];
     }

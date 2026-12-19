@@ -17,7 +17,8 @@ import BaseButton from '../Form/BaseButton.vue';
 import BaseCheckbox from '../Form/BaseCheckbox.vue';
 import CardCompare from './CardCompare.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
+import { detailHrefWithOrigin } from '../../lib/catalogOrigin';
 
 interface Effect {
     effect_id: number;
@@ -94,6 +95,13 @@ const props = defineProps<{
 const page = usePage();
 const errors = computed(() => (page.props.errors as Record<string, string | undefined> | undefined) ?? {});
 
+/**
+ * The detail address, carrying this list's applied query and which list it came from (`from`), so
+ * the card detail's way back restores the same rows on either entry path (D15). `card.url` holds
+ * the route; `from` is the allowlisted list path this component is mounted on.
+ */
+const detailHref = (url: string): string => detailHrefWithOrigin(url, page.url, props.filterPath);
+
 const rarity = ref(props.rarity ?? '');
 const type = ref(props.type ?? '');
 const status = ref(props.status ?? '');
@@ -124,30 +132,71 @@ const usedInDeck = ref(props.usedInDeck ?? false);
 const owned = ref(props.owned ?? false);
 const loading = ref(false);
 
-const selectedCards = ref<number[]>([]);
+/*
+ * One bounded, ordered selection collection (D01): up to three selected card RECORDS keyed by id,
+ * in the order they were chosen. The count, the eligibility rule and CardCompare's columns all read
+ * this one collection, so the trigger's count and the rendered columns cannot disagree. Records are
+ * refreshed from each received page (an updated row replaces its stored copy) and the collection
+ * survives Previous/Next; it resets, with an announcement, when the applied filters change.
+ */
+const selectedCards = ref<Card[]>([]);
 const showCompareModal = ref(false);
+const selectionNotice = ref('');
 
 const compareTriggerLabel = computed(() => `Compare (${selectedCards.value.length})`);
 const canCompare = computed(() => selectedCards.value.length >= 2);
-const compareDisabledReason = computed(() => {
-    if (selectedCards.value.length === 0) return 'select at least 2';
-    if (selectedCards.value.length === 1) return 'select at least 2';
-    return '';
-});
 
 const toggleCardSelection = (cardId: number): void => {
-    const index = selectedCards.value.indexOf(cardId);
+    selectionNotice.value = '';
+    const index = selectedCards.value.findIndex((card) => card.id === cardId);
     if (index === -1) {
         if (selectedCards.value.length >= 3) return; // Block 4th selection
-        selectedCards.value.push(cardId);
+        const row = props.cards.data.find((card) => card.id === cardId);
+        if (row !== undefined) {
+            selectedCards.value.push(row);
+        }
     } else {
         selectedCards.value.splice(index, 1);
     }
 };
 
 const isCardSelected = (cardId: number): boolean => {
-    return selectedCards.value.includes(cardId);
+    return selectedCards.value.some((card) => card.id === cardId);
 };
+
+// The applied filter signature (server props only, never draft form state). A change is a true
+// dataset change: the selected rows may not be in the new result at all, so the collection is
+// discarded and the reset is announced rather than left to imply stale selections still apply.
+const appliedSignature = (): string =>
+    JSON.stringify([
+        props.rarity, props.type, props.status, props.sort, String((props as any).pageSize ?? 25),
+        props.trainee, props.effects, props.usedInDeck, props.owned,
+    ]);
+
+watch(appliedSignature, (next, previous) => {
+    if (next === previous || selectedCards.value.length === 0) {
+        return;
+    }
+
+    const count = selectedCards.value.length;
+    selectedCards.value = [];
+    showCompareModal.value = false;
+    selectionNotice.value = `Filter changed. ${count} selected ${count === 1 ? 'card was' : 'cards were'} cleared; pick again from the new results.`;
+});
+
+// Refresh stored records from received props whenever the page changes (paging keeps the selection
+// and the records stay current). Ids not on this page keep their last received copy.
+watch(
+    () => props.cards.data,
+    (rows) => {
+        if (selectedCards.value.length === 0) {
+            return;
+        }
+
+        const byId = new Map(rows.map((card) => [card.id, card]));
+        selectedCards.value = selectedCards.value.map((card) => byId.get(card.id) ?? card);
+    },
+);
 
 const openCompareModal = (): void => {
     if (canCompare.value) {
@@ -157,12 +206,16 @@ const openCompareModal = (): void => {
 
 const closeCompareModal = (): void => {
     showCompareModal.value = false;
+    // Return focus to the trigger that opened the comparison, or a stable fallback when the trigger
+    // is no longer rendered (e.g. the result list emptied while the panel was open).
+    void nextTick(() => {
+        const trigger = document.getElementById('support-card-compare-trigger');
+        const fallback = document.getElementById('support-card-catalog-heading');
+        (trigger ?? fallback)?.focus();
+    });
 };
 
-const getSelectedCards = computed(() => {
-    // Filter the current page's cards to only selected ones
-    return props.cards.data.filter((card) => selectedCards.value.includes(card.id));
-});
+const getSelectedCards = computed(() => selectedCards.value);
 
 function applyFilters(): void {
     router.get(
@@ -224,7 +277,7 @@ function goToPage(page: number): void {
     <!-- The heading names the catalog this component lists, and it must differ from the page's own
          h1: the hosts are titled "Support cards" and "Support Cards", and a screen that says the
          same thing twice is the defect `tests/browser/ui-hygiene.spec.ts` reads every route for. -->
-    <h2 class="text-lg font-semibold text-[var(--color-ink-strong)]">Support card catalog</h2>
+    <h2 id="support-card-catalog-heading" tabindex="-1" class="text-lg font-semibold text-[var(--color-ink-strong)]">Support card catalog</h2>
 
     <!-- Control height is `h-11`, the value DESIGN.md §6.14 fixes for a form input and the one
          skills/index already carries, so the two filter surfaces measure the same in a browser. -->
@@ -307,12 +360,15 @@ function goToPage(page: number): void {
 
     </div>
 
-    <!-- Compare controls (C17) -->
-    <div v-if="cards.data.length > 0" class="card mt-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 p-4">
+    <!-- Compare controls (C17). D01: the collection survives paging and a filter change may empty
+         the result list while selections remain, so the controls stay rendered while any selection
+         exists (or rows are present), and the reset announcement survives an empty result. -->
+    <div v-if="cards.data.length > 0 || selectedCards.length > 0 || selectionNotice" class="card mt-4">
+        <div v-if="cards.data.length > 0" class="flex flex-wrap items-center justify-between gap-3 p-4">
             <div class="flex items-center gap-3">
                 <span class="text-sm text-ink-muted">{{ selectedCards.length }} of 3 selected</span>
                 <BaseButton
+                    id="support-card-compare-trigger"
                     variant="secondary"
                     size="sm"
                     :label="compareTriggerLabel"
@@ -327,6 +383,9 @@ function goToPage(page: number): void {
                 3 maximum, deselect one to add another
             </p>
         </div>
+        <p v-if="selectionNotice" role="status" class="px-4 py-3 text-xs text-ink-muted">
+            {{ selectionNotice }}
+        </p>
     </div>
 
     <p v-if="loading" role="status" class="mt-4 text-sm text-[var(--color-ink-muted)]">Loading results…</p>
@@ -398,7 +457,7 @@ function goToPage(page: number): void {
                     :url="card.artworkURL"
                     alt=""
                     size="size-12"
-                    :href="card.url"
+                    :href="detailHref(card.url)"
                     :link-label="card.name"
                     reserve
                 />
@@ -406,7 +465,7 @@ function goToPage(page: number): void {
                 <!-- The hit area is the link's own: the row is not a target (no `rowHref`, no row
                      handler), so the name link is the only way into the detail. `min-h-11` grows that
                      target to the house 44px bar (DESIGN.md §12, KI-29) without touching the type. -->
-                <Link :href="card.url" class="inline-flex min-h-11 items-center font-semibold text-[var(--color-ink-strong)] hover:underline transition-colors duration-150 ease-out">{{ card.name }}</Link>
+                <Link :href="detailHref(card.url)" class="inline-flex min-h-11 items-center font-semibold text-[var(--color-ink-strong)] hover:underline transition-colors duration-150 ease-out">{{ card.name }}</Link>
 
                 <RarityChip :label="card.rarity_label" :stars="card.rarity_stars" />
 

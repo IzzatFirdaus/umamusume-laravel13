@@ -19,6 +19,7 @@ interface Props {
         notes: string | null;
         hasSelection: boolean;
         builder_url: string | null;
+        record_url: string | null;
         veteran_url: string;
         /** The trainee's loopback portrait url, or null when the mirror holds no file. */
         portrait_url: string | null;
@@ -151,12 +152,12 @@ const offerTransfer = (): void => {
             {{ veteranResultClause(props.veteran.notes) }}
         </div>
 
-        <div v-if="props.veteran.builder_url" class="mt-2 flex flex-wrap gap-2">
+        <div v-if="props.veteran.builder_url || props.veteran.record_url" class="mt-2 flex flex-wrap gap-2">
             <a
-                :href="props.veteran.builder_url"
+                :href="(props.veteran.builder_url ?? props.veteran.record_url)!"
                 class="inline-flex min-h-11 items-center rounded-md border border-rule px-3 font-medium text-ink hover:bg-raised transition-colors duration-150 ease-out"
             >
-                Open in Legacy Lab
+                {{ props.veteran.builder_url ? 'Open in Legacy Lab' : 'View the frozen Legacy record' }}
             </a>
         </div>
     </div>

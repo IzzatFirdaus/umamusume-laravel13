@@ -99,7 +99,7 @@ const props = defineProps<{
     } | null;
 }>();
 
-const { visiting, visitFailed } = useVisitState();
+const { visiting, visitFailed, visitOutcome } = useVisitState();
 
 const statValue = (value: number | null): string => (value === null ? 'N/A' : String(value));
 
@@ -201,8 +201,8 @@ const bankable = [
         <template #title>{{ props.run.trainee }} · {{ props.run.scenario_label }}</template>
 
         <p v-if="visiting" role="status" class="mb-4 text-sm text-ink-muted">Loading…</p>
-        <p v-if="visitFailed" role="alert" class="mb-4 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
-            That screen did not load. Nothing was saved; try again.
+        <p v-if="visitFailed && visitOutcome === 'unknown'" role="alert" class="mb-4 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
+            That screen did not load. Try again.
         </p>
 
         <!-- The two unfinished states. Different absences, different doors: only the Active career
@@ -226,7 +226,10 @@ const bankable = [
                     :href="props.run.timeline_url"
                     class="inline-flex min-h-11 items-center rounded-md border border-rule px-3 font-medium text-ink hover:bg-raised transition-colors duration-150 ease-out"
                 >Career Timeline</a>
+                <!-- D11: one Cockpit door. The Active career already has its primary Back to the
+                     Cockpit link above; a retired career has none and keeps this read door. -->
                 <a
+                    v-if="props.empty.reason === 'retired'"
                     :href="props.run.run_url"
                     class="inline-flex min-h-11 items-center rounded-md border border-rule px-3 font-medium text-ink hover:bg-raised transition-colors duration-150 ease-out"
                 >Cockpit</a>

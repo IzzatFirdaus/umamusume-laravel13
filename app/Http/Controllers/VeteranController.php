@@ -129,6 +129,9 @@ final class VeteranController extends Controller
             // exclude a trainee by name, and the Lab's own scenario facet is where that belongs.
             'find_parents_url' => route('legacy.index', $filters['tags'] === [] ? [] : ['tags' => $filters['tags']]),
             'compare_url' => route('veterans.compare'),
+            // U9: the offer board is a reachable screen, so the library carries its door rather than
+            // leaving `/veterans/transfers` reachable only by typing the address.
+            'transfer_board_url' => route('veterans.transfers'),
             // The picker on the library now owns the selection, so the page states the cap from the
             // same constant the request enforces rather than repeating a number.
             'compare_max' => VeteranCompareRequest::MAX_VETERANS,
@@ -180,8 +183,9 @@ final class VeteranController extends Controller
             // The two parents, as the run records them. The six-node graph is not re-rendered here:
             // `components/legacy/AncestryNode.vue` is an editable node (pick control, options, field
             // errors) and mapping it read-only would be a second copy of `Legacy/Builder.vue`'s shape.
-            // `ponytail:` the graph lives at `legacy.builder`, which this row links to when a read-back
-            // exists; promote it to a shared read-only renderer when a second screen needs the nodes.
+            // `ponytail:` the frozen graph is read at `legacy.compare` for this one run (`record_url`,
+            // read-only), which this row prints when a read-back exists; promote it to a shared
+            // read-only renderer when a second screen needs the nodes.
             'parents' => [
                 'a' => $run->inheritanceParentA?->name,
                 'b' => $run->inheritanceParentB?->name,
@@ -214,6 +218,8 @@ final class VeteranController extends Controller
             // The two doors the detail page carries, supplied server-side so the page spells no URL.
             // (AUD-20261102-028 F-01)
             'libraryUrl' => route('veterans.index'),
+            // U9: the board the Offer for Transfer action feeds, reachable from the Veteran's page.
+            'transferBoardUrl' => route('veterans.transfers'),
             'sourcesUrl' => route('database.sources'),
             'traineeUrl' => route('catalog.show', $run->umamusume->slug),
             // The frame of the form this career was trained in — the run's own chosen costume, falling back

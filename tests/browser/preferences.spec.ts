@@ -424,12 +424,16 @@ test('the Data card offers the export and the backup, and the backup is a real w
     // each one is. This build's backup is server-side and reports the path it wrote, so the
     // control is never an inert button.
     const card = page.locator('.card', { has: page.getByRole('heading', { name: 'Data', exact: true }) }).first();
-    const exportLink = card.getByRole('link', { name: /Export everything as JSON/ });
+    const exportLink = card.getByRole('link', { name: 'Download JSON export' });
     await expect(exportLink).toHaveAttribute('href', /export/);
     await expect(card.getByRole('button', { name: 'Write a backup' })).toBeVisible();
     await expect(
-        card.getByText('Export is a file download. A backup is a complete copy you can restore from.'),
+        card.getByText('The JSON export lists your careers, turn entries, Veterans and saved settings.'),
     ).toBeVisible();
+    await expect(
+        card.getByText('Full recovery uses a backup: a complete copy you can restore from.'),
+    ).toBeVisible();
+    await expect(card.getByRole('link', { name: /Export everything/ })).toHaveCount(0);
 
     // The backup writes a snapshot and says where it went.
     await card.getByRole('button', { name: 'Write a backup' }).click();
@@ -508,8 +512,12 @@ test('Reset layout to defaults is a two-click confirm that commits', async ({ pa
         await expect(confirm).toHaveAttribute('aria-label', /five seconds/);
 
         await confirm.click();
-        await expect(saved).toBeVisible();
-        // The committed state, not just the flash: Standard is what reset restores, and it has to
+        // D23/F5c: the reset announces itself through its own dedicated status once the matching
+        // receipt lands; it never sets the ordinary `Preferences saved.` flash.
+        await expect(
+            page.getByRole('status').filter({ hasText: 'Layout reset to defaults.' }),
+        ).toBeVisible();
+        // The committed state, not just the status: Standard is what reset restores, and it has to
         // survive a reload to prove the write rather than a client-only repaint.
         await ready(page);
         await expect(standard).toBeChecked();
@@ -625,4 +633,131 @@ test('a layout reset preserves unrelated unsaved edits and announces pending the
             // A failed restore must not replace the assertion failure that caused it.
         }
     }
+});
+
+
+/*
+ * F5c (authored; browser runner not executed in this stage, Gate #294): the layout reset announces
+ * each failure path through its own `resetStatus`, never through the ordinary `Preferences saved.`
+ * flash, and never claims a confirmed reset. The PUT is mocked at the Inertia response boundary:
+ * missing receipt fields keep a 200 for `onSuccess` to reject, an HTTP exception and a dropped
+ * connection take the error callbacks, and an unattended arm expires after five seconds.
+ */
+async function currentInertiaPage(page: import('@playwright/test').Page): Promise<Record<string, unknown>> {
+    return page.evaluate(() => {
+        const source = document.querySelector('script[data-page="app"][type="application/json"]')?.textContent ?? '{}';
+
+        return JSON.parse(source) as Record<string, unknown>;
+    });
+}
+
+test('expires an unconfirmed reset arm without changing anything (F5c)', async ({ page }) => {
+    await page.clock.install();
+    await ready(page);
+
+    const compact = page.getByLabel(/^Compact/);
+    await expect(page.getByLabel(/^Standard/)).toBeChecked();
+
+    await page.getByRole('button', { name: 'Reset layout to defaults' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Reset armed.' })).toBeVisible();
+
+    await page.clock.fastForward(5_000);
+    await expect(page.getByRole('status').filter({ hasText: 'Reset not confirmed; nothing changed.' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Reset layout to defaults' })).toBeVisible();
+    await expect(compact).not.toBeChecked();
+});
+
+test('announces an unconfirmed reset when the receipt does not match (F5c)', async ({ page }) => {
+    await ready(page);
+
+    const payload = await currentInertiaPage(page) as {
+        props?: Record<string, unknown> & { app?: { preferencesRevision?: string | null } };
+        [key: string]: unknown;
+    };
+    // Committed-shaped receipt whose request id belongs to another dispatch: the only failing check
+    // is `flash.appearanceReadId !== requestId` inside `committedReceipt`. The shared prop
+    // `props.flash` is what `Edit.vue` reads; top-level `flash` is kept identical for the banner.
+    const receipt = {
+        status: 'Preferences saved.',
+        preferencesOutcome: 'committed',
+        appearanceReadId: 'not-this-request',
+        preferencesSavedRevision: payload.props?.app?.preferencesRevision ?? null,
+    };
+    let put = 0;
+    await page.route('**/preferences', (route) => {
+        if (route.request().method() !== 'PUT') {
+            return route.continue();
+        }
+
+        put += 1;
+
+        return route.fulfill({
+            status: 200,
+            headers: { 'X-Inertia': 'true' },
+            json: {
+                ...payload,
+                props: {
+                    ...(payload.props ?? {}),
+                    flash: receipt,
+                },
+                flash: receipt,
+            },
+        });
+    });
+
+    await page.getByRole('button', { name: 'Reset layout to defaults' }).click();
+    await page.getByRole('button', { name: 'Reset?' }).click();
+
+    await expect(
+        page.getByRole('status').filter({ hasText: 'Layout reset not confirmed. Your draft is retained.' }),
+    ).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Preferences saved.' })).toHaveCount(0);
+    await expect(page.getByRole('status').filter({ hasText: 'Layout reset to defaults.' })).toHaveCount(0);
+    expect(put).toBe(1);
+});
+
+test('announces a refused reset when the server answers with an HTTP exception (F5c)', async ({ page }) => {
+    await ready(page);
+
+    await page.route('**/preferences', async (route) => {
+        if (route.request().method() === 'PUT') {
+            await route.fulfill({ status: 500, contentType: 'text/plain', body: 'Server error' });
+
+            return;
+        }
+
+        await route.continue();
+    });
+
+    await page.getByRole('button', { name: 'Reset layout to defaults' }).click();
+    await page.getByRole('button', { name: 'Reset?' }).click();
+
+    await expect(
+        page.getByRole('status').filter({ hasText: 'The server did not confirm the layout reset. Your draft is retained.' }),
+    ).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Layout reset to defaults.' })).toHaveCount(0);
+});
+
+test('announces a lost reply on reset and never replays it (F5c)', async ({ page }) => {
+    await ready(page);
+
+    let put = 0;
+    await page.route('**/preferences', (route) => {
+        if (route.request().method() === 'PUT') {
+            put += 1;
+
+            return route.abort();
+        }
+
+        return route.continue();
+    });
+
+    await page.getByRole('button', { name: 'Reset layout to defaults' }).click();
+    await page.getByRole('button', { name: 'Reset?' }).click();
+
+    await expect(
+        page.getByRole('status').filter({ hasText: 'The connection ended before the layout reset was confirmed. Your draft is retained.' }),
+    ).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Layout reset to defaults.' })).toHaveCount(0);
+    expect(put).toBe(1);
 });

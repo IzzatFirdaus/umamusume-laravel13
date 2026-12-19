@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AppLayout from '../../layouts/AppLayout.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import DatabaseNav from '../../components/database/DatabaseNav.vue';
 import AbsenceValue from '../../components/AbsenceValue.vue';
+import { returnHref } from '../../lib/catalogOrigin';
 
 interface Reward {
     item: number;
@@ -57,6 +58,17 @@ const props = defineProps<{
     slot: Slot;
     facts: Fact[];
 }>();
+
+const page = usePage();
+
+/**
+ * The race list this detail was opened from (D15): allowlisted to `/database/races`, the same
+ * shape as `Skills/Show.vue`. The applied race query (search, facets, sort, direction, page,
+ * pageSize) rides along; only the `from` marker is dropped.
+ */
+const racesHref = computed<string>(() =>
+    returnHref(page.url, ['/database/races'], '/database/races'),
+);
 
 const rewards = computed<Reward[]>(() => {
     if (!props.slot.reward_summary) return [];
@@ -115,7 +127,7 @@ const visibleFacts = computed(() => props.facts.filter((fact) => !groupedFacts.h
 </script>
 
 <template>
-    <AppLayout :breadcrumb="[{ label: 'Database', href: '/database' }, { label: 'Races', href: '/database/races' }, { label: props.slot.title }]" >
+    <AppLayout :breadcrumb="[{ label: 'Database', href: '/database' }, { label: 'Races', href: racesHref }, { label: props.slot.title }]" >
         <Head :title="props.slot.title" />
         <template #head>
             <PageHeader eyebrow="Race" :title="props.slot.title" />

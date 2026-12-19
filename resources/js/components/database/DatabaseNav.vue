@@ -11,15 +11,16 @@
  * filled pill's `on-brand-chrome` if the hub took the item state as well.
  *
  * Three areas have two live URLs (`/umamusume` and `/database/trainees`, and the same for support
- * cards and skills). The aliases keep the right item current on both.
+ * cards and skills). The aliases keep the right item current on both; the href is the dedicated
+ * Database list so the area strip leads to the database views rather than the library copies (D15).
  */
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 const AREAS: ReadonlyArray<{ label: string; href: string; aliases?: string[] }> = [
-    { label: 'Trainees', href: '/umamusume', aliases: ['/database/trainees'] },
-    { label: 'Support cards', href: '/support-cards', aliases: ['/database/supports'] },
-    { label: 'Skills', href: '/skills', aliases: ['/database/skills'] },
+    { label: 'Trainees', href: '/database/trainees', aliases: ['/umamusume'] },
+    { label: 'Support cards', href: '/database/supports', aliases: ['/support-cards'] },
+    { label: 'Skills', href: '/database/skills', aliases: ['/skills'] },
     { label: 'Races', href: '/database/races' },
     { label: 'Scenarios', href: '/database/scenarios' },
     { label: 'Events', href: '/database/events' },

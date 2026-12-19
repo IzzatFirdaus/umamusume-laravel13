@@ -195,3 +195,19 @@ test('prints the shell-density info banner above the body grid', async ({ page }
     // It reads before the body's first region, so the note is not discovered mid-page.
     expect(await top(banner)).toBeLessThan(await top(stats(page)));
 });
+
+/*
+ * U4 (source-only; browser runner not executed in this stage): a closed run with zero recorded turns
+ * is not sent to Training. The empty prompt is Active-only, "Where to go" drops the turn doors on a
+ * closed run, and the Career result door follows the ended rule.
+ */
+test('keeps a zero-turn ended run away from Training and states its closed outcome (U4)', async () => {
+    const fs = await import('node:fs');
+    const source = fs.readFileSync('resources/js/pages/Career/Cockpit.vue', 'utf8');
+
+    expect(source).toContain("const empty = computed(() => props.run.status === 'Active' && props.header.turn === 0);");
+    expect(source).toContain('v-if="!isActive"');
+    expect(source).toMatch(/if \(isActive\.value\) \{\s*links\.push\(\{ label: 'Training decision', href: props\.run\.training_url \}\);/s);
+    expect(source).toContain("if (careerHasEnded(props.run.status)) {");
+    expect(source).toContain("v-if=\"props.run.status === 'Completed' && props.header.turn > 0\"");
+});

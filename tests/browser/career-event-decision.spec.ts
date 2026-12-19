@@ -240,3 +240,73 @@ test('a lost write reply shows an unconfirmed outcome, keeps the entries and lin
 
     await page.unroute(writePattern);
 });
+
+/*
+ * U6 (browser runner not executed in this stage; Gate #294): the bond change clears with the other
+ * per-choice fields only after a confirmed write. A server validation refusal arrives as the
+ * Laravel redirect's Inertia page response (200, `X-Inertia: true`, props.errors with the field
+ * error bag); a lost reply aborts the write request. Both keep every entered field, bond change
+ * included.
+ */
+test('clears the bond change after a recorded event and keeps it on a refused or unconfirmed one (U6)', async ({ page }) => {
+    const runUrl = await openEventDecision(page);
+    const runId = runUrl.match(/\/training-runs\/(\d+)/)?.[1] ?? '';
+    const writePattern = `**/training-runs/${runId}/events`;
+
+    await page.getByText('Where this event came from (required to record)').click();
+    await page.selectOption('select[name="event_type"]', { value: 'SupportCard' });
+    await page.locator('input[name="source_name"]').fill('The reporter asks for a quote');
+    await page.locator('input[name="choice_label"]').fill('Say something kind.');
+    await page.locator('input[name="bond_delta"]').fill('5');
+
+    // The validation refusal response Laravel's redirect lands on: a 200 Inertia page whose
+    // props.errors carries the field error bag, built from the page's own data-page payload.
+    const refusal = await page.evaluate(() => {
+        const source = document.querySelector('script[data-page="app"][type="application/json"]')?.textContent ?? '{}';
+        const payload = JSON.parse(source) as { props?: Record<string, unknown> };
+
+        return {
+            ...payload,
+            props: { ...(payload.props ?? {}), errors: { bond_delta: 'The bond change must be a whole number.' } },
+        };
+    });
+
+    await page.route(writePattern, (route) => route.request().method() === 'POST'
+        ? route.fulfill({ status: 200, headers: { 'X-Inertia': 'true' }, json: refusal })
+        : route.continue());
+
+    await page.getByRole('button', { name: 'Record event' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'The server refused this event. Nothing was saved.' })).toBeVisible();
+    await expect(page.locator('input[name="bond_delta"]')).toHaveValue('5');
+    await expect(page.locator('input[name="bond_delta"]')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('input[name="bond_delta"]')).toHaveAttribute('aria-describedby', 'error-bond_delta');
+    await expect(page.locator('#error-bond_delta')).toContainText('The bond change must be a whole number.');
+    await expect(page.locator('input[name="choice_label"]')).toHaveValue('Say something kind.');
+
+    await page.unroute(writePattern);
+
+    // A lost reply is unconfirmed, not proof nothing was saved: fields stay, and no replay happens.
+    let posts = 0;
+    await page.route(writePattern, (route) => {
+        if (route.request().method() === 'POST') {
+            posts += 1;
+            return route.abort();
+        }
+
+        return route.continue();
+    });
+    await page.getByRole('button', { name: 'Record event' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'Event not confirmed. It may already be saved.' })).toBeVisible();
+    await expect(page.locator('input[name="bond_delta"]')).toHaveValue('5');
+    await expect(page.locator('input[name="choice_label"]')).toHaveValue('Say something kind.');
+    expect(posts).toBe(1);
+
+    await page.unroute(writePattern);
+
+    // A recorded event clears the per-choice fields, bond change included, and leaves no reuse.
+    await page.getByRole('button', { name: 'Record event' }).click();
+    await expect(page.getByText('Event choice recorded.')).toBeVisible(WRITE);
+    await expect(page.locator('input[name="bond_delta"]')).toHaveValue('');
+    await expect(page.locator('input[name="choice_label"]')).toHaveValue('');
+    await expect(page.locator('input[name="bond_delta"]')).toHaveAttribute('aria-invalid', 'false');
+});

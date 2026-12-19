@@ -803,3 +803,14 @@ it('prints the recorded chain on the page instead of a fixed "not recorded" (N3.
         // page's other "not recorded" strings ("Surface not recorded") are prose and stay.
         ->and($source)->not->toContain('>not recorded</span>');
 });
+
+it('offers the training alternative as a plain link and names it in the heading (D17)', function (): void {
+    $source = (string) file_get_contents(base_path('resources/js/pages/Career/RaceDecision.vue'));
+
+    // D17: the heading names training instead; the alternative is an anchor (a GET, so it cannot
+    // record or advance a turn) to the run's training URL.
+    expect($source)->toContain('Enter a race or train instead')
+        ->and($source)->toContain('href="trainingUrl"')
+        ->and($source)->toContain('>Train instead</a>')
+        ->and($source)->not->toContain('or skip the turn');
+});

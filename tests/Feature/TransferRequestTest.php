@@ -258,3 +258,69 @@ it('carries the board paging url so a page move stays on the board', function ()
             ->where('transfersUrl', route('veterans.transfers'))
             ->where('veteransIndexUrl', route('veterans.index')));
 });
+
+/*
+ * U9: the offer board is discoverable from the library and from a Veteran's own page, and its route
+ * redirects stay on the board. Tab paging and the short-list fallback are read in source here; the
+ * browser runner is under Gate #294 and was not executed.
+ */
+it('offers the transfer board from the library and from a Veteran page (U9)', function (): void {
+    $veteran = Veteran::factory()->create();
+
+    test()->get(route('veterans.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Veterans/Index')
+            ->where('transfer_board_url', route('veterans.transfers')));
+
+    test()->get(route('veterans.show', $veteran))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Veterans/Show')
+            ->where('transferBoardUrl', route('veterans.transfers')));
+
+    $index = (string) file_get_contents(base_path('resources/js/pages/Veterans/Index.vue'));
+    $show = (string) file_get_contents(base_path('resources/js/pages/Veterans/Show.vue'));
+
+    expect($index)->toContain(':href="props.transfer_board_url"')
+        ->and($show)->toContain(':href="props.transferBoardUrl"')
+        ->and($show)->toContain('>Transfer requests</a>');
+});
+
+it('offers a Veteran, keeps the offer on the board, and redirects complete and withdraw to it (U9)', function (): void {
+    $veteran = Veteran::factory()->create();
+
+    test()->post(route('veterans.transfers.store', $veteran), ['reward' => ['star_pieces' => 3]])
+        ->assertRedirect(route('veterans.show', $veteran))
+        ->assertSessionHas('success', 'Veteran offered for transfer.');
+
+    $transfer = TransferRequest::query()->where('veteran_id', $veteran->id)->firstOrFail();
+
+    // The Veteran's page now points at the board (transfer_url is null once an offer is active).
+    test()->get(route('veterans.show', $veteran))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Veterans/Show')
+            ->where('transferUrl', null)
+            ->where('transferBoardUrl', route('veterans.transfers')));
+
+    test()->delete(route('transfers.withdraw', $transfer))
+        ->assertRedirect(route('veterans.transfers'))
+        ->assertSessionHas('success', 'Transfer offer withdrawn.');
+
+    expect($transfer->fresh()->status)->toBe(TransferRequest::STATUS_WITHDRAWN);
+});
+
+it('reads the tab fallback, pager and focus handling for a short list after page two (U9)', function (): void {
+    $source = (string) file_get_contents(base_path('resources/js/pages/Veterans/TransferRequests.vue'));
+
+    // The out-of-range page prints a "Go to first page" fallback rather than an empty tab.
+    expect($source)->toContain('currentList.current_page > currentList.last_page')
+        ->and($source)->toContain('Go to first page')
+        // A pager move carries the active tab and page, and refocuses the tab afterwards.
+        ->and($source)->toMatch('/router\.get\(props\.transfersUrl, \{ tab: activeTab\.value, page: pageNum \}, \{\s*onSuccess: \(\) => \{ document\.getElementById\(\'tab-\' \+ activeTab\.value\)\?\.focus\(\); \},\s*\}\);/s')
+        // The chosen tab is written into the address so a reload returns to it.
+        ->and($source)->toContain("url.searchParams.set('tab', key)")
+        // The tab query is only read once on mount, so a tab switch is not overwritten by the prop.
+        ->and($source)->toContain("const query = new URL(page.url, location.origin).searchParams.get('tab');");
+});

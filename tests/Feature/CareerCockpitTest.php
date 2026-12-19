@@ -521,16 +521,18 @@ it('delivers the zero-turn and one-turn header for every run status', function (
 
 it('shows the empty-career state only while the career is active and the closed summary otherwise', function (): void {
     // The rendered sections are client-side Vue, so this is a source assertion against the template
-    // that makes both branches true at once. `empty` is `header.turn === 0` and `!isActive` is every
-    // Completed or Retired run; an ungated `v-if="empty"` rendered the empty-state panel beside the
-    // closed summary for a closed run with no recorded turn (UX audit U4). The empty panel is now
-    // gated by `isActive`; Active with zero turns still matches (both terms true).
+    // that makes both branches true at once. After reconciling the UX U4 fix with the Batch 06
+    // C-1/C-2 gate, `empty` itself is `Active && header.turn === 0` and `!isActive` covers every
+    // Completed or Retired run; an ungated `v-if="empty"` previously rendered the empty-state panel
+    // beside the closed summary for a closed run with no recorded turn (UX audit U4). The empty
+    // panel now reads `v-if="empty"` with `empty` carrying the Active gate; Active with zero turns
+    // still matches (both terms true).
     $source = (string) file_get_contents(base_path('resources/js/pages/Career/Cockpit.vue'));
 
-    expect($source)->toContain('const empty = computed(() => props.header.turn === 0);')
+    expect($source)->toContain("const empty = computed(() => props.run.status === 'Active' && props.header.turn === 0);")
         ->and($source)->toContain("const isActive = computed((): boolean => props.run.status === 'Active');")
-        ->and($source)->toContain('v-if="empty && isActive"')
-        ->and($source)->not->toContain('v-if="empty"')
+        ->and($source)->toContain('v-if="empty"')
+        ->and($source)->not->toContain('v-if="empty && isActive"')
         // Positive control: the closed summary keeps its own `!isActive` gate.
         ->and($source)->toContain('v-if="!isActive"');
 });
@@ -1182,4 +1184,74 @@ it('owes no mandatory calendar to a run that names no scenario', function (): vo
         ->assertInertia(fn (Assert $page) => $page
             ->has('advisor.decision.objectives', 0)
             ->has('scenario.objectives', 0));
+});
+
+/*
+ * U4: the Cockpit's separate empty and ended branches, crossed with the three run states at zero and
+ * one recorded turn. A closed run with no turns is not waiting for a first turn: it keeps the closed
+ * outcome, leaves the Training prompt out, and still offers no turn door; the Career result door is
+ * the ended rule (D11) and appears only once the career has ended.
+ */
+it('keeps the empty prompt on an Active run and shows the closed outcome on a zero-turn ended run (U4)', function (): void {
+    $active = cockpitRun(['scenario' => 'unity_cup', 'status' => RunStatus::Active], turns: 0);
+    $activeOne = cockpitRun(['scenario' => 'unity_cup', 'status' => RunStatus::Active], turns: 1, energy: 70);
+    $completed = cockpitRun(['scenario' => 'ura_finale', 'status' => RunStatus::Completed], turns: 0);
+    $completedOne = cockpitRun(['scenario' => 'ura_finale', 'status' => RunStatus::Completed], turns: 1, energy: 70);
+    $retired = cockpitRun(['scenario' => 'ura_finale', 'status' => RunStatus::Retired], turns: 0);
+    $retiredOne = cockpitRun(['scenario' => 'ura_finale', 'status' => RunStatus::Retired], turns: 1, energy: 70);
+
+    foreach ([[$active, 0], [$activeOne, 1], [$completed, 0], [$completedOne, 1], [$retired, 0], [$retiredOne, 1]] as [$run, $turns]) {
+        $this->get(route('runs.cockpit', $run))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Career/Cockpit')
+                ->where('run.status', $run->status->value)
+                ->where('header.turn', $turns)
+                ->where('header.logged_turns', $turns));
+    }
+
+    $source = (string) file_get_contents(base_path('resources/js/pages/Career/Cockpit.vue'));
+
+    // The empty branch is an Active-only state; a closed run prints the summary instead.
+    expect($source)->toContain("const empty = computed(() => props.run.status === 'Active' && props.header.turn === 0);")
+        ->and($source)->toContain('v-if="!isActive"')
+        // The turn doors belong to the Active branch of "Where to go".
+        ->and($source)->toMatch('/if \(isActive\.value\) \{\s*links\.push\(\{ label: \'Training decision\', href: props\.run\.training_url \}\);/s')
+        ->and($source)->not->toMatch('/const links[^;]*Training decision/s')
+        // The closed run keeps its outcome ahead of the doors.
+        ->and($source)->toContain("return props.header.turn > 0 ? `Retired at \${turnPhrase.value}` : 'Retired';")
+        // A completed run with no logged turn prints the absence phrase, not a bare zero.
+        ->and($source)->toContain("v-if=\"props.run.status === 'Completed' && props.header.turn > 0\"");
+});
+
+it('gives a zero-turn completed run no fabricated turn, year or energy in the header props (U4)', function (): void {
+    $run = cockpitRun(['scenario' => 'ura_finale', 'status' => RunStatus::Completed], turns: 0);
+
+    $this->get(route('runs.cockpit', $run))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('header.turn', 0)
+            ->where('header.year_label', null)
+            ->where('header.energy', null));
+});
+
+/*
+ * F8: the header primary uses the same ended rule as Where to go, the stepper and the Timeline.
+ * Completed and Retired both carry the Career result door; Active never does.
+ */
+it('gates the header primary on the shared ended rule for both terminal states (F8)', function (): void {
+    $source = (string) file_get_contents(base_path('resources/js/pages/Career/Cockpit.vue'));
+    $headerStart = strpos($source, 'const headAction = computed(');
+    expect($headerStart)->not->toBeFalse();
+    $header = substr($source, $headerStart, strpos($source, 'const teamStatGrades', $headerStart) - $headerStart);
+
+    expect($header)
+        ->toContain('return careerHasEnded(props.run.status)')
+        ->toContain("{ label: 'Career result', href: props.run.result_url }")
+        ->not->toContain("props.run.status === 'Completed'");
+
+    // Where to go reads the same shared helper; the stepper/Timeline own tests pin the rule.
+    expect($source)
+        ->toContain('if (careerHasEnded(props.run.status)) {')
+        ->not->toContain('a retired one has no result');
 });

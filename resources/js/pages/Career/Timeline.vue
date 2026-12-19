@@ -21,6 +21,7 @@ import { latestLoggedTurn } from '../../lib/career/turnDisplay';
 import Sparkline from '../../components/ui/Sparkline.vue';
 import AbsenceValue from '../../components/AbsenceValue.vue';
 import CareerReferencePanel, { type CareerReferencePayload } from '../../components/career/CareerReferencePanel.vue';
+import { careerResultAvailable, RESULT_UNAVAILABLE_REASON } from '../../lib/career/resultAvailability';
 
 const props = defineProps<{
     run: {
@@ -28,6 +29,7 @@ const props = defineProps<{
         trainee: string;
         trainee_ja: string | null;
         scenario_label: string;
+        status: string;
         status_label: string;
         /** The run's stored position, where it has one: the undo label's fallback (R7-32). */
         career_position: { turn_index: number } | null;
@@ -89,7 +91,7 @@ const props = defineProps<{
     reference?: CareerReferencePayload | null;
 }>();
 
-const { visiting, visitFailed } = useVisitState();
+const { visiting, visitFailed, visitOutcome } = useVisitState();
 
 // Filter state is local-only: the rail is a presentation over an already-fetched list.
 const activeKinds = ref<string[]>([]);
@@ -213,6 +215,7 @@ const undoableTurn = computed(() =>
     }),
 );
 const resultUrl = computed(() => props.run.cockpit_url.replace(/\/cockpit$/, '/result'));
+const resultAvailable = computed<boolean>(() => careerResultAvailable(props.run.status));
 
 const phaseCount = (head: string): number => props.entries.filter((entry) => entry.position.startsWith(head)).length;
 
@@ -250,6 +253,7 @@ const finaleText = computed(() => {
     <CareerLayout
         :trainee="props.run.trainee"
         :scenario-label="props.run.scenario_label"
+        :status="props.run.status"
         :status-label="props.run.status_label"
         :run-url="props.run.run_url"
         current="timeline"
@@ -262,7 +266,14 @@ const finaleText = computed(() => {
                 :description="props.run.trainee + '\u2019s ' + props.run.scenario_label + ' career, in order. ' + props.entries.length + ' ' + entryWord(props.entries.length) + '. Imported and inferred history carries its source alongside recorded turns.'"
             >
                 <template #actions>
-                    <a :href="resultUrl" class="inline-flex min-h-11 items-center rounded-md border border-rule bg-raised px-4 text-sm font-semibold text-ink hover:text-ink-strong">Career result</a>
+                    <a
+                        v-if="resultAvailable"
+                        :href="resultUrl"
+                        class="inline-flex min-h-11 items-center rounded-md border border-rule bg-raised px-4 text-sm font-semibold text-ink hover:text-ink-strong"
+                    >Career result</a>
+                    <span v-else class="inline-flex min-h-11 items-center rounded-md border border-rule bg-raised px-4 text-sm font-semibold text-ink-muted">
+                        Career result: {{ RESULT_UNAVAILABLE_REASON }}
+                    </span>
                     <!-- R7-21 on this screen too: the title says the build has no undo, so the control
                          must not invite a click. `RaceDecision.vue` and `TrainingDetail.vue` both carry
                          the binding; this was the third instance of the same control without it. -->
@@ -280,8 +291,8 @@ const finaleText = computed(() => {
         </template>
 
         <p v-if="visiting" role="status" class="mb-3 text-sm text-ink-muted">Loading…</p>
-        <p v-if="visitFailed" role="alert" class="mb-3 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
-            That screen did not load. Nothing was saved; try again.
+        <p v-if="visitFailed && visitOutcome === 'unknown'" role="alert" class="mb-3 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
+            That screen did not load. Try again.
         </p>
 
         <!-- Published reference sits above the rail: it is background the Trainer reads before the
@@ -422,22 +433,20 @@ const finaleText = computed(() => {
             </Note>
         </section>
 
+        <!-- D10: phase counts are a non-interactive summary, not disclosures. The year filter above
+             narrows the record table itself; these rows only count what the loaded record holds. -->
         <section class="card mt-3.5" aria-labelledby="timeline-phase-heading">
             <h2 id="timeline-phase-heading">Phase grouping</h2>
-            <p class="sub">Collapsed by phase, the shape a 72-turn run needs. The open phase is the one you are reading.</p>
-            <details open class="mt-2">
-                <summary class="flex min-h-11 cursor-pointer items-center text-sm font-extrabold text-ink-strong">Junior Year · {{ phaseCount('Junior') }} {{ entryWord(phaseCount('Junior')) }}</summary>
-                <p class="mt-1 text-xs text-ink-muted">Turns 1-24. Duration unknown for most entries; the Debut race is the one dated obligation.</p>
-            </details>
-            <details class="mt-2">
-                <summary class="flex min-h-11 cursor-pointer items-center text-sm font-extrabold text-ink-strong">Classic Year · {{ phaseCount('Classic') }} {{ entryWord(phaseCount('Classic')) }}</summary>
-            </details>
-            <details class="mt-2">
-                <summary class="flex min-h-11 cursor-pointer items-center text-sm font-extrabold text-ink-strong">Senior Year · {{ phaseCount('Senior') }} {{ entryWord(phaseCount('Senior')) }}</summary>
-            </details>
-            <details class="mt-2">
-                <summary class="flex min-h-11 cursor-pointer items-center text-sm font-extrabold text-ink-strong">After the grid · finale block ({{ phaseCount('After the grid') }})</summary>
-            </details>
+            <p class="sub">How the loaded record divides by career phase. Use the Year filter above to narrow the table.</p>
+            <ul class="mt-2 space-y-1 text-sm">
+                <li class="flex flex-wrap items-baseline gap-x-2">
+                    <span class="font-extrabold text-ink-strong">Junior Year · {{ phaseCount('Junior') }} {{ entryWord(phaseCount('Junior')) }}</span>
+                    <span class="text-xs text-ink-muted">Turns 1-24. Duration unknown for most entries; the Debut race is the one dated obligation.</span>
+                </li>
+                <li class="font-extrabold text-ink-strong">Classic Year · {{ phaseCount('Classic') }} {{ entryWord(phaseCount('Classic')) }}</li>
+                <li class="font-extrabold text-ink-strong">Senior Year · {{ phaseCount('Senior') }} {{ entryWord(phaseCount('Senior')) }}</li>
+                <li class="font-extrabold text-ink-strong">After the grid · finale block ({{ phaseCount('After the grid') }})</li>
+            </ul>
         </section>
     </CareerLayout>
 </template>

@@ -84,6 +84,8 @@ const props = defineProps<{
     filingNotice: string;
     file_veteran_url: string;
     find_parents_url: string;
+    /** `route('veterans.transfers')`, the offer board (U9). */
+    transfer_board_url: string;
     compare_url: string;
     /** The server's own cap, so the picker never states a limit the request does not enforce. */
     compare_max: number;
@@ -375,6 +377,10 @@ const factorGrades: { family: string; note: string }[] = [
                 <template v-if="loading">Loading results…</template>
                 <template v-else>{{ veterans.total }} matching of {{ totalCount }} registered</template>
             </span>
+            <a
+                :href="props.transfer_board_url"
+                class="inline-flex min-h-11 items-center rounded-md border border-rule px-3 font-medium text-ink hover:bg-raised transition-colors duration-150 ease-out"
+            >Transfer requests</a>
         </p>
 
         <div class="veteran-library grid grid-cols-1 items-start gap-3.5">

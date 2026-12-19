@@ -289,6 +289,10 @@ const assignedName = (index: number): string | null => {
     return props.roster.find(row => String(row.id) === picked)?.name ?? null;
 };
 
+/** The entered grandparent names for one parent, in order, for the opening summary (D06). */
+const assignedAncestors = (index: number): string[] =>
+    form.legacies[index].ancestors.filter((name: string) => name !== '');
+
 const assignedSparks = (index: number): SparkRow[] => form.legacies[index].sparks as unknown as SparkRow[];
 
 function addSpark(index: number): void {
@@ -488,6 +492,44 @@ const hasAnyNode = computed(() =>
             </template>
         </p>
 
+        <!--
+            D06: the two assignments and the ways down to them, together above the editor. The editor
+            below runs the full ancestry depth, so the parent pickers, the spark tally and the preview
+            sit far apart; this block states both parent choices in one line each and offers one
+            in-page jump to each group. The targets carry `tabindex="-1"` so the fragment lands focus
+            as well as the scroll, and every group ends with a way back here. Anchors and targets
+            only: the form values, dirty state and validation stay exactly where they were.
+        -->
+        <nav aria-labelledby="legacy-jump-heading" class="mt-4 rounded-md border border-rule bg-sunken px-3 py-2 text-sm">
+            <h2 id="legacy-jump-heading" tabindex="-1" class="text-sm font-semibold text-ink-strong">Assignments</h2>
+            <ul class="mt-1 space-y-1">
+                <li v-for="(parent, index) in graph.parents" :key="parent.slot">
+                    <span class="font-semibold text-ink-strong">{{ parent.label }}:</span>
+                    <span>{{ assignedName(index) ?? 'Not chosen' }}</span>
+                    <span v-if="assignedAncestors(index).length > 0" class="text-ink-muted">
+                        · grandparents {{ assignedAncestors(index).join(', ') }}
+                    </span>
+                </li>
+            </ul>
+            <ul class="mt-1 flex flex-wrap gap-x-4">
+                <li v-for="parent in graph.parents" :key="`jump-${parent.slot}`">
+                    <a :href="`#legacy-parent-${parent.slot}`" class="inline-flex min-h-11 items-center text-ink-strong underline">
+                        Go to {{ parent.label }}
+                    </a>
+                </li>
+                <li>
+                    <a href="#legacy-spark-summary" class="inline-flex min-h-11 items-center text-ink-strong underline">
+                        Go to Spark summary
+                    </a>
+                </li>
+                <li>
+                    <a href="#legacy-preview" class="inline-flex min-h-11 items-center text-ink-strong underline">
+                        Go to Preview
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
         <form ref="builderForm" class="mt-4" :aria-busy="form.processing" @submit.prevent="requestConfirm">
             <!--
                 The six-node graph, as a nested list. The nesting is the ancestry: the Trainee is the
@@ -519,7 +561,9 @@ const hasAnyNode = computed(() =>
                     <ul class="grid gap-4 g-2">
                         <li
                             v-for="(parent, index) in graph.parents"
+                            :id="`legacy-parent-${parent.slot}`"
                             :key="parent.slot"
+                            tabindex="-1"
                         >
                             <AncestryNode
                                 :label="parent.label"
@@ -719,6 +763,14 @@ const hasAnyNode = computed(() =>
                                     </button>
                                 </fieldset>
                             </div>
+                            <p class="mt-2 text-sm">
+                                <a :href="`#legacy-parent-${parent.slot}`" class="inline-flex min-h-11 items-center text-ink-strong underline">
+                                    Back to {{ parent.label }}
+                                </a>
+                                <a href="#legacy-jump-heading" class="ml-4 inline-flex min-h-11 items-center text-ink-strong underline">
+                                    Back to assignments
+                                </a>
+                            </p>
                         </li>
                     </ul>
                 </li>
@@ -759,11 +811,16 @@ const hasAnyNode = computed(() =>
                 click the wireframe never drew. It is outside the form: it reads the recorded state
                 and writes nothing.
             -->
-            <details open class="card mt-4">
+            <details open id="legacy-spark-summary" tabindex="-1" class="card mt-4">
                 <summary class="text-sm font-semibold text-ink-strong">Spark summary</summary>
                 <div class="mt-3">
                     <SparkSummary :graph="graph" />
                 </div>
+                <p class="mt-2 text-sm">
+                    <a href="#legacy-jump-heading" class="inline-flex min-h-11 items-center text-ink-strong underline">
+                        Back to assignments
+                    </a>
+                </p>
             </details>
 
             <!--
@@ -783,7 +840,7 @@ const hasAnyNode = computed(() =>
                 shape: the columns the wireframe draws, the figures the record actually holds.
             -->
             <section class="card mt-4" aria-labelledby="legacy-preview">
-                <h2 id="legacy-preview" class="text-lg font-semibold text-ink-strong">
+                <h2 id="legacy-preview" tabindex="-1" class="text-lg font-semibold text-ink-strong">
                     Preview for a new run
                 </h2>
                 <p class="mt-1 text-xs text-ink-muted">
@@ -869,6 +926,11 @@ const hasAnyNode = computed(() =>
                      clause is deleted under R4. -->
                 <p class="note mt-3 text-xs text-ink-muted">
                     Picking one blue per parent is the maximum this pair offers.
+                </p>
+                <p class="mt-2 text-sm">
+                    <a href="#legacy-jump-heading" class="inline-flex min-h-11 items-center text-ink-strong underline">
+                        Back to assignments
+                    </a>
                 </p>
             </section>
 

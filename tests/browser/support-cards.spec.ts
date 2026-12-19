@@ -442,3 +442,161 @@ test('renders the wireframe regions in the wireframe order at 1280', async ({ pa
 
     assertStructurallyEqual(app, hfw, { regions: 'subset', grid: false });
 });
+
+/*
+ * D01/D02: one ordered selection collection (up to three card records keyed by id), kept across
+ * paging, refreshed from received props and reset with an announcement on an applied filter change.
+ * The comparison opens as an in-page labelled region, scrolled into view with focus on its heading,
+ * and Close/Escape restore focus to the trigger that opened it.
+ *
+ * The shared catalog list mounts at `/database/supports` (`Database/Supports.vue:98`); `/support-cards`
+ * is the read-only library table (`SupportCards/Index.vue`) and carries none of these controls. The
+ * selectors below are read off `SupportCardCatalog.vue` and `CardCompare.vue`: rows are
+ * `ul#support-card-results > li`, each row's checkbox is a `BaseCheckbox` labelled `Compare <name>`
+ * with an sr-only label, the trigger is `#support-card-compare-trigger`, and the pager is the shared
+ * `Pagination` (`Previous`/`Next` buttons).
+ */
+
+async function pickCompareCard(page: import('@playwright/test').Page, name: string): Promise<void> {
+    await page.getByRole('checkbox', { name: `Compare ${name}`, exact: true }).check();
+}
+
+test('keeps selected card records across Next and Previous and renders their columns off-page (D01)', async ({ page }) => {
+    await page.goto('/database/supports?pageSize=5');
+    await page.locator('#app > *').first().waitFor();
+
+    const trigger = page.locator('#support-card-compare-trigger');
+
+    // Zero selected: disabled, named by the catalog's own label.
+    await expect(trigger).toBeDisabled();
+    await expect(trigger).toHaveAccessibleName('Compare (0)');
+
+    const names = await page.locator('#support-card-results > li a.font-semibold').allInnerTexts();
+    expect(names.length).toBeGreaterThanOrEqual(4);
+
+    await pickCompareCard(page, names[0]);
+    await expect(trigger).toBeDisabled();
+    await expect(trigger).toHaveAccessibleName('Compare (1)');
+
+    await pickCompareCard(page, names[1]);
+    await expect(trigger).toBeEnabled();
+    await expect(trigger).toHaveAccessibleName('Compare (2)');
+
+    // A fourth selection is refused: three is the cap, and the remaining checkboxes disable.
+    await pickCompareCard(page, names[2]);
+    await expect(trigger).toHaveAccessibleName('Compare (3)');
+    await expect(page.getByRole('checkbox', { name: `Compare ${names[3]}`, exact: true })).toBeDisabled();
+    await expect(page.getByText('3 maximum, deselect one to add another')).toBeVisible();
+
+    // Next keeps the counts and puts the selected rows off-page; Previous restores the page.
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect(trigger).toHaveAccessibleName('Compare (3)');
+
+    await page.getByRole('button', { name: 'Previous', exact: true }).click();
+    await expect(page).toHaveURL(/\/database\/supports\?pageSize=5/);
+    await expect(page).not.toHaveURL(/page=2/);
+    await expect(trigger).toHaveAccessibleName('Compare (3)');
+
+    // Open after paging back to page 2: the columns are the three chosen records, even when they no
+    // longer sit on the page shown.
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(page).toHaveURL(/page=2/);
+    await trigger.click();
+
+    const region = page.getByRole('region', { name: 'Compare 3 cards' });
+    await expect(region).toBeVisible();
+    const headers = await region.locator('thead th').allInnerTexts();
+    for (const name of names.slice(0, 3)) {
+        expect(headers.join(' ')).toContain(name);
+    }
+});
+
+test('resets the selection with an announcement when an applied filter changes (D01)', async ({ page }) => {
+    await page.goto('/database/supports?pageSize=5');
+    await page.locator('#app > *').first().waitFor();
+
+    const names = await page.locator('#support-card-results > li a.font-semibold').allInnerTexts();
+    await pickCompareCard(page, names[0]);
+    await pickCompareCard(page, names[1]);
+    await expect(page.locator('#support-card-compare-trigger')).toHaveAccessibleName('Compare (2)');
+
+    // Changing a draft control does not reset; applying the filter does. Pick a concrete rarity by
+    // its enum value (`CardRarity::OneStar` = '1', the key `rarityWords` ships), never by position:
+    // the placeholder and the explicit "All" option both carry value "".
+    await page.locator('select[name="rarity"]').selectOption('1');
+    await expect(page.locator('#support-card-compare-trigger')).toHaveAccessibleName('Compare (2)');
+
+    await page.getByRole('button', { name: 'Filter' }).click();
+    await expect(page).toHaveURL(/rarity=1/);
+    await expect(page.locator('#support-card-compare-trigger')).toHaveAccessibleName('Compare (0)');
+    await expect(page.locator('#support-card-compare-trigger')).toBeDisabled();
+    await expect(
+        page.getByRole('status').filter({ hasText: 'Filter changed. 2 selected cards were cleared; pick again from the new results.' }),
+    ).toBeVisible();
+});
+
+test('opens the comparison as a focused in-page region and restores focus on Close and Escape (D02)', async ({ page }) => {
+    await page.goto('/database/supports?pageSize=5');
+    await page.locator('#app > *').first().waitFor();
+
+    const names = await page.locator('#support-card-results > li a.font-semibold').allInnerTexts();
+    await pickCompareCard(page, names[0]);
+    await pickCompareCard(page, names[1]);
+
+    const trigger = page.locator('#support-card-compare-trigger');
+    await expect(trigger).toHaveAccessibleName('Compare (2)');
+    // Keyboard activation of the trigger (Enter on a native button).
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+
+    const heading = page.getByRole('heading', { name: 'Compare 2 cards', level: 2 });
+    await expect(heading).toBeFocused();
+    const box = await heading.boundingBox();
+    expect(box?.y ?? -1).toBeGreaterThanOrEqual(0);
+    expect(box?.y ?? 9999).toBeLessThan(900);
+
+    // No dialog role: the panel is a labelled region inside the page.
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Compare 2 cards' })).toBeVisible();
+
+    // The table remains keyboard-scrollable.
+    await expect(page.getByRole('region', { name: 'Card effects, side by side, scrollable' })).toHaveAttribute('tabindex', '0');
+
+    // Close returns focus to the trigger.
+    await page.getByRole('button', { name: 'Close comparison' }).click();
+    await expect(page.getByRole('region', { name: 'Compare 2 cards' })).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+
+    // Escape returns focus to the trigger too.
+    await trigger.click();
+    await expect(page.getByRole('heading', { name: 'Compare 2 cards', level: 2 })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('region', { name: 'Compare 2 cards' })).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+});
+
+/*
+ * D15/D16 (source-only; browser runner not executed in this stage): the library table links the
+ * advanced comparison view, the card detail's Back link restores the allowlisted list query, and
+ * the unscoped deck action is named as deck setup.
+ */
+test('offers the advanced comparison from the library and restores the card list query on return (D15)', async ({ page }) => {
+    await page.goto('/support-cards?q=Special');
+    await page.locator('#app > *').first().waitFor();
+
+    await expect(page.getByRole('link', { name: 'Compare support cards side by side' })).toHaveAttribute('href', '/database/supports');
+
+    const detail = page.locator('#support-card-results').getByRole('link', { name: 'Special Week' }).first();
+    const href = await detail.getAttribute('href');
+    expect(href).toBeTruthy();
+    const url = new URL(href as string, 'http://127.0.0.1');
+    expect(url.searchParams.get('q')).toBe('Special');
+    expect(url.searchParams.get('from')).toBe('/support-cards');
+
+    await page.goto(`${url.pathname}${url.search}`);
+    await page.locator('#app > *').first().waitFor();
+    await expect(page.getByRole('link', { name: 'Back to cards' })).toHaveAttribute('href', /\/support-cards\?q=Special/);
+    await expect(page.getByRole('link', { name: 'Open deck setup' })).toHaveAttribute('href', '/career/setup/deck');
+    await expect(page.getByRole('link', { name: 'Add to a deck' })).toHaveCount(0);
+});

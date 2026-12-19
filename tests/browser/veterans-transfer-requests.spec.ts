@@ -62,3 +62,26 @@ test('lists transfer requests across the three lifecycle tabs and states its emp
     await expect(page.getByTestId('no-transfers')).toBeVisible();
     await expect(page.locator('[data-transfer-row]')).toHaveCount(0);
 });
+
+/*
+ * U9 (source-only for the short-list case; browser runner not executed in this stage): the board is
+ * reachable from the library and a Veteran page, a short Completed list after Offered page 2 offers
+ * "Go to first page" rather than an empty tab, and the chosen tab is kept in the address.
+ */
+test('keeps a short Completed list after Offered page 2 recoverable and the board reachable (U9)', async ({ page }) => {
+    const fs = await import('node:fs');
+    const board = fs.readFileSync('resources/js/pages/Veterans/TransferRequests.vue', 'utf8');
+    const index = fs.readFileSync('resources/js/pages/Veterans/Index.vue', 'utf8');
+    const show = fs.readFileSync('resources/js/pages/Veterans/Show.vue', 'utf8');
+
+    expect(board).toContain('currentList.current_page > currentList.last_page');
+    expect(board).toContain('Go to first page');
+    expect(board).toContain("url.searchParams.set('tab', key)");
+    expect(board).toContain("router.get(props.transfersUrl, { tab: activeTab.value, page: pageNum }, {");
+    expect(index).toContain(':href="props.transfer_board_url"');
+    expect(show).toContain(':href="props.transferBoardUrl"');
+
+    // Direct entry still renders the three tabs and their empty states.
+    await page.goto('/veterans/transfers');
+    await expect(page.getByRole('tablist', { name: 'Transfer request states' })).toBeVisible();
+});

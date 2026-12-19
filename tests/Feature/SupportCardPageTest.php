@@ -1187,3 +1187,37 @@ it('owned=0 and owned=1 are complementary; two-filter combination narrows correc
             ->where('cards.data.0.name', 'Special Week [Tracen Academy]')
         );
 });
+
+/*
+ * D15/D16: the support card detail keeps the validated list origin and the list query, and the
+ * unscoped deck action says what it opens.
+ */
+it('keeps the support card detail round trip on validated origins and exposes comparison from the library (D15)', function (): void {
+    $catalog = (string) file_get_contents(base_path('resources/js/components/support/SupportCardCatalog.vue'));
+    $index = (string) file_get_contents(base_path('resources/js/pages/SupportCards/Index.vue'));
+    $show = (string) file_get_contents(base_path('resources/js/pages/SupportCards/Show.vue'));
+
+    // Both list bodies carry the applied query and their own path as `from`.
+    expect($catalog)->toContain('detailHrefWithOrigin(url, page.url, props.filterPath)')
+        ->and($catalog)->toContain(':href="detailHref(card.url)"')
+        ->and($index)->toContain("detailHrefWithOrigin(url, page.url, '/support-cards')")
+        ->and($index)->toContain(':href="detailHref(card.url)"');
+
+    // The library table names the advanced comparison entry rather than leaving it to a tab label.
+    expect($index)->toContain('href="/database/supports"')
+        ->and($index)->toContain('Compare support cards side by side');
+
+    // Detail -> list: allowlist of the two support-card lists, query preserved.
+    expect($show)->toContain("returnHref(page.url, ['/support-cards', '/database/supports'], '/support-cards')")
+        ->and($show)->toContain('<LinkButton :href="backHref" variant="secondary">Back to cards</LinkButton>')
+        ->and($show)->toContain("{ label: 'Support cards', href: backHref }");
+});
+
+it('names the unscoped deck action as deck setup and explains the selection (D16)', function (): void {
+    $show = (string) file_get_contents(base_path('resources/js/pages/SupportCards/Show.vue'));
+
+    expect($show)->toContain('>Open deck setup</LinkButton>')
+        ->and($show)->toContain('Deck setup opens with an empty deck; pick this card again there.')
+        ->and($show)->not->toContain('>Add to a deck</LinkButton>')
+        ->and($show)->toContain('href="/career/setup/deck"');
+});

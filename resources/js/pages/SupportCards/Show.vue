@@ -32,8 +32,9 @@ import SkillRow from '../../components/SkillRow.vue';
 import ArtworkSlot from '../../components/ArtworkSlot.vue';
 import SupportTypeMark from '../../components/support/SupportTypeMark.vue';
 import { LinkButton } from '../../components/Form';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import { returnHref } from '../../lib/catalogOrigin';
 
 interface Effect {
     effect_id: number;
@@ -114,6 +115,17 @@ const props = defineProps<{
 const hasJapanese = computed(() => props.card.name_ja !== null || props.card.title_ja !== null);
 const japaneseName = computed(() => `${props.card.name_ja ?? ''} ${props.card.title_ja ?? ''}`.trim());
 
+const page = usePage();
+
+/**
+ * The list this detail was opened from (D15): allowlisted to the two support-card list URLs, the
+ * same shape as `Skills/Show.vue`. Anything else falls back to the library list. The applied query
+ * (filters, page, pageSize) rides along; only the `from` marker is dropped.
+ */
+const backHref = computed<string>(() =>
+    returnHref(page.url, ['/support-cards', '/database/supports'], '/support-cards'),
+);
+
 // Both lists are the source's own ids, kept in the order it publishes them, because a card's hint
 // list is the order the game prints it in.
 const skillSections = computed(() => [
@@ -154,28 +166,35 @@ const statedAt = (stage: EffectStage): string => {
 <template>
     <AppLayout
         :breadcrumb="[
-            { label: 'Support cards', href: '/support-cards' },
+            { label: 'Support cards', href: backHref },
             { label: props.card.name },
         ]"
     >
         <Head :title="props.card.name" />
         <template #head>
-            <PageHeader eyebrow="Support card" :title="props.card.name">
+            <PageHeader
+                eyebrow="Support card"
+                :title="props.card.name"
+                description="Deck setup opens with an empty deck; pick this card again there."
+            >
                 <template #actions>
-                    <LinkButton href="/support-cards" variant="secondary">Back to cards</LinkButton>
+                    <LinkButton :href="backHref" variant="secondary">Back to cards</LinkButton>
                     <!--
-                        "Add to a deck" (`support-card-detail.html:66`).
+                        "Open deck setup" (`support-card-detail.html:66`; renamed from "Add to a deck"
+                        in D16).
 
                         A deck belongs to a run or to a setup draft, never to the catalogue, so this
                         opens the one deck surface that needs no existing context: `career/setup/deck`
                         renders its six empty slots when no draft exists (`DeckSelectController:66`,
-                        `SetupDraft::deck() ?? $this->emptySlots()`) rather than redirecting. That is
-                        why the link is honest from here — it lands somewhere the Trainer can act,
-                        not on an error.
+                        `SetupDraft::deck() ?? $this->emptySlots()`) rather than redirecting. No card
+                        id travels with the link and the new deck shows zero slots, so the label says
+                        what opens instead of promising the card is already in a deck; the sentence
+                        beside it explains the selection. That is why the link is honest from here —
+                        it lands somewhere the Trainer can act, not on an error.
 
                         It is deliberately the only filled action on the page.
                     -->
-                    <LinkButton href="/career/setup/deck" variant="primary">Add to a deck</LinkButton>
+                    <LinkButton href="/career/setup/deck" variant="primary">Open deck setup</LinkButton>
                 </template>
             </PageHeader>
         </template>

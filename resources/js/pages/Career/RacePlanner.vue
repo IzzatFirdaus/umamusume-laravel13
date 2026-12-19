@@ -86,7 +86,7 @@ const props = defineProps<{
     empty: string | null;
 }>();
 
-const { visiting, visitFailed } = useVisitState();
+const { visiting, visitFailed, visitOutcome } = useVisitState();
 
 const LIMIT = 4;
 
@@ -214,6 +214,14 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
 
 const racesUrl = computed(() => props.run.races_url);
 
+/*
+ * D19: the three held figures rest on one limitation (ADR-0016), so the page states it once in
+ * plain words and puts a short visible reason beside each N/A rather than repeating the internal
+ * policy paragraph three times. The controller's full refusal stays in each figure's title; no
+ * band word or percent sign ships (ADR-0016, the guard test in CareerRacePlannerTest).
+ */
+const heldLimit = 'Race prediction is not built. The race requirement data it would need is not held by this tool, and building it is an open question rather than a permission.';
+
 </script>
 
 <template>
@@ -240,14 +248,19 @@ const racesUrl = computed(() => props.run.races_url);
         </template>
 
         <p v-if="visiting" role="status" class="mb-3 text-sm text-ink-muted">Loading…</p>
-        <p v-if="visitFailed" role="alert" class="mb-3 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
-            That screen did not load. Nothing was saved; try again.
+        <p v-if="visitFailed && visitOutcome === 'unknown'" role="alert" class="mb-3 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
+            That screen did not load. Try again.
         </p>
 
         <section class="card" aria-labelledby="deadline-heading">
             <h2 id="deadline-heading">Deadlines</h2>
+            <!-- D19: an unrecorded mandatory race whose turn has already passed is history read back,
+                 not "next". The alert branch names it as such; the future obligation keeps the plain
+                 label. -->
             <p v-if="props.deadline.next !== null" class="mt-1 text-sm">
-                Next mandatory race: <b class="text-ink-strong">{{ props.deadline.next.title }}</b>,
+                <template v-if="props.deadline.alert !== null">Mandatory race whose turn has arrived: </template>
+                <template v-else>Next mandatory race: </template>
+                <b class="text-ink-strong">{{ props.deadline.next.title }}</b>,
                 <span class="font-mono">Turn {{ props.deadline.next.turn ?? 'N/A' }}</span>.
             </p>
             <p v-else class="mt-1 text-sm text-ink">No mandatory race is outstanding on this calendar.</p>
@@ -269,17 +282,25 @@ const racesUrl = computed(() => props.run.races_url);
             </section>
             <section class="card" aria-labelledby="held-heading">
                 <h2 id="held-heading">Held figures</h2>
-                <p class="mt-1 text-sm">Win probability: <b class="nai" :title="props.held.win_probability.title">{{ props.held.win_probability.label }}</b></p>
-                <p class="mt-1 text-xs text-ink-muted">{{ props.held.win_probability.title }}</p>
-                <p class="mt-1 text-sm">Expected risk: <b class="nai" :title="props.held.expected_risk.title">{{ props.held.expected_risk.label }}</b></p>
-                <p class="mt-1 text-xs text-ink-muted">{{ props.held.expected_risk.title }}</p>
+                <p class="mt-1 text-sm">
+                    Win probability: <b class="nai" :title="props.held.win_probability.title">{{ props.held.win_probability.label }}</b>
+                    <span class="text-ink-muted"> · No win figure is computed.</span>
+                </p>
+                <p class="mt-1 text-sm">
+                    Expected risk: <b class="nai" :title="props.held.expected_risk.title">{{ props.held.expected_risk.label }}</b>
+                    <span class="text-ink-muted"> · No risk figure is computed.</span>
+                </p>
             </section>
             <section class="card" aria-labelledby="readiness-heading">
                 <h2 id="readiness-heading">Readiness</h2>
-                <p class="mt-1 text-sm"><span :title="props.readiness.title">{{ props.readiness.label }}</span></p>
-                <p class="mt-1 text-xs text-ink-muted">{{ props.readiness.title }}</p>
+                <p class="mt-1 text-sm">
+                    <span :title="props.readiness.title">{{ props.readiness.label }}</span>
+                    <span class="text-ink-muted"> · No readiness band is computed.</span>
+                </p>
             </section>
         </div>
+
+        <p class="mt-1.5 text-xs text-ink-muted">{{ heldLimit }}</p>
 
         <template v-if="props.groups !== null">
             <!-- One loop over the controller's own groups. The page rendered `mandatory` and `upcoming`

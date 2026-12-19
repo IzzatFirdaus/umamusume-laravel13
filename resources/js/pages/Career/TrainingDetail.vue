@@ -42,6 +42,7 @@ import DisciplineComparison from '../../components/career/DisciplineComparison.v
 import StatBadge from '../../components/StatBadge.vue';
 import { undoTurnLabel } from '../../lib/career/turnDisplay';
 import { TURN_ENTRY_ENERGY_BANDS, TURN_ENTRY_ENERGY_STATES, TURN_ENTRY_FACILITY_FIELDS, TURN_ENTRY_PREVIEW_FIELDS, TURN_ENTRY_STAT_FIELDS as statFields } from '../../domain/turnEntryFields';
+import { shortcutAction } from '../../lib/career/trainingShortcut';
 
 interface Cost {
     min: number;
@@ -454,35 +455,49 @@ const capFor = (label: string): number =>
  * The accelerator, and the contract printed for it (HFW `training-decision.html`: 1-5 pick, Enter
  * records, Escape goes back; H7 - an accelerator a Trainer has to already know is not discoverable).
  *
- * The listener stands down on typing surfaces: a number typed into "Turn" must pick nothing, and Enter
- * inside a field keeps the browser's own submit path instead of recording twice. A focused button keeps
- * its own Enter activation for the same reason.
+ * D21: the keyboard rule lives in a pure module (`resources/js/lib/career/trainingShortcut.ts`) so
+ * the node runner proves the positive and negative paths without a browser. The chooser owns radio
+ * inputs (`type="radio" name="pick"`), so a radio counts as "not typing": the old guard stood every
+ * digit down for every INPUT and the shortcut was dead for keyboard users. Text-entry inputs keep
+ * their protection, and Enter never fires on a radio or checkbox (native activation stays native).
  */
-const typing = (target: EventTarget | null): boolean => {
-    const el = target as HTMLElement | null;
-    const tag = el?.tagName;
-
-    return tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || el?.isContentEditable === true;
-};
-
 const shortcutField = ref<HTMLElement | null>(null);
 
 function onKeydown(event: KeyboardEvent): void {
-    // Every page-wide shortcut stands down on an already-handled event (for example the shell's More
-    // disclosure consuming Escape, D03), on a modifier chord, while typing, and during IME composition
-    // (D21). The digit shortcuts are scoped further, to the discipline chooser below.
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || typing(event.target)
-        || event.isComposing || event.keyCode === 229) {
+    // Every page-wide shortcut stands down during IME composition (D21, N1): an explicit event-level
+    // guard stands here beside the same check inside `shortcutAction`, so a composing Enter never
+    // reaches the page shortcut. The rest stands down on an already-handled event (for example the
+    // shell's More disclosure consuming Escape, D03), on a modifier chord and while typing. The digit
+    // shortcuts are scoped further, to the discipline chooser below.
+    if (event.isComposing || event.keyCode === 229) {
         return;
     }
 
-    if (/^[1-5]$/.test(event.key)) {
-        // WCAG 2.1.4: digits choose a discipline only while focus is inside the chooser, so a digit
-        // pressed on Help's keyboard table, in the menu or on another part of the page picks nothing.
-        if (shortcutField.value === null || !(event.target instanceof Node) || !shortcutField.value.contains(event.target)) {
-            return;
-        }
+    const target = event.target;
+    const el = target as HTMLElement | null;
+    const inChooser = shortcutField.value !== null && target instanceof Node && shortcutField.value.contains(target);
+    const action = shortcutAction(
+        {
+            key: event.key,
+            tag: el?.tagName ?? null,
+            inputType: (el as HTMLInputElement | null)?.type ?? null,
+            contentEditable: el?.isContentEditable === true,
+            defaultPrevented: event.defaultPrevented,
+            metaKey: event.metaKey,
+            ctrlKey: event.ctrlKey,
+            altKey: event.altKey,
+            isComposing: event.isComposing,
+            keyCode: event.keyCode,
+            repeat: event.repeat,
+        },
+        {
+            inChooser,
+            choiceHeld: choice.value !== null,
+            activated: target instanceof Element && target.closest('button, summary, a[href], [role="button"]') !== null,
+        },
+    );
 
+    if (action === 'digit') {
         const option = props.options[Number(event.key) - 1];
 
         if (option !== undefined) {
@@ -494,19 +509,14 @@ function onKeydown(event: KeyboardEvent): void {
         return;
     }
 
-    if (event.key === 'Enter') {
-        // A disclosure or link must never submit a turn through the page shortcut.
-        if (choice.value === null || event.repeat || (event.target instanceof Element && event.target.closest('button, summary, a[href], [role="button"]'))) {
-            return;
-        }
-
+    if (action === 'enter') {
         event.preventDefault();
         recordForm.value?.requestSubmit();
 
         return;
     }
 
-    if (event.key === 'Escape') {
+    if (action === 'escape') {
         event.preventDefault();
         window.history.back();
     }

@@ -162,7 +162,7 @@ class TimelineController extends Controller
     }
 
     /**
-     * @return array{id: int, trainee: string, trainee_ja: string|null, scenario_label: string, status_label: string, run_url: string, cockpit_url: string}
+     * @return array{id: int, trainee: string, trainee_ja: string|null, scenario_label: string, status: string, status_label: string, run_url: string, cockpit_url: string}
      */
     private function runSection(TrainingRun $run): array
     {
@@ -173,6 +173,7 @@ class TimelineController extends Controller
             'scenario_label' => $run->hasScenario()
                 ? (string) config('scenarios.scenarios.'.$run->scenarioKey().'.label', $run->scenarioKey())
                 : 'No scenario set',
+            'status' => $run->status->value,
             'status_label' => $run->status->label(),
             // R7-32 (review finding 2): the undo label reads `latestLoggedTurn`, which falls back to
             // this position when a run has logged nothing. A snapshot whose core stats were Unknown

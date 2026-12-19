@@ -92,7 +92,7 @@ interface RecommendedSection {
 }
 
 const props = defineProps<{
-    run: { id: number; trainee: string; trainee_ja: string | null; scenario_label: string; status_label: string; run_url: string; skills_sync_url: string };
+    run: { id: number; trainee: string; trainee_ja: string | null; scenario_label: string; status_label: string; run_url: string; skills_url: string; skills_sync_url: string };
     target: null | {
         purpose: string;
         purpose_label: string;
@@ -139,7 +139,7 @@ const props = defineProps<{
     picker_skills: { id: number; name: string }[];
 }>();
 
-const { visiting, visitFailed } = useVisitState();
+const { visiting, visitFailed, visitOutcome } = useVisitState();
 
 /*
  * The HFW's planner surface: a budget bar, filters, one skills table, the hint ladder and the
@@ -656,8 +656,10 @@ const coverageConstants = computed(() =>
         </template>
 
         <p v-if="visiting" role="status" class="mb-3 text-sm text-ink-muted">Loading…</p>
-        <p v-if="visitFailed" role="alert" class="mb-3 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
-            That screen did not load. Nothing was saved; try again.
+        <p v-if="visitFailed && visitOutcome === 'unknown'" role="alert" class="mb-3 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
+            That screen did not load. If you were saving skills or the build target, their outcome is unknown: check
+            <a class="underline" :href="props.run.skills_url">the skills planner</a>
+            before trying again. Nothing was resent.
         </p>
 
         <section class="card" aria-labelledby="skills-budget-heading">

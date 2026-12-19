@@ -49,6 +49,7 @@ interface Column {
     notes: string | null;
     hasSelection: boolean;
     builder_url: string | null;
+    record_url: string | null;
     veteran_url: string;
     career: { turns: number; energy: number | null; fans: number | null };
     stats: Record<string, number | null>;
@@ -219,7 +220,7 @@ const differences = computed<Difference[]>(() => {
         // claiming `same` on a row where one career has a configuration and the other does not.
         {
             property: 'Legacy read-back',
-            verdict: verdictOf(of((column) => (column.builder_url === null ? null : 'recorded'))),
+            verdict: verdictOf(of((column) => (column.hasSelection ? 'recorded' : null))),
         },
     ];
 });
@@ -236,7 +237,7 @@ const isEmptyDiff = computed(() => {
         columns.every((column) =>
             JSON.stringify(column.tags) === JSON.stringify(first.tags) &&
             column.notes === first.notes &&
-            column.builder_url === first.builder_url,
+            column.record_url === first.record_url,
         );
 });
 
@@ -712,7 +713,7 @@ watch(orderedColumns, () => {
                                 class="p-2 text-ink"
                                 :class="[careerColumnClass(index), { 'comparison-col-hover': hoveredColumn === index }]"
                             >
-                                <a v-if="column.builder_url" :href="column.builder_url" class="underline">Open its graph</a>
+                                <a v-if="column.record_url" :href="column.record_url" class="underline">View its frozen record</a>
                                 <span v-else>None recorded <span class="text-xs text-ink-muted">· no Legacy configuration on this career</span></span>
                             </td>
                             <td class="hidden p-2 lg:table-cell">

@@ -31,6 +31,7 @@ const props = defineProps<{
     };
     aliasLanguages: { value: string; label: string }[];
     resolveUrl: string;
+    filters?: { entity: string; match_tier: string };
 }>();
 
 /** A candidate the trainee promotion path can actually resolve. */
@@ -88,7 +89,7 @@ function submit(): void {
             umamusume_id: data.status === 'Rejected' ? null : data.umamusume_id,
             alias_language: data.status === 'Aliased' ? data.alias_language : null,
         })).post(props.resolveUrl, {
-            onBeforeUpdate: reviewReceipt('resolve', [props.candidate.id], requestedPage),
+            onBeforeUpdate: reviewReceipt('resolve', [props.candidate.id], requestedPage, props.filters ?? { entity: '', match_tier: '' }),
             onCancel: interrupted, onHttpException: interrupted, onNetworkError: interrupted,
         });
     }

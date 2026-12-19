@@ -46,25 +46,101 @@ test('every control on the queue meets the 44px floor', async ({ page }) => {
 
     // The queue is the keyboard-first screen and its primary commit spent 2026-10-06 to 2026-10-13
     // under the house bar as the only enamel control without a height floor; this sweep is the pin.
-    await expectTapTargets(page.locator('main a, main button, main select, main input'), 4);
+    // A checkbox's own box is the 20px glyph; the 44px label around it is the hit target.
+    await expectTapTargets(page.locator('main a, main button, main select, main input:not([type="checkbox"])'), 4);
+    await expectTapTargets(page.locator('main label:has(input[type="checkbox"])'), 4);
+
+    const selectAll = page.getByTestId('select-all');
+    await expect(selectAll).toHaveAccessibleName('Select all rows on this page');
+    await expect(page.getByRole('checkbox', { name: 'Select Fixture Trainee 1' }).first()).toBeVisible();
+    const box = await selectAll.boundingBox();
+    expect(box?.width ?? 0, 'the native box is standard-size inside its 44px label').toBeLessThanOrEqual(24);
+    expect(box?.height ?? 0, 'the native box is standard-size inside its 44px label').toBeLessThanOrEqual(24);
+
+    // The label wrapper draws the focus ring around the 44px target when the checkbox is keyboard-focused.
+    await selectAll.focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Shift+Tab');
+    const ring = await selectAll.evaluate((el) => {
+        const label = el.closest('label');
+        if (label === null) return null;
+        const style = getComputedStyle(label);
+        return { focused: document.activeElement === el, ring: style.outlineStyle, width: parseFloat(style.outlineWidth) };
+    });
+    expect(ring?.focused).toBe(true);
+    expect(ring?.ring).toBe('solid');
+    expect(ring?.width ?? 0).toBeGreaterThanOrEqual(2);
 });
 
-test('populated review cells remain readable at 320px without page overflow', async ({ page }) => {
-    seedPendingCandidates(2, { suggested: true });
-    seedPendingCandidates(2);
-    await page.setViewportSize({ width: 320, height: 800 });
+test('keeps column headings pinned while the queue scrolls inside its region', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    seedPendingCandidates(25);
     await page.goto('/review');
-    await expect(page.locator('#review-results tr')).toHaveCount(4);
+    await page.locator('#app > *').first().waitFor();
 
     const region = page.getByRole('region', { name: 'Pending match candidates, scrollable', exact: true });
-    const overflow = await region.locator('th, td').evaluateAll(cells =>
-        cells.filter(cell => cell.scrollWidth > cell.clientWidth + 1).map(cell => cell.textContent?.trim()),
-    );
-    expect(overflow).toEqual([]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-    await region.focus();
-    await page.keyboard.press('ArrowRight');
-    await expect.poll(() => region.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+    const measured = await region.evaluate((el) => {
+        el.scrollTop = 180;
+        const head = el.querySelector('thead th');
+        const style = head === null ? null : getComputedStyle(head);
+        const regionBox = el.getBoundingClientRect();
+        const headBox = head?.getBoundingClientRect();
+        return {
+            scrollTop: el.scrollTop,
+            overflows: el.scrollHeight > el.clientHeight,
+            position: style?.position,
+            background: style?.backgroundColor,
+            topDelta: headBox === undefined ? null : headBox.top - regionBox.top,
+        };
+    });
+
+    expect(measured.overflows, 'the capped region is the scrollport for 25 rows').toBe(true);
+    expect(measured.scrollTop).toBeGreaterThan(0);
+    expect(measured.position, 'headings scroll away with the rows').toBe('sticky');
+    expect(measured.background, 'the sticky header is transparent').not.toBe('rgba(0, 0, 0, 0)');
+    expect(measured.topDelta, 'the sticky header is not pinned to the top of its scrollport').not.toBeNull();
+    expect(Math.abs(measured.topDelta as number)).toBeLessThanOrEqual(2);
+});
+
+test('populated review cells remain readable at 390 and 320px without page overflow or horizontal scrolling', async ({ page }) => {
+    seedPendingCandidates(2, { suggested: true });
+    seedPendingCandidates(2);
+
+    for (const width of [390, 320]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto('/review');
+        await expect(page.locator('#review-results tr')).toHaveCount(4);
+
+        const region = page.getByRole('region', { name: 'Pending match candidates, scrollable', exact: true });
+        const overflow = await region.locator('th, td').evaluateAll(cells =>
+            cells.filter(cell => cell.scrollWidth > cell.clientWidth + 1).map(cell => cell.textContent?.trim()),
+        );
+        expect(overflow).toEqual([]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+
+        // `document.scrollWidth` above cannot see a table wider than its region: the region clips
+        // the overflow, so the Review action can sit outside the scrollport while the page still
+        // "fits". Pin the action itself: inside the scrollport at scrollLeft 0, no horizontal scroll.
+        const measured = await region.evaluate((el) => {
+            const port = el.getBoundingClientRect();
+            const links = [...el.querySelectorAll<HTMLElement>('#review-results [data-testid="review-detail-link"]')];
+
+            return {
+                scrollLeft: el.scrollLeft,
+                horizontalScroll: el.scrollWidth - el.clientWidth,
+                links: links.map((link) => {
+                    const box = link.getBoundingClientRect();
+
+                    return box.left >= port.left - 1 && box.right <= port.right + 1 && box.width > 0;
+                }),
+            };
+        });
+        expect(measured.scrollLeft, 'the queue starts scrolled sideways').toBe(0);
+        expect(measured.horizontalScroll, `/review queue needs a horizontal scroll at ${width}px`).toBeLessThanOrEqual(1);
+        expect(measured.links.length).toBe(4);
+        expect(measured.links.every(Boolean), `a Review action sits outside the scrollport at ${width}px`).toBe(true);
+    }
+
     const review = page.locator('#review-results tr').first().getByTestId('review-detail-link');
     await review.click();
     await expect(page).toHaveURL(/\/review\/\d+$/);
@@ -133,6 +209,10 @@ test('holds both halves of the queue in one table, suggested rows first', async 
     const unknown = await page.locator('#review-results').getByText('Unknown', { exact: true }).count();
     expect(suggested, 'two seeded rows carry a suggestion').toBe(2);
     expect(unknown, 'three seeded rows carry no suggestion and one unknown badge each').toBe(3);
+    expect(
+        await page.locator('#review-results').getByText('None', { exact: true }).count(),
+        'the Evidence column no longer repeats None beside Unknown',
+    ).toBe(0);
 
     // Every suggested row precedes every no-match row: the first `suggested` rows are the decidable
     // ones, and the rest state the absence.
@@ -168,27 +248,41 @@ test('shows review progress and keeps the pager reachable', async ({ page }) => 
     await expect(page.getByText(/\d+ of \d+ items to resolve\./)).toHaveCount(0);
     await expect(page.getByText(`${now} of ${total} resolved, all time`)).toBeVisible();
 
-    // The pager is the last thing in the queue and stays in DOM order after the table, so reaching the
-    // bottom of the content reaches it. This is measured, not asserted as a class.
-    //
-    // It is deliberately NOT `position: sticky`: `AppLayout.vue:616` puts `@container` on the canvas,
-    // containment ends `position: sticky` for descendants, and KI-150 records "keep no page-level
-    // sticky" as the standing choice — `661527e1d` removed the dead declaration. This case asserted
-    // the removed behaviour, so it could only ever fail; it now pins the order that the design does
-    // guarantee, which is the property a Trainer depends on.
+    // The pager travels with the queue: it sits directly below the scrollable results region,
+    // BEFORE the two reference cards, so a Trainer can page without scrolling past the explanation.
+    // It is deliberately not `position: sticky` at page level (`AppLayout.vue:616` puts `@container`
+    // on the canvas, containment ends sticky for descendants; KI-150).
     const pager = page.getByTestId('review-pager');
     await expect(pager).toBeVisible();
 
-    // The pager sits after every row of the queue: its top edge is below the last row's bottom edge.
+    const region = page.getByRole('region', { name: 'Pending match candidates, scrollable', exact: true });
     const lastRow = page.locator('#review-results tr').last();
-    const lastRowBox = await lastRow.boundingBox();
+    const regionBox = await region.boundingBox();
     const pagerBox = await pager.boundingBox();
-    expect(lastRowBox, 'the queue rendered no last row to order against').not.toBeNull();
+    expect(regionBox, 'the queue rendered no results region to order against').not.toBeNull();
     expect(pagerBox, 'the pager has no box').not.toBeNull();
     expect(
         pagerBox!.y,
-        'the pager renders above the last queue row instead of after it',
-    ).toBeGreaterThanOrEqual(lastRowBox!.y + lastRowBox!.height - 1);
+        'the pager renders above the results region instead of after it',
+    ).toBeGreaterThanOrEqual(regionBox!.y + regionBox!.height - 1);
+
+    // Every row lives inside the region and the pager follows it in document order.
+    const order = await lastRow.evaluate((row) => {
+        const regionEl = document.querySelector('[aria-label="Pending match candidates, scrollable"]');
+        const pagerEl = document.querySelector('[data-testid="review-pager"]');
+        return {
+            inRegion: regionEl !== null && regionEl.contains(row),
+            follows: pagerEl !== null && Boolean(row.compareDocumentPosition(pagerEl) & Node.DOCUMENT_POSITION_FOLLOWING),
+        };
+    });
+    expect(order.inRegion).toBe(true);
+    expect(order.follows, 'the pager renders before the last queue row in document order').toBe(true);
+
+    // The two open reference cards sit below the pager, as the wireframe orders them.
+    const signals = page.locator('#review-signals-heading');
+    const signalsBox = await signals.boundingBox();
+    expect(signalsBox, 'the match-signals card is missing').not.toBeNull();
+    expect(pagerBox!.y, 'the pager renders below the help cards').toBeLessThan(signalsBox!.y);
 
     // And it is reachable: scrolling to it brings it fully into the viewport.
     await pager.scrollIntoViewIfNeeded();
@@ -244,6 +338,8 @@ test('summarises a no-match row on one line and links to the page that decides',
     // The last row is a no-match row (the controller orders suggestions first).
     const row = page.locator('#review-results tr').last();
     await expect(row).toContainText('No suggestion');
+    expect(await row.getByText('Unknown', { exact: true }).count(), 'one provenance word per row').toBe(1);
+    expect(await row.getByText('None', { exact: true }).count(), 'the tier word is not repeated').toBe(0);
 
     // The row is a summary and a door: a candidate cell of name, Japanese name and source, and one
     // 44px Review control. No form, no verdict controls (`FQ-10` moved those to the detail page).
@@ -478,4 +574,40 @@ test('select-all and bulk Reject dispose a page of candidates (N2.8)', async ({ 
     await page.reload();
     await expect(page.locator('#review-results tr')).toHaveCount(0);
     expect(rows).toHaveLength(3);
+});
+
+test('keeps the all-time progress global and carries the filtered scope through a verdict (D08, D12)', async ({ page }) => {
+    // Fixture D shape: the progress denominator is global (resolved + pending), not the filtered
+    // pending count; a filtered queue's detail link, Back link and verdict return all keep the scope.
+    seedPendingCandidates(2);
+    seedPendingCandidates(2, { suggested: true });
+
+    await page.goto('/review?match_tier=None');
+    await page.locator('#app > *').first().waitFor();
+
+    // The fixture seeds two unsuggested rows in the None tier; the two suggested rows are Fuzzy.
+    const bar = page.getByRole('progressbar', { name: 'All-time review progress' });
+    const globalMax = Number(await bar.getAttribute('aria-valuemax'));
+
+    await expect(page.getByTestId('pending-count')).toHaveText('2');
+    expect(globalMax, 'the all-time bar counts every pending row, not the filtered subset').toBe(4);
+
+    await page.locator('#review-results tr').first().getByTestId('review-detail-link').click();
+    await expect(page).toHaveURL(/\/review\/\d+\?match_tier=None$/);
+    await page.getByRole('link', { name: 'Back to the queue' }).click();
+    await expect(page).toHaveURL(/\/review\?match_tier=None$/);
+    await expect(bar).toHaveAttribute('aria-valuemax', String(globalMax));
+});
+
+/*
+ * U8 (source-only; browser runner not executed in this stage): the resolved candidate states that
+ * returning it to Pending changes only its status, and the press posts only the expected status.
+ */
+test('states on a resolved candidate that returning to Pending keeps recorded rows (U8)', async () => {
+    const fs = await import('node:fs');
+    const source = fs.readFileSync('resources/js/pages/Review/Detail.vue', 'utf8');
+
+    expect(source).toContain('Returning it changes only this candidate\'s');
+    expect(source).toContain('status: a catalog row, provenance row or alias the verdict already recorded stays');
+    expect(source).toContain("router.post(props.reopenUrl, { expected_status: props.candidate.status }");
 });

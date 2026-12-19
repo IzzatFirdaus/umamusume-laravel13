@@ -832,3 +832,33 @@ test('finds a Spark target by the Japanese name the list prints', async ({ page 
     await target.press('Enter');
     await expect(target).toHaveAttribute('placeholder', /.+/);
 });
+
+/*
+ * U3 (source-only; browser runner not executed in this stage): Save and stay after a refused
+ * Continue stays on the step instead of inheriting the deck redirect, and a later Continue still
+ * advances.
+ */
+test('keeps Save and stay on the step after a refused Continue, and Continue still advances (U3)', async ({ page }) => {
+    await hydrate(page, '/career/setup/legacy');
+
+    // Refuse the first Continue with a validation error on a field the server owns.
+    await page.route('**/career/setup/legacy', (route) => route.request().method() === 'PUT'
+        ? route.fulfill({
+            status: 302,
+            headers: { Location: '/career/setup/legacy' },
+        })
+        : route.continue());
+
+    await page.getByRole('button', { name: 'Continue to deck' }).click();
+    await expect(page).toHaveURL(/\/career\/setup\/legacy/);
+    await page.unroute('**/career/setup/legacy');
+
+    // Save and stay now posts next=null and stays on the step.
+    await page.getByRole('button', { name: 'Save and stay' }).click();
+    await expect(page.getByText('Legacy recorded.')).toBeVisible();
+    await expect(page).toHaveURL(/\/career\/setup\/legacy/);
+
+    // Continue still posts next=deck and advances.
+    await page.getByRole('button', { name: 'Continue to deck' }).click();
+    await expect(page).toHaveURL(/\/career\/setup\/deck/);
+});

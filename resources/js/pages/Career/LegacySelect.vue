@@ -198,7 +198,15 @@ while (form.legacies.length < 2) {
     });
 }
 
-const saving = (): void => {
+/*
+ * U3: the next step is a per-press argument, not shared form state. The shared `form.next` used to
+ * be set `'deck'` by Continue and left there after a refused Continue, so a following "Save and
+ * stay" posted `next: 'deck'` and the controller redirected to the deck step instead of staying.
+ * Continue passes `'deck'` and Save and stay passes `null`; the transform still sends the same
+ * `next` key, so the request contract (`nullable|in:deck`) is unchanged.
+ */
+const saving = (next: string | null = null): void => {
+    form.next = next;
     form.transform((data) => ({
         ...data,
         next: data.next ?? null,
@@ -415,7 +423,7 @@ const pickOptions = (): { value: string; label: string }[] => [
                 type="button"
                 class="inline-flex min-h-11 items-center justify-center rounded-md border primary-action-border bg-primary-action px-4 text-sm font-semibold text-on-primary-action hover:bg-primary-action/90 disabled:opacity-60"
                 :disabled="form.processing"
-                @click="form.next = 'deck'; saving()"
+                @click="saving('deck')"
             >
                 Continue to deck
             </button>
@@ -782,7 +790,7 @@ const pickOptions = (): { value: string; label: string }[] => [
                     type="button"
                     :disabled="form.processing"
                     class="inline-flex min-h-11 items-center rounded-md border border-rule bg-raised px-4 text-sm font-semibold text-ink hover:bg-panel disabled:cursor-wait disabled:opacity-60"
-                    @click="saving"
+                    @click="saving(null)"
                 >
                     {{ form.processing ? 'Saving…' : 'Save and stay' }}
                 </button>

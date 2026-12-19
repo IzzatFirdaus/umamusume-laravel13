@@ -319,3 +319,29 @@ test('renders the recorded base stats and growth for the active form', async ({ 
     await expect(block.getByText('No growth figure is recorded for this form.')).toHaveCount(0);
     await expect(rows.nth(2)).toContainText('0%');
 });
+
+/*
+ * D15 (source-only; browser runner not executed in this stage): the trainee detail's Back link and
+ * breadcrumb rebuild the allowlisted list address with its query, and an unknown `from` falls back
+ * to the library list rather than redirecting off-site.
+ */
+test('restores the allowlisted trainee list with its query from the detail Back link (D15)', async ({ page }) => {
+    await page.goto('/umamusume/special-week?from=%2Fdatabase%2Ftrainees&search=special&page=2');
+    await page.locator('#app > *').first().waitFor();
+
+    const back = page.getByRole('link', { name: 'Back to catalog' });
+    const href = await back.getAttribute('href');
+    expect(href).toBeTruthy();
+    const url = new URL(href as string, 'http://127.0.0.1');
+    expect(url.pathname).toBe('/database/trainees');
+    expect(url.searchParams.get('search')).toBe('special');
+    expect(url.searchParams.get('page')).toBe('2');
+    expect(url.searchParams.has('from')).toBe(false);
+
+    await page.goto('/umamusume/special-week?from=https%3A%2F%2Fevil.example&search=special');
+    await page.locator('#app > *').first().waitFor();
+    const fallback = await page.getByRole('link', { name: 'Back to catalog' }).getAttribute('href');
+    const fallbackUrl = new URL(fallback as string, 'http://127.0.0.1');
+    expect(fallbackUrl.pathname).toBe('/umamusume');
+    expect(fallbackUrl.searchParams.get('search')).toBe('special');
+});

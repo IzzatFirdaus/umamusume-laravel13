@@ -140,9 +140,11 @@ export async function reviewProbe({task,page,component,mode,theme,url,origin,iss
         log('no false flash',!(await page.locator('body').innerText()).includes('1 candidates rejected.'));
     } else if(task==='withdraw') {
         await all.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+        // The 20px glyph sits inside a 44px label: the label is the target (WCAG 2.5.8 hit area).
         const target=await all.evaluate(el=>{
-            const b=el.getBoundingClientRect();
-            const hit=Array.from({length:44},(_,y)=>document.elementFromPoint(b.x+22,b.top+y+0.5)===el);
+            const hitTarget=el.closest('label') ?? el;
+            const b=hitTarget.getBoundingClientRect();
+            const hit=Array.from({length:44},(_,y)=>{const top=document.elementFromPoint(b.x+22,b.top+y+0.5); return top!==null && hitTarget.contains(top);});
             return {width:b.width,height:b.height,hit:hit.filter(Boolean).length};
         });
         log('select all hit area',target.width>=44 && target.hit===44,target);

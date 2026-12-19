@@ -8,6 +8,7 @@ use App\Actions\ResolveMatchCandidate;
 use App\Enums\AliasLanguage;
 use App\Enums\CandidateStatus;
 use App\Enums\CardRarity;
+use App\Enums\MatchTier;
 use App\Http\Requests\BulkRejectRequest;
 use App\Http\Requests\ResolveMatchCandidateRequest;
 use App\Models\CharacterCard;
@@ -36,33 +37,8 @@ class ReviewController extends Controller
      */
     public function index(Request $request): Response|RedirectResponse
     {
-        $filters = [
-            'entity' => $request->string('entity')->toString(),
-            'match_tier' => $request->string('match_tier')->toString(),
-        ];
-        $candidates = self::pendingCandidates()
-            ->when($filters['entity'] !== '', function (Builder $q) use ($filters): void {
-                // ADR-0037: the source key IS the entity discriminator, and config('uma.sources')
-                // is the one place a key's entity kind is declared. Filtering on the JSON payload
-                // misses every historical row the runner wrote before the field existed, so the
-                // filter selects the source keys that classify as the asked-for entity and matches
-                // source_key against them.
-                $keys = self::sourceKeysForEntity($filters['entity']);
-
-                if ($keys === []) {
-                    // A kind no source declares cannot have candidates: return none rather than
-                    // every row (an empty IN list would be a WHERE that matches nothing anyway,
-                    // but the explicit 0=1 keeps the intent readable).
-                    $q->whereRaw('0 = 1');
-
-                    return;
-                }
-
-                $q->whereIn('source_key', $keys);
-            })
-            ->when($filters['match_tier'] !== '', function (Builder $q) use ($filters): void {
-                $q->where('match_tier', $filters['match_tier']);
-            })
+        $filters = self::scope($request);
+        $candidates = self::scopedPending($filters)
             ->with('suggestedUmamusume')
             ->paginate(self::PAGE_SIZE)
             ->withQueryString();
@@ -94,7 +70,7 @@ class ReviewController extends Controller
                 'created_at' => $candidate->created_by_fetch_at->toDateString(),
                 'suggestion' => $candidate->suggestedUmamusume?->name,
                 'suggested_umamusume_id' => $candidate->suggested_umamusume_id,
-                'review_url' => route('review.detail', ['candidate' => $candidate->id, ...self::pageParameters($page)], absolute: false),
+                'review_url' => route('review.detail', ['candidate' => $candidate->id, ...self::pageParameters($page, $filters)], absolute: false),
             ]);
 
         return Inertia::render('Review/Index', [
@@ -104,7 +80,7 @@ class ReviewController extends Controller
             'databaseUrl' => route('database.index', absolute: false),
             'nextReviewUrl' => $next === null
                 ? null
-                : route('review.detail', ['candidate' => $next->id, ...self::pageParameters($page)], absolute: false),
+                : route('review.detail', ['candidate' => $next->id, ...self::pageParameters($page, $filters)], absolute: false),
             // The queue being empty means two different things, and only the table knows which: no row
             // at all is a database nobody has fetched, while rows with a verdict on them is a queue
             // someone has worked through.
@@ -125,6 +101,11 @@ class ReviewController extends Controller
             // on other pages (AUD-20261102-021 F-01).
             'resolvedCount' => MatchCandidate::query()
                 ->where('status', '!=', CandidateStatus::Pending->value)
+                ->count(),
+            // D08: the all-time progress denominator is global pending + global resolved, so a
+            // filtered view changing `candidates.total` never rewrites the progress figure.
+            'pendingCount' => MatchCandidate::query()
+                ->where('status', CandidateStatus::Pending->value)
                 ->count(),
         ]);
     }
@@ -147,7 +128,8 @@ class ReviewController extends Controller
         $candidate->loadMissing(['suggestedUmamusume.cards', 'suggestedUmamusume.aliases']);
 
         $suggested = $candidate->suggestedUmamusume;
-        $pageParameters = self::pageParameters(max(1, min($request->integer('page', 1), 2147483647)));
+        $filters = self::scope($request);
+        $pageParameters = self::pageParameters(max(1, min($request->integer('page', 1), 2147483647)), $filters);
 
         $maxRarity = $suggested === null || $suggested->cards->isEmpty()
             ? null
@@ -156,7 +138,8 @@ class ReviewController extends Controller
         return Inertia::render('Review/Detail', [
             'queueUrl' => route('review.index', $pageParameters, absolute: false),
             'resolveUrl' => route('review.resolve', ['candidate' => $candidate->id, ...$pageParameters], absolute: false),
-            'reopenUrl' => route('review.reopen', $candidate, absolute: false),
+            'reopenUrl' => route('review.reopen', ['candidate' => $candidate->id, ...$pageParameters], absolute: false),
+            'filters' => $filters,
             'candidate' => [
                 'id' => $candidate->id,
                 'proposed_name' => $candidate->proposed_name,
@@ -273,13 +256,16 @@ class ReviewController extends Controller
             throw ValidationException::withMessages(['status' => 'This verdict changed. Reload the queue before reopening.']);
         }
 
-        return redirect()->route('review.index')->with('status', 'Candidate returned to Pending.');
+        return redirect()->route('review.index', self::pageParameters(self::requestedPage($request), self::scope($request)))
+            ->with('status', 'Candidate returned to Pending.');
     }
 
     public function resolve(ResolveMatchCandidateRequest $request, MatchCandidate $candidate, ResolveMatchCandidate $action): RedirectResponse
     {
-        $page = $request->integer('page', 1);
-        $pageIds = self::pendingCandidates()
+        $filters = self::scope($request);
+        $page = self::requestedPage($request);
+        $queue = self::scopedPending($filters);
+        $pageIds = (clone $queue)
             ->offset(($page - 1) * self::PAGE_SIZE)
             ->limit(self::PAGE_SIZE + 1)
             ->pluck('id');
@@ -288,22 +274,94 @@ class ReviewController extends Controller
 
         $action->handle($candidate, $request->verdict());
 
-        if ($page > 1) {
-            $lastPage = max(1, (int) ceil(self::pendingCandidates()->count() / self::PAGE_SIZE));
-            $page = min($page, $lastPage);
-        }
+        $lastPage = max(1, (int) ceil((clone $queue)->count() / self::PAGE_SIZE));
+        $page = min($page, $lastPage);
 
-        return redirect()->route('review.index', self::pageParameters($page))
+        return redirect()->route('review.index', self::pageParameters($page, $filters))
             ->with('status', 'Candidate resolved.')
             ->with('reviewContinuation', ['candidate_id' => $nextId]);
     }
 
     public function bulk(BulkRejectRequest $request, ResolveMatchCandidate $action): RedirectResponse
     {
+        $filters = self::scope($request);
         $count = $action->rejectBatch($request->candidateIds());
 
-        return redirect()->route('review.index')
+        $lastPage = max(1, (int) ceil(self::scopedPending($filters)->count() / self::PAGE_SIZE));
+        $page = min(self::requestedPage($request), $lastPage);
+
+        return redirect()->route('review.index', self::pageParameters($page, $filters))
             ->with('status', sprintf('%d candidates rejected.', $count));
+    }
+
+    /**
+     * The validated queue scope (D12): only the entity kinds the source config declares and only the
+     * match-tier enum values survive; anything else falls back to "all". Never an arbitrary value.
+     *
+     * @return array{entity: string, match_tier: string}
+     */
+    private static function scope(Request $request): array
+    {
+        $entity = (string) $request->query('entity', '');
+        $tier = (string) $request->query('match_tier', '');
+
+        if ($entity === '') {
+            $entity = (string) $request->input('entity', '');
+        }
+
+        if ($tier === '') {
+            $tier = (string) $request->input('match_tier', '');
+        }
+
+        $entities = [];
+
+        foreach ((array) config('uma.sources', []) as $source) {
+            if (is_array($source) && is_string($source['entity'] ?? null) && $source['entity'] !== '') {
+                $entities[$source['entity']] = true;
+            }
+        }
+
+        $tiers = array_map(static fn (MatchTier $tier): string => $tier->value, MatchTier::cases());
+
+        return [
+            'entity' => isset($entities[$entity]) ? $entity : '',
+            'match_tier' => in_array($tier, $tiers, true) ? $tier : '',
+        ];
+    }
+
+    private static function requestedPage(Request $request): int
+    {
+        return max(1, min((int) $request->input('page', $request->query('page', 1)), 2147483647));
+    }
+
+    /**
+     * Pending candidates narrowed by the validated scope, in the queue's own order.
+     *
+     * @param  array{entity: string, match_tier: string}  $filters
+     * @return Builder<MatchCandidate>
+     */
+    private static function scopedPending(array $filters): Builder
+    {
+        return self::pendingCandidates()
+            ->when($filters['entity'] !== '', function (Builder $q) use ($filters): void {
+                // ADR-0037: the source key IS the entity discriminator, and config('uma.sources')
+                // is the one place a key's entity kind is declared. Filtering on the JSON payload
+                // misses every historical row the runner wrote before the field existed, so the
+                // filter selects the source keys that classify as the asked-for entity and matches
+                // source_key against them.
+                $keys = self::sourceKeysForEntity($filters['entity']);
+
+                if ($keys === []) {
+                    $q->whereRaw('0 = 1');
+
+                    return;
+                }
+
+                $q->whereIn('source_key', $keys);
+            })
+            ->when($filters['match_tier'] !== '', function (Builder $q) use ($filters): void {
+                $q->where('match_tier', $filters['match_tier']);
+            });
     }
 
     /**
