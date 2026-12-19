@@ -53,7 +53,10 @@ $app = Application::configure(basePath: dirname(__DIR__))
         // Independent Training plays out with the app closed (§1.1.7), so the scheduler is the only
         // actor that closes a session whose 50-minute window has passed. The unique index stops two
         // overlay rows; the overlap guard stops two command invocations fighting over the same one.
-        $schedule->command('independent-training:complete')->everyMinute()->withoutOverlapping();
+        $schedule->command('independent-training:complete')
+            ->everyMinute()
+            ->withoutOverlapping()
+            ->sendOutputTo(storage_path('logs/independent-training-last.log'));
 
         // Synthetic health heartbeat runs every five minutes regardless of browser state.
         // Exports a synthetic span to Langfuse and caches the result for the telemetry status
