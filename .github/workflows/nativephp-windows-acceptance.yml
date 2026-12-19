@@ -150,6 +150,25 @@ jobs:
           sparse-checkout: |
             /*
             !/app/private/advisor-index/
+      # Event-derived values through env, never interpolated into shell source.
+      - name: Record checkout identity
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GITHUB_SHA_VALUE: ${{ github.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          UPSTREAM_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          UPSTREAM_WORKFLOW: ${{ github.event.workflow_run.name }}
+          UPSTREAM_EVENT: ${{ github.event.workflow_run.event }}
+          UPSTREAM_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          set -euo pipefail
+          echo "event=$EVENT_NAME"
+          echo "github.sha=$GITHUB_SHA_VALUE"
+          echo "pr head sha=${PR_HEAD_SHA:-}"
+          echo "workflow_run upstream=${UPSTREAM_WORKFLOW:-} event=${UPSTREAM_EVENT:-} conclusion=${UPSTREAM_CONCLUSION:-} head=${UPSTREAM_HEAD_SHA:-}"
+          echo "checked out HEAD=$(git rev-parse HEAD)"
+          echo "checked out tree=$(git rev-parse HEAD^{tree})"
 
       - name: Setup PHP 8.5
         uses: shivammathur/setup-php@v2

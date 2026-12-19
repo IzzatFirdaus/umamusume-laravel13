@@ -16,8 +16,15 @@ of *Umamusume Pretty Derby*. Consolidates four legacy apps (three trackers + the
 - Web surface: Inertia + Vue 3 + TS, Tailwind v4, Vite. Blade only as `app.blade.php` shell + errors.
   JSON is read-only `/api/v1` (3 controllers). ~119 components / ~62 pages under `resources/js/`.
 - Data via stage-isolated fetch engine (JP↔Global cross-ref, snapshots, provenance on promote).
-- No CI; every gate in §9 runs locally and its output is the only evidence. Three build-only GitHub
-  workflows exist (`.github/workflows/`); none runs a §9 gate.
+- CI: four tracked workflows in `.github/workflows/`. *NativePHP Windows Build* runs the fast gate on
+  pushes to `master` and `worktree/cherry-pick`, on manual dispatch and as a reusable call;
+  *NativePHP Windows Acceptance* follows every completed Build run and re-runs the fast gate on the
+  same commit; *NativePHP Windows Packaging* (dispatch, or PR to `worktree/cherry-pick`) produces an
+  unqualified installer artifact; *Release* (dispatch, or `v*` tags) wires Build and Acceptance and
+  publishes only with a qualified installer digest. Installer, packaged test and qualification jobs
+  are guarded by a private-repository condition plus `TRAINERDESK_E1_PRIVATE_RUN`. Master currently
+  has no required status check, so a red gate does not block a merge. §9 gates remain mandatory
+  locally.
 
 ## 2. Instruction scope and precedence
 

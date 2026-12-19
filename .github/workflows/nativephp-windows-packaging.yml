@@ -18,6 +18,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Record checkout identity
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GITHUB_SHA_VALUE: ${{ github.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          echo "event=$EVENT_NAME"
+          echo "github.sha=$GITHUB_SHA_VALUE"
+          echo "pr head sha=${PR_HEAD_SHA:-}"
+          echo "pr base sha=${PR_BASE_SHA:-}"
+          echo "checked out HEAD=$(git rev-parse HEAD)"
+          echo "checked out tree=$(git rev-parse HEAD^{tree})"
+
       - name: Setup PHP 8.4
         uses: shivammathur/setup-php@v2
         with:
