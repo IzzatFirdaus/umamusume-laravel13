@@ -75,7 +75,7 @@ const props = defineProps<{
         /** The scenario's published cadence, printed as the reason no turn is computed. */
         tournament?: { cadence_months: number | null; month_anchors: string[] } | null;
         /** The five per-stat grades the editor's selects bind to, in the config's stat order. */
-        stat_grades: { key: string; label: string; grade: string | null }[];
+        stat_grades: { key: string; label: string; grade: string | null; facility_level: number | null }[];
         /**
          * The scenario's five race-category rows (`teamCoverageSection()`), or null when the matrix
          * does not compose `team_race`. The formation board reads its columns from here rather than

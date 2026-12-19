@@ -55,7 +55,7 @@ interface TeamSection {
     rank: string | null;
     facility_level: number | null;
     ladder: { rank: string; level: number }[];
-    stat_grades: { key: string; label: string; grade: string | null }[];
+    stat_grades: { key: string; label: string; grade: string | null; facility_level: number | null }[];
     roster: { teammate: string; state: BurstState; stateLabel: string }[];
     race_guidance: number | null;
     race_entries: { title: string | null; tier: string | null; circles: number | null; placement: number | null }[];

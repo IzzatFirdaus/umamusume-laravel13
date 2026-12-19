@@ -602,16 +602,15 @@ const teamStatGrades = computed((): string => {
     const grades = teamState.value?.stat_grades ?? [];
     // A grade is `A` or `N/A`: the absent reading stays named rather than dropped, matching how the
     // League and Bursts rows state their own absences.
-    const parts = grades.map((grade) => `${grade.label} ${grade.grade ?? 'N/A'}`);
+    const parts = grades.map((grade) => {
+        const level = grade.facility_level == null ? '' : ` (facility level ${grade.facility_level})`;
+        return `${grade.label} ${grade.grade ?? 'N/A'}${level}`;
+    });
 
     return parts.length === 0 ? 'N/A' : parts.join(' · ');
 });
 
-/**
- * The HFW prints `11 (inside 10-12)`: the combined Spirit and Extreme count, named against the band
- * the matrix publishes. Both halves are separate columns, so the total is their sum and never a
- * stored figure; a run with neither records the absence.
- */
+/** TeamPanelBuilder supplies the combined interpretation only when both counts are known. */
 const teamBursts = computed((): string => {
     const team = teamState.value;
 
@@ -619,11 +618,12 @@ const teamBursts = computed((): string => {
         return 'N/A';
     }
 
-    const spirit = team.spirit_bursts_count ?? 0;
-    const extreme = team.extreme_bursts_count ?? 0;
-    const total = spirit + extreme;
-    const band = total >= 10 && total <= 12 ? ' (inside 10-12)' : '';
-    return `${total} (${spirit} spirit · ${extreme} extreme)${band}`;
+    const counts = `Spirit ${team.spirit_bursts_count ?? 'N/A'} · Extreme ${team.extreme_bursts_count ?? 'N/A'}`;
+    if (team.combined_bursts == null) {
+        return counts;
+    }
+    const band = team.burst_band == null ? '' : ` · Band ${team.burst_band}`;
+    return `${counts} · Combined ${team.combined_bursts}${band}`;
 });
 
 const teamRank = computed((): string => {
@@ -790,8 +790,10 @@ interface TeamState {
     unity_trainings_count: number | null;
     spirit_bursts_count: number | null;
     extreme_bursts_count: number | null;
+    combined_bursts: number | null;
+    burst_band: string | null;
     /** The five per-stat team grades (A6.6), keyed by the stat matrix; null until entered. */
-    stat_grades: { key: string; label: string; grade: string | null }[];
+    stat_grades: { key: string; label: string; grade: string | null; facility_level: number | null }[];
 }
 
 const teamState = computed((): TeamState | null => (props.scenario as { team?: TeamState }).team ?? null);
@@ -1143,7 +1145,7 @@ const jumpToShop = (): void => {
                             </tr>
                             <tr v-if="composesTeamPanel">
                                 <td>Bursts</td>
-                                <td class="font-mono tabular-nums">{{ teamBursts }}</td>
+                                <td class="font-mono tabular-nums" title="N/A means the count was not recorded. The combined band assumes Extreme Bursts count toward rewards.">{{ teamBursts }}</td>
                             </tr>
                             <tr v-if="composesTeamPanel && teamBurstCountdown !== null">
                                 <td>Spirit Burst Countdown</td>

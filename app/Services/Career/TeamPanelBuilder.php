@@ -43,7 +43,7 @@ use Illuminate\Support\Collection;
  *     stored_rank: string|null,
  *     facility_level: int|null,
  *     ladder: list<array{rank: string, level: int}>,
- *     stat_grades: list<array{key: string, label: string, grade: string|null}>,
+ *     stat_grades: list<array{key: string, label: string, grade: string|null, facility_level: int|null}>,
  *     roster: list<array{teammate: string, state: string, stateLabel: string}>,
  *     race_guidance: int|null,
  *     race_entries: list<array{title: string, tier: string|null, circles: int|null, placement: int|null}>,
@@ -684,6 +684,7 @@ final class TeamPanelBuilder
                     'key' => $stat,
                     'label' => $stat,
                     'grade' => $teamStatGrades[$stat] ?? null,
+                    'facility_level' => $run->facilityLevel($teamStatGrades[$stat] ?? null),
                 ],
                 $order
             ),

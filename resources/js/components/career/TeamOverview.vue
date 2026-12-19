@@ -60,7 +60,7 @@ const props = defineProps<{
         /** The scenario's published cadence, printed as the reason no turn is computed. */
         tournament?: { cadence_months: number | null; month_anchors: string[] } | null;
         /** The five per-stat grades the editor's selects bind to, in the config's stat order. */
-        stat_grades: { key: string; label: string; grade: string | null }[];
+        stat_grades: { key: string; label: string; grade: string | null; facility_level: number | null }[];
     };
     /**
      * `route('runs.update', $run)`, `umamusumeId` and `status` travel from the page so the counters
