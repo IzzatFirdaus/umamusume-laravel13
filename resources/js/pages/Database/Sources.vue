@@ -353,8 +353,8 @@ const conflictsById = computed((): Map<string, string> => {
         <div class="info mt-4">
             <span aria-hidden="true">i</span>
             <span>
-                <b>Matrix verified {{ props.matrixVerifiedAt }}.</b>
-                A verification date records when the matrix was checked against its sources.
+                <b>Default scenario data verified {{ props.matrixVerifiedAt }}.</b>
+                See the scenario matrix for individual cap verification dates.
                 Nothing on this page was fetched today.
             </span>
         </div>

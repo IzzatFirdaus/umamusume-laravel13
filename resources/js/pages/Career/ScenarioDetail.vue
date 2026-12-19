@@ -37,8 +37,7 @@ const props = defineProps<{
 
 const { visiting, visitFailed } = useVisitState();
 
-const lede = `The boards ${props.run.scenario_label} composes for this run. `
-    + 'Every panel reads what the run recorded and names what it has not.';
+const lede = `Review this run’s ${props.run.scenario_label} goals, rules and recorded progress.`;
 </script>
 
 <template>

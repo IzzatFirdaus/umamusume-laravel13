@@ -178,6 +178,12 @@ it('renders the Scenarios matrix with the config values and PARTIALLY DOCUMENTED
             // size rather than a hardcoded four, so a registered entry is never silently dropped
             // from the reference screen and a removed one is not reported as present.
             ->has('scenarios', count((array) config('scenarios.scenarios')))
+            ->where('scenarios.grand_masters.verified_at', '2026-12-11')
+            ->where('hardCap', 2000)
+            ->has('scenarios.unity_cup.key_mechanics', 3)
+            ->has('scenarios.grand_masters.key_mechanics', 4)
+            ->where('scenarios.ura_finale.key_mechanics', [])
+            ->where('scenarios.unity_cup.verified_at', '2026-11-02')
             ->where('scenarios.ura_finale.label', 'URA Finale')
             ->where('scenarios.unity_cup.label', 'Unity Cup')
             ->where('scenarios.trackblazer.label', 'Trackblazer')
@@ -190,6 +196,20 @@ it('renders the Scenarios matrix with the config values and PARTIALLY DOCUMENTED
             ->where('scenarios.ura_finale.panels.0.enabled', true)
             ->where('scenarios.ura_finale.panels.0.label', 'Race calendar')
             ->where('scenarios.ura_finale.widgets.0.label', 'Turn'));
+});
+
+it('uses the same ordered and bounded caps as the Career when bonuses are sparse', function (): void {
+    config(['scenarios.scenarios.unity_cup.cap_bonus' => ['Power' => 1000]]);
+
+    $this->get('/database/scenarios')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('scenarios.unity_cup.caps', 5)
+            ->where('scenarios.unity_cup.caps.0.stat', 'Speed')
+            ->where('scenarios.unity_cup.caps.0.bonus', 0)
+            ->where('scenarios.unity_cup.caps.0.cap', 1200)
+            ->where('scenarios.unity_cup.caps.2.stat', 'Power')
+            ->where('scenarios.unity_cup.caps.2.cap', 2000));
 });
 
 it('states the absence when no scenario matrix is configured', function (): void {

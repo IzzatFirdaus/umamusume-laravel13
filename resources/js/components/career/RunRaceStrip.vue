@@ -76,7 +76,7 @@ const thisTurn = computed(() => props.strip.this_turn);
         The strip has nothing to orient on, so it says so rather than drawing an empty grid.
     </p>
 
-    <div v-else class="mt-3 flex flex-col gap-4">
+    <div v-else class="mt-3 grid g-3 gap-3.5">
         <section aria-labelledby="race-strip-recorded">
             <h3 id="race-strip-recorded" class="text-lg font-semibold text-ink-strong">
                 Recorded in this run
@@ -84,8 +84,8 @@ const thisTurn = computed(() => props.strip.this_turn);
 
             <p v-if="props.strip.empty.run" class="mt-1 text-sm text-ink">
                 {{ props.strip.empty.run }}
-                <a :href="props.strip.links.run_url" class="inline-flex min-h-11 items-center font-medium text-ink-strong underline">
-                    Go to the Cockpit
+                <a v-if="thisTurn" :href="props.strip.links.decision_url" class="inline-flex min-h-11 items-center font-medium text-ink-strong underline">
+                    View race options
                 </a>
             </p>
 

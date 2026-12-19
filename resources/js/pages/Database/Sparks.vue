@@ -76,7 +76,6 @@ const categoryColumns: DataTableColumn[] = [
     { key: 'jp_name', label: 'JP name' },
     { key: 'effect', label: 'Effect' },
     { key: 'records', label: 'Records', align: 'right', mono: true },
-    { key: 'state', label: 'Source' },
 ];
 
 const categoryRows = computed(() =>
@@ -147,11 +146,13 @@ const blueValues: { label: string; amount: number; phrase: string }[] = [
 /*
  * HFW-OVERRIDE (data: pink ladder): the mock's pink card prints +21 / +12 / +5 as an "Aptitude shift"
  * per star grade, which are the stat figures, not aptitude ones. The published aptitude ladder is
- * graded in letters, +1 at one star, +2 at four, +3 at seven and +4 at ten to eighteen (section 1.5.2
- * at `:656`), so this card prints the one row the source supports and no invented per-star figure.
+ * graded in letters. Each row pairs a published threshold with its shift (§1.5.2).
  */
 const pinkValues: { label: string; value: string }[] = [
-    { label: '★1 · 4 · 7 · 10-18', value: '+1 / +2 / +3 / +4 aptitude grade' },
+    { label: '★1', value: '+1 grade' },
+    { label: '★4', value: '+2 grades' },
+    { label: '★7', value: '+3 grades' },
+    { label: '★10–18', value: '+4 grades' },
 ];
 
 const inheritanceLoop: { step: string; what: string }[] = [
@@ -180,7 +181,7 @@ const close = async (): Promise<void> => {
             <PageHeader
                 eyebrow="Sparks"
                 title="Spark families and grades"
-                description="What a parent passes on. Four spark colours plus the scenario kind, and one rule that decides a build: blue raises a stat and its ceiling, pink shifts an aptitude."
+                description="Compare what each Spark passes on, when it applies and how star grades affect inheritance."
             />
         </template>
 
@@ -188,9 +189,9 @@ const close = async (): Promise<void> => {
 
         <!-- The wireframe's families card (`database-sparks.html:72-83`): one row per `[Global]` spark
              family, what it carries, and when it pays out. The card is the scroll region. -->
-        <div class="card mt-4" role="region" aria-labelledby="spark-families">
+        <div class="card" role="region" tabindex="0" aria-labelledby="spark-families">
             <h2 id="spark-families">Families</h2>
-            <table class="t" aria-label="Spark families, what each carries, and when it pays out">
+            <table class="t min-w-lg" aria-label="Spark families, what each carries, and when it pays out">
                 <thead>
                     <tr>
                         <th scope="col">Family</th>
@@ -208,8 +209,8 @@ const close = async (): Promise<void> => {
             </table>
         </div>
 
-        <div class="grid gap-3.5 g-2 mt-4">
-            <div class="card" role="region" aria-labelledby="spark-blue-values">
+        <div class="grid gap-3.5 g-2 mt-3.5 spark-values">
+            <div class="card" role="region" tabindex="0" aria-labelledby="spark-blue-values">
                 <h2 id="spark-blue-values">Blue spark values</h2>
                 <table class="t" aria-label="Blue spark values by star grade">
                     <thead>
@@ -230,15 +231,13 @@ const close = async (): Promise<void> => {
                 <p class="note mt-3">
                     <span class="g" aria-hidden="true">○</span>
                     <span>
-                        Blue is the stat spark: it pays a flat stat at career start and, inherited at ★3,
-                        raises that stat's <b>cap</b> by +16. The +5 / +12 / +21 ladder is the starting
-                        stat, so the cap raise is the breakthrough mechanic, not a fourth grade. Only the
-                        ★3 cap figure is published.
+                        The first three rows show starting stats. Only the inherited ★3 <b>cap</b>
+                        increase is published.
                     </span>
                 </p>
             </div>
 
-            <div class="card" role="region" aria-labelledby="spark-pink-values">
+            <div class="card" role="region" tabindex="0" aria-labelledby="spark-pink-values">
                 <h2 id="spark-pink-values">Pink spark values</h2>
                 <table class="t" aria-label="Pink spark values by star grade">
                     <thead>
@@ -257,14 +256,13 @@ const close = async (): Promise<void> => {
                 <p class="note mt-3">
                     <span class="g" aria-hidden="true">○</span>
                     <span>
-                        Pink is the aptitude spark. Its shift is measured in grade letters, not a stat
-                        figure, which is why this table has no stat column.
+                        Pink Sparks raise track, distance or strategy aptitude. Read the shift in letter grades.
                     </span>
                 </p>
             </div>
         </div>
 
-        <div class="card mt-4" role="region" aria-labelledby="spark-inheritance-loop">
+        <div class="card mt-3.5" role="region" tabindex="0" aria-labelledby="spark-inheritance-loop">
             <h2 id="spark-inheritance-loop">The inheritance loop</h2>
             <table class="t" aria-label="The inheritance loop, step by step">
                 <thead>
@@ -283,131 +281,116 @@ const close = async (): Promise<void> => {
             <p class="note mt-3">
                 <span class="g" aria-hidden="true">○</span>
                 <span>
-                    The loop repeats at each time Inspiration occurs. Because the ★3 Spark raises the
-                    ceiling rather than a starting value, the payoff compounds across a run instead of
-                    arriving once.
+                    The inherited ★3 Blue Spark raises the stat ceiling, giving you room to train past the previous limit.
                 </span>
             </p>
         </div>
 
-        <p class="mt-4 max-w-3xl text-sm text-ink-muted">
-            The Spark categories a finished Umamusume can carry, and the odds a Spark rolls at one,
-            two or three stars. The inventory is the reference guide's own count; roll odds follow
-            the final value of the stat.
-        </p>
-
-        <SourceNote
-            :section="props.source.section"
-            :anchor="props.source.anchor"
-            :recheck="props.recheck"
-        />
-
-        <h2 class="mt-8 text-lg font-semibold text-ink-strong">Spark categories</h2>
-        <p class="mt-1 text-sm text-ink-muted">{{ props.totalCount }} Spark categories</p>
-
-        <!--
-          HFW-OVERRIDE (copy: table idiom note): the page draws two table idioms, and this one sentence
-          says which is which. It sits above the first `DataTable` wrapper; that component carries its
-          own card and has no slot for a note inside it, so the sentence is the block above rather than
-          a Card inside a Card (`lint:ui` refuses the nesting).
-        -->
-        <p class="note mt-4">
+        <p class="note mt-3.5">
             <span class="g" aria-hidden="true">○</span>
             <span>
-                The four blocks above are this page's reference tables; the category and odds tables
-                below are the shared data table this tool uses for its own lists, with a focusable
-                scroll region.
+                Use the tables above to compare inheritance effects. Below, select a Spark name for its source
+                or check the odds of each star grade.
             </span>
         </p>
 
-        <section
-            v-if="props.categories.length === 0"
-            aria-labelledby="sparks-empty"
-            class="mt-4 rounded-md border border-dashed border-rule bg-panel p-6"
-        >
-            <h3 id="sparks-empty" class="text-lg font-semibold text-ink-strong">
-                No Spark categories are sourced
-            </h3>
-            <p class="mt-2 text-sm text-ink-muted">
-                The reference guide's table of Spark categories is what this view prints, and it is empty here.
-                Without it there is no way to tell a stat spark from a competition one, or to size the
-                odds a parent faces.
-            </p>
-            <p class="mt-2 text-sm text-ink">
-                Re-read the guide's Spark categories against the local export.
-            </p>
-        </section>
+        <div class="mt-4 grid min-w-0 gap-3.5 spark-reference">
+            <section class="min-w-0" aria-labelledby="spark-categories">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 id="spark-categories" class="text-lg font-semibold text-ink-strong">Spark categories</h2>
+                    <p class="text-sm tabular-nums text-ink-muted">{{ props.totalCount }} Spark categories</p>
+                </div>
 
-        <DataTable
-            v-else
-            class="mt-2"
-            caption="Spark categories"
-            :columns="categoryColumns"
-            :rows="categoryRows"
-        >
-            <!-- The category cell carries the chip and the drawer's trigger, so the row still opens
-                 its own detail, and the Japanese name keeps its language so a screen reader reads
-                 it as Japanese rather than as an English word. -->
-            <template #cell-category="{ row }">
-                <span class="flex flex-wrap items-center gap-2">
-                    <SparkChip :label="row.category" size="sm" />
-                    <button
-                        type="button"
-                        class="flex min-h-11 items-center text-left text-sm font-medium text-ink-strong hover:underline"
-                        :aria-expanded="selected?.category === row.category"
-                        @click="open(row, $event)"
-                    >
-                        {{ row.global_name }}
-                    </button>
-                </span>
-            </template>
-            <template #cell-records="{ row }">
-                {{ row.records }} records
-            </template>
-            <template #cell-jp_name="{ row }">
-                <span lang="ja">{{ row.jp_name }}</span>
-            </template>
-            <template #cell-state="{ row }">
-                <ProvenanceBadge :state="row.state" :title="row.source_title" />
-            </template>
-        </DataTable>
+                <section
+                    v-if="props.categories.length === 0"
+                    aria-labelledby="sparks-empty"
+                    class="mt-4 rounded-md border border-dashed border-rule bg-panel p-6"
+                >
+                    <h3 id="sparks-empty" class="text-lg font-semibold text-ink-strong">
+                        No Spark categories are sourced
+                    </h3>
+                    <p class="mt-2 text-sm text-ink-muted">
+                        The reference guide's table of Spark categories is what this view prints, and it is empty here.
+                        Without it there is no way to tell a stat spark from a competition one, or to size the
+                        odds a parent faces.
+                    </p>
+                    <p class="mt-2 text-sm text-ink">
+                        Re-read the guide's Spark categories against the local export.
+                    </p>
+                </section>
 
-        <ReferenceDrawer
-            v-if="selected"
-            class="mt-3"
-            :title="selected.global_name"
-            @close="close"
-        >
-            <p>{{ selected.effect }}</p>
-            <p class="text-ink-muted">
-                {{ selected.records }} records, as the reference guide
-                counts them.
-            </p>
-            <p class="text-xs text-ink-muted">{{ selected.source_title }}</p>
-        </ReferenceDrawer>
+                <DataTable
+                    v-else
+                    class="mt-2"
+                    caption="Spark categories"
+                    :columns="categoryColumns"
+                    :rows="categoryRows"
+                >
+                    <!-- The category cell carries the chip and the drawer's trigger, so the row still opens
+                         its own detail, and the Japanese name keeps its language so a screen reader reads
+                         it as Japanese rather than as an English word. -->
+                    <template #cell-category="{ row }">
+                        <span class="flex flex-wrap items-center gap-2">
+                            <SparkChip :label="row.category" size="sm" />
+                            <ProvenanceBadge :state="row.state" :title="row.source_title" />
+                            <button
+                                type="button"
+                                class="flex min-h-11 items-center text-left text-sm font-medium text-ink-strong underline underline-offset-4 hover:text-brand-chrome"
+                                :aria-expanded="selected?.category === row.category"
+                                @click="open(row, $event)"
+                            >
+                                {{ row.global_name }}
+                            </button>
+                        </span>
+                    </template>
+                    <template #cell-records="{ row }">
+                        <span class="whitespace-nowrap">{{ row.records }} records</span>
+                    </template>
+                    <template #cell-jp_name="{ row }">
+                        <span lang="ja">{{ row.jp_name }}</span>
+                    </template>
+                </DataTable>
 
-        <p v-if="props.categories.length > 0" class="mt-3 max-w-3xl text-sm text-ink-muted">
-            The guide counts 68 further records in the same export that no page in its pass explains;
-            they are counted, not described, so they are absent here.
-        </p>
+                <ReferenceDrawer
+                    v-if="selected"
+                    class="mt-3"
+                    :title="selected.global_name"
+                    @close="close"
+                >
+                    <p>{{ selected.effect }}</p>
+                    <p class="text-ink-muted">
+                        {{ selected.records }} records, as the reference guide
+                        counts them.
+                    </p>
+                    <p class="text-xs text-ink-muted">{{ selected.source_title }}</p>
+                </ReferenceDrawer>
 
-        <!--
-            The star-roll odds, §1.5.3. A real table with row headers, because the four columns are the
-            same property across three bands and comparison is the point (design-2.0 §46).
-        -->
-        <section aria-labelledby="spark-odds" class="mt-10">
-            <h3 id="spark-odds" class="text-lg font-semibold text-ink-strong">
-                Star-roll odds by final stat value
-            </h3>
+                <p v-if="props.categories.length > 0" class="mt-3 max-w-3xl text-sm text-ink-muted">
+                    The guide counts 68 further records in the same export that no page in its pass explains;
+                    they are counted, not described, so they are absent here.
+                </p>
+            </section>
 
-            <p class="mt-2 max-w-3xl text-sm text-ink-muted">{{ props.rollOddsNote }}</p>
+            <section aria-labelledby="spark-odds" class="min-w-0">
+                <h2 id="spark-odds" class="text-lg font-semibold text-ink-strong">
+                    Star-roll odds by final stat value
+                </h2>
 
-            <DataTable
-                class="mt-3"
-                caption="Star-roll odds by final stat value: one, two and three stars"
-                :columns="oddsColumns"
-                :rows="props.rollOdds"
-            />
-        </section>
+                <p class="mt-2 max-w-3xl text-sm text-ink-muted">{{ props.rollOddsNote }}</p>
+
+                <DataTable
+                    class="mt-3"
+                    caption="Star-roll odds by final stat value: one, two and three stars"
+                    :columns="oddsColumns"
+                    :rows="props.rollOdds"
+                />
+                <SourceNote
+                    class="flex flex-wrap items-center gap-x-1 border-t border-rule-soft pt-2"
+                    :section="props.source.section"
+                    :anchor="props.source.anchor"
+                    :recheck="props.recheck"
+                />
+            </section>
+        </div>
     </AppLayout>
 </template>

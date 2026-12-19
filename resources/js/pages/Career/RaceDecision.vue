@@ -367,7 +367,7 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
             The request was interrupted. Check the race history before trying again.
         </p>
 
-        <div class="grid gap-4 g-side">
+        <div class="grid gap-3.5 g-side">
             <section class="card" aria-labelledby="available-heading">
                 <h2 id="available-heading">Available this turn</h2>
                 <p class="sub">
@@ -464,7 +464,7 @@ const poorFitChip = (race: Race): { text: string; title: string } | null => {
                 </table>
             </section>
 
-            <div class="flex flex-col gap-4">
+            <div class="grid min-w-0 content-start gap-3.5">
                 <p v-if="!selected && resultForm.hasErrors" ref="resultAlert" role="alert" tabindex="-1" class="rounded-md border border-risk bg-raised p-3 text-sm text-risk">
                     {{ submittedTitle }} is no longer listed. Placement entered {{ resultForm.placement || 'N/A' }}.
                     <span v-for="(message, key) in resultForm.errors" :key="key" class="block">{{ message }}</span>

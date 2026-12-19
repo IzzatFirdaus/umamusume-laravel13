@@ -93,7 +93,7 @@ const props = defineProps<{
          * on the display. Null until they do; blank posts null rather than zero (D-220).
          */
         current_spirit_proxy: number | null;
-        stat_grades: { key: string; label: string; grade: string | null }[];
+        stat_grades: { key: string; label: string; grade: string | null; facility_level: number | null }[];
     };
 }>();
 

@@ -447,7 +447,7 @@ const pickOptions = (): { value: string; label: string }[] => [
         <!-- The HFW's two parent slots (`career-legacy.html:87-120`): one card per parent, with the
              recorded name, the veteran's scenario and save date, and the draft's sparks. The chosen card
              takes the pick border and the positive pill; the empty slot stays neutral. -->
-        <div class="mt-4 grid grid-cols-1 gap-4 min-[1081px]:grid-cols-2">
+        <div class="mt-3.5 grid gap-3.5 g-2">
             <article
                 v-for="(card, index) in [cardFor(0), cardFor(1)]"
                 :key="index"
@@ -590,7 +590,7 @@ const pickOptions = (): { value: string; label: string }[] => [
                              input of any kind" was reading this collapsed state. Round 5 answered the
                              identical shape on `TrainingDetail.vue`'s client-totals group and R7-57 on its
                              preview readings, both by opening the group rather than moving the fields. -->
-                        <details open class="mt-2 rounded-md border border-rule bg-panel p-2">
+                        <details open class="mt-3 border-t border-rule-soft pt-2">
                             <summary class="flex min-h-11 cursor-pointer items-center text-xs font-medium text-ink">
                                 Sparks for this parent
                             </summary>
@@ -676,7 +676,7 @@ const pickOptions = (): { value: string; label: string }[] => [
         <!-- The projection and the affinity reading sit side by side: the grade is the record the
              projection is read against, and the save control belongs beside the fields it writes
              (`career-legacy-deck-steps.spec.ts:167` records that intent). -->
-        <div class="mt-4 grid grid-cols-1 gap-4 min-[1081px]:grid-cols-2">
+        <div class="mt-3.5 grid gap-3.5 g-2">
             <!--
               DOMAIN OVERRIDE (ADR-0020 §3): the wireframe's Projected start table prints the
               `cap + 16 per ★3` sum as a number; this tool prices no pair, so the projected column
@@ -714,7 +714,8 @@ const pickOptions = (): { value: string; label: string }[] => [
                         <tr v-for="stat in props.statOrder" :key="stat" class="border-b border-rule">
                             <td class="py-2 pr-3 text-ink">{{ stat }}</td>
                             <td class="pr-3 text-right font-mono tabular-nums text-ink-muted">
-                                {{ props.scenarioCaps[stat] ?? '-' }}
+                                <span v-if="props.scenarioCaps[stat] == null" title="No cap is recorded for this stat.">N/A</span>
+                                <template v-else>{{ props.scenarioCaps[stat] }}</template>
                             </td>
                             <td class="pr-3 text-right font-mono tabular-nums text-ink">
                                 <template v-if="form.legacies[0]?.sparks.some((s) => s.kind === 'blue' && s.target === stat)">
@@ -799,9 +800,9 @@ const pickOptions = (): { value: string; label: string }[] => [
           and two full editors per card would put every card permanently over it. The "two per parent"
           grouping survives here as two labelled subgroups.
         -->
-        <section class="card mt-4" aria-labelledby="grandparents">
+        <section class="card mt-3.5" aria-labelledby="grandparents">
             <h2 id="grandparents">Grandparents</h2>
-            <div class="mt-3 grid grid-cols-1 gap-4 min-[1081px]:grid-cols-2">
+            <div class="mt-3 grid gap-3.5 g-2">
                 <div v-for="(slotNames, parentIndex) in ['a', 'b']" :key="slotNames">
                     <p class="text-sm font-semibold text-ink-strong">
                         {{ parentIndex === 0 ? 'Grandparents of Parent A' : 'Grandparents of Parent B' }}
@@ -842,7 +843,7 @@ const pickOptions = (): { value: string; label: string }[] => [
           unique skill is inherited AS the Green Spark (§1.5.1, §1.5.2), so printing both would state one
           mechanism twice.
         -->
-        <section class="card mt-5" aria-labelledby="inheritance-does">
+        <section class="card mt-3.5" aria-labelledby="inheritance-does">
             <h2 id="inheritance-does">What inheritance actually does</h2>
 
             <div class="mt-2 overflow-x-auto" role="region" tabindex="0" aria-label="What inheritance actually does, scrollable">
@@ -961,7 +962,7 @@ const pickOptions = (): { value: string; label: string }[] => [
 
         <!-- Full width now: the rule is a statement about the pair, so it reads across the page
              while its prose stays at a readable measure rather than running the full width. -->
-        <section class="card mt-4" aria-labelledby="parents-differ">
+        <section class="card mt-3.5" aria-labelledby="parents-differ">
             <h2 id="parents-differ">Parents must differ</h2>
             <!--
               What the save actually refuses, read out of the request that performs it. Both clauses are

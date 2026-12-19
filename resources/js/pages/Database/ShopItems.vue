@@ -152,7 +152,7 @@ const close = async (): Promise<void> => {
             <PageHeader
                 eyebrow="Shop items"
                 title="Pro Shop catalogue"
-                :description="`${props.scenarioShop.items.length} items, costs and effects transcribed from one publisher's list. Ratings are that guide's opinion, labelled as such on every row.`"
+                :description="`Compare costs and effects for ${props.scenarioShop.items.length} items. Ratings reflect one guide’s opinion.`"
             />
         </template>
 
@@ -175,13 +175,14 @@ const close = async (): Promise<void> => {
           content. The mock scrolls with no tab stop.
         -->
         <div
-            class="card mt-4"
+            class="shop-items card mt-4"
             role="region"
             :aria-label="`${props.scenarioShop.label} Pro Shop items, scrollable`"
             tabindex="0"
         >
+            <p class="mb-2 text-xs text-ink-muted sm:hidden">Scroll right for effects and ratings.</p>
             <table
-                class="t"
+                class="t min-w-lg"
                 :aria-label="`${props.scenarioShop.label} Pro Shop items, with one publisher's rating`"
             >
                 <thead>
@@ -203,13 +204,13 @@ const close = async (): Promise<void> => {
                                 :class="ratingClass(props.ratings[item.name])"
                                 :title="props.ratingsSource"
                             >{{ props.ratings[item.name] }}</span>
-                            <span v-else>N/A<span class="sr-only">, this publisher names no rating for the item.</span></span>
+                            <span v-else title="This guide gives no rating for this item.">N/A<span class="sr-only">, this publisher names no rating for the item.</span></span>
                         </td>
                     </tr>
                 </tbody>
             </table>
             <div class="mt-3 flex flex-wrap items-center justify-end gap-1.5 border-t border-rule pt-3">
-                <p class="text-xs text-ink-muted">
+                <p role="status" class="text-xs text-ink-muted">
                     {{ props.scenarioShop.items.length }} items · showing
                     {{ Math.min(shown, props.scenarioShop.items.length) }}
                 </p>
@@ -222,13 +223,13 @@ const close = async (): Promise<void> => {
             </div>
         </div>
 
-        <div class="grid gap-3.5 g-2 mt-4">
-            <div class="card" role="region" aria-labelledby="shop-rules">
+        <div class="shop-guide grid min-w-0 gap-3.5 g-2 mt-4">
+            <div class="card" role="region" aria-labelledby="shop-rules" tabindex="0">
                 <h2 id="shop-rules">Shop rules</h2>
                 <table class="t">
                     <tbody>
                         <tr v-for="rule in shopRules" :key="rule.rule">
-                            <th scope="row" class="w-40">{{ rule.rule }}</th>
+                            <th scope="row" class="w-1/3">{{ rule.rule }}</th>
                             <td>{{ rule.detail }}</td>
                         </tr>
                     </tbody>
@@ -236,15 +237,12 @@ const close = async (): Promise<void> => {
                 <p class="note mt-3">
                     <span class="g" aria-hidden="true">○</span>
                     <span>
-                        "Race-triggered items last 3 turns" is recorded as <b>unconfirmed</b>. No source in the
-                        repository states a duration for that class, so the catalogue does not print one.
-                        No item on either client guarantees training success. The Artisan Cleat Hammer row
-                        prints <b>25 coins</b> while the guide's 2026-10-15 note records <b>20 coins</b> as
-                        the figure a second source corroborates, and the two are not reconciled here:
+                        A three-turn duration for race-triggered items is <b>unconfirmed</b>.
+                        No item guarantees training success. The Artisan Cleat Hammer costs
+                        <b>25 coins</b> in the catalogue. The guide records <b>20 coins</b>.
                         <Link href="/database/sources" class="inline-flex min-h-11 items-center font-medium text-ink-strong underline">
-                            the source ledger's Open conflicts row
+                            Compare sources in Open conflicts
                         </Link>
-                        carries both.
                     </span>
                 </p>
             </div>
@@ -252,11 +250,10 @@ const close = async (): Promise<void> => {
             <div class="card" role="region" aria-labelledby="shop-ratings">
                 <h2 id="shop-ratings">What the ratings are</h2>
                 <p class="mt-2 text-sm text-ink-muted">
-                    The "Rating" column is one publisher's priorities, transcribed. It is not this tool's
-                    recommendation: <b>no row is recommended</b>, and a rating appears only where the
-                    publisher's item matched the catalogue's cost and effect exactly.
+                    Ratings appear only when the guide’s cost and effect match the catalogue exactly.
+                    These are the guide’s priorities. In Trainer Desk, <b>no row is recommended</b>.
                 </p>
-                <div class="grid g-3 mt-3 gap-3.5">
+                <div class="grid grid-cols-3 mt-3 gap-2">
                     <div class="tile">
                         <div class="k">Items</div>
                         <div class="v font-mono text-sm">{{ props.scenarioShop.items.length }}</div>
@@ -281,20 +278,16 @@ const close = async (): Promise<void> => {
             </div>
         </div>
 
-        <p class="mt-4 max-w-3xl text-sm text-ink-muted">
-            Consumables and currencies, with the client's own effect string and where each is actually
-            spent. Spendable items are not support effects: the spend site column is what tells a Career
-            item from a Team Trials one.
-        </p>
+        <h2 class="mt-6 text-lg font-semibold text-ink-strong">Catalogue</h2>
+        <p class="mt-1 text-sm text-ink-muted">{{ props.totalCount }} catalogue rows</p>
 
         <SourceNote
+            class="flex flex-wrap items-center gap-x-1"
             :section="props.source.section"
             :anchor="props.source.anchor"
             :recheck="props.recheck"
         />
 
-        <h2 class="mt-8 text-lg font-semibold text-ink-strong">Catalogue</h2>
-        <p class="mt-1 text-sm text-ink-muted">{{ props.totalCount }} catalogue rows</p>
 
         <!--
           HFW-OVERRIDE (copy: table idiom note): the page draws two table idioms, and this one sentence
@@ -305,9 +298,8 @@ const close = async (): Promise<void> => {
         <p class="note mt-4">
             <span class="g" aria-hidden="true">○</span>
             <span>
-                The Pro Shop table above is this page's reference table; the catalogue below is the
-                shared data table this tool uses for its own lists, with a focusable scroll region.
-                Both print the recorded facts and neither is a recommendation.
+                The Pro Shop lists prices. Use Spend site below to see where an item works.
+                Select an item name for details.
             </span>
         </p>
 
@@ -343,7 +335,7 @@ const close = async (): Promise<void> => {
             <template #cell-name="{ row }">
                 <button
                     type="button"
-                    class="flex min-h-11 items-center text-left text-sm font-medium text-ink-strong hover:underline"
+                    class="flex min-h-11 items-center text-left text-sm font-medium text-ink-strong underline underline-offset-4 hover:text-brand-chrome"
                     :aria-expanded="selected?.name === row.name"
                     @click="open(row, $event)"
                 >

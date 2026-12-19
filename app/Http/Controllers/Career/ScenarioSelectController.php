@@ -190,6 +190,8 @@ class ScenarioSelectController extends Controller
                 // states none (the page then prints nothing rather than restating the short one).
                 'full_label' => isset($def['full_label']) ? (string) $def['full_label'] : null,
                 'documented' => $def['documented'] ?? null,
+                'partially_documented' => (bool) ($def['partially_documented'] ?? false),
+                'verified_at' => ScenarioCaps::verifiedAt((string) $key),
                 // The baseline entry is the scenario every other card's panel list is subtracted
                 // against, and the card states it as the HFW's "Baseline" pill. Derived from
                 // `config/scenarios.baseline`, so a fifth scenario still needs no component edit.

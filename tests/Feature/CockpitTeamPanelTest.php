@@ -176,7 +176,9 @@ final class CockpitTeamPanelTest extends TestCase
         $this->get(route('runs.cockpit', $run))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('scenario.team.stat_grades', fn (Collection $grades): bool => $grades->pluck('grade')->all() === ['S', 'A', 'A', 'A', 'A']));
+                ->where('scenario.team.stat_grades', fn (Collection $grades): bool => $grades->pluck('grade')->all() === ['S', 'A', 'A', 'A', 'A'])
+                ->where('scenario.team.stat_grades.0.facility_level', 5)
+                ->where('scenario.team.stat_grades.1.facility_level', 4));
 
         // R10: S+ is the overall rank, never a per-stat value.
         $this->put(route('runs.update', $run), [

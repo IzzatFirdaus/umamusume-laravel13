@@ -437,6 +437,9 @@ test('the scenario matrix prints config/scenarios.php, verification date and all
 
     // The config's own date, named as a verification date rather than an update (config/scenarios.php:41-42).
     await expect(page.getByText(/Verified 2026-11-02 against/)).toBeVisible();
+    const capTable = page.getByRole('table', { name: 'Stat caps by scenario' });
+    await expect(capTable.getByRole('row', { name: /Grandmasters/ })).toContainText('2026-12-11');
+    await expect(capTable.getByRole('row', { name: /Unity Cup/ })).toContainText('2026-11-02');
 
     for (const label of ['URA Finale', 'Unity Cup', 'Trackblazer', 'Our Grand Concert']) {
         await expect(page.getByRole('heading', { name: label, level: 3 })).toBeVisible();

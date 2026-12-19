@@ -296,9 +296,9 @@ function remainingLetters(group: AptitudeGroup): string {
             about her before the choice is made, and the two controls in the head band are the only ones on it.
         </p>
 
-        <div class="mt-4 grid gap-4 g-side">
+        <div class="mt-3.5 grid items-start gap-3.5 g-side">
             <!-- LEFT: aptitudes, the growth row, her one unique skill. -->
-            <div class="space-y-4">
+            <div class="grid min-w-0 grid-cols-1 content-start gap-3.5">
                 <section class="card" aria-labelledby="aptitudes">
                     <h2 id="aptitudes">Aptitudes</h2>
 
@@ -387,7 +387,7 @@ function remainingLetters(group: AptitudeGroup): string {
             </div>
 
             <!-- RIGHT: base stats (a stated absence), the forms, the scenario links. -->
-            <div class="space-y-4">
+            <div class="grid min-w-0 grid-cols-1 content-start gap-3.5">
                 <section class="card" aria-labelledby="base-stats">
                     <h2 id="base-stats">Base stats</h2>
 

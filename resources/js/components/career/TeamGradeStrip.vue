@@ -20,7 +20,7 @@ import AbsenceValue from '../AbsenceValue.vue';
 
 const props = defineProps<{
     /** The five grades, in the config's own stat order, each nullable. */
-    grades: { key: string; label: string; grade: string | null }[];
+    grades: { key: string; label: string; grade: string | null; facility_level: number | null }[];
     /**
      * The ladder rung this run's Team Rank resolves to, or null. `ADR-0030`/`ADR-0034`: it is derived
      * from the rank letter, so it is printed as the rank's reading rather than a sixth grade.
@@ -76,6 +76,9 @@ const mark = (key: string): string => MARK[key] ?? 'bg-sunken border-rule';
                 <span class="text-sm font-semibold text-ink-strong">{{ grade.label }}</span>
                 <span v-if="grade.grade !== null" :class="['font-mono text-2xl font-extrabold', ink(grade.key)]">
                     {{ grade.grade }}
+                    <span v-if="grade.facility_level !== null" class="block text-xs font-normal text-ink-muted">
+                        Facility level {{ grade.facility_level }}
+                    </span>
                 </span>
                 <AbsenceValue
                     v-else

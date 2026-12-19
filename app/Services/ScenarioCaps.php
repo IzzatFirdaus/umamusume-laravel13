@@ -25,6 +25,12 @@ use InvalidArgumentException;
  */
 class ScenarioCaps
 {
+    public static function verifiedAt(string $scenarioKey): string
+    {
+        return (string) (config("scenarios.scenarios.{$scenarioKey}.verified_at")
+            ?? config('scenarios.verified_at'));
+    }
+
     /**
      * The four stats whose ceiling a Trainer may enter, keyed by the stat matrix and naming the
      * `training_runs` column that holds each (`ADR-0025`).

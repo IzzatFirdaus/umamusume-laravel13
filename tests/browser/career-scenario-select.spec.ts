@@ -106,16 +106,12 @@ test.describe('Scenario Selection', () => {
         }
     });
 
-    test('states the documentation badge when the matrix records no guide', async ({ page }) => {
-        // The badge is driven by `documented` in `config/scenarios.php`. That flag currently reads
-        // true for Our Grand Concert because commit `ab53861` recovered the 2026-10-05 primary read,
-        // so the badge is asserted here as absent-on-the-stored-value and its positive rendering is
-        // pinned against a falsified matrix in `CareerScenarioSelectTest`. If the owner rules the
-        // scenario only partially documented, the badge appears with no component change.
+    test('shows partial documentation and per-scenario cap dates', async ({ page }) => {
         await page.goto('/career/setup/scenario');
         await page.locator('#app > *').first().waitFor();
 
-        await expect(page.getByText('PARTIALLY DOCUMENTED')).toHaveCount(0);
+        await expect(page.getByText('PARTIALLY DOCUMENTED')).toHaveCount(1);
+        await expect(page.getByText(/Verified 2026-12-11/)).toBeVisible();
     });
 
     test('selects a scenario by keyboard and keeps it after a round trip', async ({ page }) => {

@@ -152,7 +152,7 @@ const unreachableSteps = computed<{ key: string; label: string }[]>(() =>
     <p
         v-for="step in unreachableSteps"
         :key="step.key"
-        class="mt-1 text-xs text-ink-muted"
+        class="mt-1 mb-3.5 text-xs text-ink-muted"
         data-absence
     >
         {{ step.label }}: {{ unavailableReason(step.key) }}.

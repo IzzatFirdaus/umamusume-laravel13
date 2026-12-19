@@ -51,8 +51,8 @@ const isLedger = (label: string): boolean => label === 'Data sources';
             <span aria-hidden="true" class="mr-2 text-status-positive">i</span>
             <b class="text-ink-strong">Global data · {{ props.matrix.state }}.</b>
             <template v-if="props.matrix.verified_at">
-                The scenario matrix was verified {{ props.matrix.verified_at }} against
-                {{ props.matrix.source }}.
+                Default scenario data was verified {{ props.matrix.verified_at }} against
+                {{ props.matrix.source }}. Check the scenario matrix for individual cap dates.
             </template>
             <template v-else>
                 The scenario matrix carries no recorded verification date; the source ledger names the

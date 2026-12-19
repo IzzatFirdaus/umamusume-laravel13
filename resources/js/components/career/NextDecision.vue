@@ -208,7 +208,7 @@ const incompleteData = computed(
 </script>
 
 <template>
-    <div class="card rounded-xl p-4">
+    <div>
         <!-- The one obligation the calendar puts at or before this turn, marked the way the HFW
              marks its current row: a caution pill carrying the word, beside the sentence that names
              the obligation. The row itself already prints `Due` as a word, so the state never rides

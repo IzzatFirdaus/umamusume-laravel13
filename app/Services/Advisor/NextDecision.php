@@ -344,7 +344,7 @@ final class NextDecision
      * the team rank — and the rail printed only the first half. Two figures, each traced, and no
      * prediction: the trainee side is the room left under the cap `ScenarioCaps` owns, read through the
      * same call the stat bars make so the rail and the strip cannot disagree (`ADR-0015`); the team side
-     * is the rank letter this run last reported, mapped by `TrainingRun::facilityLevel()`, which is the
+     * uses the chosen stat's team grade, mapped by `TrainingRun::facilityLevel()`, which is the
      * existing owner of that lookup. Neither is a forecast of what the session will gain.
      *
      * **The firing predicate is the composition matrix, not a capability object.** No capability object
@@ -405,29 +405,22 @@ final class NextDecision
             ];
         }
 
-        $rank = $run->latestTeamRank()?->rank;
-        $level = $run->facilityLevel($rank);
+        $grade = $run->team_stat_grades[$option->action] ?? null;
+        $level = $run->facilityLevel($grade);
 
         $team = [
             'label' => 'Team value',
             'value' => null,
             'badge' => null,
-            'title' => 'This run has no rank reported, so the team side of the session has no figure to '
-                .'print. A rank arrives on a turn event payload, entered by the Trainer.',
+            'title' => 'There is no team grade recorded for '.$option->action.'. Enter it in the team editor to see the facility level.',
         ];
 
-        if ($rank !== null) {
-            // `S+` sits above the top rung and grants no higher facility, which is what the config notes
-            // say, so it is named without a level rather than handed one it does not have.
+        if ($grade !== null && $level !== null) {
             $team = [
                 'label' => 'Team value',
-                'value' => $level === null
-                    ? 'Team rank '.$rank.', above the top rung of the ladder'
-                    : 'Team rank '.$rank.', facility level '.$level,
+                'value' => 'Team '.$option->action.' grade '.$grade.', facility level '.$level,
                 'badge' => 'calculated',
-                'title' => 'The letter is the one this run last reported. The level maps it through '
-                    .'the scenario\'s own rank ladder by TrainingRun::facilityLevel(), which does the '
-                    .'lookup rather than storing a second copy of it.',
+                'title' => 'The recorded team grade for '.$option->action.' maps to this level on the scenario\'s own rank ladder.',
             ];
         }
 

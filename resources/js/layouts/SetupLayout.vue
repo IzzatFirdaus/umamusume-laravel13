@@ -278,7 +278,7 @@ onMounted(async () => {
                                      does not carry it: the chip is a reminder, not the step's identity. -->
                                 <span
                                     v-if="index === 5 && scenarioName !== null"
-                                    class="ml-1 rounded bg-sunken px-1.5 py-0.5 text-[10px] font-semibold text-ink"
+                                    class="ml-1 rounded bg-sunken px-1.5 py-0.5 text-xs font-semibold text-ink"
                                     aria-hidden="true"
                                 >{{ scenarioName }}</span>
                             </span>
@@ -302,9 +302,7 @@ onMounted(async () => {
                          expired session restarts the wizard. Stated here so a Trainer learns the scope
                          before data loss can occur. -->
                     <p class="text-xs text-ink-muted">
-                        One draft per session. Opening this wizard in another tab uses the same draft,
-                        and the newest write replaces the older one; an expired session restarts the
-                        wizard.
+                        One draft per session. Tabs share this draft. The latest save replaces earlier changes, and the draft expires with your session.
                     </p>
                 </div>
             </div>
@@ -315,7 +313,7 @@ onMounted(async () => {
              `md:sticky` was never here on this wrapper, and the nav that carried it is gone from the
              body entirely, so the sticky note that used to guard `main`'s `container-type` no longer
              applies to a stepper. `containment.spec.ts` still pins the container's behaviour. -->
-        <div class="canvas @container" data-layout-container data-region="canvas">
+        <div class="setup-canvas canvas @container" data-layout-container data-region="canvas">
             <slot />
         </div>
     </AppLayout>

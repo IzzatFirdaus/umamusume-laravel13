@@ -41,11 +41,14 @@ interface Scenario {
     widgets: { label: string }[];
     panels: { label: string; enabled: boolean }[];
     partially_documented: boolean;
+    verified_at: string;
+    key_mechanics: string[];
     notes: string;
 }
 
 const props = defineProps<{
     baseCap: number;
+    hardCap: number;
     verifiedAt: string;
     scenarios: Record<string, Scenario>;
 }>();
@@ -87,8 +90,8 @@ const panelRows = (scenario: Scenario): Record<string, unknown>[] =>
  * the caps with each row's outlier marked, the panel composition as a matrix, and the ruleset date.
  */
 const entries = computed<[string, Scenario][]>(() => Object.entries(props.scenarios));
-const statNames = computed<string[]>(() => entries.value[0]?.[1].caps.map((cap) => cap.stat) ?? []);
-const panelNames = computed<string[]>(() => entries.value[0]?.[1].panels.map((panel) => panel.label) ?? []);
+const statNames = computed<string[]>(() => [...new Set(entries.value.flatMap(([, row]) => row.caps.map(item => item.stat)))]);
+const panelNames = computed<string[]>(() => [...new Set(entries.value.flatMap(([, row]) => row.panels.map(item => item.label)))]);
 
 /** The published cap, or the word for a stat this scenario's row does not carry. */
 const capText = (scenario: Scenario, stat: string): string => {
@@ -112,8 +115,8 @@ const outlier = (scenario: Scenario): string | null => {
     return caps[0].stat;
 };
 
-const panelState = (scenario: Scenario, label: string): boolean =>
-    scenario.panels.find((panel) => panel.label === label)?.enabled ?? false;
+const panelState = (scenario: Scenario, label: string): boolean | undefined =>
+    scenario.panels.find((panel) => panel.label === label)?.enabled;
 </script>
 
 <template>
@@ -123,7 +126,7 @@ const panelState = (scenario: Scenario, label: string): boolean =>
             <PageHeader
                 eyebrow="Scenarios"
                 title="Scenario matrix"
-                description="Four permanent Global scenarios. This table is the composition source: the cockpit renders exactly these panels and no others."
+                description="Compare stat caps, available panels and rework dates across scenarios."
             />
         </template>
 
@@ -163,13 +166,15 @@ const panelState = (scenario: Scenario, label: string): boolean =>
                         <tr>
                             <th scope="col">Scenario</th>
                             <th scope="col">Live on Global</th>
+                            <th scope="col">Caps verified</th>
                             <th v-for="stat in statNames" :key="stat" scope="col" class="n">{{ stat }}</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr v-for="[key, scenario] in entries" :key="key">
                             <th scope="row">{{ scenario.label }}</th>
-                            <td class="font-mono">{{ scenario.live_on_global }}</td>
+                            <td class="whitespace-nowrap font-mono">{{ scenario.live_on_global }}</td>
+                            <td class="whitespace-nowrap font-mono">{{ scenario.verified_at }}</td>
                             <td
                                 v-for="stat in statNames"
                                 :key="stat"
@@ -187,17 +192,14 @@ const panelState = (scenario: Scenario, label: string): boolean =>
                 <p class="note mt-3">
                     <span class="g" aria-hidden="true">○</span>
                     <span>
-                        The bold figure in each row is that scenario's outlier, and the outlier is its
-                        mechanical identity. Base is {{ props.baseCap }} for every stat; the hard ceiling
-                        is 2000. Bold marks the outlier, not the maximum. Verified
-                        {{ props.verifiedAt }} against the GameTora scenarios.json export and
+                        Each stat starts from a base cap of {{ props.baseCap }} and has a hard ceiling of {{ props.hardCap }}.
+                        Your Career may show higher caps than the published values above.
+                        Bold marks a single highest cap. Ties have no highlight.
+                        Default cap data · Verified {{ props.verifiedAt }} against GameTora and
                         <Link
                             href="/database/sources"
                             class="text-ink-strong underline hover:text-ink-muted"
-                        >the Global prose sources</Link>
-                        the config header names. A verification date records when the
-                        matrix was checked, not when it was fetched, and nothing on this page was
-                        fetched today.
+                        >the Global sources</Link>.
                     </span>
                 </p>
             </template>
@@ -225,8 +227,9 @@ const panelState = (scenario: Scenario, label: string): boolean =>
                 <tbody>
                     <tr v-for="panel in panelNames" :key="panel">
                         <th scope="row">{{ panel }}</th>
-                        <td v-for="[key, scenario] in entries" :key="key" class="n">
-                            {{ panelState(scenario, panel) ? 'Included' : 'Not included' }}
+                        <td v-for="[key, scenario] in entries" :key="key" class="n" :class="panelState(scenario, panel) ? 'font-semibold text-ink-strong' : 'text-ink-muted'">
+                            <span v-if="panelState(scenario, panel) === undefined" title="No panel setting is recorded for this scenario.">N/A</span>
+                            <template v-else>{{ panelState(scenario, panel) ? 'Included' : 'Not included' }}</template>
                         </td>
                     </tr>
                 </tbody>
@@ -234,16 +237,14 @@ const panelState = (scenario: Scenario, label: string): boolean =>
             <p class="note mt-3">
                 <span class="g" aria-hidden="true">○</span>
                 <span>
-                    An off panel draws nothing at all. The cockpit never shows an empty box for a system
-                    its scenario does not use, which is why URA Finale looks sparser than Unity Cup and
-                    both are correct.
+                    The cockpit shows only the panels marked Included for your scenario.
                 </span>
             </p>
         </div>
 
         <div class="card mt-4" role="region" aria-labelledby="scenario-ruleset" tabindex="0">
             <h2 id="scenario-ruleset">Last rework</h2>
-            <table v-if="entries.length > 0" class="t" aria-label="Last rework date for each scenario">
+            <table v-if="entries.length > 0" class="t min-w-lg" aria-label="Last rework date for each scenario">
                 <thead>
                     <tr>
                         <th scope="col">Scenario</th>
@@ -254,7 +255,7 @@ const panelState = (scenario: Scenario, label: string): boolean =>
                 <tbody>
                     <tr v-for="[key, scenario] in entries" :key="key">
                         <th scope="row">{{ scenario.label }}</th>
-                        <td class="font-mono">{{ scenario.ruleset.date }}</td>
+                        <td class="whitespace-nowrap font-mono">{{ scenario.ruleset.date }}</td>
                         <td>{{ scenario.ruleset.event }}</td>
                     </tr>
                 </tbody>
@@ -269,13 +270,7 @@ const panelState = (scenario: Scenario, label: string): boolean =>
             </p>
         </div>
 
-        <h2 class="mt-8 text-lg font-semibold text-ink-strong">Per-scenario detail</h2>
-
-        <p class="mt-4 max-w-3xl text-sm text-ink-muted">
-            The scenario's composition matrix, printed as it is. Caps are the base plus a per-stat
-            bonus, and the base is {{ props.baseCap }}. The caps note above carries the verification
-            date and names the sources the config header cites.
-        </p>
+        <h2 class="mt-6 text-lg font-semibold text-ink-strong">Per-scenario detail</h2>
 
         <!--
           HFW-OVERRIDE (copy: table idiom note): the page draws two table idioms, and this one sentence
@@ -287,17 +282,17 @@ const panelState = (scenario: Scenario, label: string): boolean =>
         <p class="note mt-4">
             <span class="g" aria-hidden="true">○</span>
             <span>
-                The three tables above are this page's reference matrices; the cards below print one
-                scenario's own caps and panels in the shared data table this tool uses for its lists.
+                Compare scenarios above. Below, check how each stat bonus affects the base cap and
+                which widgets and panels appear in each scenario.
             </span>
         </p>
 
-        <div class="mt-6 space-y-6">
+        <div class="scenario-details mt-3.5 grid gap-3.5">
             <section
                 v-for="(scenario, key) in props.scenarios"
                 :key="key"
                 :aria-labelledby="`scenario-${key}`"
-                 class="rounded-md border border-rule bg-panel p-5"
+                class="min-w-0 rounded-md border border-rule-soft bg-panel p-4"
             >
                 <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
                     <h3 :id="`scenario-${key}`" class="text-xl font-semibold text-ink-strong">
@@ -313,16 +308,21 @@ const panelState = (scenario: Scenario, label: string): boolean =>
                         <span
                             v-if="scenario.partially_documented"
                             class="rounded-full bg-sunken px-2 py-0.5 text-xs text-ink-strong"
-                            title="Mechanics are sourced, but the client strings behind the panels are not, so the panels render off."
+                            title="Some mechanics lack confirmed client details. See the panel list for available features."
                         >
                             PARTIALLY DOCUMENTED
                         </span>
                     </div>
                 </div>
 
-                <div class="mt-4 grid gap-5 g-2">
+                <ul v-if="scenario.key_mechanics.length" class="mt-3 list-disc space-y-1 pl-5 text-sm" aria-label="Scenario mechanics">
+                    <li v-for="fact in scenario.key_mechanics" :key="fact">{{ fact }}</li>
+                </ul>
+
+                <div class="mt-3.5 grid gap-3.5 g-2">
                     <div>
                         <h4 class="text-lg font-semibold text-ink-strong">Caps</h4>
+                        <p class="text-sm text-ink-muted">Verified {{ scenario.verified_at }}</p>
 
                         <DataTable
                             class="mt-2"

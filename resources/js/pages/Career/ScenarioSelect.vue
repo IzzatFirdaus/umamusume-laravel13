@@ -39,6 +39,8 @@ interface ScenarioCard {
     /** The client's own full label where a source states one (`U-01`/`R7-63`); null otherwise. */
     full_label: string | null;
     documented: boolean | null;
+    partially_documented: boolean;
+    verified_at: string;
     /** The matrix's baseline entry (`config/scenarios.baseline`); the card states it as a pill. */
     is_baseline: boolean;
     /** The scenario's turn-rail observation field, where it has one; stated as the "Performance input" tag. */
@@ -195,8 +197,7 @@ function continueStep(): void {
         <template #eyebrow>New career</template>
         <template #title>Which scenario is this run?</template>
         <template #lede>
-            The scenario decides which panels the cockpit composes, which caps apply, and which systems
-            exist. It cannot be changed after the first turn.
+            Your scenario sets the stat caps and the features available in the cockpit. It cannot be changed after the first turn.
         </template>
         <template #actions>
             <LinkButton href="/" variant="secondary">Cancel</LinkButton>
@@ -260,10 +261,10 @@ function continueStep(): void {
           card does not navigate: the Trainer may change their mind, and the single Continue button in
           the footer is what commits the step.
         -->
-        <fieldset v-else class="mt-6">
+        <fieldset v-else class="min-w-0">
             <legend class="sr-only">Which scenario is this career in?</legend>
 
-            <div class="mt-3 grid gap-4 g-2">
+            <div class="setup-scenarios grid gap-3.5 g-2">
                 <div
                     v-for="card in props.scenarios"
                     :key="card.key"
@@ -314,9 +315,9 @@ function continueStep(): void {
                     <!-- Glyph and word, so the documentation state is never carried by colour or by the
                          dot alone (WCAG 1.4.1). -->
                     <span
-                        v-if="card.documented === false"
+                        v-if="card.partially_documented || card.documented === false"
                         class="inline-flex items-center gap-1 rounded-full bg-sunken px-2 py-0.5 text-xs font-bold text-ink-strong"
-                        title="The matrix records no mechanics guide for this scenario, so only baseline tracking is available."
+                        title="Some mechanics lack confirmed client details. The card lists available features."
                     >
                         <span aria-hidden="true">◐</span>
                         PARTIALLY DOCUMENTED
@@ -362,7 +363,7 @@ function continueStep(): void {
                         v-if="card.caps_label"
                         data-region="tag"
                         class="tag"
-                    >{{ card.caps_label }}</span>
+                    >{{ card.caps_label }} · Verified {{ card.verified_at }}</span>
                 </div>
 
                 </div>
@@ -370,17 +371,14 @@ function continueStep(): void {
         </fieldset>
 
         <p class="note mt-2">
-            The panel tags are the composition matrix, not a marketing list: a scenario that leaves a
-            panel off cannot draw it, and a fifth scenario reaches the same shell for one config entry.
-            The caps quoted are the published scenario caps, verified
-            {{ props.verified_at }}.
+            Tags show published caps. Your Career may show higher values.
         </p>
 
         <!-- Reversibility stated before the commit (HFW annotation 3): the page says what a Trainer
              would otherwise learn by getting it wrong. -->
         <section
             data-region="card"
-            class="card mt-4"
+            class="card mt-3.5"
             aria-labelledby="scenario-reversibility"
         >
             <h2 id="scenario-reversibility">What changes after this step</h2>

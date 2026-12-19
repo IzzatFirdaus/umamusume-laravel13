@@ -65,7 +65,7 @@ const progressPercent = computed<number>(() => (totalCount.value === 0 ? 0 : Mat
 
 const th = 'border-b border-rule px-2 py-2 text-left text-xs font-semibold text-ink-strong';
 const thNum = 'border-b border-rule px-2 py-2 text-right text-xs font-semibold text-ink-strong';
-const td = 'border-b border-rule px-2 py-2 align-top text-sm text-ink';
+const td = 'border-b border-rule-soft px-2 py-1.5 align-middle text-sm text-ink';
 
 function badgeFor(tier: string, sourceKey: string): { state: 'estimated' | 'unknown'; title: string } {
     return tier === 'Fuzzy'
@@ -137,8 +137,7 @@ function applyFilters(event: Event): void {
         <template #title>Confirm or reject matches</template>
 
         <p class="mt-1 max-w-3xl text-sm text-ink-muted">
-            Compare the imported name with the catalog and record a verdict for each case.
-            If the importer cannot fuzzy-match any record, the row has no suggestion.
+            Compare each imported name with the catalog before you confirm or reject a match.
         </p>
         <dl class="mt-4 grid grid-cols-3 gap-2 rounded-md border border-rule-soft bg-panel p-3">
             <div>
@@ -157,34 +156,36 @@ function applyFilters(event: Event): void {
 
         <ReviewFeedback ref="feedback" />
         <p v-if="pending" role="status" class="mt-3 text-sm text-ink">Updating queue…</p>
-        <form :key="JSON.stringify(props.filters)" class="mt-3 flex flex-wrap items-end gap-3" @submit.prevent="applyFilters">
-            <label class="text-xs font-medium text-ink-muted">
-                Entity
-                <select :disabled="pending" name="entity" class="mt-0.5 min-h-11 rounded-md border border-rule bg-raised px-2 text-sm text-ink">
-                    <option value="">All kinds</option>
-                    <option value="race" :selected="props.filters.entity === 'race'">Race</option>
-                    <option value="umamusume" :selected="props.filters.entity === 'umamusume'">Trainee Umamusume</option>
-                </select>
-            </label>
-            <label class="text-xs font-medium text-ink-muted">
-                Match tier
-                <select :disabled="pending" name="match_tier" class="mt-0.5 min-h-11 rounded-md border border-rule bg-raised px-2 text-sm text-ink">
-                    <option value="">All tiers</option>
-                    <option value="Fuzzy" :selected="props.filters.match_tier === 'Fuzzy'">Fuzzy</option>
-                    <option value="None" :selected="props.filters.match_tier === 'None'">None</option>
-                </select>
-            </label>
-            <button :disabled="pending" type="submit" class="min-h-11 rounded-md border border-rule bg-raised px-3 text-sm font-semibold text-ink">Apply filters</button>
-        </form>
+        <div class="mt-4 flex flex-wrap items-end justify-between gap-3">
+            <form :key="JSON.stringify(props.filters)" class="flex w-full flex-wrap items-end gap-3 sm:w-auto" @submit.prevent="applyFilters">
+                <label class="grid grow gap-1 text-xs font-medium text-ink-muted">
+                    Entity
+                    <select :disabled="pending" name="entity" class="min-h-11 rounded-md border border-rule bg-raised px-2 text-sm text-ink">
+                        <option value="">All kinds</option>
+                        <option value="race" :selected="props.filters.entity === 'race'">Race</option>
+                        <option value="umamusume" :selected="props.filters.entity === 'umamusume'">Trainee Umamusume</option>
+                    </select>
+                </label>
+                <label class="grid grow gap-1 text-xs font-medium text-ink-muted">
+                    Match tier
+                    <select :disabled="pending" name="match_tier" class="min-h-11 rounded-md border border-rule bg-raised px-2 text-sm text-ink">
+                        <option value="">All tiers</option>
+                        <option value="Fuzzy" :selected="props.filters.match_tier === 'Fuzzy'">Fuzzy</option>
+                        <option value="None" :selected="props.filters.match_tier === 'None'">None</option>
+                    </select>
+                </label>
+                <button :disabled="pending" type="submit" class="min-h-11 grow rounded-md border border-rule bg-raised px-3 text-sm font-semibold text-ink hover:bg-panel sm:grow-0">Apply filters</button>
+            </form>
 
-        <Link
-            :inert="pending"
-            v-if="nextReviewUrl"
-            :href="nextReviewUrl"
-            class="mt-3 inline-flex min-h-11 items-center rounded-md border border-rule bg-raised px-3 text-sm font-semibold text-ink-strong hover:bg-sunken"
-        >
-            Review next pending case
-        </Link>
+            <Link
+                :inert="pending"
+                v-if="nextReviewUrl"
+                :href="nextReviewUrl"
+                class="primary-action-inset-border inline-flex min-h-11 w-full items-center justify-center rounded-full bg-primary-action px-4 text-sm font-semibold text-on-primary-action hover:bg-primary-action/90 sm:w-auto"
+            >
+                Review next pending case
+            </Link>
+        </div>
 
         <!-- Two different absences. A queue someone has worked through is empty for a reason, and a
              database nobody has ever fetched has never had anything to review; telling a Trainer to run
@@ -228,38 +229,40 @@ function applyFilters(event: Event): void {
                 <p class="text-xs text-ink-muted">{{ resolvedCount }} of {{ totalCount }} resolved, all time</p>
             </div>
 
-            <h2 class="mt-5 text-lg font-semibold text-ink-strong">Pending cases</h2>
-
             <p v-if="ambiguous" role="alert" class="mt-3 text-sm text-risk">
                 This page lists the same candidate more than once. Selection is unavailable.
                 <a href="/review" class="inline-flex min-h-11 items-center underline">Reload queue</a>
             </p>
             <!-- Reject is the only bulk verdict: a race candidate cannot be promoted by this queue. -->
-            <div class="mt-3 flex flex-wrap items-center gap-3 rounded-md border border-rule bg-panel px-3 py-2">
+            <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h2 class="mr-auto text-lg font-semibold text-ink-strong">Pending cases</h2>
                 <button
                     type="button"
-                    class="min-h-11 rounded-md border border-risk bg-raised px-3 text-sm font-semibold text-risk disabled:cursor-not-allowed disabled:opacity-50"
+                    class="min-h-11 rounded-md border border-risk sm:order-last bg-raised px-3 text-sm font-semibold text-risk disabled:cursor-not-allowed disabled:border-rule-soft disabled:bg-panel disabled:text-ink-muted"
                     :disabled="pending || ambiguous || selected.length === 0"
                     data-testid="bulk-reject"
                     @click="bulkReject"
                 >
-                    Reject {{ selected.length }} selected
+                    {{ selected.length ? `Reject ${selected.length} selected` : 'Reject selected' }}
                 </button>
                 <p v-if="selected.length > 0" role="status" class="text-xs text-ink-muted">
                     {{ selected.length }} of {{ candidates.data.length }} rows on this page selected.
                 </p>
             </div>
 
-            <div class="mt-3 min-w-0 overflow-x-auto scroll-p-2 rounded-md border border-rule bg-raised" role="region" tabindex="0" aria-label="Pending match candidates, scrollable">
+            <p class="mt-1 text-xs text-ink-muted md:hidden">Scroll right for match evidence and Review.</p>
+            <div class="mt-2 min-w-0 overflow-x-auto scroll-p-2 rounded-md border border-rule bg-raised" role="region" tabindex="0" aria-label="Pending match candidates, scrollable">
                 <table class="w-full min-w-2xl border-collapse md:min-w-0">
                     <caption class="sr-only">Pending candidates and their match evidence</caption>
                     <thead>
                         <tr>
-                            <th scope="col" :class="th">
-                                <input :disabled="pending || ambiguous" type="checkbox" data-testid="select-all" :checked="allSelected" @change="toggleAll" aria-label="Select all rows on this page" class="block h-11 w-11 shrink-0" />
+                            <th scope="col" :class="[th, 'w-14']">
+                                <label class="flex size-11 cursor-pointer items-center justify-center">
+                                    <input :disabled="pending || ambiguous" type="checkbox" data-testid="select-all" :checked="allSelected" @change="toggleAll" aria-label="Select all rows on this page" class="size-5" />
+                                </label>
                                 <span class="sr-only">Select</span>
                             </th>
-                            <th scope="col" :class="th">Imported record</th>
+                            <th scope="col" :class="[th, 'w-56 md:w-auto']">Imported record</th>
                             <th scope="col" :class="th">Suggested match</th>
                             <th scope="col" :class="th">Evidence</th>
                             <th scope="col" :class="thNum"><span class="sr-only">Review</span></th>
@@ -268,7 +271,9 @@ function applyFilters(event: Event): void {
                     <tbody id="review-results">
                         <tr v-for="(candidate, index) in props.candidates.data" :key="ambiguous ? `row-${index}` : candidate.id">
                             <td :class="td">
-                                <input :disabled="pending || ambiguous" type="checkbox" :value="candidate.id" v-model="selected" :aria-label="`Select ${candidate.proposed_name}`" class="h-11 w-11 shrink-0 -my-3" />
+                                <label class="flex size-11 cursor-pointer items-center justify-center">
+                                    <input :disabled="pending || ambiguous" type="checkbox" :value="candidate.id" v-model="selected" :aria-label="`Select ${candidate.proposed_name}`" class="size-5" />
+                                </label>
                             </td>
                             <td :class="td">
                                 <b class="text-ink-strong">{{ candidate.proposed_name }}</b>
@@ -277,11 +282,11 @@ function applyFilters(event: Event): void {
                                 </span>
                                 <span class="mt-0.5 block text-xs text-ink-muted">
                                     {{ entityLabel(candidate.entity) }} · from {{ candidate.source_key }}
-                                    <time :datetime="candidate.created_at"> · {{ candidate.created_at }}</time>
+                                    <time class="inline-block" :datetime="candidate.created_at"> · {{ candidate.created_at }}</time>
                                 </span>
                             </td>
                             <td :class="td">{{ candidate.suggestion ?? 'No suggestion' }}</td>
-                            <td :class="td">
+                            <td :class="[td, 'whitespace-nowrap']">
                                 <span class="mr-1">{{ candidate.match_tier_label }}</span>
                                 <ProvenanceBadge
                                     :state="badgeFor(candidate.match_tier, candidate.source_key).state"
@@ -301,6 +306,21 @@ function applyFilters(event: Event): void {
                     </tbody>
                 </table>
             </div>
+
+            <fieldset :disabled="pending"
+                class="min-w-0 mt-2 py-2"
+                data-testid="review-pager"
+            >
+                <Pagination
+                    :page="props.candidates.current_page"
+                    :pages="props.candidates.last_page"
+                    :from="props.candidates.from ?? 0"
+                    :to="props.candidates.to ?? 0"
+                    :total="props.candidates.total"
+                    noun="candidates"
+                    @navigate="goToPage"
+                />
+            </fieldset>
 
             <!-- The wireframe's two reference cards, side by side (`review.html:103-135`). They
                  are open on the page: the table above is shorter than the cards it replaced, so the
@@ -356,32 +376,6 @@ function applyFilters(event: Event): void {
                 </section>
             </div>
 
-            <!-- The pager travels with the queue. It used to carry a bare `sticky bottom-0`, which is
-                 a no-op here: `main` sets `container-type: inline-size` for the responsive grid
-                 (AppLayout.vue:616) and containment ends `position: sticky` for every descendant. The
-                 declaration promised a pin the browser never painted, so it is gone rather than left
-                 as a false expectation. Filed as KI-150.
-                 (AUD-20261102-021 F-04) -->
-            <!-- Full-bleed across the shell band, without negative margins. The band sets
-                 `px-4 md:px-[26px]`, so `-mx-4 md:-mx-8` pulled 32px out at `md` where only 26px of
-                 padding existed — 6px of overflow per side, which is what the v3 audit measured as
-                 `/review` scrolling to 1446px in a 1440px viewport (UX-07). The divider and the panel
-                 background still run the band's full inner width; they stop at the padding the shell
-                 actually guarantees. -->
-            <fieldset :disabled="pending"
-                class="min-w-0 z-10 mt-6 border-t border-rule bg-panel py-3"
-                data-testid="review-pager"
-            >
-                <Pagination
-                    :page="props.candidates.current_page"
-                    :pages="props.candidates.last_page"
-                    :from="props.candidates.from ?? 0"
-                    :to="props.candidates.to ?? 0"
-                    :total="props.candidates.total"
-                    noun="candidates"
-                    @navigate="goToPage"
-                />
-            </fieldset>
         </template>
     </AppLayout>
 </template>

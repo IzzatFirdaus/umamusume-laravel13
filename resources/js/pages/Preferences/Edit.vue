@@ -747,7 +747,7 @@ function runBackup(): void {
             <PageHeader
                 eyebrow="Settings"
                 title="Preferences"
-                description="Layout, language, theme and the target defaults a new career starts from. Stored in the database, not the browser."
+                description="Layout, language, theme and defaults for new careers. Save changes to apply your choices."
             >
                 <template #actions>
                     <span role="status" class="text-xs font-semibold text-ink-muted">
@@ -784,7 +784,7 @@ function runBackup(): void {
         <div class="prefs-bento-shell">
         <form
             id="preferences-form"
-            class="prefs-bento"
+            class="prefs-bento grid gap-3.5"
             :data-prefs-layout="layoutMode"
             :aria-busy="form.processing"
             @submit.prevent="submit"
@@ -816,15 +816,14 @@ function runBackup(): void {
                         />
                     </div>
 
-                    <p v-if="!props.wideBentoEnabled" class="mt-1 text-xs text-ink-muted">Wide is held behind DL.14 in this build and is unavailable until that ships.</p>
+                    <p v-if="!props.wideBentoEnabled" class="mt-1 text-xs text-ink-muted">Wide is unavailable in this version.</p>
 
                 </section>
 
                 <section class="card" data-prefs-section="theme" aria-labelledby="pref-theme-heading">
                     <h2 id="pref-theme-heading">Theme</h2>
                     <p class="sub">
-                        Applied to every screen. &ldquo;Follow the system&rdquo; stores nothing, so the OS
-                        preference decides.
+                        Choose a theme for all screens or follow your system settings.
                     </p>
 
                     <!-- A choice of options, not a two-way switch: the empty value is the absence of
@@ -926,17 +925,17 @@ function runBackup(): void {
                     <!-- The stored value is `dashboard_hidden_cards` (the regions to hide), so the
                          toggles invert it: checked = shown. The submit handler recomputes the hidden
                          list from the shown set. -->
-                    <table class="w-full border-collapse text-[12.5px]">
+                    <table class="w-full border-collapse text-sm">
                         <thead>
                             <tr>
-                                <th class="border-b border-rule-soft px-2 pb-1.5 text-left text-[10px] font-extrabold uppercase tracking-[0.06em] text-ink-muted">Card</th>
-                                <th class="border-b border-rule-soft px-2 pb-1.5 text-right text-[10px] font-extrabold uppercase tracking-[0.06em] text-ink-muted">Shown</th>
+                                <th scope="col" class="border-b border-rule-soft px-2 pb-1.5 text-left text-xs font-semibold text-ink-muted">Card</th>
+                                <th scope="col" class="w-16 border-b border-rule-soft px-2 pb-1.5 text-center text-xs font-semibold text-ink-muted">Shown</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr v-for="card in DASHBOARD_CARDS" :key="card.id">
-                                <td class="border-b border-rule-soft px-2 py-1.5">{{ card.label }}</td>
-                                <td class="border-b border-rule-soft px-2 py-1.5 text-right">
+                                <td class="border-b border-rule-soft px-2">{{ card.label }}</td>
+                                <td class="border-b border-rule-soft px-2 text-center">
                                     <BaseCheckbox
                                         :model-value="isCardShown(card.id)"
                                         :id="`dashboard_card_${card.id}`"
@@ -1005,9 +1004,6 @@ function runBackup(): void {
 
                 <section class="card" data-prefs-section="general" aria-labelledby="pref-general-heading">
                     <h2 id="pref-general-heading">General preferences</h2>
-                    <p class="sub">
-                        Settings that apply across the app but are not part of its appearance.
-                    </p>
                     <BaseSelect
                         :model-value="form.settings.language"
                         :id="controlId('settings.language')"
@@ -1036,7 +1032,7 @@ function runBackup(): void {
                         />
                         <p class="mt-1 text-xs text-ink-muted">
                             Numeric failure estimate is {{ form.failure_estimate === 'on' ? 'on' : 'off' }}.
-                            No source publishes a failure curve; the stored choice is kept for a future model.
+                            This saves your choice. Failure estimates are currently unavailable.
                         </p>
                     </div>
                 </section>

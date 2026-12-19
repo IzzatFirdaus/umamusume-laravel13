@@ -68,9 +68,9 @@ const rewards = computed<Reward[]>(() => {
     }
 });
 
-const yearLabel = (year: number | null): string => {
+const yearLabel = (year: number): string => {
     const map: Record<number, string> = { 1: 'Junior', 2: 'Classic', 3: 'Senior', 4: 'Finale' };
-    return year === null ? 'N/A' : (map[year] ?? String(year));
+    return map[year] ?? String(year);
 };
 
 const distanceText = computed(() => {
@@ -106,12 +106,12 @@ const sparkText = computed<string>(() =>
         .join(', '),
 );
 
-/*
- * The Rewards card owns the reward payload and prints it as a table with the item-id disclosure.
- * The decoded facts list carries the same `reward_summary` as a JSON string, so the raw row is
- * filtered out here rather than printing the machine payload beside the table that reads it.
- */
-const visibleFacts = computed<Fact[]>(() => props.facts.filter((fact) => fact.label !== 'Reward'));
+// The other cards already present these fields, including the decoded reward table.
+const groupedFacts = new Set([
+    'grade', 'distance', 'distance_band', 'surface', 'track',
+    'entries', 'direction', 'course', 'season', 'reward',
+]);
+const visibleFacts = computed(() => props.facts.filter((fact) => !groupedFacts.has(fact.key)));
 </script>
 
 <template>
@@ -123,8 +123,8 @@ const visibleFacts = computed<Fact[]>(() => props.facts.filter((fact) => fact.la
 
         <DatabaseNav />
 
-        <div class="mt-4 grid gap-4 g-side">
-                <div>
+            <div class="mt-3.5 grid items-start gap-3.5 g-side">
+                <div class="race-overview grid min-w-0 grid-cols-1 gap-3.5">
                     <div class="card">
                         <h2>Identity</h2>
                         <table class="t">
@@ -172,7 +172,7 @@ const visibleFacts = computed<Fact[]>(() => props.facts.filter((fact) => fact.la
                         </table>
                     </div>
 
-                    <div class="card mt-4">
+                    <div class="card">
                         <h2>Track and conditions</h2>
                         <table class="t">
                             <tbody>
@@ -225,7 +225,7 @@ const visibleFacts = computed<Fact[]>(() => props.facts.filter((fact) => fact.la
                         </table>
                     </div>
 
-                    <div class="card mt-4">
+                    <div class="card col-span-full">
                         <h2>Rewards</h2>
                         <table v-if="rewards.length > 0" class="t">
                             <thead>
@@ -251,9 +251,24 @@ const visibleFacts = computed<Fact[]>(() => props.facts.filter((fact) => fact.la
                             item name for them, so the id is printed rather than a name it cannot verify.
                         </p>
                     </div>
+
+                    <div class="card col-span-full">
+                        <h2>Race facts</h2>
+                        <table class="t">
+                            <tbody>
+                                <tr v-for="fact in visibleFacts" :key="fact.key">
+                                    <th scope="row" class="w-1/3 px-2 py-2 align-top text-sm text-ink-muted">{{ fact.label }}</th>
+                                    <td class="px-2 py-2 align-top text-sm text-ink">
+                                        <AbsenceValue v-if="fact.value === null" compact :reason="fact.title ?? 'Not recorded'" />
+                                        <span v-else>{{ fact.value }}</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
 
-                <div>
+                <div class="grid min-w-0 grid-cols-1 gap-3.5">
                     <div class="card">
                         <h2>Fan and payout</h2>
                         <table class="t">
@@ -290,7 +305,7 @@ const visibleFacts = computed<Fact[]>(() => props.facts.filter((fact) => fact.la
                         </table>
                     </div>
 
-                    <div class="card mt-4">
+                    <div class="card">
                         <h2>Flags</h2>
                         <table class="t">
                             <tbody>
@@ -305,13 +320,16 @@ const visibleFacts = computed<Fact[]>(() => props.facts.filter((fact) => fact.la
                         </table>
                     </div>
 
-                    <div class="card mt-4">
+                    <div class="card">
                         <h2>Calendar position</h2>
                         <table class="t">
                             <tbody>
                                 <tr>
                                     <th scope="row" class="w-1/3 px-2 py-2 align-top text-sm text-ink-muted">Year</th>
-                                    <td class="px-2 py-2 align-top text-sm text-ink">{{ yearLabel(props.slot.year) }}</td>
+                                    <td class="px-2 py-2 align-top text-sm text-ink">
+                                    <AbsenceValue v-if="props.slot.year === null" compact reason="No year recorded for this slot." />
+                                    <span v-else>{{ yearLabel(props.slot.year) }}</span>
+                                </td>
                                 </tr>
                                 <tr>
                                     <th scope="row" class="w-1/3 px-2 py-2 align-top text-sm text-ink-muted">Month</th>
@@ -344,29 +362,14 @@ const visibleFacts = computed<Fact[]>(() => props.facts.filter((fact) => fact.la
                             </tbody>
                         </table>
                     </div>
-
-                    <div class="card mt-4">
-                        <h2>Race facts</h2>
-                        <table class="t">
-                            <tbody>
-                                <tr v-for="fact in visibleFacts" :key="fact.key">
-                                    <th scope="row" class="w-1/3 px-2 py-2 align-top text-sm text-ink-muted">{{ fact.label }}</th>
-                                    <td class="px-2 py-2 align-top text-sm text-ink">
-                                        <AbsenceValue v-if="fact.value === null" compact :reason="fact.title ?? 'Not recorded'" />
-                                        <span v-else>{{ fact.value }}</span>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
                 </div>
             </div>
 
             <!-- GP-2: the enriched columns are not the calendar source's own facts, so the page names
                  the datasets they come from and routes the reader to the ledger where each is dated. -->
-            <p class="note mt-4 max-w-3xl">
+            <p class="note mt-3.5">
                 <span class="g" aria-hidden="true">○</span>
-                <span>
+                <span class="min-w-0">
                     Track name, entries, direction, course, season, factor effects and rewards are read
                     from GameTora's racetrack, race, payout and reward datasets.
                     <Link href="/database/sources" class="inline-flex min-h-11 items-center font-medium text-ink-strong underline">Where these datasets come from</Link>

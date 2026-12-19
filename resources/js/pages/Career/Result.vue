@@ -176,7 +176,7 @@ const readiness = computed(() => {
     return [
         { label: 'Speed against "around 800, or an A rank"', ...verdict(speed, 800) },
         { label: 'Stamina against 600 (Medium)', ...verdict(stamina, 600) },
-        { label: 'Finale itself', text: finaleHeadline.value, tone: 'pill-positive' },
+        { label: 'Finale itself', text: finaleHeadline.value, tone: 'pill-neutral' },
     ];
 });
 
@@ -263,11 +263,11 @@ const bankable = [
                 <p class="max-w-3xl text-sm text-ink">
                     {{ props.run.status_label }} · <span class="font-mono">Turn {{ props.headline.turn ?? 'N/A' }}</span>
                     · {{ props.finale_state?.label ?? 'No finale row' }} {{ props.finale_state?.placement ?? '' }}.
-                    The final totals this run produced, and what can be banked from it.
+                    Deficits use your build target. No overall grade or career score is calculated.
                 </p>
                 <div class="flex flex-wrap gap-2">
                     <a :href="props.run.timeline_url" class="inline-flex min-h-11 items-center rounded-md border border-rule bg-raised px-4 text-sm font-semibold text-ink hover:text-ink-strong">Open the timeline</a>
-                    <a v-if="props.save_veteran.available" :href="props.save_veteran.url" class="btn btn-primary min-h-11 inline-flex items-center">Bank as a veteran</a>
+                    <a v-if="props.save_veteran.available" :href="props.save_veteran.url" class="inline-flex min-h-11 items-center rounded-md border border-rule bg-raised px-4 text-sm font-semibold text-ink hover:bg-sunken">Bank as a veteran</a>
                     <span v-else class="inline-flex min-h-11 items-center rounded-md border border-rule px-4 text-sm text-ink-muted" :title="props.save_veteran.reason">Bank as a veteran</span>
                 </div>
             </div>
@@ -331,12 +331,12 @@ const bankable = [
                  The build is FIRST in the DOM, not merely left in the painting: the composition gate
                  reads region order off the document, and a screen reader follows the same order. -->
             <div class="mt-3.5 grid gap-3.5 g-side">
-                <div class="min-w-0">
+                <div class="grid min-w-0 grid-cols-1 content-start gap-3.5">
             <!-- Final build -->
-            <section aria-labelledby="result-build-heading" class="mt-4 rounded-md border border-rule bg-panel p-4">
+            <section aria-labelledby="result-build-heading" class="card">
                 <h2 id="result-build-heading" class="text-lg font-semibold text-ink-strong">Final stats</h2>
 
-                <dl class="mt-3 grid grid-cols-2 gap-3 min-[761px]:grid-cols-3 min-[1081px]:grid-cols-5">
+                <dl class="result-metrics mt-3 grid gap-3">
                     <div v-for="stat in props.build.stats" :key="stat.key" class="rounded-md border border-rule bg-raised p-3">
                         <dt class="text-xs text-ink-muted">{{ stat.label }}</dt>
                         <!-- Everything below the name sits inside the `dd`: a bare `<div>` or `<p>` as a
@@ -346,7 +346,7 @@ const bankable = [
                             <span class="font-mono text-lg tabular-nums text-ink-strong" :title="stat.current === null ? 'No turn was logged, so this stat has no recorded value.' : undefined">
                                 {{ statValue(stat.current) }}
                             </span>
-                            <s class="ml-1 text-xs font-normal text-ink-muted">/ {{ stat.cap ?? 'N/A' }}</s>
+                            <span class="ml-1 text-xs font-normal text-ink-muted" :title="stat.cap === null ? 'No stat cap recorded.' : undefined">/ {{ stat.cap ?? 'N/A' }}</span>
                             <div class="track mt-1"><i :style="{ width: statPct(stat) + '%' }"></i></div>
                             <p class="mt-1 text-xs font-normal text-ink-muted">
                                 Target
@@ -355,7 +355,7 @@ const bankable = [
                                     :title="stat.target === null ? 'No build target was set for this run.' : undefined"
                                 >{{ statValue(stat.target) }}</span>
                             </p>
-                            <p class="mt-0.5 flex items-baseline gap-1.5 text-xs font-normal text-ink-muted">
+                            <p class="mt-0.5 flex flex-wrap items-baseline gap-1.5 text-xs font-normal text-ink-muted">
                                 <span>Deficit</span>
                                 <span class="font-mono tabular-nums text-ink-strong" :title="stat.deficit_title ?? undefined">
                                     {{ deficitValue(stat) }}
@@ -377,7 +377,7 @@ const bankable = [
                     No build target was set for this run, so the stats above are read against no target.
                 </p>
 
-                <h3 class="mt-4 text-lg font-semibold text-ink-strong">Skills learned</h3>
+                <h3 class="pt-4 text-lg font-semibold text-ink-strong">Skills learned</h3>
                 <p v-if="props.build.skills.empty !== null" class="mt-1 text-sm text-ink-muted">
                     {{ props.build.skills.empty }}
                 </p>
@@ -397,7 +397,7 @@ const bankable = [
                     Skills on the run's list that it did not learn: {{ props.build.skills.not_learned }}.
                 </p>
 
-                <h3 class="mt-4 text-lg font-semibold text-ink-strong">Aptitudes</h3>
+                <h3 class="pt-4 text-lg font-semibold text-ink-strong">Aptitudes</h3>
                 <p class="mt-1 text-xs text-ink-muted">
                     These belong to {{ props.run.trainee }} and did not change during the career; no column
                     records an aptitude being altered.
@@ -412,67 +412,12 @@ const bankable = [
                     </li>
                 </ul>
                 </section>
-                </div>
-
-                <div class="flex min-w-0 flex-col gap-3.5">
-                <p class="max-w-3xl text-sm text-ink-muted">
-                    {{ props.run.trainee }}'s finished career, as the run recorded it. Every figure below is a
-                    stored or entered value, and each deficit is measured against the target you set. The tool
-                    computes no grade for the build and no score for the career.
-                </p>
-                <section class="card" aria-labelledby="result-ready-heading">
-                    <h2 id="result-ready-heading">Finale-ready check</h2>
-                    <p class="sub">Measured against URA Finale's published targets.</p>
-                    <table class="t mt-1 w-full border-collapse text-sm">
-                        <tbody>
-                            <tr v-for="row in readiness" :key="row.label" class="border-b border-rule-soft">
-                                <td class="py-2 pr-3">{{ row.label }}</td>
-                                <td class="py-2 text-right"><span class="pill" :class="row.tone">{{ row.text }}</span></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <Note class="mt-2.5">
-                        These published figures are a recommendation, not a gate: no source says a run is refused
-                        for missing them, and this screen does not imply it.
-                    </Note>
-                </section>
-
-                <section class="card" aria-labelledby="result-bank-heading">
-                    <h2 id="result-bank-heading">What can be banked</h2>
-                    <table class="t mt-1 w-full border-collapse text-sm">
-                        <thead><tr><th class="text-left">Spark</th><th class="text-left">Grade</th><th class="text-right"></th></tr></thead>
-                        <tbody>
-                            <tr v-for="row in bankable" :key="row.factor" class="border-b border-rule-soft">
-                                <td class="py-2 pr-3">{{ row.factor }}</td>
-                                <td class="py-2 pr-3 text-ink-muted" :title="row.title">Not computed</td>
-                                <td class="py-2 text-right"><span class="pill pill-positive">Bankable</span></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <p class="mt-2 text-xs text-ink-muted">
-                        Banking saves a Veteran Umamusume record later runs can inherit from. Spark grades are held
-                        as a held computation, so this screen prints "Not computed" rather than a star it cannot source.
-                    </p>
-                </section>
-                <section class="card" aria-labelledby="result-export-heading">
-                    <h2 id="result-export-heading">Export</h2>
-                    <div class="mt-1 flex flex-wrap gap-2">
-                        <a :href="exportUrl('csv')" class="btn btn-sm min-h-11 inline-flex items-center">Download CSV</a>
-                        <a :href="exportUrl('json')" class="btn btn-sm min-h-11 inline-flex items-center">Download JSON</a>
-                    </div>
-                    <p class="mt-1 text-xs text-ink-muted">
-                        Both are plain file downloads, not navigations. They export this run's own record,
-                        and nothing the tool inferred.
-                    </p>
-                </section>
-                </div>
-            </div>
 
             <!-- Race history -->
-            <section aria-labelledby="result-races-heading" class="mt-4 rounded-md border border-rule bg-panel p-4">
+            <section aria-labelledby="result-races-heading" class="card">
                 <h2 id="result-races-heading" class="text-lg font-semibold text-ink-strong">Race history</h2>
 
-                <dl class="mt-3 grid grid-cols-2 gap-3 min-[761px]:grid-cols-5">
+                <dl class="result-metrics mt-3 grid gap-3">
                     <div class="rounded-md border border-rule bg-raised p-3">
                         <dt class="text-xs text-ink-muted">Races completed</dt>
                         <dd class="mt-0.5 font-mono text-lg tabular-nums text-ink-strong">{{ countOf('completed') }}</dd>
@@ -529,13 +474,13 @@ const bankable = [
             </section>
 
             <!-- Scenario result -->
-            <section aria-labelledby="result-scenario-heading" class="mt-4 rounded-md border border-rule bg-panel p-4">
+            <section aria-labelledby="result-scenario-heading" class="card">
                 <h2 id="result-scenario-heading" class="text-lg font-semibold text-ink-strong">Scenario result</h2>
 
                 <p v-if="props.scenario.notice !== null" class="mt-1 text-sm text-ink-muted">{{ props.scenario.notice }}</p>
 
                 <template v-else>
-                    <dl class="mt-3 grid grid-cols-1 gap-3 min-[761px]:grid-cols-2 min-[1081px]:grid-cols-4">
+                    <dl class="result-metrics mt-3 grid gap-3">
                         <div v-for="period in props.scenario.periods" :key="period.index" class="rounded-md border border-rule bg-raised p-3">
                             <dt class="text-xs text-ink-muted">{{ period.name }}</dt>
                             <!-- The unpriced sentence belongs to this period's own value, so it sits inside
@@ -583,9 +528,60 @@ const bankable = [
                 </p>
             </section>
 
+                </div>
+
+                <div class="grid min-w-0 grid-cols-1 content-start gap-3.5">
+                <section class="card" aria-labelledby="result-ready-heading">
+                    <h2 id="result-ready-heading">Finale-ready check</h2>
+                    <p class="sub">These benchmarks come from URA Finale. Other scenarios may have different goals.</p>
+                    <table class="t mt-1 w-full border-collapse text-sm">
+                        <tbody>
+                            <tr v-for="row in readiness" :key="row.label" class="border-b border-rule-soft">
+                                <td class="py-2 pr-3">{{ row.label }}</td>
+                                <td class="py-2 text-right"><span class="pill" :class="row.tone">{{ row.text }}</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <Note class="mt-2.5">
+                        These published figures are a recommendation, not a gate: no source says a run is refused
+                        for missing them, and this screen does not imply it.
+                    </Note>
+                </section>
+
+                <section class="card" aria-labelledby="result-bank-heading">
+                    <h2 id="result-bank-heading">What can be banked</h2>
+                    <table class="t mt-1 w-full border-collapse text-sm">
+                        <thead><tr><th class="text-left">Spark</th><th class="text-left">Grade</th><th class="text-right"></th></tr></thead>
+                        <tbody>
+                            <tr v-for="row in bankable" :key="row.factor" class="border-b border-rule-soft">
+                                <td class="py-2 pr-3">{{ row.factor }}</td>
+                                <td class="py-2 pr-3 text-ink-muted" :title="row.title">Not computed</td>
+                                <td class="py-2 text-right"><span class="pill pill-positive">Bankable</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p class="mt-2 text-xs text-ink-muted">
+                        Banking saves a Veteran Umamusume record later runs can inherit from. Spark grades are held
+                        as a held computation, so this screen prints "Not computed" rather than a star it cannot source.
+                    </p>
+                </section>
+                <section class="card" aria-labelledby="result-export-heading">
+                    <h2 id="result-export-heading">Export</h2>
+                    <div class="mt-1 flex flex-wrap gap-2">
+                        <a :href="exportUrl('csv')" class="inline-flex min-h-11 items-center rounded-md border border-rule bg-raised px-3 text-sm font-medium text-ink hover:bg-sunken">Download CSV</a>
+                        <a :href="exportUrl('json')" class="inline-flex min-h-11 items-center rounded-md border border-rule bg-raised px-3 text-sm font-medium text-ink hover:bg-sunken">Download JSON</a>
+                    </div>
+                    <p class="mt-1 text-xs text-ink-muted">
+                        Both are plain file downloads, not navigations. They export this run's own record,
+                        and nothing the tool inferred.
+                    </p>
+                </section>
+                </div>
+            </div>
+
             <!-- The doors. The Save Veteran link below is D16's, and the line that used to sit here said
                  it was named rather than linked: true while D16 was unlanded, false since `7b04b6c`. -->
-            <section aria-labelledby="result-actions-heading" class="mt-4 rounded-md border border-rule bg-panel p-4">
+            <section aria-labelledby="result-actions-heading" class="card mt-3.5">
                 <h2 id="result-actions-heading" class="text-lg font-semibold text-ink-strong">What you can do next</h2>
 
                 <div class="mt-3 flex flex-wrap gap-2">

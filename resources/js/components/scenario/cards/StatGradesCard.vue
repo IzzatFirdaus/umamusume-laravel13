@@ -9,7 +9,7 @@
 import AbsenceValue from '../../AbsenceValue.vue';
 
 defineProps<{
-    statGrades: { key: string; label: string; grade: string | null }[];
+    statGrades: { key: string; label: string; grade: string | null; facility_level: number | null }[];
 }>();
 </script>
 
@@ -26,7 +26,12 @@ defineProps<{
                 <span
                     v-if="grade.grade !== null"
                     class="font-mono tabular-nums text-ink-strong"
-                >{{ grade.grade }}</span>
+                >
+                    {{ grade.grade }}
+                    <span v-if="grade.facility_level !== null" class="text-xs text-ink-muted">
+                        · Facility level {{ grade.facility_level }}
+                    </span>
+                </span>
                 <AbsenceValue
                     v-else
                     compact

@@ -34,6 +34,312 @@
     }
 }
 
+.career-links {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+
+.career-links > li > a {
+    width: 100%;
+    justify-content: center;
+}
+
+.scenario-boards,
+.scenario-boards > ul[data-region='scenario-panels'] {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* The team board can already include the goals, leaving their list item empty. */
+.scenario-boards > ul > li:empty {
+    display: none;
+}
+
+@container (min-width: 64rem) {
+    [data-layout='wide'] .career-state > .tiles {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    /* Keep scenario-specific boards full width. Pair the guide with the
+       published caps only when no resource widgets separate them. */
+    [data-layout='wide'] .scenario-boards:has(> [data-region='scenario'] + div) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
+        align-items: start;
+    }
+
+    [data-layout='wide'] .scenario-boards > ul {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Wide pairs adjacent scenario readings in document order. A missing
+   counter or goal lets the remaining card occupy the available row. */
+@container (min-width: 54rem) {
+    [data-layout='wide'] [data-bento='scenario-cards'] {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    [data-layout='wide'] [data-bento='scenario-cards'] > [data-panel] {
+        flex: 1 1 30%;
+        min-width: 0;
+    }
+
+    [data-layout='wide'] [data-bento='scenario-cards'] > :is(
+        [data-panel='team-race'], [data-panel='burst-bands'], [data-panel='stat-grades']
+    ) {
+        flex: 2 1 64%;
+    }
+
+    [data-layout='wide'] [data-bento='scenario-cards'] > :is(
+        [data-panel^='goal-group-'], [data-panel='coverage'], [data-panel='shape']
+    ) {
+        flex-basis: 48%;
+    }
+}
+
+.result-metrics {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+}
+
+.result-metrics > div {
+    padding-inline: 0.5rem;
+}
+
+/* Keep a single gutter between the setup progress bar and each step. */
+.setup-canvas {
+    padding-block-start: 0.875rem;
+}
+
+.setup-canvas > :first-child {
+    margin-block-start: 0;
+}
+
+/* Inline values in prose must wrap with the surrounding sentence. */
+.setup-canvas p.note:not(:has(> .g)) {
+    display: block;
+}
+
+.setup-slots {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+.setup-slots > .card {
+    box-shadow: none;
+    border-inline-start-width: 1px;
+}
+
+@container (min-width: 60rem) {
+    [data-layout='wide'] .wizard-hrow {
+        grid-template-columns: minmax(0, 1fr) minmax(0, min(66%, var(--container-wizard-actions)));
+    }
+
+    [data-layout='wide'] .wizard-hrow .step {
+        padding-inline: 0.5rem;
+    }
+
+    [data-layout='wide'] .setup-filters [data-region='field'] {
+        flex-basis: 9rem;
+    }
+
+    /* Keep the last row balanced when the scenario count is odd. */
+    [data-layout='wide'] .setup-scenarios {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    [data-layout='wide'] .setup-scenarios > .card {
+        flex: 1 1 30%;
+        min-width: 0;
+    }
+}
+
+@container (max-width: 38rem) {
+    .wizard-hrow > [data-region='hrow-actions'] {
+        justify-self: stretch;
+    }
+
+    .wizard-hrow [data-setup-steps] {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .wizard-hrow .step {
+        flex-wrap: wrap;
+        padding-block: 0.25rem;
+    }
+
+    .wizard-hrow .step-legend {
+        justify-content: flex-start;
+    }
+
+    .setup-filters [data-region='field'] {
+        flex: 1 1 100%;
+    }
+}
+
+.veteran-filters :is(input, select) {
+    font-size: 0.875rem;
+    font-weight: normal;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+@container (max-width: 38rem) {
+    .veteran-filters > label {
+        flex-basis: 100%;
+    }
+}
+
+.veteran-reference .tiles {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.veteran-reference .tile {
+    flex: 1 1 6.5rem;
+}
+
+/* Leave room for the library's seven columns before adding a reference rail. */
+@container (min-width: 60rem) {
+    [data-layout='wide'] .veteran-library {
+        grid-template-columns: minmax(44.5rem, 2.1fr) minmax(0, 1fr);
+    }
+
+    [data-layout='wide'] .veteran-reference {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    [data-layout='wide'] .race-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Database pages share Dashboard's wide main/side proportions. Keep the
+   navigation and any follow-up sections on their own full-width rows. */
+@container (min-width: 64rem) {
+    [data-layout='wide'] [data-shell-band]:has(> .shop-items, > .race-filters) {
+        display: grid;
+        grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+        column-gap: 0.875rem;
+        align-items: start;
+    }
+
+    [data-layout='wide'] [data-shell-band]:has(> .shop-items, > .race-filters) > .subnav,
+    [data-layout='wide'] .shop-guide ~ * {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+
+    [data-layout='wide'] .shop-items {
+        display: grid;
+        grid-template-rows: 1fr auto;
+        grid-template-columns: minmax(0, 1fr);
+        align-self: stretch;
+    }
+
+    [data-layout='wide'] .shop-items table.t :is(th, td) {
+        vertical-align: middle;
+    }
+
+    [data-layout='wide'] .race-results {
+        grid-column: 1;
+        grid-row: 2 / 5;
+    }
+
+    [data-layout='wide'] .race-filters,
+    [data-layout='wide'] .race-status,
+    [data-layout='wide'] .race-reference {
+        grid-column: 2;
+    }
+
+    [data-layout='wide'] [data-shell-band]:has(> .race-filters) {
+        grid-template-rows: auto auto auto 1fr;
+    }
+
+    [data-layout='wide'] .race-filters > :is(label:first-child, div) {
+        flex-basis: 100%;
+    }
+
+    [data-layout='wide'] .race-reference > .grid,
+    [data-layout='wide'] .shop-guide {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.race-filters label {
+    flex-grow: 1;
+}
+
+.race-results table.t :is(th, td) {
+    vertical-align: middle;
+}
+
+.race-results table.t thead button {
+    font: inherit;
+    letter-spacing: inherit;
+}
+
+.shop-guide .note,
+[aria-labelledby^='scenario-'] > .note {
+    flex-wrap: nowrap;
+}
+
+/* Each matrix needs room for five comparison columns and the row heading. */
+@container (min-width: 72rem) {
+    [data-layout='wide'] [data-shell-band]:has(> [aria-labelledby='scenario-caps']) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 0.875rem;
+    }
+
+    [data-layout='wide'] [data-shell-band]:has(> [aria-labelledby='scenario-caps']) > .subnav,
+    [data-layout='wide'] [aria-labelledby='scenario-panels'] ~ * {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+
+    [data-layout='wide'] [aria-labelledby='scenario-caps'] {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    [data-layout='wide'] [aria-labelledby='scenario-caps'] table.t :is(th, td) {
+        vertical-align: middle;
+    }
+
+    [data-layout='wide'] [aria-labelledby='scenario-panels'].card {
+        margin-top: 1rem;
+    }
+}
+
+/* Keep the two value tables together. Wide has room for the loop beside them
+   once each reference table can have roughly a third of the canvas. */
+@container (min-width: 64rem) {
+    [data-layout='wide'] .spark-reference,
+    [data-layout='wide'] [data-shell-band]:has(> .spark-values) {
+        display: grid;
+        grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+        column-gap: 0.875rem;
+    }
+
+    [data-layout='wide'] [data-shell-band]:has(> .spark-values) > :not(.spark-values, [aria-labelledby='spark-inheritance-loop']) {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+
+    [data-layout='wide'] .spark-values > .card,
+    [data-layout='wide'] [aria-labelledby='spark-inheritance-loop'] {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.spark-values .note,
+[aria-labelledby='spark-inheritance-loop'] .note {
+    flex-wrap: nowrap;
+}
+
 @container (min-width: 845px) {
     .g-3 {
         grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -240,7 +240,7 @@ export interface ScenarioTeamSection {
     /** The config ladder, flattened to one rung per letter. Empty when the flag is off. */
     ladder: { rank: string; level: number }[];
     /** One row per stat in config order. No column records a team stat grade, so grade is null. */
-    stat_grades: { key: string; label: string; grade: string | null }[];
+    stat_grades: { key: string; label: string; grade: string | null; facility_level: number | null }[];
     /** The burst state each teammate was last recorded in, or empty. */
     roster: { teammate: string; state: string; stateLabel: string }[];
     /** The configured circle margin for team races, or null when the flag is off. */

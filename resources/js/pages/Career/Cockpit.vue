@@ -602,16 +602,15 @@ const teamStatGrades = computed((): string => {
     const grades = teamState.value?.stat_grades ?? [];
     // A grade is `A` or `N/A`: the absent reading stays named rather than dropped, matching how the
     // League and Bursts rows state their own absences.
-    const parts = grades.map((grade) => `${grade.label} ${grade.grade ?? 'N/A'}`);
+    const parts = grades.map((grade) => {
+        const level = grade.facility_level == null ? '' : ` (facility level ${grade.facility_level})`;
+        return `${grade.label} ${grade.grade ?? 'N/A'}${level}`;
+    });
 
     return parts.length === 0 ? 'N/A' : parts.join(' · ');
 });
 
-/**
- * The HFW prints `11 (inside 10-12)`: the combined Spirit and Extreme count, named against the band
- * the matrix publishes. Both halves are separate columns, so the total is their sum and never a
- * stored figure; a run with neither records the absence.
- */
+/** TeamPanelBuilder supplies the combined interpretation only when both counts are known. */
 const teamBursts = computed((): string => {
     const team = teamState.value;
 
@@ -619,11 +618,12 @@ const teamBursts = computed((): string => {
         return 'N/A';
     }
 
-    const spirit = team.spirit_bursts_count ?? 0;
-    const extreme = team.extreme_bursts_count ?? 0;
-    const total = spirit + extreme;
-    const band = total >= 10 && total <= 12 ? ' (inside 10-12)' : '';
-    return `${total} (${spirit} spirit · ${extreme} extreme)${band}`;
+    const counts = `Spirit ${team.spirit_bursts_count ?? 'N/A'} · Extreme ${team.extreme_bursts_count ?? 'N/A'}`;
+    if (team.combined_bursts == null) {
+        return counts;
+    }
+    const band = team.burst_band == null ? '' : ` · Band ${team.burst_band}`;
+    return `${counts} · Combined ${team.combined_bursts}${band}`;
 });
 
 const teamRank = computed((): string => {
@@ -790,8 +790,10 @@ interface TeamState {
     unity_trainings_count: number | null;
     spirit_bursts_count: number | null;
     extreme_bursts_count: number | null;
+    combined_bursts: number | null;
+    burst_band: string | null;
     /** The five per-stat team grades (A6.6), keyed by the stat matrix; null until entered. */
-    stat_grades: { key: string; label: string; grade: string | null }[];
+    stat_grades: { key: string; label: string; grade: string | null; facility_level: number | null }[];
 }
 
 const teamState = computed((): TeamState | null => (props.scenario as { team?: TeamState }).team ?? null);
@@ -999,13 +1001,12 @@ const jumpToShop = (): void => {
         <div class="info mt-4" role="note">
             <span aria-hidden="true">i</span>
             <span>
-                This screen shows the run's position and decision. Full scenario boards are on
-                Scenario detail.
+                Open Scenario detail for the full {{ props.run.scenario_label }} boards.
             </span>
         </div>
 
-        <div class="mt-4 grid gap-4 g-side md:items-start">
-            <div class="flex min-w-0 flex-col gap-4">
+        <div class="mt-3.5 grid gap-3.5 g-side items-start">
+            <div class="grid min-w-0 content-start gap-3.5">
                 <CareerStatePanel
                     :stats="props.state.stats"
                     :meta="props.state.meta"
@@ -1016,21 +1017,21 @@ const jumpToShop = (): void => {
                     :mood-effect-table="props.moodEffectTable"
                     :denominator-label="denominatorLabel"
                     :title="isActive ? 'Stats and state' : 'Final stats'"
-                />
-
-                <!-- HFW-OVERRIDE (structure: cap composition as a footer note). No cockpit HFW
-                     draws a cap card; the caps qualify the stat bars directly above, so they read
-                     beside them rather than in a card of their own (`C6b.8`, KI-144). The card it
-                     replaces has been deleted from the retired tools disclosure. -->
-                <p class="mt-2 text-xs text-ink-muted" data-region="cap-composition">
-                    <span class="font-semibold">Caps</span>
-                    <span v-for="(cap, stat) in props.capComposition.caps" :key="stat" class="ml-2">
-                        {{ stat }}
-                        <span class="font-mono tabular-nums text-ink-strong">{{ cap.toLocaleString('en-US') }}</span>
-                    </span>
-                    <span class="ml-2">· <span class="font-semibold">Blue sparks</span> {{ capSparkText }}</span>
-                </p>
-                <p class="mt-1 text-xs text-ink-muted">{{ props.capComposition.note }}</p>
+                >
+                    <!-- HFW-OVERRIDE (structure: cap composition as a footer note). No cockpit HFW
+                         draws a cap card; the caps qualify the stat bars directly above, so they read
+                         beside them rather than in a card of their own (`C6b.8`, KI-144). The card it
+                         replaces has been deleted from the retired tools disclosure. -->
+                    <p class="mt-3 border-t border-rule-soft pt-3 text-xs text-ink-muted" data-region="cap-composition">
+                        <span class="font-semibold">Caps</span>
+                        <span v-for="(cap, stat) in props.capComposition.caps" :key="stat" class="ml-2">
+                            {{ stat }}
+                            <span class="font-mono tabular-nums text-ink-strong">{{ cap.toLocaleString('en-US') }}</span>
+                        </span>
+                        <span class="ml-2">· <span class="font-semibold">Blue sparks</span> {{ capSparkText }}</span>
+                    </p>
+                    <p class="mt-1 text-xs text-ink-muted">{{ props.capComposition.note }}</p>
+                </CareerStatePanel>
 
                 <!-- Our Grand Concert's reading: five types, shared out of the turn-entry screen, and
                      the loop a Trainer plans the run against. Both draw from `performance_input`,
@@ -1105,11 +1106,8 @@ const jumpToShop = (): void => {
                     </section>
                 </template>
 
-                <Section
-                    id="career-scenario-heading"
-                    title="Scenario"
-                    class="rounded-lg border border-rule bg-panel p-4"
-                >
+                <section class="card" aria-labelledby="career-scenario-heading">
+                    <h2 id="career-scenario-heading" class="text-lg font-semibold text-ink-strong">Scenario</h2>
                     <!-- The finale countdown, in the scenario card rather than below the fold (HFW
                          annotation 2). A reached finale prints its record; an unreached one prints the
                          advisor's own proximity when it has one, and says so when nothing dates it.
@@ -1149,7 +1147,7 @@ const jumpToShop = (): void => {
                             </tr>
                             <tr v-if="composesTeamPanel">
                                 <td>Bursts</td>
-                                <td class="font-mono tabular-nums">{{ teamBursts }}</td>
+                                <td class="font-mono tabular-nums" title="N/A means the count was not recorded. The combined band assumes Extreme Bursts count toward rewards.">{{ teamBursts }}</td>
                             </tr>
                             <tr v-if="composesTeamPanel && teamBurstCountdown !== null">
                                 <td>Spirit Burst Countdown</td>
@@ -1200,21 +1198,21 @@ const jumpToShop = (): void => {
                         <b>{{ props.run.support_data_note.lead }}</b>
                         {{ props.run.support_data_note.body }}
                     </p>
-                </Section>
+                </section>
 
                 <!-- R6-53: `training_runs.notes` is written from three screens and had no reader. A
                      native disclosure keeps the Cockpit's density: the summary is the collapsed state,
                      and the full note is one press away. The text is rendered with `pre-wrap` because a
                      note is a paragraph, and no line clamp is applied inside the open panel: clamping
                      the expanded state would hide the text the disclosure exists to reveal. -->
-                <details v-if="props.run.notes" class="mt-4" data-region="run-notes">
-                    <summary class="cursor-pointer text-sm font-semibold text-ink-strong">Notes</summary>
+                <details v-if="props.run.notes" data-region="run-notes">
+                    <summary class="min-h-11 cursor-pointer text-sm font-semibold text-ink-strong">Notes</summary>
                     <p class="mt-2 whitespace-pre-wrap text-sm text-ink">{{ props.run.notes }}</p>
                 </details>
-                <p v-else class="mt-4 text-sm text-ink-muted">No notes recorded.</p>
+                <p v-else class="text-sm text-ink-muted">No notes recorded.</p>
             </div>
 
-            <div class="flex min-w-0 flex-col gap-4">
+            <div class="grid min-w-0 content-start gap-3.5">
                 <!-- Ruling 1: the advisor region is absent on a completed run, not empty. Gating the
                      wrapper rather than the rail is what makes the DOM agree with the page. -->
                 <div v-if="isActive" data-region="advisor">
@@ -1234,7 +1232,7 @@ const jumpToShop = (): void => {
                      destination is spelled here and none can drift from the route table. -->
                 <section aria-labelledby="career-where-to-go-heading" class="card">
                     <h2 id="career-where-to-go-heading" class="text-lg font-semibold text-ink-strong">Where to go</h2>
-                    <ul class="mt-2 grid g-2 gap-2">
+                    <ul class="career-links mt-2 grid gap-2">
                         <li v-for="link in whereToGo" :key="link.href">
                             <LinkButton :href="link.href" variant="secondary" size="sm">{{ link.label }}</LinkButton>
                         </li>
@@ -1267,7 +1265,7 @@ const jumpToShop = (): void => {
              Career Result door, which C6b.3 had already given homes of their own (the footer's
              `Delete this run` door and "Where to go"), so nothing here duplicates them. -->
         <section
-            class="mt-4 rounded-lg border border-rule bg-panel p-4"
+            class="card mt-3.5"
             aria-labelledby="career-timeline-heading"
         >
             <h2 v-if="isActive" id="career-timeline-heading" class="text-lg font-semibold text-ink-strong">
@@ -1277,7 +1275,7 @@ const jumpToShop = (): void => {
             <!-- Once the career has ended the race list is history, not a decision, so it collapses
                  below the fold. The heading id moves onto the `summary` so the section keeps the one
                  accessible name it has while open. -->
-            <details v-else data-region="races-in-this-run" class="mt-1 rounded-lg border border-rule bg-raised p-4">
+            <details v-else data-region="races-in-this-run" class="mt-1">
                 <summary
                     id="career-timeline-heading"
                     class="flex min-h-11 cursor-pointer items-center text-lg font-semibold text-ink-strong"

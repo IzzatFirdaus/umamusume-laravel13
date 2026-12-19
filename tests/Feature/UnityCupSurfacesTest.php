@@ -137,6 +137,7 @@ function g4Recorded(TrainingRun $run, int $turn, array $deltas): TurnEvent
 
 it('carries the dual-value readout on the advised training action, each figure with its own source', function (): void {
     $run = g4Run('unity_cup', 2, G4_TARGETS);
+    $run->update(['team_stat_grades' => ['Speed' => 'B', 'Power' => 'S']]);
     g4Recorded($run, 2, TeamRankPayload::make('A')->toArray());
 
     /** @var array<string, mixed> $recommended */
@@ -156,13 +157,25 @@ it('carries the dual-value readout on the advised training action, each figure w
         ->and($byLabel->get('Trainee value')['badge'])->toBe('calculated')
         ->and($byLabel->get('Trainee value')['title'])->toContain('ScenarioCaps')
         ->and($byLabel->get('Trainee value')['title'])->toContain('not a gain the session is promised')
-        // The team figure is the reported rank letter mapped through the config ladder.
-        ->and($byLabel->get('Team value')['value'])->toBe('Team rank A, facility level 4')
+        // Speed B differs from both the overall A and Power S.
+        ->and($byLabel->get('Team value')['value'])->toBe('Team Speed grade B, facility level 3')
         ->and($byLabel->get('Team value')['badge'])->toBe('calculated')
         ->and($byLabel->get('Team value')['title'])->toContain("the scenario's own rank ladder");
 });
 
-it('gives the team figure no value and no badge until the run reports a rank', function (): void {
+it('does not substitute overall rank or another grade for a missing training grade', function (): void {
+    $run = g4Run('unity_cup', 2, G4_TARGETS);
+    $run->update(['team_stat_grades' => ['Power' => 'S']]);
+    g4Recorded($run, 2, TeamRankPayload::make('A')->toArray());
+    $values = g4CockpitData($this->get(route('runs.cockpit', $run)))['advisor']['decision']['recommended']['team_value'];
+    $team = collect($values)->firstWhere('label', 'Team value');
+
+    expect($team['value'])->toBeNull()
+        ->and($team['badge'])->toBeNull()
+        ->and($team['title'])->toContain('Speed');
+});
+
+it('gives the team figure no value and no badge until the run reports a stat grade', function (): void {
     /** @var list<array<string, mixed>> $values */
     $values = (array) g4CockpitData($this->get(route('runs.cockpit', g4Run('unity_cup', 2, G4_TARGETS))))['advisor']['decision']['recommended']['team_value'];
     $team = collect($values)->firstWhere('label', 'Team value');
@@ -171,7 +184,7 @@ it('gives the team figure no value and no badge until the run reports a rank', f
         // A badge qualifies a displayed value. With nothing displayed the row carries none, which is
         // ruling 2a's retirement of `unknown` on this axis rather than an omission.
         ->and($team['badge'])->toBeNull()
-        ->and($team['title'])->toContain('no rank reported');
+        ->and($team['title'])->toContain('no team grade recorded');
 });
 
 it('carries no dual-value readout for a scenario whose matrix composes no team ladder', function (): void {

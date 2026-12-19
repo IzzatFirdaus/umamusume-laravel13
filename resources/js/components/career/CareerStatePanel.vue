@@ -200,7 +200,7 @@ function percent(stat: Stat): number {
 </script>
 
 <template>
-    <section aria-labelledby="career-state-heading" class="card rounded-lg p-4">
+    <section aria-labelledby="career-state-heading" class="card career-state">
         <!-- HFW-OVERRIDE (text: final-stats-heading): a completed run's card reads "Final stats" in
              `cockpit-ura-finale.html`; the active-run pages read "Stats and state". One component
              answers both through this prop, so the word follows the run's state and not the file. -->
@@ -272,7 +272,7 @@ function percent(stat: Stat): number {
             <span class="ml-1"> (the card's base line, before any training)</span>
         </p>
 
-        <!-- The HFW's four tiles in a 2x2 grid: `.tiles` + `.tile`, key above value. It was a `dl`
+        <!-- The HFW's four tiles: `.tiles` + `.tile`, key above value. It was a `dl`
              of bordered `div`s, which read as a different component beside the same cards elsewhere. -->
         <ul class="tiles mt-4 grid-cols-2">
             <li v-for="row in props.meta" :key="row.key" class="tile">
@@ -354,5 +354,6 @@ function percent(stat: Stat): number {
                 </table>
             </div>
         </details>
+        <slot />
     </section>
 </template>

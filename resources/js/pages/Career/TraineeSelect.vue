@@ -26,7 +26,6 @@ import AbsenceValue from '../../components/AbsenceValue.vue';
 import ArtworkSlot from '../../components/ArtworkSlot.vue';
 import ReferenceDataNotice from '../../components/ReferenceDataNotice.vue';
 import { BaseInput, BaseSelect, BaseButton, LinkButton } from '../../components/Form';
-import { useLayout } from '../../composables/useLayout';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, nextTick, ref, watch } from 'vue';
 
@@ -181,23 +180,6 @@ const filteredCount = computed((): number | null => {
 
     return active ? props.trainees.total : null;
 });
-
-/*
- * The roster's shape, read from the shell's width preference.
- *
- * `career-trainee.html:110` draws `.grid.g-3`, and `shell.css:412` collapses every grid to one column
- * when the layout is compact, whatever the viewport is: three 231px cards inside a 716px measure is what
- * the app drew before this existed, which is three columns the wireframe never shows. Inside standard
- * and wide the wireframe's own breakpoints decide (`shell.css:405-406`: two columns below 1081px, one
- * below 821px), and the gap is its 14px `.grid` rule rather than a 12px guess. This is the same
- * mechanism `Dashboard.vue`'s grid computeds use, so the preference has one owner.
- */
-const { mode: layoutMode } = useLayout();
-const rosterGrid = computed<string>(() =>
-    layoutMode.value === 'compact'
-        ? 'mt-6 grid grid-cols-1 gap-3.5'
-        : 'mt-6 grid grid-cols-1 gap-3.5 min-[821px]:grid-cols-2 min-[1081px]:grid-cols-3',
-);
 
 const chosen = ref<number | null>(null);
 const selectForm = useForm<{ umamusume_id: number | null; character_card_id: number | null }>({
@@ -517,7 +499,7 @@ const sortLabel = computed(
              both is the honest reading: the catalogue holds N, the filter matched M.
         -->
         <template #lede>
-            <template v-if="catalogueLoaded">
+            <template v-if="catalogueLoaded || props.catalogueTotal > 0">
                 {{ props.catalogueTotal }} {{ props.catalogueTotal === 1 ? 'trainee is' : 'trainees are' }} catalogued.
                 <template v-if="filteredCount !== null && filteredCount !== props.catalogueTotal">
                     The current filter matches {{ filteredCount }}.
@@ -589,7 +571,7 @@ const sortLabel = computed(
         <!-- The filter row sits on the page background, as the wireframe draws it
              (`career-trainee.html:88-107`): the controls carry their own edges, and a box around the
              row would add a second boundary the drawing does not have. -->
-        <div class="mt-5">
+        <div class="card setup-filters">
             <form data-region="filters" class="flex flex-wrap items-end gap-2.25 text-sm" @submit.prevent="applyFilters">
                 <!-- Each control sits in its own flex item carrying the wireframe's `.field` marker and
                      its own flex basis (`career-trainee.html:88-107`: search `1 1 240px`, the two letter
@@ -737,7 +719,7 @@ const sortLabel = computed(
              UX-23 splits it: a fresh install's emptiness is a named state with the fetch command, not a
              filter problem - the two recovery actions are different and the block said the wrong one. -->
         <ReferenceDataNotice
-            v-if="props.trainees.data.length === 0 && !loading && !catalogueLoaded"
+            v-if="props.trainees.data.length === 0 && !loading && !catalogueLoaded && props.catalogueTotal === 0"
             class="mt-8"
             reason="The trainee catalogue is empty because no source has been fetched yet."
         />
@@ -745,7 +727,7 @@ const sortLabel = computed(
         <div
             v-else-if="props.trainees.data.length === 0 && !loading"
             data-region="empty"
-            class="mt-8 rounded-card border border-dashed border-rule bg-raised p-4 text-sm text-ink-muted"
+            class="mt-3.5 rounded-card border border-dashed border-rule bg-raised p-4 text-sm text-ink-muted"
         >
             <p>
                 No trainee matches these filters. The roster is filled by seed data or php artisan uma:fetch;
@@ -776,7 +758,7 @@ const sortLabel = computed(
         -->
         <div
             v-else
-            :class="rosterGrid"
+            class="mt-3.5 grid gap-3.5 g-3"
             data-region="card-grid"
         >
             <div

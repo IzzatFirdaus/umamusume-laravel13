@@ -285,8 +285,8 @@ const factorGrades: { family: string; note: string }[] = [
               - the order pair is a shipped capability with its own stored-order caveat (`SCREEN-021`).
               - `Filter` exists because a real form needs a commit control; the mock has nothing to submit.
         -->
-        <form data-region="filters" class="mt-4 flex flex-wrap items-end gap-2.5 rounded-md border border-rule-soft bg-panel p-3 text-sm" :aria-busy="loading" @submit.prevent="applyFilters">
-            <label class="flex min-w-0 flex-[1_1_240px] flex-col gap-1 text-[10px] font-extrabold uppercase tracking-[0.07em] text-ink-muted" data-region="field">
+        <form data-region="filters" class="veteran-filters card flex flex-wrap items-end gap-2.5 text-sm" :aria-busy="loading" @submit.prevent="applyFilters">
+            <label class="flex min-w-0 flex-1 basis-60 flex-col gap-1 text-xs font-bold uppercase tracking-wide text-ink-muted" data-region="field">
                 Search
                 <BaseInput
                     id="veteran-filter-search"
@@ -301,7 +301,7 @@ const factorGrades: { family: string; note: string }[] = [
                     :error="errors.search"
                 />
             </label>
-            <label class="flex min-w-0 flex-[0_1_170px] flex-col gap-1 text-[10px] font-extrabold uppercase tracking-[0.07em] text-ink-muted" data-region="field">
+            <label class="flex min-w-0 basis-44 flex-col gap-1 text-xs font-bold uppercase tracking-wide text-ink-muted" data-region="field">
                 Scenario
                 <BaseSelect
                     v-model="scenario"
@@ -311,7 +311,7 @@ const factorGrades: { family: string; note: string }[] = [
                     :options="[{ value: '', label: 'Any' }, ...Object.entries(scenarios).map(([key, label]) => ({ value: key, label }))]"
                 />
             </label>
-            <label class="flex min-w-0 flex-[0_1_160px] flex-col gap-1 text-[10px] font-extrabold uppercase tracking-[0.07em] text-ink-muted" data-region="field">
+            <label class="flex min-w-0 basis-40 flex-col gap-1 text-xs font-bold uppercase tracking-wide text-ink-muted" data-region="field">
                 Tag
                 <BaseInput
                     v-model="tag"
@@ -327,11 +327,11 @@ const factorGrades: { family: string; note: string }[] = [
             </label>
 
             <div class="ms-auto flex flex-wrap items-center gap-2">
-                <div class="flex gap-1" role="group" aria-label="Sort order">
+                <div class="flex flex-wrap gap-1" role="group" aria-label="Sort order">
                     <BaseButton
                         type="button"
                         variant="ghost"
-                        :class="props.order === 'newest' ? 'bg-raised font-bold text-ink-strong' : ''"
+                        :class="props.order === 'newest' ? 'font-bold text-ink-strong underline underline-offset-4' : ''"
                         :aria-current="props.order === 'newest' ? 'true' : undefined"
                         @click="visitOrder('newest')"
                     >
@@ -340,7 +340,7 @@ const factorGrades: { family: string; note: string }[] = [
                     <BaseButton
                         type="button"
                         variant="ghost"
-                        :class="props.order === 'oldest' ? 'bg-raised font-bold text-ink-strong' : ''"
+                        :class="props.order === 'oldest' ? 'font-bold text-ink-strong underline underline-offset-4' : ''"
                         title="Order of the library's own records. This build does not record the date a career finished, so this is not a completion date."
                         :aria-current="props.order === 'oldest' ? 'true' : undefined"
                         @click="visitOrder('oldest')"
@@ -365,23 +365,24 @@ const factorGrades: { family: string; note: string }[] = [
         <!-- The screen's small print in one place: the parent search and its rule, the in-flight status,
              and the ancestry sentence the imported tracker forced. The count that used to sit here now
              lives in the card's own pager, where the wireframe puts it (`veterans.html:115-119`). -->
-        <p class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-muted">
+        <p class="my-3.5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-muted">
             <a
                 :href="props.find_parents_url"
                 class="inline-flex min-h-11 items-center rounded-md border border-rule px-3 font-medium text-ink hover:bg-raised transition-colors duration-150 ease-out"
             >Find parents for this build</a>
-            <span>Searches the Legacy Lab with the tags you are filtering by.</span>
-            <span role="status" aria-atomic="true">
+            <span>Search Legacy Lab using the current tags.</span>
+            <span class="ms-auto" role="status" aria-atomic="true">
                 <template v-if="loading">Loading results…</template>
                 <template v-else>{{ veterans.total }} matching of {{ totalCount }} registered</template>
             </span>
         </p>
 
+        <div class="veteran-library grid grid-cols-1 items-start gap-3.5">
         <!-- The two lines are different states and neither is an error: an empty library means nothing has
              been filed, and a filtered empty list means the filters asked a question no row answers. -->
         <div
             v-if="totalCount === 0"
-            class="mt-4 rounded-md border border-dashed border-rule bg-raised p-6 text-sm text-ink-muted"
+            class="rounded-md border border-dashed border-rule bg-raised p-6 text-sm text-ink-muted"
         >
             <p>The library holds no Veterans yet.</p>
             <p class="mt-1">{{ props.filingNotice }}</p>
@@ -397,14 +398,13 @@ const factorGrades: { family: string; note: string }[] = [
 
         <p
             v-else-if="veterans.data.length === 0"
-            class="mt-4 rounded-md border border-dashed border-rule bg-raised p-6 text-sm text-ink-muted"
+            class="rounded-md border border-dashed border-rule bg-raised p-6 text-sm text-ink-muted"
             data-testid="no-match"
         >
-            Nothing matches those filters. The facets are the only ones the library can answer, and they
-            narrow rather than widen: a tag you typed that no Veteran carries returns no rows.
+            Nothing matches those filters. Try another name or clear the filters.
         </p>
 
-        <Card v-else class="mt-3 min-w-0">
+        <Card v-else class="min-w-0">
             <!-- `relative` is load-bearing, not decoration: the table's `sr-only` spans are absolutely
                  positioned, and without a positioned scroll container they resolve against the initial
                  containing block and add their static offset to the document's scrollable overflow. -->
@@ -524,7 +524,7 @@ const factorGrades: { family: string; note: string }[] = [
             />
         </Card>
 
-        <div class="mt-3.5 grid grid-cols-1 gap-3.5 min-[821px]:grid-cols-2">
+        <div class="veteran-reference grid min-w-0 grid-cols-1 gap-3.5 g-2">
             <Card as="section" aria-labelledby="veteran-spark-grades" class="min-w-0">
                 <h2 id="veteran-spark-grades">Spark grades</h2>
                 <!-- The plan folds the grade ladder behind a named disclosure: it is reference the
@@ -565,9 +565,9 @@ const factorGrades: { family: string; note: string }[] = [
             <Card as="section" aria-labelledby="veteran-team-eligibility">
                 <h2 id="veteran-team-eligibility">Team eligibility</h2>
                 <p
-                    class="mt-1.5 text-[12.5px] leading-[1.55] text-ink-muted"
+                    class="mt-1.5 text-sm text-ink-muted"
                 >{{ teamSentence }}</p>
-                <div class="tiles mt-2.5 grid-cols-1 sm:grid-cols-3" data-field="team-eligibility">
+                <div class="tiles mt-2.5" data-field="team-eligibility">
                     <Tile label="Registered" :value="String(totalCount)" />
                     <Tile label="Needed for a team" :value="String(NEEDED_FOR_TEAM)" />
                     <Tile label="Teams available" :value="String(teamsAvailable)" />
@@ -578,10 +578,9 @@ const factorGrades: { family: string; note: string }[] = [
                     is arithmetic on the library, not a claim that any three can win.
                 </p>
             </Card>
-        </div>
 
-        <details class="mt-8">
-            <summary id="library-absences" class="flex min-h-11 cursor-pointer list-none items-center text-lg font-semibold text-ink-strong">
+            <details class="card col-span-full">
+            <summary id="library-absences" class="min-h-11 cursor-pointer py-2 text-sm font-semibold text-ink-strong">
                 Not in this build
                 <span class="text-sm font-normal text-ink-muted ml-2">({{ props.absences.length }} notes)</span>
             </summary>
@@ -590,6 +589,8 @@ const factorGrades: { family: string; note: string }[] = [
                     <span class="text-ink">{{ absence.label }}</span>: {{ absence.reason }}
                 </li>
             </ul>
-        </details>
+            </details>
+        </div>
+        </div>
     </AppLayout>
 </template>

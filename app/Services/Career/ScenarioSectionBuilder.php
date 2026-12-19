@@ -218,8 +218,7 @@ final class ScenarioSectionBuilder
         $bonus = (array) config('scenarios.scenarios.'.$run->scenarioKey().'.cap_bonus', []);
         // A scenario read on a later date than its neighbours carries its own date; printing the shared
         // one beside its caps would state a check that did not happen that day.
-        $verifiedAt = (string) (config('scenarios.scenarios.'.$run->scenarioKey().'.verified_at')
-            ?? config('scenarios.verified_at'));
+        $verifiedAt = ScenarioCaps::verifiedAt($run->scenarioKey());
 
         $rows = [];
 
@@ -236,7 +235,7 @@ final class ScenarioSectionBuilder
         return [
             'verified_at' => $verifiedAt,
             'base' => $base,
-            'hard_cap' => (int) config('scenarios.hard_cap'),
+            'hard_cap' => ScenarioCaps::hardCap(),
             'source_title' => "Published caps from the scenario reference, verified {$verifiedAt} against the sources it names.",
             'rows' => $rows,
         ];

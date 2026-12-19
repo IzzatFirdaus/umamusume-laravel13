@@ -746,8 +746,8 @@ const energyBandNote = computed(() =>
         </p>
 
         <form ref="recordForm" id="training-record-form" @submit.prevent="recordTurn">
-            <div class="grid gap-4 g-side">
-                <div class="flex flex-col gap-4">
+            <div class="grid gap-3.5 g-side">
+                <div class="grid min-w-0 content-start gap-3.5">
                     <section ref="shortcutField" class="card" aria-labelledby="disciplines-heading" tabindex="-1">
                         <h2 id="disciplines-heading">Disciplines</h2>
                         <p class="sub">
@@ -838,7 +838,7 @@ const energyBandNote = computed(() =>
                     </section>
                 </div>
 
-                <div class="flex flex-col gap-4">
+                <div class="grid min-w-0 content-start gap-3.5">
                     <section class="card" aria-labelledby="why-rest-heading">
                         <h2 id="why-rest-heading">Why {{ props.advisor.action ?? 'this action' }}</h2>
                         <ul class="list-disc pl-[18px] text-sm leading-[1.6] text-ink">

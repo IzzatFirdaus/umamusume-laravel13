@@ -63,7 +63,7 @@ const deadlineTitle = (row: GoalRow): string | undefined =>
 </script>
 
 <template>
-    <div class="flex flex-col gap-4">
+    <div class="grid g-2 gap-3.5">
         <!-- The glyph and tone follow the level the server computed, never a constant:
              `TeamPanelBuilder` heads a trainee-objective alert with the row's own state word
              (`Not reached`, `Due now`, `Missed`) and keeps `Critical` for the mandatory-race group,

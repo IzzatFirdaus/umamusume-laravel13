@@ -261,15 +261,13 @@ class DatabaseController extends Controller
             // form quoting two different numbers for one stat.
             $published = ScenarioCaps::caps((string) $key);
 
-            foreach ($definition['cap_bonus'] as $stat => $bonus) {
-                $bonus = (int) $bonus;
-
+            foreach ($published as $stat => $cap) {
                 $caps[] = [
-                    'stat' => (string) $stat,
-                    'bonus' => $bonus,
+                    'stat' => $stat,
+                    'bonus' => (int) ($definition['cap_bonus'][$stat] ?? 0),
                     // The published cap, base plus bonus as separate labelled terms (DESIGN.md §6.22).
                     // `published` is the same figure the validators clamp against.
-                    'cap' => $published[(string) $stat] ?? $baseCap + $bonus,
+                    'cap' => $cap,
                 ];
             }
 
@@ -301,6 +299,8 @@ class DatabaseController extends Controller
                     'date' => (string) ($definition['ruleset_version']['date'] ?? ''),
                     'event' => (string) ($definition['ruleset_version']['event'] ?? ''),
                 ],
+                'verified_at' => ScenarioCaps::verifiedAt((string) $key),
+                'key_mechanics' => $definition['metadata']['key_mechanics'] ?? [],
                 'partially_documented' => (bool) ($definition['partially_documented'] ?? false),
                 'notes' => (string) $definition['notes'],
             ];
@@ -309,6 +309,7 @@ class DatabaseController extends Controller
         return Inertia::render('Database/Scenarios', [
             'baseCap' => $baseCap,
             'verifiedAt' => $verifiedAt,
+            'hardCap' => ScenarioCaps::hardCap(),
             'scenarios' => $scenarios,
         ]);
     }

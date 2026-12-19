@@ -308,7 +308,7 @@ const metaTitle = (item: { value: number | string | null; band_text?: string | n
         </section>
 
         <form ref="choiceForm" @submit.prevent="submitChoice">
-            <div class="grid gap-4 g-side">
+            <div class="grid gap-3.5 g-side">
                 <section class="card" aria-labelledby="event-what-heading">
                     <h2 id="event-what-heading">What the event shows</h2>
 
@@ -405,7 +405,7 @@ const metaTitle = (item: { value: number | string | null; band_text?: string | n
                     </details>
                 </section>
 
-                <div class="flex flex-col gap-4">
+                <div class="grid min-w-0 content-start gap-3.5">
                     <section class="card" aria-labelledby="event-outcome-heading">
                         <h2 id="event-outcome-heading">Record the outcome</h2>
                         <p class="sub">After the client resolves the event, record what it did.</p>

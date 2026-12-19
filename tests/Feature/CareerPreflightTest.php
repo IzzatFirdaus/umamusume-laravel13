@@ -203,7 +203,7 @@ it('reads the focus sentence from the scenario metadata, and states the duel onl
             ->component('Career/Preflight')
             ->where('contract.build.scenario.key', 'unity_cup')
             // Unity Cup's guide names a planning focus, and it now travels to the page.
-            ->where('contract.build.scenario.focus', 'Wit carries the scenario\'s own cap bonus; team rank and Spirit Burst counts decide the exclusive-skill payout.')
+            ->where('contract.build.scenario.focus', 'Wit has the largest cap bonus. Track Spirit Bursts for the skill reward. Sources disagree on whether Extreme Bursts count.')
             ->where('contract.build.scenario.focus_reason', null)
             // The duel is URA's own system: a non-URA scenario states no fan gates and no finale
             // targets, so those rows print their absence rather than URA's figures.
