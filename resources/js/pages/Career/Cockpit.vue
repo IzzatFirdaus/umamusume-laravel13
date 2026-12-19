@@ -936,7 +936,7 @@ const jumpToShop = (): void => {
              closed career with no recorded turn states its outcome instead of offering a first turn
              (UX audit U4). -->
         <Section
-            v-if="empty && isActive"
+            v-if="empty"
             id="career-empty-heading"
             title="No turn recorded yet"
             class="rounded-lg border border-dashed border-rule bg-panel p-4"

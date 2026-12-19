@@ -1070,23 +1070,26 @@ it('carries no starting stats for a run that names no costume form', function ()
  */
 it('prints the scenario support-data note from config for a scenario that declares one', function (): void {
     $run = cockpitRun(['scenario' => 'trackblazer', 'status' => RunStatus::Active], turns: 1, energy: 70);
+    $note = config('scenarios.scenarios.trackblazer.support_data_note');
 
     $this->get(route('runs.cockpit', $run))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('run.support_data_note.lead', 'Illustrative support data.')
-            ->where('run.support_data_note.body', fn (string $body): bool => str_contains($body, 'Trackblazer')));
+            ->where('run.support_data_note.lead', $note['lead'])
+            ->where('run.support_data_note.body', $note['body']));
 });
 
 it('prints the concert note, whose page branch compared against a key that does not exist', function (): void {
     $run = cockpitRun(['scenario' => 'our_grand_concert', 'status' => RunStatus::Active], turns: 1, energy: 70);
+    $note = config('scenarios.scenarios.our_grand_concert.support_data_note');
 
     $this->get(route('runs.cockpit', $run))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('run.support_data_note.lead', 'Illustrative support data.')
-            // The word the dead paragraph carried. `grand_concert` alone would never reach this.
-            ->where('run.support_data_note.body', fn (string $body): bool => str_contains($body, 'concert loop')));
+            ->where('run.support_data_note.lead', $note['lead'])
+            // Keyed on `our_grand_concert`: `grand_concert` alone would resolve to no note at all.
+            ->where('run.support_data_note.body', $note['body'])
+            ->where('run.support_data_note.body', fn (string $body): bool => $body !== config('scenarios.scenarios.trackblazer.support_data_note.body')));
 });
 
 it('carries no support-data note for a scenario that declares none', function (): void {
