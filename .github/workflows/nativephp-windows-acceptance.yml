@@ -105,7 +105,11 @@ jobs:
           if-no-files-found: ignore
 
   qualification:
-    if: ${{ always() && github.event.repository.private && vars.TRAINERDESK_E1_PRIVATE_RUN == 'enabled' && (github.event_name != 'workflow_run' || contains(fromJSON('["push","workflow_dispatch","workflow_call"]'), github.event.workflow_run.event)) }}
+    # Same trust boundary as the artifact consumer it depends on: intended
+    # upstream event, same repository. A cancelled upstream is superseded by
+    # the Build concurrency group, so it skips; a failed upstream is NOT turned
+    # into a green run, the step below fails on it.
+    if: ${{ always() && github.event.repository.private && vars.TRAINERDESK_E1_PRIVATE_RUN == 'enabled' && (github.event_name != 'workflow_run' || (contains(fromJSON('["push","workflow_dispatch","workflow_call"]'), github.event.workflow_run.event) && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.conclusion != 'cancelled')) }}
     needs: [test-packaged-exe, gates]
     runs-on: windows-latest
     outputs:
@@ -118,7 +122,11 @@ jobs:
           PACKAGED_RESULT: ${{ needs.test-packaged-exe.result }}
           GATES_RESULT: ${{ needs.gates.result }}
           INSTALLER_SHA256: ${{ needs.test-packaged-exe.outputs.installer_sha256 }}
+          UPSTREAM_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
         run: |
+          if ($env:UPSTREAM_CONCLUSION -and $env:UPSTREAM_CONCLUSION -ne 'success') {
+            throw "Upstream Build concluded '$env:UPSTREAM_CONCLUSION'; qualification cannot pass on a failed release chain."
+          }
           if ($env:PACKAGED_RESULT -ne 'success' -or $env:GATES_RESULT -ne 'success') {
             throw 'Private E1 qualification requires both jobs to execute successfully.'
           }
