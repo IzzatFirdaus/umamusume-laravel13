@@ -35,6 +35,7 @@ import SetupLayout from '../../layouts/SetupLayout.vue';
 import { BaseInput, BaseSelect } from '../../components/Form';
 import AncestorEditor from '../../components/legacy/AncestorEditor.vue';
 import SparkTargetPicker from '../../components/legacy/SparkTargetPicker.vue';
+import AbsenceValue from '../../components/AbsenceValue.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { nextTick, ref } from 'vue';
 
@@ -722,7 +723,7 @@ const pickOptions = (): { value: string; label: string }[] => [
                         <tr v-for="stat in props.statOrder" :key="stat" class="border-b border-rule">
                             <td class="py-2 pr-3 text-ink">{{ stat }}</td>
                             <td class="pr-3 text-right font-mono tabular-nums text-ink-muted">
-                                <span v-if="props.scenarioCaps[stat] == null" title="No cap is recorded for this stat.">N/A</span>
+                                <AbsenceValue v-if="props.scenarioCaps[stat] == null" compact reason="No cap is recorded for this stat." />
                                 <template v-else>{{ props.scenarioCaps[stat] }}</template>
                             </td>
                             <td class="pr-3 text-right font-mono tabular-nums text-ink">

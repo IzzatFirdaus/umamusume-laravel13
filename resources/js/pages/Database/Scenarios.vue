@@ -24,6 +24,7 @@ import AppLayout from '../../layouts/AppLayout.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import DatabaseNav from '../../components/database/DatabaseNav.vue';
 import DataTable, { type DataTableColumn } from '../../components/ui/DataTable.vue';
+import AbsenceValue from '../../components/AbsenceValue.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
@@ -228,7 +229,7 @@ const panelState = (scenario: Scenario, label: string): boolean | undefined =>
                     <tr v-for="panel in panelNames" :key="panel">
                         <th scope="row">{{ panel }}</th>
                         <td v-for="[key, scenario] in entries" :key="key" class="n" :class="panelState(scenario, panel) ? 'font-semibold text-ink-strong' : 'text-ink-muted'">
-                            <span v-if="panelState(scenario, panel) === undefined" title="No panel setting is recorded for this scenario.">N/A</span>
+                            <AbsenceValue v-if="panelState(scenario, panel) === undefined" compact reason="No panel setting is recorded for this scenario." />
                             <template v-else>{{ panelState(scenario, panel) ? 'Included' : 'Not included' }}</template>
                         </td>
                     </tr>

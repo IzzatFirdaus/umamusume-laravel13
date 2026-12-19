@@ -20,6 +20,7 @@ import CareerLayout from '../../layouts/CareerLayout.vue';
 import Note from '../../components/ui/Note.vue';
 import AptitudeBadge from '../../components/AptitudeBadge.vue';
 import ProvenanceBadge from '../../components/ProvenanceBadge.vue';
+import AbsenceValue from '../../components/AbsenceValue.vue';
 import { Head } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import { useVisitState } from '../../composables/useVisitState';
@@ -349,7 +350,8 @@ const bankable = [
                             <span class="font-mono text-lg tabular-nums text-ink-strong" :title="stat.current === null ? 'No turn was logged, so this stat has no recorded value.' : undefined">
                                 {{ statValue(stat.current) }}
                             </span>
-                            <span class="ml-1 text-xs font-normal text-ink-muted" :title="stat.cap === null ? 'No stat cap recorded.' : undefined">/ {{ stat.cap ?? 'N/A' }}</span>
+                            <span v-if="stat.cap !== null" class="ml-1 text-xs font-normal text-ink-muted">/ {{ stat.cap }}</span>
+                            <template v-else><span class="ml-1 text-xs font-normal text-ink-muted">/</span> <AbsenceValue compact reason="No stat cap recorded." /></template>
                             <div class="track mt-1"><i :style="{ width: statPct(stat) + '%' }"></i></div>
                             <p class="mt-1 text-xs font-normal text-ink-muted">
                                 Target
