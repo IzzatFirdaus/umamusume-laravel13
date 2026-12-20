@@ -23,10 +23,31 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
             !/app/private/advisor-index/
+      # Event-derived values are passed through env, never interpolated into
+      # shell source: a branch or tag name can contain quotes and commands.
+      - name: Record checkout identity
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GITHUB_SHA_VALUE: ${{ github.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          UPSTREAM_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          UPSTREAM_WORKFLOW: ${{ github.event.workflow_run.name }}
+        run: |
+          set -euo pipefail
+          echo "event=$EVENT_NAME"
+          echo "github.sha=$GITHUB_SHA_VALUE"
+          echo "pr head sha=${PR_HEAD_SHA:-}"
+          echo "pr merge sha=${PR_MERGE_SHA:-}"
+          echo "workflow_run upstream=${UPSTREAM_WORKFLOW:-} head=${UPSTREAM_HEAD_SHA:-}"
+          echo "checked out HEAD=$(git rev-parse HEAD)"
+          echo "checked out tree=$(git rev-parse HEAD^{tree})"
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'

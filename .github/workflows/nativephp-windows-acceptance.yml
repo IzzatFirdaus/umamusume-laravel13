@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   test-packaged-exe:
-    if: ${{ github.event.repository.private && vars.TRAINERDESK_E1_PRIVATE_RUN == 'enabled' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)) }}
+    if: ${{ github.event.repository.private && vars.TRAINERDESK_E1_PRIVATE_RUN == 'enabled' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && contains(fromJSON('["push","workflow_dispatch","workflow_call"]'), github.event.workflow_run.event))) }}
     runs-on: windows-latest
     timeout-minutes: 30
     outputs:
@@ -105,7 +105,11 @@ jobs:
           if-no-files-found: ignore
 
   qualification:
-    if: ${{ always() && github.event.repository.private && vars.TRAINERDESK_E1_PRIVATE_RUN == 'enabled' }}
+    # Same trust boundary as the artifact consumer it depends on: intended
+    # upstream event, same repository. A cancelled upstream is superseded by
+    # the Build concurrency group, so it skips; a failed upstream is NOT turned
+    # into a green run, the step below fails on it.
+    if: ${{ always() && github.event.repository.private && vars.TRAINERDESK_E1_PRIVATE_RUN == 'enabled' && (github.event_name != 'workflow_run' || (contains(fromJSON('["push","workflow_dispatch","workflow_call"]'), github.event.workflow_run.event) && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.conclusion != 'cancelled')) }}
     needs: [test-packaged-exe, gates]
     runs-on: windows-latest
     outputs:
@@ -118,7 +122,11 @@ jobs:
           PACKAGED_RESULT: ${{ needs.test-packaged-exe.result }}
           GATES_RESULT: ${{ needs.gates.result }}
           INSTALLER_SHA256: ${{ needs.test-packaged-exe.outputs.installer_sha256 }}
+          UPSTREAM_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
         run: |
+          if ($env:UPSTREAM_CONCLUSION -and $env:UPSTREAM_CONCLUSION -ne 'success') {
+            throw "Upstream Build concluded '$env:UPSTREAM_CONCLUSION'; qualification cannot pass on a failed release chain."
+          }
           if ($env:PACKAGED_RESULT -ne 'success' -or $env:GATES_RESULT -ne 'success') {
             throw 'Private E1 qualification requires both jobs to execute successfully.'
           }
@@ -137,7 +145,13 @@ jobs:
   # job to this tracked workflow keeps the gate under version control without changing that
   # repository policy.
   gates:
-    name: Repository gates (fast)
+    # Post-merge name: must stay unique across workflows so a required status
+    # check can never be satisfied by a different run.
+    name: Repository gates (fast, post-merge)
+    # On workflow_run, execute only for intended upstream events and from this
+    # repository. The gates job checks out the upstream head SHA, so it needs
+    # the same trust check as the artifact consumers below.
+    if: ${{ github.event_name != 'workflow_run' || (contains(fromJSON('["push","workflow_dispatch","workflow_call"]'), github.event.workflow_run.event) && github.event.workflow_run.head_repository.full_name == github.repository) }}
     runs-on: windows-latest
     timeout-minutes: 30
 
@@ -145,11 +159,31 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
         with:
+          persist-credentials: false
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
             !/app/private/advisor-index/
+      # Event-derived values through env, never interpolated into shell source.
+      - name: Record checkout identity
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GITHUB_SHA_VALUE: ${{ github.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          UPSTREAM_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          UPSTREAM_WORKFLOW: ${{ github.event.workflow_run.name }}
+          UPSTREAM_EVENT: ${{ github.event.workflow_run.event }}
+          UPSTREAM_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          set -euo pipefail
+          echo "event=$EVENT_NAME"
+          echo "github.sha=$GITHUB_SHA_VALUE"
+          echo "pr head sha=${PR_HEAD_SHA:-}"
+          echo "workflow_run upstream=${UPSTREAM_WORKFLOW:-} event=${UPSTREAM_EVENT:-} conclusion=${UPSTREAM_CONCLUSION:-} head=${UPSTREAM_HEAD_SHA:-}"
+          echo "checked out HEAD=$(git rev-parse HEAD)"
+          echo "checked out tree=$(git rev-parse HEAD^{tree})"
 
       - name: Setup PHP 8.5
         uses: shivammathur/setup-php@v2
