@@ -12,9 +12,10 @@
 # A migrations table alone is not completion evidence: a seeder can die after
 # the last migration.
 #
-# Completion evidence is a heuristic: migration count >= the repository's
-# migration files, plus rows in scenario_slots (the last seeder). A seed that
-# died between two earlier seeders with scenario_slots already populated would
+# Completion evidence is a heuristic: every expected migration NAME present
+# (not a count: an obsolete row could inflate it while a required one is
+# missing), plus rows in scenario_slots (the last seeder). A seed that died
+# between two earlier seeders with scenario_slots already populated would
 # pass; upgrade to a seeder receipt table if that matters.
 set -euo pipefail
 
@@ -22,21 +23,26 @@ source "$(dirname "$0")/codespace-db-env.sh"
 
 export APP_URL=http://127.0.0.1:18080 APP_DEBUG=false SESSION_COOKIE=trainerdesk_codespace
 
-expected_migrations=$(find database/migrations -maxdepth 1 -name '*.php' | wc -l | tr -d ' ')
+# Expected migration names, one per line, from the repository files.
+expected_names=$(find database/migrations -maxdepth 1 -name '*.php' -printf '%f\n' | sed 's/\.php$//' | sort)
 
-# 0 complete, 2 migrations missing/table absent, 3 seed marker absent.
+# 0 complete, 2 a required migration is missing (or the table is absent),
+# 3 seed marker absent.
 db_state() {
     php -r '
         try {
             $p = new PDO("sqlite:" . $argv[1]);
-            $have = (int) $p->query("select count(*) from migrations")->fetchColumn();
-            if ($have < (int) $argv[2]) { exit(2); }
+            $applied = [];
+            foreach ($p->query("select migration from migrations") as $row) { $applied[$row[0]] = true; }
+            foreach (array_filter(explode("\n", $argv[2])) as $name) {
+                if (! isset($applied[$name])) { exit(2); }
+            }
             $marker = (int) $p->query("select count(*) from scenario_slots")->fetchColumn();
             exit($marker > 0 ? 0 : 3);
         } catch (Throwable $e) {
             exit(2);
         }
-    ' "$DB_DATABASE" "$expected_migrations"
+    ' "$DB_DATABASE" "$expected_names"
 }
 
 refuse() {
@@ -61,7 +67,7 @@ else
     db_state || state=$?
     case $state in
         0) ;;
-        2) refuse "$DB_DATABASE exists but is not fully migrated (table missing or fewer than $expected_migrations migrations)." ;;
+        2) refuse "$DB_DATABASE exists but is not fully migrated (a required migration is missing, or the migrations table is absent)." ;;
         3) refuse "$DB_DATABASE is migrated but has no seeded scenario_slots rows; seeding looks incomplete." ;;
         *) refuse "unexpected database check status $state." ;;
     esac
