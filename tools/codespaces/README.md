@@ -28,6 +28,11 @@ Limitation: `gh codespace ssh` relays the remote stdout reliably but remote
 stderr only intermittently (measured 1 of 4 runs). The exit status is always
 correct; stderr text may be absent from the captured output.
 
+`-TimeoutSeconds N` (non-interactive only) bounds a run: the local gh child is
+killed on deadline and the result is reported as `TIMEOUT`, distinct from a
+remote failure. Killing the local SSH client does not prove every remote child
+process has stopped. Interactive sessions ignore the deadline.
+
 The utility never creates, stops or rebuilds a Codespace. It never changes
 billing settings. `-Start` may start a stopped Codespace, which resumes
 compute billing; without it a stopped Codespace is refused.

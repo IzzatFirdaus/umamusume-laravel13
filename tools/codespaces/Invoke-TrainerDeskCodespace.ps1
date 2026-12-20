@@ -59,6 +59,9 @@ param(
     [switch] $Start,
     [switch] $Interactive,
     [switch] $Identity,
+    # Non-interactive deadline in seconds; 0 means unbounded. Interactive
+    # sessions ignore it and stay fully interactive.
+    [int] $TimeoutSeconds = 0,
     [Parameter(ParameterSetName = 'Command', Position = 0)]
     [string] $Command
 )
@@ -101,9 +104,13 @@ function Assert-CodespaceAvailable {
 }
 
 # Runs one remote command and returns @{ Output; ExitCode; GhExit }. ExitCode is
-# the validated remote status, never gh's own process exit code.
+# the validated remote status, never gh's own process exit code. With
+# -TimeoutSeconds the gh child is killed on deadline. Killing the local SSH
+# client does NOT prove the remote children stopped: a remote process can
+# outlive the client, so a timeout is reported as TIMEOUT, distinct from a
+# remote failure.
 function Invoke-Remote {
-    param([string] $Gh, [string] $Name, [string] $Script)
+    param([string] $Gh, [string] $Name, [string] $Script, [int] $TimeoutSeconds = 0)
 
     $nonce = [guid]::NewGuid().ToString('N')
     $done = "__TD_DONE_$nonce"
@@ -122,8 +129,31 @@ printf '\n%s %s\n' '$done' "`$__td_rc"
 "@
     # Base64 avoids every layer of quoting between PowerShell, gh and the remote shell.
     $payload = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($wrapped))
-    $lines = & $Gh codespace ssh -c $Name -- "printf '%s' '$payload' | base64 -d | bash" 2>&1
-    $ghExit = $LASTEXITCODE
+    $remote = "printf '%s' '$payload' | base64 -d | bash"
+
+    if ($TimeoutSeconds -gt 0) {
+        $psi = [Diagnostics.ProcessStartInfo]::new($Gh)
+        foreach ($a in @('codespace', 'ssh', '-c', $Name, '--', $remote)) { $psi.ArgumentList.Add($a) }
+        $psi.RedirectStandardOutput = $true
+        $psi.RedirectStandardError = $true
+        $psi.UseShellExecute = $false
+        $psi.StandardOutputEncoding = [Text.Encoding]::UTF8
+        $psi.StandardErrorEncoding = [Text.Encoding]::UTF8
+        # Own process group is not available cross-platform; only this child is killed.
+        $proc = [Diagnostics.Process]::Start($psi)
+        $outTask = $proc.StandardOutput.ReadToEndAsync()
+        $errTask = $proc.StandardError.ReadToEndAsync()
+        if (-not $proc.WaitForExit($TimeoutSeconds * 1000)) {
+            try { $proc.Kill($true) } catch { }
+            throw "TIMEOUT: remote command exceeded $TimeoutSeconds s. The local SSH client was killed; this does not prove every remote child process stopped."
+        }
+        $proc.WaitForExit()
+        $lines = @((($outTask.Result + "`n" + $errTask.Result) -split "`r?`n") | Where-Object { $_ -ne '' })
+        $ghExit = $proc.ExitCode
+    } else {
+        $lines = & $Gh codespace ssh -c $Name -- $remote 2>&1
+        $ghExit = $LASTEXITCODE
+    }
 
     $body = @($lines | ForEach-Object { [string] $_ })
     $prefix = "__TD_DONE_$nonce"
@@ -190,6 +220,6 @@ if ($Identity) {
 }
 $script += "`n$Command"
 
-$result = Invoke-Remote -Gh $gh -Name $name -Script $script
+$result = Invoke-Remote -Gh $gh -Name $name -Script $script -TimeoutSeconds $TimeoutSeconds
 $result.Output
 exit $result.ExitCode

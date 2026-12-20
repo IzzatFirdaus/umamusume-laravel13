@@ -11,6 +11,11 @@ if (args[0] === 'codespace' && args[1] === 'list') {
     process.exit(0);
 }
 if (args[0] === 'codespace' && args[1] === 'ssh') {
+    if (process.env.FAKE_MODE === 'hang') {
+        // Simulated hung transport: never prints a record, sleeps past any deadline.
+        setTimeout(() => process.exit(0), 600000);
+        return;
+    }
     const joined = args.join(' ');
     const m = joined.match(/'([A-Za-z0-9+/=]+)'/);
     let script = '';
