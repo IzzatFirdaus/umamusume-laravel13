@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "note": "Repo-owned synthetic fixture for SkillAutomationTest (KI-24b). Minimal skill set only; not a copy of any personal .agents/skills.json.",
+  "skills": [
+    {
+      "id": "migration_create",
+      "name": "Migration Creator",
+      "description": "Create a new database migration for a table or schema change",
+      "triggers": {
+        "keywords": ["migration", "create table", "schema"],
+        "task_categories": ["database", "schema"],
+        "patterns": ["create.*table", "migration.*create"]
+      },
+      "input": {
+        "table_name": { "type": "string", "required": true },
+        "action": { "type": "string", "enum": ["create", "update", "drop"], "default": "create" }
+      },
+      "output": { "file_path": "string", "migration_name": "string" },
+      "dependencies": ["schema_inspect"],
+      "enabled": true,
+      "command": "make:migration {action}_{table_name}_table --create={table_name}"
+    },
+    {
+      "id": "schema_inspect",
+      "name": "Schema Inspector",
+      "description": "Inspect the database schema and tables",
+      "triggers": {
+        "keywords": ["inspect schema", "show tables"],
+        "task_categories": []
+      },
+      "output": { "tables": "array" },
+      "dependencies": [],
+      "enabled": true,
+      "command": "db:show"
+    },
+    {
+      "id": "test_run",
+      "name": "Test Runner",
+      "description": "Run the automated test suite",
+      "triggers": {
+        "keywords": ["test", "test suite", "run tests", "pest"],
+        "task_categories": ["testing"]
+      },
+      "output": { "exit_code": "integer" },
+      "dependencies": [],
+      "enabled": true,
+      "command": "test"
+    },
+    {
+      "id": "route_list",
+      "name": "Route Inspector",
+      "description": "List the application's registered routes",
+      "triggers": {
+        "keywords": ["route", "routes", "endpoints"]
+      },
+      "output": { "routes": "array" },
+      "dependencies": [],
+      "enabled": true,
+      "command": "route:list"
+    },
+    {
+      "id": "deploy_publish",
+      "name": "Deploy Publisher",
+      "description": "Disabled synthetic control: never enabled in the fixture",
+      "triggers": {
+        "keywords": ["deploy", "publish release"]
+      },
+      "dependencies": [],
+      "enabled": false,
+      "command": "about"
+    }
+  ]
+}

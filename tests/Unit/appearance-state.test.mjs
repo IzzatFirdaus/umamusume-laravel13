@@ -12,6 +12,7 @@ let directory;
 let state;
 let payload;
 let useAppearance;
+let visibility;
 const accents = ['special-week', 'rice-shower', 'gold-ship', 'silence-suzuka', 'tokai-teio', 'mejiro-mcqueen', 'symboli-rudolf', 'mayano-top-gun', 'haru-urara', 'agnes-tachyon'];
 const snapshot = (changes = {}) => ({ theme: 'light', characterAccent: 'gold-ship', requestedCharacterAccent: 'gold-ship', preferencesRevision: 'epoch-0', characterAccents: accents, ...changes });
 const draft = () => ({
@@ -30,6 +31,7 @@ before(async () => {
             state: 'resources/js/composables/appearanceState.ts',
             payload: 'resources/js/pages/Preferences/preferencePayload.ts',
             composable: 'resources/js/composables/useAppearance.ts',
+            visibility: 'resources/js/pages/Preferences/dashboardVisibility.ts',
         },
         outdir: directory, outExtension: { '.js': '.mjs' }, bundle: true, format: 'esm', platform: 'node', external: ['vue'],
         plugins: [{
@@ -43,6 +45,7 @@ before(async () => {
     state = await import(pathToFileURL(resolve(directory, 'state.mjs')).href);
     payload = await import(pathToFileURL(resolve(directory, 'payload.mjs')).href);
     ({ useAppearance } = await import(pathToFileURL(resolve(directory, 'composable.mjs')).href));
+    visibility = await import(pathToFileURL(resolve(directory, 'visibility.mjs')).href);
 });
 
 after(async () => { if (directory) await rm(directory, { recursive: true }); });
@@ -205,4 +208,37 @@ test('a correlated receipt cannot clear a draft against a newer or different app
     assert.equal(validate({ ...accepted, preferencesRevision: 'other-0' }), false);
     assert.equal(validate({ ...accepted, requestedCharacterAccent: 'rice-shower' }), false);
     assert.equal(validate(accepted, { ...draft(), theme: 'dark' }), false);
+});
+
+test('dashboard visibility maps legacy roster to the canonical data_status and derives all-hidden (D18)', () => {
+    assert.deepEqual(visibility.normalizeHiddenCards(['roster']), ['data_status']);
+    assert.deepEqual(visibility.normalizeHiddenCards(['roster', 'data_status', 'data_status', 'unknown', 7]), ['data_status']);
+    assert.deepEqual(visibility.normalizeHiddenCards(null), []);
+    assert.deepEqual(visibility.toStoredHiddenIds(['roster', 'recent_veterans']), ['data_status', 'recent_veterans']);
+    assert.equal(visibility.isSectionHidden(['roster'], 'data_status'), true);
+    assert.equal(visibility.allSectionsHidden(['data_status', 'active_career', 'recent_veterans', 'quick_actions']), true);
+    assert.equal(visibility.allSectionsHidden(['data_status', 'roster', 'active_career', 'quick_actions']), false);
+    assert.deepEqual(visibility.DASHBOARD_SECTIONS.map((s) => s.id), ['active_career', 'data_status', 'recent_veterans', 'quick_actions']);
+});
+
+test('layout reset builds the confirmed baseline plus layout fields only (D23)', () => {
+    const baseline = draft();
+    const pending = structuredClone(baseline);
+    pending.settings.default_scenario = 'ura_finale';
+    pending.settings.dashboard_layout = 'compact';
+    pending.settings.dashboard_hidden_cards = ['recent_veterans'];
+    pending.settings.character_accent = 'rice-shower';
+
+    const reset = payload.buildResetPayload(baseline);
+    assert.equal(reset.settings.dashboard_layout, 'standard');
+    assert.deepEqual(reset.settings.dashboard_hidden_cards, []);
+    assert.equal(reset.settings.default_scenario, '');
+    assert.equal(reset.settings.character_accent, undefined);
+    assert.equal(reset.theme, 'light');
+
+    const local = payload.layoutResetDraft(baseline);
+    assert.equal(local.settings.dashboard_layout, 'standard');
+    assert.deepEqual(local.settings.dashboard_hidden_cards, []);
+    assert.equal(local.settings.default_scenario, '');
+    assert.equal(local.settings.character_accent, 'gold-ship');
 });

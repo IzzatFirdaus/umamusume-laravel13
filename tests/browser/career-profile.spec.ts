@@ -88,7 +88,7 @@ test.describe('Trainee Profile (Phase 4)', () => {
         await expect(rows.locator('.track')).toHaveCount(5);
     });
 
-    test('marks the current costume form in the forms table', async ({ page }) => {
+    test('marks the debut fallback as a preview in the forms table when no form is selected (D09)', async ({ page }) => {
         const forms = page.locator('section[aria-labelledby="forms"]');
 
         await expect(forms.getByRole('heading', { name: 'Costume forms' })).toBeVisible();
@@ -98,12 +98,15 @@ test.describe('Trainee Profile (Phase 4)', () => {
         await expect(forms.locator('tbody th[scope="row"]')).toHaveCount(2);
         await expect(forms.locator('thead th .sr-only')).toHaveText('Selected');
 
-        // Admire Vega has two confirmed costume forms (seed data); the debut form [Starry Nocturne]
-        // is the one marked `is-current` with the `Selected` pill.
-        await expect(forms.locator('tr.is-current')).toHaveCount(1);
-        await expect(forms.locator('tr.is-current')).toContainText('[Starry Nocturne]');
-        await expect(forms.locator('tr.is-current')).toContainText('Debut form');
-        await expect(forms.locator('.pill-positive')).toHaveText(['Selected']);
+        // Admire Vega has two confirmed costume forms (seed data). A direct visit carries no selected
+        // form, so the debut form [Starry Nocturne] is a labelled preview, not a selection: no row
+        // carries is-current or the Selected pill.
+        await expect(forms.locator('tr.is-current')).toHaveCount(0);
+        await expect(forms.locator('.pill-positive')).toHaveCount(0);
+        const preview = forms.locator('.pill-outline').filter({ hasText: 'Preview' });
+        await expect(preview).toHaveCount(1);
+        await expect(forms.locator('tr').filter({ has: preview })).toContainText('[Starry Nocturne]');
+        await expect(forms.locator('tr').filter({ has: preview })).toContainText('Debut form');
 
         // Rarity is printed at form grain, never as a trainee badge.
         await expect(forms.getByRole('img', { name: /Three stars/i })).toHaveCount(2);
@@ -180,4 +183,48 @@ test('growth tiles read as one row wide and stack narrow (N3.26)', async ({ page
     // At 390px the token fits three 7.5rem columns, so the five tiles wrap to more than one row;
     // the point of the slice is that they no longer stack five full-width boxes.
     expect(new Set(narrowTops).size).toBeGreaterThan(1);
+});
+
+test.describe('Trainee Profile · selected form and preview (D09)', () => {
+    test('a direct profile labels the debut fallback as a Preview, not Selected', async ({ page }) => {
+        await page.goto('/career/setup/trainee/admire-vega');
+        await page.locator('#app > *').first().waitFor();
+
+        const forms = page.locator('section[aria-labelledby="forms"]');
+        // No form is selected in the draft for this direct visit: the debut form is a preview.
+        await expect(forms.locator('tr.is-current')).toHaveCount(0);
+        await expect(forms.locator('.pill-positive')).toHaveCount(0);
+        await expect(forms.locator('.pill-outline').filter({ hasText: 'Preview' })).toHaveText(['Preview']);
+
+        // The growth and base-stat blocks say they preview the debut form, not a selection.
+        await expect(page.getByText(/Preview: no form is selected yet, so this shows \[Starry Nocturne\]\./)).toHaveCount(2);
+    });
+
+    test('a selected non-debut form drives the badge, base stats and growth figures', async ({ page }) => {
+        // Select Admire Vega, then choose the second (non-debut) form from the Selected card.
+        await page.goto('/career/setup/trainee');
+        await page.locator('#app > *').first().waitFor();
+        await page.locator('[data-trainee-card]').filter({ hasText: 'Admire Vega' }).first()
+            .getByRole('button', { name: 'Select', exact: true }).click();
+        await expect(page.getByText(/Trainee set: Admire Vega/)).toBeVisible();
+
+        const formSelect = page.locator('[data-field="selected-trainee"] select#selected-form');
+        const secondOption = formSelect.locator('option').nth(1);
+        const chosenValue = await secondOption.getAttribute('value');
+        const chosenTitle = await secondOption.innerText();
+        await formSelect.selectOption({ index: 1 });
+        await expect(page.locator('[data-field="selected-trainee"] select#selected-form')).toHaveValue(chosenValue ?? '');
+
+        await page.goto('/career/setup/trainee/admire-vega');
+        await page.locator('#app > *').first().waitFor();
+
+        const forms = page.locator('section[aria-labelledby="forms"]');
+        const current = forms.locator('tr.is-current');
+        await expect(current).toHaveCount(1);
+        await expect(current).toContainText(chosenTitle);
+        await expect(forms.locator('.pill-positive')).toHaveText(['Selected']);
+        await expect(forms.locator('.pill-outline')).toHaveCount(0);
+        // The selected form is not the debut fallback, so the preview note is absent.
+        await expect(page.getByText(/Preview: no form is selected yet/)).toHaveCount(0);
+    });
 });

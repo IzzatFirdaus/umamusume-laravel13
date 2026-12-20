@@ -244,8 +244,12 @@ it('offers the builder only on a career that has a Legacy read-back', function (
 
     expect($byId[$bare->id]['hasSelection'])->toBeFalse()
         ->and($byId[$bare->id]['builder_url'])->toBeNull()
+        ->and($byId[$bare->id]['record_url'])->toBeNull()
         ->and($byId[$readBack->id]['hasSelection'])->toBeTrue()
-        ->and($byId[$readBack->id]['builder_url'])->toBe(route('legacy.builder', $readBack->training_run_id));
+        // D13: a Veteran's run is finished, and `legacy.builder` only redirects back to the Veteran.
+        // The row opens the read-only frozen record instead of the editable builder.
+        ->and($byId[$readBack->id]['builder_url'])->toBeNull()
+        ->and($byId[$readBack->id]['record_url'])->toBe(route('legacy.compare', ['runs' => [$readBack->training_run_id]]));
 });
 
 /*

@@ -23,11 +23,12 @@ use Symfony\Component\Console\Input\InputInterface;
  * surviving write-ahead log held 96 of the 856 pages the final committed
  * database had. See `config/database-safety.php` for the record.
  *
- * Role, expected identity and the destructive override are read from the
- * environment rather than from config on purpose. `php artisan config:cache`
- * bakes resolved values into `bootstrap/cache/config.php`, and a baked `false`
- * override is exactly the way a guard gets silently disarmed while still
- * looking configured.
+ * Role and expected identity are read from the environment rather than from
+ * config on purpose. `php artisan config:cache` bakes resolved values into
+ * `bootstrap/cache/config.php`, and a baked value is exactly the way a guard
+ * gets silently disarmed while still looking configured. Canonical destructive
+ * maintenance is refused unconditionally (Decision 4 / O-3, 2026-12-17): there
+ * is no destructive override to read.
  */
 class DatabaseGuard
 {
@@ -383,74 +384,17 @@ class DatabaseGuard
         return str_starts_with($path, '/') || preg_match('/^[A-Za-z]:\//', $path) === 1;
     }
 
+    /**
+     * Canonical destructive maintenance is refused for every role and shell.
+     *
+     * Decision 4 / O-3 amendment (2026-12-17): the former interactive escape
+     * hatch (UMA_ALLOW_CANONICAL_DESTRUCTIVE plus UMA_OPERATOR_ACKNOWLEDGED)
+     * is retired. There is no override, no bypass and no env parsing here; a
+     * caller that needs a destructive command points DB_DATABASE at an
+     * absolute scratch path instead.
+     */
     public function allowsCanonicalDestructive(): bool
     {
-        if ($this->isIsolatedRole()) {
-            return false;
-        }
-
-        // An agent session never inherits operator authority from its parent
-        // process, so an agent child carrying UMA_OPERATOR_ACKNOWLEDGED=yes and
-        // UMA_ALLOW_CANONICAL_DESTRUCTIVE=true from an operator shell cannot
-        // authorise canonical destructive commands. Only the Trainer's own
-        // interactive process (no agent marker) may use this escape hatch.
-        foreach (['CLAUDE_SESSION_ID', 'CODEBUDDY_SESSION_ID'] as $marker) {
-            $values = [
-                isset($_SERVER[$marker]) ? $_SERVER[$marker] : null,
-                isset($_ENV[$marker]) ? $_ENV[$marker] : null,
-                getenv($marker),
-            ];
-
-            foreach ($values as $value) {
-                // A marker is any non-empty string in any source. "0" counts;
-                // absent/false/null/empty-string do not. Check each source
-                // independently so a falsy value in one source does not hide a
-                // valid marker in another (no ?? short-circuit, no truthiness,
-                // no comparison against null alone).
-                if (is_string($value) && $value !== '') {
-                    return false;
-                }
-            }
-        }
-
-        $override = $this->environment('UMA_ALLOW_CANONICAL_DESTRUCTIVE');
-
-        if (! is_string($override) || ! in_array(strtolower($override), ['1', 'true', 'yes', 'on'], true)) {
-            return false;
-        }
-
-        $operatorAck = $this->environment('UMA_OPERATOR_ACKNOWLEDGED');
-
-        return is_string($operatorAck)
-            && strtolower($operatorAck) === 'yes'
-            && $this->isInteractiveShell();
-    }
-
-    /**
-     * Whether a real console is attached to STDIN.
-     *
-     * TERMINAL DETECTION IS NOT PROOF OF HUMAN IDENTITY. A TTY says a console is
-     * attached; it says nothing about who is typing. This predicate is the LAST
-     * condition of allowsCanonicalDestructive() and is reached only after the
-     * agent-marker and isolated-role checks have passed: the hatch remains gated
-     * by the marker, the role, UMA_ALLOW_CANONICAL_DESTRUCTIVE and
-     * UMA_OPERATOR_ACKNOWLEDGED, and a TTY alone must never satisfy it.
-     *
-     * posix_isatty is preferred where it exists, so POSIX hosts keep their
-     * existing behaviour unchanged; stream_isatty is the portable fallback that
-     * makes Windows reachable. When neither mechanism is available the answer
-     * is false (fail closed).
-     */
-    private function isInteractiveShell(): bool
-    {
-        if (function_exists('posix_isatty')) {
-            return posix_isatty(STDIN);
-        }
-
-        if (function_exists('stream_isatty')) {
-            return stream_isatty(STDIN);
-        }
-
         return false;
     }
 
@@ -472,9 +416,10 @@ class DatabaseGuard
 
     /**
      * Refuse the commands that destroy tables when they would open the canonical
-     * file and no explicit override was set. Checked regardless of role, because
-     * the caller of a destructive command is usually a fresh shell that declared
-     * nothing at all.
+     * file. Checked regardless of role, because the caller of a destructive
+     * command is usually a fresh shell that declared nothing at all. The refusal
+     * is unconditional (Decision 4 / O-3 amendment, 2026-12-17): no override is
+     * honoured for any role or shell.
      *
      * @param  InputInterface|array<string, mixed>  $input
      */
@@ -508,16 +453,14 @@ class DatabaseGuard
 
     private function assertCanonicalDestructiveAllowed(string $commandName): void
     {
-
         if ($this->allowsCanonicalDestructive()) {
             return;
         }
 
         throw new DatabaseSafetyViolation(
-            "{$commandName} would drop every table in the canonical development database "
-            .self::PROTECTED_LABEL.'. Point it at a scratch database by setting DB_DATABASE to an '
-            .'absolute path, or set UMA_ALLOW_CANONICAL_DESTRUCTIVE=true together with '
-            .'UMA_OPERATOR_ACKNOWLEDGED=yes (interactive shell only) to accept the loss explicitly.'
+            "{$commandName} would destroy the canonical development database "
+            .self::PROTECTED_LABEL.'. Canonical destructive maintenance is refused for every role and shell; '
+            .'point DB_DATABASE at an absolute scratch path to use a disposable database.'
         );
     }
 

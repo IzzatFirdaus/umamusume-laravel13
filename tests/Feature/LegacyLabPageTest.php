@@ -704,3 +704,90 @@ it('does not let the literal compare segment bind to the run route', function ()
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('Legacy/Compare'));
 });
+
+it('shows a frozen Veteran record through the read-only compare destination, not the closed builder (D13)', function (): void {
+    // D13: a finished run's builder redirects back to the Veteran, so a graph link aimed at the builder
+    // was a loop. The frozen record is the single-run compare page, which renders the six nodes from the
+    // stored payload; the editable builder stays offered only for an Active run.
+    $parentA = Umamusume::factory()->create(['name' => 'Special Week']);
+    $parentB = Umamusume::factory()->create(['name' => 'Tokai Teio']);
+    $run = TrainingRun::factory()->create([
+        'umamusume_id' => Umamusume::factory()->create(['name' => 'Symboli Rudolf'])->id,
+        'status' => RunStatus::Completed,
+        'inheritance_parent_a_id' => $parentA->id,
+        'inheritance_parent_b_id' => $parentB->id,
+        'legacy_selection' => sixNodePayload(),
+    ]);
+    $veteran = Veteran::factory()->create(['training_run_id' => $run->id]);
+
+    $show = test()->get(route('veterans.show', $veteran))->assertOk()->inertiaProps('veteran');
+    expect($show['builder_url'])->toBeNull()
+        ->and($show['record_url'])->toBe(route('legacy.compare', ['runs' => [$run->id]]));
+
+    $compare = test()->get(route('veterans.compare', ['veterans' => [$veteran->id]]))->assertOk()->inertiaProps('columns.0');
+    expect($compare['builder_url'])->toBeNull()
+        ->and($compare['record_url'])->toBe(route('legacy.compare', ['runs' => [$run->id]]));
+
+    // The builder read still keeps its closed-run guard.
+    test()->get("/legacy/{$run->id}")->assertRedirect(route('veterans.show', $veteran));
+
+    // The record destination prints the stored six nodes: both parents and all four ancestors.
+    test()->get($show['record_url'])->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Legacy/Compare')
+            ->count('columns', 1)
+            ->where('columns.0.run_id', $run->id)
+            ->where('columns.0.graph.parents.0.name', 'Special Week')
+            ->where('columns.0.graph.parents.0.ancestors.0.name', 'Grass Wonder')
+            ->where('columns.0.graph.parents.0.ancestors.1.name', 'El Condor Pasa')
+            ->where('columns.0.graph.parents.1.name', 'Tokai Teio')
+            ->where('columns.0.graph.parents.1.ancestors.0.name', 'Tokai Teio')
+            ->where('columns.0.graph.parents.1.ancestors.1.name', 'Gold Ship'));
+});
+
+it('offers no record link for a Veteran whose run has no recorded ancestry (D13)', function (): void {
+    $run = TrainingRun::factory()->create([
+        'umamusume_id' => Umamusume::factory()->create(['name' => 'Rice Shower'])->id,
+        'status' => RunStatus::Completed,
+    ]);
+    $veteran = Veteran::factory()->create(['training_run_id' => $run->id]);
+
+    $show = test()->get(route('veterans.show', $veteran))->assertOk()->inertiaProps('veteran');
+    expect($show['builder_url'])->toBeNull()
+        ->and($show['record_url'])->toBeNull()
+        ->and($show['hasSelection'])->toBeFalse();
+});
+
+it('keeps the Active-run builder door on the saved-pairs list and points a finished pair at its record (D13)', function (): void {
+    $active = activeRun('Symboli Rudolf', ['legacy_selection' => sixNodePayload()]);
+    $finished = TrainingRun::factory()->create([
+        'umamusume_id' => Umamusume::factory()->create(['name' => 'Kitasan Black'])->id,
+        'status' => RunStatus::Completed,
+        'legacy_selection' => sixNodePayload(),
+    ]);
+
+    $pairs = test()->get('/legacy')->assertOk()->inertiaProps('pairs');
+    $byRun = collect($pairs)->keyBy('run_id');
+
+    expect($byRun[$active->id]['builder_url'])->toBe(route('legacy.builder', $active->id))
+        ->and($byRun[$finished->id]['builder_url'])->toBe(route('legacy.compare', ['runs' => [$finished->id]]));
+});
+
+it('summarizes both assignments before the editor and offers in-page jumps with return links (D06)', function (): void {
+    $builder = (string) file_get_contents(base_path('resources/js/pages/Legacy/Builder.vue'));
+
+    // The opening summary states both parent labels and their assigned names, with jump links to
+    // each parent editor, the spark summary and the preview.
+    expect($builder)->toContain('aria-labelledby="legacy-jump-heading"')
+        ->and($builder)->toContain('Go to {{ parent.label }}')
+        ->and($builder)->toContain('href="#legacy-spark-summary"')
+        ->and($builder)->toContain('href="#legacy-preview"')
+        ->and($builder)->toContain('Back to assignments')
+        ->and($builder)->toContain(':id="`legacy-parent-${parent.slot}`"')
+        ->and($builder)->toContain('id="legacy-spark-summary" tabindex="-1"')
+        ->and($builder)->toContain('id="legacy-preview" tabindex="-1"')
+        ->and($builder)->toContain('assignedAncestors(index)')
+        // The editor order and savebar are untouched: the confirmation sentence still ships once on
+        // the bar beside the action.
+        ->and($builder)->toContain('Nothing is saved until you confirm.');
+});

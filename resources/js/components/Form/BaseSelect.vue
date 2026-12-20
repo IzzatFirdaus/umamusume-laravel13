@@ -82,9 +82,10 @@ const inkClass = computed(() =>
 );
 const describedBy = computed(() => {
     // When there's an error, return ONLY the error ID to match the old inline behavior
-    // where aria-describedby was exactly the error ID (e.g., "error-targets_Speed").
+    // where aria-describedby was exactly the error ID (e.g., "error-targets_Speed"). The id is
+    // `selectId` so a select addressed by `name` alone points at the alert this component renders.
     if (props.error) {
-        return `${props.id}-error`;
+        return `${selectId}-error`;
     }
     return props.ariaDescribedby;
 });

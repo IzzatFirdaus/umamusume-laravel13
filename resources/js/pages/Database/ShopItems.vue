@@ -22,6 +22,7 @@ import ProvenanceBadge from '../../components/ProvenanceBadge.vue';
 import SparkChip from '../../components/SparkChip.vue';
 import ReferenceDrawer from '../../components/database/ReferenceDrawer.vue';
 import SourceNote from '../../components/database/SourceNote.vue';
+import AbsenceValue from '../../components/AbsenceValue.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { computed, nextTick, ref } from 'vue';
 import type { ProvenanceState } from '../../types';
@@ -204,7 +205,7 @@ const close = async (): Promise<void> => {
                                 :class="ratingClass(props.ratings[item.name])"
                                 :title="props.ratingsSource"
                             >{{ props.ratings[item.name] }}</span>
-                            <span v-else title="This guide gives no rating for this item.">N/A<span class="sr-only">, this publisher names no rating for the item.</span></span>
+                            <AbsenceValue v-else compact reason="This guide gives no rating for this item." />
                         </td>
                     </tr>
                 </tbody>

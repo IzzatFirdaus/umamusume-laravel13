@@ -134,3 +134,28 @@ test('passes an axe scan at WCAG A and AA', async ({ page }) => {
 
     expect(results.violations).toEqual([]);
 });
+
+/*
+ * D19 (source-only; browser runner not executed in this stage): each held figure carries a short
+ * visible reason, the shared limitation prints once, and an unrecorded obligation from an earlier
+ * turn is named apart from the next obligation.
+ */
+test('states held figures with visible reasons once and names an earlier obligation as history (D19)', async ({ page }) => {
+    await openPlanner(page);
+
+    const held = page.locator('section[aria-labelledby="held-heading"]');
+    await expect(held).toContainText('Win probability:');
+    await expect(held).toContainText('No win figure is computed.');
+    await expect(held).toContainText('Expected risk:');
+    await expect(held).toContainText('No risk figure is computed.');
+
+    const readiness = page.locator('section[aria-labelledby="readiness-heading"]');
+    await expect(readiness).toContainText('No readiness band is computed.');
+
+    await expect(page.getByText(/Race prediction is not built\./)).toHaveCount(1);
+
+    // An unrecorded obligation from an earlier turn is named apart from the next one when the
+    // deadline alert is raised, and the plain "Next mandatory race" label is kept otherwise.
+    const deadline = page.locator('section[aria-labelledby="deadline-heading"]');
+    await expect(deadline).toContainText(/Next mandatory race:|Mandatory race whose turn has arrived:/);
+});

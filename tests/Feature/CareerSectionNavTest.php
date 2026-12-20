@@ -128,8 +128,11 @@ it('leaves the existing Cockpit identity card alone', function (): void {
 it('keeps Result unreachable until the career ends, and Training unreachable after', function (): void {
     $source = (string) file_get_contents(base_path('resources/js/components/career/CareerSectionNav.vue'));
 
-    // Both terminal statuses, and only those.
-    expect($source)
+    // Both terminal statuses, and only those, in the one shared availability rule (D11) the stepper,
+    // the Timeline header and the Result screen all read.
+    $availability = (string) file_get_contents(base_path('resources/js/lib/career/resultAvailability.ts'));
+    expect($source)->toContain('careerHasEnded');
+    expect($availability)
         ->toContain("status === 'Completed'")
         ->toContain("status === 'Retired'");
 

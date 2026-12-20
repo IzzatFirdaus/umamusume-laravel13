@@ -537,3 +537,46 @@ it('composes the ladder fresh after a promotion, in two queries whatever its len
         ->and($expected)->toBe(8)
         ->and($ladderQueries)->toHaveCount(2);
 });
+
+/*
+ * D15: trainee detail round trip keeps one allowlisted origin and the list's applied query.
+ * The origin (`from`) and the list query live in the browser link; the server only has to ignore
+ * an unknown `from` and still honour `?form=` and `?show_unconfirmed=1` beside it.
+ */
+it('opens the requested form beside a from origin and an applied list query (D15)', function (): void {
+    $umamusume = detailTrainee(2);
+    $second = $umamusume->cards()->orderBy('id')->skip(1)->first();
+    expect($second)->not->toBeNull();
+
+    $this->get(route('catalog.show', [
+        'slug' => $umamusume->slug,
+        'form' => $second->id,
+        'from' => '/database/trainees',
+        'search' => 'special',
+        'page' => 2,
+    ]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Catalog/Show')
+            ->where('activeCardId', $second->id));
+});
+
+it('keeps the trainee catalog card links on the validated origin and the list query (D15)', function (): void {
+    $catalog = (string) file_get_contents(base_path('resources/js/components/catalog/TraineeCatalog.vue'));
+    $show = (string) file_get_contents(base_path('resources/js/pages/Catalog/Show.vue'));
+    $nav = (string) file_get_contents(base_path('resources/js/components/database/DatabaseNav.vue'));
+
+    // List -> detail: the card link carries the applied query and this list as `from`.
+    expect($catalog)->toContain('detailHrefWithOrigin(`/umamusume/${slug}`, page.url, props.filterPath)')
+        ->and($catalog)->toContain(':href="detailHref(trainee.slug)"');
+
+    // Detail -> list: one allowlisted origin helper, fallback to the library list, query preserved.
+    expect($show)->toContain("returnHref(page.url, ['/umamusume', '/database/trainees'], '/umamusume')")
+        ->and($show)->toContain('<LinkButton :href="backHref" variant="secondary">Back to catalog</LinkButton>')
+        ->and($show)->toContain("{ label: 'Trainees', href: backHref }");
+
+    // The area strip leads to the dedicated Database lists, not the library copies.
+    expect($nav)->toContain("{ label: 'Trainees', href: '/database/trainees', aliases: ['/umamusume'] }")
+        ->and($nav)->toContain("{ label: 'Support cards', href: '/database/supports', aliases: ['/support-cards'] }")
+        ->and($nav)->toContain("{ label: 'Skills', href: '/database/skills', aliases: ['/skills'] }");
+});

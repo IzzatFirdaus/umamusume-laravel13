@@ -379,6 +379,22 @@ it('streams this tool\'s data as a JSON download carrying the four keys the expo
         ->and($payload['preferences']['settings'])->toBe(['default_scenario' => 'ura_finale']);
 });
 
+it('names the four export groups and points full recovery at a backup on the preferences screen', function (): void {
+    // D22: the Data card copy says "Download JSON export", lists the four groups the export carries
+    // (careers, turns, Veterans and saved settings), and states that full recovery uses a backup.
+    // The wire format stays the four top-level keys pinned above.
+    $source = (string) file_get_contents(base_path('resources/js/pages/Preferences/Edit.vue'));
+
+    expect($source)
+        ->toContain('Download JSON export')
+        ->not->toContain('Export everything as JSON')
+        ->toContain('careers')
+        ->toContain('turn entries')
+        ->toContain('Veterans')
+        ->toContain('saved settings')
+        ->toContain('Full recovery uses a backup');
+});
+
 it('refuses to write a snapshot when the connection has no file to snapshot', function (): void {
     // `phpunit.xml` forces `DB_DATABASE=:memory:`, and an in-memory database has no file to copy.
     // The guard is the true answer for that state, and the reason the suite can prove the refusal
@@ -508,6 +524,28 @@ it('refuses a hidden card id the dashboard does not compose', function (): void 
     ])->assertSessionHasErrors('settings.dashboard_hidden_cards.0');
 
     expect(Preference::settings())->toBe([]);
+});
+
+it('stores each dashboard section once and refuses the retired roster key', function (): void {
+    // D18: the Needs you control writes one canonical key (`data_status`). The retired `roster`
+    // alias is not accepted as a new hidden key, so a client that sends the legacy id is refused
+    // rather than storing a second decision for the same section.
+    test()->put('/preferences', [
+        'theme' => 'light',
+        'failure_estimate' => 'off',
+        'settings' => ['dashboard_hidden_cards' => ['roster']],
+    ])->assertSessionHasErrors('settings.dashboard_hidden_cards.0');
+
+    expect(Preference::settings())->toBe([]);
+
+    test()->put('/preferences', [
+        'theme' => 'light',
+        'failure_estimate' => 'off',
+        'settings' => ['dashboard_hidden_cards' => ['data_status', 'active_career', 'recent_veterans', 'quick_actions']],
+    ])->assertRedirect();
+
+    // All four canonical sections hidden round-trip as one list, which is the all-hidden state.
+    expect(Preference::settings()['dashboard_hidden_cards'])->toBe(['data_status', 'active_career', 'recent_veterans', 'quick_actions']);
 });
 
 it('coerces wide to standard when the flag is explicitly off', function (): void {

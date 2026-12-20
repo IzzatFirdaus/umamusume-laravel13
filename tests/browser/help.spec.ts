@@ -115,3 +115,14 @@ test('the keyboard table names only controls the build wires (N6.15)', async ({ 
     await expect(page.getByText(/Enter \(training decisions only\)/)).toBeVisible();
     await expect(page.getByText(/Esc \(training decisions only\)/)).toBeVisible();
 });
+
+test('the keyboard table states the More Escape precedence and the digit scope (D03, D21)', async ({ page }) => {
+    await page.goto('/help');
+    await page.locator('#app > *').first().waitFor();
+
+    const keyboard = page.getByRole('region', { name: 'Keyboard' });
+    await expect(keyboard.getByText(/The page shortcut does not also run/)).toBeVisible();
+    await expect(keyboard.getByText(/While focus is in the Disciplines chooser/)).toBeVisible();
+    await expect(keyboard.getByText(/during text composition/)).toBeVisible();
+    await expect(keyboard.getByText(/when the More disclosure is closed/)).toBeVisible();
+});

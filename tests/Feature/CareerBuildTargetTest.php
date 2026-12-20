@@ -217,7 +217,8 @@ it('accepts a wholly unset target and records no target at all (D4)', function (
     // target unset", but `purpose` and all five stats were `required`, so the branch it describes was
     // unreachable: saving with nothing entered answered six errors. The wizard's own model supports a
     // career with no target (Preflight warns about it rather than blocking), so the target is optional
-    // as a whole and an empty save stores nothing.
+    // as a whole and an empty save stores nothing. D05: the unset branch reports "left unset" rather
+    // than claiming a target was saved.
     SetupDraft::write(['scenario' => 'ura_finale']);
 
     $stats = array_values((array) config('scenarios.stat_order'));
@@ -229,9 +230,61 @@ it('accepts a wholly unset target and records no target at all (D4)', function (
         'style' => null,
         'targets' => array_fill_keys($stats, null),
         'skill_priorities' => [],
-    ])->assertRedirect(route('career.legacy'))->assertSessionHasNoErrors();
+    ])->assertRedirect(route('career.legacy'))
+        ->assertSessionHasNoErrors()
+        ->assertSessionHas('status', 'Build target left unset.');
 
     expect(SetupDraft::buildTarget())->toBeNull();
+});
+
+it('refuses priorities alone as an incomplete target rather than storing nothing (D05)', function (): void {
+    // D05: a priority names an intent, so priorities without purpose, band or stats is not an empty
+    // target. It takes the all-or-nothing requirements with it, keeps the stored draft untouched,
+    // and never reports a save.
+    SetupDraft::write(['scenario' => 'ura_finale']);
+
+    $stats = array_values((array) config('scenarios.stat_order'));
+
+    $this->put(route('career.target.store'), [
+        'purpose' => null,
+        'distance' => null,
+        'surface' => null,
+        'style' => null,
+        'targets' => array_fill_keys($stats, null),
+        'skill_priorities' => ['Corner Adept'],
+    ])->assertSessionHasErrors(['purpose', 'distance', 'surface', 'style', 'targets.Speed', 'targets.Wit'])
+        ->assertSessionMissing('status');
+
+    expect(SetupDraft::buildTarget())->toBeNull();
+});
+
+it('accepts a valid target with priorities and keeps the ceilings independent (D05)', function (): void {
+    // Ceilings alone stay outside the empty-target check: an entered ceiling with no target is still
+    // the unset-target branch (ADR-0025), while a real target carries its priorities.
+    SetupDraft::write(['scenario' => 'ura_finale']);
+    $stats = array_values((array) config('scenarios.stat_order'));
+
+    $this->put(route('career.target.store'), [
+        'purpose' => null,
+        'distance' => null,
+        'surface' => null,
+        'style' => null,
+        'targets' => array_fill_keys($stats, null),
+        'skill_priorities' => [],
+        'cap_speed' => 1325,
+    ])->assertRedirect(route('career.legacy'))
+        ->assertSessionHasNoErrors()
+        ->assertSessionHas('status', 'Build target left unset.');
+
+    expect(SetupDraft::buildTarget())->toBeNull()
+        ->and(SetupDraft::caps())->toBe(['cap_speed' => 1325]);
+
+    $this->put(route('career.target.store'), draftTargetPayload())
+        ->assertRedirect(route('career.legacy'))
+        ->assertSessionHasNoErrors()
+        ->assertSessionHas('status', 'Build target saved.');
+
+    expect(SetupDraft::buildTarget()['skill_priorities'])->toBe(['Corner Adept']);
 });
 
 it('still refuses a target that names a purpose and leaves the numbers out', function (): void {
@@ -468,4 +521,29 @@ it('keeps every scenario name and target vocabulary out of the step-3 components
         // would pass whatever the file held.
         expect($violations)->toBe([], "{$path} repeats: ".implode(', ', $violations));
     }
+});
+
+it('reports the run-scoped empty target write as left unset, not saved (D05)', function (): void {
+    // The same shared request rule serves the run-scoped write; an intentionally unset target there
+    // too must not answer "Build target saved.".
+    $run = TrainingRun::factory()->create(['scenario' => 'ura_finale']);
+    $stats = array_values((array) config('scenarios.stat_order'));
+
+    $this->put(route('runs.build-target.update', $run), [
+        'purpose' => null,
+        'distance' => null,
+        'surface' => null,
+        'style' => null,
+        'targets' => array_fill_keys($stats, null),
+        'skill_priorities' => [],
+    ])->assertSessionHasNoErrors()
+        ->assertSessionHas('status', 'Build target left unset.');
+
+    expect($run->fresh()->buildTarget())->toBeNull();
+
+    $this->put(route('runs.build-target.update', $run), draftTargetPayload())
+        ->assertSessionHasNoErrors()
+        ->assertSessionHas('status', 'Build target saved.');
+
+    expect($run->fresh()->buildTarget()?->toArray())->toBe(draftTargetPayload());
 });

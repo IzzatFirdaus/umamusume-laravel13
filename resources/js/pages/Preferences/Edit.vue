@@ -7,7 +7,8 @@ import Note from '../../components/ui/Note.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { confirmedAppearance } from '../../composables/useAppearance';
 import { readAppearance } from '../../composables/appearanceState';
-import { buildPreferencePayload, committedReceipt, type PreferenceDraft } from './preferencePayload';
+import { buildPreferencePayload, buildResetPayload, committedReceipt, layoutResetDraft, type PreferenceDraft } from './preferencePayload';
+import { DASHBOARD_SECTIONS, normalizeHiddenCards, toStoredHiddenIds } from './dashboardVisibility';
 import { computed, inject, nextTick, onUnmounted, onMounted, ref } from 'vue';
 import { useLayout } from '../../composables/useLayout';
 
@@ -239,7 +240,7 @@ const form = useForm({
         // The form seeds from whatever the read map normalised: canonical values pass through, and
         // an unset row falls back to `standard`, the default the radios now carry.
         dashboard_layout: props.settings.dashboard_layout ?? 'standard',
-        dashboard_hidden_cards: props.settings.dashboard_hidden_cards ?? [],
+        dashboard_hidden_cards: normalizeHiddenCards(props.settings.dashboard_hidden_cards),
         // OD-CAS P1: the character accent leaf. Absent/null = no character (the empty option).
         // Typed `string | null` so the None option can submit an explicit null (P5 reset).
         character_accent: (props.settings.character_accent ?? '') as string | null,
@@ -354,21 +355,14 @@ const SCENARIO_OPTIONS = computed<{ value: string; label: string }[]>(() => [
 
 /*
  * The dashboard regions a Trainer can switch off, in the wireframe's reading order
- * (preferences.html:180-183).
- *
- * `reads` are the stored ids that hide the region; `id` is the id the writer accepts for it. The
- * two differ once: the Dashboard honours a legacy `roster` id for the column it calls "Needs you",
- * and the writer refuses that id, so the row reads the state of either id and writes the one the
- * writer takes. Offering `roster` itself would be a control that cannot be saved.
+ * (preferences.html:180-183). D18: the one mapping is shared with Dashboard
+ * (`dashboardVisibility.ts`), so one visible section maps to one canonical visibility key. A legacy
+ * `roster` id stored by an older build normalises to `data_status` on read, and only accepted
+ * canonical keys are ever written back.
  */
-const DASHBOARD_CARDS: ReadonlyArray<{ id: string; label: string; reads: string[] }> = [
-    { id: 'active_career', label: 'Active career', reads: ['active_career'] },
-    { id: 'data_status', label: 'Needs you', reads: ['data_status', 'roster'] },
-    { id: 'recent_veterans', label: 'Recent veterans', reads: ['recent_veterans'] },
-    { id: 'quick_actions', label: 'Quick actions', reads: ['quick_actions'] },
-];
+const DASHBOARD_CARDS = DASHBOARD_SECTIONS;
 
-const hiddenCards = props.settings.dashboard_hidden_cards ?? [];
+const hiddenCards = normalizeHiddenCards(props.settings.dashboard_hidden_cards);
 
 /*
  * The stored value is `dashboard_hidden_cards` (the regions to hide), so the controls invert it:
@@ -376,7 +370,7 @@ const hiddenCards = props.settings.dashboard_hidden_cards ?? [];
  * receives "show" semantics it does not authorise.
  */
 const shownCards = ref<string[]>(
-    DASHBOARD_CARDS.filter((card) => !card.reads.some((id) => hiddenCards.includes(id))).map((card) => card.id),
+    DASHBOARD_CARDS.filter((card) => !hiddenCards.includes(card.id)).map((card) => card.id),
 );
 
 function isCardShown(cardId: string): boolean {
@@ -400,6 +394,7 @@ function toggleCard(cardId: string, checked: boolean): void {
  * leaves no state.
  */
 const resetArmed = ref(false);
+const resetPending = ref(false);
 const resetStatus = ref('');
 let resetTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -422,6 +417,13 @@ function armReset(): void {
     }, 5000);
 }
 
+/*
+ * D23: the reset saves the CONFIRMED baseline plus the layout fields only (layout `standard`, all
+ * cards shown), never the whole current draft. An unrelated unsaved edit in the form stays local
+ * and dirty; the request still carries a fresh request identity, the current revision baseline and
+ * the same committedReceipt check as an ordinary save, and success is announced only after that
+ * receipt matches.
+ */
 function commitReset(): void {
     if (resetTimer !== null) {
         clearTimeout(resetTimer);
@@ -429,10 +431,77 @@ function commitReset(): void {
     }
 
     resetArmed.value = false;
-    form.settings.dashboard_layout = 'standard';
-    shownCards.value = DASHBOARD_CARDS.map((card) => card.id);
-    resetStatus.value = 'Layout width reset to defaults.';
-    submit();
+
+    if (form.processing || resetPending.value) {
+        return;
+    }
+
+    if (typeof window.crypto?.getRandomValues !== 'function') {
+        resetStatus.value = 'This browser could not identify the reset request. Reload the page before trying again.';
+        return;
+    }
+
+    const expected = baselineRevision.value;
+    const submitted = layoutResetDraft(baselineDraft.value);
+    const submittedSnapshot = JSON.stringify(submitted);
+    const requestId = Array.from(window.crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+    const payload = buildResetPayload(baselineDraft.value);
+
+    if (expected === null && !('theme' in payload)) {
+        resetStatus.value = 'Accent-only saving requires preference revisions to be enabled. Your draft is retained.';
+        return;
+    }
+
+    const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        'X-TrainerDesk-Preferences-Request': requestId,
+    };
+    if (expected !== null) headers['X-TrainerDesk-Preferences-Baseline'] = expected;
+
+    resetPending.value = true;
+    resetStatus.value = 'Resetting layout. Waiting for confirmation.';
+    const root = rootAppearance?.value ?? null;
+
+    form.transform(() => payload).put(props.updateUrl, {
+        headers,
+        preserveScroll: true,
+        onSuccess: (page) => {
+            const appearance = readAppearance(page.props.app);
+            if (!committedReceipt(page.props.flash ?? {}, appearance, requestId, expected, { root, submitted })) {
+                resetPending.value = false;
+                resetStatus.value = 'Layout reset not confirmed. Your draft is retained. Reload saved preferences before trying again.';
+                return;
+            }
+
+            baselineDraft.value = JSON.parse(submittedSnapshot);
+            baselineRevision.value = appearance?.preferencesRevision ?? null;
+            // Adopt the committed layout fields locally; any other unsaved edit stays in the form and
+            // remains dirty against the new confirmed snapshot (pristine is the submitted reset, not
+            // the current draft).
+            form.settings.dashboard_layout = 'standard';
+            shownCards.value = DASHBOARD_CARDS.map((card) => card.id);
+            pristine.value = submittedSnapshot;
+            resetPending.value = false;
+            resetStatus.value = 'Layout reset to defaults.';
+        },
+        onFinish: () => {
+            resetPending.value = false;
+        },
+        onHttpException: () => {
+            resetPending.value = false;
+            resetStatus.value = 'The server did not confirm the layout reset. Your draft is retained. Reload saved preferences before trying again.';
+            return false;
+        },
+        onCancel: () => {
+            resetPending.value = false;
+            resetStatus.value = 'The layout reset was interrupted. Reload saved preferences before trying again.';
+        },
+        onNetworkError: () => {
+            resetPending.value = false;
+            resetStatus.value = 'The connection ended before the layout reset was confirmed. Your draft is retained. Reload saved preferences before trying again.';
+            return false;
+        },
+    });
 }
 
 // OD-CAS P5: warn before leaving with an unsaved draft. Inertia preserves the page on
@@ -545,7 +614,7 @@ function draft(): PreferenceDraft {
         ...values,
         settings: {
             ...values.settings,
-            dashboard_hidden_cards: DASHBOARD_CARDS.filter((card) => !shownCards.value.includes(card.id)).map((card) => card.id),
+            dashboard_hidden_cards: toStoredHiddenIds(DASHBOARD_CARDS.filter((card) => !shownCards.value.includes(card.id)).map((card) => card.id)),
         },
     };
 }
@@ -971,14 +1040,15 @@ function runBackup(): void {
                 <section class="card" data-prefs-section="data" aria-labelledby="pref-data-heading">
                     <h2 id="pref-data-heading">Data</h2>
                     <div class="flex flex-col gap-2">
-                        <a :href="props.exportUrl" :class="buttonClasses('secondary')">Export everything as JSON</a>
+                        <a :href="props.exportUrl" :class="buttonClasses('secondary')">Download JSON export</a>
                         <BaseButton type="button" variant="secondary" :disabled="backupForm.processing" @click="runBackup">
                             {{ backupForm.processing ? 'Backing up' : 'Write a backup' }}
                         </BaseButton>
                         <p role="status" class="sr-only">{{ backupForm.processing ? 'Backing up…' : '' }}</p>
                     </div>
                     <p class="mt-2.5 text-xs text-ink-muted">
-                        Export is a file download. A backup is a complete copy you can restore from.
+                        The JSON export lists your careers, turn entries, Veterans and saved settings.
+                        Full recovery uses a backup: a complete copy you can restore from.
                     </p>
                 </section>
 

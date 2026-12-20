@@ -474,3 +474,33 @@ it('gives the four-destinations disclosure summary a target-size floor', functio
     // disclosure and focus", so a rewrite to a div would satisfy a height check and break the finding.
     expect($source)->toMatch('/<details\b[^>]*>\s*<summary\b/s');
 });
+
+it('names the recent-veterans door as a career and disambiguates duplicate labels (D14)', function (): void {
+    $trainee = Umamusume::factory()->create(['name' => 'Twin Star']);
+    $first = TrainingRun::factory()->create([
+        'status' => RunStatus::Completed,
+        'scenario' => 'trackblazer',
+        'umamusume_id' => $trainee->id,
+        'created_at' => '2026-12-01 10:00:00',
+    ]);
+    $second = TrainingRun::factory()->create([
+        'status' => RunStatus::Completed,
+        'scenario' => 'trackblazer',
+        'umamusume_id' => $trainee->id,
+        'created_at' => '2026-12-01 10:00:00',
+    ]);
+    Veteran::factory()->create(['training_run_id' => $first->id]);
+    Veteran::factory()->create(['training_run_id' => $second->id]);
+
+    $rows = $this->get('/')->assertOk()->inertiaProps('recentVeterans.rows');
+
+    $labels = array_column($rows, 'label');
+    expect($labels[0])->not->toBe($labels[1])
+        ->and($labels[0])->toContain('#'.$rows[0]['run_id'])
+        ->and($rows[0]['run_url'])->toBe(route('runs.cockpit', $first->id === $rows[0]['run_id'] ? $first : $second));
+
+    // The row link names the career destination, not the Veteran library record.
+    $source = (string) file_get_contents(base_path('resources/js/pages/Dashboard.vue'));
+    expect($source)->toContain('Open career<span class="sr-only"> {{ veteran.label }}</span>')
+        ->and($source)->not->toContain('<span class="sr-only">Open the veteran</span>');
+});

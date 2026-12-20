@@ -804,16 +804,21 @@ class TrainingRunController extends Controller
      */
     public function updateBuildTarget(StoreBuildTargetRequest $request, TrainingRun $run): RedirectResponse
     {
+        $payload = $request->payload();
+
         // The target is written whole, the ceilings are written alongside it, and a save that names no
         // ceiling leaves the stored ones alone (`postedCaps()` only answers the keys it was given).
         $run->update(array_merge(
-            ['build_target' => $request->payload()],
+            ['build_target' => $payload],
             $request->postedCaps(),
         ));
 
+        // D05: a null payload is an intentionally unset target, not a saved one.
+        $status = $payload === null ? 'Build target left unset.' : 'Build target saved.';
+
         return redirect()
             ->back(fallback: route('runs.cockpit', $run))
-            ->with('status', 'Build target saved.');
+            ->with('status', $status);
     }
 
     /**

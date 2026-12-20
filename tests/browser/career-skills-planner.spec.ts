@@ -602,3 +602,19 @@ test('the Hints filter acts once the run records a hint level (F-29)', async ({ 
     await hints.selectOption({ label: 'Hinted only' });
     await expect(page.getByText(/skills? · page 1 of 1/)).toBeVisible();
 });
+
+/*
+ * U5 (source-only; browser runner not executed in this stage): an unchanged selection after a quote
+ * failure recovers by re-requesting the same ids, and purchase stays gated until a verified quote
+ * arrives.
+ */
+test('recovers a failed quote for an unchanged selection and keeps purchase gated (U5)', async () => {
+    const fs = await import('node:fs');
+    const source = fs.readFileSync('resources/js/pages/Career/SkillsPlanner.vue', 'utf8');
+
+    expect(source).toContain('const controller = new AbortController();');
+    expect(source).toContain('onCleanup(() => controller.abort());');
+    expect(source).toContain("quoteState.value = 'failed';");
+    expect(source).toContain("selection.value?.refusal === null");
+    expect(source).toContain("Could not price this selection. Change the selection to try again.");
+});

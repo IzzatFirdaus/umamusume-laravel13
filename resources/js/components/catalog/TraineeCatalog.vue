@@ -29,6 +29,7 @@ import BaseCheckbox from '../Form/BaseCheckbox.vue';
 import BaseButton from '../Form/BaseButton.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import { detailHrefWithOrigin } from '../../lib/catalogOrigin';
 
 interface DefaultForm {
     title: string;
@@ -104,6 +105,14 @@ const props = defineProps<{
 
 const page = usePage();
 const errors = computed(() => (page.props.errors as Record<string, string | undefined> | undefined) ?? {});
+
+/**
+ * The detail address, carrying this list's applied query (filters, page, pageSize) and which list
+ * it came from (`from`), so the detail's way back restores both on either entry path (D15). Read off
+ * the reactive `page.url`; the detail page allowlists the two catalogue origins.
+ */
+const detailHref = (slug: string): string =>
+    detailHrefWithOrigin(`/umamusume/${slug}`, page.url, props.filterPath);
 
 const search = ref(props.search ?? '');
 const status = ref(props.showAllStatus ? 'all' : (props.currentStatus ?? ''));
@@ -309,7 +318,7 @@ const fieldLabel = 'text-xs font-semibold text-ink-muted';
                          control, so nothing inside it competes for the click. The frame is decorative
                          because the name is printed beside it (`DESIGN.md` §4.7). -->
                     <Link
-                        :href="`/umamusume/${trainee.slug}`"
+                        :href="detailHref(trainee.slug)"
                         class="card flex h-full flex-col gap-2 hover:border-ink-faint transition-colors duration-150 ease-out"
                     >
                         <div class="flex items-start justify-between gap-2">

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Actions\ResolveMatchCandidate;
 use App\Enums\AliasLanguage;
 use App\Enums\CandidateStatus;
+use App\Enums\MatchTier;
 use App\Models\MatchCandidate;
 use App\Models\Umamusume;
 use App\Models\UmamusumeAlias;
@@ -164,6 +165,65 @@ it('re-promoting after a reopen rewrites the same catalog and provenance rows', 
         ->and($provenanceAfter)->toBe($provenanceBefore + 1);
 });
 
+/*
+ * I-1 (UX audit U8): reopen is a status-only reversal. `ReviewController::reopen()` returns the
+ * candidate to Pending (reversal for ReviewDetail-F-01) and deliberately leaves the effects of the
+ * earlier verdict in place: a promotion keeps its promoted record and provenance, an alias keeps
+ * the alias. These cases pin the current contract; they change no behaviour.
+ */
+it('reopening a confirmed candidate reverses only the status and keeps the promoted record', function (): void {
+    $candidate = MatchCandidate::factory()->create([
+        'status' => CandidateStatus::Pending,
+        'proposed_name' => 'Reopen Confirmed Trainee',
+        'payload' => ['name' => 'Reopen Confirmed Trainee', 'entity' => 'umamusume', 'url' => 'https://example.test/reopen-confirmed'],
+        'suggested_umamusume_id' => null,
+    ]);
+
+    test()->post(route('review.resolve', $candidate), [
+        'status' => CandidateStatus::Confirmed->value,
+    ])->assertRedirect();
+
+    expect($candidate->fresh()->status)->toBe(CandidateStatus::Confirmed);
+    $promoted = Umamusume::query()->where('name', 'Reopen Confirmed Trainee')->firstOrFail();
+    $provenance = DB::table('data_sources')->where('umamusume_id', $promoted->id)->get();
+
+    test()->post(route('review.reopen', $candidate), ['expected_status' => CandidateStatus::Confirmed->value])
+        ->assertRedirect(route('review.index'))
+        ->assertSessionHas('status', 'Candidate returned to Pending.');
+
+    // Status is reversed; the promotion and its provenance row are still there.
+    expect($candidate->fresh()->status)->toBe(CandidateStatus::Pending)
+        ->and(Umamusume::query()->whereKey($promoted->id)->exists())->toBeTrue()
+        ->and(DB::table('data_sources')->where('umamusume_id', $promoted->id)->get()->toJson())
+        ->toBe($provenance->toJson());
+});
+
+it('reopening an aliased candidate reverses only the status and keeps the alias', function (): void {
+    $trainee = Umamusume::factory()->create(['name' => 'Reopen Alias Trainee']);
+    $candidate = MatchCandidate::factory()->create([
+        'status' => CandidateStatus::Pending,
+        'proposed_name' => 'Reopen Alias Alias',
+        'payload' => ['name' => 'Reopen Alias Trainee', 'entity' => 'umamusume'],
+        'suggested_umamusume_id' => $trainee->id,
+    ]);
+
+    test()->post(route('review.resolve', $candidate), [
+        'status' => CandidateStatus::Aliased->value,
+        'umamusume_id' => $trainee->id,
+        'alias_language' => AliasLanguage::English->value,
+    ])->assertRedirect();
+
+    expect($candidate->fresh()->status)->toBe(CandidateStatus::Aliased)
+        ->and(UmamusumeAlias::query()->where('umamusume_id', $trainee->id)->where('alias', 'Reopen Alias Alias')->exists())->toBeTrue();
+
+    test()->post(route('review.reopen', $candidate), ['expected_status' => CandidateStatus::Aliased->value])
+        ->assertRedirect(route('review.index'))
+        ->assertSessionHas('status', 'Candidate returned to Pending.');
+
+    expect($candidate->fresh()->status)->toBe(CandidateStatus::Pending)
+        ->and(UmamusumeAlias::query()->where('umamusume_id', $trainee->id)->where('alias', 'Reopen Alias Alias')->exists())->toBeTrue();
+});
+
 it('continues at the next pending case on the page of the manual verdict', function (): void {
     $candidates = MatchCandidate::factory()->count(28)->create([
         'status' => CandidateStatus::Pending,
@@ -273,4 +333,205 @@ it('withholds the trainee verdict from a historical race row on the detail page 
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('candidate.entity', 'race'));
+});
+
+it('keeps the all-time progress global while the filtered pending count changes (D08)', function (): void {
+    // Fixture D: 2 resolved and 4 pending across two entities. Restricting to two pending must not
+    // rewrite 2 of 6 into 2 of 4: resolvedCount and pendingCount stay global; only candidates.total
+    // (the filtered pending list) changes.
+    MatchCandidate::factory()->count(2)->create([
+        'status' => CandidateStatus::Confirmed,
+        'source_key' => 'gametora-characters',
+        'match_tier' => MatchTier::Fuzzy,
+    ]);
+    MatchCandidate::factory()->count(2)->create([
+        'status' => CandidateStatus::Pending,
+        'source_key' => 'gametora-characters',
+        'match_tier' => MatchTier::Fuzzy,
+    ]);
+    MatchCandidate::factory()->count(2)->create([
+        'status' => CandidateStatus::Pending,
+        'source_key' => 'gametora-races',
+        'match_tier' => MatchTier::None,
+    ]);
+
+    test()->get(route('review.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('resolvedCount', 2)
+            ->where('pendingCount', 4)
+            ->where('candidates.total', 4));
+
+    test()->get(route('review.index', ['entity' => 'race']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('resolvedCount', 2)
+            ->where('pendingCount', 4)
+            ->where('candidates.total', 2)
+            ->where('filters.entity', 'race'));
+});
+
+it('carries the validated queue scope through detail, back, next and verdict (D12)', function (): void {
+    $race = MatchCandidate::factory()->create([
+        'status' => CandidateStatus::Pending,
+        'source_key' => 'gametora-races',
+        'match_tier' => MatchTier::None,
+        'suggested_umamusume_id' => null,
+        'created_by_fetch_at' => now()->subDay(),
+    ]);
+    $raceNext = MatchCandidate::factory()->create([
+        'status' => CandidateStatus::Pending,
+        'source_key' => 'gametora-races',
+        'match_tier' => MatchTier::None,
+        'suggested_umamusume_id' => null,
+        'created_by_fetch_at' => now()->subHour(),
+    ]);
+    MatchCandidate::factory()->create([
+        'status' => CandidateStatus::Pending,
+        'source_key' => 'gametora-characters',
+        'match_tier' => MatchTier::Fuzzy,
+    ]);
+
+    $queueUrl = route('review.index', ['match_tier' => 'None', 'page' => 1]);
+    $scoped = ['match_tier' => 'None'];
+
+    test()->get(route('review.index', $scoped))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('candidates.total', 2)
+            ->where('candidates.data.0.review_url', route('review.detail', ['candidate' => $raceNext->id, ...$scoped], absolute: false))
+            ->where('nextReviewUrl', null));
+
+    test()->get(route('review.detail', ['candidate' => $race->id, ...$scoped]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('queueUrl', '/review?match_tier=None')
+            ->where('resolveUrl', '/review/'.$race->id.'?match_tier=None')
+            ->where('reopenUrl', '/review/'.$race->id.'/reopen?match_tier=None')
+            ->where('filters.match_tier', 'None'));
+
+    test()->post(route('review.resolve', ['candidate' => $race->id, ...$scoped]), [
+        'status' => CandidateStatus::Rejected->value,
+    ])->assertRedirect(route('review.index', $scoped))
+        ->assertSessionHas('status', 'Candidate resolved.');
+
+    test()->get(route('review.index', $scoped))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('candidates.total', 1)
+            ->where('candidates.data.0.id', $raceNext->id)
+            ->where('filters.match_tier', 'None')
+            ->where('nextReviewUrl', route('review.detail', ['candidate' => $raceNext->id, ...$scoped], absolute: false)));
+
+    // A value outside the allowlist falls back to the unfiltered queue rather than echoing.
+    test()->get(route('review.index', ['entity' => 'bogus', 'match_tier' => 'Exact-ish']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.entity', '')
+            ->where('filters.match_tier', '')
+            ->where('candidates.total', 2));
+});
+
+it('returns a bulk rejection to the same filtered scope and clamps the final page (D12)', function (): void {
+    $rows = MatchCandidate::factory()->count(3)->create([
+        'status' => CandidateStatus::Pending,
+        'source_key' => 'gametora-races',
+        'match_tier' => MatchTier::None,
+    ]);
+
+    test()->post(route('review.bulk'), [
+        'ids' => [$rows[0]->id],
+        'status' => CandidateStatus::Rejected->value,
+        'match_tier' => 'None',
+        'page' => 1,
+    ])->assertRedirect(route('review.index', ['match_tier' => 'None']));
+
+    test()->get(route('review.index', ['match_tier' => 'None']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.match_tier', 'None')
+            ->where('candidates.total', 2));
+
+    // A page past the end of the filtered queue lands on its final page without dropping the scope.
+    test()->post(route('review.resolve', ['candidate' => $rows[1]->id, 'match_tier' => 'None', 'page' => 3]), [
+        'status' => CandidateStatus::Rejected->value,
+    ])->assertRedirect(route('review.index', ['match_tier' => 'None']));
+});
+
+/*
+ * U8: reopening a review changes only the candidate's status. A verdict that already wrote a catalog
+ * row, a provenance row or an alias leaves those rows in place, so the screen says so before the
+ * press and the action stays status-only (no reversal semantics invented).
+ */
+it('leaves a promoted catalog row and provenance in place when a confirmed candidate is reopened (U8)', function (): void {
+    $umamusume = Umamusume::factory()->create(['name' => 'Rice Shower']);
+    $candidate = MatchCandidate::factory()->create([
+        'status' => CandidateStatus::Pending,
+        'proposed_name' => 'Rice Shower',
+        'payload' => ['name' => 'Rice Shower', 'url' => 'https://example.test/rice'],
+        'suggested_umamusume_id' => $umamusume->id,
+    ]);
+
+    $before = [
+        'umamusume' => Umamusume::query()->count(),
+        'sources' => DB::table('data_sources')->count(),
+    ];
+
+    test()->post(route('review.resolve', $candidate->id), [
+        'status' => CandidateStatus::Confirmed->value,
+        'umamusume_id' => $umamusume->id,
+    ])->assertRedirect(route('review.index'));
+
+    expect(Umamusume::query()->count())->toBe($before['umamusume'])
+        ->and(DB::table('data_sources')->count())->toBe($before['sources'] + 1);
+
+    $promoted = [
+        'umamusume' => Umamusume::query()->count(),
+        'sources' => DB::table('data_sources')->count(),
+    ];
+
+    test()->post(route('review.reopen', $candidate->id), ['expected_status' => CandidateStatus::Confirmed->value])
+        ->assertRedirect(route('review.index'))
+        ->assertSessionHas('status', 'Candidate returned to Pending.');
+
+    expect($candidate->fresh()->status)->toBe(CandidateStatus::Pending)
+        ->and(Umamusume::query()->count())->toBe($promoted['umamusume'])
+        ->and(DB::table('data_sources')->count())->toBe($promoted['sources'])
+        ->and(DB::table('data_sources')->where('url', 'https://example.test/rice')->exists())->toBeTrue();
+});
+
+it('leaves an alias in place when an aliased candidate is reopened (U8)', function (): void {
+    $umamusume = Umamusume::factory()->create(['name' => 'Rice Shower']);
+    $candidate = MatchCandidate::factory()->create([
+        'status' => CandidateStatus::Pending,
+        'proposed_name' => 'Rice Bloom',
+        'suggested_umamusume_id' => $umamusume->id,
+        'payload' => ['name' => 'Rice Bloom'],
+    ]);
+
+    test()->post(route('review.resolve', $candidate->id), [
+        'status' => CandidateStatus::Aliased->value,
+        'umamusume_id' => $umamusume->id,
+        'alias_language' => AliasLanguage::English->value,
+    ])->assertRedirect(route('review.index'));
+
+    expect(UmamusumeAlias::query()->where('umamusume_id', $umamusume->id)->where('alias', 'Rice Bloom')->exists())->toBeTrue();
+
+    test()->post(route('review.reopen', $candidate->id), ['expected_status' => CandidateStatus::Aliased->value])
+        ->assertRedirect(route('review.index'));
+
+    expect($candidate->fresh()->status)->toBe(CandidateStatus::Pending)
+        ->and(UmamusumeAlias::query()->where('umamusume_id', $umamusume->id)->where('alias', 'Rice Bloom')->exists())->toBeTrue()
+        ->and(UmamusumeAlias::query()->where('umamusume_id', $umamusume->id)->count())->toBe(1);
+});
+
+it('states on the resolved review that reopening keeps a recorded catalog row or alias (U8)', function (): void {
+    $source = (string) file_get_contents(base_path('resources/js/pages/Review/Detail.vue'));
+
+    expect($source)->toContain('Returning it changes only this candidate\'s')
+        ->and($source)->toContain('status: a catalog row, provenance row or alias the verdict already recorded stays')
+        ->and($source)->toContain('in place.');
+
+    // The reopen action itself posts only the expected status, never a reversal flag.
+    expect($source)->toContain('router.post(props.reopenUrl, { expected_status: props.candidate.status }');
 });

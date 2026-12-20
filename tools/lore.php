@@ -43,6 +43,18 @@ declare(strict_types=1);
  * the two runners cannot disagree about what was skipped. `lore-code` deliberately does
  * not: a marker outside `docs/` is against the rule, and the hit it tried to hide still
  * prints.
+ *
+ * Report shape (Batch 05, diagnostic-output efficiency). The docs sweep over this
+ * repository's committed audit evidence repeats the same lines many times (the
+ * `docs/audits/2026-12-11-lore-rulings-e8baeb44/` ledger prints one finding in several
+ * serializations), so printing every occurrence verbatim produced a 3.5 MB report against
+ * a 2 MB ceiling. Each distinct diagnostic text is now printed ONCE, followed by every
+ * `<file-id>:<line>` location it was found at (`xN` when one location matched N times),
+ * with a compact file-id legend above. Nothing is dropped: the hit total still counts
+ * every occurrence, every distinct text still prints its full bounded snippet, and every
+ * location is listed; the summary line is unchanged so the count is still the last line.
+ * Bounding stays per occurrence — one long captured line is still windowed by
+ * `lore_snippet()` and still counts toward `bounded line(s)`.
  */
 
 use Symfony\Component\Process\Process;
@@ -92,6 +104,20 @@ $runs = $mode === 'code'
 $total = 0;
 $exempt = 0;
 $truncated = 0;
+
+/*
+ * Dedupe by diagnostic text (Batch 05). Each distinct bounded diagnostic line is stored
+ * once with every location it matched: `locations[path][line] = multiplicity`. Binary /
+ * non-location lines (`Binary file ... matches`) keep their own verbatim bucket because
+ * they have no `path:line:` to split.
+ *
+ * @var array<string, array{locations: array<string, array<int, int>>}> $findings
+ * @var list<string> $order
+ * @var array<string, int> $binary
+ */
+$findings = [];
+$order = [];
+$binary = [];
 
 foreach ($runs as [$flags, $pattern, $paths, $untracked, $wholeWord]) {
     $command = ['git', 'grep', $flags];
@@ -149,8 +175,121 @@ foreach ($runs as [$flags, $pattern, $paths, $untracked, $wholeWord]) {
                 $truncated++;
             }
 
+            $first = strpos($line, ':');
+            $second = $first === false ? false : strpos($line, ':', $first + 1);
+
+            // Same shape test lore_snippet() uses: a `path:line:` prefix has a numeric
+            // second field. Anything else (a `Binary file ... matches` line) is kept
+            // verbatim; it cannot be attributed to a line, so it is never merged.
+            if ($second === false || ! ctype_digit(substr($line, $first + 1, $second - $first - 1))) {
+                $binary[$line] = ($binary[$line] ?? 0) + 1;
+
+                continue;
+            }
+
+            $path = substr($line, 0, $first);
+            $number = (int) substr($line, $first + 1, $second - $first - 1);
+            $content = substr($line, $second + 1);
+
+            if (! isset($findings[$content])) {
+                $findings[$content] = ['locations' => []];
+                $order[] = $content;
+            }
+
+            $findings[$content]['locations'][$path][$number] = ($findings[$content]['locations'][$path][$number] ?? 0) + 1;
+        }
+    }
+}
+
+if ($total > 0) {
+    // File ids are handed out in sorted path order: git grep emits a file's hits in
+    // ascending line order, so first-seen order is deterministic too, but sorting keeps
+    // the legend ordering fixed even if the three sweeps ever interleave differently.
+    $paths = [];
+
+    foreach ($order as $content) {
+        foreach (array_keys($findings[$content]['locations']) as $path) {
+            $paths[$path] = true;
+        }
+    }
+
+    $paths = array_keys($paths);
+    sort($paths, SORT_STRING);
+
+    $fileIds = [];
+    $next = 1;
+
+    foreach ($paths as $path) {
+        $fileIds[$path] = $next++;
+    }
+
+    echo "# lore-{$mode} file legend (<id> <path>): ".count($fileIds)." file(s)\n";
+
+    foreach ($fileIds as $path => $id) {
+        echo $id.' '.$path."\n";
+    }
+
+    echo '# '.count($order)." distinct diagnostic line(s); each printed once, followed by every <file-id>:<line> it matched (xN = matched N times there)\n";
+
+    // One location line is kept within the same 560-byte budget as a diagnostic line, so no
+    // output line can approach the 600-byte bound the parity test pins.
+    $wrapAt = 556;
+
+    foreach ($order as $content) {
+        $line = '';
+
+        foreach ($findings[$content]['locations'] as $path => $numbers) {
+            ksort($numbers, SORT_NUMERIC);
+            $parts = [];
+
+            foreach ($numbers as $number => $count) {
+                $parts[] = $count > 1 ? $number.'x'.$count : (string) $number;
+            }
+
+            $piece = $fileIds[$path].':'.implode(',', $parts);
+            $candidate = $line === '' ? '  '.$piece : $line.' '.$piece;
+
+            if (strlen($candidate) <= $wrapAt) {
+                $line = $candidate;
+
+                continue;
+            }
+
+            if ($line !== '') {
+                echo $line."\n";
+                $line = '';
+            }
+
+            // A single file with hundreds of line numbers is longer than one line: break
+            // its number list on commas. Every number is still printed.
+            $colon = (int) strpos($piece, ':');
+            $head = substr($piece, 0, $colon + 1);
+            $line = '  '.$head;
+            $firstValue = true;
+
+            foreach (explode(',', substr($piece, $colon + 1)) as $value) {
+                $next = $firstValue ? $line.$value : $line.','.$value;
+
+                if (strlen($next) > $wrapAt && ! $firstValue) {
+                    echo $line."\n";
+                    $line = '  '.$head.$value;
+                } else {
+                    $line = $next;
+                }
+
+                $firstValue = false;
+            }
+        }
+
+        if ($line !== '') {
             echo $line."\n";
         }
+
+        echo '    | '.$content."\n";
+    }
+
+    foreach ($binary as $line => $count) {
+        echo $line.($count > 1 ? ' (x'.$count.')' : '')."\n";
     }
 }
 

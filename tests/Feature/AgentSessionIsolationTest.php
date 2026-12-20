@@ -176,8 +176,11 @@ function purgeOwnedSessionScratch(string $marker): void
     clearstatcache();
     $target = is_file($scratch) && ! is_link($scratch) ? stat($scratch) : false;
     $owner = is_file($anchor) && ! is_link($anchor) ? stat($anchor) : false;
+    // Windows path strings mix \\ and / in the same string (see sessionOwnsScratch in
+    // tools/agent-run.php), so compare separators-normalised; a raw === never purged.
+    $normalize = static fn (mixed $path): mixed => is_string($path) ? str_replace('\\', '/', $path) : $path;
     if (! is_array($data) || ($data['sessionKey'] ?? null) !== sessionKeyFor($marker)
-        || ($data['scratchPath'] ?? null) !== $scratch || $target === false || $owner === false
+        || $normalize($data['scratchPath'] ?? null) !== $normalize($scratch) || $target === false || $owner === false
         || $target['ino'] === 0 || $target['ino'] !== $owner['ino'] || $target['dev'] !== $owner['dev']
         || ($data['identity'] ?? null) !== ['device' => $target['dev'], 'inode' => $target['ino']]) {
         return;
@@ -188,6 +191,52 @@ function purgeOwnedSessionScratch(string $marker): void
             @unlink($owned);
         }
     }
+}
+
+/**
+ * Seed a synthetic session scratch plus its provenance/anchor siblings with a
+ * caller-chosen recorded `scratchPath`, so separator handling can be exercised
+ * without going through the launcher. Returns the emitted files.
+ *
+ * @param  mixed  $recordedPath  value written as `scratchPath` in the sidecar
+ * @return array{scratch: string, sidecar: string, anchor: string}
+ */
+function seedOwnedSessionScratchForSeparatorProbe(string $marker, mixed $recordedPath): array
+{
+    $directory = base_path('.scratch-uma/agent-sessions');
+    if (! is_dir($directory) && ! mkdir($directory, 0700, true) && ! is_dir($directory)) {
+        throw new RuntimeException('Unable to create the agent-sessions scratch directory.');
+    }
+
+    $scratch = $directory.'/session-'.sessionKeyFor($marker).'.sqlite';
+    $sidecar = $scratch.'.provenance.json';
+    $anchor = $scratch.'.anchor';
+
+    foreach ([$scratch, $sidecar, $anchor] as $existing) {
+        if (file_exists($existing)) {
+            throw new RuntimeException('Separator probe refused to overwrite existing '.$existing);
+        }
+    }
+
+    $pdo = new PDO('sqlite:'.$scratch);
+    $pdo->exec('CREATE TABLE umamusume (id INTEGER PRIMARY KEY)');
+    $pdo = null;
+    if (! link($scratch, $anchor)) {
+        throw new RuntimeException('Unable to create the anchor for the separator probe.');
+    }
+
+    $identity = stat($scratch);
+    $payload = json_encode([
+        'sessionKey' => sessionKeyFor($marker),
+        'scratchPath' => $recordedPath,
+        'identity' => ['device' => $identity['dev'], 'inode' => $identity['ino']],
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+
+    if (file_put_contents($sidecar, (string) $payload) !== strlen((string) $payload)) {
+        throw new RuntimeException('Unable to write the separator probe provenance sidecar.');
+    }
+
+    return ['scratch' => $scratch, 'sidecar' => $sidecar, 'anchor' => $anchor];
 }
 
 function setFixtureSource(?string $path): void
@@ -297,9 +346,9 @@ it('treats a misleading role as no isolation when the resolved path is canonical
 it('refuses the connection when the operator explicitly acknowledges', function () use (&$currentSyntheticCanonical) {
     // FS-INT-3 hardened model: an agent session can never self-authorise a
     // canonical write. UMA_OPERATOR_ACKNOWLEDGED=yes set inside an agent process
-    // (or inherited from a parent operator shell) grants nothing — only the
-    // Trainer's own interactive process (no agent marker) may use the escape
-    // hatch. The agent-marker fail-safe therefore still refuses.
+    // (or inherited from a parent operator shell) grants nothing. Decision 4 /
+    // O-3 (2026-12-17) retired the former interactive escape hatch entirely;
+    // the agent-marker fail-safe therefore still refuses.
     setAgentMarkers(true);
     putenv('UMA_OPERATOR_ACKNOWLEDGED=yes');
     putenv('UMA_ALLOW_CANONICAL_DESTRUCTIVE=true');
@@ -786,3 +835,91 @@ PHP);
         unset($_SERVER[$name], $_ENV[$name]);
     }
 });
+
+it('purges a scratch whose recorded path uses the other Windows separator form', function (Closure $transform): void {
+    // The provenance receipt is written from a different path-string mix than the
+    // test's own base_path(), so the raw `===` never matched an owned scratch on
+    // Windows. Forward-slash, backslash, and mixed forms all name the same file
+    // and must purge.
+    $marker = 'separator-form-'.uniqid('', true);
+    $scratch = base_path('.scratch-uma/agent-sessions/session-'.sessionKeyFor($marker).'.sqlite');
+    $recorded = $transform($scratch);
+
+    // The case must record a DIFFERENT spelling, or it proves nothing: on POSIX base_path() has
+    // no backslashes, so the Windows-style "forward slashes" transform would be a no-op there and
+    // the raw === it exists to defeat would never be exercised (T-F8). The dataset injects the
+    // host's other separator form instead, and this pins that the rewrite really happened.
+    expect($recorded)->not->toBe($scratch);
+
+    $files = seedOwnedSessionScratchForSeparatorProbe($marker, $recorded);
+
+    try {
+        purgeOwnedSessionScratch($marker);
+
+        foreach ([$files['scratch'], $files['anchor'], $files['sidecar']] as $path) {
+            expect(file_exists($path))->toBeFalse('an owned scratch written with a different separator mix must purge: '.$path);
+        }
+    } finally {
+        foreach ([$files['scratch'], $files['anchor'], $files['sidecar'], $files['scratch'].'-wal', $files['scratch'].'-shm', $files['scratch'].'-journal'] as $path) {
+            if (is_file($path) && ! is_link($path)) {
+                @unlink($path);
+            }
+        }
+    }
+})->with([
+    // On Windows base_path() mixes separators, so forward slashes are the other form. On POSIX
+    // the path is already all forward slashes and the transform would be a no-op, so that host
+    // falls back to a backslash in the last segment: the only other separator the normaliser
+    // handles, which keeps this case discriminating on both platforms (T-F8).
+    'forward slashes' => [static fn (string $path): string => ($slashed = str_replace('\\', '/', $path)) !== $path
+        ? $slashed
+        : str_replace('agent-sessions/', 'agent-sessions\\', $path)],
+    'backslashes' => [static fn (string $path): string => str_replace('/', '\\', $path)],
+    'mixed form' => [static fn (string $path): string => str_replace('agent-sessions/', 'agent-sessions\\', str_replace('\\', '/', $path))],
+]);
+
+it('refuses to purge a recorded scratchPath naming an unrelated sibling', function (): void {
+    $marker = 'sibling-refusal-'.uniqid('', true);
+    $sibling = base_path('.scratch-uma/agent-sessions/session-'.sessionKeyFor($marker).'-other.sqlite');
+
+    $files = seedOwnedSessionScratchForSeparatorProbe($marker, $sibling);
+
+    try {
+        purgeOwnedSessionScratch($marker);
+
+        expect(file_exists($files['scratch']))->toBeTrue('a sidecar naming a sibling must not authorise deletion')
+            ->and(file_exists($files['anchor']))->toBeTrue()
+            ->and(file_exists($files['sidecar']))->toBeTrue();
+    } finally {
+        foreach ([$files['scratch'], $files['anchor'], $files['sidecar'], $files['scratch'].'-wal', $files['scratch'].'-shm', $files['scratch'].'-journal'] as $path) {
+            if (is_file($path) && ! is_link($path)) {
+                @unlink($path);
+            }
+        }
+    }
+});
+
+it('refuses to purge when the recorded scratchPath is malformed', function (mixed $malformed): void {
+    $marker = 'malformed-refusal-'.uniqid('', true);
+
+    $files = seedOwnedSessionScratchForSeparatorProbe($marker, $malformed);
+
+    try {
+        purgeOwnedSessionScratch($marker);
+
+        expect(file_exists($files['scratch']))->toBeTrue('malformed recorded scratchPath must not authorise deletion')
+            ->and(file_exists($files['anchor']))->toBeTrue()
+            ->and(file_exists($files['sidecar']))->toBeTrue();
+    } finally {
+        foreach ([$files['scratch'], $files['anchor'], $files['sidecar'], $files['scratch'].'-wal', $files['scratch'].'-shm', $files['scratch'].'-journal'] as $path) {
+            if (is_file($path) && ! is_link($path)) {
+                @unlink($path);
+            }
+        }
+    }
+})->with([
+    'null' => [null],
+    'integer' => [42],
+    'array' => [[['not', 'a', 'path']]],
+    'empty string' => [''],
+]);

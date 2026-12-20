@@ -423,3 +423,45 @@ test('a figure just below the ceiling is not rounded up to 100% (N3.19)', async 
     await page.getByLabel('Speed', { exact: true }).fill('1400');
     await expect(share).toContainText('100% of the ceiling');
 });
+
+/*
+ * D05/D20: a priority alone is intent, so it takes the all-or-nothing target checks and keeps the
+ * chip on refusal; the three purpose selects each own one error id once, referenced once by
+ * aria-describedby, expose aria-invalid, and focus moves to the first failed control.
+ */
+test('priorities alone are refused as a partial target and the chip is kept (D05)', async ({ page }) => {
+    await page.goto('/career/setup/target');
+    await page.locator('#app > *').first().waitFor();
+
+    await page.getByLabel('Skill priorities').fill('Corner');
+    await page.locator('[role="option"]').first().click();
+    await expect(page.getByText('Corner Adept', { exact: true })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Continue to legacy' }).click();
+
+    // Refused: the three purpose selects report their required messages, and the chip stays.
+    const purposeCard = page.locator('section[aria-labelledby="target-purpose-heading"]');
+    await expect(purposeCard.getByRole('alert')).toHaveCount(3);
+    await expect(page.getByText('Corner Adept', { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/career\/setup\/target$/);
+});
+
+test('each purpose, surface and style alert is bound once, exposes aria-invalid and focuses the first failed control (D20)', async ({ page }) => {
+    await page.goto('/career/setup/target');
+    await page.locator('#app > *').first().waitFor();
+
+    await page.getByLabel('Speed', { exact: true }).fill('800');
+    await page.getByRole('button', { name: 'Continue to legacy' }).click();
+
+    const purposeCard = page.locator('section[aria-labelledby="target-purpose-heading"]');
+    for (const id of ['purpose', 'surface', 'style']) {
+        const control = purposeCard.locator(`select#${id}`);
+        await expect(control).toHaveAttribute('aria-invalid', 'true');
+        const describedBy = await control.getAttribute('aria-describedby');
+        expect(describedBy).toBe(`${id}-error`);
+        await expect(purposeCard.locator(`#${id}-error`)).toHaveCount(1);
+        await expect(purposeCard.locator(`#${id}-error`)).toHaveAttribute('role', 'alert');
+    }
+
+    await expect(purposeCard.locator('select#purpose')).toBeFocused();
+});

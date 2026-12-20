@@ -235,7 +235,17 @@ it('reads no team system into a run that names no scenario, although the keys re
         'umamusume_id' => Umamusume::factory()->create()->id,
     ]);
 
-    unityRecorded($run, 1, TeamRankPayload::make('S')->toArray());
+    // Seed the rank-shaped event past the `saving` guard: the write path refuses a team rank
+    // on a run that composes no team ladder (TeamRankPayload::fromArray), so a test that pins
+    // the read-side gate must persist the aliased event directly. The guard's refusal is
+    // covered by the write-path tests.
+    TurnEvent::withoutEvents(fn () => TurnEvent::create([
+        'training_run_id' => $run->id,
+        'turn' => 1,
+        'event_type' => TurnEventType::Scenario,
+        'source_name' => 'Unity Training',
+        'deltas' => TeamRankPayload::make('S')->toArray(),
+    ]));
 
     $this->get(route('runs.cockpit', $run))
         ->assertOk()
@@ -464,4 +474,59 @@ it('keeps the whole-team manual proxy independent of every per-member burst stat
             ->where('scenario.team.roster', fn (Collection $roster): bool => $roster->count() === 1)
             ->where('scenario.team.roster', fn (Collection $roster): bool => $roster
                 ->first()['state'] === 'Held'));
+});
+
+/*
+ * Write-path refusal supplement (Batch 06, Task 2): the read-side test above seeds its
+ * rank-shaped event with `TurnEvent::withoutEvents`, so it does not exercise the model's
+ * `saving` guard. These cases pin the real production write path: a `turn_events` insert
+ * carrying `['rank' => 'S']` on a run whose scenario composes no `team_rank_ladder` is
+ * refused by `TeamRankPayload::fromArray`, and the same insert on a `unity_cup` run stores
+ * the normalized payload. No production code is changed.
+ */
+
+it('refuses a rank-shaped TurnEvent write on a run whose scenario composes no team rank ladder', function (?string $scenario, string $expectedKey): void {
+    $run = TrainingRun::factory()->create([
+        'scenario' => $scenario,
+        'status' => RunStatus::Active,
+        'umamusume_id' => Umamusume::factory()->create()->id,
+    ]);
+
+    expect($run->composesPanel('team_rank_ladder'))->toBeFalse()
+        ->and($run->scenarioKey())->toBe($expectedKey);
+
+    expect(fn () => TurnEvent::create([
+        'training_run_id' => $run->id,
+        'turn' => 1,
+        'event_type' => TurnEventType::Scenario,
+        'source_name' => 'Unity Training',
+        'deltas' => ['rank' => 'S'],
+    ]))->toThrow(
+        InvalidArgumentException::class,
+        "Scenario [{$expectedKey}] composes no team rank ladder, so it cannot record a rank.",
+    );
+
+    // The refusal happened before any row was stored.
+    expect(TurnEvent::where('training_run_id', $run->id)->count())->toBe(0);
+})->with([
+    'no scenario declared (resolves baseline)' => [null, 'ura_finale'],
+    'ura_finale' => ['ura_finale', 'ura_finale'],
+]);
+
+it('persists the normalized rank payload through the TurnEvent write path on a unity_cup run', function (): void {
+    $run = unityCupRun();
+
+    expect($run->composesPanel('team_rank_ladder'))->toBeTrue();
+
+    $event = TurnEvent::create([
+        'training_run_id' => $run->id,
+        'turn' => 1,
+        'event_type' => TurnEventType::Scenario,
+        'source_name' => 'Unity Training',
+        'deltas' => ['rank' => 'S'],
+    ]);
+
+    expect($event->fresh()->deltas)->toBe(['rank' => 'S'])
+        ->and($event->fresh()->teamRankPayload()?->rank)->toBe('S')
+        ->and($run->fresh()->latestTeamRank()?->rank)->toBe('S');
 });

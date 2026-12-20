@@ -383,8 +383,14 @@ it('never adds a new N/A whose reason is only on a title', function (): void {
      *       with the reasoning recorded at the call site.
      *
      * Measured by probing, as before: pass at 18, fail at 17 with the full list.
+     *
+     * Lowered 17 -> 16 on 2026-12-18 (Batch 05). `RunRaceStrip.vue`'s title-only `N/A` site is gone:
+     * `5e5003da` restored the cockpit strip from the career-frontend-ux worktree, which moved the
+     * goal reason to a visible `sr-only` paragraph beside the heading and dropped the bare
+     * `<span :title="…">N/A</span>`. The stale `$measured` entry was the only remaining count for
+     * that file, so the ceiling drops with it; the file's absence inventory is now 0.
      */
-    $budget = 17;
+    $budget = 16;
 
     $inventory = implode("\n", array_map(
         static fn (array $site): string => sprintf('%s:%d', $site['file'], $site['line']),
@@ -421,7 +427,6 @@ it('never adds a new N/A whose reason is only on a title', function (): void {
         'resources/js/components/TeamRacePanel.vue' => 1,
         'resources/js/components/career/CareerStatePanel.vue' => 1,
         'resources/js/components/career/RaceCard.vue' => 2,
-        'resources/js/components/career/RunRaceStrip.vue' => 1,
         'resources/js/pages/Career/Result.vue' => 5,
         'resources/js/pages/Career/SkillsPlanner.vue' => 1,
         'resources/js/pages/Database/Scenarios.vue' => 1,

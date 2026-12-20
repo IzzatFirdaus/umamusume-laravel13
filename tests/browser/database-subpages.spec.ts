@@ -59,3 +59,41 @@ test('the hub still carries the nine-tile grid, the strip and the verification d
     await expect(page.getByText(/verified 2026-11-02/i).first()).toBeVisible();
     await expect(page.getByText(/updated today/i)).toHaveCount(0);
 });
+
+test('the area strip leads to the dedicated Database lists and restores the race list query on return (D15)', async ({ page }) => {
+    await page.goto('/database', { waitUntil: 'domcontentloaded' });
+    await page.locator('#app > *').first().waitFor();
+
+    const strip = page.getByRole('navigation', { name: 'Reference data areas' });
+    await expect(strip.getByRole('link', { name: 'Trainees', exact: true })).toHaveAttribute('href', '/database/trainees');
+    await expect(strip.getByRole('link', { name: 'Support cards', exact: true })).toHaveAttribute('href', '/database/supports');
+    await expect(strip.getByRole('link', { name: 'Skills', exact: true })).toHaveAttribute('href', '/database/skills');
+
+    // The library URLs still mark the same area current through the aliases.
+    await page.goto('/umamusume', { waitUntil: 'domcontentloaded' });
+    await page.locator('#app > *').first().waitFor();
+    await expect(page.getByRole('navigation', { name: 'Reference data areas' }).locator('.subnav-item.is-current')).toHaveText(['Trainees']);
+
+    // A race detail opened from a sorted, paged list restores that query through the Races crumb.
+    const { seedRaceSlots, removeRaceSlots } = await import('../utils/race-slots');
+    const seeded = seedRaceSlots();
+    try {
+        await page.goto('/database/races?q=Fixture&sort=distance&direction=desc&pageSize=1&page=2', { waitUntil: 'domcontentloaded' });
+        await page.locator('#app > *').first().waitFor();
+        const table = page.getByRole('region', { name: 'Race slots, scrollable' });
+        const link = table.getByRole('rowheader').getByRole('link').first();
+        const href = await link.getAttribute('href');
+        expect(href).toBeTruthy();
+        const url = new URL(href as string, 'http://127.0.0.1');
+        expect(url.searchParams.get('sort')).toBe('distance');
+        expect(url.searchParams.get('direction')).toBe('desc');
+        expect(url.searchParams.get('from')).toBe('/database/races');
+
+        await page.goto(`${url.pathname}${url.search}`, { waitUntil: 'domcontentloaded' });
+        await page.locator('#app > *').first().waitFor();
+        await page.locator('[data-shell-crumb]').getByRole('link', { name: 'Races' }).click();
+        await expect(page).toHaveURL(/\/database\/races\?.*sort=distance.*direction=desc.*page=2/);
+    } finally {
+        removeRaceSlots(seeded);
+    }
+});

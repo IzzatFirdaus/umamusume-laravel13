@@ -89,6 +89,10 @@ const veteranDisplay = (transfer: TransferRequest): string => {
 function choose(key: State) {
     if (pending.value) return;
     activeTab.value = key;
+    // U9: keep the chosen tab in the address so a reload returns to it, as a pager move already does.
+    const url = new URL(page.url, location.origin);
+    url.searchParams.set('tab', key);
+    window.history.replaceState(window.history.state, '', url.pathname + url.search);
     void nextTick(() => document.getElementById('tab-' + key)?.focus());
 }
 

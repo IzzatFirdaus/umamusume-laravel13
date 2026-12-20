@@ -564,3 +564,39 @@ test.describe('Legacy Lab builder — spark summary', () => {
         expect(await summary.textContent() ?? '').not.toMatch(/%|odds|chance/);
     });
 });
+
+/*
+ * D06 (source-only; browser runner not executed in this stage): the builder opens with both
+ * assignments summarized and one-activation jumps to each parent, the spark summary and the
+ * preview, each target focusable and each group carrying a way back to the summary.
+ */
+test.describe('Legacy Lab builder — opening summary and jumps', () => {
+    test('summarizes both assignments and jumps to each group with a return link (D06)', async ({ page }) => {
+        const runId = await createActiveRun(page, 'Special Week');
+
+        await page.goto(`/legacy/${runId}`, { waitUntil: 'domcontentloaded' });
+        await page.locator('#app > *').first().waitFor();
+
+        const summary = page.getByRole('navigation', { name: 'Assignments' });
+        await expect(summary).toBeVisible();
+        await expect(summary).toContainText('Parent A:');
+        await expect(summary).toContainText('Parent B:');
+        await expect(summary).toContainText('Not chosen');
+
+        await summary.getByRole('link', { name: 'Go to Parent A' }).click();
+        await expect(page).toHaveURL(/#legacy-parent-parent_a$/);
+        await expect(page.locator('#legacy-parent-parent_a')).toBeFocused();
+
+        await page.locator('#legacy-parent-parent_a').getByRole('link', { name: 'Back to assignments' }).click();
+        await expect(page).toHaveURL(/#legacy-jump-heading$/);
+
+        await summary.getByRole('link', { name: 'Go to Spark summary' }).click();
+        await expect(page).toHaveURL(/#legacy-spark-summary$/);
+
+        await summary.getByRole('link', { name: 'Go to Preview' }).click();
+        await expect(page).toHaveURL(/#legacy-preview$/);
+        await expect(page.locator('#legacy-preview')).toBeFocused();
+
+        await expect(page.locator('#legacy-preview').getByRole('link', { name: 'Back to assignments' })).toBeVisible();
+    });
+});

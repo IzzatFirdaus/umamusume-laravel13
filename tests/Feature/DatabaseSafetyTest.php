@@ -224,14 +224,14 @@ it('simulates LLM bypass attempt and remains blocked', function () {
     expect(fn () => $guard->assertCommandSafe($event->command, $event->input))->toThrow(DatabaseSafetyViolation::class);
 });
 
-it('refuses an intentional operator request without an interactive terminal', function () {
+it('refuses an intentional operator request even with former override signals and no agent marker', function () {
+    // Decision 4 / O-3 (2026-12-17): the interactive escape hatch is retired,
+    // so both former override signals no longer authorise anything.
     guardEnv('UMA_ALLOW_CANONICAL_DESTRUCTIVE', 'true');
     guardEnv('UMA_OPERATOR_ACKNOWLEDGED', 'yes');
 
     $guard = app(DatabaseGuard::class);
-    $terminal = (new ReflectionClass($guard))->getMethod('isInteractiveShell');
-    expect($terminal->invoke($guard))->toBeFalse()
-        ->and($guard->allowsCanonicalDestructive())->toBeFalse();
+    expect($guard->allowsCanonicalDestructive())->toBeFalse();
 });
 
 it('allows legitimate isolated positive control with disposable scratch DB', function () {
@@ -350,11 +350,12 @@ it('database guard service provider is registered', function () {
 
 it('config safety file exists and has required keys', function () {
     $config = Config::get('database-safety');
-    expect($config)->toHaveKeys(['canonical', 'isolated_roles', 'destructive_commands', 'allow_canonical_destructive']);
+    expect($config)->toHaveKeys(['canonical', 'isolated_roles', 'destructive_commands']);
     expect($config['isolated_roles'])->toContain('test');
     expect($config['isolated_roles'])->toContain('browser');
     expect($config['destructive_commands'])->toContain('migrate:fresh');
-    expect($config['allow_canonical_destructive'])->toBeFalse();
+    // Decision 4 / O-3 (2026-12-17): no allow-canonical-destructive key exists.
+    expect(array_key_exists('allow_canonical_destructive', $config))->toBeFalse();
 });
 
 it('factory creation blocked before database mutation', function () {
@@ -580,24 +581,20 @@ it('does not cache a connection refused by a ConnectionEstablished listener', fu
 // "0" counts; absent/false/null/empty-string do not. No ?? short-circuit,
 // no truthiness, no comparison against null alone.
 
-it('detects "0" as a valid agent marker in allowsCanonicalDestructive', function () {
+it('detects "0" as a valid agent marker in isAgentSession via container resolution', function () {
     guardEnv('CLAUDE_SESSION_ID', '0');
     Config::set('database.connections.sqlite.database', config('database-safety.canonical'));
 
-    $guard = app(DatabaseGuard::class);
-
-    expect($guard->allowsCanonicalDestructive())->toBeFalse();
+    expect(app(AgentSessionGuard::class)->isAgentSession())->toBeTrue();
 
     guardEnv('CLAUDE_SESSION_ID', null);
 });
 
-it('does not treat empty-string marker as present in allowsCanonicalDestructive', function () {
+it('does not treat empty-string marker as present in isAgentSession', function () {
     guardEnv('CLAUDE_SESSION_ID', '');
     Config::set('database.connections.sqlite.database', config('database-safety.canonical'));
 
-    $guard = app(DatabaseGuard::class);
-
-    expect($guard->allowsCanonicalDestructive())->toBeFalse();
+    expect(app(AgentSessionGuard::class)->isAgentSession())->toBeFalse();
 
     guardEnv('CLAUDE_SESSION_ID', null);
 });
@@ -609,53 +606,46 @@ it('does not false-positive when marker is absent from all sources', function ()
     }
     Config::set('database.connections.sqlite.database', config('database-safety.canonical'));
 
-    $guard = app(DatabaseGuard::class);
-
-    expect($guard->allowsCanonicalDestructive())->toBeFalse();
+    expect(app(AgentSessionGuard::class)->isAgentSession())->toBeFalse();
 });
 
-it('detects marker in $_ENV when $_SERVER has empty string (conflicting sources)', function () {
+it('detects marker in $_ENV when $_SERVER has empty string in isAgentSession (conflicting sources)', function () {
     $_SERVER['CLAUDE_SESSION_ID'] = '';
     $_ENV['CLAUDE_SESSION_ID'] = 'agent-session-01';
     putenv('CLAUDE_SESSION_ID=');
     Config::set('database.connections.sqlite.database', config('database-safety.canonical'));
 
-    $guard = app(DatabaseGuard::class);
-
-    expect($guard->allowsCanonicalDestructive())->toBeFalse();
+    expect(app(AgentSessionGuard::class)->isAgentSession())->toBeTrue();
 
     unset($_SERVER['CLAUDE_SESSION_ID'], $_ENV['CLAUDE_SESSION_ID']);
     putenv('CLAUDE_SESSION_ID');
 });
 
-it('detects marker only in getenv (process environment)', function () {
+it('detects marker only in getenv in isAgentSession (process environment)', function () {
     $_SERVER['CODEBUDDY_SESSION_ID'] = '';
     $_ENV['CODEBUDDY_SESSION_ID'] = '';
     putenv('CODEBUDDY_SESSION_ID=agent-session-02');
     Config::set('database.connections.sqlite.database', config('database-safety.canonical'));
 
-    $guard = app(DatabaseGuard::class);
-
-    expect($guard->allowsCanonicalDestructive())->toBeFalse();
+    expect(app(AgentSessionGuard::class)->isAgentSession())->toBeTrue();
 
     unset($_SERVER['CODEBUDDY_SESSION_ID'], $_ENV['CODEBUDDY_SESSION_ID']);
     putenv('CODEBUDDY_SESSION_ID');
 });
 
-it('detects either agent marker independently in allowsCanonicalDestructive', function () {
+it('detects either agent marker independently in isAgentSession', function () {
     Config::set('database.connections.sqlite.database', config('database-safety.canonical'));
-    $guard = app(DatabaseGuard::class);
 
     guardEnv('CLAUDE_SESSION_ID', 'claude-01');
-    expect($guard->allowsCanonicalDestructive())->toBeFalse();
+    expect(app(AgentSessionGuard::class)->isAgentSession())->toBeTrue();
     guardEnv('CLAUDE_SESSION_ID', null);
 
     guardEnv('CODEBUDDY_SESSION_ID', 'codebuddy-02');
-    expect($guard->allowsCanonicalDestructive())->toBeFalse();
+    expect(app(AgentSessionGuard::class)->isAgentSession())->toBeTrue();
     guardEnv('CODEBUDDY_SESSION_ID', null);
 });
 
-it('detects "0" as a valid agent marker in isAgentSession', function () {
+it('detects "0" as a valid agent marker in isAgentSession as an independent marker', function () {
     foreach (['CLAUDE_SESSION_ID', 'CODEBUDDY_SESSION_ID'] as $marker) {
         putenv($marker);
         unset($_ENV[$marker], $_SERVER[$marker]);
@@ -743,13 +733,14 @@ it('denies operator authorisation when an agent session marker is present', func
     guardEnv('UMA_OPERATOR_ACKNOWLEDGED', null);
 });
 
-it('authorises operator when no agent session and UMA_OPERATOR_ACKNOWLEDGED=yes', function () {
-    // Legitimate Trainer interactive process: no agent marker, operator acknowledged.
+it('retires operator acknowledgement: denies even with no agent session and UMA_OPERATOR_ACKNOWLEDGED=yes', function () {
+    // Decision 4 / O-3 (2026-12-17): the operator-acknowledgement path is
+    // retired, so a marker-free process with ACK=yes gains nothing.
     guardEnv('UMA_OPERATOR_ACKNOWLEDGED', 'yes');
 
     $agentGuard = app(AgentSessionGuard::class);
 
-    expect($agentGuard->isOperatorAuthorised())->toBeTrue();
+    expect($agentGuard->isOperatorAuthorised())->toBeFalse();
 
     guardEnv('UMA_OPERATOR_ACKNOWLEDGED', null);
 });
@@ -762,7 +753,8 @@ it('denies operator authorisation when no agent session and no acknowledgement',
     expect($agentGuard->isOperatorAuthorised())->toBeFalse();
 });
 
-it('detects UMA_OPERATOR_ACKNOWLEDGED in $_ENV when $_SERVER has empty string', function () {
+it('does not grant operator authorisation for UMA_OPERATOR_ACKNOWLEDGED in $_ENV when $_SERVER has empty string', function () {
+    // Decision 4 / O-3 (2026-12-17): the acknowledgement never grants authority.
     guardEnv('UMA_OPERATOR_ACKNOWLEDGED', null);
     $_SERVER['UMA_OPERATOR_ACKNOWLEDGED'] = '';
     $_ENV['UMA_OPERATOR_ACKNOWLEDGED'] = 'yes';
@@ -770,10 +762,32 @@ it('detects UMA_OPERATOR_ACKNOWLEDGED in $_ENV when $_SERVER has empty string', 
 
     $agentGuard = app(AgentSessionGuard::class);
 
-    expect($agentGuard->isOperatorAuthorised())->toBeTrue();
+    expect($agentGuard->isOperatorAuthorised())->toBeFalse();
 
     unset($_SERVER['UMA_OPERATOR_ACKNOWLEDGED'], $_ENV['UMA_OPERATOR_ACKNOWLEDGED']);
     putenv('UMA_OPERATOR_ACKNOWLEDGED');
+});
+
+it('refuses all five destructive commands for a markerless non-isolated role with both former signals', function () {
+    // Decision 4 / O-3 (2026-12-17): markerless, no role, both former signals set.
+    foreach (['CLAUDE_SESSION_ID', 'CODEBUDDY_SESSION_ID'] as $marker) {
+        guardEnv($marker, null);
+    }
+    guardEnv('UMA_DATABASE_ROLE', null);
+    guardEnv('UMA_ALLOW_CANONICAL_DESTRUCTIVE', 'true');
+    guardEnv('UMA_OPERATOR_ACKNOWLEDGED', 'yes');
+    Config::set('database.connections.sqlite.database', config('database-safety.canonical'));
+
+    $guard = app(DatabaseGuard::class);
+    expect($guard->allowsCanonicalDestructive())->toBeFalse();
+
+    foreach (['migrate:fresh', 'migrate:refresh', 'migrate:reset', 'migrate:rollback', 'db:wipe'] as $command) {
+        expect(fn () => $guard->assertCommandSafe($command, ['--database' => 'sqlite']))
+            ->toThrow(DatabaseSafetyViolation::class);
+    }
+
+    guardEnv('UMA_ALLOW_CANONICAL_DESTRUCTIVE', null);
+    guardEnv('UMA_OPERATOR_ACKNOWLEDGED', null);
 });
 
 it('does not treat "0" as UMA_OPERATOR_ACKNOWLEDGED=yes', function () {

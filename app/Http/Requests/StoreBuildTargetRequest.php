@@ -155,11 +155,13 @@ class StoreBuildTargetRequest extends FormRequest
     }
 
     /**
-     * Whether the whole target is unset: no purpose, no band, no numbers.
+     * Whether the whole target is unset: no purpose, no band, no numbers, no skill priorities.
      *
      * The state the form's own message offers, and the state the wizard's model already supports. It
      * is read before validation, so `rules()` can require nothing from an empty target and `payload()`
-     * can answer null rather than an invented list of zeroes.
+     * can answer null rather than an invented list of zeroes. A priority names an intent, so a posted
+     * priority list is a real target and takes the all-or-nothing field requirements with it (D05);
+     * the four entered ceilings stay outside this check (`ADR-0025`).
      */
     public function isEmptyTarget(): bool
     {
@@ -171,6 +173,12 @@ class StoreBuildTargetRequest extends FormRequest
 
         foreach ((array) $this->input('targets', []) as $value) {
             if ($value !== null && $value !== '') {
+                return false;
+            }
+        }
+
+        foreach ((array) $this->input('skill_priorities', []) as $name) {
+            if (is_string($name) && trim($name) !== '') {
                 return false;
             }
         }

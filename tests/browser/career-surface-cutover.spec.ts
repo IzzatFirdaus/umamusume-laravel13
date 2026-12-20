@@ -1,5 +1,6 @@
 import { test, expect } from './support/base-test';
 import { deleteRun } from '../utils/delete-run';
+import { openIdentitySettings } from '../utils/identity-disclosure';
 
 /*
  * F1, the career surface cutover: no normal navigation path may open the 2.0.0 run-detail page
@@ -110,21 +111,52 @@ test('the Cockpit keeps its own 2.0 decision links after the cutover', async ({ 
     await expect(page.getByRole('link', { name: /^Inheritance/ })).toBeVisible();
 });
 
-test('the Cockpit carries the door to the Career Result', async ({ page }) => {
-    await openCareersAndSelectRun(page);
+/**
+ * Move the run just created to `Completed` or `Retired` through the run settings' own status form.
+ */
+async function setRunStatus(page: import('@playwright/test').Page, status: 'Completed' | 'Retired'): Promise<void> {
+    await openIdentitySettings(page);
+    const form = page.locator('form', { has: page.getByRole('button', { name: 'Change status' }) });
+    await form.locator('select[name="status"]').selectOption(status);
+    await Promise.all([
+        page.waitForLoadState('domcontentloaded'),
+        form.getByRole('button', { name: 'Change status' }).click(),
+    ]);
+}
 
-    // D14 ruled a screen reachable only by URL a defect. The Career Result's one door was the 2.0.0
-    // record page's header, so it needed a 2.0 door of its own: the left column, beside the timeline.
-    const door = page.getByRole('link', { name: 'Career Result' });
-    await expect(door).toBeVisible();
+test('the Cockpit carries the door to the Career result only once the career has ended (D11, F8)', async ({ page }) => {
+    await createUnityCupRun(page);
+    const cockpitUrl = page.url();
 
-    const box = await door.boundingBox();
-    expect(box?.height ?? 0, 'the Career Result door is not sized to the 44px contract').toBeGreaterThanOrEqual(44);
+    // Active: no Career result door anywhere on the Cockpit (the stepper has no Result step either).
+    await expect(page.getByRole('link', { name: 'Career result' })).toHaveCount(0);
 
-    await door.click();
+    // Completed: the door is present, named in the sentence case, sized to the 44px contract and
+    // lands on the Result screen.
+    await setRunStatus(page, 'Completed');
+    await page.goto(cockpitUrl, { waitUntil: 'domcontentloaded' });
+    await page.locator('#app > *').first().waitFor();
+    const completedDoor = page.getByRole('link', { name: 'Career result' }).first();
+    await expect(completedDoor).toBeVisible();
+    const completedBox = await completedDoor.boundingBox();
+    expect(completedBox?.height ?? 0, 'the Career result door is not sized to the 44px contract').toBeGreaterThanOrEqual(44);
+    await completedDoor.click();
     await page.waitForURL(/\/result$/, WRITE);
     await page.locator('#app > *').first().waitFor();
     expect(await page.title()).toMatch(/^Career result: /);
+
+    // Retired: the same door is offered (D11: both terminal states read `careerHasEnded`), and its
+    // Result screen states the retired absence.
+    await page.goto(cockpitUrl, { waitUntil: 'domcontentloaded' });
+    await page.locator('#app > *').first().waitFor();
+    await setRunStatus(page, 'Retired');
+    await page.goto(cockpitUrl, { waitUntil: 'domcontentloaded' });
+    await page.locator('#app > *').first().waitFor();
+    await expect(page.getByRole('link', { name: 'Career result' }).first()).toBeVisible();
+    await page.getByRole('link', { name: 'Career result' }).first().click();
+    await page.waitForURL(/\/result$/, WRITE);
+    await page.locator('#app > *').first().waitFor();
+    await expect(page.getByRole('heading', { name: 'This career was retired' })).toBeVisible();
 });
 
 test('the whole selection flow works from the keyboard and reflows at 320 px', async ({ page }) => {

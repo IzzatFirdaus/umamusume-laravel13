@@ -119,6 +119,18 @@ function closeMore(): void {
     void nextTick(() => moreSummary.value?.focus());
 }
 
+// Escape while More is open belongs to More alone: the page's own window-level Escape handlers
+// (TrainingDetail goes back a turn) must not also run for the same key press (D03).
+function onMoreEscape(event: KeyboardEvent): void {
+    if (!moreOpen.value) {
+        return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    closeMore();
+}
+
 function onMoreToggle(event: Event): void {
     const node = event.target as HTMLDetailsElement | null;
 
@@ -701,7 +713,7 @@ const moreIsCurrent = computed(() =>
                 :open="moreOpen"
                 class="min-w-max flex-1"
                 @toggle="onMoreToggle"
-                @keydown.esc="closeMore"
+                @keydown.esc="onMoreEscape"
             >
                 <summary
                     ref="moreSummary"

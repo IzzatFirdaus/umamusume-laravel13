@@ -160,8 +160,16 @@ test('filters by kind and clears back to every entry', async ({ page }) => {
 test('groups the log by phase and keeps the finale block outside the grid', async ({ page }) => {
     await openTimeline(page);
 
+    // D10: the phase grouping is a plain count list, not empty disclosures.
     for (const phase of ['Junior Year', 'Classic Year', 'Senior Year', 'After the grid']) {
-        await expect(page.locator('summary', { hasText: phase })).toBeVisible();
+        await expect(page.getByText(new RegExp(`^${phase}`)).first()).toBeVisible();
+    }
+    await expect(page.locator('section[aria-labelledby="timeline-phase-heading"] details')).toHaveCount(0);
+
+    const section = page.locator('section[aria-labelledby="timeline-phase-heading"]');
+    await expect(section.locator('details')).toHaveCount(0);
+    for (const name of ['Junior Year', 'Classic Year', 'Senior Year', 'After the grid']) {
+        await expect(section.getByText(new RegExp(`^${name}`))).toBeVisible();
     }
 });
 
@@ -295,4 +303,16 @@ test('says 1 entry for one entry, never 1 entries (E-22)', async ({ page }) => {
 
     await expect(page.getByText(/\b1 entries\b/)).toHaveCount(0);
     await expect(page.getByText(/1 entry\b/).first()).toBeVisible();
+});
+
+test('shows phase counts as text and offers the Result link only when the career has ended (D10, D11)', async ({ page }) => {
+    await openTimeline(page);
+
+    // D10: every phase is a count, never an expandable disclosure with an empty body.
+    const phase = page.locator('section[aria-labelledby="timeline-phase-heading"]');
+    await expect(phase.locator('details')).toHaveCount(0);
+
+    // D11: an Active career sees the unavailable reason instead of a live Career result link.
+    await expect(page.getByRole('link', { name: 'Career result' })).toHaveCount(0);
+    await expect(page.getByText(/Career result: Available when the career is completed/)).toBeVisible();
 });

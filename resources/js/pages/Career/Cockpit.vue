@@ -57,6 +57,7 @@ import { Deferred, Head, router } from '@inertiajs/vue3';
 import { TURN_ENTRY_ENERGY_BANDS as energyBands, TURN_ENTRY_ENERGY_STATES as energyStates, TURN_ENTRY_STAT_FIELDS as statFields } from '../../domain/turnEntryFields';
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useVisitState } from '../../composables/useVisitState';
+import { careerHasEnded } from '../../lib/career/resultAvailability';
 
 interface Header {
     scenario_label: string;
@@ -237,7 +238,7 @@ const props = defineProps<{
     performance?: Performance;
 }>();
 
-const { visiting, visitFailed } = useVisitState();
+const { visiting, visitFailed, visitOutcome } = useVisitState();
 const entryAlert = ref<HTMLElement | null>(null);
 // Let the shell finish its navigation heading focus before announcing this exception.
 onMounted(() => {
@@ -277,7 +278,9 @@ const reloadPerformance = (event: MouseEvent): void => {
     });
 };
 
-const empty = computed(() => props.header.turn === 0);
+// U4: the empty state is an Active run's prompt to record a first turn. A closed run with no turns
+// is not waiting for one, so it states its outcome and never offers the Training screen.
+const empty = computed(() => props.run.status === 'Active' && props.header.turn === 0);
 
 // The door an objective can be settled at, read off the grid's own entries rather than from a second
 // route table. The grid already owns the href, and a due obligation with no door renders none.
@@ -519,8 +522,10 @@ const recommendation = computed((): RecommendedAction | null => {
 
 /**
  * The page head's single primary action, which is the same action the advisor's rail states once
- * (HFW annotation 1). A fresh career has nothing to recommend and a retired one has no result to open,
- * so both render no primary at all rather than an invented one.
+ * (HFW annotation 1). A fresh career has nothing to recommend, so it renders no primary at all
+ * rather than an invented one. Once the career has ended the primary is the Career result door,
+ * for both terminal states: F8 aligns this with `whereToGo`, the stepper and the Timeline, which
+ * all read `careerHasEnded` (D11).
  */
 const headAction = computed((): { label: string; href: string } | null => {
     if (isActive.value) {
@@ -536,7 +541,7 @@ const headAction = computed((): { label: string; href: string } | null => {
         };
     }
 
-    return props.run.status === 'Completed'
+    return careerHasEnded(props.run.status)
         ? { label: 'Career result', href: props.run.result_url }
         : null;
 });
@@ -691,17 +696,28 @@ const teamBurstCountdown = computed((): string | null => {
  * from the route table. HFW parity for all four variants; Unity Cup's own keybox names it.
  */
 const whereToGo = computed((): { label: string; href: string }[] => {
-    const links: { label: string; href: string }[] = [{ label: 'Training decision', href: props.run.training_url }];
-    const race = props.actions.find((action) => action.key === 'race');
+    const links: { label: string; href: string }[] = [];
 
-    if (race !== undefined) {
-        links.push({ label: 'Race decision', href: race.href });
+    // U4: the turn doors belong to an Active run; the stepper already withholds Training once the
+    // career has ended, and this card has to agree with it.
+    if (isActive.value) {
+        links.push({ label: 'Training decision', href: props.run.training_url });
+        const race = props.actions.find((action) => action.key === 'race');
+
+        if (race !== undefined) {
+            links.push({ label: 'Race decision', href: race.href });
+        }
     }
 
     links.push({ label: 'Skills planner', href: props.run.skills_url });
     links.push({ label: 'Run deck', href: props.run.deck_url });
     links.push({ label: 'Timeline', href: props.run.timeline_url });
-    links.push({ label: 'Career result', href: props.run.result_url });
+
+    // D11: Career result is a live door only once the career has ended, the same rule the stepper
+    // and the Timeline header read.
+    if (careerHasEnded(props.run.status)) {
+        links.push({ label: 'Career result', href: props.run.result_url });
+    }
 
     return links;
 });
@@ -806,8 +822,9 @@ const composesTeamPanel = computed(
 /*
  * The three run states. The Cockpit is a decision surface while a career is being played, and a summary
  * of one that has ended once it has not, so the top of the screen switches on `run.status` and names the
- * state in the DOM for the specs to read. `Retired` keeps the Completed shape and loses the Result door,
- * because a retired career has no finished result to open.
+ * state in the DOM for the specs to read. `Retired` keeps the Completed shape and, like Completed,
+ * carries the Career result door: a retired career's Result screen states the absence rather than
+ * hiding the history (D11).
  */
 const runState = computed((): string => props.run.status.toLowerCase());
 const isActive = computed((): boolean => props.run.status === 'Active');
@@ -891,8 +908,8 @@ const jumpToShop = (): void => {
                         All careers
                     </LinkButton>
                     <!-- The same action the advisor states once, never a second recommendation. A
-                         fresh career recommends nothing and a retired one has no result, so both
-                         render no filled action at all. -->
+                         fresh career recommends nothing, so it renders no filled action at all; an
+                         ended career renders the Career result door (D11). -->
                     <LinkButton v-if="headAction !== null" :href="headAction.href" variant="primary" size="sm">
                         {{ headAction.label }}
                     </LinkButton>
@@ -906,8 +923,8 @@ const jumpToShop = (): void => {
             <a href="/training-runs" class="inline-flex min-h-11 items-center underline">Check all careers</a> before trying again.
         </p>
         <p v-if="visiting" role="status" class="mb-4 text-sm text-ink-muted">Loading…</p>
-        <p v-if="visitFailed" role="alert" class="mb-4 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
-            That screen did not load. Nothing was saved; try again.
+        <p v-if="visitFailed && visitOutcome === 'unknown'" role="alert" class="mb-4 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
+            That screen did not load. Try again.
         </p>
 
 
@@ -915,7 +932,9 @@ const jumpToShop = (): void => {
 
         <!-- The empty state names what is missing, why it matters and what to do (plan §10). It sits
              above the grid rather than replacing it: the grid's own entries are still the doors, and
-             the advisor's refusal is a real state rather than a blank. -->
+             the advisor's refusal is a real state rather than a blank. Gated by `isActive` so a
+             closed career with no recorded turn states its outcome instead of offering a first turn
+             (UX audit U4). -->
         <Section
             v-if="empty"
             id="career-empty-heading"
@@ -956,8 +975,10 @@ const jumpToShop = (): void => {
                     <p class="k">Turn</p>
                     <!-- DOMAIN OVERRIDE (DM-1): a completed run is past the 72-turn grid, so the
                          tile prints the stored turn alone, the way the HFW prints "Turn 75", and
-                         not the finale-phase phrase the grid's denominator would force. -->
-                    <p v-if="props.run.status === 'Completed'" class="v font-mono tabular-nums">{{ props.header.turn }}</p>
+                         not the finale-phase phrase the grid's denominator would force. U4: a
+                         completed run with no recorded turn keeps the absence phrase rather than
+                         printing a count of 0. -->
+                    <p v-if="props.run.status === 'Completed' && props.header.turn > 0" class="v font-mono tabular-nums">{{ props.header.turn }}</p>
                     <p v-else class="v font-mono tabular-nums">{{ turnPhrase }}</p>
                     <p
                         v-if="turnDisagreement !== null"

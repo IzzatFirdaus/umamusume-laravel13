@@ -19,7 +19,9 @@ declare(strict_types=1);
 $documents = [
     'errors.404' => ['That page does not exist', 'nothing was lost'],
     'errors.419' => ['Your session timed out', 'Your last saved turn is unaffected.'],
-    'errors.500' => ['Something went wrong on our side', 'no data was'],
+    // D04: the 500 no longer promises that nothing changed. A failed request may already have
+    // saved its change, so the copy names that unconfirmed outcome and points at a history check.
+    'errors.500' => ['Something went wrong on our side', 'may already have saved its change'],
 ];
 
 foreach ($documents as $view => [$headline, $dataLossLine]) {
@@ -48,4 +50,16 @@ it('offers exactly three exits on the 419 and the 500, and one filled of the thr
 
         expect($anchors)->toBeGreaterThanOrEqual(3, "{$view} does not offer three exits");
     }
+});
+
+it('removes the blanket unchanged assurance from the 500 document', function (): void {
+    // D04: an uncaught request may have committed before the error page rendered, so the 500 may
+    // not promise that data was unchanged. The table row names the unconfirmed outcome and a check.
+    $html = view('errors.500')->render();
+
+    expect($html)
+        ->not->toContain('no data was')
+        ->not->toContain('Unchanged by the failed request.')
+        ->toContain('Not guaranteed to be unchanged')
+        ->toContain('check the record before trying again');
 });

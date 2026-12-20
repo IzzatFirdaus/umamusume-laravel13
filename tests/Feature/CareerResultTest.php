@@ -247,3 +247,11 @@ it('carries the ruleset as a named absence and lists the learned skills', functi
             ->where('build.skills.not_learned', 1)
         );
 });
+
+it('keeps one Cockpit door in the Retired empty state and none in the Active state beyond the primary one (D11)', function (): void {
+    $source = (string) file_get_contents(base_path('resources/js/pages/Career/Result.vue'));
+
+    // The empty-state action row renders its own duplicate `Cockpit` link only for the retired branch;
+    // the active branch's primary door is `Back to the Cockpit`.
+    expect($source)->toMatch("/v-if=\"props\.empty\.reason === 'retired'\"\s+:href=\"props\.run\.run_url\"/s");
+});

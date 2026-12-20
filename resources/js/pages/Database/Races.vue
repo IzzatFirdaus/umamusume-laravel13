@@ -18,8 +18,9 @@
  * line, because the calendar holds 410 rows under 304 titles and a row without its position is
  * indistinguishable from its sibling.
  */
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import { detailHrefWithOrigin } from '../../lib/catalogOrigin';
 import AbsenceValue from '../../components/AbsenceValue.vue';
 import BaseButton from '../../components/Form/BaseButton.vue';
 import BaseInput from '../../components/Form/BaseInput.vue';
@@ -78,6 +79,16 @@ const props = defineProps<{
  * values the table stores: the search matches the race title, and the three selects read `tier`,
  * `surface` and `distance_band`. Clear returns to the un-narrowed table.
  */
+const page = usePage();
+
+/**
+ * The race detail address, carrying this list's applied query (search, facets, sort, direction,
+ * page, pageSize) and the origin marker, so the detail's breadcrumb can restore the chosen order
+ * and page (D15).
+ */
+const detailHref = (id: number): string =>
+    detailHrefWithOrigin(`/database/races/${id}`, page.url, '/database/races');
+
 const q = ref(props.filters.q ?? '');
 const grade = ref(props.filters.grade ?? '');
 const surface = ref(props.filters.surface ?? '');
@@ -350,7 +361,7 @@ function goToPage(page: number): void {
                         <tbody>
                             <tr v-for="slot in props.slots.data" :key="slot.id">
                                 <th scope="row" class="font-semibold text-ink-strong">
-                                    <Link :href="`/database/races/${slot.id}`" class="inline-flex min-h-11 items-center text-ink-strong underline">
+                                    <Link :href="detailHref(slot.id)" class="inline-flex min-h-11 items-center text-ink-strong underline">
                                         {{ slot.title }}
                                     </Link>
                                     <span

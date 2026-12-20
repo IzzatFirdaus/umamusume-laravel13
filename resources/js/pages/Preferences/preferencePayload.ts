@@ -57,3 +57,29 @@ export function committedReceipt(flash: Record<string, unknown>, snapshot: Appea
 
     return before !== null && after !== null && before.epoch === after.epoch && after.counter === before.counter + 1n;
 }
+
+/**
+ * D23: the layout reset saves the CONFIRMED baseline plus the layout fields only, never the whole
+ * current draft. Unrelated unsaved edits in the form (a pending default, theme, accent) therefore
+ * stay local and dirty instead of being submitted by a layout reset.
+ */
+export function layoutResetDraft(baseline: PreferenceDraft): PreferenceDraft {
+    return {
+        theme: baseline.theme,
+        failure_estimate: baseline.failure_estimate,
+        settings: {
+            default_scenario: baseline.settings.default_scenario,
+            recommendation_aggressiveness: baseline.settings.recommendation_aggressiveness,
+            stat_target_defaults: { ...baseline.settings.stat_target_defaults },
+            language: baseline.settings.language,
+            dashboard_layout: 'standard',
+            dashboard_hidden_cards: [],
+            character_accent: baseline.settings.character_accent,
+        },
+    };
+}
+
+/** The request body for the layout reset, built from the confirmed baseline. */
+export function buildResetPayload(baseline: PreferenceDraft) {
+    return buildPreferencePayload(layoutResetDraft(baseline), baseline);
+}

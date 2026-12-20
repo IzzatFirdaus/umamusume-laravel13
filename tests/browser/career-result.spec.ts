@@ -209,3 +209,31 @@ test('an already-saved career offers View veteran rather than Save Veteran', asy
     await expect(door).toBeVisible();
     await expect(door).toHaveAttribute('href', /\/veterans\/\d+$/);
 });
+
+test('keeps one Cockpit door in each unfinished empty state (D11)', async ({ page }) => {
+    await createRun(page);
+    const runUrl = createdRunUrls[createdRunUrls.length - 1];
+    await page.goto(`${runUrl}/result`, { waitUntil: 'domcontentloaded' });
+    await page.locator('#app > *').first().waitFor();
+
+    // Active: exactly one link in the empty section, the primary Back to the Cockpit, and it lands on
+    // the run's Cockpit. `{ exact: true }` keeps `Back to the Cockpit` out of the `Cockpit` match.
+    const empty = page.locator('section[aria-labelledby="result-empty-heading"]');
+    await expect(empty.getByRole('link', { name: 'Back to the Cockpit', exact: true })).toBeVisible();
+    await expect(empty.getByRole('link')).toHaveCount(2);
+    await expect(empty.getByRole('link', { name: 'Cockpit', exact: true })).toHaveCount(0);
+    await expect(empty.getByRole('link', { name: 'Back to the Cockpit', exact: true })).toHaveAttribute('href', `${runUrl}/cockpit`);
+    await empty.getByRole('link', { name: 'Back to the Cockpit', exact: true }).click();
+    await page.waitForURL(/\/cockpit$/, WRITE);
+
+    // Retired: the read-only Cockpit link is the only generic `Cockpit` door in the section.
+    await page.goto(`${runUrl}/result`, { waitUntil: 'domcontentloaded' });
+    await page.locator('#app > *').first().waitFor();
+    await setStatus(page, 'Retired');
+    await page.goto(`${runUrl}/result`, { waitUntil: 'domcontentloaded' });
+    await page.locator('#app > *').first().waitFor();
+    const retired = page.locator('section[aria-labelledby="result-empty-heading"]');
+    await expect(retired.getByRole('link', { name: 'Cockpit', exact: true })).toHaveCount(1);
+    await expect(retired.getByRole('link', { name: 'Cockpit', exact: true })).toHaveAttribute('href', `${runUrl}/cockpit`);
+    await expect(retired.getByRole('link', { name: 'Back to the Cockpit', exact: true })).toHaveCount(0);
+});

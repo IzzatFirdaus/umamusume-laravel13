@@ -152,7 +152,7 @@ const pinkValues: { label: string; value: string }[] = [
     { label: '★1', value: '+1 grade' },
     { label: '★4', value: '+2 grades' },
     { label: '★7', value: '+3 grades' },
-    { label: '★10–18', value: '+4 grades' },
+    { label: '★10 to ★18', value: '+4 grades' },
 ];
 
 const inheritanceLoop: { step: string; what: string }[] = [

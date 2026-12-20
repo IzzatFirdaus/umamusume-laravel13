@@ -533,3 +533,19 @@ it('points the no-position absence at the screen that can record the turn', func
             ->where('groups.upcoming.empty', fn (string $line): bool => str_contains($line, 'Record the first turn from the Cockpit'))
             ->where('groups.optional.empty', fn (string $line): bool => str_contains($line, 'Record the first turn from the Cockpit')));
 });
+
+it('states each held figure with a short visible reason and the shared limit once (D19)', function (): void {
+    $source = (string) file_get_contents(resource_path('js/pages/Career/RacePlanner.vue'));
+
+    // Each N/A carries a short visible reason beside it; the shared limitation appears once.
+    expect($source)->toContain('No win figure is computed.')
+        ->and($source)->toContain('No risk figure is computed.')
+        ->and($source)->toContain('No readiness band is computed.')
+        ->and(substr_count($source, 'heldLimit'))->toBe(2)
+        ->and($source)->toContain('const heldLimit = ')
+        // One policy paragraph, not three copies of the controller blocker: the full title stays in
+        // each figure's `title` (ADR-0016 payload), never repeated as visible text.
+        ->and(substr_count($source, 'props.held.win_probability.title }}</p>'))->toBe(0)
+        ->and($source)->toContain('props.deadline.alert !== null">Mandatory race whose turn has arrived:')
+        ->and($source)->toContain('Next mandatory race: ');
+});

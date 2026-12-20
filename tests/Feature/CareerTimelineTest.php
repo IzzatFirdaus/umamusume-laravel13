@@ -408,3 +408,25 @@ it('ships the run position the undo label falls back to (R7-32)', function (): v
             // The rail carries the three logged turns, and `latestLoggedTurn` prefers them.
             ->has('entries', 3));
 });
+
+it('sends the run status so the Timeline and stepper share the Result availability rule (D11)', function (): void {
+    $active = timelineRun();
+    $completed = timelineRun(['status' => RunStatus::Completed]);
+
+    $this->get(route('runs.timeline', $active))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('run.status', 'Active'));
+
+    $this->get(route('runs.timeline', $completed))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('run.status', 'Completed'));
+});
+
+it('renders phase counts as a plain list, never an empty disclosure (D10)', function (): void {
+    $source = (string) file_get_contents(base_path('resources/js/pages/Career/Timeline.vue'));
+
+    expect($source)->not->toContain('<details class="mt-2">')
+        ->and($source)->toContain("phaseCount('Classic')")
+        ->and($source)->toContain("phaseCount('Senior')")
+        ->and($source)->toContain("phaseCount('After the grid')");
+});

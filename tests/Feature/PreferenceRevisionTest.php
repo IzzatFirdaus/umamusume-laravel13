@@ -62,3 +62,35 @@ it('keeps corrupt revision state intact when initialization is requested again',
     Preference::initializeRevision('fresh-0');
     expect(Preference::revision())->toBe('corrupt');
 });
+
+it('refuses a stale HTTP baseline with the visible message and leaves stored preferences untouched', function (): void {
+    // P-1: the save route's stale-baseline refusal as the form observes it: redirect back, a
+    // `preferences` validation error, the unconfirmed outcome and the error flash copy, with every
+    // stored preference row (revision included) byte-for-byte unchanged.
+    Preference::initializeRevision('epoch-0');
+    Preference::put('theme', 'dark');
+    Preference::put('failure_estimate', 'off');
+    Preference::putSettings(['character_accent' => 'gold-ship', 'language' => 'en']);
+    Preference::advanceRevision('epoch-0'); // now epoch-1
+
+    $before = Preference::query()->orderBy('key')->pluck('value', 'key')->all();
+
+    $response = $this->from('/preferences')
+        ->withHeader('X-TrainerDesk-Preferences-Baseline', 'epoch-0')
+        ->putJson('/preferences', [
+            'theme' => 'light',
+            'failure_estimate' => 'on',
+            'settings' => ['character_accent' => 'rice-shower'],
+        ], ['Accept' => 'text/html']);
+
+    $response->assertRedirect('/preferences')
+        ->assertSessionHasErrors('preferences')
+        ->assertSessionHas('preferencesOutcome', 'unconfirmed');
+
+    // The controller flashes `preferencesSavedRevision => null`; `assertSessionHas(key, null)` only
+    // checks presence, so the value is read directly.
+    expect(session('preferencesSavedRevision'))->toBeNull()
+        ->and(session('error'))->toBe('These preferences have changed or are unavailable. Reload the page before saving again.')
+        ->and(Preference::query()->orderBy('key')->pluck('value', 'key')->all())->toBe($before)
+        ->and(Preference::revision())->toBe('epoch-1');
+});

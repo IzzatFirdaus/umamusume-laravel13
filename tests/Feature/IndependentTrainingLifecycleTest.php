@@ -126,8 +126,11 @@ it('does not let the completion scheduler overlap itself', function (): void {
     // edit that drops the guard fails a test rather than only a review.
     $source = file_get_contents(base_path('bootstrap/app.php'));
 
+    // The registration may be one line or a fluent chain across lines: pin the
+    // command, cadence and overlap guard in order, allowing only whitespace
+    // between them, but no other method and no other command in between.
     expect($source)->toMatch(
-        "/independent-training:complete'\)->everyMinute\(\)->withoutOverlapping\(\)/"
+        "/independent-training:complete'\)\s*->\s*everyMinute\(\)\s*->\s*withoutOverlapping\(\)/"
     );
 });
 

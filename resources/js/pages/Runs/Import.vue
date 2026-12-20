@@ -497,7 +497,7 @@ function confirmImport(): void {
                 page.props.flash = { ...page.props.flash, status: null };
                 return;
             }
-            // runs.show redirects again. The original flash may have expired by the Cockpit.
+            // The run-record door redirects again. The original flash may have expired by the Cockpit.
             const run = page.props.run as { id: number; umamusume_id: number; scenario: string | null; status: string; import_label: string | null; notes: string | null } | undefined;
             const status = page.props.flash?.status;
             const matches = page.component === 'Career/Cockpit' && run && typeof run.import_label === 'string'

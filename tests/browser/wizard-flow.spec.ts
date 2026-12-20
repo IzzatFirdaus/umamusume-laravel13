@@ -55,7 +55,7 @@ test('a user can complete the setup wizard from scenario to a created run', asyn
     // label says so (UX-02: the roster door no longer claims to continue to the target it does not open).
     await page.locator('[data-trainee-card]').first().click();
     await expect(page.getByText(/Trainee set:/)).toBeVisible();
-    await clickPrimary(page, /^Review .* aptitudes and choose a form$/);
+    await clickPrimary(page, 'Review profile');
     await expect(page).toHaveURL(/\/career\/setup\/trainee\/[^/]+$/);
 
     // Step 2's read screen. Its chips read the same draft: step 1 saved, step 2 current and saved, so

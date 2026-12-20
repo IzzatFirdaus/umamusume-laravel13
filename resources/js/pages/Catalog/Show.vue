@@ -20,8 +20,9 @@ import ArtworkSlot from '../../components/ArtworkSlot.vue';
 import AbsenceValue from '../../components/AbsenceValue.vue';
 import SparkChip from '../../components/SparkChip.vue';
 import { LinkButton } from '../../components/Form';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import { returnHref } from '../../lib/catalogOrigin';
 
 interface Alias {
     alias: string;
@@ -139,6 +140,29 @@ const props = defineProps<{
     carry_url: string;
 }>();
 
+const page = usePage();
+
+/**
+ * The list this detail was opened from (D15): allowlisted to the two trainee catalogue URLs, the
+ * same shape as `Skills/Show.vue`. Anything else falls back to the library list, so a crafted link
+ * cannot turn the way back into an arbitrary redirect. The applied query (filters, page, pageSize)
+ * rides along; only the `from` marker is dropped.
+ */
+const backHref = computed<string>(() =>
+    returnHref(page.url, ['/umamusume', '/database/trainees'], '/umamusume'),
+);
+
+/** The costume-form switch keeps the detail's query (origin, list state, show_unconfirmed). */
+function samePageHref(overrides: Record<string, string>): string {
+    const params = new URL(page.url, 'http://localhost').searchParams;
+    for (const [key, value] of Object.entries(overrides)) {
+        params.set(key, value);
+    }
+    const query = params.toString();
+
+    return query === '' ? `/umamusume/${props.trainee.slug}` : `/umamusume/${props.trainee.slug}?${query}`;
+}
+
 const activeCard = computed<Card | null>(
     () => props.cards.find((card) => card.id === props.activeCardId) ?? props.cards[0] ?? null,
 );
@@ -161,13 +185,7 @@ const formCountLabel = (count: number): string => (count === 1 ? 'form' : 'forms
 const turnLabel = (count: number): string => (count === 1 ? 'turn' : 'turns');
 
 function formHref(id: number): string {
-    const params = new URLSearchParams({ form: String(id) });
-
-    if (props.showUnconfirmed) {
-        params.set('show_unconfirmed', '1');
-    }
-
-    return `/umamusume/${props.trainee.slug}?${params.toString()}`;
+    return samePageHref(props.showUnconfirmed ? { form: String(id), show_unconfirmed: '1' } : { form: String(id) });
 }
 
 // The five stats the client trains, in the client's own order (`UMAMUSUME_REFERENCE.md` §1.3.1).
@@ -189,7 +207,7 @@ const cardH2 = 'text-base font-bold text-ink-strong';
     <AppLayout
         :breadcrumb="[
             { label: 'Database', href: '/database' },
-            { label: 'Trainees', href: '/umamusume' },
+            { label: 'Trainees', href: backHref },
             { label: props.trainee.name },
         ]"
     >
@@ -204,7 +222,7 @@ const cardH2 = 'text-base font-bold text-ink-strong';
                     : props.trainee.name"
             >
                 <template #actions>
-                    <LinkButton href="/umamusume" variant="secondary">Back to catalog</LinkButton>
+                    <LinkButton :href="backHref" variant="secondary">Back to catalog</LinkButton>
                 </template>
             </PageHeader>
         </template>
@@ -484,7 +502,7 @@ const cardH2 = 'text-base font-bold text-ink-strong';
                     <p v-if="props.hiddenFormCount > 0" class="mt-2 text-xs text-ink-muted">
                         {{ props.hiddenFormCount }} {{ formCountLabel(props.hiddenFormCount) }} hidden as unconfirmed ·
                         <Link
-                            :href="`/umamusume/${props.trainee.slug}?show_unconfirmed=1`"
+                            :href="samePageHref({ show_unconfirmed: '1' })"
                             class="text-ink-strong underline"
                         >Show unconfirmed forms</Link>
                     </p>

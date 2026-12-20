@@ -9,7 +9,7 @@
  * Props: cards with stages (same shape as detail page's effectStages).
  * Emits: close
  */
-import { computed } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import ArtworkSlot from '../ArtworkSlot.vue';
 import RarityChip from '../RarityChip.vue';
 import SupportTypeMark from './SupportTypeMark.vue';
@@ -46,7 +46,22 @@ interface Props {
 }
 
 const props = defineProps<Props>();
-defineEmits<{ close: [] }>();
+const emit = defineEmits<{ close: [] }>();
+
+/*
+ * D02: the comparison opens as an in-page labelled region (not a dialog role with no focus entry).
+ * Its heading receives focus after render and is scrolled into view, so the result a Trainer just
+ * asked for is never 3,800 px below the button. Close and Escape emit `close`; the catalog restores
+ * focus to the trigger (or a valid fallback).
+ */
+const heading = ref<HTMLElement | null>(null);
+
+onMounted(() => {
+    void nextTick(() => {
+        heading.value?.focus();
+        heading.value?.scrollIntoView({ block: 'start' });
+    });
+});
 
 /**
  * Get all unique effect IDs across all cards for column headers.
@@ -103,17 +118,16 @@ const getStage = (card: { stages: EffectStage[] }, effectId: number): EffectStag
 </script>
 
 <template>
-    <div class="card" tabindex="-1" role="dialog" aria-labelledby="compare-heading" @keydown.escape="$emit('close')">
+    <section class="card" role="region" aria-labelledby="compare-heading" @keydown.escape="emit('close')">
         <div class="flex items-center justify-between gap-3 mb-4">
-            <h2 id="compare-heading" class="text-lg font-semibold text-ink-strong">
+            <h2 id="compare-heading" ref="heading" tabindex="-1" class="text-lg font-semibold text-ink-strong">
                 Compare {{ props.cards.length }} cards
             </h2>
             <button
                 type="button"
-                autofocus
                 class="min-h-11 min-w-11 rounded-md border border-rule bg-raised px-3 text-sm font-semibold text-ink hover:bg-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 aria-label="Close comparison"
-                @click="$emit('close')"
+                @click="emit('close')"
             >
                 Close
             </button>
@@ -171,5 +185,5 @@ const getStage = (card: { stages: EffectStage[] }, effectId: number): EffectStag
                 stated anchor and the highest stated anchor is the cap, never an interpolation.
             </span>
         </p>
-    </div>
+    </section>
 </template>

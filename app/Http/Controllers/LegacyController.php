@@ -195,7 +195,11 @@ class LegacyController extends Controller
                             array_keys($hintCounts),
                             array_values($hintCounts),
                         )),
-                    'builder_url' => route('legacy.builder', $run),
+                    // D13: a finished run's builder only redirects back to its record, so the Open door
+                    // is the builder only while the run is still Active and the frozen record otherwise.
+                    'builder_url' => $run->status === RunStatus::Active
+                        ? route('legacy.builder', $run)
+                        : route('legacy.compare', ['runs' => [$run->id]]),
                     'compare_url' => route('legacy.compare', ['runs' => [$run->id]]),
                 ];
             })

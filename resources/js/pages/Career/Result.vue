@@ -20,6 +20,7 @@ import CareerLayout from '../../layouts/CareerLayout.vue';
 import Note from '../../components/ui/Note.vue';
 import AptitudeBadge from '../../components/AptitudeBadge.vue';
 import ProvenanceBadge from '../../components/ProvenanceBadge.vue';
+import AbsenceValue from '../../components/AbsenceValue.vue';
 import { Head } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import { useVisitState } from '../../composables/useVisitState';
@@ -99,7 +100,7 @@ const props = defineProps<{
     } | null;
 }>();
 
-const { visiting, visitFailed } = useVisitState();
+const { visiting, visitFailed, visitOutcome } = useVisitState();
 
 const statValue = (value: number | null): string => (value === null ? 'N/A' : String(value));
 
@@ -201,8 +202,8 @@ const bankable = [
         <template #title>{{ props.run.trainee }} · {{ props.run.scenario_label }}</template>
 
         <p v-if="visiting" role="status" class="mb-4 text-sm text-ink-muted">Loading…</p>
-        <p v-if="visitFailed" role="alert" class="mb-4 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
-            That screen did not load. Nothing was saved; try again.
+        <p v-if="visitFailed && visitOutcome === 'unknown'" role="alert" class="mb-4 rounded-md border border-risk bg-raised px-3 py-2 text-sm text-risk">
+            That screen did not load. Try again.
         </p>
 
         <!-- The two unfinished states. Different absences, different doors: only the Active career
@@ -226,7 +227,10 @@ const bankable = [
                     :href="props.run.timeline_url"
                     class="inline-flex min-h-11 items-center rounded-md border border-rule px-3 font-medium text-ink hover:bg-raised transition-colors duration-150 ease-out"
                 >Career Timeline</a>
+                <!-- D11: one Cockpit door. The Active career already has its primary Back to the
+                     Cockpit link above; a retired career has none and keeps this read door. -->
                 <a
+                    v-if="props.empty.reason === 'retired'"
                     :href="props.run.run_url"
                     class="inline-flex min-h-11 items-center rounded-md border border-rule px-3 font-medium text-ink hover:bg-raised transition-colors duration-150 ease-out"
                 >Cockpit</a>
@@ -346,7 +350,8 @@ const bankable = [
                             <span class="font-mono text-lg tabular-nums text-ink-strong" :title="stat.current === null ? 'No turn was logged, so this stat has no recorded value.' : undefined">
                                 {{ statValue(stat.current) }}
                             </span>
-                            <span class="ml-1 text-xs font-normal text-ink-muted" :title="stat.cap === null ? 'No stat cap recorded.' : undefined">/ {{ stat.cap ?? 'N/A' }}</span>
+                            <span v-if="stat.cap !== null" class="ml-1 text-xs font-normal text-ink-muted">/ {{ stat.cap }}</span>
+                            <template v-else><span class="ml-1 text-xs font-normal text-ink-muted">/</span> <AbsenceValue compact reason="No stat cap recorded." /></template>
                             <div class="track mt-1"><i :style="{ width: statPct(stat) + '%' }"></i></div>
                             <p class="mt-1 text-xs font-normal text-ink-muted">
                                 Target

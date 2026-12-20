@@ -27,6 +27,7 @@ import BaseButton from '../../components/Form/BaseButton.vue';
 import { LinkButton } from '../../components/Form';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import { detailHrefWithOrigin } from '../../lib/catalogOrigin';
 
 interface Effect {
     effect_id: number;
@@ -107,6 +108,14 @@ const props = defineProps<{
 const page = usePage();
 const errors = computed(() => (page.props.errors as Record<string, string | undefined> | undefined) ?? {});
 
+/**
+ * The detail address, carrying this list's applied query and its origin (`from=/support-cards`),
+ * so the card detail's way back restores the same filtered rows (D15). The card detail allowlists
+ * this path and the `/database/supports` path; the row `url` itself stays the route the payload
+ * carries.
+ */
+const detailHref = (url: string): string => detailHrefWithOrigin(url, page.url, '/support-cards');
+
 const q = ref(props.q ?? '');
 const rarity = ref(props.rarity ?? '');
 const type = ref(props.type ?? '');
@@ -172,6 +181,16 @@ const isPal = (card: Card): boolean => card.type === 'friend';
         </template>
 
         <DatabaseNav />
+
+        <!-- Advanced comparison lives on the Database support-card list (the shared
+             `SupportCardCatalog` rows carry the compare checkboxes and trigger). The library table
+             is read-only, so the way across is named here rather than left as a tab label (D15). -->
+        <p class="mt-4 text-sm">
+            <Link
+                href="/database/supports"
+                class="inline-flex min-h-11 items-center text-ink-strong underline"
+            >Compare support cards side by side</Link>
+        </p>
 
         <!-- One inline filter row, in the wireframe's order: the name search first, then Type and
              Rarity, then Server and Sort (`support-cards.html:72-78`). Every control the server
@@ -309,13 +328,13 @@ const isPal = (card: Card): boolean => card.type === 'friend';
                                         :url="card.artworkURL"
                                         alt=""
                                         size="size-12"
-                                        :href="card.url"
+                                        :href="detailHref(card.url)"
                                         :link-label="card.name"
                                         reserve
                                     />
                                     <span class="min-w-0">
                                         <Link
-                                            :href="card.url"
+                                            :href="detailHref(card.url)"
                                             class="inline-flex min-h-11 items-center font-semibold text-ink-strong hover:underline transition-colors duration-150 ease-out"
                                         >{{ card.char_name }}</Link>
                                         <span v-if="card.title" class="block text-xs text-ink-muted">{{ card.title }}</span>
@@ -353,7 +372,7 @@ const isPal = (card: Card): boolean => card.type === 'friend';
                                 <span v-else class="text-xs text-ink-muted">The source states no effect anchor for this card.</span>
                             </td>
                             <td :class="[td, 'text-right']">
-                                <LinkButton :href="card.url" variant="secondary" size="sm">Open</LinkButton>
+                                <LinkButton :href="detailHref(card.url)" variant="secondary" size="sm">Open</LinkButton>
                             </td>
                         </tr>
                     </tbody>

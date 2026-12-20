@@ -47,6 +47,8 @@ const props = defineProps<{
     queueUrl: string;
     resolveUrl: string;
     reopenUrl: string;
+    /** The validated queue scope (D12): entity and match tier carried through back, next and verdict. */
+    filters: { entity: string; match_tier: string };
 }>();
 
 /*
@@ -58,6 +60,11 @@ const candidateForm = ref<{ processing: boolean; chooseRecord: (id: number) => v
 
 const feedback = ref<InstanceType<typeof ReviewFeedback> | null>(null);
 const pending = ref(false);
+const currentQueuePage = (): number => {
+    const page = Number(new URL(props.queueUrl, window.location.href).searchParams.get('page') ?? 1);
+
+    return Number.isFinite(page) && page > 0 ? page : 1;
+};
 function interrupted(): false {
     feedback.value?.interrupted();
     return false;
@@ -67,7 +74,7 @@ const reopen = (): void => {
     if (pending.value || props.candidate.status === 'Pending') return;
     pending.value = true;
     router.post(props.reopenUrl, { expected_status: props.candidate.status }, {
-        onBeforeUpdate: reviewReceipt('reopen', [props.candidate.id]),
+        onBeforeUpdate: reviewReceipt('reopen', [props.candidate.id], currentQueuePage(), props.filters),
         onCancel: interrupted, onHttpException: interrupted, onNetworkError: interrupted,
         onFinish: () => { pending.value = false; },
     });
@@ -417,12 +424,15 @@ function badgeFor(tier: string, sourceKey: string): { state: 'estimated' | 'unkn
                     :candidate="props.candidate"
                     :alias-languages="props.aliasLanguages"
                     :resolve-url="props.resolveUrl"
+                    :filters="props.filters"
                 />
 
                 <div v-else class="mt-4">
                     <p class="text-sm text-ink-muted">
                         This candidate has been resolved ({{ props.candidate.status }}). You can return it to
-                        Pending if the verdict was mistaken.
+                        Pending if the verdict was mistaken. Returning it changes only this candidate's
+                        status: a catalog row, provenance row or alias the verdict already recorded stays
+                        in place.
                     </p>
                     <button
                         type="button"

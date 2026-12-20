@@ -174,18 +174,21 @@ it('renders the Scenarios matrix with the config values and PARTIALLY DOCUMENTED
             ->where('baseCap', 1200)
             ->has('verifiedAt')
             ->where('verifiedAt', '2026-11-02')
+            // The matrix is the config's scenario list, read as it is (D-240): the count is its
+            // size rather than a hardcoded four, so a registered entry is never silently dropped
+            // from the reference screen and a removed one is not reported as present.
+            ->has('scenarios', count((array) config('scenarios.scenarios')))
             ->where('scenarios.grand_masters.verified_at', '2026-12-11')
             ->where('hardCap', 2000)
             ->has('scenarios.unity_cup.key_mechanics', 3)
             ->has('scenarios.grand_masters.key_mechanics', 4)
             ->where('scenarios.ura_finale.key_mechanics', [])
             ->where('scenarios.unity_cup.verified_at', '2026-11-02')
-            ->has('scenarios', 5)
-            ->where('scenarios.grand_masters.label', 'Grandmasters')
             ->where('scenarios.ura_finale.label', 'URA Finale')
             ->where('scenarios.unity_cup.label', 'Unity Cup')
             ->where('scenarios.trackblazer.label', 'Trackblazer')
             ->where('scenarios.our_grand_concert.label', 'Our Grand Concert')
+            ->where('scenarios.grand_masters.label', 'Grandmasters')
             ->where('scenarios.our_grand_concert.partially_documented', true)
             ->where('scenarios.ura_finale.caps.0.stat', 'Speed')
             ->where('scenarios.ura_finale.caps.0.bonus', 200)
@@ -429,4 +432,14 @@ it('keeps the guide path off every reference view it used to ship on', function 
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->missing('source.doc'));
     }
+});
+
+it('round-trips the race list query through the detail breadcrumb (D15)', function (): void {
+    $races = (string) file_get_contents(base_path('resources/js/pages/Database/Races.vue'));
+    $detail = (string) file_get_contents(base_path('resources/js/pages/Database/RaceDetail.vue'));
+
+    expect($races)->toContain('detailHrefWithOrigin(`/database/races/${id}`, page.url, \'/database/races\')')
+        ->and($races)->toContain(':href="detailHref(slot.id)"')
+        ->and($detail)->toContain("returnHref(page.url, ['/database/races'], '/database/races')")
+        ->and($detail)->toContain("{ label: 'Races', href: racesHref }");
 });

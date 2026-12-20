@@ -166,3 +166,19 @@ it('fills each error page primary with the app action colour, not the green chro
     // Sourced is not rendered: the class has to survive the view.
     expect(view('errors.419')->render())->toContain('bg-primary-action');
 });
+
+it('states an unconfirmed write outcome on the 500 instead of a blanket unchanged promise (D04)', function (): void {
+    // D04: an uncaught failure may follow a commit, so the 500 names the unconfirmed outcome and a
+    // history check rather than promising that no data changed. The 419 keeps its narrower claim
+    // about the last saved turn because the CSRF check refuses before the controller runs.
+    $html = view('errors.500')->render();
+    $session = view('errors.419')->render();
+
+    expect($html)
+        ->toContain('may already have saved its change')
+        ->toContain('check the record you changed')
+        ->not->toContain('no data was changed')
+        ->not->toContain('Unchanged by the failed request.');
+
+    expect($session)->toContain('Your last saved turn is unaffected.');
+});

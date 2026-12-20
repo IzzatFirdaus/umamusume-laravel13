@@ -749,7 +749,7 @@ function setOwnership(position: number, ownership: 'OWNED' | 'RENTED'): void {
                         </tbody>
                     </table>
 
-                    <!-- Global Group cards, UMAMUSUME_REFERENCE.md §1.4.1, December update. -->
+                    <!-- Global deck cards of this type, UMAMUSUME_REFERENCE.md §1.4.1, December update. -->
                     <p class="mt-3 text-xs text-ink-muted">
                         Seven types in total, and {{ typeLabel('group') }} is a type rather than a flag on another one.
                         A {{ typeLabel('group') }} card takes one deck slot, even when it features several characters.

@@ -35,6 +35,7 @@ interface Veteran {
     notes: string | null;
     hasSelection: boolean;
     builder_url: string | null;
+    record_url: string | null;
     veteran_url: string;
     transfer_url: string | null;
 }
@@ -56,6 +57,8 @@ const props = defineProps<{
     runUrl: string;
     /** `route('veterans.index')`, the back door. */
     libraryUrl: string;
+    /** `route('veterans.transfers')`, the offer board (U9). */
+    transferBoardUrl: string;
     /** `route('database.sources')`, the ledger the filing timestamp came from. */
     sourcesUrl: string;
     traineeUrl: string;
@@ -110,6 +113,7 @@ const { offer, locked, feedback, notice, uncertain } = useTransfer();
         <PageHeader eyebrow="Veteran" :title="props.veteran.trainee" :title-ja="props.veteran.trainee_ja ?? undefined" :description="lede">
             <template #actions>
                 <a :href="props.libraryUrl" :class="doorClass">Back to library</a>
+                <a :href="props.transferBoardUrl" :class="doorClass">Transfer requests</a>
                 <a :href="props.runUrl" :class="`${doorClass} primary-action-inset-border bg-primary-action font-semibold text-on-primary-action`">
                     Open the Cockpit
                 </a>
@@ -271,9 +275,9 @@ const { offer, locked, feedback, notice, uncertain } = useTransfer();
                         Built from
                     </h2>
                     <p class="note">
-                        The two inheritance parents the run recorded. Their own two ancestors are on the
-                        Legacy Lab, which prints the six-node graph; this screen names the parents and
-                        leaves the graph to the one surface that renders it.
+                        The two inheritance parents the run recorded. Their own two ancestors are in the
+                        frozen Legacy record, which prints the six-node graph; this screen names the
+                        parents and leaves the graph to the record that holds it.
                     </p>
                     <dl class="mt-3 grid gap-x-6 gap-y-3 text-sm @3xl:grid-cols-2">
                         <div>
@@ -291,11 +295,11 @@ const { offer, locked, feedback, notice, uncertain } = useTransfer();
                             </dd>
                         </div>
                     </dl>
-                    <a v-if="props.veteran.builder_url" :href="props.veteran.builder_url" :class="doorClass" class="mt-3">
-                        Legacy Lab
+                    <a v-if="props.veteran.record_url" :href="props.veteran.record_url" :class="doorClass" class="mt-3">
+                        View the frozen Legacy record
                     </a>
                     <p v-else class="note">
-                        This run has no Legacy read-back recorded, so there is nothing to open in the builder.
+                        This run has no Legacy read-back recorded, so there is no ancestry record to open.
                     </p>
                 </section>
 

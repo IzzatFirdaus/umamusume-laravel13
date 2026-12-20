@@ -232,9 +232,12 @@ test('a calendar refusal moves focus to its alert', async ({ page }) => {
 test('Train instead escapes to the training screen', async ({ page }) => {
     const runUrl = await openDecision(page);
 
+    // D17: the heading names training as the alternative, and the link navigates without recording a turn.
+    await expect(page.getByRole('heading', { name: 'Enter a race or train instead', level: 1 })).toBeVisible();
     await page.getByRole('link', { name: 'Train instead' }).click();
     await page.waitForURL(`${runUrl}/training`, WRITE);
     await expect(page.getByRole('heading', { name: "Pick this turn's action", level: 1 })).toBeVisible();
+    await expect(page).toHaveURL(`${runUrl}/training`);
 });
 
 test('entering a race writes through the existing route and lands back on the decision', async ({ page }) => {
