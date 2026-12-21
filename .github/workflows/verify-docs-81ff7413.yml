@@ -1,4 +1,4 @@
-name: Verify documentation candidate 81ff7413
+name: Verify documentation candidate 61b00d20
 on:
   push:
     branches: ['verify/docs-81ff7413-20261221']
@@ -18,8 +18,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: 81ff7413ff18abb8aeca6c6f5d82ca7c0e6f9add
-          fetch-depth: 2
+          ref: 61b00d20b3d7aeabc953e9e3aff71425a5970489
+          fetch-depth: 3
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -30,11 +30,11 @@ jobs:
         run: |
           set -euo pipefail
           git log -1 --format='%H %T %P'
-          test "$(git rev-parse HEAD)" = '81ff7413ff18abb8aeca6c6f5d82ca7c0e6f9add'
-          test "$(git rev-parse HEAD^{tree})" = 'e0c8d0b0890b05e85ead3a1529e7d2628bb779ec'
-          test "$(git rev-parse HEAD^)" = '86a4ed6e54c8c81aea07a5b9df77ac814ca2e12b'
-          git diff --check HEAD^ HEAD
-          git diff --name-status HEAD^ HEAD
+          test "$(git rev-parse HEAD)" = '61b00d20b3d7aeabc953e9e3aff71425a5970489'
+          test "$(git rev-parse HEAD^{tree})" = 'b2d618744fbd83381cf7dd958e211c04167e998a'
+          test "$(git rev-parse HEAD~2)" = '86a4ed6e54c8c81aea07a5b9df77ac814ca2e12b'
+          git diff --check HEAD~2 HEAD
+          git diff --name-status HEAD~2 HEAD
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
