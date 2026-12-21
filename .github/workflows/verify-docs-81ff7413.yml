@@ -65,6 +65,8 @@ jobs:
         run: |
           set -euo pipefail
           php artisan key:generate --force
+          npm run build
+          test -s public/build/manifest.json
           python tools/docs-merge-guard.py docs 86a4ed6e54c8c81aea07a5b9df77ac814ca2e12b
           python tools/md_fence_check.py AGENTS.md CLAUDE.md README.md .ai/rules/index.md docs/research-scratch/GOVERNANCE.md
       - name: Documentation and terminology checks
@@ -78,7 +80,14 @@ jobs:
       - name: Full repository gates including PHP suite
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         shell: bash
-        run: bash tools/gates.sh --whole-tree-pint
+        run: |
+          set -uo pipefail
+          set +e
+          log="$RUNNER_TEMP/gates.log"
+          bash tools/gates.sh --whole-tree-pint 2>&1 | tee "$log"
+          result=$?
+          grep -E 'FAIL|Tests:|GATES:|lore-(docs|code):|Duration:' "$log" | cut -c1-220 | tail -100
+          exit "$result"
       - name: Confirm tracked files remain unchanged
         shell: bash
         run: git diff --exit-code HEAD --
