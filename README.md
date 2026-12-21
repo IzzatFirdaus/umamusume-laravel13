@@ -4,6 +4,13 @@ A local-only Laravel 13 tool for Trainers of the Global English version of *Umam
 
 <!-- TODO: dashboard screenshot — see the plan's Playwright window; placeholder until docs/screenshots/dashboard.png exists -->
 
+## Finding a verification path
+
+Start with the [operating contract](AGENTS.md) and [path rules](.ai/rules/index.md).
+The [verification map](docs/research-scratch/GOVERNANCE.md#trainer-verification) connects each journey
+to its evidence and failure cases. Use the [screen lookup](docs/research-scratch/GOVERNANCE.md#screen-lookup)
+to open a specification by ID. The map preserves the full gate sequence in AGENTS.md §9.
+
 ## Overview
 
 - **Catalog**: Inertia + Vue 3 screens over data the fetch engine cross-references between JP and Global sources. Every engine-written fact carries provenance (source URL, fetched timestamp, raw snapshot on disk).
