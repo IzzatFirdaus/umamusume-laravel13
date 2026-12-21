@@ -1,0 +1,84 @@
+name: Verify documentation candidate 81ff7413
+on:
+  push:
+    branches: ['verify/docs-81ff7413-20261221']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    env:
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      UMA_DATABASE_ROLE: test
+      APP_ENV: testing
+      LANGFUSE_ENABLED: 'false'
+      LATITUDE_TRACING_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 81ff7413ff18abb8aeca6c6f5d82ca7c0e6f9add
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/app/private/advisor-index/
+      - name: Check immutable inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          git log -1 --format='%H %T %P'
+          test "$(git rev-parse HEAD)" = '81ff7413ff18abb8aeca6c6f5d82ca7c0e6f9add'
+          test "$(git rev-parse HEAD^{tree})" = 'e0c8d0b0890b05e85ead3a1529e7d2628bb779ec'
+          test "$(git rev-parse HEAD^)" = '86a4ed6e54c8c81aea07a5b9df77ac814ca2e12b'
+          git diff --check HEAD^ HEAD
+          git diff --name-status HEAD^ HEAD
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+          extensions: zip, pdo_sqlite, mbstring, openssl, curl, fileinfo, tokenizer, xml, ctype, json, bcmath, intl, sockets
+          tools: composer:v2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      # Test-tool only: `tools/verify-backdrop.py` decodes the shipped plates and measures
+      # their contrast, so the fast gate needs a decoder and an array type. Not an application
+      # dependency and not carried by the installer; pinned so a decoder change cannot read as
+      # artwork drift.
+      - name: Install gate tool dependencies
+        run: python -m pip install --disable-pip-version-check -r tools/requirements-gates.txt
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: npm ci
+      - run: |
+          if [ -f .env.example ]; then cp .env.example .env; fi
+        shell: bash
+      - name: Prepare disposable test environment
+        id: prepare
+        shell: bash
+        run: |
+          set -euo pipefail
+          php artisan key:generate --force
+          python tools/docs-merge-guard.py docs 86a4ed6e54c8c81aea07a5b9df77ac814ca2e12b
+          python tools/md_fence_check.py AGENTS.md CLAUDE.md README.md .ai/rules/index.md docs/research-scratch/GOVERNANCE.md
+      - name: Documentation and terminology checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          php artisan test --filter=DocCitationParity
+          php artisan test --filter=DocAccuracyTest
+          composer lore
+          composer lore-code
+      - name: Full repository gates including PHP suite
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        shell: bash
+        run: bash tools/gates.sh --whole-tree-pint
+      - name: Confirm tracked files remain unchanged
+        shell: bash
+        run: git diff --exit-code HEAD --
