@@ -67,6 +67,10 @@ jobs:
           php artisan key:generate --force
           npm run build
           test -s public/build/manifest.json
+          npx --no-install playwright --version
+          npx --no-install playwright install chromium
+          mkdir -p .scratch-uma/verify-61b00d20
+          mkdir .scratch-uma/verify-61b00d20/playwright.lock
           python tools/docs-merge-guard.py docs 86a4ed6e54c8c81aea07a5b9df77ac814ca2e12b
           python tools/md_fence_check.py AGENTS.md CLAUDE.md README.md .ai/rules/index.md docs/research-scratch/GOVERNANCE.md
       - name: Documentation and terminology checks
@@ -77,6 +81,7 @@ jobs:
           php artisan test --filter=DocAccuracyTest
           composer lore
           composer lore-code
+          php artisan test --filter="browser contrast"
       - name: Full repository gates including PHP suite
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         shell: bash
