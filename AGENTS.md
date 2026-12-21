@@ -118,7 +118,28 @@ of reachable critical/high before tagging.
 
 ## 6. Repository structure
 
-[Required section](docs/research-scratch/GOVERNANCE.md#agent-section-6)
+```
+app/Actions/              one-off ops (PromoteMatchedRecord, ResolveMatchCandidate, ImportHistoricalRun, Store* ingest)
+app/Services/DataPipeline/ SourceFetcher (only HTTP), NameNormalizer, CrossReferenceMatcher, PipelineRunner, Parsers/, Contracts/
+app/Services/             ScenarioCaps (stat-ceiling owner), SupportCardEffects, Skill{Registry,Matcher,Executor} (separate tooling)
+app/Console/Commands/     UmaFetch, UmaReparse, UmaBackup, UmaImportSupportCards, ManageSkills
+app/Enums/                TitleCase cases; DB stores backed value
+app/Http/                 Controllers (+Api/V1), Requests, Resources
+app/Models/               catalog, trainer-data, support-card entities, TurnEvents payloads
+config/uma.php            fetch allowlist, politeness, thresholds, cache TTL, display tz
+config/scenarios.php      ONLY place scenario names enter layout path
+database/                 migrations, factory per model, seeders, seeders/data (committed bodies)
+resources/views/          4 Blade files only: app.blade.php + errors/
+resources/js/             TS+Vue3: spa.ts, bootstrap.ts, types.ts, pages/ (62), components/ (119), layouts/ (3) — `find <dir> -name '*.vue' | wc -l`, measured 2026-11-20
+lang/en/uma.php           displayed vocabulary + Global terms map
+routes/                   web.php (browser), api.php (JSON)
+tests/                    Feature/ (bulk), Unit/ (no DB), Fixtures/ (stored bodies)
+tools/                    lore.php, gate.py, doc_census.py, roster-crosscheck.php, check_untracked.py
+docs/                     adr/, audits/, archive/, game-screenshots/, imports/,
+                          plan/, plans/, proposals/, research/, research-scratch/
+                          masters, research-scratch-source/, roadmap/, scenarios/,
+                          sitrep/, deprecated/
+```
 
 ## 7. Coding conventions
 
