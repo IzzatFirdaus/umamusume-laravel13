@@ -30,6 +30,18 @@ Keep recurring or consequential lessons in their owning rule. Prefer a regressio
 check when reproducible. Preserve dated evidence and escalate conflicts under §2.
 Update affected verification routes with the change. Never relax a gate to save context.
 
+<!-- trainerdesk-owner-baseline-v1 -->
+### Owner-controlled delivery contract
+
+After the mandatory startup and root reads above, before planning or editing, read in order:
+
+1. [Owner policy](docs/research-scratch/OWNER-BASELINE.md)
+2. [Delivery roadmap](docs/roadmap/MASTER-DELIVERY.md)
+3. [Acceptance plan](docs/plans/MASTER-ACCEPTANCE.md)
+
+These three references and this block are frozen during routine work. Alter them only under an explicit owner instruction to amend the baseline. Preserve §2 precedence. Use the live register and dated evidence for progress. Cite the applicable TD slice and original requirement IDs. If a reference is missing or conflicts with a binding rule, report the discrepancy and pause only affected work.
+<!-- /trainerdesk-owner-baseline-v1 -->
+
 ## 1. What this repository is
 
 [Required section](docs/research-scratch/GOVERNANCE.md#agent-section-1)
